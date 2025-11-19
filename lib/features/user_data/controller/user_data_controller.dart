@@ -1,7 +1,10 @@
 import 'dart:developer';
+import 'dart:io';
 
+import 'package:furqan/features/home/presentation/models/today_stats.dart';
 import 'package:furqan/features/stats/data/models/achievement.dart';
 import 'package:furqan/features/stats/data/models/user_achievement.dart';
+import 'package:furqan/features/stats/data/models/weekly_progress.dart';
 import 'package:furqan/features/user_data/controller/user_controller_abstract.dart';
 import 'package:furqan/features/user_data/models/daily_challenge_model.dart';
 import 'package:furqan/features/user_data/models/user_daily_challenge.dart';
@@ -71,6 +74,40 @@ class UserDataController implements UserControllerAbstract {
       return await _userProgressService.fetchAchievements();
     } on Exception catch (e) {
       throw Exception('Failed to get achievements: $e');
+    }
+  }
+
+  @override
+  Future<List<WeeklyProgress>> getUserWeeklyProgress(String userId) async {
+    try {
+      return await _userProgressService.fetchUserWeeklyProgress(userId);
+    } on Exception catch (e) {
+      throw Exception('Failed to get user weekly progress: $e');
+    }
+  }
+
+  @override
+  Future<TodayStats> getUserTodayStats(String userId) async {
+    try {
+      return await _userProgressService.fetchUserTodayStats(userId);
+    } on Exception catch (e) {
+      throw Exception('Failed to get user today stats: $e');
+    }
+  }
+
+  Future<String> uploadProfileImage(String userId, File imageFile) async {
+    try {
+      return await _userProgressService.uploadProfileImage(userId, imageFile);
+    } catch (e) {
+      throw Exception('Failed to upload profile image: $e');
+    }
+  }
+
+  Future<void> updateUserProfileImage(String userId, String imageUrl) async {
+    try {
+      await _userProgressService.updateUserProfileImage(userId, imageUrl);
+    } catch (e) {
+      throw Exception('Failed to update user profile image: $e');
     }
   }
 }

@@ -35,21 +35,14 @@ class _StatsScreenState extends State<StatsScreen>
   // List<Achievement> achievements = [];
   // List<UserAchievement> userAchievements = [];
 
-  final List<WeeklyProgress> weeklyProgress = [
-    WeeklyProgress(day: 'Mon', hasanat: 45, time: 15),
-    WeeklyProgress(day: 'Tue', hasanat: 67, time: 22),
-    WeeklyProgress(day: 'Wed', hasanat: 23, time: 8),
-    WeeklyProgress(day: 'Thu', hasanat: 89, time: 31),
-    WeeklyProgress(day: 'Fri', hasanat: 156, time: 45),
-    WeeklyProgress(day: 'Sat', hasanat: 78, time: 28),
-    WeeklyProgress(day: 'Sun', hasanat: 134, time: 38),
-  ];
+  List<WeeklyProgress> _weeklyProgress = [];
 
   @override
   void initState() {
     super.initState();
-    userProgress = UserProgress(userId: prefs.userId ?? '');
+    // userProgress = UserProgress(userId: prefs.userId ?? '');
     _loadUserProgress();
+    context.read<StatsCubit>().init();
 
     _controller = AnimationController(
       duration: const Duration(milliseconds: 1200),
@@ -73,10 +66,11 @@ class _StatsScreenState extends State<StatsScreen>
     _controller.forward();
   }
 
-  void _loadUserProgress() {
+  Future<void> _loadUserProgress() async {
     if (context.read<UserProgressCubit>().state is! UserProgressLoaded) {
       context.read<UserProgressCubit>().loadUserProgress();
     }
+    userProgress = await context.read<UserProgressCubit>().getUserProgress();
   }
 
   @override
@@ -130,13 +124,30 @@ class _StatsScreenState extends State<StatsScreen>
                 ),
                 const Gap(32),
                 // Weekly Activity
-                _buildAnimatedWidget(
-                  _cardAnimations[3],
-                  WeeklyActivity(
-                    isDark: isDark,
-                    maxHassanat: 156,
-                    weeklyProgress: weeklyProgress,
-                  ),
+                BlocConsumer<StatsCubit, StatsState>(
+                  listener: (context, state) {},
+                  builder: (context, state) {
+                    return (state is StatsLoaded)
+                        ? _buildAnimatedWidget(
+                            _cardAnimations[3],
+                            WeeklyActivity(
+                              isDark: isDark,
+                              maxHassanat: state.weeklyProgress
+                                  .map((e) => e.hasanat)
+                                  .fold<int>(
+                                    0,
+                                    (prev, element) =>
+                                        element > prev ? element : prev,
+                                  ),
+                              weeklyProgress: state.weeklyProgress,
+                            ),
+                          )
+                        : (state is StatsLoading)
+                        ? const CircularProgressIndicator()
+                        : (state is StatsError)
+                        ? Text('Error loading weekly activity: ${state.error}')
+                        : const SizedBox(child: Text("No Data"));
+                  },
                 ),
                 const Gap(32),
 
@@ -159,7 +170,7 @@ class _StatsScreenState extends State<StatsScreen>
                         ? const CircularProgressIndicator()
                         : (state is StatsError)
                         ? Text('Error loading stats ${state.error}')
-                        : Container(child: Text("Sifia"));
+                        : const SizedBox(child: Text("Sifia"));
                   },
                 ),
                 const Gap(32),

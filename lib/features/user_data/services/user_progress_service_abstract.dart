@@ -1,5 +1,7 @@
+import 'package:furqan/features/home/presentation/models/today_stats.dart';
 import 'package:furqan/features/stats/data/models/achievement.dart';
 import 'package:furqan/features/stats/data/models/user_achievement.dart';
+import 'package:furqan/features/stats/data/models/weekly_progress.dart';
 import 'package:furqan/features/user_data/models/daily_challenge_model.dart';
 import 'package:furqan/features/user_data/models/user_daily_challenge.dart';
 import 'package:furqan/features/user_data/models/user_progress.dart';
@@ -15,4 +17,6 @@ abstract class UserProgressServiceAbstract {
 
   Future<List<Achievement>> fetchAchievements();
   Future<List<UserAchievement>> fetchUserAchievements(String userId);
+  Future<List<WeeklyProgress>> fetchUserWeeklyProgress(String userId);
+  Future<TodayStats> fetchUserTodayStats(String userId);
 }

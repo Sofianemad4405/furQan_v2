@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'dart:ui';
 import 'dart:io';
+import 'package:image_picker/image_picker.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart';
 
 class ProfileEditScreen extends StatefulWidget {
   final String? initialName;
@@ -75,42 +78,81 @@ class _ProfileEditScreenState extends State<ProfileEditScreen>
   }
 
   Future<void> _pickImage() async {
-    // In a real app, you would use image_picker package
-    // For now, we'll show a dialog with options
-    showDialog(
-      context: context,
-      builder: (context) => _buildImagePickerDialog(),
-    );
+    final ImagePicker picker = ImagePicker();
+    final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+
+    if (image != null) {
+      setState(() {
+        _profileImagePath = image.path;
+        _isLoading = true;
+      });
+
+      try {
+        await context.read<UserProgressCubit>().uploadProfileImage(
+          File(image.path),
+        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Profile image updated successfully')),
+          );
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('Failed to upload image: $e')));
+        }
+      } finally {
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+          });
+        }
+      }
+    }
   }
 
   Future<void> _saveProfile() async {
     if (_formKey.currentState!.validate()) {
       setState(() => _isLoading = true);
 
-      // Simulate API call
-      await Future.delayed(const Duration(seconds: 2));
-
-      setState(() => _isLoading = false);
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Row(
-              children: [
-                Icon(Icons.check_circle, color: Colors.white),
-                SizedBox(width: 12),
-                Text('Profile updated successfully!'),
-              ],
-            ),
-            backgroundColor: const Color(0xFF10B981),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
+      try {
+        await context.read<UserProgressCubit>().updateProfileInfo(
+          name: _nameController.text,
+          email: _emailController.text,
+          bio: _bioController.text,
         );
 
-        Navigator.pop(context);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: const Row(
+                children: [
+                  Icon(Icons.check_circle, color: Colors.white),
+                  SizedBox(width: 12),
+                  Text('Profile updated successfully!'),
+                ],
+              ),
+              backgroundColor: const Color(0xFF10B981),
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          );
+
+          Navigator.pop(context);
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Failed to update profile: $e')),
+          );
+        }
+      } finally {
+        if (mounted) {
+          setState(() => _isLoading = false);
+        }
       }
     }
   }
@@ -140,6 +182,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen>
                         _buildFormFields(isDark),
                         const SizedBox(height: 24),
                         _buildActionButtons(isDark),
+                        const SizedBox(height: 100),
                       ],
                     ),
                   ),
@@ -221,7 +264,50 @@ class _ProfileEditScreenState extends State<ProfileEditScreen>
           ),
           child: ClipOval(
             child: _profileImagePath != null
-                ? Image.file(File(_profileImagePath!), fit: BoxFit.cover)
+                ? Image.file(_getFile(_profileImagePath!), fit: BoxFit.cover)
+                : (widget.profileImageUrl != null &&
+                      widget.profileImageUrl!.isNotEmpty)
+                ? (widget.profileImageUrl!.startsWith('http')
+                      ? Image.network(
+                          widget.profileImageUrl!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Center(
+                              child: Text(
+                                _nameController.text.isNotEmpty
+                                    ? _nameController.text[0].toUpperCase()
+                                    : 'U',
+                                style: TextStyle(
+                                  fontSize: 48,
+                                  fontWeight: FontWeight.bold,
+                                  color: isDark
+                                      ? const Color(0xFF10B981)
+                                      : const Color(0xFF059669),
+                                ),
+                              ),
+                            );
+                          },
+                        )
+                      : Image.file(
+                          _getFile(widget.profileImageUrl!),
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Center(
+                              child: Text(
+                                _nameController.text.isNotEmpty
+                                    ? _nameController.text[0].toUpperCase()
+                                    : 'U',
+                                style: TextStyle(
+                                  fontSize: 48,
+                                  fontWeight: FontWeight.bold,
+                                  color: isDark
+                                      ? const Color(0xFF10B981)
+                                      : const Color(0xFF059669),
+                                ),
+                              ),
+                            );
+                          },
+                        ))
                 : Center(
                     child: Text(
                       _nameController.text.isNotEmpty
@@ -274,6 +360,17 @@ class _ProfileEditScreenState extends State<ProfileEditScreen>
         ),
       ],
     );
+  }
+
+  File _getFile(String path) {
+    try {
+      if (path.startsWith('file://')) {
+        return File(Uri.parse(path).toFilePath());
+      }
+      return File(path);
+    } catch (e) {
+      return File(path);
+    }
   }
 
   Widget _buildStatsCards(bool isDark) {
@@ -596,133 +693,6 @@ class _ProfileEditScreenState extends State<ProfileEditScreen>
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildImagePickerDialog() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xE61F2937) : const Color(0xE6FFFFFF),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Change Profile Picture',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: isDark
-                        ? const Color(0xFFF9FAFB)
-                        : const Color(0xFF1F2937),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                _buildImageOption(
-                  isDark,
-                  icon: Icons.photo_library,
-                  label: 'Choose from Gallery',
-                  onTap: () {
-                    Navigator.pop(context);
-                    // Implement gallery picker
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Gallery picker would open here'),
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 12),
-                _buildImageOption(
-                  isDark,
-                  icon: Icons.camera_alt,
-                  label: 'Take a Photo',
-                  onTap: () {
-                    Navigator.pop(context);
-                    // Implement camera
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Camera would open here')),
-                    );
-                  },
-                ),
-                const SizedBox(height: 12),
-                _buildImageOption(
-                  isDark,
-                  icon: Icons.delete,
-                  label: 'Remove Photo',
-                  onTap: () {
-                    setState(() => _profileImagePath = null);
-                    Navigator.pop(context);
-                  },
-                  color: Colors.red,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildImageOption(
-    bool isDark, {
-    required IconData icon,
-    required String label,
-    required VoidCallback onTap,
-    Color? color,
-  }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: isDark ? const Color(0x1A000000) : const Color(0x0AFFFFFF),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isDark ? const Color(0x1AFFFFFF) : const Color(0x1A000000),
-            ),
-          ),
-          child: Row(
-            children: [
-              Icon(
-                icon,
-                color:
-                    color ??
-                    (isDark
-                        ? const Color(0xFF10B981)
-                        : const Color(0xFF059669)),
-                size: 24,
-              ),
-              const SizedBox(width: 16),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
-                  color:
-                      color ??
-                      (isDark
-                          ? const Color(0xFFF9FAFB)
-                          : const Color(0xFF1F2937)),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

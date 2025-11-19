@@ -1,9 +1,9 @@
 class UserAchievement {
-  final String id;
+  final int id;
   final String userId;
-  final String achievementId;
+  final int achievementId;
   final bool unlocked;
-  final DateTime unlockedAt;
+  final DateTime? unlockedAt;
 
   UserAchievement({
     required this.id,
@@ -14,11 +14,13 @@ class UserAchievement {
   });
   factory UserAchievement.fromJson(Map<String, dynamic> json) {
     return UserAchievement(
-      id: json['id'] as String,
+      id: json['id'] as int,
       userId: json['user_id'] as String,
-      achievementId: json['achievement_id'] as String,
+      achievementId: json['achievement_id'] as int,
       unlocked: json['unlocked'] as bool,
-      unlockedAt: DateTime.parse(json['unlocked_at']),
+      unlockedAt: json['unlocked_at'] != null
+          ? DateTime.parse(json['unlocked_at'])
+          : null,
     );
   }
   Map<String, dynamic> toJson() {
@@ -27,7 +29,7 @@ class UserAchievement {
       'user_id': userId,
       'achievement_id': achievementId,
       'unlocked': unlocked,
-      'unlocked_at': unlockedAt.toIso8601String(),
+      'unlocked_at': unlockedAt?.toIso8601String(),
     };
   }
 }

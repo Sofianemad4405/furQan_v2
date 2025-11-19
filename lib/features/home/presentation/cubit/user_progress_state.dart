@@ -21,16 +21,29 @@ final class UserProgressLoaded extends UserProgresState {
     required this.todayChallenges,
     required this.userDailyChallenges,
   });
+
+  @override
+  List<Object> get props => [
+    userProgress,
+    todayChallenges,
+    userDailyChallenges,
+  ];
 }
 
 final class UserProgressUpdated extends UserProgresState {
   final UserProgress userProgress;
 
   const UserProgressUpdated({required this.userProgress});
+
+  @override
+  List<Object> get props => [userProgress];
 }
 
 final class UserProgressError extends UserProgresState {
   final String message;
 
   const UserProgressError({required this.message});
+
+  @override
+  List<Object> get props => [message];
 }

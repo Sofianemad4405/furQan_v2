@@ -5,7 +5,7 @@ import 'dart:math';
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:furqan/core/di/get_it_service.dart';
+
 import 'package:furqan/core/entities/audio_entity.dart';
 import 'package:furqan/core/entities/surah_entity.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
@@ -14,6 +14,7 @@ import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart';
 import 'package:furqan/features/reading/presentation/widgets/all_session_stats.dart';
 import 'package:furqan/features/reading/presentation/widgets/verse_card.dart';
 import 'package:furqan/features/user_data/models/user_progress.dart';
+import 'package:furqan/core/models/verse_model.dart';
 import 'package:gap/gap.dart';
 import 'package:just_audio/just_audio.dart';
 
@@ -31,7 +32,6 @@ class _ReadingSurahState extends State<ReadingSurah> {
   final player = AudioPlayer();
   int ayahsRead = 0;
   int surahsRead = 0;
-  UserProgressCubit userProgressCubit = sl<UserProgressCubit>();
 
   List<AudioEntity> verseAudios = [];
   late Timer _timer;
@@ -55,50 +55,21 @@ class _ReadingSurahState extends State<ReadingSurah> {
         _seconds++;
       });
       if (_seconds % 60 == 0) {
-        final minutes = _seconds ~/ 60;
+        // final minutes = _seconds ~/ 60;
+        final userProgressCubit = context.read<UserProgressCubit>();
+        final currentProgress = userProgressCubit.state is UserProgressLoaded
+            ? (userProgressCubit.state as UserProgressLoaded).userProgress
+            : null;
+        final currentTotal = currentProgress?.readingMinutes ?? 0;
 
         await userProgressCubit.updateUserData({
-          'minutes_of_reading_quraan': minutes,
+          'reading_minutes': currentTotal + 1,
         });
 
-        logger.log("✅ Updated minutes in Supabase: $minutes");
+        logger.log("✅ Updated minutes in Supabase: ${currentTotal + 1}");
       }
     });
   }
-
-  // void addAyahToLikes(
-  //   int surahNo,
-  //   int ayahNumber,
-  //   UserProgress? currentProgress,
-  // ) {
-  //   logger.log("toggling");
-  //   final current = currentProgress;
-  //   final surahNoStr = surahNo.toString();
-
-  //   final mergedMap = <String, List<dynamic>>{};
-  //   current?.likedAyahs.forEach((key, value) {
-  //     mergedMap[key] = List<dynamic>.from(value);
-  //   });
-
-  //   mergedMap.putIfAbsent(surahNoStr, () => []);
-
-  //   final isLiked = mergedMap[surahNoStr]!.contains(ayahNumber);
-  //   logger.log("isLiked: $isLiked, surahNo: $surahNoStr");
-
-  //   if (isLiked) {
-  //     setState(() {
-  //       mergedMap[surahNoStr]!.remove(ayahNumber);
-  //     });
-  //   } else {
-  //     setState(() {
-  //       mergedMap[surahNoStr]!.add(ayahNumber);
-  //     });
-  //   }
-
-  //   logger.log(mergedMap.toString());
-
-  //   userProgressCubit.updateUserData({'liked_ayahs': mergedMap});
-  // }
 
   int verseHassanat(String verse) {
     return verse.length * 10;
@@ -116,9 +87,16 @@ class _ReadingSurahState extends State<ReadingSurah> {
     setState(() {
       _confettiController.play();
     });
+    final userProgressCubit = context.read<UserProgressCubit>();
+    //update user data
+    final currentProgress = userProgressCubit.state is UserProgressLoaded
+        ? (userProgressCubit.state as UserProgressLoaded).userProgress
+        : null;
+    final currentTotal = currentProgress?.surahsRead ?? 0;
+
     //update user data
     context.read<UserProgressCubit>().updateUserData({
-      'surahs_completed': surahsRead + 1,
+      'surahs_read': currentTotal + 1,
     });
   }
 
@@ -137,14 +115,15 @@ class _ReadingSurahState extends State<ReadingSurah> {
     UserProgress? currentProgress,
     ReadingCubit readingCubit,
   ) async {
+    final userProgressCubit = context.read<UserProgressCubit>();
     setState(() {
       if (ayahNumber <= widget.surah.totalAyah) {
         ayahNumber++;
         ayahsRead++;
       }
     });
-    userAyahsRead++;
-    userProgressCubit.updateUserData({"ayahs_read": userAyahsRead});
+    final currentTotalAyahs = currentProgress?.ayahsRead ?? 0;
+    userProgressCubit.updateUserData({"ayahs_read": currentTotalAyahs + 1});
     if (ayahNumber == widget.surah.totalAyah) {
       _onSurahCompleted();
       if (mounted) {
@@ -189,131 +168,170 @@ class _ReadingSurahState extends State<ReadingSurah> {
   Widget build(BuildContext context) {
     final readingCubit = context.read<ReadingCubit>();
 
+    final userProgressCubit = context.read<UserProgressCubit>();
     final currentProgress = (userProgressCubit.state is UserProgressLoaded)
         ? (userProgressCubit.state as UserProgressLoaded).userProgress
         : null;
 
-    return BlocBuilder<ThemeCubit, ThemeMode>(
-      builder: (context, state) {
-        return SingleChildScrollView(
-          child: Column(
-            children: [
-              const Gap(10),
-              AppBar(
-                backgroundColor: Colors.transparent,
-                elevation: 0,
-                titleSpacing: 0,
-                title: Row(
-                  children: [
-                    IconButton(
-                      iconSize: 18,
-                      icon: const Icon(Icons.arrow_back),
-                      onPressed: () {
-                        context
-                            .read<ReadingCubit>()
-                            .toggleToSurahSelectionMode();
+    return BlocListener<UserProgressCubit, UserProgresState>(
+      listener: (context, state) {
+        if (state is UserProgressError) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(state.message)));
+        }
+      },
+      child: BlocBuilder<ThemeCubit, ThemeMode>(
+        builder: (context, state) {
+          return SingleChildScrollView(
+            child: Column(
+              children: [
+                const Gap(10),
+                AppBar(
+                  backgroundColor: Colors.transparent,
+                  elevation: 0,
+                  titleSpacing: 0,
+                  title: Row(
+                    children: [
+                      IconButton(
+                        iconSize: 18,
+                        icon: const Icon(Icons.arrow_back),
+                        onPressed: () {
+                          context
+                              .read<ReadingCubit>()
+                              .toggleToSurahSelectionMode();
+                        },
+                      ),
+                      const SizedBox(width: 8),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Reading Mode",
+                            style: Theme.of(context).textTheme.headlineLarge
+                                ?.copyWith(color: const Color(0xff00B590)),
+                          ),
+                          Text(
+                            "Read the complete Surah",
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+
+                const Gap(20),
+
+                ///El headar bta3 elPage
+                AllSessionStats(seconds: _seconds, ayahsRead: ayahsRead),
+                const Gap(30),
+
+                ///ELcard ely feh elAyah
+                BlocBuilder<UserProgressCubit, UserProgresState>(
+                  builder: (context, state) {
+                    bool isLiked = false;
+                    if (state is UserProgressLoaded) {
+                      final likes = state.userProgress.likedAyahs;
+                      final surahKey = widget.surah.surahNo.toString();
+                      final surahData = likes[surahKey];
+
+                      if (surahData != null && surahData is Map) {
+                        final likedAyahs = surahData['liked_ayahs'];
+                        if (likedAyahs is List) {
+                          isLiked = likedAyahs.any((element) {
+                            if (element is Map) {
+                              return element['ayahNo'] == ayahNumber;
+                            }
+                            return false;
+                          });
+                        }
+                      }
+                    }
+                    return VerseCard(
+                      openSheet: () {},
+                      surah: widget.surah,
+                      ayahNumber: ayahNumber,
+                      player: player,
+                      verseAudios: verseAudios,
+                      isLiked: isLiked,
+                      toggleAyahToLikes: () {
+                        logger.log("toggling like for $ayahNumber");
+
+                        final verse = VerseModel(
+                          surahName: widget.surah.surahName,
+                          surahNameArabic: widget.surah.surahNameArabic,
+                          surahNameArabicLong: widget.surah.surahNameArabicLong,
+                          surahNameTranslation:
+                              widget.surah.surahNameTranslation,
+                          revelationPlace: widget.surah.revelationPlace,
+                          verseEnglish:
+                              widget.surah.english?[ayahNumber - 1] ?? "",
+                          verseArabic1:
+                              widget.surah.arabic1?[ayahNumber - 1] ?? "",
+                          verseArabic2:
+                              widget.surah.arabic2?[ayahNumber - 1] ?? "",
+                          totalAyah: widget.surah.totalAyah,
+                          ayahNo: ayahNumber,
+                          surahNo: widget.surah.surahNo,
+                          verseAudio: {}, // Audio not needed for likes
+                        );
+
+                        context.read<UserProgressCubit>().toggleAyahLike(verse);
                       },
+                    );
+                  },
+                ),
+                const Gap(20),
+
+                ///Previous w Next Ayah
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    ///Previous Ayah
+                    _buildNextOrPrevious(
+                      context: context,
+                      onTap: _previousAyahHandler,
+                      isPrevious: true,
                     ),
-                    const SizedBox(width: 8),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "Reading Mode",
-                          style: Theme.of(context).textTheme.headlineLarge
-                              ?.copyWith(color: const Color(0xff00B590)),
-                        ),
-                        Text(
-                          "Read the complete Surah",
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
+                    Text("$ayahNumber of ${widget.surah.totalAyah}"),
+
+                    ///Next Ayah
+                    _buildNextOrPrevious(
+                      context: context,
+                      onTap: () => _nextAyahHandler(
+                        ayahsRead,
+                        currentProgress,
+                        readingCubit,
+                      ),
+                      isPrevious: false,
                     ),
                   ],
                 ),
-              ),
+                const Gap(20),
 
-              const Gap(20),
-
-              ///El headar bta3 elPage
-              AllSessionStats(seconds: _seconds, ayahsRead: ayahsRead),
-              const Gap(30),
-
-              ///ELcard ely feh elAyah
-              BlocBuilder<UserProgressCubit, UserProgresState>(
-                builder: (context, state) {
-                  bool isLiked = false;
-                  if (state is UserProgressLoaded) {
-                    final likes = state.userProgress.likedAyahs;
-                    final surahKey = widget.surah.surahNo.toString();
-                    isLiked = likes[surahKey]?.contains(ayahNumber) ?? false;
-                  }
-                  return VerseCard(
-                    openSheet: () {},
-                    surah: widget.surah,
-                    ayahNumber: ayahNumber,
-                    player: player,
-                    verseAudios: verseAudios,
-                    isLiked: isLiked,
-                    toggleAyahToLikes: () {
-                      logger.log("toggling like for $ayahNumber");
-                      context.read<UserProgressCubit>().toggleAyahLike(
-                        widget.surah.surahNo,
-                        ayahNumber,
-                      );
-                    },
-                  );
-                },
-              ),
-              const Gap(20),
-
-              ///Previous w Next Ayah
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  ///Previous Ayah
-                  _buildNextOrPrevious(
-                    context: context,
-                    onTap: _previousAyahHandler,
-                    isPrevious: true,
-                  ),
-                  Text("$ayahNumber of ${widget.surah.totalAyah}"),
-
-                  ///Next Ayah
-                  _buildNextOrPrevious(
-                    context: context,
-                    onTap: () => _nextAyahHandler(
-                      ayahsRead,
-                      currentProgress,
-                      readingCubit,
-                    ),
-                    isPrevious: false,
-                  ),
-                ],
-              ),
-              const Gap(20),
-
-              ///Celebration When achieving target
-              ConfettiWidget(
-                confettiController: _confettiController,
-                blastDirectionality: BlastDirectionality.explosive,
-                blastDirection: -pi / 2,
-                emissionFrequency: .2,
-                numberOfParticles: 25,
-                gravity: 0.2,
-                colors: const [
-                  Colors.red,
-                  Colors.blue,
-                  Colors.green,
-                  Colors.orange,
-                  Colors.purple,
-                ],
-              ),
-              const Gap(200),
-            ],
-          ),
-        );
-      },
+                ///Celebration When achieving target
+                ConfettiWidget(
+                  confettiController: _confettiController,
+                  blastDirectionality: BlastDirectionality.explosive,
+                  blastDirection: -pi / 2,
+                  emissionFrequency: .2,
+                  numberOfParticles: 25,
+                  gravity: 0.2,
+                  colors: const [
+                    Colors.red,
+                    Colors.blue,
+                    Colors.green,
+                    Colors.orange,
+                    Colors.purple,
+                  ],
+                ),
+                const Gap(200),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }
@@ -324,15 +342,6 @@ Widget _buildNextOrPrevious({
   required bool isPrevious,
 }) {
   return GestureDetector(
-    // onTap: () {
-    //   if (ayahNumber > 1) {
-    //     setState(() {
-    //       ayahNumber--;
-    //     });
-    //   } else if (ayahNumber == 1) {
-    //     context.read<ReadingCubit>().toggleToSurahSelectionMode();
-    //   }
-    // },
     onTap: onTap,
     child: Container(
       decoration: BoxDecoration(

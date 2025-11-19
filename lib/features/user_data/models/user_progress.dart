@@ -1,3 +1,5 @@
+import 'package:furqan/features/home/presentation/models/today_stats.dart';
+
 class UserProgress {
   final String userId;
   final int totalHassanat;
@@ -10,8 +12,21 @@ class UserProgress {
   final int bestStreak;
   final List<int> surahsReadIds;
   final Map<String, Map<String, int>> dailyChallenges;
-  final Map<String, Map<String, dynamic>> weeklyHassanat;
+  final Map<String, TodayStats> weeklyHassanat;
+  final bool showTranslation;
+  final String fontSize;
+  final String arabicFont;
+  final String selectedReciterId;
+  final bool autoPlay;
+  final bool notificationsPrayer;
+  final bool notificationsReading;
+  final bool notificationsChallenges;
+
+  final String? userName;
+  final String? email;
+  final String? bio;
   final Map<String, dynamic> likedAyahs;
+  final String? profileImage;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -29,11 +44,24 @@ class UserProgress {
     this.dailyChallenges = const {},
     this.weeklyHassanat = const {},
     this.likedAyahs = const {},
+    this.profileImage,
+    this.userName,
+    this.email,
+    this.bio,
+    this.showTranslation = true,
+    this.fontSize = 'medium',
+    this.arabicFont = 'amiri',
+    this.selectedReciterId = '1',
+    this.autoPlay = true,
+    this.notificationsPrayer = true,
+    this.notificationsReading = true,
+    this.notificationsChallenges = false,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) : createdAt = createdAt ?? DateTime.now(),
        updatedAt = updatedAt ?? DateTime.now();
 
+  // ---------------------- COPYWITH ----------------------
   UserProgress copyWith({
     String? userId,
     int? totalHassanat,
@@ -46,8 +74,20 @@ class UserProgress {
     int? bestStreak,
     List<int>? surahsReadIds,
     Map<String, Map<String, int>>? dailyChallenges,
-    Map<String, Map<String, dynamic>>? weeklyHassanat,
+    Map<String, TodayStats>? weeklyHassanat,
     Map<String, dynamic>? likedAyahs,
+    String? profileImage,
+    String? userName,
+    String? email,
+    String? bio,
+    bool? showTranslation,
+    String? fontSize,
+    String? arabicFont,
+    String? selectedReciterId,
+    bool? autoPlay,
+    bool? notificationsPrayer,
+    bool? notificationsReading,
+    bool? notificationsChallenges,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -65,13 +105,26 @@ class UserProgress {
       dailyChallenges: dailyChallenges ?? this.dailyChallenges,
       weeklyHassanat: weeklyHassanat ?? this.weeklyHassanat,
       likedAyahs: likedAyahs ?? this.likedAyahs,
+      profileImage: profileImage ?? this.profileImage,
+      userName: userName ?? this.userName,
+      email: email ?? this.email,
+      bio: bio ?? this.bio,
+      showTranslation: showTranslation ?? this.showTranslation,
+      fontSize: fontSize ?? this.fontSize,
+      arabicFont: arabicFont ?? this.arabicFont,
+      selectedReciterId: selectedReciterId ?? this.selectedReciterId,
+      autoPlay: autoPlay ?? this.autoPlay,
+      notificationsPrayer: notificationsPrayer ?? this.notificationsPrayer,
+      notificationsReading: notificationsReading ?? this.notificationsReading,
+      notificationsChallenges:
+          notificationsChallenges ?? this.notificationsChallenges,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? DateTime.now(),
     );
   }
 
+  // ---------------------- FROM JSON ----------------------
   factory UserProgress.fromJson(Map<String, dynamic> json) {
-    // helper: parse map-like dynamic to Map<String, Map<String,int>>
     Map<String, Map<String, int>> _parseDaily(dynamic raw) {
       final Map<String, Map<String, int>> out = {};
       if (raw is Map) {
@@ -85,52 +138,20 @@ class UserProgress {
             });
           }
         });
-      } else if (raw is List) {
-        for (var item in raw) {
-          if (item is Map) {
-            // common shapes: { "name": "...", "count": 3 } or { "challengeId": count }
-            if (item.containsKey('name') && item.containsKey('completed')) {
-              final name = item['name'].toString();
-              final completed = (item['completed'] is num)
-                  ? (item['completed'] as num).toInt()
-                  : int.tryParse(item['completed']?.toString() ?? '') ?? 0;
-              out[name] = {'completed': completed};
-            } else if (item.length == 1) {
-              final k = item.keys.first.toString();
-              final v = item.values.first;
-              final intVal = (v is num)
-                  ? v.toInt()
-                  : int.tryParse(v?.toString() ?? '') ?? 0;
-              out[k] = {'count': intVal};
-            }
-          }
-        }
       }
       return out;
     }
 
-    Map<String, Map<String, dynamic>> _parseWeekly(dynamic raw) {
-      final Map<String, Map<String, dynamic>> out = {};
+    Map<String, TodayStats> _parseWeekly(dynamic raw) {
+      final Map<String, TodayStats> out = {};
       if (raw is Map) {
         raw.forEach((k, v) {
           if (v is Map) {
-            out[k.toString()] = Map<String, dynamic>.from(v);
+            out[k.toString()] = TodayStats.fromJson(v.cast<String, dynamic>());
           } else {
-            out[k.toString()] = {'value': v};
+            out[k.toString()] = TodayStats.fromJson({});
           }
         });
-      } else if (raw is List) {
-        for (var item in raw) {
-          if (item is Map) {
-            if (item.containsKey('day')) {
-              final key = item['day'].toString();
-              out[key] = Map<String, dynamic>.from(item);
-            } else if (item.length == 1) {
-              final k = item.keys.first.toString();
-              out[k] = {'value': item.values.first};
-            }
-          }
-        }
       }
       return out;
     }
@@ -182,11 +203,24 @@ class UserProgress {
       dailyChallenges: _parseDaily(json['today_challenges']),
       weeklyHassanat: _parseWeekly(json['weekly_hassanat']),
       likedAyahs: Map<String, dynamic>.from(json['liked_ayahs'] ?? {}),
+      profileImage: json['profile_image']?.toString(),
+      userName: json['user_name']?.toString(),
+      email: json['email']?.toString(),
+      bio: json['bio']?.toString(),
+      showTranslation: json['show_translation'] ?? true,
+      fontSize: json['font_size'] ?? 'medium',
+      arabicFont: json['arabic_font'] ?? 'amiri',
+      selectedReciterId: json['selected_reciter_id'] ?? '1',
+      autoPlay: json['auto_play'] ?? true,
+      notificationsPrayer: json['notifications_prayer'] ?? true,
+      notificationsReading: json['notifications_reading'] ?? true,
+      notificationsChallenges: json['notifications_challenges'] ?? false,
       createdAt: _parseDate(json['created_at'], DateTime.now()),
       updatedAt: _parseDate(json['updated_at'], DateTime.now()),
     );
   }
 
+  // ---------------------- TO JSON ----------------------
   Map<String, dynamic> toJson() {
     return {
       'user_id': userId,
@@ -202,10 +236,20 @@ class UserProgress {
       'today_challenges': dailyChallenges.map(
         (k, v) => MapEntry(k, v.map((ik, iv) => MapEntry(ik.toString(), iv))),
       ),
-      'weekly_hassanat': weeklyHassanat.map(
-        (k, v) => MapEntry(k, Map<String, dynamic>.from(v)),
-      ),
+      'weekly_hassanat': weeklyHassanat.map((k, v) => MapEntry(k, v.toJson())),
       'liked_ayahs': likedAyahs,
+      'profile_image': profileImage,
+      'user_name': userName,
+      'email': email,
+      'bio': bio,
+      'show_translation': showTranslation,
+      'font_size': fontSize,
+      'arabic_font': arabicFont,
+      'selected_reciter_id': selectedReciterId,
+      'auto_play': autoPlay,
+      'notifications_prayer': notificationsPrayer,
+      'notifications_reading': notificationsReading,
+      'notifications_challenges': notificationsChallenges,
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt.toIso8601String(),
     };

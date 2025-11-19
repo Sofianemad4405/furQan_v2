@@ -8,7 +8,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:furqan/app/root_page.dart';
 import 'package:furqan/features/auth/data/models/user_data.dart';
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
-import 'package:furqan/features/auth/presentation/screens/email_verification_screen.dart';
 import 'package:furqan/features/auth/presentation/screens/reset_password_screen.dart';
 import 'package:gap/gap.dart';
 import 'package:iconsax/iconsax.dart';

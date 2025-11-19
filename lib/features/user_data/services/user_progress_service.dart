@@ -1,7 +1,12 @@
 import 'dart:developer';
+import 'dart:io';
 
+import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/features/home/presentation/models/today_stats.dart';
 import 'package:furqan/features/stats/data/models/achievement.dart';
 import 'package:furqan/features/stats/data/models/user_achievement.dart';
+import 'package:furqan/features/stats/data/models/weekly_progress.dart';
+import 'package:furqan/features/stats/data/utils/helpers.dart';
 import 'package:furqan/features/user_data/models/daily_challenge_model.dart';
 import 'package:furqan/features/user_data/models/user_daily_challenge.dart';
 import 'package:furqan/features/user_data/models/user_progress.dart';
@@ -9,7 +14,7 @@ import 'package:furqan/features/user_data/services/user_progress_service_abstrac
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class UserProgressService implements UserProgressServiceAbstract {
-  final supabase = Supabase.instance.client;
+  final supabase = sl<SupabaseClient>();
 
   @override
   Future<void> updateUserProgress(
@@ -27,6 +32,18 @@ class UserProgressService implements UserProgressServiceAbstract {
         .eq('user_id', userId)
         .maybeSingle();
 
+    // Fetch profile image from users table
+    final userResult = await supabase
+        .from('users')
+        .select('profile_image')
+        .eq('id', userId)
+        .maybeSingle();
+
+    String? profileImage;
+    if (userResult != null) {
+      profileImage = userResult['profile_image'];
+    }
+
     if (result == null) {
       // final currentMonth =
       //     '${DateTime.now().year}-${DateTime.now().month.toString().padLeft(2, '0')}';
@@ -39,9 +56,19 @@ class UserProgressService implements UserProgressServiceAbstract {
           .select()
           .maybeSingle();
       log('inserted: $inserted');
-      return UserProgress.fromJson(inserted!);
+
+      final data = Map<String, dynamic>.from(inserted!);
+      if (profileImage != null) {
+        data['profile_image'] = profileImage;
+      }
+      return UserProgress.fromJson(data);
     }
-    return UserProgress.fromJson(result);
+
+    final data = Map<String, dynamic>.from(result);
+    if (profileImage != null) {
+      data['profile_image'] = profileImage;
+    }
+    return UserProgress.fromJson(data);
   }
 
   @override
@@ -74,5 +101,90 @@ class UserProgressService implements UserProgressServiceAbstract {
         .select()
         .eq('user_id', userId);
     return result.map((e) => UserAchievement.fromJson(e)).toList();
+  }
+
+  @override
+  Future<List<WeeklyProgress>> fetchUserWeeklyProgress(String userId) async {
+    try {
+      final response = await supabase
+          .from('user_progress')
+          .select('weekly_hassanat')
+          .eq('user_id', userId)
+          .single();
+
+      final Map<String, dynamic> weeklyData = response['weekly_hassanat'] ?? {};
+
+      List<WeeklyProgress> weeklyProgress = [];
+
+      for (int i = 6; i >= 0; i--) {
+        final date = DateTime.now().subtract(Duration(days: i));
+        final formattedDate =
+            "${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}";
+
+        final data = weeklyData[formattedDate];
+
+        weeklyProgress.add(
+          WeeklyProgress(
+            day: data?['day_name'] ?? _getDayName(date),
+            hasanat: data?['hassanat'] ?? 0,
+            time: data?['time'] ?? 0,
+          ),
+        );
+      }
+
+      return weeklyProgress;
+    } catch (e) {
+      print("Error fetching weekly progress: $e");
+      return [];
+    }
+  }
+
+  String _getDayName(DateTime date) {
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    return days[date.weekday - 1];
+  }
+
+  @override
+  Future<TodayStats> fetchUserTodayStats(String userId) async {
+    final response = await supabase
+        .from('user_progress')
+        .select('weekly_hassanat')
+        .eq('user_id', userId)
+        .single();
+
+    final Map<String, dynamic> weeklyData = response['weekly_hassanat'] ?? {};
+    final todayKey = getTodayKey();
+    final todayData = weeklyData[todayKey] ?? {};
+
+    return TodayStats.fromJson({
+      'hassanat': todayData['hassanat'] ?? 0,
+      'reading_minutes': todayData['reading_minutes'] ?? 0,
+      'surahs_read': todayData['surahs_read'] ?? 0,
+    });
+  }
+
+  Future<String> uploadProfileImage(String userId, File imageFile) async {
+    final fileExt = imageFile.path.split('.').last;
+    final fileName =
+        '$userId/profile_image_${DateTime.now().millisecondsSinceEpoch}.$fileExt';
+    final filePath = fileName;
+
+    await supabase.storage
+        .from('avatars')
+        .upload(
+          filePath,
+          imageFile,
+          fileOptions: const FileOptions(upsert: true),
+        );
+
+    final imageUrl = supabase.storage.from('avatars').getPublicUrl(filePath);
+    return imageUrl;
+  }
+
+  Future<void> updateUserProfileImage(String userId, String imageUrl) async {
+    await supabase
+        .from('users')
+        .update({'profile_image': imageUrl})
+        .eq('id', userId);
   }
 }

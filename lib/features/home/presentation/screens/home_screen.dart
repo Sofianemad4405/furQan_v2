@@ -13,6 +13,7 @@ import 'package:furqan/features/home/presentation/widgets/home_stats.dart';
 import 'package:furqan/features/home/presentation/widgets/main_challenges_grid_view.dart';
 import 'package:furqan/features/home/presentation/widgets/today.dart';
 import 'package:furqan/features/home/presentation/widgets/today_challenges_list_view.dart';
+import 'package:furqan/features/stats/data/utils/helpers.dart';
 import 'package:gap/gap.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -31,9 +32,7 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void initState() {
     super.initState();
-
     context.read<UserProgressCubit>().init();
-
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 800),
@@ -86,7 +85,10 @@ class _HomeScreenState extends State<HomeScreen>
                           const Gap(40),
 
                           //// Home Stats
-                          HomeStats(userProgress: state.userProgress),
+                          HomeStats(
+                            userProgress: state.userProgress,
+                            today: getTodayKey(),
+                          ),
                           const Gap(30),
 
                           ///Today Challenges List View
@@ -121,7 +123,7 @@ class _HomeScreenState extends State<HomeScreen>
                                 challengeDesc:
                                     '${state.userProgress.duasRecited} recited today',
                               ),
-                              //                               ✨
+                              // ✨
                               // Adhkar
                               // Daily remembrance
                               MainChallenge(
@@ -129,7 +131,7 @@ class _HomeScreenState extends State<HomeScreen>
                                 challengeName: 'Adhkar',
                                 challengeDesc: 'Daily remembrance',
                               ),
-                              //                               🕌
+                              // 🕌
                               // Prayer Times
                               // Next: Asr in 1h 38m
                               MainChallenge(

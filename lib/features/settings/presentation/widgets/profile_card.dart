@@ -1,3 +1,5 @@
+import 'dart:developer';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:furqan/features/settings/presentation/widgets/profile_badge.dart';
 
@@ -51,19 +53,33 @@ class ProfileCard extends StatelessWidget {
                       color: Colors.white.withOpacity(0.3),
                       width: 3,
                     ),
+                    image: (userPhoto != null && userPhoto!.isNotEmpty)
+                        ? DecorationImage(
+                            image: userPhoto!.startsWith('http')
+                                ? NetworkImage(userPhoto!)
+                                : FileImage(_getFile(userPhoto!))
+                                      as ImageProvider,
+                            fit: BoxFit.cover,
+                            onError: (exception, stackTrace) {
+                              log("Error loading profile image: $exception");
+                            },
+                          )
+                        : null,
                   ),
-                  child: userPhoto != null
-                      ? CircleAvatar(backgroundImage: NetworkImage(userPhoto!))
-                      : const Center(
+                  child: userPhoto == null
+                      ? Center(
                           child: Text(
-                            'U',
-                            style: TextStyle(
+                            userName?.isNotEmpty == true
+                                ? userName![0].toUpperCase()
+                                : 'U',
+                            style: const TextStyle(
                               fontSize: 28,
                               fontWeight: FontWeight.bold,
                               color: Colors.white,
                             ),
                           ),
-                        ),
+                        )
+                      : null,
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -105,5 +121,17 @@ class ProfileCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  File _getFile(String path) {
+    try {
+      if (path.startsWith('file://')) {
+        return File(Uri.parse(path).toFilePath());
+      }
+      return File(path);
+    } catch (e) {
+      log('Error parsing file path: $path, error: $e');
+      return File(path);
+    }
   }
 }

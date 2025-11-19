@@ -26,6 +26,14 @@ class Prefs {
     await _prefs.setString(_keyUserId, userId);
   }
 
+  Future<void> saveUserName(String name) async {
+    await _prefs.setString(_keyName, name);
+  }
+
+  Future<void> saveUserEmail(String email) async {
+    await _prefs.setString(_keyEmail, email);
+  }
+
   Future<void> saveThemeMode(String themeMode) async {
     await _prefs.setString(_keyThemeMode, themeMode);
   }
@@ -34,7 +42,6 @@ class Prefs {
   String? get email => _prefs.getString(_keyEmail);
   String? get photo => _prefs.getString(_keyPhoto);
   String get themeMode => _prefs.getString(_keyThemeMode) ?? "dark";
-  // bool get isLoggedIn => _prefs.getBool(_keyIsLoggedIn) ?? false;
 
   Future<bool> isLoggedIn() async {
     return _prefs.getBool(_keyIsLoggedIn) ?? false;
@@ -52,4 +59,47 @@ class Prefs {
       _prefs.getInt(_keyReadingModeDefaultReciter) ?? 1;
 
   String? get userId => _prefs.getString(_keyUserId);
+
+  Future<void> saveShowTranslation(bool value) async {
+    await _prefs.setBool('show_translation', value);
+  }
+
+  bool get showTranslation => _prefs.getBool('show_translation') ?? true;
+
+  Future<void> saveAutoPlay(bool value) async {
+    await _prefs.setBool('auto_play', value);
+  }
+
+  bool get autoPlay => _prefs.getBool('auto_play') ?? true;
+
+  Future<void> saveNotificationsPrayer(bool value) async {
+    await _prefs.setBool('notifications_prayer', value);
+  }
+
+  bool get notificationsPrayer =>
+      _prefs.getBool('notifications_prayer') ?? true;
+
+  Future<void> saveNotificationsReading(bool value) async {
+    await _prefs.setBool('notifications_reading', value);
+  }
+
+  bool get notificationsReading =>
+      _prefs.getBool('notifications_reading') ?? true;
+
+  Future<void> saveNotificationsChallenges(bool value) async {
+    await _prefs.setBool('notifications_challenges', value);
+  }
+
+  bool get notificationsChallenges =>
+      _prefs.getBool('notifications_challenges') ?? false;
+
+  Future<void> saveLanguage(String value) async {
+    await _prefs.setString('language', value);
+  }
+
+  String get language => _prefs.getString('language') ?? 'english';
+
+  Future<void> savePhoto(String photoUrl) async {
+    await _prefs.setString(_keyPhoto, photoUrl);
+  }
 }

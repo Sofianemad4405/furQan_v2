@@ -1,49 +1,60 @@
 import 'package:flutter/material.dart';
-import 'package:furqan/features/settings/data/models/liked_ayah.dart';
+import 'package:furqan/core/models/verse_model.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart';
 
 class LikedAyahsList extends StatefulWidget {
-  const LikedAyahsList({Key? key}) : super(key: key);
+  const LikedAyahsList({super.key, required this.likedAyahs});
+  final Map<String, dynamic> likedAyahs;
 
   @override
   State<LikedAyahsList> createState() => _LikedAyahsListState();
 }
 
 class _LikedAyahsListState extends State<LikedAyahsList> {
-  final List<LikedAyah> _likedAyahs = [
-    LikedAyah(
-      id: '1',
-      surahName: 'Al-Baqarah',
-      ayahNumber: 255,
-      arabicText:
-          'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ',
-      translation:
-          'Allah - there is no deity except Him, the Ever-Living, the Sustainer of existence. Neither drowsiness overtakes Him nor sleep.',
-      likedAt: DateTime.now().subtract(const Duration(days: 2)),
-    ),
-    LikedAyah(
-      id: '2',
-      surahName: 'Ar-Rahman',
-      ayahNumber: 13,
-      arabicText: 'فَبِأَيِّ آلَاءِ رَبِّكُمَا تُكَذِّبَانِ',
-      translation: 'So which of the favors of your Lord would you deny?',
-      likedAt: DateTime.now().subtract(const Duration(days: 5)),
-    ),
-  ];
-
+  List<VerseModel> _likedAyahs = [];
   String? _expandedAyahId;
   bool _showClearDialog = false;
 
-  void _removeLike(String id) {
-    setState(() {
-      _likedAyahs.removeWhere((ayah) => ayah.id == id);
-    });
+  @override
+  void initState() {
+    super.initState();
+    _parseLikedAyahs();
   }
 
-  void _clearAll() {
+  @override
+  void didUpdateWidget(covariant LikedAyahsList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.likedAyahs != widget.likedAyahs) {
+      _parseLikedAyahs();
+    }
+  }
+
+  void _parseLikedAyahs() {
+    final List<VerseModel> ayahs = [];
+    widget.likedAyahs.forEach((surahKey, surahData) {
+      if (surahData is Map && surahData.containsKey('liked_ayahs')) {
+        final list = surahData['liked_ayahs'];
+        if (list is List) {
+          for (var item in list) {
+            try {
+              if (item is Map<String, dynamic>) {
+                ayahs.add(VerseModel.fromJson(item));
+              } else if (item is Map) {
+                ayahs.add(VerseModel.fromJson(Map<String, dynamic>.from(item)));
+              }
+            } catch (e) {
+              // Handle parsing error
+              debugPrint("Error parsing ayah: $e");
+            }
+          }
+        }
+      }
+    });
+
     setState(() {
-      _likedAyahs.clear();
-      _showClearDialog = false;
+      _likedAyahs = ayahs;
     });
   }
 
@@ -55,6 +66,21 @@ class _LikedAyahsListState extends State<LikedAyahsList> {
     if (difference == 1) return 'Yesterday';
     if (difference < 7) return '$difference days ago';
     return '${date.day}/${date.month}/${date.year}';
+  }
+
+  // Note: This only removes from local view.
+  // Real removal should happen via a callback or Cubit method if we want it to persist/propagate up.
+  // However, since the parent passes the map, we can't easily modify it here without a callback.
+  // For now, we assume the user will implement the removal logic in the parent or we just hide it.
+  void _removeAyah(VerseModel verse) {
+    context.read<UserProgressCubit>().toggleAyahLike(verse);
+  }
+
+  void _clearAll() {
+    setState(() {
+      _likedAyahs.clear();
+      _showClearDialog = false;
+    });
   }
 
   @override
@@ -123,135 +149,142 @@ class _LikedAyahsListState extends State<LikedAyahsList> {
             ],
           ),
           const SizedBox(height: 16),
-          SizedBox(
-            height: 500,
-            child: ListView.builder(
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: _likedAyahs.length,
-              itemBuilder: (context, index) {
-                final ayah = _likedAyahs[index];
-                final isExpanded = _expandedAyahId == ayah.id;
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: isDark
-                          ? [const Color(0xFF1F2937), const Color(0x4DEC4899)]
-                          : [const Color(0xFFFFFFFF), const Color(0xFFFCE7F3)],
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: isDark
-                          ? const Color(0x33EC4899)
-                          : const Color(0xFFFCE7F3),
-                    ),
+          ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: _likedAyahs.length,
+            itemBuilder: (context, index) {
+              final ayah = _likedAyahs[index];
+              final ayahId = "${ayah.surahNo}-${ayah.ayahNo}";
+              final isExpanded = _expandedAyahId == ayahId;
+
+              return Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: isDark
+                        ? [const Color(0xFF1F2937), const Color(0x4DEC4899)]
+                        : [const Color(0xFFFFFFFF), const Color(0xFFFCE7F3)],
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFFCE7F3),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.book,
-                                    size: 12,
-                                    color: Colors.pink,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    ayah.surahName,
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      color: Colors.pink,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            IconButton(
-                              onPressed: () => _removeLike(ayah.id),
-                              icon: const Icon(
-                                Icons.favorite,
-                                color: Colors.pink,
-                              ),
-                              padding: EdgeInsets.zero,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              _expandedAyahId = isExpanded ? null : ayah.id;
-                            });
-                          },
-                          child: Text(
-                            ayah.arabicText,
-                            textDirection: TextDirection.rtl,
-                            maxLines: isExpanded ? null : 2,
-                            style: const TextStyle(fontSize: 16, height: 1.8),
-                          ),
-                        ),
-                        if (isExpanded) ...[
-                          const SizedBox(height: 12),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: isDark
+                        ? const Color(0x33EC4899)
+                        : const Color(0xFFFCE7F3),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
                           Container(
-                            padding: const EdgeInsets.all(12),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFD1FAE5),
+                              color: const Color(0xFFFCE7F3),
                               borderRadius: BorderRadius.circular(8),
                             ),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.book,
+                                  size: 12,
+                                  color: Colors.pink,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  "${ayah.surahName} • ${ayah.ayahNo}",
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: Colors.pink,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: () => _removeAyah(ayah),
+                            icon: const Icon(
+                              Icons.favorite,
+                              color: Colors.pink,
+                            ),
+                            padding: EdgeInsets.zero,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            _expandedAyahId = isExpanded ? null : ayahId;
+                          });
+                        },
+                        child: Text(
+                          ayah.verseArabic1,
+                          textDirection: TextDirection.rtl,
+                          maxLines: isExpanded ? null : 2,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            height: 1.8,
+                            fontFamily: 'Amiri',
+                          ),
+                        ),
+                      ),
+                      if (isExpanded) ...[
+                        const SizedBox(height: 12),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFD1FAE5),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            ayah.verseEnglish,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 12),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          // We don't have likedAt in VerseModel, so we might need to pass it separately or ignore it for now.
+                          // Or we can try to find it in the original map if we really need it.
+                          // For now, just showing "Liked"
+                          const Text(
+                            'Liked',
+                            style: TextStyle(fontSize: 10, color: Colors.grey),
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              setState(() {
+                                _expandedAyahId = isExpanded ? null : ayahId;
+                              });
+                            },
                             child: Text(
-                              ayah.translation,
-                              style: const TextStyle(fontSize: 13),
+                              isExpanded ? 'Show less' : 'Show more',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: Colors.pink,
+                              ),
                             ),
                           ),
                         ],
-                        const SizedBox(height: 12),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Liked ${_formatDate(ayah.likedAt)}',
-                              style: const TextStyle(
-                                fontSize: 10,
-                                color: Colors.grey,
-                              ),
-                            ),
-                            TextButton(
-                              onPressed: () {
-                                setState(() {
-                                  _expandedAyahId = isExpanded ? null : ayah.id;
-                                });
-                              },
-                              child: Text(
-                                isExpanded ? 'Show less' : 'Show more',
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  color: Colors.pink,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                );
-              },
-            ),
+                ),
+              );
+            },
           ),
           if (_showClearDialog)
             Dialog(

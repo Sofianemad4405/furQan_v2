@@ -18,6 +18,8 @@ import 'package:furqan/features/home/presentation/screens/prayer_times/data/pray
 import 'package:furqan/features/home/presentation/screens/prayer_times/domain/prayer_times_repo_abstract.dart';
 import 'package:furqan/features/home/presentation/screens/prayer_times/domain/prayer_times_repo_impl.dart';
 import 'package:furqan/features/home/presentation/screens/prayer_times/presentation/cubit/prayer_times_cubit.dart';
+import 'package:furqan/features/settings/presentation/cubit/settings_cubit.dart';
+
 import 'package:furqan/features/reading/data/reading_data_source.dart';
 import 'package:furqan/features/reading/domain/reading_repo.dart';
 import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart';
@@ -91,6 +93,7 @@ Future<void> init() async {
   sl.registerLazySingleton<StatsCubit>(
     () => StatsCubit(sl<UserDataController>(), sl<Prefs>()),
   );
+  sl.registerLazySingleton<SettingsCubit>(() => SettingsCubit(sl<Prefs>()));
 }
 
 Future<void> setupLocator() async {

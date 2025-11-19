@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -13,6 +14,7 @@ import 'package:furqan/features/home/presentation/widgets/app_bar.dart';
 import 'package:furqan/features/reading/presentation/screens/reading_page.dart';
 import 'package:furqan/features/search/presentation/screens/search_page.dart';
 import 'package:furqan/features/settings/presentation/screens/settings_screen.dart';
+import 'package:furqan/features/stats/data/utils/helpers.dart';
 import 'package:furqan/features/stats/presentation/screens/stats_page.dart';
 import 'package:furqan/features/user_data/models/user_progress.dart';
 
@@ -59,6 +61,9 @@ class _RootPageState extends State<RootPage> {
     setState(() {
       userProgress = progress;
     });
+    log(
+      'Loaded user progress: ${userProgress?.weeklyHassanat[getTodayKey()]?.hassanat}',
+    );
   }
 
   @override

@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -19,9 +17,7 @@ class RealTimeSubscription {
           table: 'user_progress',
           callback: (payload) {
             final data = payload.newRecord;
-            if (data != null) {
-              onUpdate(data);
-            }
+            onUpdate(data);
           },
         )
         .subscribe();

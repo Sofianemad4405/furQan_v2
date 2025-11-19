@@ -8,8 +8,9 @@ import 'package:furqan/features/user_data/models/user_progress.dart';
 import 'package:gap/gap.dart';
 
 class HomeStats extends StatelessWidget {
-  const HomeStats({super.key, required this.userProgress});
+  const HomeStats({super.key, required this.userProgress, required this.today});
   final UserProgress userProgress;
+  final String today;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +29,8 @@ class HomeStats extends StatelessWidget {
                 statModel: StatModel(
                   label: "Hasanat",
                   icon: "🌙",
-                  number: userProgress.totalHassanat,
+                  number:
+                      userProgress.weeklyHassanat[today]?.hassanat.toInt() ?? 0,
                 ),
                 gradientColors: [
                   colors.hassanat['background']!,
@@ -40,6 +42,17 @@ class HomeStats extends StatelessWidget {
               ),
             ),
             const Gap(20),
+            /* {'12:11:25':{
+            day_name:"wed",
+            "hassanat":120,
+            "reading_minutes":20,
+            "Surahs_read":3,
+            },{'13:11:25':{
+            day_name:"thurs",
+            "hassanat":120,
+            "reading_minutes":20,
+            "Surahs_read":3,
+            }}*/
 
             ///Surahs Stats
             Expanded(
@@ -48,7 +61,10 @@ class HomeStats extends StatelessWidget {
                 statModel: StatModel(
                   label: "Surahs",
                   icon: "📖",
-                  number: userProgress.surahsRead,
+                  number:
+                      userProgress.weeklyHassanat[today]?.surahsCompleted
+                          .toInt() ??
+                      10,
                 ),
                 gradientColors: [
                   colors.surahs['background']!,
@@ -68,7 +84,10 @@ class HomeStats extends StatelessWidget {
                 statModel: StatModel(
                   label: "Minutes",
                   icon: "⏱️",
-                  number: userProgress.readingMinutes,
+                  number:
+                      userProgress.weeklyHassanat[today]?.readingTimeMinutes
+                          .toInt() ??
+                      20,
                 ),
                 gradientColors: [
                   colors.minutes['background']!,

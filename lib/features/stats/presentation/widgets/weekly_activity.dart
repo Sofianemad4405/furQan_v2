@@ -60,28 +60,45 @@ class WeeklyActivity extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: weeklyProgress.map((day) {
-                  final barHeight = (day.hasanat / maxHassanat * 80).clamp(
-                    4.0,
-                    80.0,
-                  );
+                  final barHeight = maxHassanat > 0
+                      ? (day.hasanat / maxHassanat * 80).clamp(4.0, 80.0)
+                      : 4.0;
                   return Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
-                          Container(
-                            height: barHeight,
-                            decoration: const BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.bottomCenter,
-                                end: Alignment.topCenter,
-                                colors: [Color(0xFF10B981), Color(0xFF34D399)],
-                              ),
-                              borderRadius: BorderRadius.vertical(
-                                top: Radius.circular(4),
-                              ),
+                          TweenAnimationBuilder<double>(
+                            tween: Tween<double>(
+                              begin: 0,
+                              end: maxHassanat > 0
+                                  ? (day.hasanat / maxHassanat * 80).clamp(
+                                      4.0,
+                                      80.0,
+                                    )
+                                  : 4.0,
                             ),
+                            duration: const Duration(milliseconds: 600),
+                            curve: Curves.easeOutCubic,
+                            builder: (context, value, child) {
+                              return Container(
+                                height: barHeight,
+                                decoration: const BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.bottomCenter,
+                                    end: Alignment.topCenter,
+                                    colors: [
+                                      Color(0xFF10B981),
+                                      Color(0xFF34D399),
+                                    ],
+                                  ),
+                                  borderRadius: BorderRadius.vertical(
+                                    top: Radius.circular(4),
+                                  ),
+                                ),
+                              );
+                            },
                           ),
                           const SizedBox(height: 8),
                           Text(

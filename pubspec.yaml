@@ -41,6 +41,7 @@ dependencies:
   hive_flutter: ^1.1.0
   http: ^1.1.0
   iconsax: ^0.0.8
+  image_picker: ^1.2.1
   intl: ^0.18.1
   json_annotation: ^4.9.0
   just_audio: ^0.9.36
