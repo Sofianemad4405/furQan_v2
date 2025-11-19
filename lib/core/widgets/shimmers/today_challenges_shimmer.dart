@@ -13,9 +13,42 @@ class TodayChallengesShimmer extends StatelessWidget {
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         itemBuilder: (context, index) {
-          return const Padding(
-            padding: EdgeInsets.only(top: 16),
-            child: ShimmerContainer(height: 100),
+          return Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: Container(
+              height: 120,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.grey.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      ShimmerContainer(height: 40, width: 40, borderRadius: 12),
+                      SizedBox(width: 12),
+                      ShimmerContainer(height: 20, width: 150, borderRadius: 4),
+                      Spacer(),
+                      ShimmerContainer(height: 14, width: 40, borderRadius: 4),
+                    ],
+                  ),
+                  SizedBox(height: 16),
+                  ShimmerContainer(
+                    height: 14,
+                    width: double.infinity,
+                    borderRadius: 4,
+                  ),
+                  SizedBox(height: 16),
+                  ShimmerContainer(
+                    height: 6,
+                    width: double.infinity,
+                    borderRadius: 3,
+                  ),
+                ],
+              ),
+            ),
           );
         },
       ),

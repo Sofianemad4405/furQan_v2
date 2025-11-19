@@ -40,8 +40,13 @@ class UserProgressService implements UserProgressServiceAbstract {
         .maybeSingle();
 
     String? profileImage;
-    if (userResult != null) {
-      profileImage = userResult['profile_image'];
+    if (userResult != null && userResult['profile_image'] != null) {
+      final String path = userResult['profile_image'];
+      if (!path.startsWith('http')) {
+        profileImage = supabase.storage.from('avatars').getPublicUrl(path);
+      } else {
+        profileImage = path;
+      }
     }
 
     if (result == null) {
@@ -176,7 +181,12 @@ class UserProgressService implements UserProgressServiceAbstract {
           imageFile,
           fileOptions: const FileOptions(upsert: true),
         );
+    await supabase
+        .from('users')
+        .update({'profile_image': filePath})
+        .eq('id', userId);
 
+    // Use getPublicUrl for public buckets
     final imageUrl = supabase.storage.from('avatars').getPublicUrl(filePath);
     return imageUrl;
   }

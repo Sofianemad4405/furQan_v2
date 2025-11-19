@@ -339,6 +339,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   }
 
   Widget _buildLocationCard(bool isDark, String timezone) {
+    // Location is available if we have at least city (index 1) and it's not the error message
+    final bool hasLocation =
+        _userAddress != null &&
+        _userAddress!.length >= 2 &&
+        _userAddress![1] != null &&
+        _userAddress![1] != 'Location unavailable';
+
     return SlideTransition(
       position: Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero)
           .animate(
@@ -350,42 +357,96 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF10B981), Color(0xFF14B8A6)],
+          gradient: LinearGradient(
+            colors: hasLocation
+                ? [const Color(0xFF10B981), const Color(0xFF14B8A6)]
+                : [const Color(0xFFF59E0B), const Color(0xFFEF4444)],
           ),
           borderRadius: BorderRadius.circular(16),
         ),
-        child: Row(
-          children: [
-            const Icon(Icons.location_on, color: Colors.white, size: 20),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        child: hasLocation
+            ? Row(
                 children: [
-                  Text(
-                    (_userAddress?.length ?? 0) > 1
-                        ? _userAddress![1]!
-                        : 'Location unavailable',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16,
+                  const Icon(Icons.location_on, color: Colors.white, size: 20),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _userAddress![1]!,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                          ),
+                        ),
+                        if ((_userAddress?.length ?? 0) > 2)
+                          Text(
+                            '${_userAddress![2]} • $timezone',
+                            style: TextStyle(
+                              color: Colors.white.withAlpha(204),
+                              fontSize: 12,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-                  if ((_userAddress?.length ?? 0) > 2)
-                    Text(
-                      '${_userAddress![2]} • $timezone}',
-                      style: TextStyle(
-                        color: Colors.white.withAlpha(204),
-                        fontSize: 12,
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.location_off,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Text(
+                          'Location Access Required',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Enable location to get accurate prayer times for your area',
+                    style: TextStyle(
+                      color: Colors.white.withAlpha(204),
+                      fontSize: 12,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: () async {
+                        await _loadAddress();
+                        await _loadCoordinates();
+                      },
+                      icon: const Icon(Icons.location_on, size: 16),
+                      label: const Text('Enable Location'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: const Color(0xFFEF4444),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                     ),
+                  ),
                 ],
               ),
-            ),
-          ],
-        ),
       ),
     );
   }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/widgets/shimmers/current_streak_shimmer.dart';
 import 'package:furqan/core/widgets/shimmers/home_stats_shimmer.dart';
 import 'package:furqan/core/widgets/shimmers/main_challenges_grid_shimmer.dart';
@@ -28,6 +30,7 @@ class _HomeScreenState extends State<HomeScreen>
   late AnimationController _controller;
   late Animation<Offset> _slideAnimation;
   late Animation<double> _fadeAnimation;
+  final prefs = sl<Prefs>();
 
   @override
   void initState() {
@@ -137,7 +140,7 @@ class _HomeScreenState extends State<HomeScreen>
                               MainChallenge(
                                 challengeIcon: '🕌',
                                 challengeName: 'Prayer Times',
-                                challengeDesc: 'Next: Asr in 1h 38m',
+                                challengeDesc: 'Next: ${prefs.nextPrayer}',
                               ),
                             ],
                           ),

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/app/root_page.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/themes/theme_system.dart';
+import 'package:furqan/core/widgets/connectivity_wrapper.dart';
 import 'package:furqan/features/auth/data/models/user_data.dart';
 import 'package:furqan/features/auth/presentation/screens/auth_screen.dart';
 import 'package:get/get_navigation/src/root/get_material_app.dart';
@@ -31,6 +32,9 @@ class _FurqanState extends State<Furqan> {
           theme: QuranAppTheme.lightTheme,
           darkTheme: QuranAppTheme.darkTheme,
           themeMode: state,
+          builder: (context, child) {
+            return ConnectivityWrapper(child: child!);
+          },
           home: widget.isLoggedIn
               ? const RootPage()
               : AuthScreen(onAuthComplete: (UserData p1) {}),

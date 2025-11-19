@@ -14,7 +14,7 @@ class _PrayerTimesClient implements PrayerTimesClient {
     this.baseUrl,
     this.errorLogger,
   }) {
-    baseUrl ??= 'https://api.aladhan.com/v1/timings';
+    baseUrl ??= 'https://api.aladhan.com/v1';
   }
 
   final Dio _dio;

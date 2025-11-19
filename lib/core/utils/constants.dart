@@ -1,7 +1,7 @@
 const String baseUrl = "https://quranapi.pages.dev/api";
 const String tafsirBaseUrl = "http://api.quran-tafseer.com";
 const String dhikrBaseUrl = "https://ahegazy.github.io/muslimKit/json";
-const String prayerTimesBaseUrl = "https://api.aladhan.com/v1/timings";
+const String prayerTimesBaseUrl = "https://api.aladhan.com/v1";
 const String arabic1 = "arabic1";
 const String arabic2 = "arabic2";
 const String bengali = "bengali";

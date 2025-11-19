@@ -15,15 +15,25 @@ class PrayerTimesRepoImpl implements PrayerTimesRepoAbstract {
     int method,
   ) async {
     try {
+      log("🕌 Prayer Times API Request:");
+      log("📅 Date: $date");
+      log("📍 Latitude: $latitude, Longitude: $longitude");
+      log("🔢 Method: $method");
+      log(
+        "🌐 URL: https://api.aladhan.com/v1/timings/$date?latitude=$latitude&longitude=$longitude&method=$method",
+      );
+
       final response = await datasource.getPrayerTimings(
         date,
         latitude,
         longitude,
         method,
       );
+
+      log("✅ Prayer Times API Response received successfully");
       return response.toEntity();
     } catch (e) {
-      log("${e.toString()} in PrayerTimesRepoImpl");
+      log("❌ Prayer Times API Error: ${e.toString()} in PrayerTimesRepoImpl");
       throw Exception(e.toString());
     }
   }

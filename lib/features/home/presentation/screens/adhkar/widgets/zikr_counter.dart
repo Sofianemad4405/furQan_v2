@@ -70,6 +70,9 @@ class _ZikrCounterState extends State<ZikrCounter>
     });
     rewardBoxKey.currentState?.animate();
     increaseCount();
+
+    // Add stats
+    userProgressCubit.incrementStats(hasanat: 1, zikr: 1);
   }
 
   Future<void> _handleTimer() async {

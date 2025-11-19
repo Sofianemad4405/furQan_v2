@@ -64,7 +64,12 @@ class ProfileCard extends StatelessWidget {
                               log("Error loading profile image: $exception");
                             },
                           )
-                        : null,
+                        : const DecorationImage(
+                            image: NetworkImage(
+                              "https://upload.wikimedia.org/wikipedia/commons/b/b4/Lionel-Messi-Argentina-2022-FIFA-World-Cup_%28cropped%29.jpg",
+                            ),
+                            fit: BoxFit.cover,
+                          ),
                   ),
                   child: userPhoto == null
                       ? Center(

@@ -10,6 +10,7 @@ class Prefs {
   static const _keyPhoto = 'user_photo';
   static const _keyIsLoggedIn = 'is_logged_in';
   static const _keyUserId = 'user_id';
+  static const _keyNextPrayer = 'next_prayer';
   static const _keyThemeMode = 'theme_mode';
   static const _keyReadingModeDefaultReciter = 'reading_mode_default_reciter';
 
@@ -38,10 +39,15 @@ class Prefs {
     await _prefs.setString(_keyThemeMode, themeMode);
   }
 
+  Future<void> saveNextPrayer(String nextPrayer) async {
+    await _prefs.setString(_keyNextPrayer, nextPrayer);
+  }
+
   String? get name => _prefs.getString(_keyName);
   String? get email => _prefs.getString(_keyEmail);
   String? get photo => _prefs.getString(_keyPhoto);
   String get themeMode => _prefs.getString(_keyThemeMode) ?? "dark";
+  String get nextPrayer => _prefs.getString(_keyNextPrayer) ?? "";
 
   Future<bool> isLoggedIn() async {
     return _prefs.getBool(_keyIsLoggedIn) ?? false;

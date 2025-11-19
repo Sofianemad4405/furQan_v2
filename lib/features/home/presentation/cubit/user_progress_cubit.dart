@@ -373,7 +373,7 @@ class UserProgressCubit extends Cubit<UserProgresState> {
       // For now, I will modify this method to call a new method in UserDataController
       // that updates the 'users' table, and then update local state.
 
-      await _userDataController.updateUserProfileImage(userId!, imageUrl);
+      // await _userDataController.updateUserProfileImage(userId!, imageUrl);
 
       // Update local prefs
       await prefs.savePhoto(imageUrl);
@@ -393,7 +393,6 @@ class UserProgressCubit extends Cubit<UserProgresState> {
       }
     } catch (e) {
       log('Error uploading profile image: $e');
-      throw e;
     }
   }
 
@@ -440,6 +439,47 @@ class UserProgressCubit extends Cubit<UserProgresState> {
     }
     if (updates.isNotEmpty) {
       await updateUserData(updates);
+    }
+  }
+
+  void incrementStats({
+    int hasanat = 0,
+    int zikr = 0,
+    int duas = 0,
+    int readingMinutes = 0,
+  }) {
+    if (state is! UserProgressLoaded) return;
+    final currentState = state as UserProgressLoaded;
+
+    final currentHasanat =
+        _pendingUpdates['total_hassanat'] ??
+        currentState.userProgress.totalHassanat;
+    final currentZikr =
+        _pendingUpdates['zikr_count'] ?? currentState.userProgress.zikrCount;
+    final currentDuas =
+        _pendingUpdates['duas_recited'] ??
+        currentState.userProgress.duasRecited;
+    final currentReading =
+        _pendingUpdates['reading_minutes'] ??
+        currentState.userProgress.readingMinutes;
+
+    final updates = <String, dynamic>{};
+
+    if (hasanat != 0) {
+      updates['total_hassanat'] = currentHasanat + hasanat;
+    }
+    if (zikr != 0) {
+      updates['zikr_count'] = currentZikr + zikr;
+    }
+    if (duas != 0) {
+      updates['duas_recited'] = currentDuas + duas;
+    }
+    if (readingMinutes != 0) {
+      updates['reading_minutes'] = currentReading + readingMinutes;
+    }
+
+    if (updates.isNotEmpty) {
+      updateUserData(updates);
     }
   }
 }

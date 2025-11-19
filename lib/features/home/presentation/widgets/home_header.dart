@@ -1,7 +1,11 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/theme_system.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart';
 import 'package:gap/gap.dart';
 
 class HomeHeader extends StatefulWidget {
@@ -26,6 +30,7 @@ class _HomeHeaderState extends State<HomeHeader> {
     final name = prefs.name;
     final photo = prefs.photo;
     final email = prefs.email;
+    log("my name $name");
 
     setState(() {
       userName = name;
@@ -36,18 +41,26 @@ class _HomeHeaderState extends State<HomeHeader> {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        ///Welcome
-        _buildWelcome(context, userName),
+    return BlocBuilder<UserProgressCubit, UserProgresState>(
+      builder: (context, state) {
+        if (state is UserProgressLoaded) {
+          userPhoto = state.userProgress.profileImage;
+          userName = state.userProgress.userName;
+        }
+        return Row(
+          children: [
+            ///Welcome
+            _buildWelcome(context, userName),
 
-        const Spacer(),
+            const Spacer(),
 
-        ///Avatar Image
-        (userPhoto == null || userPhoto!.isEmpty)
-            ? _buildHolderImg(userName, context)
-            : _buildUserRealImg(userPhoto),
-      ],
+            ///Avatar Image
+            (userPhoto == null || userPhoto!.isEmpty)
+                ? _buildHolderImg(userName, context)
+                : _buildUserRealImg(userPhoto),
+          ],
+        );
+      },
     );
   }
 }
@@ -62,7 +75,9 @@ Widget _buildHolderImg(String? userName, BuildContext context) {
     ),
     child: Center(
       child: Text(
-        userName!.substring(0, 1).toUpperCase(),
+        (userName != null && userName.isNotEmpty)
+            ? userName.substring(0, 1).toUpperCase()
+            : 'U',
         style: Theme.of(
           context,
         ).textTheme.titleLarge?.copyWith(color: Colors.white),

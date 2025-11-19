@@ -7,14 +7,35 @@ class HomeStatsShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Expanded(child: ShimmerContainer(height: 120, borderRadius: 20)),
-        SizedBox(width: 20),
-        Expanded(child: ShimmerContainer(height: 120, borderRadius: 20)),
-        SizedBox(width: 20),
-        Expanded(child: ShimmerContainer(height: 120, borderRadius: 20)),
+        Expanded(child: _buildShimmerCard()),
+        const SizedBox(width: 12),
+        Expanded(child: _buildShimmerCard()),
+        const SizedBox(width: 12),
+        Expanded(child: _buildShimmerCard()),
       ],
+    );
+  }
+
+  Widget _buildShimmerCard() {
+    return Container(
+      height: 120,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.grey.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          const ShimmerContainer(height: 24, width: 24, borderRadius: 8),
+          const SizedBox(height: 8),
+          const ShimmerContainer(height: 12, width: 60, borderRadius: 4),
+          const SizedBox(height: 4),
+          const ShimmerContainer(height: 20, width: 40, borderRadius: 4),
+        ],
+      ),
     );
   }
 }

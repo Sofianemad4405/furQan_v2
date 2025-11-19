@@ -247,9 +247,9 @@ class _ProfileEditScreenState extends State<ProfileEditScreen>
         Container(
           width: 140,
           height: 140,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             shape: BoxShape.circle,
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               colors: [Color(0xFF10B981), Color(0xFF0D9488)],
             ),
           ),
