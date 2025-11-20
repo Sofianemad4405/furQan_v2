@@ -1,4 +1,4 @@
-import 'package:furqan/core/models/timings_model.dart';
+import 'package:furqan/core/models/external_models/timings_model.dart';
 
 class TimingsEntity {
   final String fajr;

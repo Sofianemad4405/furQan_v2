@@ -1,4 +1,4 @@
-import 'package:furqan/core/models/azkar_section.dart';
+import 'package:furqan/core/models/external_models/azkar_section.dart';
 import 'package:furqan/core/network/adhkar_client.dart';
 import 'package:furqan/features/home/data/abstract_remote_data_source.dart';
 

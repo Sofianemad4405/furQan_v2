@@ -7,6 +7,7 @@ import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/themes/theme_system.dart';
 import 'package:furqan/core/widgets/custom_nav_bar.dart';
+import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:furqan/features/chat/presentation/screens/chat_screen.dart';
 import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/features/home/presentation/screens/home_screen.dart';
@@ -16,10 +17,12 @@ import 'package:furqan/features/search/presentation/screens/search_page.dart';
 import 'package:furqan/features/settings/presentation/screens/settings_screen.dart';
 import 'package:furqan/features/stats/data/utils/helpers.dart';
 import 'package:furqan/features/stats/presentation/screens/stats_page.dart';
-import 'package:furqan/features/user_data/models/user_progress.dart';
+import 'package:furqan/core/models/main_models/user_progress.dart';
 
 class RootPage extends StatefulWidget {
-  const RootPage({super.key});
+  final VoidCallback? onLogout;
+
+  const RootPage({super.key, this.onLogout});
 
   @override
   State<RootPage> createState() => _RootPageState();
@@ -66,6 +69,14 @@ class _RootPageState extends State<RootPage> {
     );
   }
 
+  Future<void> _handleLogout() async {
+    // Call AuthCubit logout
+    await context.read<AuthCubit>().logout();
+
+    // Call the parent callback to update UI
+    widget.onLogout?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
     final bool isDark = context.watch<ThemeCubit>().isDarkMood();
@@ -94,7 +105,10 @@ class _RootPageState extends State<RootPage> {
                   _buildOffstageNavigator(2, const SearchScreen()),
                   _buildOffstageNavigator(3, const StatsScreen()),
                   _buildOffstageNavigator(4, const ChatScreen()),
-                  _buildOffstageNavigator(5, const SettingsScreen()),
+                  _buildOffstageNavigator(
+                    5,
+                    SettingsScreen(onLogout: _handleLogout),
+                  ),
                 ],
               ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,

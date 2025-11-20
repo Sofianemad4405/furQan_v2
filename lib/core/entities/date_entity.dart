@@ -1,4 +1,4 @@
-import 'package:furqan/core/models/date_model.dart';
+import 'package:furqan/core/models/external_models/date_model.dart';
 
 class DateEntity {
   final String readable;

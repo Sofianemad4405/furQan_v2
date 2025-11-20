@@ -1,4 +1,4 @@
-import 'package:furqan/core/models/audio_model.dart';
+import 'package:furqan/core/models/external_models/audio_model.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'verse_model.g.dart';

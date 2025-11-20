@@ -5,7 +5,7 @@ import 'package:furqan/features/home/presentation/screens/today_challenges/today
 import 'package:furqan/features/home/presentation/widgets/custom_container.dart';
 import 'package:furqan/features/user_data/models/daily_challenge_model.dart';
 import 'package:furqan/features/user_data/models/user_daily_challenge.dart';
-import 'package:furqan/features/user_data/models/user_progress.dart';
+import 'package:furqan/core/models/main_models/user_progress.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 

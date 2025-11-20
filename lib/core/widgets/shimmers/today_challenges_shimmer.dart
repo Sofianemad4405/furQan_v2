@@ -34,13 +34,13 @@ class TodayChallengesShimmer extends StatelessWidget {
                       ShimmerContainer(height: 14, width: 40, borderRadius: 4),
                     ],
                   ),
-                  SizedBox(height: 16),
+                  SizedBox(height: 12),
                   ShimmerContainer(
                     height: 14,
                     width: double.infinity,
                     borderRadius: 4,
                   ),
-                  SizedBox(height: 16),
+                  SizedBox(height: 12),
                   ShimmerContainer(
                     height: 6,
                     width: double.infinity,

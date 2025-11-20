@@ -105,10 +105,10 @@ class _SettingsScreenState extends State<SettingsScreen>
     int surahs = 0;
 
     if (state is UserProgressLoaded) {
-      name = state.userProgress.userName ?? name;
-      email = state.userProgress.email ?? email;
-      bio = state.userProgress.bio;
-      photo = state.userProgress.profileImage ?? photo;
+      // name = state.userProgress.userName ?? name;
+      // email = state.userProgress.email ?? email;
+      // bio = state.userProgress.bio;
+      // photo = state.userProgress.profileImage ?? photo;
       streak = state.userProgress.currentStreak;
       hasanat = state.userProgress.totalHassanat;
       surahs = state.userProgress.surahsRead;
@@ -201,7 +201,7 @@ class _SettingsScreenState extends State<SettingsScreen>
             int hasanat = 0;
 
             if (state is UserProgressLoaded) {
-              photo = state.userProgress.profileImage;
+              // photo = state.userProgress.profileImage;
               // name = state.userProgress.name; // Assuming name is in UserProgress, if not use local or prefs
               streak = state.userProgress.currentStreak;
               hasanat = state.userProgress.totalHassanat;
@@ -230,8 +230,8 @@ class _SettingsScreenState extends State<SettingsScreen>
                 theme: context.read<ThemeCubit>().state == ThemeMode.dark
                     ? 'dark'
                     : 'light',
-                fontSize: state.userProgress.fontSize,
-                arabicFont: state.userProgress.arabicFont,
+                fontSize: sl<Prefs>().fontSize,
+                arabicFont: sl<Prefs>().arabicFont,
               );
             } else if (state is UserProgressLoading) {
               return const Center(child: CircularProgressIndicator());
@@ -245,7 +245,13 @@ class _SettingsScreenState extends State<SettingsScreen>
             if (state is UserProgressLoaded) {
               return AudioLanguageSection(
                 isDark: isDark,
-                selectedReciterId: state.userProgress.selectedReciterId,
+                selectedReciterId:
+                    reciters.isNotEmpty &&
+                        reciters.length > sl<Prefs>().readingModeDefaultReciter
+                    ? reciters.keys.elementAt(
+                        sl<Prefs>().readingModeDefaultReciter,
+                      )
+                    : '',
                 reciters: reciters,
                 availableLanguages: availableLanguages,
                 onReciterChanged: (value) {
@@ -263,8 +269,8 @@ class _SettingsScreenState extends State<SettingsScreen>
                   );
                 },
                 language: 'english',
-                autoPlay: state.userProgress.autoPlay,
-                showTranslation: state.userProgress.showTranslation,
+                autoPlay: sl<Prefs>().autoPlay,
+                showTranslation: sl<Prefs>().showTranslation,
               );
             } else if (state is UserProgressLoading) {
               return const Center(child: CircularProgressIndicator());
@@ -278,10 +284,9 @@ class _SettingsScreenState extends State<SettingsScreen>
             if (state is UserProgressLoaded) {
               return NotificationsSection(
                 isDark: isDark,
-                notificationsPrayer: state.userProgress.notificationsPrayer,
-                notificationsReading: state.userProgress.notificationsReading,
-                notificationsChallenges:
-                    state.userProgress.notificationsChallenges,
+                notificationsPrayer: sl<Prefs>().notificationsPrayer,
+                notificationsReading: sl<Prefs>().notificationsReading,
+                notificationsChallenges: sl<Prefs>().notificationsChallenges,
                 onNotificationsPrayerChanged: (value) {
                   context.read<UserProgressCubit>().updateNotifications(
                     prayer: value,

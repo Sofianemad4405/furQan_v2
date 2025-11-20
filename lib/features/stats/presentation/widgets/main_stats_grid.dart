@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:furqan/features/stats/data/utils/helpers.dart';
 import 'package:furqan/features/stats/presentation/widgets/stats_card.dart';
-import 'package:furqan/features/user_data/models/user_progress.dart';
+import 'package:furqan/core/models/main_models/user_progress.dart';
 
 class MainStatsGrid extends StatelessWidget {
   const MainStatsGrid({

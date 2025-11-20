@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:furqan/core/models/azkar_section.dart';
+import 'package:furqan/core/models/external_models/azkar_section.dart';
 import 'package:furqan/core/utils/constants.dart';
 import 'package:furqan/core/utils/parse_error_logger.dart';
 import 'package:retrofit/http.dart';

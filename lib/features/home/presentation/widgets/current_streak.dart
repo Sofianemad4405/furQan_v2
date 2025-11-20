@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:furqan/features/user_data/models/user_progress.dart';
+import 'package:furqan/core/models/main_models/user_progress.dart';
 import 'package:gap/gap.dart';
 
 class CurrentStreak extends StatelessWidget {

@@ -4,7 +4,7 @@ import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/features/home/presentation/models/stat_model.dart';
 import 'package:furqan/features/home/presentation/widgets/custom_card.dart';
-import 'package:furqan/features/user_data/models/user_progress.dart';
+import 'package:furqan/core/models/main_models/user_progress.dart';
 import 'package:gap/gap.dart';
 
 class HomeStats extends StatelessWidget {

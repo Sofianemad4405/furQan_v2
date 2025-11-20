@@ -108,4 +108,16 @@ class Prefs {
   Future<void> savePhoto(String photoUrl) async {
     await _prefs.setString(_keyPhoto, photoUrl);
   }
+
+  Future<void> saveFontSize(String value) async {
+    await _prefs.setString('font_size', value);
+  }
+
+  String get fontSize => _prefs.getString('font_size') ?? 'medium';
+
+  Future<void> saveArabicFont(String value) async {
+    await _prefs.setString('arabic_font', value);
+  }
+
+  String get arabicFont => _prefs.getString('arabic_font') ?? 'amiri';
 }

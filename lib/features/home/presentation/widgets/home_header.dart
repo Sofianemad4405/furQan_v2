@@ -44,8 +44,8 @@ class _HomeHeaderState extends State<HomeHeader> {
     return BlocBuilder<UserProgressCubit, UserProgresState>(
       builder: (context, state) {
         if (state is UserProgressLoaded) {
-          userPhoto = state.userProgress.profileImage;
-          userName = state.userProgress.userName;
+          // userPhoto = state.userProgress.profileImage;
+          // userName = state.userProgress.userName;
         }
         return Row(
           children: [

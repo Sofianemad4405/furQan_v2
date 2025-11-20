@@ -41,7 +41,7 @@ Map<String, dynamic> _$SurahModelToJson(SurahModel instance) =>
       'revelationPlace': instance.revelationPlace,
       'totalAyah': instance.totalAyah,
       'surahNo': instance.surahNo,
-      'audio': instance.audio,
+      'audio': instance.audio.map((k, e) => MapEntry(k, e.toJson())),
       'english': instance.english,
       'arabic1': instance.arabic1,
       'arabic2': instance.arabic2,

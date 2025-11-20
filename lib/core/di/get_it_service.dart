@@ -23,6 +23,7 @@ import 'package:furqan/features/settings/presentation/cubit/settings_cubit.dart'
 import 'package:furqan/features/reading/data/reading_data_source.dart';
 import 'package:furqan/features/reading/domain/reading_repo.dart';
 import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart';
+import 'package:furqan/features/stats/data/services/achievement_tracker.dart';
 import 'package:furqan/features/stats/presentation/cubit/stats_cubit.dart';
 import 'package:furqan/features/user_data/controller/user_data_controller.dart';
 import 'package:furqan/features/user_data/services/user_progress_service.dart';
@@ -62,6 +63,9 @@ Future<void> init() async {
     () => PrayerTimesImpl(sl<PrayerTimesClient>()),
   );
   sl.registerLazySingleton<UserProgressService>(() => UserProgressService());
+  sl.registerLazySingleton<AchievementTracker>(
+    () => AchievementTracker(sl<UserProgressService>()),
+  );
 
   // Repositories
   sl.registerLazySingleton<ReadingRepo>(

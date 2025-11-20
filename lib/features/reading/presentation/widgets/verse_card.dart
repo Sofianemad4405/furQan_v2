@@ -456,8 +456,8 @@ class _VerseCardState extends State<VerseCard> {
                 String fontFamily = "Amiri";
 
                 if (state is UserProgressLoaded) {
-                  fontSize = _getFontSize(state.userProgress.fontSize);
-                  fontFamily = state.userProgress.arabicFont;
+                  fontSize = _getFontSize(sl<Prefs>().fontSize);
+                  fontFamily = sl<Prefs>().arabicFont;
                 }
 
                 return Text(
@@ -573,7 +573,7 @@ class _VerseCardState extends State<VerseCard> {
                   builder: (context, state) {
                     bool showTranslation = true;
                     if (state is UserProgressLoaded) {
-                      showTranslation = state.userProgress.showTranslation;
+                      showTranslation = sl<Prefs>().showTranslation;
                     }
                     if (!showTranslation) return const SizedBox.shrink();
                     return Text(
