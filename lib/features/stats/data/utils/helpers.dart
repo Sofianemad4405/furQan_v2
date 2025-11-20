@@ -1,14 +1,13 @@
-String formatTime(int seconds) {
-  final hours = seconds ~/ 3600;
-  final minutes = (seconds % 3600) ~/ 60;
-  final secs = seconds % 60;
+String formatTime(int minutes) {
+  final hours = minutes ~/ 60;
+  final remainingMinutes = minutes % 60;
 
   if (hours > 0) {
-    return '${hours}h ${minutes}m ${secs}s';
+    return '${hours}h ${remainingMinutes}m';
   } else if (minutes > 0) {
-    return '${minutes}m ${secs}s';
+    return '${minutes}m';
   } else {
-    return '${secs}s';
+    return '< 1m';
   }
 }
 

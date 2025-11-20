@@ -17,10 +17,14 @@ class StatsCubit extends Cubit<StatsState> {
   String? userId;
 
   void init() {
-    _loadAchievements();
+    _loadStats();
   }
 
-  void _loadAchievements() async {
+  Future<void> refresh() async {
+    await _loadStats();
+  }
+
+  Future<void> _loadStats() async {
     emit(StatsLoading());
     try {
       final achievements = await _userDataController.getAchievementsMetaData();

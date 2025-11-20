@@ -67,10 +67,15 @@ class _StatsScreenState extends State<StatsScreen>
   }
 
   Future<void> _loadUserProgress() async {
-    if (context.read<UserProgressCubit>().state is! UserProgressLoaded) {
-      context.read<UserProgressCubit>().loadUserProgress();
+    await context.read<UserProgressCubit>().loadUserProgress();
+    final loadedProgress = await context
+        .read<UserProgressCubit>()
+        .getUserProgress();
+    if (mounted) {
+      setState(() {
+        userProgress = loadedProgress;
+      });
     }
-    userProgress = await context.read<UserProgressCubit>().getUserProgress();
   }
 
   @override
@@ -89,104 +94,123 @@ class _StatsScreenState extends State<StatsScreen>
           // TODO: implement listener
         },
         builder: (context, state) {
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Header
-                _buildAnimatedWidget(
-                  _cardAnimations[0],
-                  Headear(isDark: isDark),
-                ),
-                const Gap(32),
-
-                /// Main Stats Grid
-                _buildAnimatedWidget(
-                  _cardAnimations[1],
-                  MainStatsGrid(
-                    isDark: isDark,
-                    userProgress:
-                        userProgress ??
-                        UserProgress(userId: prefs.userId ?? ''),
+          return RefreshIndicator(
+            onRefresh: () async {
+              // Refresh both user progress and stats
+              await context.read<UserProgressCubit>().loadUserProgress();
+              await context.read<StatsCubit>().refresh();
+              // Update local userProgress
+              final loadedProgress = await context
+                  .read<UserProgressCubit>()
+                  .getUserProgress();
+              if (mounted) {
+                setState(() {
+                  userProgress = loadedProgress;
+                });
+              }
+            },
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Header
+                  _buildAnimatedWidget(
+                    _cardAnimations[0],
+                    Headear(isDark: isDark),
                   ),
-                ),
-                const Gap(32),
-                // Quran Progress
-                _buildAnimatedWidget(
-                  _cardAnimations[2],
-                  QuranProgress(
-                    isDark: isDark,
-                    userProgress:
-                        userProgress ??
-                        UserProgress(userId: prefs.userId ?? ''),
-                  ),
-                ),
-                const Gap(32),
-                // Weekly Activity
-                BlocConsumer<StatsCubit, StatsState>(
-                  listener: (context, state) {},
-                  builder: (context, state) {
-                    return (state is StatsLoaded)
-                        ? _buildAnimatedWidget(
-                            _cardAnimations[3],
-                            WeeklyActivity(
-                              isDark: isDark,
-                              maxHassanat: state.weeklyProgress
-                                  .map((e) => e.hasanat)
-                                  .fold<int>(
-                                    0,
-                                    (prev, element) =>
-                                        element > prev ? element : prev,
-                                  ),
-                              weeklyProgress: state.weeklyProgress,
-                            ),
-                          )
-                        : (state is StatsLoading)
-                        ? const CircularProgressIndicator()
-                        : (state is StatsError)
-                        ? Text('Error loading weekly activity: ${state.error}')
-                        : const SizedBox(child: Text("No Data"));
-                  },
-                ),
-                const Gap(32),
+                  const Gap(32),
 
-                // Achievements
-                BlocConsumer<StatsCubit, StatsState>(
-                  listener: (context, state) {
-                    // implement listener
-                  },
-                  builder: (context, state) {
-                    return (state is StatsLoaded)
-                        ? _buildAnimatedWidget(
-                            _cardAnimations[4],
-                            AchievementsGrid(
-                              isDark: isDark,
-                              achievements: state.achievements,
-                              userAchievements: state.userAchievements,
-                            ),
-                          )
-                        : (state is StatsLoading)
-                        ? const CircularProgressIndicator()
-                        : (state is StatsError)
-                        ? Text('Error loading stats ${state.error}')
-                        : const SizedBox(child: Text("Sifia"));
-                  },
-                ),
-                const Gap(32),
-
-                // Additional Stats
-                _buildAnimatedWidget(
-                  _cardAnimations[5],
-                  AdditionalStats(
-                    isDark: isDark,
-                    userProgress:
-                        userProgress ??
-                        UserProgress(userId: prefs.userId ?? ''),
+                  /// Main Stats Grid
+                  _buildAnimatedWidget(
+                    _cardAnimations[1],
+                    MainStatsGrid(
+                      isDark: isDark,
+                      userProgress:
+                          userProgress ??
+                          UserProgress(userId: prefs.userId ?? ''),
+                    ),
                   ),
-                ),
-                const Gap(100), // Bottom padding for navigation
-              ],
+                  const Gap(32),
+                  // Quran Progress
+                  _buildAnimatedWidget(
+                    _cardAnimations[2],
+                    QuranProgress(
+                      isDark: isDark,
+                      userProgress:
+                          userProgress ??
+                          UserProgress(userId: prefs.userId ?? ''),
+                    ),
+                  ),
+                  const Gap(32),
+                  // Weekly Activity
+                  BlocConsumer<StatsCubit, StatsState>(
+                    listener: (context, state) {},
+                    builder: (context, state) {
+                      return (state is StatsLoaded)
+                          ? _buildAnimatedWidget(
+                              _cardAnimations[3],
+                              WeeklyActivity(
+                                isDark: isDark,
+                                maxHassanat: state.weeklyProgress
+                                    .map((e) => e.hasanat)
+                                    .fold<int>(
+                                      0,
+                                      (prev, element) =>
+                                          element > prev ? element : prev,
+                                    ),
+                                weeklyProgress: state.weeklyProgress,
+                              ),
+                            )
+                          : (state is StatsLoading)
+                          ? const Center(child: CircularProgressIndicator())
+                          : (state is StatsError)
+                          ? Text(
+                              'Error loading weekly activity: ${state.error}',
+                            )
+                          : const SizedBox(child: Text("No Data"));
+                    },
+                  ),
+                  const Gap(32),
+
+                  // Achievements
+                  BlocConsumer<StatsCubit, StatsState>(
+                    listener: (context, state) {
+                      // implement listener
+                    },
+                    builder: (context, state) {
+                      return (state is StatsLoaded)
+                          ? _buildAnimatedWidget(
+                              _cardAnimations[4],
+                              AchievementsGrid(
+                                isDark: isDark,
+                                achievements: state.achievements,
+                                userAchievements: state.userAchievements,
+                              ),
+                            )
+                          : (state is StatsLoading)
+                          ? const Center(child: CircularProgressIndicator())
+                          : (state is StatsError)
+                          ? Text('Error loading stats ${state.error}')
+                          : const SizedBox(child: Text("Sifia"));
+                    },
+                  ),
+                  const Gap(32),
+
+                  // Additional Stats
+                  _buildAnimatedWidget(
+                    _cardAnimations[5],
+                    AdditionalStats(
+                      isDark: isDark,
+                      userProgress:
+                          userProgress ??
+                          UserProgress(userId: prefs.userId ?? ''),
+                    ),
+                  ),
+                  const Gap(100), // Bottom padding for navigation
+                ],
+              ),
             ),
           );
         },
