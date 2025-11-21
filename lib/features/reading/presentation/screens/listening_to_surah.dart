@@ -23,7 +23,8 @@ class ListeningToSurah extends StatefulWidget {
   State<ListeningToSurah> createState() => _ListeningToSurahState();
 }
 
-class _ListeningToSurahState extends State<ListeningToSurah> {
+class _ListeningToSurahState extends State<ListeningToSurah>
+    with TickerProviderStateMixin {
   //audio player
   final player = AudioPlayer();
 
@@ -44,9 +45,29 @@ class _ListeningToSurahState extends State<ListeningToSurah> {
   Map<String, String> reciters = {};
 
   int reciterId = 1;
+
+  ///Animation for surahNo
+  late AnimationController _surahNoAnimationController;
+  late Animation<double> _surahNoSlideAnimation;
   @override
   void initState() {
     super.initState();
+
+    // Initialize animation controller for surahNo slide animation
+    _surahNoAnimationController = AnimationController(
+      duration: const Duration(milliseconds: 1500),
+      vsync: this,
+    );
+
+    _surahNoSlideAnimation = Tween<double>(begin: -8.0, end: 8.0).animate(
+      CurvedAnimation(
+        parent: _surahNoAnimationController,
+        curve: Curves.easeInOut,
+      ),
+    );
+
+    _surahNoAnimationController.repeat(reverse: true);
+
     _loadRecitersAndSurahs();
     _initializeAudio();
     player.playerStateStream.listen((state) {
@@ -184,6 +205,7 @@ class _ListeningToSurahState extends State<ListeningToSurah> {
 
   @override
   void dispose() {
+    _surahNoAnimationController.dispose();
     player.stop();
     player.dispose();
     super.dispose();
@@ -196,16 +218,30 @@ class _ListeningToSurahState extends State<ListeningToSurah> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ///Heading
-          Text(
-            "Listening Mode",
-            style: Theme.of(
-              context,
-            ).textTheme.headlineLarge?.copyWith(color: const Color(0xff00B590)),
-          ),
-          const Gap(5),
-          Text(
-            "Immerse yourself in Quranic recitation Melodic",
-            style: Theme.of(context).textTheme.bodySmall,
+          Row(
+            children: [
+              IconButton(
+                onPressed: () {
+                  context.read<ReadingCubit>().toggleToSurahSelectionMode();
+                },
+                icon: const Icon(Icons.arrow_back),
+              ),
+              Column(
+                children: [
+                  Text(
+                    "Listening Mode",
+                    style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                      color: const Color(0xff00B590),
+                    ),
+                  ),
+                  const Gap(5),
+                  Text(
+                    "Immerse yourself in Quranic recitation Melodic",
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ],
           ),
           const Gap(30),
 
@@ -326,6 +362,27 @@ class _ListeningToSurahState extends State<ListeningToSurah> {
                         },
                         child: Row(
                           children: [
+                            AnimatedBuilder(
+                              animation: _surahNoSlideAnimation,
+                              builder: (context, child) {
+                                return Transform.translate(
+                                  offset: Offset(
+                                    _surahNoSlideAnimation.value,
+                                    0,
+                                  ),
+                                  child: child,
+                                );
+                              },
+                              child: Text(
+                                currentPlayingSurah!.surahNo.toString(),
+                                style: const TextStyle(
+                                  fontSize: 32,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xff00B590),
+                                ),
+                              ),
+                            ),
+                            const Gap(20),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
@@ -343,18 +400,18 @@ class _ListeningToSurahState extends State<ListeningToSurah> {
                               ],
                             ),
                             const Gap(10),
-                            const Icon(Iconsax.arrow_down_14),
+                            const Icon(Icons.keyboard_arrow_down_rounded),
                           ],
                         ),
                       ),
                       const Spacer(),
+                      // IconButton(
+                      //   icon: const Icon(Iconsax.heart),
+                      //   onPressed: () {},
+                      // ),
                       IconButton(
-                        icon: const Icon(Iconsax.heart),
                         onPressed: () {},
-                      ),
-                      IconButton(
-                        onPressed: () {},
-                        icon: const Icon(Iconsax.more),
+                        icon: const Icon(Iconsax.more_circle),
                       ),
                     ],
                   ),
@@ -518,7 +575,9 @@ class _ListeningToSurahState extends State<ListeningToSurah> {
                                         textDirection: TextDirection.rtl,
                                       ),
                                       const Gap(5),
-                                      const Icon(Iconsax.arrow_down_14),
+                                      const Icon(
+                                        Icons.keyboard_arrow_down_rounded,
+                                      ),
                                     ],
                                   ),
                                   Text(
@@ -807,6 +866,7 @@ class _ListeningToSurahState extends State<ListeningToSurah> {
               ],
             ),
           ),
+          const Gap(50),
         ],
       ),
     );

@@ -104,7 +104,7 @@ Widget _buildWelcome(BuildContext context, String? userName) {
         "Continue your spiritual journey today",
         style: Theme.of(
           context,
-        ).textTheme.bodyMedium?.copyWith(color: QuranAppTheme.gray400),
+        ).textTheme.bodyMedium?.copyWith(color: QuranAppTheme.gray200),
       ),
     ],
   );

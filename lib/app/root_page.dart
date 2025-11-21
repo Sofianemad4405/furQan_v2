@@ -3,9 +3,9 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
-import 'package:furqan/core/themes/theme_system.dart';
+import 'package:lottie/lottie.dart';
+import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/widgets/custom_nav_bar.dart';
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:furqan/features/chat/presentation/screens/chat_screen.dart';
@@ -79,59 +79,84 @@ class _RootPageState extends State<RootPage> {
 
   @override
   Widget build(BuildContext context) {
-    final bool isDark = context.watch<ThemeCubit>().isDarkMood();
-
     // final canPop = _navKeys[_currentIndex].currentState?.canPop() ?? false;
-    return Container(
-      decoration: BoxDecoration(
-        gradient: isDark
-            ? QuranAppTheme.darkScaffoldGradient
-            : QuranAppTheme.lightScaffoldGradient,
-      ),
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: const ModernAppBar(title: "FurQan"),
-        extendBody: true,
-        body: userProgress == null
-            ? const HomeShimmer()
-            : IndexedStack(
-                index: _currentIndex,
-                children: [
-                  _buildOffstageNavigator(0, const HomeScreen()),
-                  _buildOffstageNavigator(
-                    1,
-                    ReadingScreen(userProgress: userProgress!),
-                  ),
-                  _buildOffstageNavigator(2, const SearchScreen()),
-                  _buildOffstageNavigator(3, const StatsScreen()),
-                  _buildOffstageNavigator(4, const ChatScreen()),
-                  _buildOffstageNavigator(
-                    5,
-                    SettingsScreen(onLogout: _handleLogout),
-                  ),
-                ],
+    final isDark = context.watch<ThemeCubit>().isDarkMood();
+
+    return Stack(
+      children: [
+        // Lottie background with blur
+        Positioned.fill(
+          child: Stack(
+            children: [
+              // Lottie animation
+              Positioned.fill(
+                child: Lottie.asset(
+                  isDark
+                      ? 'assets/lottie/Background_shooting_star.json'
+                      : 'assets/lottie/Clouds.json',
+                  fit: BoxFit.cover,
+                ),
               ),
-        floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-        floatingActionButton: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: GlassBottomNavigation(
-            activeTab: TabType.values[_currentIndex],
-            onTabChange: (TabType tab) {
-              if (_currentIndex == tab.index) {
-                // لو دوست على نفس التاب رجع للرووت
-                _navKeys[tab.index].currentState!.popUntil(
-                  (route) => route.isFirst,
-                );
-              } else {
-                setState(() {
-                  _currentIndex = tab.index;
-                });
-              }
-            },
-            currentIndex: _currentIndex,
+              // Blur overlay
+              if (!isDark)
+                Positioned.fill(
+                  child: ClipRect(
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
+                      child: Container(color: Colors.transparent),
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
-      ),
+        // Scaffold on top
+        Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: const ModernAppBar(title: "FurQan"),
+          extendBody: true,
+          body: userProgress == null
+              ? const HomeShimmer()
+              : IndexedStack(
+                  index: _currentIndex,
+                  children: [
+                    _buildOffstageNavigator(0, const HomeScreen()),
+                    _buildOffstageNavigator(
+                      1,
+                      ReadingScreen(userProgress: userProgress!),
+                    ),
+                    _buildOffstageNavigator(2, const SearchScreen()),
+                    _buildOffstageNavigator(3, const StatsScreen()),
+                    _buildOffstageNavigator(4, const ChatScreen()),
+                    _buildOffstageNavigator(
+                      5,
+                      SettingsScreen(onLogout: _handleLogout),
+                    ),
+                  ],
+                ),
+          floatingActionButtonLocation:
+              FloatingActionButtonLocation.centerFloat,
+          floatingActionButton: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: GlassBottomNavigation(
+              activeTab: TabType.values[_currentIndex],
+              onTabChange: (TabType tab) {
+                if (_currentIndex == tab.index) {
+                  // لو دوست على نفس التاب رجع للرووت
+                  _navKeys[tab.index].currentState!.popUntil(
+                    (route) => route.isFirst,
+                  );
+                } else {
+                  setState(() {
+                    _currentIndex = tab.index;
+                  });
+                }
+              },
+              currentIndex: _currentIndex,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -23,13 +23,13 @@ class CustomContainer extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
         child: Container(
           // padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: isDark
-                ? const Color(0x33000000) // dark glass
-                : const Color(0xB3FFFFFF), // light glass
+            // color: isDark
+            //     ? const Color(0x33000000) // dark glass
+            //     : const Color(0xB3FFFFFF), // light glass
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: isDark ? const Color(0x1AFFFFFF) : const Color(0x33FFFFFF),
