@@ -29,6 +29,7 @@ Future<void> main() async {
       (await prefs.isLoggedIn()) && (supabase.auth.currentSession != null);
 
   runApp(
+    ////ddfrfwe
     MultiBlocProvider(
       providers: [
         BlocProvider(create: (context) => sl<ThemeCubit>()..init()),
