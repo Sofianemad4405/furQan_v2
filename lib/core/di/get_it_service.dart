@@ -90,14 +90,16 @@ Future<void> init() async {
     () => AdhkarCubit(sl<HomeRepoAbstract>()),
   );
   sl.registerLazySingleton<AuthCubit>(() => AuthCubit());
-  sl.registerLazySingleton<UserProgressCubit>(
+
+  // User-specific cubits should be factories to ensure fresh instances per user
+  sl.registerFactory<UserProgressCubit>(
     () => UserProgressCubit(sl<UserDataController>(), sl<Prefs>()),
   );
   sl.registerLazySingleton<PrayerTimesCubit>(() => PrayerTimesCubit());
-  sl.registerLazySingleton<StatsCubit>(
+  sl.registerFactory<StatsCubit>(
     () => StatsCubit(sl<UserDataController>(), sl<Prefs>()),
   );
-  sl.registerLazySingleton<SettingsCubit>(() => SettingsCubit(sl<Prefs>()));
+  sl.registerFactory<SettingsCubit>(() => SettingsCubit(sl<Prefs>()));
 }
 
 Future<void> setupLocator() async {

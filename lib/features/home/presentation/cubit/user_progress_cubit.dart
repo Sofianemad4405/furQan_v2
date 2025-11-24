@@ -97,6 +97,7 @@ class UserProgressCubit extends Cubit<UserProgresState> {
 
   void initRealtime(String userId) {
     _progressChannel = RealTimeSubscription.subscribeToUserProgress(
+      userId: userId,
       onUpdate: (newData) {
         final currentState = state;
 

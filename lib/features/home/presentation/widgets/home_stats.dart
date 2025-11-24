@@ -64,7 +64,7 @@ class HomeStats extends StatelessWidget {
                   number:
                       userProgress.weeklyHassanat[today]?.surahsCompleted
                           .toInt() ??
-                      10,
+                      0,
                 ),
                 gradientColors: [
                   colors.surahs['background']!,
@@ -87,7 +87,7 @@ class HomeStats extends StatelessWidget {
                   number:
                       userProgress.weeklyHassanat[today]?.readingTimeMinutes
                           .toInt() ??
-                      20,
+                      0,
                 ),
                 gradientColors: [
                   colors.minutes['background']!,

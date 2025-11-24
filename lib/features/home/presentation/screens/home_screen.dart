@@ -144,7 +144,7 @@ class _HomeScreenState extends State<HomeScreen>
                               ),
                             ],
                           ),
-                          const Gap(120),
+                          const Gap(100),
                         ],
                       ),
                     ),

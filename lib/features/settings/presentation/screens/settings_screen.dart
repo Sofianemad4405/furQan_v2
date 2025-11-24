@@ -94,7 +94,7 @@ class _SettingsScreenState extends State<SettingsScreen>
     super.dispose();
   }
 
-  void _navigateToProfileEdit() {
+  Future<void> _navigateToProfileEdit() async {
     final state = context.read<UserProgressCubit>().state;
     String? name = userName;
     String? email = userEmail;
@@ -114,7 +114,7 @@ class _SettingsScreenState extends State<SettingsScreen>
       surahs = state.userProgress.surahsRead;
     }
 
-    Navigator.of(context).push(
+    await Navigator.of(context).push(
       GetPageRoute(
         page: () => ProfileEditScreen(
           initialName: name,
@@ -127,6 +127,9 @@ class _SettingsScreenState extends State<SettingsScreen>
         ),
       ),
     );
+
+    // Refresh user data when returning from edit profile
+    await _getUserData();
   }
 
   /// Quick Actions Handlers
@@ -199,12 +202,32 @@ class _SettingsScreenState extends State<SettingsScreen>
             String? name;
             int streak = 0;
             int hasanat = 0;
+            String readingSince = 'Reading since 2024';
 
             if (state is UserProgressLoaded) {
               // photo = state.userProgress.profileImage;
               // name = state.userProgress.name; // Assuming name is in UserProgress, if not use local or prefs
               streak = state.userProgress.currentStreak;
               hasanat = state.userProgress.totalHassanat;
+
+              // Format the createdAt date
+              final createdAt = state.userProgress.createdAt;
+              final monthNames = [
+                'January',
+                'February',
+                'March',
+                'April',
+                'May',
+                'June',
+                'July',
+                'August',
+                'September',
+                'October',
+                'November',
+                'December',
+              ];
+              readingSince =
+                  'Reading since ${monthNames[createdAt.month - 1]} ${createdAt.year}';
             }
 
             // Fallback to local state if not loaded or null (for name/photo if not in progress)
@@ -217,6 +240,7 @@ class _SettingsScreenState extends State<SettingsScreen>
               userName: name,
               currentStreak: streak,
               totalHasanat: hasanat,
+              readingSince: readingSince,
             );
           },
         ),

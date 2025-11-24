@@ -452,8 +452,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                     width: double.infinity,
                     child: ElevatedButton.icon(
                       onPressed: () async {
-                        await _loadAddress();
                         await _loadCoordinates();
+                        await _loadAddress();
+                        // Reload prayer times with new coordinates
+                        if (userPosition != null) {
+                          _loadPrayerTimes();
+                        }
                       },
                       icon: const Icon(Icons.location_on, size: 16),
                       label: const Text('Enable Location'),

@@ -18,7 +18,7 @@ class MainChallengesGridView extends StatelessWidget {
         crossAxisCount: 2,
         crossAxisSpacing: 20,
         mainAxisSpacing: 20,
-        childAspectRatio: 1.0,
+        childAspectRatio: 1.4,
       ),
       physics: const NeverScrollableScrollPhysics(),
       itemCount: 4,

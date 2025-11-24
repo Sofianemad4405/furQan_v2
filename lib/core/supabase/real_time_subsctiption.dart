@@ -7,14 +7,20 @@ class RealTimeSubscription {
   static final supabase = sl<SupabaseClient>();
 
   static RealtimeChannel subscribeToUserProgress({
+    required String userId,
     required void Function(Map<String, dynamic> newData) onUpdate,
   }) {
     final channel = supabase
-        .channel('public:user_progress')
+        .channel('user_progress:$userId')
         .onPostgresChanges(
           event: PostgresChangeEvent.update,
           schema: 'public',
           table: 'user_progress',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'user_id',
+            value: userId,
+          ),
           callback: (payload) {
             final data = payload.newRecord;
             onUpdate(data);
