@@ -258,7 +258,9 @@ class UserProgressCubit extends Cubit<UserProgresState> {
     if (email != null) {
       await prefs.saveUserEmail(email);
     }
-    // Note: bio updates should go to user_metadata table
+    if (bio != null) {
+      await prefs.saveUserBio(bio);
+    }
   }
 
   void toggleAyahLike(VerseModel verse) {

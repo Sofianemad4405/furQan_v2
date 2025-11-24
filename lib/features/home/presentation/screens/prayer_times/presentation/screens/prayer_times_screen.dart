@@ -176,7 +176,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     });
   }
 
-  void _updateNextPrayer() {
+  void _updateNextPrayer() async {
     if (_prayerTimes == null) return;
 
     final now = DateTime.now();
@@ -202,6 +202,11 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
             remaining: remaining,
           );
         });
+
+        // Save to SharedPreferences for home screen
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('next_prayer', '${prayer.name} in $remaining');
+
         return;
       }
     }
@@ -218,18 +223,25 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         remaining: '${hours}h ${minutes}m',
       );
     });
+
+    // Save to SharedPreferences for home screen
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('next_prayer', 'Fajr in ${hours}h ${minutes}m');
   }
 
   @override
   Widget build(BuildContext context) {
     final isDark = context.watch<ThemeCubit>().isDarkMood();
+    log(_userAddress.toString());
 
     // Check if location is available
     final bool hasLocation =
         _userAddress != null &&
         _userAddress!.length >= 2 &&
         _userAddress![1] != null &&
-        _userAddress![1] != 'Location unavailable';
+        _userAddress![1] != 'null' &&
+        _userAddress![1] != 'Location unavailable' &&
+        _userAddress![1]!.trim().isNotEmpty;
 
     return Scaffold(
       body: SafeArea(
@@ -370,7 +382,22 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         _userAddress != null &&
         _userAddress!.length >= 2 &&
         _userAddress![1] != null &&
-        _userAddress![1] != 'Location unavailable';
+        _userAddress![1] != 'null' &&
+        _userAddress![1] != 'Location unavailable' &&
+        _userAddress![1]!.trim().isNotEmpty;
+
+    // Debug logging
+    log('=== _buildLocationCard DEBUG ===');
+    log('_userAddress: $_userAddress');
+    log('_userAddress.length: ${_userAddress?.length}');
+    if (_userAddress != null && _userAddress!.length >= 2) {
+      log('_userAddress[1]: "${_userAddress![1]}"');
+      log(
+        '_userAddress[1] is not empty: ${_userAddress![1]!.trim().isNotEmpty}',
+      );
+    }
+    log('hasLocation: $hasLocation');
+    log('================================');
 
     return SlideTransition(
       position: Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero)

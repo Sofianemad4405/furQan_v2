@@ -33,7 +33,7 @@ class TodayChallengesList extends StatelessWidget {
           onTap: () {
             Navigator.of(
               context,
-            ).push(GetPageRoute(page: () => const TodayChallenges()));
+            ).push(GetPageRoute(page: () => const DailyChallengesScreen()));
           },
           child: BlocBuilder<ThemeCubit, ThemeMode>(
             builder: (context, state) {

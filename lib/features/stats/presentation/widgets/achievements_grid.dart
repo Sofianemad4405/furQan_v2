@@ -47,7 +47,9 @@ class AchievementsGrid extends StatelessWidget {
                 crossAxisCount: 2,
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,
-                childAspectRatio: (height / width) * .3,
+                childAspectRatio: (height > 0 && width > 0)
+                    ? (height / width) * .3
+                    : 1.0,
               ),
               itemCount: achievements.length,
               itemBuilder: (context, index) {

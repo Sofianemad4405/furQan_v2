@@ -7,6 +7,7 @@ class Prefs {
 
   static const _keyName = 'user_name';
   static const _keyEmail = 'user_email';
+  static const _keyBio = 'user_bio';
   static const _keyPhoto = 'user_photo';
   static const _keyIsLoggedIn = 'is_logged_in';
   static const _keyUserId = 'user_id';
@@ -35,6 +36,10 @@ class Prefs {
     await _prefs.setString(_keyEmail, email);
   }
 
+  Future<void> saveUserBio(String bio) async {
+    await _prefs.setString(_keyBio, bio);
+  }
+
   Future<void> saveThemeMode(String themeMode) async {
     await _prefs.setString(_keyThemeMode, themeMode);
   }
@@ -45,6 +50,7 @@ class Prefs {
 
   String? get name => _prefs.getString(_keyName);
   String? get email => _prefs.getString(_keyEmail);
+  String? get bio => _prefs.getString(_keyBio);
   String? get photo => _prefs.getString(_keyPhoto);
   String get themeMode => _prefs.getString(_keyThemeMode) ?? "dark";
   String get nextPrayer => _prefs.getString(_keyNextPrayer) ?? "";

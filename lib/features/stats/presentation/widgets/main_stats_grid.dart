@@ -22,7 +22,7 @@ class MainStatsGrid extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       crossAxisSpacing: 16,
       mainAxisSpacing: 16,
-      childAspectRatio: (height / width) * .8,
+      childAspectRatio: (height > 0 && width > 0) ? (height / width) * .8 : 1.0,
       children: [
         StatsCard(
           icon: '🌙',

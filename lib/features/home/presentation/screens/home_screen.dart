@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
+import 'package:furqan/core/services/location_service.dart';
 import 'package:furqan/core/widgets/shimmers/current_streak_shimmer.dart';
 import 'package:furqan/core/widgets/shimmers/home_stats_shimmer.dart';
 import 'package:furqan/core/widgets/shimmers/main_challenges_grid_shimmer.dart';
@@ -16,6 +17,8 @@ import 'package:furqan/features/home/presentation/widgets/main_challenges_grid_v
 import 'package:furqan/features/home/presentation/widgets/today.dart';
 import 'package:furqan/features/home/presentation/widgets/today_challenges_list_view.dart';
 import 'package:furqan/features/stats/data/utils/helpers.dart';
+import 'package:furqan/features/home/presentation/screens/prayer_times/presentation/cubit/prayer_times_cubit.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:gap/gap.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -48,7 +51,97 @@ class _HomeScreenState extends State<HomeScreen>
 
     _fadeAnimation = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
 
-    // _controller.forward();
+    // Fetch prayer times based on user location
+    _fetchPrayerTimes();
+  }
+
+  Future<void> _fetchPrayerTimes() async {
+    try {
+      // Get location service
+      final prefsInstance = await SharedPreferences.getInstance();
+      final locationService = LocationService(prefsInstance);
+
+      // Get user position
+      final position = await locationService.getCurrentLocation();
+
+      if (position != null) {
+        // Fetch prayer times using the PrayerTimesCubit
+        final now = DateTime.now();
+        final formattedDate = "${now.day}-${now.month}-${now.year}";
+
+        if (mounted) {
+          // Fetch prayer times
+          await context.read<PrayerTimesCubit>().getPrayerTimings(
+            formattedDate,
+            position.latitude,
+            position.longitude,
+            2, // calculation method
+          );
+
+          // Listen to the state to get prayer times and calculate next prayer
+          final state = context.read<PrayerTimesCubit>().state;
+          if (state is PrayerTimesLoaded) {
+            _calculateAndSaveNextPrayer(state.prayerResponseEntity);
+          }
+        }
+      }
+    } catch (e) {
+      // If location fetch fails, just continue with default/cached prayer times
+      // The user can still see prayer times from the PrayerTimesScreen
+    }
+  }
+
+  void _calculateAndSaveNextPrayer(dynamic prayerResponse) async {
+    try {
+      final timings = prayerResponse.timings;
+      final now = DateTime.now();
+      final currentMinutes = now.hour * 60 + now.minute;
+
+      // List of prayer times in order
+      final prayers = [
+        {'name': 'Fajr', 'time': timings.fajr},
+        {'name': 'Dhuhr', 'time': timings.dhuhr},
+        {'name': 'Asr', 'time': timings.asr},
+        {'name': 'Maghrib', 'time': timings.maghrib},
+        {'name': 'Isha', 'time': timings.isha},
+      ];
+
+      // Find the next prayer
+      for (final prayer in prayers) {
+        final timeParts = prayer['time']!.split(':');
+        final prayerMinutes =
+            int.parse(timeParts[0]) * 60 + int.parse(timeParts[1]);
+
+        if (prayerMinutes > currentMinutes) {
+          final remainingMinutes = prayerMinutes - currentMinutes;
+          final hours = remainingMinutes ~/ 60;
+          final minutes = remainingMinutes % 60;
+
+          String remaining = '';
+          if (hours > 0) remaining += '${hours}h ';
+          remaining += '${minutes}m';
+
+          // Save to SharedPreferences
+          await prefs.saveNextPrayer('${prayer['name']} in $remaining');
+          if (mounted) setState(() {});
+          return;
+        }
+      }
+
+      // If no prayer left today, show tomorrow's Fajr
+      final tomorrowMinutes =
+          (24 * 60) -
+          currentMinutes +
+          (int.parse(timings.fajr.split(':')[0]) * 60 +
+              int.parse(timings.fajr.split(':')[1]));
+      final hours = tomorrowMinutes ~/ 60;
+      final minutes = tomorrowMinutes % 60;
+
+      await prefs.saveNextPrayer('Fajr in ${hours}h ${minutes}m');
+      if (mounted) setState(() {});
+    } catch (e) {
+      // If calculation fails, just keep the current value
+    }
   }
 
   @override
@@ -67,6 +160,7 @@ class _HomeScreenState extends State<HomeScreen>
           return RefreshIndicator(
             onRefresh: () async {
               context.read<UserProgressCubit>().init();
+              await _fetchPrayerTimes();
             },
             child: SafeArea(
               child: Padding(
