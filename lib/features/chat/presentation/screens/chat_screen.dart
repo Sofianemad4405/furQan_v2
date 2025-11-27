@@ -10,6 +10,6 @@ class ChatScreen extends StatefulWidget {
 class _ChatScreenState extends State<ChatScreen> {
   @override
   Widget build(BuildContext context) {
-    return Column(children: [Text("Chat")]);
+    return const Column(children: [Text("Chat")]);
   }
 }
