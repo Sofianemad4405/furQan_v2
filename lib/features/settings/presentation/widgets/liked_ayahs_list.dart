@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:furqan/core/models/verse_model.dart';
+import 'package:furqan/core/models/external_models/verse_model.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart';

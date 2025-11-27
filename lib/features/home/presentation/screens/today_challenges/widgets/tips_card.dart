@@ -1,0 +1,72 @@
+import 'package:flutter/material.dart';
+import 'package:furqan/core/themes/emerald_colors.dart';
+import 'package:furqan/features/home/presentation/widgets/custom_container.dart';
+
+class TipsCard extends StatelessWidget {
+  final bool isDark;
+
+  const TipsCard({super.key, required this.isDark});
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomContainer(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Row(
+              children: [
+                Icon(
+                  Icons.lightbulb_outline,
+                  color: EmeraldColors.emerald,
+                  size: 20,
+                ),
+                SizedBox(width: 8),
+                Text(
+                  'Challenge Tips',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            ...[
+              'Challenges reset daily at midnight',
+              'Complete all challenges for bonus hasanat',
+              'Maintain your streak for additional rewards',
+              'Progress is saved automatically',
+            ].map(
+              (tip) => Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '• ',
+                      style: TextStyle(
+                        color: isDark
+                            ? Colors.grey.shade400
+                            : Colors.grey.shade600,
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        tip,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: isDark
+                              ? Colors.grey.shade400
+                              : Colors.grey.shade600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

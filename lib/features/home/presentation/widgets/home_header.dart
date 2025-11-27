@@ -44,8 +44,8 @@ class _HomeHeaderState extends State<HomeHeader> {
     return BlocBuilder<UserProgressCubit, UserProgresState>(
       builder: (context, state) {
         if (state is UserProgressLoaded) {
-          userPhoto = state.userProgress.profileImage;
-          userName = state.userProgress.userName;
+          // userPhoto = state.userProgress.profileImage;
+          // userName = state.userProgress.userName;
         }
         return Row(
           children: [
@@ -104,7 +104,7 @@ Widget _buildWelcome(BuildContext context, String? userName) {
         "Continue your spiritual journey today",
         style: Theme.of(
           context,
-        ).textTheme.bodyMedium?.copyWith(color: QuranAppTheme.gray400),
+        ).textTheme.bodyMedium?.copyWith(color: QuranAppTheme.gray200),
       ),
     ],
   );

@@ -11,12 +11,14 @@ class ProfileCard extends StatelessWidget {
     required this.userName,
     required this.currentStreak,
     required this.totalHasanat,
+    required this.readingSince,
   });
   final String? userPhoto;
   final Function()? navigateToProfileEdit;
   final String? userName;
   final int currentStreak;
   final int totalHasanat;
+  final String readingSince;
 
   @override
   Widget build(BuildContext context) {
@@ -65,9 +67,7 @@ class ProfileCard extends StatelessWidget {
                             },
                           )
                         : const DecorationImage(
-                            image: NetworkImage(
-                              "https://upload.wikimedia.org/wikipedia/commons/b/b4/Lionel-Messi-Argentina-2022-FIFA-World-Cup_%28cropped%29.jpg",
-                            ),
+                            image: AssetImage("assets/imgs/user_not_found.jpg"),
                             fit: BoxFit.cover,
                           ),
                   ),
@@ -101,9 +101,9 @@ class ProfileCard extends StatelessWidget {
                           ),
                         ),
                       const SizedBox(height: 4),
-                      const Text(
-                        'Reading since January 2024',
-                        style: TextStyle(
+                      Text(
+                        readingSince,
+                        style: const TextStyle(
                           fontSize: 12,
                           color: Color(0xFFD1FAE5),
                         ),

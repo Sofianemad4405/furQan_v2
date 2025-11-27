@@ -13,8 +13,8 @@ import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart
 import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart';
 import 'package:furqan/features/reading/presentation/widgets/all_session_stats.dart';
 import 'package:furqan/features/reading/presentation/widgets/verse_card.dart';
-import 'package:furqan/features/user_data/models/user_progress.dart';
-import 'package:furqan/core/models/verse_model.dart';
+import 'package:furqan/core/models/main_models/user_progress.dart';
+import 'package:furqan/core/models/external_models/verse_model.dart';
 import 'package:gap/gap.dart';
 import 'package:just_audio/just_audio.dart';
 

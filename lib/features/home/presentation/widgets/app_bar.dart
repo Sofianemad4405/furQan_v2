@@ -137,33 +137,17 @@ class _ModernAppBarState extends State<ModernAppBar>
               child: ClipRect(
                 child: BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 40, sigmaY: 40),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? const Color(0x99000000) // black/60
-                          : const Color(0xCCFFFFFF), // white/80
-                      boxShadow: [
-                        BoxShadow(
-                          color: isDark
-                              ? const Color(0x1A10B981) // emerald-400/10
-                              : const Color(0x0D10B981), // emerald-500/5
-                          blurRadius: 40,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Stack(
-                      children: [
-                        // Animated Gradient Overlay
-                        _buildGradientOverlay(),
+                  child: Stack(
+                    children: [
+                      // Animated Gradient Overlay
+                      _buildGradientOverlay(),
 
-                        // Sparkle Effects
-                        _buildSparkles(),
+                      // Sparkle Effects
+                      _buildSparkles(),
 
-                        // Main Content
-                        _buildContent(isDark),
-                      ],
-                    ),
+                      // Main Content
+                      _buildContent(isDark),
+                    ],
                   ),
                 ),
               ),
@@ -179,23 +163,23 @@ class _ModernAppBarState extends State<ModernAppBar>
       animation: _gradientController,
       builder: (context, child) {
         return Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment(-1 + (_gradientController.value * 2), 0),
-              end: Alignment(1 + (_gradientController.value * 2), 0),
-              colors: widget.isDarkMode
-                  ? [
-                      const Color(0x0D10B981), // emerald-300/5
-                      const Color(0x0D14B8A6), // teal-300/5
-                      const Color(0x0D06B6D4), // cyan-300/5
-                    ]
-                  : [
-                      const Color(0x1A10B981), // emerald-400/10
-                      const Color(0x0D14B8A6), // teal-400/5
-                      const Color(0x1A06B6D4), // cyan-400/10
-                    ],
-            ),
-          ),
+          // decoration: BoxDecoration(
+          //   gradient: LinearGradient(
+          //     begin: Alignment(-1 + (_gradientController.value * 2), 0),
+          //     end: Alignment(1 + (_gradientController.value * 2), 0),
+          //     colors: widget.isDarkMode
+          //         ? [
+          //             const Color(0x0D10B981), // emerald-300/5
+          //             const Color(0x0D14B8A6), // teal-300/5
+          //             const Color(0x0D06B6D4), // cyan-300/5
+          //           ]
+          //         : [
+          //             const Color(0x1A10B981), // emerald-400/10
+          //             const Color(0x0D14B8A6), // teal-400/5
+          //             const Color(0x1A06B6D4), // cyan-400/10
+          //           ],
+          //   ),
+          // ),
         );
       },
     );

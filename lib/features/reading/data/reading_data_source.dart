@@ -1,10 +1,10 @@
 import 'dart:developer';
 
-import 'package:furqan/core/models/audio_model.dart';
-import 'package:furqan/core/models/surah_base.dart';
-import 'package:furqan/core/models/surah_model.dart';
-import 'package:furqan/core/models/tafsir_provider.dart';
-import 'package:furqan/core/models/verse_tafsir.dart';
+import 'package:furqan/core/models/external_models/audio_model.dart';
+import 'package:furqan/core/models/external_models/surah_base.dart';
+import 'package:furqan/core/models/external_models/surah_model.dart';
+import 'package:furqan/core/models/external_models/tafsir_provider.dart';
+import 'package:furqan/core/models/external_models/verse_tafsir.dart';
 import 'package:furqan/core/network/retrofit_client.dart';
 import 'package:furqan/core/network/tafsir_client.dart';
 

@@ -9,7 +9,7 @@ import 'package:furqan/features/reading/presentation/screens/listening_to_surah.
 import 'package:furqan/features/reading/presentation/screens/reading_surah.dart';
 import 'package:furqan/core/widgets/shimmers/reading_surah_shimmer.dart';
 import 'package:furqan/features/reading/presentation/widgets/surah_list_tile.dart';
-import 'package:furqan/features/user_data/models/user_progress.dart';
+import 'package:furqan/core/models/main_models/user_progress.dart';
 import 'package:gap/gap.dart';
 
 class ReadingScreen extends StatefulWidget {

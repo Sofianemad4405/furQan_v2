@@ -14,7 +14,7 @@ import 'package:furqan/features/stats/presentation/widgets/headear.dart';
 import 'package:furqan/features/stats/presentation/widgets/main_stats_grid.dart';
 import 'package:furqan/features/stats/presentation/widgets/quran_progress.dart';
 import 'package:furqan/features/stats/presentation/widgets/weekly_activity.dart';
-import 'package:furqan/features/user_data/models/user_progress.dart';
+import 'package:furqan/core/models/main_models/user_progress.dart';
 import 'package:gap/gap.dart';
 
 class StatsScreen extends StatefulWidget {

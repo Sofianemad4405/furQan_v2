@@ -9,7 +9,7 @@ import 'package:furqan/features/stats/data/models/weekly_progress.dart';
 import 'package:furqan/features/stats/data/utils/helpers.dart';
 import 'package:furqan/features/user_data/models/daily_challenge_model.dart';
 import 'package:furqan/features/user_data/models/user_daily_challenge.dart';
-import 'package:furqan/features/user_data/models/user_progress.dart';
+import 'package:furqan/core/models/main_models/user_progress.dart';
 import 'package:furqan/features/user_data/services/user_progress_service_abstract.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -50,9 +50,6 @@ class UserProgressService implements UserProgressServiceAbstract {
     }
 
     if (result == null) {
-      // final currentMonth =
-      //     '${DateTime.now().year}-${DateTime.now().month.toString().padLeft(2, '0')}';
-
       final defaultProgress = UserProgress(userId: userId).toJson();
 
       final inserted = await supabase
@@ -106,6 +103,42 @@ class UserProgressService implements UserProgressServiceAbstract {
         .select()
         .eq('user_id', userId);
     return result.map((e) => UserAchievement.fromJson(e)).toList();
+  }
+
+  @override
+  Future<void> unlockAchievement(String userId, int achievementId) async {
+    // Check if already unlocked
+    final existing = await supabase
+        .from('user_achievements')
+        .select()
+        .eq('user_id', userId)
+        .eq('achievement_id', achievementId)
+        .maybeSingle();
+
+    if (existing != null && existing['unlocked'] == true) {
+      // Already unlocked, do nothing
+      return;
+    }
+
+    if (existing != null) {
+      // Update existing record
+      await supabase
+          .from('user_achievements')
+          .update({
+            'unlocked': true,
+            'unlocked_at': DateTime.now().toIso8601String(),
+          })
+          .eq('user_id', userId)
+          .eq('achievement_id', achievementId);
+    } else {
+      // Insert new record
+      await supabase.from('user_achievements').insert({
+        'user_id': userId,
+        'achievement_id': achievementId,
+        'unlocked': true,
+        'unlocked_at': DateTime.now().toIso8601String(),
+      });
+    }
   }
 
   @override

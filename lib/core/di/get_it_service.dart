@@ -7,6 +7,11 @@ import 'package:furqan/core/services/location_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:furqan/features/chat/data/repo/data_chat_repo_abstract.dart';
+import 'package:furqan/features/chat/data/repo/data_chat_repo_impl.dart';
+import 'package:furqan/features/chat/domain/repo/domain_chat_repo_abstract.dart';
+import 'package:furqan/features/chat/domain/repo/domain_chat_repo_impl.dart';
+import 'package:furqan/features/chat/presentation/cubit/chat_cubit.dart';
 import 'package:furqan/features/home/data/abstract_remote_data_source.dart';
 import 'package:furqan/features/home/data/remote_data_source_impl.dart';
 import 'package:furqan/features/home/domain/home_repo_abstract.dart';
@@ -23,6 +28,7 @@ import 'package:furqan/features/settings/presentation/cubit/settings_cubit.dart'
 import 'package:furqan/features/reading/data/reading_data_source.dart';
 import 'package:furqan/features/reading/domain/reading_repo.dart';
 import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart';
+import 'package:furqan/features/stats/data/services/achievement_tracker.dart';
 import 'package:furqan/features/stats/presentation/cubit/stats_cubit.dart';
 import 'package:furqan/features/user_data/controller/user_data_controller.dart';
 import 'package:furqan/features/user_data/services/user_progress_service.dart';
@@ -62,6 +68,9 @@ Future<void> init() async {
     () => PrayerTimesImpl(sl<PrayerTimesClient>()),
   );
   sl.registerLazySingleton<UserProgressService>(() => UserProgressService());
+  sl.registerLazySingleton<AchievementTracker>(
+    () => AchievementTracker(sl<UserProgressService>()),
+  );
 
   // Repositories
   sl.registerLazySingleton<ReadingRepo>(
@@ -72,6 +81,12 @@ Future<void> init() async {
   );
   sl.registerLazySingleton<PrayerTimesRepoAbstract>(
     () => PrayerTimesRepoImpl(sl<PrayerTimesDataAbstract>()),
+  );
+
+  // Chat repositories
+  sl.registerLazySingleton<DataChatRepoAbstract>(() => DataChatRepoImpl());
+  sl.registerLazySingleton<DomainChatRepoAbstract>(
+    () => ChatRepoImpl(dataChatRepoAbstract: sl<DataChatRepoAbstract>()),
   );
 
   // Controllers
@@ -86,14 +101,19 @@ Future<void> init() async {
     () => AdhkarCubit(sl<HomeRepoAbstract>()),
   );
   sl.registerLazySingleton<AuthCubit>(() => AuthCubit());
-  sl.registerLazySingleton<UserProgressCubit>(
+
+  // Chat cubit - factory to get fresh instances
+  sl.registerFactory<ChatCubit>(() => ChatCubit(sl<DomainChatRepoAbstract>()));
+
+  // User-specific cubits should be factories to ensure fresh instances per user
+  sl.registerFactory<UserProgressCubit>(
     () => UserProgressCubit(sl<UserDataController>(), sl<Prefs>()),
   );
   sl.registerLazySingleton<PrayerTimesCubit>(() => PrayerTimesCubit());
-  sl.registerLazySingleton<StatsCubit>(
+  sl.registerFactory<StatsCubit>(
     () => StatsCubit(sl<UserDataController>(), sl<Prefs>()),
   );
-  sl.registerLazySingleton<SettingsCubit>(() => SettingsCubit(sl<Prefs>()));
+  sl.registerFactory<SettingsCubit>(() => SettingsCubit(sl<Prefs>()));
 }
 
 Future<void> setupLocator() async {

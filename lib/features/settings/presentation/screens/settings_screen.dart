@@ -52,6 +52,7 @@ class _SettingsScreenState extends State<SettingsScreen>
   String? userName;
   String? userPhoto;
   String? userEmail;
+  String? userBio;
   Map<String, String> reciters = {};
 
   Future<void> _getUserData() async {
@@ -59,11 +60,13 @@ class _SettingsScreenState extends State<SettingsScreen>
     final name = prefs.name;
     final photo = prefs.photo;
     final email = prefs.email;
+    final bio = prefs.bio;
 
     setState(() {
       userName = name;
       userPhoto = photo;
       userEmail = email;
+      userBio = bio;
     });
   }
 
@@ -77,6 +80,14 @@ class _SettingsScreenState extends State<SettingsScreen>
       });
     } catch (e) {
       log(e.toString());
+    }
+  }
+
+  Future<void> _refreshData() async {
+    await _getUserData();
+    await getAvailableReciters();
+    if (mounted) {
+      context.read<UserProgressCubit>().init();
     }
   }
 
@@ -94,27 +105,27 @@ class _SettingsScreenState extends State<SettingsScreen>
     super.dispose();
   }
 
-  void _navigateToProfileEdit() {
+  Future<void> _navigateToProfileEdit() async {
     final state = context.read<UserProgressCubit>().state;
     String? name = userName;
     String? email = userEmail;
-    String? bio;
+    String? bio = userBio;
     String? photo = userPhoto;
     int streak = 0;
     int hasanat = 0;
     int surahs = 0;
 
     if (state is UserProgressLoaded) {
-      name = state.userProgress.userName ?? name;
-      email = state.userProgress.email ?? email;
-      bio = state.userProgress.bio;
-      photo = state.userProgress.profileImage ?? photo;
+      // name = state.userProgress.userName ?? name;
+      // email = state.userProgress.email ?? email;
+      // bio = state.userProgress.bio;
+      // photo = state.userProgress.profileImage ?? photo;
       streak = state.userProgress.currentStreak;
       hasanat = state.userProgress.totalHassanat;
       surahs = state.userProgress.surahsRead;
     }
 
-    Navigator.of(context).push(
+    await Navigator.of(context).push(
       GetPageRoute(
         page: () => ProfileEditScreen(
           initialName: name,
@@ -127,6 +138,9 @@ class _SettingsScreenState extends State<SettingsScreen>
         ),
       ),
     );
+
+    // Refresh user data when returning from edit profile
+    await _getUserData();
   }
 
   /// Quick Actions Handlers
@@ -190,127 +204,157 @@ class _SettingsScreenState extends State<SettingsScreen>
   }
 
   Widget _buildGeneralTab(bool isDark) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        BlocBuilder<UserProgressCubit, UserProgresState>(
-          builder: (context, state) {
-            String? photo;
-            String? name;
-            int streak = 0;
-            int hasanat = 0;
+    return RefreshIndicator(
+      onRefresh: _refreshData,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          BlocBuilder<UserProgressCubit, UserProgresState>(
+            builder: (context, state) {
+              String? photo;
+              String? name;
+              int streak = 0;
+              int hasanat = 0;
+              String readingSince = 'Reading since 2024';
 
-            if (state is UserProgressLoaded) {
-              photo = state.userProgress.profileImage;
-              // name = state.userProgress.name; // Assuming name is in UserProgress, if not use local or prefs
-              streak = state.userProgress.currentStreak;
-              hasanat = state.userProgress.totalHassanat;
-            }
+              if (state is UserProgressLoaded) {
+                // photo = state.userProgress.profileImage;
+                // name = state.userProgress.name; // Assuming name is in UserProgress, if not use local or prefs
+                streak = state.userProgress.currentStreak;
+                hasanat = state.userProgress.totalHassanat;
 
-            // Fallback to local state if not loaded or null (for name/photo if not in progress)
-            photo ??= userPhoto;
-            name ??= userName;
+                // Format the createdAt date
+                final createdAt = state.userProgress.createdAt;
+                final monthNames = [
+                  'January',
+                  'February',
+                  'March',
+                  'April',
+                  'May',
+                  'June',
+                  'July',
+                  'August',
+                  'September',
+                  'October',
+                  'November',
+                  'December',
+                ];
+                readingSince =
+                    'Reading since ${monthNames[createdAt.month - 1]} ${createdAt.year}';
+              }
 
-            return ProfileCard(
-              userPhoto: photo,
-              navigateToProfileEdit: _navigateToProfileEdit,
-              userName: name,
-              currentStreak: streak,
-              totalHasanat: hasanat,
-            );
-          },
-        ),
+              // Fallback to local state if not loaded or null (for name/photo if not in progress)
+              photo ??= userPhoto;
+              name ??= userName;
 
-        const Gap(16),
-        BlocBuilder<UserProgressCubit, UserProgresState>(
-          builder: (context, state) {
-            if (state is UserProgressLoaded) {
-              return AppearanceSection(
-                isDark: isDark,
-                theme: context.read<ThemeCubit>().state == ThemeMode.dark
-                    ? 'dark'
-                    : 'light',
-                fontSize: state.userProgress.fontSize,
-                arabicFont: state.userProgress.arabicFont,
+              return ProfileCard(
+                userPhoto: photo,
+                navigateToProfileEdit: _navigateToProfileEdit,
+                userName: name,
+                currentStreak: streak,
+                totalHasanat: hasanat,
+                readingSince: readingSince,
               );
-            } else if (state is UserProgressLoading) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            return const SizedBox.shrink();
-          },
-        ),
-        const Gap(16),
-        BlocBuilder<UserProgressCubit, UserProgresState>(
-          builder: (context, state) {
-            if (state is UserProgressLoaded) {
-              return AudioLanguageSection(
-                isDark: isDark,
-                selectedReciterId: state.userProgress.selectedReciterId,
-                reciters: reciters,
-                availableLanguages: availableLanguages,
-                onReciterChanged: (value) {
-                  context.read<UserProgressCubit>().updateReciter(value);
-                },
-                onLanguageChanged: (value) {
-                  // context.read<SettingsCubit>().updateLanguage(value);
-                },
-                onAutoPlayChanged: (value) {
-                  context.read<UserProgressCubit>().toggleAutoPlay(value);
-                },
-                onShowTranslationChanged: (value) {
-                  context.read<UserProgressCubit>().toggleShowTranslation(
-                    value,
-                  );
-                },
-                language: 'english',
-                autoPlay: state.userProgress.autoPlay,
-                showTranslation: state.userProgress.showTranslation,
-              );
-            } else if (state is UserProgressLoading) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            return const SizedBox.shrink();
-          },
-        ),
-        const Gap(16),
-        BlocBuilder<UserProgressCubit, UserProgresState>(
-          builder: (context, state) {
-            if (state is UserProgressLoaded) {
-              return NotificationsSection(
-                isDark: isDark,
-                notificationsPrayer: state.userProgress.notificationsPrayer,
-                notificationsReading: state.userProgress.notificationsReading,
-                notificationsChallenges:
-                    state.userProgress.notificationsChallenges,
-                onNotificationsPrayerChanged: (value) {
-                  context.read<UserProgressCubit>().updateNotifications(
-                    prayer: value,
-                  );
-                },
-                onNotificationsReadingChanged: (value) {
-                  context.read<UserProgressCubit>().updateNotifications(
-                    reading: value,
-                  );
-                },
-                onNotificationsChallengesChanged: (value) {
-                  context.read<UserProgressCubit>().updateNotifications(
-                    challenges: value,
-                  );
-                },
-              );
-            } else if (state is UserProgressLoading) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            return const SizedBox.shrink();
-          },
-        ),
+            },
+          ),
 
-        const Gap(16),
-        _buildQuickActions(isDark),
-        const Gap(16),
-        _buildAppVersion(isDark),
-        const Gap(16),
-      ],
+          const Gap(16),
+          BlocBuilder<UserProgressCubit, UserProgresState>(
+            builder: (context, state) {
+              if (state is UserProgressLoaded) {
+                return AppearanceSection(
+                  isDark: isDark,
+                  theme: context.read<ThemeCubit>().state == ThemeMode.dark
+                      ? 'dark'
+                      : 'light',
+                  fontSize: sl<Prefs>().fontSize,
+                  arabicFont: sl<Prefs>().arabicFont,
+                );
+              } else if (state is UserProgressLoading) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              return const SizedBox.shrink();
+            },
+          ),
+          const Gap(16),
+          BlocBuilder<UserProgressCubit, UserProgresState>(
+            builder: (context, state) {
+              if (state is UserProgressLoaded) {
+                return AudioLanguageSection(
+                  isDark: isDark,
+                  selectedReciterId:
+                      reciters.isNotEmpty &&
+                          reciters.length >
+                              sl<Prefs>().readingModeDefaultReciter
+                      ? reciters.keys.elementAt(
+                          sl<Prefs>().readingModeDefaultReciter,
+                        )
+                      : '',
+                  reciters: reciters,
+                  availableLanguages: availableLanguages,
+                  onReciterChanged: (value) {
+                    context.read<UserProgressCubit>().updateReciter(value);
+                  },
+                  onLanguageChanged: (value) {
+                    // context.read<SettingsCubit>().updateLanguage(value);
+                  },
+                  onAutoPlayChanged: (value) {
+                    context.read<UserProgressCubit>().toggleAutoPlay(value);
+                  },
+                  onShowTranslationChanged: (value) {
+                    context.read<UserProgressCubit>().toggleShowTranslation(
+                      value,
+                    );
+                  },
+                  language: 'english',
+                  autoPlay: sl<Prefs>().autoPlay,
+                  showTranslation: sl<Prefs>().showTranslation,
+                );
+              } else if (state is UserProgressLoading) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              return const SizedBox.shrink();
+            },
+          ),
+          const Gap(16),
+          BlocBuilder<UserProgressCubit, UserProgresState>(
+            builder: (context, state) {
+              if (state is UserProgressLoaded) {
+                return NotificationsSection(
+                  isDark: isDark,
+                  notificationsPrayer: sl<Prefs>().notificationsPrayer,
+                  notificationsReading: sl<Prefs>().notificationsReading,
+                  notificationsChallenges: sl<Prefs>().notificationsChallenges,
+                  onNotificationsPrayerChanged: (value) {
+                    context.read<UserProgressCubit>().updateNotifications(
+                      prayer: value,
+                    );
+                  },
+                  onNotificationsReadingChanged: (value) {
+                    context.read<UserProgressCubit>().updateNotifications(
+                      reading: value,
+                    );
+                  },
+                  onNotificationsChallengesChanged: (value) {
+                    context.read<UserProgressCubit>().updateNotifications(
+                      challenges: value,
+                    );
+                  },
+                );
+              } else if (state is UserProgressLoading) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              return const SizedBox.shrink();
+            },
+          ),
+
+          const Gap(16),
+          _buildQuickActions(isDark),
+          const Gap(16),
+          _buildAppVersion(isDark),
+          const Gap(16),
+        ],
+      ),
     );
   }
 
@@ -362,19 +406,28 @@ class _SettingsScreenState extends State<SettingsScreen>
   }
 
   Widget _buildLikedTab(bool isDark) {
-    return BlocBuilder<UserProgressCubit, UserProgresState>(
-      builder: (context, state) {
-        if (state is UserProgressLoaded) {
-          return Padding(
-            padding: const EdgeInsets.all(16),
-            child: GlassCard(
-              isDark: isDark,
-              child: LikedAyahsList(likedAyahs: state.userProgress.likedAyahs),
-            ),
+    return RefreshIndicator(
+      onRefresh: _refreshData,
+      child: BlocBuilder<UserProgressCubit, UserProgresState>(
+        builder: (context, state) {
+          if (state is UserProgressLoaded) {
+            return ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                GlassCard(
+                  isDark: isDark,
+                  child: LikedAyahsList(
+                    likedAyahs: state.userProgress.likedAyahs,
+                  ),
+                ),
+              ],
+            );
+          }
+          return ListView(
+            children: const [Center(child: CircularProgressIndicator())],
           );
-        }
-        return const Center(child: CircularProgressIndicator());
-      },
+        },
+      ),
     );
   }
 }
