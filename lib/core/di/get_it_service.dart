@@ -7,6 +7,11 @@ import 'package:furqan/core/services/location_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:furqan/features/chat/data/repo/data_chat_repo_abstract.dart';
+import 'package:furqan/features/chat/data/repo/data_chat_repo_impl.dart';
+import 'package:furqan/features/chat/domain/repo/domain_chat_repo_abstract.dart';
+import 'package:furqan/features/chat/domain/repo/domain_chat_repo_impl.dart';
+import 'package:furqan/features/chat/presentation/cubit/chat_cubit.dart';
 import 'package:furqan/features/home/data/abstract_remote_data_source.dart';
 import 'package:furqan/features/home/data/remote_data_source_impl.dart';
 import 'package:furqan/features/home/domain/home_repo_abstract.dart';
@@ -78,6 +83,12 @@ Future<void> init() async {
     () => PrayerTimesRepoImpl(sl<PrayerTimesDataAbstract>()),
   );
 
+  // Chat repositories
+  sl.registerLazySingleton<DataChatRepoAbstract>(() => DataChatRepoImpl());
+  sl.registerLazySingleton<DomainChatRepoAbstract>(
+    () => ChatRepoImpl(dataChatRepoAbstract: sl<DataChatRepoAbstract>()),
+  );
+
   // Controllers
   sl.registerLazySingleton<UserDataController>(
     () => UserDataController(sl<UserProgressService>()),
@@ -90,6 +101,9 @@ Future<void> init() async {
     () => AdhkarCubit(sl<HomeRepoAbstract>()),
   );
   sl.registerLazySingleton<AuthCubit>(() => AuthCubit());
+
+  // Chat cubit - factory to get fresh instances
+  sl.registerFactory<ChatCubit>(() => ChatCubit(sl<DomainChatRepoAbstract>()));
 
   // User-specific cubits should be factories to ensure fresh instances per user
   sl.registerFactory<UserProgressCubit>(

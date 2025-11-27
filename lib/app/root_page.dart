@@ -4,11 +4,11 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
+import 'package:furqan/features/chat/presentation/pages/chats_list_page.dart';
 import 'package:lottie/lottie.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/widgets/custom_nav_bar.dart';
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
-import 'package:furqan/features/chat/presentation/screens/chat_screen.dart';
 import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/features/home/presentation/screens/home_screen.dart';
 import 'package:furqan/features/home/presentation/widgets/app_bar.dart';
@@ -143,7 +143,7 @@ class _RootPageState extends State<RootPage> {
                       ),
                       _buildOffstageNavigator(2, const SearchScreen()),
                       _buildOffstageNavigator(3, const StatsScreen()),
-                      _buildOffstageNavigator(4, const ChatScreen()),
+                      _buildOffstageNavigator(4, const ChatsListPage()),
                       _buildOffstageNavigator(
                         5,
                         SettingsScreen(onLogout: _handleLogout),

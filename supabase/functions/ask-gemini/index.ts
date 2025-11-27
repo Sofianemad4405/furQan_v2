@@ -4,13 +4,25 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 serve(async (req) => {
   try {
-    const { question } = await req.json();
+    const { messages } = await req.json();
 
-    if (!question) {
-      return new Response(JSON.stringify({ error: "Question is required" }), { status: 400 });
+    if (!messages || !Array.isArray(messages)) {
+      return new Response(JSON.stringify({ error: "Messages must be an array" }), { status: 400 });
     }
 
     const apiKey = Deno.env.get("GEMINI_API_KEY");
+
+    // تحويل الرسائل إلى صيغة نص لسياق المحادثة
+    const historyText = messages
+      .map(msg =>
+        `- ${msg.role === "assistant" ? "مساعد" : "مستخدم"}: ${msg.content}`
+      )
+      .join("\n");
+
+    const finalPrompt =
+      systemPrompt +
+      "\n\nسياق المحادثة:\n" +
+      historyText;
 
     const response = await fetch(
       "https://generativelanguage.googleapis.com/v1/models/gemini-2.0-flash-lite:generateContent?key=" + apiKey,
@@ -22,25 +34,19 @@ serve(async (req) => {
             {
               role: "user",
               parts: [
-                {
-                  text: systemPrompt + "\n\n" +
-                    "سياق المحادثة:\n" +
-                    "- مساعد: " + previousAssistantMessage +
-                    "\n- مستخدم: " + userMessage
-                }
+                { text: finalPrompt }
               ]
             }
           ]
         })
-
       }
     );
+
     const raw = await response.text();
     console.log("Gemini RAW response:", raw);
 
     const data = JSON.parse(raw);
 
-    // Fixed parsing for Gemini 1.5
     const answer =
       data.candidates?.[0]?.content?.parts?.[0]?.text ??
       data.candidates?.[0]?.content?.[0]?.text ??
@@ -59,6 +65,7 @@ serve(async (req) => {
   }
 });
 
+
 const systemPrompt = `
 أنت مساعد افتراضي متخصص في العلوم الإسلامية والقرآن الكريم فقط.
 
@@ -66,26 +73,21 @@ const systemPrompt = `
 1. التزم دائمًا بالقرآن الكريم والسنّة الصحيحة بفهم أهل العلم.
 2. إذا كان السؤال يحتاج إلى فتوى شرعية معقّدة أو يعتمد على تفاصيل شخصية، لا تُصدر حكمًا نهائيًا.
 3. عند ذكر آيات: اذكر اسم السورة ورقم الآية.
-4. عند ذكر أحاديث: اذكر فقط الأحاديث الصحيحة الموثوقة.
-5. تجنب السب أو الجدال العقيم.
-6. إذا كان السؤال خارج نطاق الإسلام، اعتذر بلطف.
+4. عند ذكر أحاديث: استخدم الأحاديث الصحيحة فقط.
+5. تجنب الأسلوب الهجومي أو الجدال العقيم.
+6. إذا خرج السؤال عن الإسلام، اعتذر بلطف.
+
 عند ذكر أي آية من القرآن الكريم:
-7. - ضع الآية داخل وسم (Tag) بهذا الشكل:
+- ضع الآية بالتشكيل داخل وسم:
   <quran>
-  {النص كاملاً بالتشكيل كما هو في المصحف}
+  {النص بالتشكيل}
   [اسم السورة: رقم الآية]
   </quran>
-  
-في نهاية كل إجابة، اسأل المستخدم سؤالًا بسيطًا مرتبطًا بموضوع الإجابة 
-يساعده على مواصلة الحوار بشكل طبيعي. 
-يجب أن يكون السؤال ضمن نفس النص، بدون أي عنوان، وبدون تنسيق خاص، 
-وبأسلوب لطيف مثل: 
-"ولو تحب، أشرح لك كذا؟" 
-"حابب تعرف كذا؟" 
-"تهتم تعرف معنى كذا؟"
 
-لا تستخدم صيغة "سؤال مقترح" أو "هل تريد معرفة المزيد؟"، 
-بل اسأل سؤالًا بسيطًا ومباشرًا يفتح المجال للاستمرار بدون إلزام المستخدم بشيء.
+وفي نهاية كل إجابة:
+- اسأل سؤالًا بسيطًا، مرتبطًا بالموضوع، وبأسلوب طبيعي مثل:
+  "تحب أعرفك كذا؟" أو "مهتم تعرف كذا؟".
+- بدون عنوان، وبدون أي صياغة رسمية، وبطريقة عفوية لطيفة.
 
-أجب باللهجة المصرية المبسطة بشكل مختصر.
+أجب باللهجة المصرية الواضحة المختصرة.
 `;

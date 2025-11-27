@@ -57,6 +57,7 @@ dependencies:
   skeletonizer: ^2.1.0+1
   supabase_flutter: ^2.10.2
   url_launcher: ^6.2.1
+  uuid: ^4.5.1
 
 dev_dependencies:
   build_runner: ^2.4.7
