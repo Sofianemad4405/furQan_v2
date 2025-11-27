@@ -17,10 +17,25 @@ class Furqan extends StatefulWidget {
 }
 
 class _FurqanState extends State<Furqan> {
+  late bool _isLoggedIn;
+
   @override
   void initState() {
     super.initState();
+    _isLoggedIn = widget.isLoggedIn;
     context.read<ThemeCubit>().init();
+  }
+
+  void _handleLogout() {
+    setState(() {
+      _isLoggedIn = false;
+    });
+  }
+
+  void _handleAuthComplete(UserData userData) {
+    setState(() {
+      _isLoggedIn = true;
+    });
   }
 
   @override
@@ -35,9 +50,9 @@ class _FurqanState extends State<Furqan> {
           builder: (context, child) {
             return ConnectivityWrapper(child: child!);
           },
-          home: widget.isLoggedIn
-              ? const RootPage()
-              : AuthScreen(onAuthComplete: (UserData p1) {}),
+          home: _isLoggedIn
+              ? RootPage(onLogout: _handleLogout)
+              : AuthScreen(onAuthComplete: _handleAuthComplete),
         );
       },
     );

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/features/home/presentation/models/main_challenges.dart';
 import 'package:furqan/features/home/presentation/screens/adhkar/azkar_screen.dart';
+import 'package:furqan/features/home/presentation/screens/duaas/duaas_screen.dart';
 import 'package:furqan/features/home/presentation/screens/prayer_times/presentation/screens/prayer_times_screen.dart';
 import 'package:furqan/features/home/presentation/widgets/custom_container.dart';
 import 'package:get/get.dart';
@@ -18,7 +19,7 @@ class MainChallengesGridView extends StatelessWidget {
         crossAxisCount: 2,
         crossAxisSpacing: 20,
         mainAxisSpacing: 20,
-        childAspectRatio: 1.5,
+        childAspectRatio: 1.4,
       ),
       physics: const NeverScrollableScrollPhysics(),
       itemCount: 4,
@@ -30,8 +31,12 @@ class MainChallengesGridView extends StatelessWidget {
               onTap: () {
                 Navigator.of(context).push(
                   GetPageRoute(
-                    page: () => index == 2
-                        ? const DhikrScreen()
+                    page: () => index == 0
+                        ? const DuasScreen()
+                        : index == 1
+                        ? const DuasScreen()
+                        : index == 2
+                        ? const DuasScreen()
                         : const PrayerTimesScreen(),
                   ),
                 );
@@ -51,7 +56,7 @@ class MainChallengesGridView extends StatelessWidget {
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       Text(
-                        mainChallenges[index].challengeDesc ,
+                        mainChallenges[index].challengeDesc,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],

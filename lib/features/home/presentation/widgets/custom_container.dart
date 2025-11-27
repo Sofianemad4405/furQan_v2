@@ -10,11 +10,15 @@ class CustomContainer extends StatelessWidget {
     required this.child,
     this.decoration,
     this.borderColor,
+    this.height,
+    this.color,
     // this.padding,
   });
   final Widget child;
   final Decoration? decoration;
   final Color? borderColor;
+  final double? height;
+  final Color? color;
   // final EdgeInsets? padding;
 
   @override
@@ -23,13 +27,16 @@ class CustomContainer extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
         child: Container(
+          height: height,
+          // width: width ?? null,
           // padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: isDark
-                ? const Color(0x33000000) // dark glass
-                : const Color(0xB3FFFFFF), // light glass
+            color: color,
+            // color: isDark
+            //     ? const Color(0x33000000) // dark glass
+            //     : const Color(0xB3FFFFFF), // light glass
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: isDark ? const Color(0x1AFFFFFF) : const Color(0x33FFFFFF),

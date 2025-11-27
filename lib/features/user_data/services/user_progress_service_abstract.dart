@@ -4,7 +4,7 @@ import 'package:furqan/features/stats/data/models/user_achievement.dart';
 import 'package:furqan/features/stats/data/models/weekly_progress.dart';
 import 'package:furqan/features/user_data/models/daily_challenge_model.dart';
 import 'package:furqan/features/user_data/models/user_daily_challenge.dart';
-import 'package:furqan/features/user_data/models/user_progress.dart';
+import 'package:furqan/core/models/main_models/user_progress.dart';
 
 abstract class UserProgressServiceAbstract {
   Future<void> updateUserProgress(String userId, Map<String, dynamic> updates);
@@ -17,6 +17,7 @@ abstract class UserProgressServiceAbstract {
 
   Future<List<Achievement>> fetchAchievements();
   Future<List<UserAchievement>> fetchUserAchievements(String userId);
+  Future<void> unlockAchievement(String userId, int achievementId);
   Future<List<WeeklyProgress>> fetchUserWeeklyProgress(String userId);
   Future<TodayStats> fetchUserTodayStats(String userId);
 }

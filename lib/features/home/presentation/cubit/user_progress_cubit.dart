@@ -9,8 +9,8 @@ import 'package:furqan/core/supabase/real_time_subsctiption.dart';
 import 'package:furqan/features/user_data/controller/user_data_controller.dart';
 import 'package:furqan/features/user_data/models/daily_challenge_model.dart';
 import 'package:furqan/features/user_data/models/user_daily_challenge.dart';
-import 'package:furqan/features/user_data/models/user_progress.dart';
-import 'package:furqan/core/models/verse_model.dart';
+import 'package:furqan/core/models/main_models/user_progress.dart';
+import 'package:furqan/core/models/external_models/verse_model.dart';
 import 'package:furqan/features/home/presentation/models/today_stats.dart';
 import 'package:furqan/features/stats/data/utils/helpers.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -97,6 +97,7 @@ class UserProgressCubit extends Cubit<UserProgresState> {
 
   void initRealtime(String userId) {
     _progressChannel = RealTimeSubscription.subscribeToUserProgress(
+      userId: userId,
       onUpdate: (newData) {
         final currentState = state;
 
@@ -238,47 +239,27 @@ class UserProgressCubit extends Cubit<UserProgresState> {
       surahsReadIds: updates['surahs_read_ids'] ?? current.surahsReadIds,
       likedAyahs: updates['liked_ayahs'] ?? current.likedAyahs,
       weeklyHassanat: updates['weekly_hassanat'] ?? current.weeklyHassanat,
-      profileImage: updates['profile_image'] ?? current.profileImage,
-      userName: updates['user_name'] ?? current.userName,
-      email: updates['email'] ?? current.email,
-      bio: updates['bio'] ?? current.bio,
-      showTranslation: updates['show_translation'] ?? current.showTranslation,
-      fontSize: updates['font_size'] ?? current.fontSize,
-      arabicFont: updates['arabic_font'] ?? current.arabicFont,
-      selectedReciterId:
-          updates['selected_reciter_id'] ?? current.selectedReciterId,
-      autoPlay: updates['auto_play'] ?? current.autoPlay,
-      notificationsPrayer:
-          updates['notifications_prayer'] ?? current.notificationsPrayer,
-      notificationsReading:
-          updates['notifications_reading'] ?? current.notificationsReading,
-      notificationsChallenges:
-          updates['notifications_challenges'] ??
-          current.notificationsChallenges,
       updatedAt: DateTime.now(),
     );
   }
 
+  // TODO: Update to use UserMetadata service
+  // This method should now update the user_metadata table instead of user_progress
   Future<void> updateProfileInfo({
     String? name,
     String? email,
     String? bio,
   }) async {
-    final updates = <String, dynamic>{};
+    // TODO: Implement with UserMetadataService
+    // For now, just update prefs
     if (name != null) {
-      updates['user_name'] = name;
       await prefs.saveUserName(name);
     }
     if (email != null) {
-      updates['email'] = email;
       await prefs.saveUserEmail(email);
     }
     if (bio != null) {
-      updates['bio'] = bio;
-      // await prefs.saveUserBio(bio); // Assuming prefs has saveUserBio, if not, skip or add it.
-    }
-    if (updates.isNotEmpty) {
-      await updateUserData(updates);
+      await prefs.saveUserBio(bio);
     }
   }
 
@@ -346,6 +327,8 @@ class UserProgressCubit extends Cubit<UserProgresState> {
     return await _userDataController.getUserDailyChallengesProgress(userId!);
   }
 
+  // TODO: Update to use UserMetadata service
+  // Profile image is now in user_metadata table
   Future<void> uploadProfileImage(File imageFile) async {
     if (userId == null) return;
     try {
@@ -354,68 +337,41 @@ class UserProgressCubit extends Cubit<UserProgresState> {
         imageFile,
       );
 
-      // Update Supabase users table (auth metadata) or a separate users table if it exists.
-      // Based on the error "Could not find the 'profile_image' column of 'user_progress'",
-      // it seems the user wants to update a 'users' table or similar.
-      // However, the prompt says "the profile_image is in the users table not the userprogress".
-      // Assuming there is a 'users' table that we can update via Supabase client directly or via a service.
-      // Since we don't have a direct 'users' table service method exposed in UserDataController for this specific update,
-      // we will use the Supabase client directly here or add a method to the service.
-      // Let's check if we can access Supabase client. We can't directly here.
-      // But we can assume UserDataController has access.
-      // Let's add a method to UserDataController/Service to update the 'users' table.
-
-      // WAIT: The UserProgress model has 'profileImage'. If the DB schema for 'user_progress' doesn't have it,
-      // but 'users' table does, we should probably update the 'users' table.
-      // But we are also maintaining local state in UserProgress.
-
-      // Let's update the UserDataController to handle the DB update correctly.
-      // For now, I will modify this method to call a new method in UserDataController
-      // that updates the 'users' table, and then update local state.
-
-      // await _userDataController.updateUserProfileImage(userId!, imageUrl);
-
-      // Update local prefs
+      // TODO: Update user_metadata table with new profile image
+      // For now, just update prefs
       await prefs.savePhoto(imageUrl);
 
-      // Update state
-      if (state is UserProgressLoaded) {
-        final currentState = state as UserProgressLoaded;
-        emit(
-          UserProgressLoaded(
-            userProgress: currentState.userProgress.copyWith(
-              profileImage: imageUrl,
-            ),
-            todayChallenges: currentState.todayChallenges,
-            userDailyChallenges: currentState.userDailyChallenges,
-          ),
-        );
-      }
+      // Note: State management for profile image should be handled by UserMetadataService
     } catch (e) {
       log('Error uploading profile image: $e');
     }
   }
 
+  // TODO: These methods should now use UserSettings service
+  // Settings are now in user_settings table
+
   Future<void> toggleShowTranslation(bool value) async {
-    await updateUserData({'show_translation': value});
+    // TODO: Update user_settings table
     await prefs.saveShowTranslation(value);
   }
 
   Future<void> updateFontSize(String value) async {
-    await updateUserData({'font_size': value});
+    // TODO: Update user_settings table
+    // For now, just update prefs if needed
   }
 
   Future<void> updateArabicFont(String value) async {
-    await updateUserData({'arabic_font': value});
+    // TODO: Update user_settings table
+    // For now, just update prefs if needed
   }
 
   Future<void> updateReciter(String value) async {
-    await updateUserData({'selected_reciter_id': value});
+    // TODO: Update user_settings table
     await prefs.saveReadingModeDefaultReciter(int.tryParse(value) ?? 1);
   }
 
   Future<void> toggleAutoPlay(bool value) async {
-    await updateUserData({'auto_play': value});
+    // TODO: Update user_settings table
     await prefs.saveAutoPlay(value);
   }
 
@@ -424,21 +380,15 @@ class UserProgressCubit extends Cubit<UserProgresState> {
     bool? reading,
     bool? challenges,
   }) async {
-    final updates = <String, dynamic>{};
+    // TODO: Update user_settings table
     if (prayer != null) {
-      updates['notifications_prayer'] = prayer;
       await prefs.saveNotificationsPrayer(prayer);
     }
     if (reading != null) {
-      updates['notifications_reading'] = reading;
       await prefs.saveNotificationsReading(reading);
     }
     if (challenges != null) {
-      updates['notifications_challenges'] = challenges;
       await prefs.saveNotificationsChallenges(challenges);
-    }
-    if (updates.isNotEmpty) {
-      await updateUserData(updates);
     }
   }
 

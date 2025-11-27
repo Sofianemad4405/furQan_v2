@@ -201,7 +201,7 @@ class _BottomNavigationStyles {
   _BottomNavigationStyles();
 
   final background = Colors.white70;
-  final activeColor = const Color(0xFF10b981);
+  final activeColor = const Color.fromARGB(255, 73, 238, 183);
   final inactiveColor = const Color(0xFF6b7280);
 }
 

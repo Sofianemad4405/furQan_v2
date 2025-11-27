@@ -12,7 +12,7 @@ class Today extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: QuranAppTheme.gray400, width: 0.6),
+        border: Border.all(color: QuranAppTheme.gray200, width: 0.6),
       ),
       child: weekDays(context),
     );
@@ -39,7 +39,7 @@ Widget weekDays(BuildContext context) {
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: isToday(day)
                         ? QuranAppTheme.gray100
-                        : QuranAppTheme.gray400,
+                        : QuranAppTheme.gray300,
                   ),
                 ),
               ),

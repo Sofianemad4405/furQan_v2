@@ -8,7 +8,7 @@ import 'package:furqan/features/stats/data/models/weekly_progress.dart';
 import 'package:furqan/features/user_data/controller/user_controller_abstract.dart';
 import 'package:furqan/features/user_data/models/daily_challenge_model.dart';
 import 'package:furqan/features/user_data/models/user_daily_challenge.dart';
-import 'package:furqan/features/user_data/models/user_progress.dart';
+import 'package:furqan/core/models/main_models/user_progress.dart';
 import 'package:furqan/features/user_data/services/user_progress_service.dart';
 
 class UserDataController implements UserControllerAbstract {
@@ -78,6 +78,15 @@ class UserDataController implements UserControllerAbstract {
   }
 
   @override
+  Future<void> unlockAchievement(String userId, int achievementId) async {
+    try {
+      await _userProgressService.unlockAchievement(userId, achievementId);
+    } catch (e) {
+      throw Exception('Failed to unlock achievement: $e');
+    }
+  }
+
+  @override
   Future<List<WeeklyProgress>> getUserWeeklyProgress(String userId) async {
     try {
       return await _userProgressService.fetchUserWeeklyProgress(userId);
@@ -90,7 +99,7 @@ class UserDataController implements UserControllerAbstract {
   Future<TodayStats> getUserTodayStats(String userId) async {
     try {
       return await _userProgressService.fetchUserTodayStats(userId);
-    } on Exception catch (e) {
+    } catch (e) {
       throw Exception('Failed to get user today stats: $e');
     }
   }

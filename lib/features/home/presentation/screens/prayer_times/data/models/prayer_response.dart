@@ -1,6 +1,6 @@
 import 'package:furqan/core/entities/prayer_response_entity.dart';
-import 'package:furqan/core/models/date_model.dart';
-import 'package:furqan/core/models/timings_model.dart';
+import 'package:furqan/core/models/external_models/date_model.dart';
+import 'package:furqan/core/models/external_models/timings_model.dart';
 
 class PrayerResponse {
   final TimingsModel timings;

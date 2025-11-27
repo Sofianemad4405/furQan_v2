@@ -1,5 +1,5 @@
 import 'package:furqan/core/entities/surah_entity.dart';
-import 'package:furqan/core/models/surah_model.dart';
+import 'package:furqan/core/models/external_models/surah_model.dart';
 
 extension SurahMapper on SurahModel {
   SurahEntity toEntity() {

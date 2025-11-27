@@ -10,6 +10,7 @@ import 'package:furqan/core/themes/theme_system.dart';
 import 'package:furqan/features/home/presentation/screens/prayer_times/data/models/next_prayer_info.dart';
 import 'package:furqan/features/home/presentation/screens/prayer_times/data/models/prayer_list_item.dart';
 import 'package:furqan/features/home/presentation/screens/prayer_times/presentation/cubit/prayer_times_cubit.dart';
+import 'package:gap/gap.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
@@ -175,7 +176,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     });
   }
 
-  void _updateNextPrayer() {
+  void _updateNextPrayer() async {
     if (_prayerTimes == null) return;
 
     final now = DateTime.now();
@@ -201,6 +202,11 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
             remaining: remaining,
           );
         });
+
+        // Save to SharedPreferences for home screen
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('next_prayer', '${prayer.name} in $remaining');
+
         return;
       }
     }
@@ -217,11 +223,25 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         remaining: '${hours}h ${minutes}m',
       );
     });
+
+    // Save to SharedPreferences for home screen
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('next_prayer', 'Fajr in ${hours}h ${minutes}m');
   }
 
   @override
   Widget build(BuildContext context) {
     final isDark = context.watch<ThemeCubit>().isDarkMood();
+    log(_userAddress.toString());
+
+    // Check if location is available
+    final bool hasLocation =
+        _userAddress != null &&
+        _userAddress!.length >= 2 &&
+        _userAddress![1] != null &&
+        _userAddress![1] != 'null' &&
+        _userAddress![1] != 'Location unavailable' &&
+        _userAddress![1]!.trim().isNotEmpty;
 
     return Scaffold(
       body: SafeArea(
@@ -234,6 +254,24 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               return Center(child: Text(state.error));
             }
             if (state is PrayerTimesLoaded) {
+              // If location is not available, show only the location card centered
+              if (!hasLocation) {
+                return Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    children: [
+                      _buildHeader(isDark),
+                      const Gap(20),
+                      _buildLocationCard(
+                        isDark,
+                        state.prayerResponseEntity.timezone,
+                      ),
+                    ],
+                  ),
+                );
+              }
+
+              // If location is available, show everything
               return Padding(
                 padding: const EdgeInsets.all(24.0),
                 child: Column(
@@ -344,7 +382,22 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         _userAddress != null &&
         _userAddress!.length >= 2 &&
         _userAddress![1] != null &&
-        _userAddress![1] != 'Location unavailable';
+        _userAddress![1] != 'null' &&
+        _userAddress![1] != 'Location unavailable' &&
+        _userAddress![1]!.trim().isNotEmpty;
+
+    // Debug logging
+    log('=== _buildLocationCard DEBUG ===');
+    log('_userAddress: $_userAddress');
+    log('_userAddress.length: ${_userAddress?.length}');
+    if (_userAddress != null && _userAddress!.length >= 2) {
+      log('_userAddress[1]: "${_userAddress![1]}"');
+      log(
+        '_userAddress[1] is not empty: ${_userAddress![1]!.trim().isNotEmpty}',
+      );
+    }
+    log('hasLocation: $hasLocation');
+    log('================================');
 
     return SlideTransition(
       position: Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero)
@@ -397,15 +450,11 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  const Row(
                     children: [
-                      const Icon(
-                        Icons.location_off,
-                        color: Colors.white,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 12),
-                      const Expanded(
+                      Icon(Icons.location_off, color: Colors.white, size: 20),
+                      SizedBox(width: 12),
+                      Expanded(
                         child: Text(
                           'Location Access Required',
                           style: TextStyle(
@@ -430,8 +479,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                     width: double.infinity,
                     child: ElevatedButton.icon(
                       onPressed: () async {
-                        await _loadAddress();
                         await _loadCoordinates();
+                        await _loadAddress();
+                        // Reload prayer times with new coordinates
+                        if (userPosition != null) {
+                          _loadPrayerTimes();
+                        }
                       },
                       icon: const Icon(Icons.location_on, size: 16),
                       label: const Text('Enable Location'),

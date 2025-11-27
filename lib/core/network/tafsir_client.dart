@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
-import 'package:furqan/core/models/tafsir_provider.dart';
-import 'package:furqan/core/models/verse_tafsir.dart';
+import 'package:furqan/core/models/external_models/tafsir_provider.dart';
+import 'package:furqan/core/models/external_models/verse_tafsir.dart';
 import 'package:furqan/core/utils/parse_error_logger.dart';
 import 'package:retrofit/http.dart';
 
