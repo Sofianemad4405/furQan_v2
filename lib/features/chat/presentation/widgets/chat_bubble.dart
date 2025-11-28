@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:intl/intl.dart';
 
 class ChatBubble extends StatelessWidget {
@@ -18,17 +19,57 @@ class ChatBubble extends StatelessWidget {
     this.audioUrl,
   });
 
+  // Parse message to extract parts (text and Quran verses)
+  List<MessagePart> _parseMessage(String text) {
+    final List<MessagePart> parts = [];
+    final regex = RegExp(r'<quran>(.*?)</quran>', dotAll: true);
+    int lastEnd = 0;
+
+    for (final match in regex.allMatches(text)) {
+      // Add regular text before this Quran verse
+      if (match.start > lastEnd) {
+        final regularText = text.substring(lastEnd, match.start).trim();
+        if (regularText.isNotEmpty) {
+          parts.add(MessagePart(content: regularText, isQuran: false));
+        }
+      }
+
+      // Add the Quran verse
+      final quranText = match.group(1)?.trim() ?? '';
+      if (quranText.isNotEmpty) {
+        parts.add(MessagePart(content: quranText, isQuran: true));
+      }
+
+      lastEnd = match.end;
+    }
+
+    // Add remaining regular text
+    if (lastEnd < text.length) {
+      final regularText = text.substring(lastEnd).trim();
+      if (regularText.isNotEmpty) {
+        parts.add(MessagePart(content: regularText, isQuran: false));
+      }
+    }
+
+    // If no parts were found, treat the whole message as regular text
+    if (parts.isEmpty && text.isNotEmpty) {
+      parts.add(MessagePart(content: text, isQuran: false));
+    }
+
+    return parts;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isRtl = Directionality.of(context) == ui.TextDirection.rtl;
+    final messageParts = _parseMessage(message);
 
     return Align(
       alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
         constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.75,
+          maxWidth: MediaQuery.of(context).size.width * 0.85,
         ),
         decoration: BoxDecoration(
           color: isUser ? theme.primaryColor : Colors.grey[200],
@@ -43,8 +84,8 @@ class ChatBubble extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            textDirection: isRtl ? ui.TextDirection.rtl : ui.TextDirection.ltr,
             children: [
+              // Image if present
               if (imageUrl != null) ...[
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
@@ -57,6 +98,8 @@ class ChatBubble extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
               ],
+
+              // Audio if present
               if (audioUrl != null) ...[
                 Container(
                   padding: const EdgeInsets.all(8),
@@ -83,17 +126,102 @@ class ChatBubble extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
               ],
-              if (message.isNotEmpty)
-                Text(
-                  message,
-                  style: TextStyle(
-                    color: isUser ? Colors.white : Colors.black87,
-                    fontSize: 16,
-                  ),
-                ),
+
+              // Message content with embedded Quran containers
+              ...messageParts.asMap().entries.map((entry) {
+                final index = entry.key;
+                final part = entry.value;
+
+                if (part.isQuran) {
+                  // Quran verse in beautiful container
+                  return Padding(
+                    padding: EdgeInsets.only(
+                      top: index == 0 ? 0 : 8,
+                      bottom: index == messageParts.length - 1 ? 0 : 8,
+                    ),
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            const Color(0xFF0D7377).withOpacity(0.15),
+                            const Color(0xFF14FFEC).withOpacity(0.1),
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: const Color(0xFF0D7377).withOpacity(0.3),
+                          width: 1.5,
+                        ),
+                      ),
+                      child: Column(
+                        children: [
+                          // Decorative top icon
+                          const Icon(
+                            Iconsax.book_,
+                            color: Color(0xFF0D7377),
+                            size: 20,
+                          ),
+                          const SizedBox(height: 12),
+                          // Quran text
+                          Text(
+                            part.content,
+                            textAlign: TextAlign.center,
+                            textDirection: ui.TextDirection.rtl,
+                            style: const TextStyle(
+                              fontFamily: 'Amiri',
+                              fontSize: 22,
+                              height: 2.0,
+                              color: Color(0xFF0D7377),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          // Decorative bottom line
+                          Container(
+                            width: 60,
+                            height: 2,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [
+                                  const Color(0xFF0D7377).withOpacity(0.3),
+                                  const Color(0xFF14FFEC).withOpacity(0.5),
+                                  const Color(0xFF0D7377).withOpacity(0.3),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                } else {
+                  // Regular text
+                  return Padding(
+                    padding: EdgeInsets.only(
+                      top: index == 0 ? 0 : 4,
+                      bottom: index == messageParts.length - 1 ? 0 : 4,
+                    ),
+                    child: Text(
+                      part.content,
+                      style: TextStyle(
+                        color: isUser ? Colors.white : Colors.black87,
+                        fontSize: 16,
+                        height: 1.5,
+                      ),
+                    ),
+                  );
+                }
+              }),
+
               const SizedBox(height: 4),
+
+              // Timestamp
               Align(
-                alignment: Alignment.bottomLeft,
+                alignment: Alignment.bottomRight,
                 child: Text(
                   DateFormat('hh:mm a').format(timestamp),
                   style: TextStyle(
@@ -108,4 +236,12 @@ class ChatBubble extends StatelessWidget {
       ),
     );
   }
+}
+
+// Helper class to represent a part of the message
+class MessagePart {
+  final String content;
+  final bool isQuran;
+
+  MessagePart({required this.content, required this.isQuran});
 }

@@ -49,6 +49,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
       ),
       child: SafeArea(
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             IconButton(
               icon: const Icon(Icons.image_outlined),
@@ -62,19 +63,29 @@ class _ChatInputBarState extends State<ChatInputBar> {
             ),
             Expanded(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                constraints: const BoxConstraints(
+                  maxHeight: 150, // Max 5 lines approximately
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
-                  // color: Colors.grey.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(999),
+                  color: Colors.grey.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(24),
                 ),
                 child: TextField(
                   controller: _controller,
+                  maxLines: null, // Auto-grows
+                  minLines: 1,
+                  textInputAction: TextInputAction.newline,
                   decoration: const InputDecoration(
                     hintText: 'Type a message...',
                     border: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(vertical: 10),
+                    contentPadding: EdgeInsets.zero,
+                    isDense: true,
                   ),
-                  onSubmitted: (_) => _handleSend(),
+                  style: const TextStyle(fontSize: 16),
                 ),
               ),
             ),
@@ -84,6 +95,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
               child: IconButton(
                 icon: const Icon(Icons.send, color: Colors.white, size: 20),
                 onPressed: _handleSend,
+                padding: EdgeInsets.zero,
               ),
             ),
           ],

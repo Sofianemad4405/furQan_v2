@@ -20,4 +20,5 @@ abstract class DomainChatRepoAbstract {
   });
   Future<List<ChatEntity>> getUserChats();
   Future<void> updateChatTitle(String chatId, String title);
+  Future<String> generateChatTitle(String firstMessage);
 }

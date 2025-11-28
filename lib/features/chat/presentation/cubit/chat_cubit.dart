@@ -2,7 +2,6 @@ import 'dart:developer';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:furqan/features/chat/domain/entities/chat_entity.dart';
 import 'package:furqan/features/chat/domain/repo/domain_chat_repo_abstract.dart';
 
 import '../../domain/entities/message_entity.dart';
@@ -62,23 +61,56 @@ class ChatCubit extends Cubit<ChatState> {
     }
 
     try {
-      // نجيب الرسائل الحالية قبل الإرسال
+      // Get current messages before sending
       final currentMessages = await repo.getRecentMessages(chatId!);
-      emit(ChatSendingMessage(currentMessages));
 
-      // المساعد يرد
+      // Check if this is the first message (to set chat title)
+      final isFirstMessage = currentMessages.isEmpty;
+
+      // Create a temporary user message to show immediately
+      final userMessage = MessageEntity(role: 'user', content: messageText);
+
+      // Add user message to the UI immediately
+      final messagesWithUserMsg = [...currentMessages, userMessage];
+      emit(ChatSendingMessage(messagesWithUserMsg));
+
+      // Send message to backend and get assistant's reply
       final String reply = await repo.sendMessage(
         chatId: chatId!,
         userMessage: messageText,
       );
 
-      // نعمل reload للرسائل بعد الإرسال
+      // If this is the first message, generate and set the chat title
+      // Do this in parallel with loading messages for better UX
+      if (isFirstMessage) {
+        _setAutomaticTitle(messageText); // Don't await to not block
+      }
+
+      // Reload all messages from backend to get the final state
       final updatedMessages = await repo.getRecentMessages(chatId!);
 
       emit(ChatMessageSentSuccess(updatedMessages));
     } catch (e) {
       log(e.toString());
       emit(ChatError("فشل في إرسال الرسالة: $e"));
+    }
+  }
+
+  // -----------------------------
+  // Helper: Set automatic title from first message using Gemini
+  // -----------------------------
+  Future<void> _setAutomaticTitle(String firstMessage) async {
+    try {
+      // Ask Gemini to generate a concise title based on the first message
+      final title = await repo.generateChatTitle(firstMessage);
+
+      // Update the chat title in the database
+      await repo.updateChatTitle(chatId!, title);
+
+      log('Chat title generated: $title');
+    } catch (e) {
+      // Don't fail the whole operation if title update fails
+      log('Failed to generate/update chat title: $e');
     }
   }
 

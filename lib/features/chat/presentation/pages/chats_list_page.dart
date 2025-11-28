@@ -27,8 +27,8 @@ class _ChatsListPageState extends State<ChatsListPage> {
     return await repo.getUserChats();
   }
 
-  void _openChat(ChatEntity chat) {
-    Navigator.push(
+  void _openChat(ChatEntity chat) async {
+    await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => BlocProvider(
@@ -37,6 +37,8 @@ class _ChatsListPageState extends State<ChatsListPage> {
         ),
       ),
     );
+    // Refresh the chat list when returning
+    setState(() {});
   }
 
   void _startNewChat() async {
@@ -45,7 +47,7 @@ class _ChatsListPageState extends State<ChatsListPage> {
     await cubit.createChat();
 
     if (cubit.chatId != null && mounted) {
-      Navigator.push(
+      await Navigator.push(
         context,
         MaterialPageRoute(
           builder: (context) => BlocProvider.value(
@@ -54,6 +56,8 @@ class _ChatsListPageState extends State<ChatsListPage> {
           ),
         ),
       );
+      // Refresh the chat list when returning
+      setState(() {});
     }
   }
 
@@ -61,11 +65,11 @@ class _ChatsListPageState extends State<ChatsListPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Chats'),
-        actions: [
-          IconButton(icon: const Icon(Icons.search), onPressed: () {}),
-          IconButton(icon: const Icon(Icons.more_vert), onPressed: () {}),
-        ],
+        title: const Row(children: [Text('Your Chats')]),
+        // actions: [
+        //   IconButton(icon: const Icon(Icons.search), onPressed: () {}),
+        //   IconButton(icon: const Icon(Icons.more_vert), onPressed: () {}),
+        // ],
       ),
       body: FutureBuilder<List<ChatEntity>>(
         future: _loadChats(),

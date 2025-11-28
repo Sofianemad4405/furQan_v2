@@ -92,4 +92,13 @@ class ChatRepoImpl implements DomainChatRepoAbstract {
       throw Exception(e.toString());
     }
   }
+
+  @override
+  Future<String> generateChatTitle(String firstMessage) {
+    try {
+      return dataChatRepoAbstract.generateChatTitle(firstMessage);
+    } catch (e) {
+      throw Exception(e.toString());
+    }
+  }
 }
