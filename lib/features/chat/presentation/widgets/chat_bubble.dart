@@ -83,7 +83,9 @@ class ChatBubble extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: isUser
+                ? CrossAxisAlignment.start
+                : CrossAxisAlignment.end,
             children: [
               // Image if present
               if (imageUrl != null) ...[
@@ -161,13 +163,13 @@ class ChatBubble extends StatelessWidget {
                         children: [
                           // Decorative top icon
                           const Icon(
-                            Iconsax.book_,
+                            Iconsax.book_1,
                             color: Color(0xFF0D7377),
                             size: 20,
                           ),
                           const SizedBox(height: 12),
                           // Quran text
-                          Text(
+                          SelectableText(
                             part.content,
                             textAlign: TextAlign.center,
                             textDirection: ui.TextDirection.rtl,
@@ -205,8 +207,11 @@ class ChatBubble extends StatelessWidget {
                       top: index == 0 ? 0 : 4,
                       bottom: index == messageParts.length - 1 ? 0 : 4,
                     ),
-                    child: Text(
+                    child: SelectableText(
                       part.content,
+                      textDirection: isUser
+                          ? getDirection(part.content) // Auto-detect for user
+                          : ui.TextDirection.rtl, // Always RTL for bot
                       style: TextStyle(
                         color: isUser ? Colors.white : Colors.black87,
                         fontSize: 16,
@@ -221,8 +226,10 @@ class ChatBubble extends StatelessWidget {
 
               // Timestamp
               Align(
-                alignment: Alignment.bottomRight,
-                child: Text(
+                alignment: isUser
+                    ? Alignment.bottomRight
+                    : Alignment.bottomLeft,
+                child: SelectableText(
                   DateFormat('hh:mm a').format(timestamp),
                   style: TextStyle(
                     color: isUser ? Colors.white70 : Colors.black54,
@@ -244,4 +251,20 @@ class MessagePart {
   final bool isQuran;
 
   MessagePart({required this.content, required this.isQuran});
+}
+
+// Auto-detect text direction based on first character
+ui.TextDirection getDirection(String text) {
+  if (text.trim().isEmpty) return ui.TextDirection.ltr;
+
+  // Arabic Unicode range (includes Arabic letters and characters)
+  final arabicRegex = RegExp(r'[\u0600-\u06FF]');
+
+  // Check if the first character is Arabic
+  final trimmedText = text.trim();
+  if (trimmedText.isNotEmpty && arabicRegex.hasMatch(trimmedText[0])) {
+    return ui.TextDirection.rtl;
+  }
+
+  return ui.TextDirection.ltr;
 }

@@ -36,7 +36,7 @@ class MainChallengesGridView extends StatelessWidget {
                         : index == 1
                         ? const DuasScreen()
                         : index == 2
-                        ? const DuasScreen()
+                        ? const AzkarScreen()
                         : const PrayerTimesScreen(),
                   ),
                 );

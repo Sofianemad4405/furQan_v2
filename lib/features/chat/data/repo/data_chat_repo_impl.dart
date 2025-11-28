@@ -95,7 +95,7 @@ class DataChatRepoImpl implements DataChatRepoAbstract {
   Future<String> generateChatTitle(String firstMessage) async {
     final body = {
       'prompt':
-          'Generate a very short, concise title (maximum 6 words) for a chat that starts with this message: "$firstMessage". Return ONLY the title, nothing else.',
+          'اكتب عنوان قصير ومختصر جدًا (4 كلمات كحد أقصى) باللغة العربية لمحادثة تبدأ بهذه الرسالة: "$firstMessage". أكتب العنوان فقط بدون أي شيء آخر.',
     };
 
     final res = await supabase.functions.invoke('ask-gemini', body: body);

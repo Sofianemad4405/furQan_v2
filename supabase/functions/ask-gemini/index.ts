@@ -4,25 +4,35 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 serve(async (req) => {
   try {
-    const { messages } = await req.json();
-
-    if (!messages || !Array.isArray(messages)) {
-      return new Response(JSON.stringify({ error: "Messages must be an array" }), { status: 400 });
-    }
+    const body = await req.json();
+    const { messages, prompt } = body;
 
     const apiKey = Deno.env.get("GEMINI_API_KEY");
 
-    // تحويل الرسائل إلى صيغة نص لسياق المحادثة
-    const historyText = messages
-      .map(msg =>
-        `- ${msg.role === "assistant" ? "مساعد" : "مستخدم"}: ${msg.content}`
-      )
-      .join("\n");
+    let finalPrompt: string;
 
-    const finalPrompt =
-      systemPrompt +
-      "\n\nسياق المحادثة:\n" +
-      historyText;
+    // Case 1: Single prompt request (e.g., for title generation)
+    if (prompt && typeof prompt === "string") {
+      finalPrompt = prompt;
+    }
+    // Case 2: Chat messages array (conversation history)
+    else if (messages && Array.isArray(messages)) {
+      // تحويل الرسائل إلى صيغة نص لسياق المحادثة
+      const historyText = messages
+        .map(msg =>
+          `- ${msg.role === "assistant" ? "مساعد" : "مستخدم"}: ${msg.content}`
+        )
+        .join("\n");
+
+      finalPrompt = systemPrompt + "\n\nسياق المحادثة:\n" + historyText;
+    }
+    // Invalid request
+    else {
+      return new Response(
+        JSON.stringify({ error: "Either 'messages' array or 'prompt' string must be provided" }),
+        { status: 400 }
+      );
+    }
 
     const response = await fetch(
       "https://generativelanguage.googleapis.com/v1/models/gemini-2.0-flash-lite:generateContent?key=" + apiKey,

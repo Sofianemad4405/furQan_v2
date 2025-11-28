@@ -1,24 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/entities/azkar_section_entity.dart';
-import 'package:furqan/core/themes/cubit/theme_cubit.dart';
-import 'package:furqan/core/themes/theme_system.dart';
 import 'package:furqan/core/utils/constants.dart';
 import 'package:furqan/features/home/presentation/screens/adhkar/cubit/adhkar_cubit.dart';
 import 'package:furqan/features/home/presentation/screens/adhkar/widgets/azkar_list_view.dart';
 import 'package:furqan/features/home/presentation/screens/adhkar/widgets/dhikr_list_tile.dart';
-import 'package:furqan/features/home/presentation/widgets/custom_container.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 
-class DhikrScreen extends StatefulWidget {
-  const DhikrScreen({super.key});
+class AzkarScreen extends StatefulWidget {
+  const AzkarScreen({super.key});
 
   @override
-  State<DhikrScreen> createState() => _DhikrScreenState();
+  State<AzkarScreen> createState() => _AzkarScreenState();
 }
 
-class _DhikrScreenState extends State<DhikrScreen> {
+class _AzkarScreenState extends State<AzkarScreen> {
   AzkarSectionEntity? morningAzkar;
   AzkarSectionEntity? eveningAzkar;
   AzkarSectionEntity? postPratAzkar;

@@ -125,6 +125,7 @@ class _ChatPageState extends State<ChatPage> {
                           child: Text(
                             'لا توجد رسائل بعد\nابدأ المحادثة!',
                             textAlign: TextAlign.center,
+                            textDirection: TextDirection.rtl,
                             style: TextStyle(
                               fontSize: 16,
                               color: Colors.grey.shade600,
@@ -171,6 +172,7 @@ class _ChatPageState extends State<ChatPage> {
                                           const SizedBox(width: 8),
                                           Text(
                                             'يكتب...',
+                                            textDirection: TextDirection.rtl,
                                             style: TextStyle(
                                               color: Colors.grey.shade600,
                                             ),
@@ -189,8 +191,7 @@ class _ChatPageState extends State<ChatPage> {
                             return ChatBubble(
                               message: msg.content,
                               isUser: isUser,
-                              timestamp:
-                                  DateTime.now(), // You may want to add timestamp to MessageEntity
+                              timestamp: msg.createdAt,
                             );
                           },
                         ),

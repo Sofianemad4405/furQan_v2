@@ -48,6 +48,7 @@ class ChatCubit extends Cubit<ChatState> {
       emit(ChatMessagesLoaded(messages));
     } catch (e) {
       emit(ChatError("فشل في تحميل الرسائل: $e"));
+      throw Exception(e.toString());
     }
   }
 
@@ -68,7 +69,11 @@ class ChatCubit extends Cubit<ChatState> {
       final isFirstMessage = currentMessages.isEmpty;
 
       // Create a temporary user message to show immediately
-      final userMessage = MessageEntity(role: 'user', content: messageText);
+      final userMessage = MessageEntity(
+        role: 'user',
+        content: messageText,
+        createdAt: DateTime.now(),
+      );
 
       // Add user message to the UI immediately
       final messagesWithUserMsg = [...currentMessages, userMessage];
@@ -103,11 +108,12 @@ class ChatCubit extends Cubit<ChatState> {
     try {
       // Ask Gemini to generate a concise title based on the first message
       final title = await repo.generateChatTitle(firstMessage);
+      log('Chat title generated: $title');
 
       // Update the chat title in the database
+      log('Updating chat title for chatId: $chatId');
       await repo.updateChatTitle(chatId!, title);
-
-      log('Chat title generated: $title');
+      log('Chat title updated successfully in database');
     } catch (e) {
       // Don't fail the whole operation if title update fails
       log('Failed to generate/update chat title: $e');
