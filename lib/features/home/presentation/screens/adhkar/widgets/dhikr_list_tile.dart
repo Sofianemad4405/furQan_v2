@@ -1,23 +1,22 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:furqan/core/themes/theme_system.dart';
 import 'package:furqan/features/home/presentation/widgets/custom_container.dart';
 import 'package:furqan/features/home/presentation/screens/adhkar/widgets/custom_zikr_category_container.dart';
-import 'package:gap/gap.dart';
 
 class DhikrListTile extends StatelessWidget {
   const DhikrListTile({
     super.key,
     required this.title,
-    required this.englishTitle,
     required this.count,
     this.onTap,
     required this.icon,
+    required this.gradient,
   });
   final String title;
   final String icon;
-  final String englishTitle;
   final int count;
   final Function()? onTap;
+  final List<Color> gradient;
 
   @override
   Widget build(BuildContext context) {
@@ -35,13 +34,7 @@ class DhikrListTile extends StatelessWidget {
                   height: 60,
                   width: 60,
                   child: CustomZikrCategoryContainer(
-                    gradient: title == "أذكار الصباح"
-                        ? QuranAppTheme.morningAzkar
-                        : title == "أذكار المساء"
-                        ? QuranAppTheme.nightAzkar
-                        : title == "أذكار بعد الصلاة"
-                        ? QuranAppTheme.afterPrayerAzkar
-                        : QuranAppTheme.theRest,
+                    gradient: gradient,
                     iconPath: icon,
                   ),
                 ),
@@ -50,13 +43,7 @@ class DhikrListTile extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(fontFamily: "IBM Plex Sans Arabic"),
-                    ),
-                    const Gap(10),
-                    Text(
-                      englishTitle,
-                      style: Theme.of(context).textTheme.bodySmall,
+                      style: Theme.of(context).textTheme.headlineSmall,
                     ),
                   ],
                 ),
@@ -69,7 +56,9 @@ class DhikrListTile extends StatelessWidget {
                     padding: const EdgeInsets.all(8.0),
                     child: Center(
                       child: Text(
-                        "$count items",
+                        "adhkar.itemsCount".tr(
+                          namedArgs: {'count': count.toString()},
+                        ),
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(color: const Color(0xFF3FB48B)),
                       ),

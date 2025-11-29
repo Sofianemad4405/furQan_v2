@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
@@ -50,14 +51,14 @@ class _ChatPageState extends State<ChatPage> {
     // TODO: Implement image sending later
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(const SnackBar(content: Text('Image sending coming soon!')));
+    ).showSnackBar(SnackBar(content: Text('chat.imageSendingSoon'.tr())));
   }
 
   void _handleSendVoice() {
     // TODO: Implement voice sending later
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(const SnackBar(content: Text('Voice sending coming soon!')));
+    ).showSnackBar(SnackBar(content: Text('chat.voiceSendingSoon'.tr())));
   }
 
   @override
@@ -123,9 +124,8 @@ class _ChatPageState extends State<ChatPage> {
                   child: messages.isEmpty
                       ? Center(
                           child: Text(
-                            'لا توجد رسائل بعد\nابدأ المحادثة!',
+                            'chat.noMessages'.tr(),
                             textAlign: TextAlign.center,
-                            textDirection: TextDirection.rtl,
                             style: TextStyle(
                               fontSize: 16,
                               color: Colors.grey.shade600,
@@ -171,8 +171,7 @@ class _ChatPageState extends State<ChatPage> {
                                           ),
                                           const SizedBox(width: 8),
                                           Text(
-                                            'يكتب...',
-                                            textDirection: TextDirection.rtl,
+                                            'chat.typing'.tr(),
                                             style: TextStyle(
                                               color: Colors.grey.shade600,
                                             ),

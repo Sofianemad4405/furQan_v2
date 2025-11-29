@@ -353,6 +353,7 @@ class _ZikrCounterState extends State<ZikrCounter>
                       child: Column(
                         children: [
                           Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
                             children: [
                               SvgPicture.asset(
                                 height: 20,
@@ -360,9 +361,10 @@ class _ZikrCounterState extends State<ZikrCounter>
                                 "assets/svgs/sparkles-svgrepo-com.svg",
                               ),
                               Text(
-                                "البركة والفضل",
+                                "البركة والفضل ",
                                 style: Theme.of(context).textTheme.titleMedium,
                                 textAlign: TextAlign.center,
+                                textDirection: TextDirection.rtl,
                               ),
                             ],
                           ),

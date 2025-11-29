@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
@@ -95,13 +96,13 @@ Widget _buildWelcome(BuildContext context, String? userName) {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(
-        "Welcome Back ,$userName",
+        "home.welcomeBack".tr(namedArgs: {"name": userName ?? "User"}),
         style: Theme.of(context).textTheme.headlineSmall,
         maxLines: 5,
       ),
       const Gap(10),
       Text(
-        "Continue your spiritual journey today",
+        "home.subtitle".tr(),
         style: Theme.of(
           context,
         ).textTheme.bodyMedium?.copyWith(color: QuranAppTheme.gray200),

@@ -8,10 +8,14 @@ class MessageModel extends MessageEntity {
   });
 
   factory MessageModel.fromMap(Map<String, dynamic> map) {
+    // Parse the timestamp and convert from UTC to local time
+    final utcTime = DateTime.parse(map['created_at']);
+    final localTime = utcTime.toLocal();
+
     return MessageModel(
       role: map['role'],
       content: map['content'],
-      createdAt: DateTime.parse(map['created_at']), // Parse string to DateTime
+      createdAt: localTime, // Use local time instead of UTC
     );
   }
 
@@ -19,7 +23,9 @@ class MessageModel extends MessageEntity {
     return {
       'role': role,
       'content': content,
-      'created_at': createdAt.toIso8601String(), // Convert DateTime to string
+      'created_at': createdAt
+          .toUtc()
+          .toIso8601String(), // Convert to UTC before saving
     };
   }
 

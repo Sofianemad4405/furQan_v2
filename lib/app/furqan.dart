@@ -1,6 +1,8 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/app/root_page.dart';
+import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/themes/theme_system.dart';
 import 'package:furqan/core/widgets/connectivity_wrapper.dart';
@@ -40,19 +42,28 @@ class _FurqanState extends State<Furqan> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ThemeCubit, ThemeMode>(
-      builder: (context, state) {
-        return GetMaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: QuranAppTheme.lightTheme,
-          darkTheme: QuranAppTheme.darkTheme,
-          themeMode: state,
-          builder: (context, child) {
-            return ConnectivityWrapper(child: child!);
+    return BlocBuilder<LocaleCubit, Locale>(
+      builder: (context, localeState) {
+        return BlocBuilder<ThemeCubit, ThemeMode>(
+          builder: (context, themeState) {
+            // Force rebuild by using localeState in a key
+            return GetMaterialApp(
+              key: ValueKey(localeState.languageCode),
+              localizationsDelegates: context.localizationDelegates,
+              supportedLocales: context.supportedLocales,
+              locale: context.locale,
+              debugShowCheckedModeBanner: false,
+              theme: QuranAppTheme.lightTheme(localeState.languageCode),
+              darkTheme: QuranAppTheme.darkTheme(localeState.languageCode),
+              themeMode: themeState,
+              builder: (context, child) {
+                return ConnectivityWrapper(child: child!);
+              },
+              home: _isLoggedIn
+                  ? RootPage(onLogout: _handleLogout)
+                  : AuthScreen(onAuthComplete: _handleAuthComplete),
+            );
           },
-          home: _isLoggedIn
-              ? RootPage(onLogout: _handleLogout)
-              : AuthScreen(onAuthComplete: _handleAuthComplete),
         );
       },
     );

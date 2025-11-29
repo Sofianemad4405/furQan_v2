@@ -1,5 +1,6 @@
 import 'dart:developer';
 import 'dart:io';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/features/settings/presentation/widgets/profile_badge.dart';
 
@@ -112,8 +113,16 @@ class ProfileCard extends StatelessWidget {
                       Wrap(
                         spacing: 8,
                         children: [
-                          ProfileBadge(text: '$currentStreak Day Streak 🔥'),
-                          ProfileBadge(text: '$totalHasanat Hasanat ✨'),
+                          ProfileBadge(
+                            text: 'profile.streak'.tr(
+                              namedArgs: {'count': currentStreak.toString()},
+                            ),
+                          ),
+                          ProfileBadge(
+                            text: 'profile.hasanat'.tr(
+                              namedArgs: {'count': totalHasanat.toString()},
+                            ),
+                          ),
                         ],
                       ),
                     ],

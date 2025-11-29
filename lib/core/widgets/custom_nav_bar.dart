@@ -1,5 +1,5 @@
 import 'dart:ui';
-
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -27,27 +27,35 @@ class GlassBottomNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = context.watch<ThemeCubit>().isDarkMood();
     final tabs = [
-      {'id': TabType.home, 'iconPath': ConstantsImgs.homeIcon, 'label': 'Home'},
+      {
+        'id': TabType.home,
+        'iconPath': ConstantsImgs.homeIcon,
+        'label': 'navigation.home'.tr(),
+      },
       {
         'id': TabType.reading,
         'iconPath': ConstantsImgs.readingIcon,
-        'label': 'Reading',
+        'label': 'quran.reading'.tr(),
       },
       {
         'id': TabType.search,
         'iconPath': ConstantsImgs.searchIcon,
-        'label': 'Search',
+        'label': 'common.search'.tr(),
       },
       {
         'id': TabType.stats,
         'iconPath': ConstantsImgs.statsIcon,
-        'label': 'Stats',
+        'label': 'navigation.stats'.tr(),
       },
-      {'id': TabType.chat, 'iconPath': ConstantsImgs.chatIcon, 'label': 'Chat'},
+      {
+        'id': TabType.chat,
+        'iconPath': ConstantsImgs.chatIcon,
+        'label': 'navigation.chat'.tr(),
+      },
       {
         'id': TabType.settings,
         'iconPath': ConstantsImgs.settingsIcon,
-        'label': 'Settings',
+        'label': 'navigation.settings'.tr(),
       },
     ];
 

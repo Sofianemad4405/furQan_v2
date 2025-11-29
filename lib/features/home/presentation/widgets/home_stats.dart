@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
@@ -27,7 +28,7 @@ class HomeStats extends StatelessWidget {
               child: _buildStatCard(
                 context: context,
                 statModel: StatModel(
-                  label: "Hasanat",
+                  label: "stats.hasanat".tr(),
                   icon: "🌙",
                   number:
                       userProgress.weeklyHassanat[today]?.hassanat.toInt() ?? 0,
@@ -42,24 +43,13 @@ class HomeStats extends StatelessWidget {
               ),
             ),
             const Gap(20),
-            /* {'12:11:25':{
-            day_name:"wed",
-            "hassanat":120,
-            "reading_minutes":20,
-            "Surahs_read":3,
-            },{'13:11:25':{
-            day_name:"thurs",
-            "hassanat":120,
-            "reading_minutes":20,
-            "Surahs_read":3,
-            }}*/
 
             ///Surahs Stats
             Expanded(
               child: _buildStatCard(
                 context: context,
                 statModel: StatModel(
-                  label: "Surahs",
+                  label: "stats.surahs".tr(),
                   icon: "📖",
                   number:
                       userProgress.weeklyHassanat[today]?.surahsCompleted
@@ -82,7 +72,7 @@ class HomeStats extends StatelessWidget {
               child: _buildStatCard(
                 context: context,
                 statModel: StatModel(
-                  label: "Minutes",
+                  label: "prayer.minutes".tr(),
                   icon: "⏱️",
                   number:
                       userProgress.weeklyHassanat[today]?.readingTimeMinutes

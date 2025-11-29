@@ -1,6 +1,7 @@
 import 'dart:developer';
 import 'dart:math' as math;
 import 'dart:ui';
+import 'package:easy_localization/easy_localization.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -440,8 +441,8 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
           // Subtitle
           Text(
             _isLogin
-                ? 'Welcome back to your spiritual journey'
-                : 'Begin your journey with the Quran',
+                ? 'auth.welcomeBackSubtitle'.tr()
+                : 'auth.beginJourney'.tr(),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 14, color: colors.subtitleColor),
           ),
@@ -498,7 +499,9 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                 return _buildSocialButton(
                   colors: colors,
                   provider: 'google',
-                  label: 'Continue with Google',
+                  label: 'auth.continueWith'.tr(
+                    namedArgs: {'provider': 'Google'},
+                  ),
                   icon: _GoogleIcon(),
                   buttonColor: colors.googleButtonColor,
                   textColor: colors.socialButtonText,
@@ -527,7 +530,9 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                 return _buildSocialButton(
                   colors: colors,
                   provider: 'facebook',
-                  label: 'Continue with Facebook',
+                  label: 'auth.continueWith'.tr(
+                    namedArgs: {'provider': 'Facebook'},
+                  ),
                   icon: const Icon(
                     Icons.facebook,
                     color: Color(0xFF1877F2),
@@ -546,7 +551,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
             _buildSocialButton(
               colors: colors,
               provider: 'github',
-              label: 'Continue with GitHub',
+              label: 'auth.continueWith'.tr(namedArgs: {'provider': 'GitHub'}),
               icon: SvgPicture.asset("assets/svgs/github-svgrepo-com.svg"),
               buttonColor: colors.githubButtonColor,
               textColor: colors.githubButtonText,
@@ -566,7 +571,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Text(
-                    'or',
+                    'auth.or'.tr(),
                     style: TextStyle(
                       fontSize: 14,
                       color: colors.dividerTextColor,
@@ -590,11 +595,11 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                         _buildTextField(
                           colors: colors,
                           controller: _nameController,
-                          hint: 'Full Name',
+                          hint: 'auth.fullName'.tr(),
                           icon: Iconsax.user,
                           validator: (value) {
                             if (!_isLogin && (value == null || value.isEmpty)) {
-                              return 'Please enter your name';
+                              return 'auth.enterName'.tr();
                             }
                             return null;
                           },
@@ -609,15 +614,15 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
             _buildTextField(
               colors: colors,
               controller: _emailController,
-              hint: 'Email Address',
+              hint: 'auth.email'.tr(),
               icon: Iconsax.sms,
               keyboardType: TextInputType.emailAddress,
               validator: (value) {
                 if (value == null || value.isEmpty) {
-                  return 'Please enter your email';
+                  return 'auth.enterEmail'.tr();
                 }
                 if (!value.contains('@')) {
-                  return 'Please enter a valid email';
+                  return 'auth.validEmail'.tr();
                 }
                 return null;
               },
@@ -628,7 +633,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
             _buildTextField(
               colors: colors,
               controller: _passwordController,
-              hint: 'Password',
+              hint: 'auth.password'.tr(),
               icon: Iconsax.lock,
               obscureText: !_showPassword,
               suffixIcon: IconButton(
@@ -644,10 +649,10 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
               ),
               validator: (value) {
                 if (value == null || value.isEmpty) {
-                  return 'Please enter your password';
+                  return 'auth.enterPassword'.tr();
                 }
                 if (value.length < 6) {
-                  return 'Password must be at least 6 characters';
+                  return 'auth.passwordLength'.tr();
                 }
                 return null;
               },
@@ -664,13 +669,13 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                         _buildTextField(
                           colors: colors,
                           controller: _confirmPasswordController,
-                          hint: 'Confirm Password',
+                          hint: 'auth.confirmPassword'.tr(),
                           icon: Iconsax.lock,
                           obscureText: !_showPassword,
                           validator: (value) {
                             if (!_isLogin &&
                                 value != _passwordController.text) {
-                              return 'Passwords do not match';
+                              return 'auth.passwordsDoNotMatch'.tr();
                             }
                             return null;
                           },
@@ -696,12 +701,12 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                     ),
                   );
                 },
-                child: const Row(
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     Text(
-                      'Forgot Password?',
-                      style: TextStyle(
+                      'auth.forgotPassword'.tr(),
+                      style: const TextStyle(
                         fontSize: 14,
                         color: Color(0xff009A86),
                         fontWeight: FontWeight.bold,
@@ -728,8 +733,8 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                   children: [
                     TextSpan(
                       text: _isLogin
-                          ? "Don't have an account? "
-                          : "Already have an account? ",
+                          ? "${'auth.noAccount'.tr()} "
+                          : "${'auth.haveAccount'.tr()} ",
                     ),
                     const TextSpan(
                       text: ' ',
@@ -739,7 +744,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                       ),
                     ),
                     TextSpan(
-                      text: _isLogin ? 'Sign Up' : 'Sign In',
+                      text: _isLogin ? 'auth.signUp'.tr() : 'auth.signIn'.tr(),
                       style: const TextStyle(
                         color: Color(0xFF059669),
                         fontWeight: FontWeight.w500,
@@ -769,7 +774,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Sync progress across devices',
+                    'auth.syncProgress'.tr(),
                     style: TextStyle(
                       fontSize: 12,
                       color: colors.dividerTextColor,

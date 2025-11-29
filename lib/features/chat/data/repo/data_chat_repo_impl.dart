@@ -88,7 +88,18 @@ class DataChatRepoImpl implements DataChatRepoAbstract {
 
   @override
   Future<void> updateChatTitle(String chatId, String title) async {
-    await supabase.from('chats').update({'title': title}).eq('id', chatId);
+    try {
+      final response = await supabase
+          .from('chats')
+          .update({'title': title})
+          .eq('id', chatId)
+          .select();
+
+      print('Update chat title response: $response');
+    } catch (e) {
+      print('Error updating chat title: $e');
+      rethrow;
+    }
   }
 
   @override

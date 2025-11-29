@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:furqan/features/chat/domain/repo/domain_chat_repo_abstract.dart';
@@ -25,7 +26,11 @@ class ChatCubit extends Cubit<ChatState> {
 
       emit(ChatCreated(chatId!));
     } catch (e) {
-      emit(ChatError("فشل في إنشاء محادثة: $e"));
+      emit(
+        ChatError(
+          'chat.errors.createFailed'.tr(namedArgs: {'error': e.toString()}),
+        ),
+      );
     }
   }
 
@@ -34,7 +39,7 @@ class ChatCubit extends Cubit<ChatState> {
   // -----------------------------
   Future<void> loadMessages() async {
     if (chatId == null) {
-      emit(const ChatError("chatId غير موجود"));
+      emit(ChatError('chat.errors.noChatId'.tr()));
       return;
     }
 
@@ -47,7 +52,11 @@ class ChatCubit extends Cubit<ChatState> {
 
       emit(ChatMessagesLoaded(messages));
     } catch (e) {
-      emit(ChatError("فشل في تحميل الرسائل: $e"));
+      emit(
+        ChatError(
+          'chat.errors.loadFailed'.tr(namedArgs: {'error': e.toString()}),
+        ),
+      );
       throw Exception(e.toString());
     }
   }
@@ -97,7 +106,11 @@ class ChatCubit extends Cubit<ChatState> {
       emit(ChatMessageSentSuccess(updatedMessages));
     } catch (e) {
       log(e.toString());
-      emit(ChatError("فشل في إرسال الرسالة: $e"));
+      emit(
+        ChatError(
+          'chat.errors.sendFailed'.tr(namedArgs: {'error': e.toString()}),
+        ),
+      );
     }
   }
 

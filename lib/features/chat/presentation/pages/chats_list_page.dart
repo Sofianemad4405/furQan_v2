@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/di/get_it_service.dart';
@@ -65,7 +66,7 @@ class _ChatsListPageState extends State<ChatsListPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Row(children: [Text('Your Chats')]),
+        title: Row(children: [Text('chat.yourChats'.tr())]),
         // actions: [
         //   IconButton(icon: const Icon(Icons.search), onPressed: () {}),
         //   IconButton(icon: const Icon(Icons.more_vert), onPressed: () {}),
@@ -92,13 +93,13 @@ class _ChatsListPageState extends State<ChatsListPage> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'فشل في تحميل المحادثات',
+                    'chat.failedToLoad'.tr(),
                     style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
                   ),
                   const SizedBox(height: 8),
                   TextButton(
                     onPressed: () => setState(() {}),
-                    child: const Text('إعادة المحاولة'),
+                    child: Text('chat.retry'.tr()),
                   ),
                 ],
               ),
@@ -116,7 +117,7 @@ class _ChatsListPageState extends State<ChatsListPage> {
                   Icon(Iconsax.message, size: 80, color: Colors.grey.shade300),
                   const SizedBox(height: 16),
                   Text(
-                    'لا توجد محادثات',
+                    'chat.noChatsTitle'.tr(),
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -125,7 +126,7 @@ class _ChatsListPageState extends State<ChatsListPage> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'ابدأ محادثة جديدة للحصول على مساعدة!',
+                    'chat.startNewChatHelp'.tr(),
                     style: TextStyle(fontSize: 14, color: Colors.grey.shade500),
                   ),
                 ],
@@ -150,11 +151,11 @@ class _ChatsListPageState extends State<ChatsListPage> {
                   ),
                 ),
                 title: Text(
-                  chat.title ?? 'محادثة جديدة',
+                  chat.title ?? 'chat.defaultTitle'.tr(),
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 subtitle: Text(
-                  'تم الإنشاء: ${_formatDate(chat.createdAt)}',
+                  '${'chat.created'.tr()} ${_formatDate(chat.createdAt)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -182,11 +183,13 @@ class _ChatsListPageState extends State<ChatsListPage> {
       final difference = now.difference(date);
 
       if (difference.inDays == 0) {
-        return 'اليوم';
+        return 'chat.today'.tr();
       } else if (difference.inDays == 1) {
-        return 'أمس';
+        return 'chat.yesterday'.tr();
       } else if (difference.inDays < 7) {
-        return 'منذ ${difference.inDays} أيام';
+        return 'chat.daysAgo'.tr(
+          namedArgs: {'count': difference.inDays.toString()},
+        );
       } else {
         return DateFormat('MMM d').format(date);
       }

@@ -1,0 +1,355 @@
+{
+    "app": {
+        "name": "FurQan",
+        "subtitle": "Digital Companion"
+    },
+    "common": {
+        "loading": "Loading...",
+        "error": "Error",
+        "success": "Success",
+        "cancel": "Cancel",
+        "confirm": "Confirm",
+        "save": "Save",
+        "delete": "Delete",
+        "dark": "Dark Mode",
+        "toggle": "Toggle Theme"
+    },
+    "language": {
+        "english": "English",
+        "arabic": "Arabic"
+    },
+    "navigation": {
+        "home": "Home",
+        "quran": "Quran",
+        "adhkar": "Adhkar",
+        "duaas": "Duaas",
+        "challenges": "Challenges",
+        "stats": "Stats",
+        "settings": "Settings",
+        "chat": "Chat",
+        "prayerTimes": "Prayer Times"
+    },
+    "home": {
+        "welcome": "Welcome",
+        "welcomeBack": "Welcome Back, {name}",
+        "greeting": "Peace be upon you",
+        "subtitle": "Continue your spiritual journey today",
+        "readingProgress": "Reading Progress",
+        "lastRead": "Last Read",
+        "continueReading": "Continue Reading",
+        "startJourney": "Start your journey",
+        "nextPrayer": "Next Prayer",
+        "todayProgress": "Today's Progress"
+    },
+    "quran": {
+        "reading": "Reading",
+        "surah": "Surah",
+        "ayah": "Ayah",
+        "juz": "Juz",
+        "page": "Page",
+        "verse": "Verse",
+        "translation": "Translation",
+        "showTranslation": "Show Translation",
+        "autoPlay": "Auto Play",
+        "reciter": "Reciter",
+        "selectReciter": "Select Reciter",
+        "bookmarkAdded": "Bookmark Added",
+        "bookmarkRemoved": "Bookmark Removed"
+    },
+    "prayer": {
+        "locationUnavailable": "Location Unavailable",
+        "enableLocation": "Enable Location Services",
+        "requestLocation": "Request Location",
+        "allowLocation": "Allow location to see prayer times",
+        "dawnPrayer": "Dawn prayer",
+        "sunriseNoPrayer": "Sunrise (no prayer)",
+        "middayPrayer": "Midday prayer",
+        "afternoonPrayer": "Afternoon prayer",
+        "sunsetPrayer": "Sunset prayer",
+        "nightPrayer": "Night prayer",
+        "locationAccessRequired": "Location Access Required",
+        "enableLocationMessage": "Enable location to get accurate prayer times for your area",
+        "enableLocationButton": "Enable Location",
+        "nextPrayerName": "Next: {name}",
+        "passed": "Passed",
+        "next": "Next",
+        "loading": "Loading prayer times...",
+        "fajr": "Fajr",
+        "sunrise": "Sunrise",
+        "dhuhr": "Dhuhr",
+        "asr": "Asr",
+        "maghrib": "Maghrib",
+        "isha": "Isha",
+        "time": "Time",
+        "remaining": "Remaining",
+        "in": "In",
+        "minutes": "minutes",
+        "hours": "hours",
+        "h": "h",
+        "m": "m"
+    },
+    "challenges": {
+        "title": "Daily Challenges",
+        "today": "Today's Challenges",
+        "allCompleted": "All Challenges Completed!",
+        "keepItUp": "Keep up the great work!",
+        "comeBackTomorrow": "Come back tomorrow for new challenges",
+        "yourProgress": "Your Progress",
+        "completedToday": "Completed Today",
+        "streak": "Streak",
+        "days": "Days",
+        "readOneSurah": "Read 1 Surah",
+        "reciteDuas": "Recite 5 Duas",
+        "completeDhikr": "Complete 100 Dhikr",
+        "actOfKindness": "Act of Kindness",
+        "prayFiveTimes": "Pray 5 Times",
+        "tips": "Daily Tips",
+        "didYouKnow": "Did You Know?",
+        "markComplete": "Mark Complete",
+        "completeReading": "Complete Reading",
+        "allCompleteTitle": "All Challenges Complete! 🎉",
+        "allCompleteMessage": "Amazing work! You've completed all daily challenges.",
+        "bonusHasanat": "Bonus: +50 hasanat",
+        "tipsTitle": "Challenge Tips",
+        "tip1": "Challenges reset daily at midnight",
+        "tip2": "Complete all challenges for bonus hasanat",
+        "tip3": "Maintain your streak for additional rewards",
+        "tip4": "Progress is saved automatically",
+        "completeToEarn": "Complete challenges to earn hasanat",
+        "dailyCompletion": "Daily Completion",
+        "progress": "Progress",
+        "earned": "Earned!",
+        "challengeCompletedMessage": "✅ {title} completed! +{reward} hasanat earned! 🌟",
+        "descriptions": {
+            "readOneSurah": "Complete reading one full Surah",
+            "reciteDuas": "Complete 5 duas from the collection",
+            "completeDhikr": "Recite Subhanallah 100 times",
+            "actOfKindness": "Perform one act of charity or kindness",
+            "prayFiveTimes": "Complete all 5 daily prayers"
+        }
+    },
+    "adhkar": {
+        "title": "Adhkar",
+        "morning": "Morning Adhkar",
+        "evening": "Evening Adhkar",
+        "afterPrayer": "After Prayer",
+        "sleeping": "Before Sleeping",
+        "counter": "Counter",
+        "reset": "Reset",
+        "count": "Count",
+        "target": "Target",
+        "blessings": "Blessings & Virtue",
+        "completion": "Completion",
+        "itemsCount": "{count} items"
+    },
+    "duaas": {
+        "title": "Duaas",
+        "categories": {
+            "morning": "Morning",
+            "evening": "Evening",
+            "prayer": "Prayer",
+            "travel": "Travel",
+            "protection": "Protection",
+            "eating": "Eating",
+            "sleeping": "Sleeping",
+            "daily": "Daily"
+        },
+        "all": "All",
+        "favorites": "Favorites",
+        "search": "Search Duaas",
+        "noDuaas": "No Duaas Found",
+        "addToFavorites": "Add to Favorites",
+        "removeFromFavorites": "Remove from Favorites",
+        "reward": "Reward",
+        "hasanatReward": "+{reward} hasanat",
+        "recitedToday": "✅ Recited Today",
+        "markAsRecited": "Mark as Recited",
+        "markedRecited": "Recited! +{reward} hasanat",
+        "content": {
+            "morning1": {
+                "title": "Morning Protection",
+                "translation": "I seek refuge in the perfect words of Allah from the evil of what He has created."
+            },
+            "morning2": {
+                "title": "Morning Dhikr",
+                "translation": "Glory be to Allah and praise be to Him, glory be to Allah the Magnificent."
+            },
+            "evening1": {
+                "title": "Evening Protection",
+                "translation": "O Allah, You are my Lord, there is no god but You. You created me and I am Your servant."
+            },
+            "prayer1": {
+                "title": "Before Prayer",
+                "translation": "O Allah, distance me from my sins as You have distanced the east from the west."
+            },
+            "travel1": {
+                "title": "Travel Dua",
+                "translation": "Glory be to Him who has subjected this to us, and we could never have it by our efforts."
+            },
+            "protection1": {
+                "title": "General Protection",
+                "translation": "In the name of Allah with whose name nothing is harmed on earth nor in the heavens."
+            },
+            "eating1": {
+                "title": "Before Eating",
+                "translation": "In the name of Allah."
+            },
+            "eating2": {
+                "title": "After Eating",
+                "translation": "All praise is due to Allah who gave me this food and provided it without any might or power from me."
+            },
+            "sleeping1": {
+                "title": "Before Sleep",
+                "translation": "O Allah, in Your name I live and die."
+            },
+            "daily1": {
+                "title": "Istighfar",
+                "translation": "I seek forgiveness from Allah the Magnificent, whom there is no deity except Him, the Living, the Sustainer, and I repent to Him."
+            }
+        }
+    },
+    "stats": {
+        "title": "Statistics",
+        "overview": "Overview",
+        "daily": "Daily",
+        "weekly": "Weekly",
+        "monthly": "Monthly",
+        "progress": "Progress",
+        "achievements": "Achievements",
+        "hasanat": "Hassanat",
+        "bestStreak": "Best Streak",
+        "readingTime": "Reading Time",
+        "ayahsRead": "Ayahs Read",
+        "surahs": "Surahs",
+        "completed": "Completed"
+    },
+    "settings": {
+        "title": "Settings",
+        "profile": "Profile",
+        "account": "Account",
+        "preferences": "Preferences",
+        "notifications": "Notifications",
+        "fontSize": "Font Size",
+        "arabicFont": "Arabic Font",
+        "theme": "Theme",
+        "language": "Language",
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large",
+        "amiri": "Amiri",
+        "uthmanic": "Uthmanic",
+        "signOut": "Sign Out",
+        "confirmSignOut": "Are you sure you want to sign out?",
+        "notificationsPrayer": "Prayer Notifications",
+        "notificationsReading": "Reading Reminders",
+        "notificationsChallenges": "Challenge Reminders",
+        "readingSince": "Reading since {date}",
+        "quickActions": {
+            "likedAyahs": "Liked Ayahs",
+            "feedback": "Feedback",
+            "rateApp": "Rate App",
+            "privacy": "Privacy",
+            "about": "About"
+        },
+        "subtitle": "Customize your Quran experience",
+        "tabs": {
+            "general": "General",
+            "liked": "Liked"
+        }
+    },
+    "chat": {
+        "title": "Islamic Assistant",
+        "askQuestion": "Ask a question...",
+        "send": "Send",
+        "newChat": "New Chat",
+        "typing": "Typing...",
+        "sendMessage": "Send Message",
+        "chatHistory": "Chat History",
+        "createChat": "Create New Chat",
+        "noChats": "No chats yet",
+        "errors": {
+            "createFailed": "Failed to create chat",
+            "loadFailed": "Failed to load messages",
+            "sendFailed": "Failed to send message",
+            "noChatId": "chatId not found"
+        },
+        "yourChats": "Your Chats",
+        "failedToLoad": "Failed to load chats",
+        "retry": "Retry",
+        "noChatsTitle": "No chats",
+        "startNewChatHelp": "Start a new chat to get help!",
+        "defaultTitle": "New Chat",
+        "created": "Created:",
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "daysAgo": "{count} days ago",
+        "imageSendingSoon": "Image sending coming soon!",
+        "voiceSendingSoon": "Voice sending coming soon!",
+        "noMessages": "No messages yet\nStart the conversation!"
+    },
+    "auth": {
+        "signIn": "Sign In",
+        "signUp": "Sign Up",
+        "email": "Email",
+        "password": "Password",
+        "forgotPassword": "Forgot Password?",
+        "createAccount": "Create Account",
+        "haveAccount": "Already have an account?",
+        "tryAgain": "Please try again",
+        "required": "This field is required",
+        "signInWithGoogle": "Sign in with Google",
+        "welcome": "Welcome",
+        "getStarted": "Get Started",
+        "welcomeBackSubtitle": "Welcome back to your spiritual journey",
+        "beginJourney": "Begin your journey with the Quran",
+        "continueWith": "Continue with {provider}",
+        "or": "or",
+        "fullName": "Full Name",
+        "enterName": "Please enter your name",
+        "enterEmail": "Please enter your email",
+        "validEmail": "Please enter a valid email",
+        "enterPassword": "Please enter your password",
+        "passwordLength": "Password must be at least 6 characters",
+        "confirmPassword": "Confirm Password",
+        "passwordsDoNotMatch": "Passwords do not match",
+        "syncProgress": "Sync progress across devices",
+        "resetPassword": {
+            "title": "Reset Password",
+            "subtitle": "Enter your email to receive a reset link",
+            "checkEmail": "Check Your Email",
+            "sentLinkTo": "We've sent a password reset link to",
+            "instructions": "We'll send you an email with instructions to reset your password.",
+            "sendLink": "Send Reset Link",
+            "backToLogin": "Back to Login",
+            "successMessage": "Click the link in the email to create a new password. The link will expire in 24 hours.",
+            "noEmail": "Didn't receive the email?",
+            "resend": "Resend Email"
+        },
+        "noAccount": "Don't have an account?"
+    },
+    "profile": {
+        "name": "Name",
+        "email": "Email",
+        "bio": "Bio",
+        "editProfile": "Edit Profile",
+        "updateProfile": "Update Profile",
+        "uploadPhoto": "Upload Photo",
+        "changePhoto": "Change Photo",
+        "streak": "{count} Day Streak 🔥",
+        "hasanat": "{count} Hasanat ✨"
+    },
+    "errors": {
+        "general": "Something went wrong",
+        "network": "Network error. Please check your connection",
+        "notFound": "Not found",
+        "unauthorized": "Unauthorized access",
+        "tryAgain": "Please try again",
+        "required": "This field is required"
+    },
+    "success": {
+        "saved": "Saved successfully",
+        "updated": "Updated successfully",
+        "deleted": "Deleted successfully",
+        "completed": "Completed successfully"
+    }
+}

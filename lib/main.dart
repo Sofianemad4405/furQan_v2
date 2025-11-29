@@ -1,9 +1,11 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:furqan/app/furqan.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
+import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:furqan/features/home/presentation/screens/adhkar/cubit/adhkar_cubit.dart';
@@ -13,6 +15,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await EasyLocalization.ensureInitialized();
   init();
   await setupLocator();
   await dotenv.load();
@@ -26,15 +29,21 @@ Future<void> main() async {
       (await prefs.isLoggedIn()) && (supabase.auth.currentSession != null);
 
   runApp(
-    MultiBlocProvider(
-      providers: [
-        BlocProvider(create: (context) => sl<ThemeCubit>()..init()),
-        BlocProvider(create: (context) => sl<ReadingCubit>()),
-        BlocProvider(create: (context) => sl<AuthCubit>()),
-        BlocProvider(create: (context) => sl<AdhkarCubit>()),
-        BlocProvider(create: (context) => sl<PrayerTimesCubit>()),
-      ],
-      child: Furqan(isLoggedIn: isLoggedIn),
+    EasyLocalization(
+      supportedLocales: const [Locale('en'), Locale('ar')],
+      path: 'assets/translations',
+      fallbackLocale: const Locale('en'),
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (context) => sl<ThemeCubit>()..init()),
+          BlocProvider(create: (context) => sl<LocaleCubit>()..init(context)),
+          BlocProvider(create: (context) => sl<ReadingCubit>()),
+          BlocProvider(create: (context) => sl<AuthCubit>()),
+          BlocProvider(create: (context) => sl<AdhkarCubit>()),
+          BlocProvider(create: (context) => sl<PrayerTimesCubit>()),
+        ],
+        child: Furqan(isLoggedIn: isLoggedIn),
+      ),
     ),
   );
 }
