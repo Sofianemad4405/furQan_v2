@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
@@ -27,110 +28,102 @@ class _DuasScreenState extends State<DuasScreen> {
   final List<Dua> _allDuas = [
     Dua(
       id: 'morning-1',
-      title: 'Morning Protection',
+      title: 'duaas.content.morning1.title',
       arabic: 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',
       transliteration:
           "A'udhu bikalimat illahi at-tammati min sharri ma khalaq",
-      translation:
-          'I seek refuge in the perfect words of Allah from the evil of what He has created.',
+      translation: 'duaas.content.morning1.translation',
       category: DuaCategory.morning,
       reward: 10,
     ),
     Dua(
       id: 'morning-2',
-      title: 'Morning Dhikr',
+      title: 'duaas.content.morning2.title',
       arabic: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ',
       transliteration: 'Subhan Allahi wa bihamdihi, subhan Allahi al-azeem',
-      translation:
-          'Glory be to Allah and praise be to Him, glory be to Allah the Magnificent.',
+      translation: 'duaas.content.morning2.translation',
       category: DuaCategory.morning,
       reward: 15,
     ),
     Dua(
       id: 'evening-1',
-      title: 'Evening Protection',
+      title: 'duaas.content.evening1.title',
       arabic:
           'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ خَلَقْتَنِي وَأَنَا عَبْدُكَ',
       transliteration:
           "Allahumma anta rabbi la ilaha illa anta khalaqtani wa ana 'abduka",
-      translation:
-          'O Allah, You are my Lord, there is no god but You. You created me and I am Your servant.',
+      translation: 'duaas.content.evening1.translation',
       category: DuaCategory.evening,
       reward: 10,
     ),
     Dua(
       id: 'prayer-1',
-      title: 'Before Prayer',
+      title: 'duaas.content.prayer1.title',
       arabic: 'اللَّهُمَّ بَاعِدْ بَيْنِي وَبَيْنَ خَطَايَايَ',
       transliteration: "Allahumma ba'id baini wa baina khatayaya",
-      translation:
-          'O Allah, distance me from my sins as You have distanced the east from the west.',
+      translation: 'duaas.content.prayer1.translation',
       category: DuaCategory.prayer,
       reward: 20,
     ),
     Dua(
       id: 'travel-1',
-      title: 'Travel Dua',
+      title: 'duaas.content.travel1.title',
       arabic:
           'سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ',
       transliteration:
           'Subhan alladhi sakhkhara lana hadha wa ma kunna lahu muqrineen',
-      translation:
-          'Glory be to Him who has subjected this to us, and we could never have it by our efforts.',
+      translation: 'duaas.content.travel1.translation',
       category: DuaCategory.travel,
       reward: 15,
     ),
     Dua(
       id: 'protection-1',
-      title: 'General Protection',
+      title: 'duaas.content.protection1.title',
       arabic:
           'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ',
       transliteration:
           "Bismillah alladhi la yadurru ma' ismihi shay'un fil-ardi wa la fis-sama'",
-      translation:
-          'In the name of Allah with whose name nothing is harmed on earth nor in the heavens.',
+      translation: 'duaas.content.protection1.translation',
       category: DuaCategory.protection,
       reward: 25,
     ),
     Dua(
       id: 'eating-1',
-      title: 'Before Eating',
+      title: 'duaas.content.eating1.title',
       arabic: 'بِسْمِ اللَّهِ',
       transliteration: 'Bismillah',
-      translation: 'In the name of Allah.',
+      translation: 'duaas.content.eating1.translation',
       category: DuaCategory.eating,
       reward: 5,
     ),
     Dua(
       id: 'eating-2',
-      title: 'After Eating',
+      title: 'duaas.content.eating2.title',
       arabic:
           'الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ',
       transliteration:
           "Alhamdu lillahi alladhi at'amani hadha wa razaqaneehi min ghayri hawlin minni wa la quwwah",
-      translation:
-          'All praise is due to Allah who gave me this food and provided it without any might or power from me.',
+      translation: 'duaas.content.eating2.translation',
       category: DuaCategory.eating,
       reward: 10,
     ),
     Dua(
       id: 'sleeping-1',
-      title: 'Before Sleep',
+      title: 'duaas.content.sleeping1.title',
       arabic: 'اللَّهُمَّ بِاسْمِكَ أَمُوتُ وَأَحْيَا',
       transliteration: 'Allahumma bismika amutu wa ahya',
-      translation: 'O Allah, in Your name I live and die.',
+      translation: 'duaas.content.sleeping1.translation',
       category: DuaCategory.sleeping,
       reward: 10,
     ),
     Dua(
       id: 'daily-1',
-      title: 'Istighfar',
+      title: 'duaas.content.daily1.title',
       arabic:
           'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ',
       transliteration:
           'Astaghfiru Allah al-azeem alladhi la ilaha illa huwa al-hayyu al-qayyumu wa atubu ilayh',
-      translation:
-          'I seek forgiveness from Allah the Magnificent, whom there is no deity except Him, the Living, the Sustainer, and I repent to Him.',
+      translation: 'duaas.content.daily1.translation',
       category: DuaCategory.daily,
       reward: 20,
     ),
@@ -187,7 +180,9 @@ class _DuasScreenState extends State<DuasScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          '✅ ${dua.title} marked as recited! +${dua.reward} hasanat',
+          'duaas.markedRecited'.tr(
+            namedArgs: {'title': dua.title, 'reward': dua.reward.toString()},
+          ),
           style: const TextStyle(color: Colors.white),
         ),
         backgroundColor: Colors.green,
@@ -257,8 +252,7 @@ class _DuasScreenState extends State<DuasScreen> {
   }
 
   String _getCategoryName(DuaCategory category) {
-    return category.toString().split('.').last[0].toUpperCase() +
-        category.toString().split('.').last.substring(1);
+    return 'duaas.categories.${category.name}'.tr();
   }
 
   @override
@@ -283,7 +277,7 @@ class _DuasScreenState extends State<DuasScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               children: [
                 CategoryChip(
-                  label: 'All (${_allDuas.length})',
+                  label: '${'duaas.all'.tr()} (${_allDuas.length})',
                   isSelected: _selectedCategory == null,
                   onTap: () => setState(() => _selectedCategory = null),
                   isDark: isDark,

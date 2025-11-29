@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
@@ -50,8 +51,8 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
       Challenge(
         id: 'reading-1',
         type: ChallengeType.reading,
-        title: 'Read 1 Surah',
-        description: 'Complete reading one full Surah',
+        title: 'challenges.readOneSurah',
+        description: 'challenges.descriptions.readOneSurah',
         current: 0,
         target: 1,
         reward: 50,
@@ -60,8 +61,8 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
       Challenge(
         id: 'duas-1',
         type: ChallengeType.duas,
-        title: 'Recite 5 Duas',
-        description: 'Complete 5 duas from the collection',
+        title: 'challenges.reciteDuas',
+        description: 'challenges.descriptions.reciteDuas',
         current: 0,
         target: 5,
         reward: 30,
@@ -70,8 +71,8 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
       Challenge(
         id: 'dhikr-1',
         type: ChallengeType.dhikr,
-        title: 'Complete 100 Dhikr',
-        description: 'Recite Subhanallah 100 times',
+        title: 'challenges.completeDhikr',
+        description: 'challenges.descriptions.completeDhikr',
         current: 0,
         target: 100,
         reward: 40,
@@ -80,8 +81,8 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
       Challenge(
         id: 'charity-1',
         type: ChallengeType.charity,
-        title: 'Act of Kindness',
-        description: 'Perform one act of charity or kindness',
+        title: 'challenges.actOfKindness',
+        description: 'challenges.descriptions.actOfKindness',
         current: 0,
         target: 1,
         reward: 75,
@@ -90,8 +91,8 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
       Challenge(
         id: 'prayer-1',
         type: ChallengeType.prayer,
-        title: 'Pray 5 Times',
-        description: 'Complete all 5 daily prayers',
+        title: 'challenges.prayFiveTimes',
+        description: 'challenges.descriptions.prayFiveTimes',
         current: 0,
         target: 5,
         reward: 100,
@@ -156,7 +157,12 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
           );
 
           _showSuccessMessage(
-            '✅ ${challenge.title} completed! +${challenge.reward} hasanat earned! 🌟',
+            'challenges.challengeCompletedMessage'.tr(
+              namedArgs: {
+                'title': challenge.title.tr(),
+                'reward': challenge.reward.toString(),
+              },
+            ),
           );
 
           if (_allChallengesCompleted()) {
@@ -231,9 +237,9 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'All Challenges Complete! 🎉',
-                style: TextStyle(
+              Text(
+                'challenges.allCompleteTitle'.tr(),
+                style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
@@ -242,7 +248,7 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
               ),
               const SizedBox(height: 12),
               Text(
-                'Amazing work! You\'ve completed all daily challenges.',
+                'challenges.allCompleteMessage'.tr(),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 15,
@@ -256,9 +262,9 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
                   color: Colors.white.withOpacity(0.2),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Text(
-                  'Bonus: +50 hasanat',
-                  style: TextStyle(
+                child: Text(
+                  'challenges.bonusHasanat'.tr(),
+                  style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
@@ -279,9 +285,12 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: const Text(
-                  'Alhamdulillah',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                child: Text(
+                  'common.alhamdulillah'.tr(),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],
@@ -316,8 +325,8 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
                     Expanded(
                       child: StatCard(
                         icon: Icons.calendar_today,
-                        label: 'Current Streak',
-                        value: '$_currentStreak days',
+                        label: 'challenges.streak'.tr(),
+                        value: '$_currentStreak ${'challenges.days'.tr()}',
                         color: EmeraldColors.emerald,
                         isDark: isDark,
                       ),
@@ -326,7 +335,7 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
                     Expanded(
                       child: StatCard(
                         icon: Icons.emoji_events,
-                        label: 'Completed',
+                        label: 'stats.completed'.tr(),
                         value: '$_completedChallengesTotal',
                         color: Colors.yellow.shade700,
                         isDark: isDark,
@@ -346,7 +355,7 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      'Today\'s Challenges',
+                      'challenges.today'.tr(),
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,

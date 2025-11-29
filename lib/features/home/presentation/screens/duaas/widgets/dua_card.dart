@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/features/home/presentation/models/dua_model.dart';
@@ -58,7 +60,7 @@ class DuaCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          dua.title,
+                          dua.title.tr(),
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
@@ -94,7 +96,7 @@ class DuaCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      'Reward',
+                      'duaas.reward'.tr(),
                       style: TextStyle(
                         fontSize: 11,
                         color: isDark
@@ -103,7 +105,9 @@ class DuaCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '+${dua.reward} hasanat',
+                      'duaas.hasanatReward'.tr(
+                        namedArgs: {'reward': dua.reward.toString()},
+                      ),
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         color: isDark
@@ -134,25 +138,27 @@ class DuaCard extends StatelessWidget {
                   color: isDark ? Colors.white : Colors.grey.shade900,
                   fontFamily: 'Amiri', // You'll need to add an Arabic font
                 ),
-                textDirection: TextDirection.rtl,
+                textDirection: ui.TextDirection.rtl,
               ),
             ),
             const SizedBox(height: 12),
 
             // Transliteration
-            Text(
-              dua.transliteration,
-              style: TextStyle(
-                fontSize: 13,
-                fontStyle: FontStyle.italic,
-                color: isDark ? Colors.grey.shade300 : Colors.grey.shade700,
+            if (context.locale.languageCode != 'ar') ...[
+              Text(
+                dua.transliteration,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontStyle: FontStyle.italic,
+                  color: isDark ? Colors.grey.shade300 : Colors.grey.shade700,
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
+              const SizedBox(height: 8),
+            ],
 
             // Translation
             Text(
-              dua.translation,
+              dua.translation.tr(),
               style: TextStyle(
                 fontSize: 14,
                 height: 1.5,
@@ -193,7 +199,9 @@ class DuaCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      isRecited ? '✅ Recited Today' : 'Mark as Recited',
+                      isRecited
+                          ? 'duaas.recitedToday'.tr()
+                          : 'duaas.markAsRecited'.tr(),
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 15,

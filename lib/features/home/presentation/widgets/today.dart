@@ -1,6 +1,6 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/themes/theme_system.dart';
-import 'package:furqan/core/utils/constants.dart';
 
 class Today extends StatelessWidget {
   const Today({super.key});
@@ -20,39 +20,46 @@ class Today extends StatelessWidget {
 }
 
 Widget weekDays(BuildContext context) {
+  final now = DateTime.now();
+  // Start of week (Sunday)
+  final startOfWeek = now.subtract(Duration(days: now.weekday % 7));
+  final weekDates = List.generate(7, (index) {
+    return startOfWeek.add(Duration(days: index));
+  });
+
   return Padding(
     padding: const EdgeInsets.symmetric(horizontal: 12.0),
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: days
-          .map(
-            (day) => Container(
-              height: 40,
-              width: 40,
-              decoration: BoxDecoration(
-                color: isToday(day) ? QuranAppTheme.green : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Center(
-                child: Text(
-                  day,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: isToday(day)
-                        ? QuranAppTheme.gray100
-                        : QuranAppTheme.gray300,
-                  ),
-                ),
+      children: weekDates.map((date) {
+        final isToday =
+            date.day == now.day &&
+            date.month == now.month &&
+            date.year == now.year;
+
+        // Format day name (e.g., Sun, Mon / أحد, إثنين)
+        String dayName = DateFormat.E(context.locale.toString()).format(date);
+        // For English, we might want shorter names like SU, M, T if space is tight,
+        // but standard abbreviation is fine.
+
+        return Container(
+          height: 40,
+          width: 40,
+          decoration: BoxDecoration(
+            color: isToday ? QuranAppTheme.green : Colors.transparent,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Center(
+            child: Text(
+              dayName,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: isToday ? QuranAppTheme.gray100 : QuranAppTheme.gray300,
+                fontSize: 12, // Adjust font size if needed
               ),
             ),
-          )
-          .toList(),
+          ),
+        );
+      }).toList(),
     ),
   );
-}
-
-bool isToday(String day) {
-  // DateTime.now().weekday returns 1 for Monday and 7 for Sunday.
-  // The `days` list is 0-indexed and starts with Sunday.
-  // We use the modulo operator to map Sunday (7) to index 0.
-  return day == days[DateTime.now().weekday % 7];
 }

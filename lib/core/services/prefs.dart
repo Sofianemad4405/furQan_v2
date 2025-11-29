@@ -13,6 +13,7 @@ class Prefs {
   static const _keyUserId = 'user_id';
   static const _keyNextPrayer = 'next_prayer';
   static const _keyThemeMode = 'theme_mode';
+  static const _keyLocale = 'locale';
   static const _keyReadingModeDefaultReciter = 'reading_mode_default_reciter';
 
   Future<void> saveUser({
@@ -44,6 +45,10 @@ class Prefs {
     await _prefs.setString(_keyThemeMode, themeMode);
   }
 
+  Future<void> saveLocale(String locale) async {
+    await _prefs.setString(_keyLocale, locale);
+  }
+
   Future<void> saveNextPrayer(String nextPrayer) async {
     await _prefs.setString(_keyNextPrayer, nextPrayer);
   }
@@ -53,6 +58,7 @@ class Prefs {
   String? get bio => _prefs.getString(_keyBio);
   String? get photo => _prefs.getString(_keyPhoto);
   String get themeMode => _prefs.getString(_keyThemeMode) ?? "dark";
+  String? get locale => _prefs.getString(_keyLocale);
   String get nextPrayer => _prefs.getString(_keyNextPrayer) ?? "";
 
   Future<bool> isLoggedIn() async {

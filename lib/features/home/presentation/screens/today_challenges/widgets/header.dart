@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/features/home/presentation/widgets/custom_container.dart';
 import 'package:gap/gap.dart';
@@ -35,14 +36,14 @@ class Header extends StatelessWidget {
                     ),
                     const Gap(10),
                     Text(
-                      "Daily Challenges",
+                      "challenges.title".tr(),
                       style: Theme.of(context).textTheme.headlineMedium,
                     ),
                   ],
                 ),
                 const Gap(5),
                 Text(
-                  'Complete challenges to earn\nhasanat',
+                  'challenges.completeToEarn'.tr(),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
@@ -51,7 +52,7 @@ class Header extends StatelessWidget {
             Column(
               children: [
                 Text(
-                  "Today's\nProgress",
+                  "challenges.todaysProgress".tr(),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const Gap(5),
@@ -73,12 +74,12 @@ class Header extends StatelessWidget {
               Row(
                 children: [
                   Text(
-                    "Daily Completion",
+                    "challenges.dailyCompletion".tr(),
                     style: Theme.of(context).textTheme.labelMedium,
                   ),
                   const Spacer(),
                   Text(
-                    "${completedChallenges / totalChallenges * 100}%",
+                    "${(completedChallenges / totalChallenges * 100).toStringAsFixed(0)}%",
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       color: const Color(0xFF009362),
                     ),
@@ -89,7 +90,9 @@ class Header extends StatelessWidget {
               LinearProgressIndicator(
                 minHeight: 10,
                 borderRadius: BorderRadius.circular(16),
-                value: completedChallenges / totalChallenges,
+                value: totalChallenges > 0
+                    ? completedChallenges / totalChallenges
+                    : 0,
                 backgroundColor: const Color(0xFFC4C4C7),
                 color: const Color(0xFF009362),
               ),

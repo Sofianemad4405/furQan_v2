@@ -88,6 +88,40 @@ class DataChatRepoImpl implements DataChatRepoAbstract {
 
   @override
   Future<void> updateChatTitle(String chatId, String title) async {
-    await supabase.from('chats').update({'title': title}).eq('id', chatId);
+    try {
+      final response = await supabase
+          .from('chats')
+          .update({'title': title})
+          .eq('id', chatId)
+          .select();
+
+      print('Update chat title response: $response');
+    } catch (e) {
+      print('Error updating chat title: $e');
+      rethrow;
+    }
+  }
+
+  @override
+  Future<String> generateChatTitle(String firstMessage) async {
+    final body = {
+      'prompt':
+          'اكتب عنوان قصير ومختصر جدًا (4 كلمات كحد أقصى) باللغة العربية لمحادثة تبدأ بهذه الرسالة: "$firstMessage". أكتب العنوان فقط بدون أي شيء آخر.',
+    };
+
+    final res = await supabase.functions.invoke('ask-gemini', body: body);
+
+    // Extract the title from the response
+    String title = res.data['answer'] ?? firstMessage;
+
+    // Remove quotes if Gemini adds them
+    title = title.replaceAll('"', '').replaceAll("'", '').trim();
+
+    // Truncate if still too long
+    if (title.length > 50) {
+      title = '${title.substring(0, 50)}...';
+    }
+
+    return title;
   }
 }

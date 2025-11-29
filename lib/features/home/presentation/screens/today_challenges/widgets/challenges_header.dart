@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/features/home/presentation/widgets/custom_container.dart';
@@ -55,7 +56,7 @@ class ChallengesHeader extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Daily Challenges',
+                          'challenges.title'.tr(),
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
@@ -63,7 +64,7 @@ class ChallengesHeader extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          'Complete challenges to earn hasanat',
+                          'challenges.completeToEarn'.tr(),
                           style: TextStyle(
                             fontSize: 12,
                             color: isDark
@@ -79,7 +80,7 @@ class ChallengesHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      'Progress',
+                      'challenges.progress'.tr(),
                       style: TextStyle(
                         fontSize: 11,
                         color: isDark
@@ -118,7 +119,7 @@ class ChallengesHeader extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Daily Completion',
+                          'challenges.dailyCompletion'.tr(),
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
