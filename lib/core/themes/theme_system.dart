@@ -105,7 +105,7 @@ class QuranAppTheme {
   // LIGHT THEME
   // ========================================
 
-  static ThemeData get lightTheme {
+  static ThemeData lightTheme(String languageCode) {
     const ColorScheme lightColorScheme = ColorScheme(
       brightness: Brightness.light,
       // Primary (Emerald)
@@ -152,7 +152,7 @@ class QuranAppTheme {
       fontFamilyFallback: const ['Ubuntu', 'IBM Plex Sans Arabic', 'Amiri'],
       useMaterial3: true,
       colorScheme: lightColorScheme,
-      fontFamily: 'System',
+      fontFamily: languageCode == 'ar' ? 'IBM Plex Sans Arabic' : 'Ubuntu',
 
       // ========================================
       // SCAFFOLD THEME
@@ -421,7 +421,7 @@ class QuranAppTheme {
   // DARK THEME
   // ========================================
 
-  static ThemeData get darkTheme {
+  static ThemeData darkTheme(String languageCode) {
     const ColorScheme darkColorScheme = ColorScheme(
       brightness: Brightness.dark,
       // Primary (Emerald)
@@ -465,7 +465,7 @@ class QuranAppTheme {
       fontFamilyFallback: const ['Ubuntu', 'IBM Plex Sans Arabic'],
       useMaterial3: true,
       colorScheme: darkColorScheme,
-      fontFamily: 'System',
+      fontFamily: languageCode == 'ar' ? 'IBM Plex Sans Arabic' : 'Ubuntu',
 
       // ========================================
       // SCAFFOLD THEME
@@ -602,7 +602,7 @@ class QuranAppTheme {
       // ========================================
       textTheme: const TextTheme(
         displayLarge: TextStyle(
-          fontFamily: 'IBM Plex Sans Arabic',
+          // fontFamily: 'IBM Plex Sans Arabic',
           fontSize: 32,
           fontWeight: FontWeight.w700,
           color: gray50,

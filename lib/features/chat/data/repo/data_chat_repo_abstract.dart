@@ -17,4 +17,5 @@ abstract class DataChatRepoAbstract {
   });
   Future<List<ChatModel>> getUserChats();
   Future<void> updateChatTitle(String chatId, String title);
+  Future<String> generateChatTitle(String firstMessage);
 }

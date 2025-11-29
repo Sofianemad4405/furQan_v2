@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/di/get_it_service.dart';
@@ -99,11 +100,11 @@ class _HomeScreenState extends State<HomeScreen>
 
       // List of prayer times in order
       final prayers = [
-        {'name': 'Fajr', 'time': timings.fajr},
-        {'name': 'Dhuhr', 'time': timings.dhuhr},
-        {'name': 'Asr', 'time': timings.asr},
-        {'name': 'Maghrib', 'time': timings.maghrib},
-        {'name': 'Isha', 'time': timings.isha},
+        {'key': 'prayer.fajr', 'time': timings.fajr},
+        {'key': 'prayer.dhuhr', 'time': timings.dhuhr},
+        {'key': 'prayer.asr', 'time': timings.asr},
+        {'key': 'prayer.maghrib', 'time': timings.maghrib},
+        {'key': 'prayer.isha', 'time': timings.isha},
       ];
 
       // Find the next prayer
@@ -117,12 +118,17 @@ class _HomeScreenState extends State<HomeScreen>
           final hours = remainingMinutes ~/ 60;
           final minutes = remainingMinutes % 60;
 
+          final prayerName = prayer['key']!.tr();
+          final h = 'prayer.h'.tr();
+          final m = 'prayer.m'.tr();
+          final inStr = 'prayer.in'.tr();
+
           String remaining = '';
-          if (hours > 0) remaining += '${hours}h ';
-          remaining += '${minutes}m';
+          if (hours > 0) remaining += '$hours$h ';
+          remaining += '$minutes$m';
 
           // Save to SharedPreferences
-          await prefs.saveNextPrayer('${prayer['name']} in $remaining');
+          await prefs.saveNextPrayer('$prayerName $inStr $remaining');
           if (mounted) setState(() {});
           return;
         }
@@ -137,7 +143,12 @@ class _HomeScreenState extends State<HomeScreen>
       final hours = tomorrowMinutes ~/ 60;
       final minutes = tomorrowMinutes % 60;
 
-      await prefs.saveNextPrayer('Fajr in ${hours}h ${minutes}m');
+      final prayerName = 'prayer.fajr'.tr();
+      final h = 'prayer.h'.tr();
+      final m = 'prayer.m'.tr();
+      final inStr = 'prayer.in'.tr();
+
+      await prefs.saveNextPrayer('$prayerName $inStr $hours$h $minutes$m');
       if (mounted) setState(() {});
     } catch (e) {
       // If calculation fails, just keep the current value
@@ -190,7 +201,7 @@ class _HomeScreenState extends State<HomeScreen>
 
                           ///Today Challenges List View
                           Text(
-                            "Today's Challenges",
+                            "challenges.today".tr(),
                             style: Theme.of(context).textTheme.titleLarge,
                           ),
                           const Gap(10),
@@ -209,32 +220,33 @@ class _HomeScreenState extends State<HomeScreen>
                           MainChallengesGridView(
                             mainChallenges: [
                               MainChallenge(
-                                challengeName: "Continue Reading",
-                                challengeDesc: "Start your journey",
+                                challengeName: "home.continueReading".tr(),
+                                challengeDesc: "quran.reading".tr(),
                                 challengeIcon: "📚",
                               ),
 
                               MainChallenge(
                                 challengeIcon: '🤲',
-                                challengeName: 'Duas',
+                                challengeName: 'duaas.title'.tr(),
                                 challengeDesc:
-                                    '${state.userProgress.duasRecited} recited today',
+                                    '${state.userProgress.duasRecited} ${'common.today'.tr()}',
                               ),
                               // ✨
                               // Adhkar
                               // Daily remembrance
                               MainChallenge(
                                 challengeIcon: '✨',
-                                challengeName: 'Adhkar',
-                                challengeDesc: 'Daily remembrance',
+                                challengeName: 'adhkar.title'.tr(),
+                                challengeDesc: 'adhkar.morning'.tr(),
                               ),
                               // 🕌
                               // Prayer Times
                               // Next: Asr in 1h 38m
                               MainChallenge(
                                 challengeIcon: '🕌',
-                                challengeName: 'Prayer Times',
-                                challengeDesc: 'Next: ${prefs.nextPrayer}',
+                                challengeName: 'navigation.prayerTimes'.tr(),
+                                challengeDesc:
+                                    '${'home.nextPrayer'.tr()}: ${prefs.nextPrayer}',
                               ),
                             ],
                           ),

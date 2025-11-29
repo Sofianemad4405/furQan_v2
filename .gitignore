@@ -43,3 +43,10 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Generated documentation
+APP_BAR_CHANGES.md
+FINAL_STATUS.md
+LOCALIZATION_SUMMARY.md
+TRANSLATION_PROGRESS.md
+TRANSLATION_USAGE_GUIDE.md

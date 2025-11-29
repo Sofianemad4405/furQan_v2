@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/features/home/presentation/models/challenge_model.dart';
@@ -52,7 +53,7 @@ class ChallengeCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              challenge.title,
+                              challenge.title.tr(),
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
@@ -63,7 +64,7 @@ class ChallengeCard extends StatelessWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              challenge.description,
+                              challenge.description.tr(),
                               style: TextStyle(
                                 fontSize: 12,
                                 color: isDark
@@ -99,7 +100,7 @@ class ChallengeCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          'Completed',
+                          'common.completed'.tr(),
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
@@ -123,7 +124,7 @@ class ChallengeCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Progress: ${challenge.current}/${challenge.target}',
+                      '${'challenges.progress'.tr()}: ${challenge.current}/${challenge.target}',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
@@ -183,7 +184,7 @@ class ChallengeCard extends StatelessWidget {
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
-                          'Reward: +${challenge.reward} hasanat',
+                          '${'duaas.reward'.tr()}: +${challenge.reward} ${'stats.hasanat'.tr()}',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
@@ -199,7 +200,7 @@ class ChallengeCard extends StatelessWidget {
                 ),
                 if (challenge.completed)
                   Text(
-                    '✓ Earned!',
+                    '✓ ${'challenges.earned'.tr()}',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
@@ -233,7 +234,9 @@ class ChallengeCard extends StatelessWidget {
             elevation: 2,
           ),
           child: Text(
-            isCompleting ? 'Completing...' : 'Mark Complete',
+            isCompleting
+                ? 'common.completing'.tr()
+                : 'challenges.markComplete'.tr(),
             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
           ),
         );
@@ -269,7 +272,10 @@ class ChallengeCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
-              child: const Text('Complete', style: TextStyle(fontSize: 12)),
+              child: Text(
+                'common.complete'.tr(),
+                style: const TextStyle(fontSize: 12),
+              ),
             ),
           ],
         );
@@ -302,7 +308,10 @@ class ChallengeCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
-              child: const Text('Complete', style: TextStyle(fontSize: 12)),
+              child: Text(
+                'common.complete'.tr(),
+                style: const TextStyle(fontSize: 12),
+              ),
             ),
           ],
         );
@@ -318,7 +327,10 @@ class ChallengeCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(8),
             ),
           ),
-          child: const Text('Complete Reading', style: TextStyle(fontSize: 12)),
+          child: Text(
+            'challenges.completeReading'.tr(),
+            style: const TextStyle(fontSize: 12),
+          ),
         );
 
       case ChallengeType.prayer:
@@ -332,7 +344,10 @@ class ChallengeCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(8),
             ),
           ),
-          child: const Text('Mark Complete', style: TextStyle(fontSize: 12)),
+          child: Text(
+            'challenges.markComplete'.tr(),
+            style: const TextStyle(fontSize: 12),
+          ),
         );
     }
   }

@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/features/home/presentation/widgets/custom_container.dart';
 import 'package:gap/gap.dart';
@@ -58,7 +59,7 @@ class Streak extends StatelessWidget {
                           ),
                           const Gap(5),
                           Text(
-                            "Current Streak",
+                            "challenges.streak".tr(),
                             style: Theme.of(context).textTheme.titleSmall,
                           ),
                         ],
@@ -68,7 +69,7 @@ class Streak extends StatelessWidget {
                         // mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            "$currentStreak days",
+                            "$currentStreak ${'challenges.days'.tr()}",
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                         ],
@@ -118,7 +119,7 @@ class Streak extends StatelessWidget {
                           ),
                           const Gap(5),
                           Text(
-                            "Completed",
+                            "common.completed".tr(),
                             style: Theme.of(context).textTheme.titleSmall,
                           ),
                         ],
@@ -128,7 +129,7 @@ class Streak extends StatelessWidget {
                         // mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            "$challengesCompleted challenges",
+                            "$challengesCompleted ${'navigation.challenges'.tr()}",
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                         ],

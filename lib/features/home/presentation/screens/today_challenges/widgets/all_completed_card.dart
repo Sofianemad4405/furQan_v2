@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
 
@@ -32,9 +33,9 @@ class AllCompletedCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          const Text(
-            'All Challenges Complete! 🎉',
-            style: TextStyle(
+          Text(
+            'challenges.allCompleteTitle'.tr(),
+            style: const TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -43,7 +44,7 @@ class AllCompletedCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Amazing work! You\'ve completed all daily challenges.',
+            'challenges.allCompleteMessage'.tr(),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 14,
@@ -57,9 +58,9 @@ class AllCompletedCard extends StatelessWidget {
               color: Colors.white.withOpacity(0.2),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Text(
-              'Bonus: +50 hasanat',
-              style: TextStyle(
+            child: Text(
+              'challenges.bonusHasanat'.tr(),
+              style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
                 color: Colors.white,

@@ -23,9 +23,13 @@ import 'package:furqan/features/settings/presentation/widgets/profile_card.dart'
 import 'package:furqan/features/settings/presentation/widgets/quick_actions.dart';
 import 'package:furqan/features/settings/presentation/widgets/settings_header.dart';
 import 'package:furqan/features/settings/presentation/widgets/taps.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:gap/gap.dart';
-import 'package:get/get.dart';
+import 'package:get/get.dart' hide Trans;
 import 'package:iconsax/iconsax.dart';
+import 'package:furqan/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:furqan/features/settings/presentation/cubit/settings_state.dart';
+import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 
 class SettingsScreen extends StatefulWidget {
   final VoidCallback? onLogout;
@@ -224,23 +228,16 @@ class _SettingsScreenState extends State<SettingsScreen>
                 hasanat = state.userProgress.totalHassanat;
 
                 // Format the createdAt date
+                // Format the createdAt date
                 final createdAt = state.userProgress.createdAt;
-                final monthNames = [
-                  'January',
-                  'February',
-                  'March',
-                  'April',
-                  'May',
-                  'June',
-                  'July',
-                  'August',
-                  'September',
-                  'October',
-                  'November',
-                  'December',
-                ];
-                readingSince =
-                    'Reading since ${monthNames[createdAt.month - 1]} ${createdAt.year}';
+                readingSince = 'settings.readingSince'.tr(
+                  namedArgs: {
+                    'date': DateFormat(
+                      'MMMM yyyy',
+                      context.locale.toString(),
+                    ).format(createdAt),
+                  },
+                );
               }
 
               // Fallback to local state if not loaded or null (for name/photo if not in progress)
@@ -277,74 +274,62 @@ class _SettingsScreenState extends State<SettingsScreen>
             },
           ),
           const Gap(16),
-          BlocBuilder<UserProgressCubit, UserProgresState>(
+          BlocBuilder<SettingsCubit, SettingsState>(
             builder: (context, state) {
-              if (state is UserProgressLoaded) {
-                return AudioLanguageSection(
-                  isDark: isDark,
-                  selectedReciterId:
-                      reciters.isNotEmpty &&
-                          reciters.length >
-                              sl<Prefs>().readingModeDefaultReciter
-                      ? reciters.keys.elementAt(
-                          sl<Prefs>().readingModeDefaultReciter,
-                        )
-                      : '',
-                  reciters: reciters,
-                  availableLanguages: availableLanguages,
-                  onReciterChanged: (value) {
-                    context.read<UserProgressCubit>().updateReciter(value);
-                  },
-                  onLanguageChanged: (value) {
-                    // context.read<SettingsCubit>().updateLanguage(value);
-                  },
-                  onAutoPlayChanged: (value) {
-                    context.read<UserProgressCubit>().toggleAutoPlay(value);
-                  },
-                  onShowTranslationChanged: (value) {
-                    context.read<UserProgressCubit>().toggleShowTranslation(
-                      value,
-                    );
-                  },
-                  language: 'english',
-                  autoPlay: sl<Prefs>().autoPlay,
-                  showTranslation: sl<Prefs>().showTranslation,
-                );
-              } else if (state is UserProgressLoading) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              return const SizedBox.shrink();
+              final currentLocale = context.watch<LocaleCubit>().state;
+              final languageCode = currentLocale.languageCode;
+              final displayLanguage = languageCode == 'ar'
+                  ? 'arabic'
+                  : 'english';
+
+              return AudioLanguageSection(
+                isDark: isDark,
+                selectedReciterId: state.selectedReciterId,
+                reciters: reciters,
+                availableLanguages: availableLanguages,
+                onReciterChanged: (value) {
+                  context.read<SettingsCubit>().updateReciter(value);
+                },
+                onLanguageChanged: (value) {
+                  final code = value == 'arabic' ? 'ar' : 'en';
+                  context.read<LocaleCubit>().changeLocale(context, code);
+                },
+                onAutoPlayChanged: (value) {
+                  context.read<SettingsCubit>().toggleAutoPlay(value);
+                },
+                onShowTranslationChanged: (value) {
+                  context.read<SettingsCubit>().toggleShowTranslation(value);
+                },
+                language: displayLanguage,
+                autoPlay: state.autoPlay,
+                showTranslation: state.showTranslation,
+              );
             },
           ),
           const Gap(16),
-          BlocBuilder<UserProgressCubit, UserProgresState>(
+          BlocBuilder<SettingsCubit, SettingsState>(
             builder: (context, state) {
-              if (state is UserProgressLoaded) {
-                return NotificationsSection(
-                  isDark: isDark,
-                  notificationsPrayer: sl<Prefs>().notificationsPrayer,
-                  notificationsReading: sl<Prefs>().notificationsReading,
-                  notificationsChallenges: sl<Prefs>().notificationsChallenges,
-                  onNotificationsPrayerChanged: (value) {
-                    context.read<UserProgressCubit>().updateNotifications(
-                      prayer: value,
-                    );
-                  },
-                  onNotificationsReadingChanged: (value) {
-                    context.read<UserProgressCubit>().updateNotifications(
-                      reading: value,
-                    );
-                  },
-                  onNotificationsChallengesChanged: (value) {
-                    context.read<UserProgressCubit>().updateNotifications(
-                      challenges: value,
-                    );
-                  },
-                );
-              } else if (state is UserProgressLoading) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              return const SizedBox.shrink();
+              return NotificationsSection(
+                isDark: isDark,
+                notificationsPrayer: state.notificationsPrayer,
+                notificationsReading: state.notificationsReading,
+                notificationsChallenges: state.notificationsChallenges,
+                onNotificationsPrayerChanged: (value) {
+                  context.read<SettingsCubit>().updateNotifications(
+                    prayer: value,
+                  );
+                },
+                onNotificationsReadingChanged: (value) {
+                  context.read<SettingsCubit>().updateNotifications(
+                    reading: value,
+                  );
+                },
+                onNotificationsChallengesChanged: (value) {
+                  context.read<SettingsCubit>().updateNotifications(
+                    challenges: value,
+                  );
+                },
+              );
             },
           ),
 
@@ -362,37 +347,37 @@ class _SettingsScreenState extends State<SettingsScreen>
     final actions = [
       QuickAction(
         icon: Iconsax.heart5,
-        label: 'Liked Ayahs',
+        label: 'settings.quickActions.likedAyahs'.tr(),
         color: Colors.pink,
         onTap: _handleLikedAyahs,
       ),
       QuickAction(
         icon: Iconsax.message,
-        label: 'Feedback',
+        label: 'settings.quickActions.feedback'.tr(),
         color: Colors.blue,
         onTap: _handleFeedback,
       ),
       QuickAction(
         icon: Iconsax.star5,
-        label: 'Rate App',
+        label: 'settings.quickActions.rateApp'.tr(),
         color: Colors.amber,
         onTap: _handleRateApp,
       ),
       QuickAction(
         icon: Iconsax.shield_security,
-        label: 'Privacy',
+        label: 'settings.quickActions.privacy'.tr(),
         color: Colors.green,
         onTap: _handlePrivacy,
       ),
       QuickAction(
         icon: Icons.info,
-        label: 'About',
+        label: 'settings.quickActions.about'.tr(),
         color: Colors.purple,
         onTap: _handleAbout,
       ),
       QuickAction(
         icon: Iconsax.logout4,
-        label: 'Sign Out',
+        label: 'settings.signOut'.tr(),
         color: Colors.grey,
         onTap: _handleSignOut,
       ),

@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
@@ -406,9 +407,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
               Color(0xFF0D9488), // teal-600
             ],
           ).createShader(bounds),
-          child: const Text(
-            'Reset Password',
-            style: TextStyle(
+          child: Text(
+            'auth.resetPassword.title'.tr(),
+            style: const TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -419,7 +420,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
 
         // Subtitle
         Text(
-          'Enter your email to receive a reset link',
+          'auth.resetPassword.subtitle'.tr(),
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 14,
@@ -474,9 +475,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
                 Color(0xFF0D9488), // teal-600
               ],
             ).createShader(bounds),
-            child: const Text(
-              'Check Your Email',
-              style: TextStyle(
+            child: Text(
+              'auth.resetPassword.checkEmail'.tr(),
+              style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
@@ -487,7 +488,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
 
           // Subtitle
           Text(
-            'We\'ve sent a password reset link to',
+            'auth.resetPassword.sentLinkTo'.tr(),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 14,
@@ -548,7 +549,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
                   style: TextStyle(color: colors.textColor),
                   decoration: InputDecoration(
                     fillColor: colors.inputBackground,
-                    hintText: 'Email Address',
+                    hintText: 'auth.email'.tr(),
                     hintStyle: TextStyle(color: colors.hintColor),
                     prefixIcon: Icon(
                       Iconsax.sms,
@@ -563,10 +564,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please enter your email';
+                      return 'auth.enterEmail'.tr();
                     }
                     if (!value.contains('@')) {
-                      return 'Please enter a valid email';
+                      return 'auth.validEmail'.tr();
                     }
                     return null;
                   },
@@ -588,7 +589,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
               ),
             ),
             child: Text(
-              'We\'ll send you an email with instructions to reset your password.',
+              'auth.resetPassword.instructions'.tr(),
               style: TextStyle(fontSize: 14, color: colors.subtitleColor),
             ),
           ),
@@ -606,9 +607,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
                       valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                     ),
                   )
-                : const Text(
-                    'Send Reset Link',
-                    style: TextStyle(
+                : Text(
+                    'auth.resetPassword.sendLink'.tr(),
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
@@ -630,7 +631,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
                 const SizedBox(width: 8),
-                const Text('Back to Login'),
+                Text('auth.resetPassword.backToLogin'.tr()),
               ],
             ),
           ),
@@ -659,7 +660,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
             ),
           ),
           child: Text(
-            'Click the link in the email to create a new password. The link will expire in 24 hours.',
+            'auth.resetPassword.successMessage'.tr(),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 14, color: colors.subtitleColor),
           ),
@@ -670,14 +671,14 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
         Column(
           children: [
             Text(
-              'Didn\'t receive the email?',
+              'auth.resetPassword.noEmail'.tr(),
               style: TextStyle(fontSize: 14, color: colors.dividerTextColor),
             ),
             const SizedBox(height: 12),
             _buildOutlineButton(
               colors: colors,
               onPressed: _handleResend,
-              child: const Text('Resend Email'),
+              child: Text('auth.resetPassword.resend'.tr()),
             ),
           ],
         ),
@@ -686,9 +687,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
         // Back to Login
         _buildGradientButton(
           onPressed: widget.onBackToLogin,
-          child: const Text(
-            'Back to Login',
-            style: TextStyle(
+          child: Text(
+            'auth.resetPassword.backToLogin'.tr(),
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 14,
               fontWeight: FontWeight.w500,

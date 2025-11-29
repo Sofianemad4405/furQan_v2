@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/features/chat/presentation/pages/chats_list_page.dart';
 import 'package:lottie/lottie.dart';
@@ -129,7 +130,14 @@ class _RootPageState extends State<RootPage> {
           // Scaffold on top
           Scaffold(
             backgroundColor: Colors.transparent,
-            appBar: const ModernAppBar(title: "FurQan"),
+            appBar: ModernAppBar(
+              title: "FurQan",
+              currentLanguage: context.watch<LocaleCubit>().currentLanguageCode,
+              onLanguageChanged: (value) {
+                log(value);
+                context.read<LocaleCubit>().changeLocale(context, value);
+              },
+            ),
             extendBody: true,
             body: userProgress == null
                 ? const HomeShimmer()

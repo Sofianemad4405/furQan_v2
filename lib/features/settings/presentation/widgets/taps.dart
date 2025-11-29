@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:iconsax/iconsax.dart';
@@ -35,12 +36,16 @@ class Taps extends StatelessWidget {
         unselectedLabelColor: isDark
             ? const Color(0xFF9CA3AF)
             : const Color(0xFF6B7280),
-        tabs: const [
-          Tab(text: 'General'),
+        tabs: [
+          Tab(text: 'settings.tabs.general'.tr()),
           Tab(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: [Icon(Iconsax.heart, size: 16), Gap(4), Text('Liked')],
+              children: [
+                const Icon(Iconsax.heart, size: 16),
+                const Gap(4),
+                Text('settings.tabs.liked'.tr()),
+              ],
             ),
           ),
         ],

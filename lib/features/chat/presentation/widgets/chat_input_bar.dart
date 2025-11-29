@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
+import 'package:iconsax/iconsax.dart';
 
 class ChatInputBar extends StatefulWidget {
   final Function(String) onSendText;
@@ -24,6 +26,16 @@ class _ChatInputBarState extends State<ChatInputBar> {
     if (text.isNotEmpty) {
       widget.onSendText(text);
       _controller.clear();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          duration: Duration(seconds: 1),
+          content: Text(
+            'Please enter a message',
+            style: TextStyle(color: Colors.white),
+          ),
+        ),
+      );
     }
   }
 
@@ -49,41 +61,67 @@ class _ChatInputBarState extends State<ChatInputBar> {
       ),
       child: SafeArea(
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            IconButton(
-              icon: const Icon(Icons.image_outlined),
-              onPressed: widget.onSendImage,
-              tooltip: 'Send Image',
+            CircleAvatar(
+              child: IconButton(
+                icon: const Icon(Iconsax.image),
+                onPressed: widget.onSendImage,
+                tooltip: 'Send Image',
+              ),
             ),
-            IconButton(
-              icon: const Icon(Icons.mic_none_outlined),
-              onPressed: widget.onSendVoice,
-              tooltip: 'Record Voice',
+            const Gap(5),
+            CircleAvatar(
+              child: IconButton(
+                icon: const Icon(Iconsax.microphone_2),
+                onPressed: widget.onSendVoice,
+                tooltip: 'Record Voice',
+              ),
             ),
+            const Gap(5),
             Expanded(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  // color: Colors.grey.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: TextField(
-                  controller: _controller,
-                  decoration: const InputDecoration(
-                    hintText: 'Type a message...',
-                    border: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(vertical: 10),
+              child: TextField(
+                controller: _controller,
+                maxLines: null,
+                minLines: 1,
+                textInputAction: TextInputAction.newline,
+                style: const TextStyle(fontSize: 16),
+                decoration: InputDecoration(
+                  hintText: 'Type a message...',
+                  filled: true,
+                  fillColor: Colors.grey.withOpacity(0.1),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 12,
                   ),
-                  onSubmitted: (_) => _handleSend(),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: const BorderSide(
+                      color: Colors.greenAccent,
+                      width: 1.5,
+                    ),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: const BorderSide(
+                      // color: Colors.greenAccent,
+                      width: 1.5,
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: const BorderSide(color: Colors.green, width: 2),
+                  ),
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+
+            const Gap(5),
             CircleAvatar(
-              backgroundColor: Theme.of(context).primaryColor,
               child: IconButton(
-                icon: const Icon(Icons.send, color: Colors.white, size: 20),
+                icon: const Icon(Iconsax.send_2),
                 onPressed: _handleSend,
+                padding: EdgeInsets.zero,
               ),
             ),
           ],

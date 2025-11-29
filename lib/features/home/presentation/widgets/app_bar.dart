@@ -51,10 +51,7 @@ class _ModernAppBarState extends State<ModernAppBar>
 
   final List<Language> _languages = [
     Language(code: 'en', name: 'English', flag: '🇺🇸', shortName: 'EN'),
-    Language(code: 'ar', name: 'العربية', flag: '🇸🇦', shortName: 'AR'),
-    Language(code: 'ur', name: 'اردو', flag: '🇵🇰', shortName: 'UR'),
-    Language(code: 'bn', name: 'বাংলা', flag: '🇧🇩', shortName: 'BN'),
-    Language(code: 'uz', name: 'O\'zbek', flag: '🇺🇿', shortName: 'UZ'),
+    Language(code: 'ar', name: 'العربية', flag: '🇪🇬', shortName: 'AR'),
   ];
 
   @override
@@ -527,7 +524,7 @@ class _ModernAppBarState extends State<ModernAppBar>
   }
 
   void _showLanguageMenu(BuildContext context) {
-    final isDark = widget.isDarkMode;
+    final isDark = context.read<ThemeCubit>().isDarkMood();
 
     showModalBottomSheet(
       context: context,

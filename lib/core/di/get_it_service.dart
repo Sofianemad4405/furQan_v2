@@ -5,6 +5,7 @@ import 'package:furqan/core/network/retrofit_client.dart';
 import 'package:furqan/core/network/tafsir_client.dart';
 import 'package:furqan/core/services/location_service.dart';
 import 'package:furqan/core/services/prefs.dart';
+import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:furqan/features/chat/data/repo/data_chat_repo_abstract.dart';
@@ -96,6 +97,7 @@ Future<void> init() async {
 
   // Cubits
   sl.registerLazySingleton<ThemeCubit>(() => ThemeCubit(sl<Prefs>()));
+  sl.registerLazySingleton<LocaleCubit>(() => LocaleCubit(sl<Prefs>()));
   sl.registerLazySingleton<ReadingCubit>(() => ReadingCubit(sl<ReadingRepo>()));
   sl.registerLazySingleton<AdhkarCubit>(
     () => AdhkarCubit(sl<HomeRepoAbstract>()),

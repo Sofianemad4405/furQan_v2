@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/features/home/presentation/widgets/custom_container.dart';
@@ -15,7 +16,7 @@ class TipsCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
                 Icon(
                   Icons.lightbulb_outline,
@@ -24,17 +25,20 @@ class TipsCard extends StatelessWidget {
                 ),
                 SizedBox(width: 8),
                 Text(
-                  'Challenge Tips',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  'challenges.tipsTitle'.tr(),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 12),
             ...[
-              'Challenges reset daily at midnight',
-              'Complete all challenges for bonus hasanat',
-              'Maintain your streak for additional rewards',
-              'Progress is saved automatically',
+              'challenges.tip1'.tr(),
+              'challenges.tip2'.tr(),
+              'challenges.tip3'.tr(),
+              'challenges.tip4'.tr(),
             ].map(
               (tip) => Padding(
                 padding: const EdgeInsets.only(bottom: 6),

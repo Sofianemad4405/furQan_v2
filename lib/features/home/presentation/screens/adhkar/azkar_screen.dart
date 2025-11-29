@@ -1,24 +1,22 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/entities/azkar_section_entity.dart';
-import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/themes/theme_system.dart';
-import 'package:furqan/core/utils/constants.dart';
 import 'package:furqan/features/home/presentation/screens/adhkar/cubit/adhkar_cubit.dart';
 import 'package:furqan/features/home/presentation/screens/adhkar/widgets/azkar_list_view.dart';
 import 'package:furqan/features/home/presentation/screens/adhkar/widgets/dhikr_list_tile.dart';
-import 'package:furqan/features/home/presentation/widgets/custom_container.dart';
 import 'package:gap/gap.dart';
-import 'package:get/get.dart';
+import 'package:get/get.dart' hide Trans;
 
-class DhikrScreen extends StatefulWidget {
-  const DhikrScreen({super.key});
+class AzkarScreen extends StatefulWidget {
+  const AzkarScreen({super.key});
 
   @override
-  State<DhikrScreen> createState() => _DhikrScreenState();
+  State<AzkarScreen> createState() => _AzkarScreenState();
 }
 
-class _DhikrScreenState extends State<DhikrScreen> {
+class _AzkarScreenState extends State<AzkarScreen> {
   AzkarSectionEntity? morningAzkar;
   AzkarSectionEntity? eveningAzkar;
   AzkarSectionEntity? postPratAzkar;
@@ -72,14 +70,14 @@ class _DhikrScreenState extends State<DhikrScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                "الأذكار والأدعية",
+                                "navigation.adhkar".tr(),
                                 style: Theme.of(
                                   context,
                                 ).textTheme.headlineSmall,
                               ),
                               const Gap(5),
                               Text(
-                                "Dhikr & Supplications",
+                                "adhkar.title".tr(),
                                 style: Theme.of(context).textTheme.bodyLarge,
                               ),
                             ],
@@ -96,15 +94,15 @@ class _DhikrScreenState extends State<DhikrScreen> {
                       Navigator.of(context).push(
                         GetPageRoute(
                           page: () => AzkarListView(
-                            titleTranslation: "Morning Azkar",
+                            titleTranslation: "adhkar.morning".tr(),
                             azkarSectionEntity: morningAzkar,
                             icon: 'assets/svgs/sunrise-up-svgrepo-com.svg',
                           ),
                         ),
                       );
                     },
-                    title: azkarCategories[0],
-                    englishTitle: azkarCategoriesEnglish[0],
+                    title: "adhkar.morning".tr(),
+                    gradient: QuranAppTheme.morningAzkar,
                     count: morningAzkar?.content.length ?? 0,
                     icon: 'assets/svgs/sunrise-up-svgrepo-com.svg',
                   ),
@@ -117,15 +115,15 @@ class _DhikrScreenState extends State<DhikrScreen> {
                       Navigator.of(context).push(
                         GetPageRoute(
                           page: () => AzkarListView(
-                            titleTranslation: "Evening Azkar",
+                            titleTranslation: "adhkar.evening".tr(),
                             azkarSectionEntity: eveningAzkar,
                             icon: 'assets/svgs/moon-svgrepo-com.svg',
                           ),
                         ),
                       );
                     },
-                    englishTitle: azkarCategoriesEnglish[1],
-                    title: azkarCategories[1],
+                    title: "adhkar.evening".tr(),
+                    gradient: QuranAppTheme.nightAzkar,
                     count: eveningAzkar?.content.length ?? 0,
                     icon: 'assets/svgs/moon-svgrepo-com.svg',
                   ),
@@ -137,15 +135,15 @@ class _DhikrScreenState extends State<DhikrScreen> {
                       Navigator.of(context).push(
                         GetPageRoute(
                           page: () => AzkarListView(
-                            titleTranslation: "Post Prayer Azkar",
+                            titleTranslation: "adhkar.afterPrayer".tr(),
                             azkarSectionEntity: postPratAzkar,
                             icon: 'assets/svgs/prayer-beads-svgrepo-com.svg',
                           ),
                         ),
                       );
                     },
-                    englishTitle: azkarCategoriesEnglish[2],
-                    title: azkarCategories[2],
+                    title: "adhkar.afterPrayer".tr(),
+                    gradient: QuranAppTheme.afterPrayerAzkar,
                     count: postPratAzkar?.content.length ?? 0,
                     icon: 'assets/svgs/prayer-beads-svgrepo-com.svg',
                   ),

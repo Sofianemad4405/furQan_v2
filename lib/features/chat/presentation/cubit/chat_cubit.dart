@@ -1,8 +1,8 @@
 import 'dart:developer';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:furqan/features/chat/domain/entities/chat_entity.dart';
 import 'package:furqan/features/chat/domain/repo/domain_chat_repo_abstract.dart';
 
 import '../../domain/entities/message_entity.dart';
@@ -26,7 +26,11 @@ class ChatCubit extends Cubit<ChatState> {
 
       emit(ChatCreated(chatId!));
     } catch (e) {
-      emit(ChatError("فشل في إنشاء محادثة: $e"));
+      emit(
+        ChatError(
+          'chat.errors.createFailed'.tr(namedArgs: {'error': e.toString()}),
+        ),
+      );
     }
   }
 
@@ -35,7 +39,7 @@ class ChatCubit extends Cubit<ChatState> {
   // -----------------------------
   Future<void> loadMessages() async {
     if (chatId == null) {
-      emit(const ChatError("chatId غير موجود"));
+      emit(ChatError('chat.errors.noChatId'.tr()));
       return;
     }
 
@@ -48,7 +52,12 @@ class ChatCubit extends Cubit<ChatState> {
 
       emit(ChatMessagesLoaded(messages));
     } catch (e) {
-      emit(ChatError("فشل في تحميل الرسائل: $e"));
+      emit(
+        ChatError(
+          'chat.errors.loadFailed'.tr(namedArgs: {'error': e.toString()}),
+        ),
+      );
+      throw Exception(e.toString());
     }
   }
 
@@ -62,23 +71,65 @@ class ChatCubit extends Cubit<ChatState> {
     }
 
     try {
-      // نجيب الرسائل الحالية قبل الإرسال
+      // Get current messages before sending
       final currentMessages = await repo.getRecentMessages(chatId!);
-      emit(ChatSendingMessage(currentMessages));
 
-      // المساعد يرد
+      // Check if this is the first message (to set chat title)
+      final isFirstMessage = currentMessages.isEmpty;
+
+      // Create a temporary user message to show immediately
+      final userMessage = MessageEntity(
+        role: 'user',
+        content: messageText,
+        createdAt: DateTime.now(),
+      );
+
+      // Add user message to the UI immediately
+      final messagesWithUserMsg = [...currentMessages, userMessage];
+      emit(ChatSendingMessage(messagesWithUserMsg));
+
+      // Send message to backend and get assistant's reply
       final String reply = await repo.sendMessage(
         chatId: chatId!,
         userMessage: messageText,
       );
 
-      // نعمل reload للرسائل بعد الإرسال
+      // If this is the first message, generate and set the chat title
+      // Do this in parallel with loading messages for better UX
+      if (isFirstMessage) {
+        _setAutomaticTitle(messageText); // Don't await to not block
+      }
+
+      // Reload all messages from backend to get the final state
       final updatedMessages = await repo.getRecentMessages(chatId!);
 
       emit(ChatMessageSentSuccess(updatedMessages));
     } catch (e) {
       log(e.toString());
-      emit(ChatError("فشل في إرسال الرسالة: $e"));
+      emit(
+        ChatError(
+          'chat.errors.sendFailed'.tr(namedArgs: {'error': e.toString()}),
+        ),
+      );
+    }
+  }
+
+  // -----------------------------
+  // Helper: Set automatic title from first message using Gemini
+  // -----------------------------
+  Future<void> _setAutomaticTitle(String firstMessage) async {
+    try {
+      // Ask Gemini to generate a concise title based on the first message
+      final title = await repo.generateChatTitle(firstMessage);
+      log('Chat title generated: $title');
+
+      // Update the chat title in the database
+      log('Updating chat title for chatId: $chatId');
+      await repo.updateChatTitle(chatId!, title);
+      log('Chat title updated successfully in database');
+    } catch (e) {
+      // Don't fail the whole operation if title update fails
+      log('Failed to generate/update chat title: $e');
     }
   }
 

@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/models/main_models/user_progress.dart';
 import 'package:gap/gap.dart';
@@ -25,21 +26,21 @@ class CurrentStreak extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "Current Streak",
+                  "challenges.streak".tr(),
                   style: Theme.of(
                     context,
                   ).textTheme.headlineMedium?.copyWith(color: Colors.white),
                 ),
                 const Gap(3),
                 Text(
-                  "Keep up the great work!",
+                  "challenges.keepItUp".tr(),
                   style: Theme.of(
                     context,
                   ).textTheme.bodyMedium?.copyWith(color: Colors.white),
                 ),
                 const Spacer(),
                 Text(
-                  "Best: ${userProgress.bestStreak} days",
+                  "${'stats.achievements'.tr()}: ${userProgress.bestStreak} ${'challenges.days'.tr()}",
                   style: Theme.of(
                     context,
                   ).textTheme.bodySmall?.copyWith(color: Colors.white),
@@ -55,7 +56,7 @@ class CurrentStreak extends StatelessWidget {
                 ),
                 const Spacer(),
                 Text(
-                  "${userProgress.currentStreak}\ndays",
+                  "${userProgress.currentStreak}\n${'challenges.days'.tr()}",
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     color: Colors.white,
                     overflow: TextOverflow.ellipsis,
