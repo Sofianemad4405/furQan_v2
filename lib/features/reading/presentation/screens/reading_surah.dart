@@ -3,6 +3,7 @@ import 'dart:developer' as logger;
 import 'dart:math';
 
 import 'package:confetti/confetti.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -207,12 +208,12 @@ class _ReadingSurahState extends State<ReadingSurah> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "Reading Mode",
+                            "reading_reading_mode".tr(),
                             style: Theme.of(context).textTheme.headlineLarge
                                 ?.copyWith(color: const Color(0xff00B590)),
                           ),
                           Text(
-                            "Read the complete Surah",
+                            "reading_read_complete_surah".tr(),
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ],
@@ -294,7 +295,14 @@ class _ReadingSurahState extends State<ReadingSurah> {
                       onTap: _previousAyahHandler,
                       isPrevious: true,
                     ),
-                    Text("$ayahNumber of ${widget.surah.totalAyah}"),
+                    Text(
+                      "reading_ayah_of".tr(
+                        namedArgs: {
+                          'ayah': ayahNumber.toString(),
+                          'total': widget.surah.totalAyah.toString(),
+                        },
+                      ),
+                    ),
 
                     ///Next Ayah
                     _buildNextOrPrevious(
@@ -363,7 +371,7 @@ Widget _buildNextOrPrevious({
             ),
             const Gap(10),
             Text(
-              isPrevious ? "Previous" : "Next",
+              isPrevious ? "reading_previous".tr() : "reading_next".tr(),
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
                 color: isPrevious
                     ? Theme.of(context).colorScheme.onSurface

@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/features/home/presentation/widgets/custom_container.dart';
@@ -56,7 +57,7 @@ class DuasHeader extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Duas & Supplications',
+                          'duaas_title'.tr(),
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -64,7 +65,7 @@ class DuasHeader extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          'Collection of authentic Islamic duas',
+                          'duaas_description'.tr(),
                           style: TextStyle(
                             fontSize: 12,
                             color: isDark
@@ -80,7 +81,7 @@ class DuasHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      'Duas Recited',
+                      'duaas_recited_today'.tr(),
                       style: TextStyle(
                         fontSize: 11,
                         color: isDark
@@ -108,7 +109,7 @@ class DuasHeader extends StatelessWidget {
               controller: searchController,
               onChanged: onSearchChanged,
               decoration: InputDecoration(
-                hintText: 'Search duas...',
+                hintText: 'duaas_search'.tr(),
                 prefixIcon: const Icon(Icons.search, color: Colors.grey),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),

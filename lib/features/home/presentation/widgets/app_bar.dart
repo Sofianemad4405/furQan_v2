@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'dart:ui';
 import 'dart:math' as math;
@@ -351,7 +352,7 @@ class _ModernAppBarState extends State<ModernAppBar>
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
-          widget.title,
+          'app_name'.tr(),
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
@@ -360,14 +361,16 @@ class _ModernAppBarState extends State<ModernAppBar>
                 : const Color(0xFF1F2937), // gray-800
           ),
         ),
-        Text(
-          'Digital Companion',
-          style: TextStyle(
-            fontSize: 9,
-            fontWeight: FontWeight.w500,
-            color: isDark
-                ? const Color(0xFF9CA3AF) // gray-400
-                : const Color(0xFF4B5563), // gray-600
+        Expanded(
+          child: Text(
+            'app_subtitle'.tr(),
+            style: TextStyle(
+              fontSize: 9,
+              fontWeight: FontWeight.w500,
+              color: isDark
+                  ? const Color(0xFF9CA3AF) // gray-400
+                  : const Color(0xFF4B5563), // gray-600
+            ),
           ),
         ),
       ],

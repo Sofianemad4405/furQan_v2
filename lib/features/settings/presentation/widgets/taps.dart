@@ -37,14 +37,14 @@ class Taps extends StatelessWidget {
             ? const Color(0xFF9CA3AF)
             : const Color(0xFF6B7280),
         tabs: [
-          Tab(text: 'settings.tabs.general'.tr()),
+          Tab(text: 'settings_tabs_general'.tr()),
           Tab(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Icon(Iconsax.heart, size: 16),
                 const Gap(4),
-                Text('settings.tabs.liked'.tr()),
+                Text('settings_tabs_liked'.tr()),
               ],
             ),
           ),

@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/features/settings/data/models/quick_action.dart';
 import 'package:furqan/features/settings/presentation/widgets/glass_card.dart';
@@ -16,7 +17,7 @@ class QuickActions extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Quick Actions',
+            'settings_quick_actions_title'.tr(),
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,

@@ -119,9 +119,9 @@ class _HomeScreenState extends State<HomeScreen>
           final minutes = remainingMinutes % 60;
 
           final prayerName = prayer['key']!.tr();
-          final h = 'prayer.h'.tr();
-          final m = 'prayer.m'.tr();
-          final inStr = 'prayer.in'.tr();
+          final h = 'prayer_h'.tr();
+          final m = 'prayer_m'.tr();
+          final inStr = 'prayer_in'.tr();
 
           String remaining = '';
           if (hours > 0) remaining += '$hours$h ';
@@ -143,10 +143,10 @@ class _HomeScreenState extends State<HomeScreen>
       final hours = tomorrowMinutes ~/ 60;
       final minutes = tomorrowMinutes % 60;
 
-      final prayerName = 'prayer.fajr'.tr();
-      final h = 'prayer.h'.tr();
-      final m = 'prayer.m'.tr();
-      final inStr = 'prayer.in'.tr();
+      final prayerName = 'prayer_fajr'.tr();
+      final h = 'prayer_h'.tr();
+      final m = 'prayer_m'.tr();
+      final inStr = 'prayer_in'.tr();
 
       await prefs.saveNextPrayer('$prayerName $inStr $hours$h $minutes$m');
       if (mounted) setState(() {});
@@ -201,7 +201,7 @@ class _HomeScreenState extends State<HomeScreen>
 
                           ///Today Challenges List View
                           Text(
-                            "challenges.today".tr(),
+                            "challenges_today".tr(),
                             style: Theme.of(context).textTheme.titleLarge,
                           ),
                           const Gap(10),
@@ -220,33 +220,33 @@ class _HomeScreenState extends State<HomeScreen>
                           MainChallengesGridView(
                             mainChallenges: [
                               MainChallenge(
-                                challengeName: "home.continueReading".tr(),
-                                challengeDesc: "quran.reading".tr(),
+                                challengeName: "home_continue_reading".tr(),
+                                challengeDesc: "quran_reading".tr(),
                                 challengeIcon: "📚",
                               ),
 
                               MainChallenge(
                                 challengeIcon: '🤲',
-                                challengeName: 'duaas.title'.tr(),
+                                challengeName: 'duaas_title'.tr(),
                                 challengeDesc:
-                                    '${state.userProgress.duasRecited} ${'common.today'.tr()}',
+                                    '${state.userProgress.duasRecited} ${'common_today'.tr()}',
                               ),
                               // ✨
                               // Adhkar
                               // Daily remembrance
                               MainChallenge(
                                 challengeIcon: '✨',
-                                challengeName: 'adhkar.title'.tr(),
-                                challengeDesc: 'adhkar.morning'.tr(),
+                                challengeName: 'adhkar_title'.tr(),
+                                challengeDesc: 'adhkar_morning'.tr(),
                               ),
                               // 🕌
                               // Prayer Times
                               // Next: Asr in 1h 38m
                               MainChallenge(
                                 challengeIcon: '🕌',
-                                challengeName: 'navigation.prayerTimes'.tr(),
+                                challengeName: 'navigation_prayer_times'.tr(),
                                 challengeDesc:
-                                    '${'home.nextPrayer'.tr()}: ${prefs.nextPrayer}',
+                                    '${'home_next_prayer'.tr()}: ${prefs.nextPrayer}',
                               ),
                             ],
                           ),

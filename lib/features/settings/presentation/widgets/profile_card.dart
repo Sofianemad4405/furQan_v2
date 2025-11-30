@@ -28,7 +28,10 @@ class ProfileCard extends StatelessWidget {
         gradient: const LinearGradient(
           colors: [Color(0xFF10B981), Color(0xFF0D9488)],
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(12),
+          bottomRight: Radius.circular(12),
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.1),
@@ -114,12 +117,12 @@ class ProfileCard extends StatelessWidget {
                         spacing: 8,
                         children: [
                           ProfileBadge(
-                            text: 'profile.streak'.tr(
+                            text: 'profile_streak'.tr(
                               namedArgs: {'count': currentStreak.toString()},
                             ),
                           ),
                           ProfileBadge(
-                            text: 'profile.hasanat'.tr(
+                            text: 'profile_hasanat'.tr(
                               namedArgs: {'count': totalHasanat.toString()},
                             ),
                           ),

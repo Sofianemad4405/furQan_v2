@@ -56,7 +56,7 @@ class ChallengesHeader extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'challenges.title'.tr(),
+                          'challenges_title'.tr(),
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
@@ -64,7 +64,7 @@ class ChallengesHeader extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          'challenges.completeToEarn'.tr(),
+                          'challenges_complete_to_earn'.tr(),
                           style: TextStyle(
                             fontSize: 12,
                             color: isDark
@@ -80,7 +80,7 @@ class ChallengesHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      'challenges.progress'.tr(),
+                      'challenges_progress'.tr(),
                       style: TextStyle(
                         fontSize: 11,
                         color: isDark
@@ -119,7 +119,7 @@ class ChallengesHeader extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'challenges.dailyCompletion'.tr(),
+                          'challenges_daily_completion'.tr(),
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w500,

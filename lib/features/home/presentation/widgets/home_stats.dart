@@ -28,7 +28,7 @@ class HomeStats extends StatelessWidget {
               child: _buildStatCard(
                 context: context,
                 statModel: StatModel(
-                  label: "stats.hasanat".tr(),
+                  label: "stats_hasanat".tr(),
                   icon: "🌙",
                   number:
                       userProgress.weeklyHassanat[today]?.hassanat.toInt() ?? 0,
@@ -49,7 +49,7 @@ class HomeStats extends StatelessWidget {
               child: _buildStatCard(
                 context: context,
                 statModel: StatModel(
-                  label: "stats.surahs".tr(),
+                  label: "stats_surahs".tr(),
                   icon: "📖",
                   number:
                       userProgress.weeklyHassanat[today]?.surahsCompleted
@@ -72,7 +72,7 @@ class HomeStats extends StatelessWidget {
               child: _buildStatCard(
                 context: context,
                 statModel: StatModel(
-                  label: "prayer.minutes".tr(),
+                  label: "prayer_minutes".tr(),
                   icon: "⏱️",
                   number:
                       userProgress.weeklyHassanat[today]?.readingTimeMinutes

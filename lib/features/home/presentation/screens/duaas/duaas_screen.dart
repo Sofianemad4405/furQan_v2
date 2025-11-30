@@ -28,102 +28,119 @@ class _DuasScreenState extends State<DuasScreen> {
   final List<Dua> _allDuas = [
     Dua(
       id: 'morning-1',
-      title: 'duaas.content.morning1.title',
+      title: 'duaas_category_morning'.tr(),
       arabic: 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',
       transliteration:
           "A'udhu bikalimat illahi at-tammati min sharri ma khalaq",
-      translation: 'duaas.content.morning1.translation',
+      translation:
+          'I seek refuge in the perfect words of Allah from the evil of what He has created.',
       category: DuaCategory.morning,
       reward: 10,
     ),
+
     Dua(
       id: 'morning-2',
-      title: 'duaas.content.morning2.title',
+      title: 'duaas_category_morning'.tr(),
       arabic: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ',
       transliteration: 'Subhan Allahi wa bihamdihi, subhan Allahi al-azeem',
-      translation: 'duaas.content.morning2.translation',
+      translation:
+          'Glory be to Allah and praise be to Him, glory be to Allah the Magnificent.',
       category: DuaCategory.morning,
       reward: 15,
     ),
+
     Dua(
       id: 'evening-1',
-      title: 'duaas.content.evening1.title',
+      title: 'duaas_category_evening'.tr(),
       arabic:
           'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ خَلَقْتَنِي وَأَنَا عَبْدُكَ',
       transliteration:
           "Allahumma anta rabbi la ilaha illa anta khalaqtani wa ana 'abduka",
-      translation: 'duaas.content.evening1.translation',
+      translation:
+          'O Allah, You are my Lord, there is no deity except You. You created me and I am Your servant.',
       category: DuaCategory.evening,
       reward: 10,
     ),
+
     Dua(
       id: 'prayer-1',
-      title: 'duaas.content.prayer1.title',
+      title: 'duaas_category_prayer'.tr(),
       arabic: 'اللَّهُمَّ بَاعِدْ بَيْنِي وَبَيْنَ خَطَايَايَ',
       transliteration: "Allahumma ba'id baini wa baina khatayaya",
-      translation: 'duaas.content.prayer1.translation',
+      translation:
+          'O Allah, distance me from my sins as You have distanced the east from the west.',
       category: DuaCategory.prayer,
       reward: 20,
     ),
+
     Dua(
       id: 'travel-1',
-      title: 'duaas.content.travel1.title',
+      title: 'duaas_category_travel'.tr(),
       arabic:
           'سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ',
       transliteration:
           'Subhan alladhi sakhkhara lana hadha wa ma kunna lahu muqrineen',
-      translation: 'duaas.content.travel1.translation',
+      translation:
+          'Glory be to Him who has subjected this to us, and we could never have done it by our efforts.',
       category: DuaCategory.travel,
       reward: 15,
     ),
+
     Dua(
       id: 'protection-1',
-      title: 'duaas.content.protection1.title',
+      title: 'duaas_category_protection'.tr(),
       arabic:
           'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ',
       transliteration:
           "Bismillah alladhi la yadurru ma' ismihi shay'un fil-ardi wa la fis-sama'",
-      translation: 'duaas.content.protection1.translation',
+      translation:
+          'In the name of Allah with whose name nothing is harmed on earth nor in the heavens.',
       category: DuaCategory.protection,
       reward: 25,
     ),
+
     Dua(
       id: 'eating-1',
-      title: 'duaas.content.eating1.title',
+      title: 'duaas_category_eating'.tr(),
       arabic: 'بِسْمِ اللَّهِ',
       transliteration: 'Bismillah',
-      translation: 'duaas.content.eating1.translation',
+      translation: 'In the name of Allah.',
       category: DuaCategory.eating,
       reward: 5,
     ),
+
     Dua(
       id: 'eating-2',
-      title: 'duaas.content.eating2.title',
+      title: 'duaas_category_eating'.tr(),
       arabic:
           'الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ',
       transliteration:
           "Alhamdu lillahi alladhi at'amani hadha wa razaqaneehi min ghayri hawlin minni wa la quwwah",
-      translation: 'duaas.content.eating2.translation',
+      translation:
+          'All praise is due to Allah who gave me this food and provided it without any might or power from me.',
       category: DuaCategory.eating,
       reward: 10,
     ),
+
     Dua(
       id: 'sleeping-1',
-      title: 'duaas.content.sleeping1.title',
+      title: 'duaas_category_sleeping'.tr(),
       arabic: 'اللَّهُمَّ بِاسْمِكَ أَمُوتُ وَأَحْيَا',
       transliteration: 'Allahumma bismika amutu wa ahya',
-      translation: 'duaas.content.sleeping1.translation',
+      translation: 'O Allah, in Your name I live and die.',
       category: DuaCategory.sleeping,
       reward: 10,
     ),
+
     Dua(
       id: 'daily-1',
-      title: 'duaas.content.daily1.title',
+      title: 'duaas_category_daily'.tr(),
       arabic:
           'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ',
       transliteration:
           'Astaghfiru Allah al-azeem alladhi la ilaha illa huwa al-hayyu al-qayyumu wa atubu ilayh',
-      translation: 'duaas.content.daily1.translation',
+      translation:
+          'I seek forgiveness from Allah the Magnificent, whom there is no deity except Him, the Living, the Sustainer, and I repent to Him.',
       category: DuaCategory.daily,
       reward: 20,
     ),
@@ -252,7 +269,7 @@ class _DuasScreenState extends State<DuasScreen> {
   }
 
   String _getCategoryName(DuaCategory category) {
-    return 'duaas.categories.${category.name}'.tr();
+    return 'duaas_category_${category.name}'.tr();
   }
 
   @override
@@ -277,7 +294,7 @@ class _DuasScreenState extends State<DuasScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               children: [
                 CategoryChip(
-                  label: '${'duaas.all'.tr()} (${_allDuas.length})',
+                  label: '${'duaas_all'.tr()} (${_allDuas.length})',
                   isSelected: _selectedCategory == null,
                   onTap: () => setState(() => _selectedCategory = null),
                   isDark: isDark,

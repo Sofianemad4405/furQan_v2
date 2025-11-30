@@ -230,7 +230,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                 // Format the createdAt date
                 // Format the createdAt date
                 final createdAt = state.userProgress.createdAt;
-                readingSince = 'settings.readingSince'.tr(
+                readingSince = 'settings_reading_since'.tr(
                   namedArgs: {
                     'date': DateFormat(
                       'MMMM yyyy',
@@ -347,37 +347,37 @@ class _SettingsScreenState extends State<SettingsScreen>
     final actions = [
       QuickAction(
         icon: Iconsax.heart5,
-        label: 'settings.quickActions.likedAyahs'.tr(),
+        label: 'settings_quick_actions_liked_ayahs'.tr(),
         color: Colors.pink,
         onTap: _handleLikedAyahs,
       ),
       QuickAction(
         icon: Iconsax.message,
-        label: 'settings.quickActions.feedback'.tr(),
+        label: 'settings_quick_actions_feedback'.tr(),
         color: Colors.blue,
         onTap: _handleFeedback,
       ),
       QuickAction(
         icon: Iconsax.star5,
-        label: 'settings.quickActions.rateApp'.tr(),
+        label: 'settings_quick_actions_rate_app'.tr(),
         color: Colors.amber,
         onTap: _handleRateApp,
       ),
       QuickAction(
         icon: Iconsax.shield_security,
-        label: 'settings.quickActions.privacy'.tr(),
+        label: 'settings_quick_actions_privacy'.tr(),
         color: Colors.green,
         onTap: _handlePrivacy,
       ),
       QuickAction(
         icon: Icons.info,
-        label: 'settings.quickActions.about'.tr(),
+        label: 'settings_quick_actions_about'.tr(),
         color: Colors.purple,
         onTap: _handleAbout,
       ),
       QuickAction(
         icon: Iconsax.logout4,
-        label: 'settings.signOut'.tr(),
+        label: 'settings_sign_out'.tr(),
         color: Colors.grey,
         onTap: _handleSignOut,
       ),

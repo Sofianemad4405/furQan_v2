@@ -20,7 +20,7 @@ class SettingsHeader extends StatelessWidget {
                   : [const Color(0xFF059669), const Color(0xFF0D9488)],
             ).createShader(bounds),
             child: Text(
-              'settings.title'.tr(),
+              'settings_title'.tr(),
               style: const TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.bold,
@@ -30,7 +30,7 @@ class SettingsHeader extends StatelessWidget {
           ),
           const Gap(4),
           Text(
-            'settings.subtitle'.tr(),
+            'settings_subtitle'.tr(),
             style: TextStyle(
               fontSize: 14,
               color: isDark ? const Color(0xFFE5E7EB) : const Color(0xFF4B5563),

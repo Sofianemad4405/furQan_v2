@@ -96,13 +96,13 @@ Widget _buildWelcome(BuildContext context, String? userName) {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(
-        "home.welcomeBack".tr(namedArgs: {"name": userName ?? "User"}),
+        "home_welcome_back".tr(namedArgs: {"name": userName ?? "User"}),
         style: Theme.of(context).textTheme.headlineSmall,
         maxLines: 5,
       ),
       const Gap(10),
       Text(
-        "home.subtitle".tr(),
+        "home_subtitle".tr(),
         style: Theme.of(
           context,
         ).textTheme.bodyMedium?.copyWith(color: QuranAppTheme.gray200),
