@@ -337,7 +337,7 @@ class _SettingsScreenState extends State<SettingsScreen>
           _buildQuickActions(isDark),
           const Gap(16),
           _buildAppVersion(isDark),
-          const Gap(16),
+          const Gap(84),
         ],
       ),
     );

@@ -29,8 +29,8 @@ class ProfileCard extends StatelessWidget {
           colors: [Color(0xFF10B981), Color(0xFF0D9488)],
         ),
         borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(12),
-          bottomRight: Radius.circular(12),
+          topLeft: Radius.circular(16),
+          bottomRight: Radius.circular(16),
         ),
         boxShadow: [
           BoxShadow(
