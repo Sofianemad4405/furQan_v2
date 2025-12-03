@@ -1,5 +1,6 @@
 import 'dart:developer';
 import 'dart:io';
+import 'dart:math' hide log;
 
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/features/home/presentation/models/today_stats.dart';
@@ -57,7 +58,7 @@ class UserProgressService implements UserProgressServiceAbstract {
           .insert(defaultProgress)
           .select()
           .maybeSingle();
-      log('inserted: $inserted');
+      // log('inserted: $inserted');
 
       final data = Map<String, dynamic>.from(inserted!);
       if (profileImage != null) {
@@ -86,8 +87,23 @@ class UserProgressService implements UserProgressServiceAbstract {
 
   @override
   Future<List<DailyChallengeModel>> fetchDailyChallenges() async {
+    // 1. هات كل التشالنجز
     final result = await supabase.from('daily_challenges').select();
-    return result.map((e) => DailyChallengeModel.fromJson(e)).toList();
+    final all = result.map((e) => DailyChallengeModel.fromJson(e)).toList();
+
+    // 2. seed ثابت لكل يوم
+    final now = DateTime.now();
+    final seed = now.year * 10000 + now.month * 100 + now.day;
+    final random = Random(seed);
+
+    // 3. shuffle ثابت
+    all.shuffle(random);
+    log("my dailies ${all.toString()}");
+    log(all.length.toString());
+
+    // 4. رجّع 3 فقط
+    final count = all.length >= 3 ? 3 : all.length;
+    return all.take(count).toList();
   }
 
   @override

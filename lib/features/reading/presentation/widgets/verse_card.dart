@@ -1,5 +1,8 @@
 import 'dart:developer';
 
+import 'dart:ui' as ui;
+
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
@@ -112,7 +115,7 @@ class _VerseCardState extends State<VerseCard> {
             children: [
               const Gap(20),
               Text(
-                "Select Reciter",
+                "reading_select_reciter".tr(),
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const Gap(20),
@@ -216,7 +219,9 @@ class _VerseCardState extends State<VerseCard> {
                       ),
                       const Gap(5),
                       Text(
-                        "Tafsir - Ayah ${widget.ayahNumber}",
+                        "reading_tafsir_ayah".tr(
+                          namedArgs: {'ayah': widget.ayahNumber.toString()},
+                        ),
                         style: Theme.of(context).textTheme.headlineSmall,
                       ),
                       const Spacer(),
@@ -230,7 +235,7 @@ class _VerseCardState extends State<VerseCard> {
                   ),
                   const Gap(5),
                   Text(
-                    "Explore various scholarly interpretations and explanations for this verse. Tap on any tafsir to expand its content.",
+                    "reading_explore_tafsir".tr(),
                     style: Theme.of(context).textTheme.bodySmall,
                     textAlign: TextAlign.center,
                   ),
@@ -245,7 +250,11 @@ class _VerseCardState extends State<VerseCard> {
                     child: Padding(
                       padding: const EdgeInsets.all(8.0),
                       child: Text(
-                        "${tafsirProviders.length} Tafsirs Available",
+                        "reading_tafsirs_available".tr(
+                          namedArgs: {
+                            'count': tafsirProviders.length.toString(),
+                          },
+                        ),
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
                     ),
@@ -276,7 +285,7 @@ class _VerseCardState extends State<VerseCard> {
                                       } else if (snapshot.hasError) {
                                         return Text("Error: ${snapshot.error}");
                                       } else if (!snapshot.hasData) {
-                                        return const Text("No Tafsir");
+                                        return Text("reading_no_tafsir".tr());
                                       }
                                       final verseTafsir = snapshot.data!;
                                       return Container(
@@ -322,7 +331,7 @@ class _VerseCardState extends State<VerseCard> {
                                                             vertical: 4,
                                                           ),
                                                       child: Text(
-                                                        "Ayah ${widget.ayahNumber}",
+                                                        "${'quran_ayah'.tr()} ${widget.ayahNumber}",
                                                         style: Theme.of(context)
                                                             .textTheme
                                                             .bodySmall
@@ -359,7 +368,7 @@ class _VerseCardState extends State<VerseCard> {
                                                       fontFamily: "Amiri",
                                                     ),
                                                 textDirection:
-                                                    TextDirection.rtl,
+                                                    ui.TextDirection.rtl,
                                               ),
                                             ],
                                           ),
@@ -462,14 +471,14 @@ class _VerseCardState extends State<VerseCard> {
 
                 return Text(
                   widget.surah.arabic1?[widget.ayahNumber - 1] ??
-                      "Ayah Not found",
+                      "reading_ayah_not_found".tr(),
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                     fontFamily: fontFamily,
                     fontSize: fontSize,
                   ),
                   maxLines: 90,
                   overflow: TextOverflow.ellipsis,
-                  textDirection: TextDirection.rtl,
+                  textDirection: ui.TextDirection.rtl,
                 );
               },
             ),
@@ -496,73 +505,80 @@ class _VerseCardState extends State<VerseCard> {
             padding: const EdgeInsets.all(24),
             child: Column(
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    GestureDetector(
-                      onTap: () {},
-                      child: Icon(
-                        Icons.ios_share_outlined,
-                        color: state == ThemeMode.dark
-                            ? Colors.white
-                            : Colors.black,
-                      ),
-                    ),
-
-                    ///like/unlike
-                    IconButton(
-                      onPressed: widget.toggleAyahToLikes,
-                      icon: Icon(
-                        widget.isLiked ? Iconsax.heart5 : Iconsax.heart,
-                        color: widget.isLiked
-                            ? Colors.red
-                            : Theme.of(context).colorScheme.onSurface,
-                      ),
-                    ),
-
-                    ///surah name and ayah number
-                    GestureDetector(
-                      onTap: widget.openSheet,
-                      child: Column(
-                        children: [
-                          Text(
-                            widget.surah.surahName,
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(color: surahNameColor),
-                          ),
-                          Text(
-                            "Ayah ${widget.ayahNumber}",
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    ///select reciter
-                    GestureDetector(
-                      onTap: () => _showReciterSheet(context),
-                      child: SvgPicture.asset(
-                        "assets/svgs/microphone-svgrepo-com.svg",
-                        height: 30,
-                        width: 30,
-                      ),
-                    ),
-
-                    ///play/pause
-                    _buildPlayPauseButton(context),
-
-                    ///tafsir
-                    GestureDetector(
-                      onTap: () => _showTafsirDialog(context),
-                      child: SvgPicture.asset(
-                        "assets/svgs/bookopen-icon.svg",
-                        colorFilter: ColorFilter.mode(
-                          Theme.of(context).colorScheme.onSurface,
-                          BlendMode.srcIn,
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      GestureDetector(
+                        onTap: () {},
+                        child: Icon(
+                          Icons.ios_share_outlined,
+                          color: state == ThemeMode.dark
+                              ? Colors.white
+                              : Colors.black,
                         ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 8),
+
+                      ///like/unlike
+                      IconButton(
+                        onPressed: widget.toggleAyahToLikes,
+                        icon: Icon(
+                          widget.isLiked ? Iconsax.heart5 : Iconsax.heart,
+                          color: widget.isLiked
+                              ? Colors.red
+                              : Theme.of(context).colorScheme.onSurface,
+                        ),
+                      ),
+
+                      ///surah name and ayah number
+                      GestureDetector(
+                        onTap: widget.openSheet,
+                        child: Column(
+                          children: [
+                            Text(
+                              widget.surah.surahName,
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(color: surahNameColor),
+                            ),
+                            Text(
+                              "${'quran_ayah'.tr()} ${widget.ayahNumber}",
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+
+                      ///select reciter
+                      GestureDetector(
+                        onTap: () => _showReciterSheet(context),
+                        child: SvgPicture.asset(
+                          "assets/svgs/microphone-svgrepo-com.svg",
+                          height: 30,
+                          width: 30,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+
+                      ///play/pause
+                      _buildPlayPauseButton(context),
+                      const SizedBox(width: 8),
+
+                      ///tafsir
+                      GestureDetector(
+                        onTap: () => _showTafsirDialog(context),
+                        child: SvgPicture.asset(
+                          "assets/svgs/bookopen-icon.svg",
+                          colorFilter: ColorFilter.mode(
+                            Theme.of(context).colorScheme.onSurface,
+                            BlendMode.srcIn,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 const Gap(50),
                 _buildVerseText(context, ayahColor),
@@ -578,7 +594,7 @@ class _VerseCardState extends State<VerseCard> {
                     if (!showTranslation) return const SizedBox.shrink();
                     return Text(
                       widget.surah.english?[widget.ayahNumber - 1] ??
-                          "Translate Not found",
+                          "reading_translate_not_found".tr(),
                       style: Theme.of(context).textTheme.bodyMedium,
                       textAlign: TextAlign.center,
                     );

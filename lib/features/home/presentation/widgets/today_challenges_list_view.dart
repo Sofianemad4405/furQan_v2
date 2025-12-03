@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/features/home/presentation/screens/today_challenges/today_challenges.dart';
 import 'package:furqan/features/home/presentation/widgets/custom_container.dart';
@@ -23,12 +24,20 @@ class TodayChallengesList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = context.watch<ThemeCubit>().isDarkMood();
+    final isArabic = context.watch<LocaleCubit>().isArabic;
     final colors = isDark ? _DarkMood() : _LightMood();
+    // Use the minimum of dailyChallenges length and 3 to avoid RangeError
+    final itemCount = dailyChallenges.length > 3 ? 3 : dailyChallenges.length;
+
     return ListView.builder(
-      itemCount: 3,
+      itemCount: itemCount,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemBuilder: (context, index) {
+        final challenge = dailyChallenges[index];
+        // Find the matching user challenge by challenge ID
+        final userChallenge = _getUserChallengeProgress(challenge.id);
+
         return GestureDetector(
           onTap: () {
             Navigator.of(
@@ -57,26 +66,27 @@ class TodayChallengesList extends StatelessWidget {
                               context: context,
                               index: index,
                               dailyChallenges: dailyChallenges,
+                              iSArabic: isArabic,
                             ),
                             const Spacer(),
                             Text(
-                              "${userDailyChallenge[index].completed}/${dailyChallenges[index].target}",
+                              "${userChallenge.completed}/${challenge.target}",
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
                           ],
                         ),
                         const Gap(20),
                         Text(
-                          dailyChallenges[index].description,
+                          isArabic
+                              ? challenge.descriptionAr
+                              : challenge.description,
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                         const Gap(20),
                         LinearProgressIndicator(
                           minHeight: 5,
                           borderRadius: BorderRadius.circular(12),
-                          value:
-                              userDailyChallenge[index].completed /
-                              dailyChallenges[index].target,
+                          value: userChallenge.completed / challenge.target,
                           backgroundColor: Colors.grey,
                           color: Colors.green,
                         ),
@@ -91,6 +101,24 @@ class TodayChallengesList extends StatelessWidget {
       },
     );
   }
+
+  // Helper function to get user challenge progress by challenge ID
+  UserDailyChallenge _getUserChallengeProgress(int challengeId) {
+    try {
+      return userDailyChallenge.firstWhere(
+        (uc) => uc.challengeId == challengeId,
+      );
+    } catch (e) {
+      // If no matching user challenge found, return a default one with 0 completed
+      return UserDailyChallenge(
+        id: '',
+        challengeId: challengeId,
+        completed: 0,
+        date: DateTime.now(),
+        challenge: dailyChallenges.firstWhere((c) => c.id == challengeId),
+      );
+    }
+  }
 }
 
 Widget _buildChallengeIconAndTitle({
@@ -99,6 +127,7 @@ Widget _buildChallengeIconAndTitle({
   required List<DailyChallengeModel> dailyChallenges,
   required BuildContext context,
   required int index,
+  required bool iSArabic,
 }) {
   return Row(
     children: [
@@ -118,7 +147,9 @@ Widget _buildChallengeIconAndTitle({
       ),
       const Gap(10),
       Text(
-        dailyChallenges[index].title,
+        iSArabic
+            ? dailyChallenges[index].titleAr
+            : dailyChallenges[index].title,
         style: Theme.of(context).textTheme.titleMedium,
       ),
     ],

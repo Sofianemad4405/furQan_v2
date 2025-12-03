@@ -10,7 +10,10 @@ class ProfileBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: Colors.white.withOpacity(0.2),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(12),
+          bottomRight: Radius.circular(12),
+        ),
         border: Border.all(color: Colors.white.withOpacity(0.3), width: 1),
       ),
       child: Text(

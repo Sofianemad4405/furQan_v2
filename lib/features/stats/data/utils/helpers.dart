@@ -11,6 +11,12 @@ String formatTime(int minutes) {
   }
 }
 
+String formatSessionTime(int totalSeconds) {
+  final minutes = totalSeconds ~/ 60;
+  final seconds = totalSeconds % 60;
+  return '${minutes}m ${seconds}s';
+}
+
 String formattedDate() {
   final now = DateTime.now();
   return "${now.day}-${now.month}-${now.year}";

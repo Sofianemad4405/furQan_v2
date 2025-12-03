@@ -96,7 +96,7 @@ class DuaCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      'duaas.reward'.tr(),
+                      'duaas_reward'.tr(),
                       style: TextStyle(
                         fontSize: 11,
                         color: isDark
@@ -105,7 +105,7 @@ class DuaCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'duaas.hasanatReward'.tr(
+                      'duaas_hasanat_reward'.tr(
                         namedArgs: {'reward': dua.reward.toString()},
                       ),
                       style: TextStyle(
@@ -158,7 +158,7 @@ class DuaCard extends StatelessWidget {
 
             // Translation
             Text(
-              dua.translation.tr(),
+              dua.translation,
               style: TextStyle(
                 fontSize: 14,
                 height: 1.5,
@@ -200,8 +200,8 @@ class DuaCard extends StatelessWidget {
                     const SizedBox(width: 8),
                     Text(
                       isRecited
-                          ? 'duaas.recitedToday'.tr()
-                          : 'duaas.markAsRecited'.tr(),
+                          ? 'duaas_mark_as_unrecited'.tr()
+                          : 'duaas_mark_as_recited'.tr(),
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 15,

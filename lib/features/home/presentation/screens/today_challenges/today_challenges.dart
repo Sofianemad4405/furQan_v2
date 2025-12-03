@@ -51,8 +51,8 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
       Challenge(
         id: 'reading-1',
         type: ChallengeType.reading,
-        title: 'challenges.readOneSurah',
-        description: 'challenges.descriptions.readOneSurah',
+        title: 'challenges_read_one_surah',
+        description: 'challenges_description_read_one_surah',
         current: 0,
         target: 1,
         reward: 50,
@@ -61,8 +61,8 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
       Challenge(
         id: 'duas-1',
         type: ChallengeType.duas,
-        title: 'challenges.reciteDuas',
-        description: 'challenges.descriptions.reciteDuas',
+        title: 'challenges_recite_duas',
+        description: 'challenges_description_recite_duas',
         current: 0,
         target: 5,
         reward: 30,
@@ -71,8 +71,8 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
       Challenge(
         id: 'dhikr-1',
         type: ChallengeType.dhikr,
-        title: 'challenges.completeDhikr',
-        description: 'challenges.descriptions.completeDhikr',
+        title: 'challenges_complete_dhikr',
+        description: 'challenges_description_complete_dhikr',
         current: 0,
         target: 100,
         reward: 40,
@@ -81,8 +81,8 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
       Challenge(
         id: 'charity-1',
         type: ChallengeType.charity,
-        title: 'challenges.actOfKindness',
-        description: 'challenges.descriptions.actOfKindness',
+        title: 'challenges_act_of_kindness',
+        description: 'challenges_description_act_of_kindness',
         current: 0,
         target: 1,
         reward: 75,
@@ -91,8 +91,8 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
       Challenge(
         id: 'prayer-1',
         type: ChallengeType.prayer,
-        title: 'challenges.prayFiveTimes',
-        description: 'challenges.descriptions.prayFiveTimes',
+        title: 'challenges_pray_five_times',
+        description: 'challenges_description_pray_five_times',
         current: 0,
         target: 5,
         reward: 100,
@@ -238,7 +238,7 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
               ),
               const SizedBox(height: 16),
               Text(
-                'challenges.allCompleteTitle'.tr(),
+                'challenges_all_complete_title'.tr(),
                 style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
@@ -248,7 +248,7 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
               ),
               const SizedBox(height: 12),
               Text(
-                'challenges.allCompleteMessage'.tr(),
+                'challenges_all_complete_message'.tr(),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 15,
@@ -263,7 +263,7 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  'challenges.bonusHasanat'.tr(),
+                  'challenges_bonus_hasanat'.tr(),
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
@@ -286,7 +286,7 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
                   ),
                 ),
                 child: Text(
-                  'common.alhamdulillah'.tr(),
+                  'common_alhamdulillah'.tr(),
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -325,8 +325,8 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
                     Expanded(
                       child: StatCard(
                         icon: Icons.calendar_today,
-                        label: 'challenges.streak'.tr(),
-                        value: '$_currentStreak ${'challenges.days'.tr()}',
+                        label: 'challenges_streak'.tr(),
+                        value: '$_currentStreak ${'challenges_days'.tr()}',
                         color: EmeraldColors.emerald,
                         isDark: isDark,
                       ),
@@ -335,7 +335,7 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
                     Expanded(
                       child: StatCard(
                         icon: Icons.emoji_events,
-                        label: 'stats.completed'.tr(),
+                        label: 'stats_completed'.tr(),
                         value: '$_completedChallengesTotal',
                         color: Colors.yellow.shade700,
                         isDark: isDark,
@@ -355,7 +355,7 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      'challenges.today'.tr(),
+                      'challenges_today'.tr(),
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,

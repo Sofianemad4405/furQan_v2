@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:furqan/features/stats/data/utils/helpers.dart';
 import 'package:furqan/features/stats/presentation/widgets/stats_card.dart';
 import 'package:furqan/core/models/main_models/user_progress.dart';
@@ -27,7 +28,7 @@ class MainStatsGrid extends StatelessWidget {
         StatsCard(
           icon: '🌙',
           value: userProgress.totalHassanat.toString(),
-          label: 'Total Hasanat',
+          label: 'stats_total_hasanat'.tr(),
           gradientColors: isDark
               ? [const Color(0xFF78350F), const Color(0xFF9A3412)]
               : [const Color(0xFFFEF3C7), const Color(0xFFFED7AA)],
@@ -43,7 +44,7 @@ class MainStatsGrid extends StatelessWidget {
         StatsCard(
           icon: '⏰',
           value: formatTime(userProgress.readingMinutes),
-          label: 'Total Time',
+          label: 'stats_total_time'.tr(),
           gradientColors: isDark
               ? [const Color(0xFF1E3A8A), const Color(0xFF3730A3)]
               : [const Color(0xFFDBEAFE), const Color(0xFFC7D2FE)],
@@ -59,7 +60,7 @@ class MainStatsGrid extends StatelessWidget {
         StatsCard(
           icon: '📖',
           value: '${userProgress.surahsRead}/114',
-          label: 'Surahs',
+          label: 'stats_surahs'.tr(),
           gradientColors: isDark
               ? [const Color(0xFF064E3B), const Color(0xFF115E59)]
               : [const Color(0xFFD1FAE5), const Color(0xFFCCFBF1)],
@@ -75,7 +76,7 @@ class MainStatsGrid extends StatelessWidget {
         StatsCard(
           icon: '🔥',
           value: userProgress.currentStreak.toString(),
-          label: 'Day Streak',
+          label: 'stats_day_streak'.tr(),
           gradientColors: isDark
               ? [const Color(0xFF9A3412), const Color(0xFF991B1B)]
               : [const Color(0xFFFED7AA), const Color(0xFFFECDD3)],

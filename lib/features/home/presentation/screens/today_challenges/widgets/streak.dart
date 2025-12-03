@@ -119,7 +119,7 @@ class Streak extends StatelessWidget {
                           ),
                           const Gap(5),
                           Text(
-                            "common.completed".tr(),
+                            "common_completed".tr(),
                             style: Theme.of(context).textTheme.titleSmall,
                           ),
                         ],

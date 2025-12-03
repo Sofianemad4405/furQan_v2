@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:furqan/features/home/presentation/widgets/custom_container.dart';
 import 'package:furqan/features/stats/data/models/weekly_progress.dart';
 
@@ -45,7 +46,7 @@ class WeeklyActivity extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'This Week',
+                  'stats_this_week'.tr(),
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,

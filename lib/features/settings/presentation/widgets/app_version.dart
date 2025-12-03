@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 class AppVersion extends StatelessWidget {
@@ -9,7 +10,7 @@ class AppVersion extends StatelessWidget {
     return Column(
       children: [
         Text(
-          'FurQan v1.0.0',
+          'settings_app_version'.tr(),
           style: TextStyle(
             fontSize: 12,
             color: isDark ? const Color(0xFF6B7280) : const Color(0xFF9CA3AF),
@@ -17,7 +18,7 @@ class AppVersion extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'Made with ❤️ for the Muslim community',
+          'settings_made_with_love'.tr(),
           style: TextStyle(
             fontSize: 10,
             color: isDark ? const Color(0xFF4B5563) : const Color(0xFFD1D5DB),

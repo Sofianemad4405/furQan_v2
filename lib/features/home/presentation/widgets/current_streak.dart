@@ -26,21 +26,21 @@ class CurrentStreak extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "challenges.streak".tr(),
+                  "challenges_streak".tr(),
                   style: Theme.of(
                     context,
                   ).textTheme.headlineMedium?.copyWith(color: Colors.white),
                 ),
                 const Gap(3),
                 Text(
-                  "challenges.keepItUp".tr(),
+                  "challenges_keep_it_up".tr(),
                   style: Theme.of(
                     context,
                   ).textTheme.bodyMedium?.copyWith(color: Colors.white),
                 ),
                 const Spacer(),
                 Text(
-                  "${'stats.achievements'.tr()}: ${userProgress.bestStreak} ${'challenges.days'.tr()}",
+                  "${'stats_achievements'.tr()}: ${userProgress.bestStreak} ${'challenges_days'.tr()}",
                   style: Theme.of(
                     context,
                   ).textTheme.bodySmall?.copyWith(color: Colors.white),
@@ -56,7 +56,7 @@ class CurrentStreak extends StatelessWidget {
                 ),
                 const Spacer(),
                 Text(
-                  "${userProgress.currentStreak}\n${'challenges.days'.tr()}",
+                  "${userProgress.currentStreak}\n${'challenges_days'.tr()}",
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     color: Colors.white,
                     overflow: TextOverflow.ellipsis,

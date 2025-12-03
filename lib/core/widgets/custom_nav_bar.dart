@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:furqan/core/design/app_design_system.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
-import 'package:furqan/core/themes/theme_system.dart';
 import 'package:furqan/core/utils/constants_imgs.dart';
 import 'package:furqan/features/home/presentation/widgets/custom_container.dart';
 
@@ -30,32 +29,32 @@ class GlassBottomNavigation extends StatelessWidget {
       {
         'id': TabType.home,
         'iconPath': ConstantsImgs.homeIcon,
-        'label': 'navigation.home'.tr(),
+        'label': 'navigation_home'.tr(),
       },
       {
         'id': TabType.reading,
         'iconPath': ConstantsImgs.readingIcon,
-        'label': 'quran.reading'.tr(),
+        'label': 'quran_reading'.tr(),
       },
       {
         'id': TabType.search,
         'iconPath': ConstantsImgs.searchIcon,
-        'label': 'common.search'.tr(),
+        'label': 'common_search'.tr(),
       },
       {
         'id': TabType.stats,
         'iconPath': ConstantsImgs.statsIcon,
-        'label': 'navigation.stats'.tr(),
+        'label': 'navigation_stats'.tr(),
       },
       {
         'id': TabType.chat,
         'iconPath': ConstantsImgs.chatIcon,
-        'label': 'navigation.chat'.tr(),
+        'label': 'navigation_chat'.tr(),
       },
       {
         'id': TabType.settings,
         'iconPath': ConstantsImgs.settingsIcon,
-        'label': 'navigation.settings'.tr(),
+        'label': 'navigation_settings'.tr(),
       },
     ];
 
@@ -155,6 +154,7 @@ class GlassBottomNavigation extends StatelessWidget {
                             AnimatedDefaultTextStyle(
                               duration: const Duration(milliseconds: 300),
                               style: TextStyle(
+                                fontFamily: "IBM Plex Sans Arabic",
                                 fontSize: 9,
                                 fontWeight: isActive
                                     ? FontWeight.w800

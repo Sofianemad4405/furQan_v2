@@ -11,7 +11,10 @@ class Today extends StatelessWidget {
       height: 50,
       decoration: BoxDecoration(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(12),
+          bottomRight: Radius.circular(12),
+        ),
         border: Border.all(color: QuranAppTheme.gray200, width: 0.6),
       ),
       child: weekDays(context),
@@ -47,7 +50,10 @@ Widget weekDays(BuildContext context) {
           width: 40,
           decoration: BoxDecoration(
             color: isToday ? QuranAppTheme.green : Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(12),
+              bottomRight: Radius.circular(12),
+            ),
           ),
           child: Center(
             child: Text(

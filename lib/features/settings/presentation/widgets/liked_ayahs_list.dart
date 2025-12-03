@@ -1,3 +1,5 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:furqan/core/models/external_models/verse_model.dart';
 import 'package:iconsax/iconsax.dart';
@@ -104,13 +106,13 @@ class _LikedAyahsListState extends State<LikedAyahsList> {
               child: const Icon(Icons.favorite, size: 40, color: Colors.pink),
             ),
             const SizedBox(height: 16),
-            const Text(
-              'No Liked Ayahs Yet',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            Text(
+              'settings_liked_ayahs_empty_title'.tr(),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Text(
-              'Tap the heart icon while reading\nto save your favorite verses here',
+              'settings_liked_ayahs_empty_message'.tr(),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 12,
@@ -134,16 +136,18 @@ class _LikedAyahsListState extends State<LikedAyahsList> {
                 children: [
                   const Icon(Iconsax.heart5, color: Colors.pink, size: 20),
                   const SizedBox(width: 8),
-                  Text('Liked Ayahs (${_likedAyahs.length})'),
+                  Text(
+                    '${'settings_quick_actions_liked_ayahs'.tr()} (${_likedAyahs.length})',
+                  ),
                 ],
               ),
               if (_likedAyahs.isNotEmpty)
                 TextButton.icon(
                   onPressed: () => setState(() => _showClearDialog = true),
                   icon: const Icon(Icons.delete, size: 16, color: Colors.red),
-                  label: const Text(
-                    'Clear All',
-                    style: TextStyle(color: Colors.red),
+                  label: Text(
+                    'clear_all'.tr(),
+                    style: const TextStyle(color: Colors.red),
                   ),
                 ),
             ],
@@ -227,7 +231,7 @@ class _LikedAyahsListState extends State<LikedAyahsList> {
                         },
                         child: Text(
                           ayah.verseArabic1,
-                          textDirection: TextDirection.rtl,
+                          textDirection: ui.TextDirection.rtl,
                           maxLines: isExpanded ? null : 2,
                           style: const TextStyle(
                             fontSize: 16,
@@ -260,9 +264,12 @@ class _LikedAyahsListState extends State<LikedAyahsList> {
                           // We don't have likedAt in VerseModel, so we might need to pass it separately or ignore it for now.
                           // Or we can try to find it in the original map if we really need it.
                           // For now, just showing "Liked"
-                          const Text(
-                            'Liked',
-                            style: TextStyle(fontSize: 10, color: Colors.grey),
+                          Text(
+                            'settings_liked_ayahs_liked'.tr(),
+                            style: const TextStyle(
+                              fontSize: 10,
+                              color: Colors.grey,
+                            ),
                           ),
                           TextButton(
                             onPressed: () {
@@ -271,7 +278,9 @@ class _LikedAyahsListState extends State<LikedAyahsList> {
                               });
                             },
                             child: Text(
-                              isExpanded ? 'Show less' : 'Show more',
+                              isExpanded
+                                  ? 'settings_liked_ayahs_show_less'.tr()
+                                  : 'settings_liked_ayahs_show_more'.tr(),
                               style: const TextStyle(
                                 fontSize: 11,
                                 color: Colors.pink,
@@ -293,7 +302,7 @@ class _LikedAyahsListState extends State<LikedAyahsList> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text('Clear All Liked Ayahs?'),
+                    Text('settings_liked_ayahs_clear_dialog_title'.tr()),
                     const SizedBox(height: 16),
                     Row(
                       children: [
@@ -301,7 +310,9 @@ class _LikedAyahsListState extends State<LikedAyahsList> {
                           child: OutlinedButton(
                             onPressed: () =>
                                 setState(() => _showClearDialog = false),
-                            child: const Text('Cancel'),
+                            child: Text(
+                              'settings_liked_ayahs_clear_dialog_cancel'.tr(),
+                            ),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -311,7 +322,9 @@ class _LikedAyahsListState extends State<LikedAyahsList> {
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.red,
                             ),
-                            child: const Text('Clear All'),
+                            child: Text(
+                              'settings_liked_ayahs_clear_dialog_confirm'.tr(),
+                            ),
                           ),
                         ),
                       ],

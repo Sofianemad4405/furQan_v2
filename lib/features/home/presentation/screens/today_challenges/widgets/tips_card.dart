@@ -25,7 +25,7 @@ class TipsCard extends StatelessWidget {
                 ),
                 SizedBox(width: 8),
                 Text(
-                  'challenges.tipsTitle'.tr(),
+                  'challenges_tips_title'.tr(),
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
@@ -35,10 +35,10 @@ class TipsCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             ...[
-              'challenges.tip1'.tr(),
-              'challenges.tip2'.tr(),
-              'challenges.tip3'.tr(),
-              'challenges.tip4'.tr(),
+              'challenges_tip1'.tr(),
+              'challenges_tip2'.tr(),
+              'challenges_tip3'.tr(),
+              'challenges_tip4'.tr(),
             ].map(
               (tip) => Padding(
                 padding: const EdgeInsets.only(bottom: 6),

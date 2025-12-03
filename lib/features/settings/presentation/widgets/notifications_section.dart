@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/features/settings/presentation/widgets/glass_card.dart';
 import 'package:furqan/features/settings/presentation/widgets/section_header.dart';
@@ -38,26 +39,26 @@ class _NotificationsSectionState extends State<NotificationsSection> {
           SectionHeader(
             isDark: widget.isDark,
             icon: Iconsax.notification5,
-            title: 'Notifications',
+            title: 'settings_notifications_title'.tr(),
           ),
           const SizedBox(height: 16),
           ToggleSettings(
             isDark: widget.isDark,
-            label: 'Prayer Reminders',
+            label: 'settings_notifications_prayer_reminders'.tr(),
             value: widget.notificationsPrayer,
             onChanged: widget.onNotificationsPrayerChanged,
           ),
           const Divider(height: 24),
           ToggleSettings(
             isDark: widget.isDark,
-            label: 'Reading Reminders',
+            label: 'settings_notifications_reading_reminders'.tr(),
             value: widget.notificationsReading,
             onChanged: widget.onNotificationsReadingChanged,
           ),
           const Divider(height: 24),
           ToggleSettings(
             isDark: widget.isDark,
-            label: 'Challenge Updates',
+            label: 'settings_notifications_challenge_updates'.tr(),
             value: widget.notificationsChallenges,
             onChanged: widget.onNotificationsChallengesChanged,
           ),
