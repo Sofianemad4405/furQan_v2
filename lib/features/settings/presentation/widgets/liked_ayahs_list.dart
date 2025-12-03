@@ -112,7 +112,7 @@ class _LikedAyahsListState extends State<LikedAyahsList> {
             ),
             const SizedBox(height: 8),
             Text(
-              'settings_liked_ayahs_empty_subtitle'.tr(),
+              'settings_liked_ayahs_empty_message'.tr(),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 12,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:furqan/features/stats/presentation/widgets/additional_stats_card.dart';
 import 'package:furqan/core/models/main_models/user_progress.dart';
 import 'package:gap/gap.dart';
@@ -20,7 +21,7 @@ class AdditionalStats extends StatelessWidget {
           child: AdditionalStatsCard(
             icon: '🤲',
             value: userProgress.duasRecited.toString(),
-            label: 'Duas Recited',
+            label: 'stats_duas_recited'.tr(),
             isDark: isDark,
           ),
         ),
@@ -29,7 +30,7 @@ class AdditionalStats extends StatelessWidget {
           child: AdditionalStatsCard(
             icon: '✨',
             value: userProgress.zikrCount.toString(),
-            label: 'Dhikr Count',
+            label: 'stats_dhikr_count'.tr(),
             isDark: isDark,
           ),
         ),

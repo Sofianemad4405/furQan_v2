@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:furqan/features/home/presentation/widgets/custom_container.dart';
 import 'package:furqan/features/stats/presentation/widgets/progress_row.dart';
@@ -47,7 +48,7 @@ class QuranProgress extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Quran Completion',
+                  'stats_quran_completion'.tr(),
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
@@ -58,14 +59,14 @@ class QuranProgress extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             ProgressRow(
-              label: 'Surahs Completed',
+              label: 'stats_surahs_completed'.tr(),
               value: '${userProgress.surahsRead}/114',
               progress: userProgress.surahsRead / 114,
               isDark: isDark,
             ),
             const SizedBox(height: 16),
             ProgressRow(
-              label: 'Daily Challenges',
+              label: 'stats_daily_challenges'.tr(),
               value: userProgress.dailyChallenges.entries.length.toString(),
               progress:
                   userProgress.dailyChallenges.values.fold(

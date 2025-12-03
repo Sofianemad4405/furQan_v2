@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:furqan/core/themes/theme_system.dart';
 import 'package:furqan/core/widgets/shimmers/shimmer_container.dart';
 import 'package:furqan/features/reading/domain/entities/surah_base_entity.dart';
@@ -150,12 +151,12 @@ Widget _buildChoosingSurahDialog(BuildContext context) {
               ],
             ),
             Text(
-              "Select a Surah",
+              "reading_select_surah".tr(),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const Gap(5),
             Text(
-              "Choose a Surah to begin your reading session",
+              "reading_choose_surah_desc".tr(),
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const Gap(20),
@@ -219,13 +220,13 @@ Widget _buildAboveChooseSurah(BuildContext context) {
       const Text("📖", style: TextStyle(fontSize: 100)),
       const Gap(5),
       Text(
-        "Start Your Quran Reading Journey",
+        "reading_journey_title".tr(),
         style: Theme.of(context).textTheme.displayMedium,
         textAlign: TextAlign.center,
       ),
       const Gap(20),
       Text(
-        "Select a Surah and begin your spiritual journey. Each ayah you read brings you closer to Allah and earns you hasanat.",
+        "reading_journey_desc".tr(),
         style: Theme.of(context).textTheme.bodyMedium,
         textAlign: TextAlign.center,
       ),
@@ -253,7 +254,7 @@ Widget _buildChooseSurahButton(BuildContext context) {
       ),
       child: Center(
         child: Text(
-          "Choose Surah",
+          "reading_choose_surah_btn".tr(),
           style: Theme.of(
             context,
           ).textTheme.titleMedium?.copyWith(color: Colors.white),

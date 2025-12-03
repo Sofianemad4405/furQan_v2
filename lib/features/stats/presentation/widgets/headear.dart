@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class Headear extends StatelessWidget {
   const Headear({super.key, required this.isDark});
@@ -10,7 +11,7 @@ class Headear extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Your Progress',
+          'stats_your_progress'.tr(),
           style: TextStyle(
             fontSize: 28,
             fontWeight: FontWeight.bold,
@@ -19,7 +20,7 @@ class Headear extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Track your spiritual journey',
+          'stats_track_journey'.tr(),
           style: TextStyle(
             fontSize: 16,
             color: isDark ? Colors.grey[400] : Colors.grey[600],
