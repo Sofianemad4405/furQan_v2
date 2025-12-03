@@ -100,7 +100,7 @@ class ChallengeCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          'common.completed'.tr(),
+                          'common_completed'.tr(),
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
@@ -124,7 +124,7 @@ class ChallengeCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      '${'challenges.progress'.tr()}: ${challenge.current}/${challenge.target}',
+                      '${'challenges_progress'.tr()}: ${challenge.current}/${challenge.target}',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
@@ -184,7 +184,7 @@ class ChallengeCard extends StatelessWidget {
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
-                          '${'duaas.reward'.tr()}: +${challenge.reward} ${'stats.hasanat'.tr()}',
+                          '${'duaas_reward'.tr()}: +${challenge.reward} ${'stats_hasanat'.tr()}',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
@@ -200,7 +200,7 @@ class ChallengeCard extends StatelessWidget {
                 ),
                 if (challenge.completed)
                   Text(
-                    '✓ ${'challenges.earned'.tr()}',
+                    '✓ ${'challenges_earned'.tr()}',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
@@ -235,8 +235,8 @@ class ChallengeCard extends StatelessWidget {
           ),
           child: Text(
             isCompleting
-                ? 'common.completing'.tr()
-                : 'challenges.markComplete'.tr(),
+                ? 'common_completing'.tr()
+                : 'challenges_mark_complete'.tr(),
             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
           ),
         );
@@ -273,7 +273,7 @@ class ChallengeCard extends StatelessWidget {
                 ),
               ),
               child: Text(
-                'common.complete'.tr(),
+                'common_complete'.tr(),
                 style: const TextStyle(fontSize: 12),
               ),
             ),
@@ -309,7 +309,7 @@ class ChallengeCard extends StatelessWidget {
                 ),
               ),
               child: Text(
-                'common.complete'.tr(),
+                'common_complete'.tr(),
                 style: const TextStyle(fontSize: 12),
               ),
             ),
@@ -328,7 +328,7 @@ class ChallengeCard extends StatelessWidget {
             ),
           ),
           child: Text(
-            'challenges.completeReading'.tr(),
+            'challenges_complete_reading'.tr(),
             style: const TextStyle(fontSize: 12),
           ),
         );
@@ -345,7 +345,7 @@ class ChallengeCard extends StatelessWidget {
             ),
           ),
           child: Text(
-            'challenges.markComplete'.tr(),
+            'challenges_mark_complete'.tr(),
             style: const TextStyle(fontSize: 12),
           ),
         );

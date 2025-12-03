@@ -79,7 +79,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     });
     final address = await locationService.getUserAddress();
     setState(() {
-      _userAddress = address ?? ['prayer.locationUnavailable'.tr()];
+      _userAddress = address ?? ['prayer_location_unavailable'.tr()];
       _isLoading = false;
     });
   }
@@ -126,39 +126,39 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         .getPrayerResponseEntity(userPosition);
     prayers = [
       PrayerListItem(
-        'prayer.fajr'.tr(),
+        'prayer_fajr'.tr(),
         _prayerTimes!.timings.fajr,
-        'prayer.dawnPrayer'.tr(),
+        'prayer_dawn_prayer'.tr(),
         Icons.wb_twilight,
       ),
       PrayerListItem(
-        'prayer.sunrise'.tr(),
+        'prayer_sunrise'.tr(),
         _prayerTimes!.timings.sunrise,
-        'prayer.sunriseNoPrayer'.tr(),
+        'prayer_sunrise_no_prayer'.tr(),
         Icons.wb_sunny,
       ),
       PrayerListItem(
-        'prayer.dhuhr'.tr(),
+        'prayer_dhuhr'.tr(),
         _prayerTimes!.timings.dhuhr,
-        'prayer.middayPrayer'.tr(),
+        'prayer_midday_prayer'.tr(),
         Icons.wb_sunny,
       ),
       PrayerListItem(
-        'prayer.asr'.tr(),
+        'prayer_asr'.tr(),
         _prayerTimes!.timings.asr,
-        'prayer.afternoonPrayer'.tr(),
+        'prayer_afternoon_prayer'.tr(),
         Icons.wb_sunny,
       ),
       PrayerListItem(
-        'prayer.maghrib'.tr(),
+        'prayer_maghrib'.tr(),
         _prayerTimes!.timings.maghrib,
-        'prayer.sunsetPrayer'.tr(),
+        'prayer_sunset_prayer'.tr(),
         Icons.wb_twilight,
       ),
       PrayerListItem(
-        'prayer.isha'.tr(),
+        'prayer_isha'.tr(),
         _prayerTimes!.timings.isha,
-        'prayer.nightPrayer'.tr(),
+        'prayer_night_prayer'.tr(),
         Icons.nightlight,
       ),
     ];
@@ -193,8 +193,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         final minutes = remainingMinutes % 60;
 
         String remaining = '';
-        if (hours > 0) remaining += '$hours${'prayer.hours'.tr()} ';
-        remaining += '$minutes${'prayer.minutes'.tr()}';
+        if (hours > 0) remaining += '$hours${'prayer_hours'.tr()} ';
+        remaining += '$minutes${'prayer_minutes'.tr()}';
 
         setState(() {
           _nextPrayer = NextPrayerInfo(
@@ -208,7 +208,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString(
           'next_prayer',
-          '${prayer.name} ${'prayer.in'.tr()} $remaining',
+          '${prayer.name} ${'prayer_in'.tr()} $remaining',
         );
 
         return;
@@ -222,10 +222,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
 
     setState(() {
       _nextPrayer = NextPrayerInfo(
-        name: 'prayer.fajr'.tr(),
+        name: 'prayer_fajr'.tr(),
         time: _prayerTimes!.timings.fajr,
         remaining:
-            '$hours${'prayer.hours'.tr()} $minutes${'prayer.minutes'.tr()}',
+            '$hours${'prayer_hours'.tr()} $minutes${'prayer_minutes'.tr()}',
       );
     });
 
@@ -233,7 +233,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
       'next_prayer',
-      '${'prayer.fajr'.tr()} ${'prayer.in'.tr()} $hours${'prayer.hours'.tr()} $minutes${'prayer.minutes'.tr()}',
+      '${'prayer_fajr'.tr()} ${'prayer_in'.tr()} $hours${'prayer_hours'.tr()} $minutes${'prayer_minutes'.tr()}',
     );
   }
 
@@ -248,7 +248,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         _userAddress!.length >= 2 &&
         _userAddress![1] != null &&
         _userAddress![1] != 'null' &&
-        _userAddress![1] != 'prayer.locationUnavailable'.tr() &&
+        _userAddress![1] != 'prayer_location_unavailable'.tr() &&
         _userAddress![1]!.trim().isNotEmpty;
 
     return Scaffold(
@@ -345,7 +345,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'navigation.prayerTimes'.tr(),
+                  'navigation_prayer_times'.tr(),
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
@@ -355,7 +355,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                   ),
                 ),
                 Text(
-                  '${'common.today'.tr()} • ${DateFormat('EEEE, MMMM d').format(DateTime.now())}',
+                  '${'common_today'.tr()} • ${DateFormat('EEEE, MMMM d', context.locale.toString()).format(DateTime.now())}',
                   style: TextStyle(
                     fontSize: 14,
                     color: isDark
@@ -391,7 +391,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         _userAddress!.length >= 2 &&
         _userAddress![1] != null &&
         _userAddress![1] != 'null' &&
-        _userAddress![1] != 'prayer.locationUnavailable'.tr() &&
+        _userAddress![1] != 'prayer_location_unavailable'.tr() &&
         _userAddress![1]!.trim().isNotEmpty;
 
     // Debug logging
@@ -460,12 +460,16 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.location_off, color: Colors.white, size: 20),
-                      SizedBox(width: 12),
+                      const Icon(
+                        Icons.location_off,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'prayer.locationAccessRequired'.tr(),
-                          style: TextStyle(
+                          'prayer_location_access_required'.tr(),
+                          style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
                             fontSize: 16,
@@ -476,7 +480,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'prayer.enableLocationMessage'.tr(),
+                    'prayer_enable_location_message'.tr(),
                     style: TextStyle(
                       color: Colors.white.withAlpha(204),
                       fontSize: 12,
@@ -495,7 +499,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                         }
                       },
                       icon: const Icon(Icons.location_on, size: 16),
-                      label: Text('prayer.enableLocationButton'.tr()),
+                      label: Text(
+                        'prayer_enable_location_button'.tr(),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white,
                         foregroundColor: const Color(0xFFEF4444),
@@ -538,7 +548,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
             ),
             const SizedBox(height: 8),
             Text(
-              'prayer.nextPrayerName'.tr(
+              'prayer_next_prayer_name'.tr(
                 namedArgs: {"name": _nextPrayer!.name},
               ),
               style: const TextStyle(
@@ -566,7 +576,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                 border: Border.all(color: Colors.white.withAlpha(77)),
               ),
               child: Text(
-                '${'prayer.in'.tr()} ${_nextPrayer!.remaining}',
+                '${'prayer_in'.tr()} ${_nextPrayer!.remaining}',
                 style: const TextStyle(color: Colors.white, fontSize: 12),
               ),
             ),
@@ -632,7 +642,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
           ),
           const SizedBox(height: 16),
           Text(
-            'prayer.loading'.tr(),
+            'prayer_loading'.tr(),
             style: TextStyle(color: isDark ? Colors.white70 : Colors.black54),
           ),
         ],
@@ -802,9 +812,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                 ),
                 child: Text(
                   isNext
-                      ? 'prayer.next'.tr()
+                      ? 'prayer_next'.tr()
                       : isPassed
-                      ? 'prayer.passed'.tr()
+                      ? 'prayer_passed'.tr()
                       : '',
                   style: TextStyle(
                     fontSize: 10,

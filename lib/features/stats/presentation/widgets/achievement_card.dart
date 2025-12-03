@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/features/stats/data/models/achievement.dart';
 import 'package:furqan/features/stats/data/models/user_achievement.dart';
 import 'package:iconsax/iconsax.dart';
@@ -17,6 +19,7 @@ class AchievementCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isUnlocked = userAchievement.unlocked;
+    final isArabic = context.watch<LocaleCubit>().isArabic;
 
     return Container(
       decoration: BoxDecoration(
@@ -102,7 +105,7 @@ class AchievementCard extends StatelessWidget {
             const SizedBox(height: 12),
             // Achievement Title
             Text(
-              achievement.title,
+              isArabic ? achievement.titleAr : achievement.title,
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: isUnlocked ? FontWeight.w700 : FontWeight.w600,
@@ -117,7 +120,7 @@ class AchievementCard extends StatelessWidget {
             const SizedBox(height: 6),
             // Achievement Description
             Text(
-              achievement.description,
+              isArabic ? achievement.descriptionAr : achievement.description,
               style: TextStyle(
                 fontSize: 12,
                 color: isUnlocked

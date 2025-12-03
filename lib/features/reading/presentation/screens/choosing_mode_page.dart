@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/themes/theme_system.dart';
@@ -29,13 +30,15 @@ class _ChoosingModePageState extends State<ChoosingModePage> {
           const Text("🎧", style: TextStyle(fontSize: 100)),
           const Gap(10),
           Text(
-            "Choose Your Mode",
+            "reading_choose_mode_title".tr(),
             style: Theme.of(context).textTheme.displayMedium,
             textAlign: TextAlign.center,
           ),
           const Gap(10),
           Text(
-            "How would you like to experience Surah ${widget.surahName}?",
+            "reading_choose_mode_desc".tr(
+              namedArgs: {"surah": widget.surahName},
+            ),
             style: Theme.of(context).textTheme.bodyMedium,
             textAlign: TextAlign.center,
           ),
@@ -86,11 +89,11 @@ class _ChoosingModePageState extends State<ChoosingModePage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              "Reading Mode",
+                              "reading_reading_mode".tr(),
                               style: Theme.of(context).textTheme.headlineSmall,
                             ),
                             Text(
-                              "Read at your own pace with\ntranslations",
+                              "reading_mode_read_desc".tr(),
                               style: Theme.of(context).textTheme.bodyMedium,
                             ),
                           ],
@@ -153,11 +156,11 @@ class _ChoosingModePageState extends State<ChoosingModePage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              "Listening Mode",
+                              "reading_listening_mode".tr(),
                               style: Theme.of(context).textTheme.headlineSmall,
                             ),
                             Text(
-                              "Listen to the complete Surah\nrecitation",
+                              "reading_mode_listen_desc".tr(),
                               style: Theme.of(context).textTheme.bodyMedium,
                             ),
                           ],
@@ -183,7 +186,7 @@ class _ChoosingModePageState extends State<ChoosingModePage> {
                       vertical: 8,
                     ),
                     child: Text(
-                      "Back to Surah Selection",
+                      "reading_back_to_selection".tr(),
                       style: Theme.of(context).textTheme.titleSmall,
                     ),
                   ),

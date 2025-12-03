@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/features/settings/presentation/widgets/glass_card.dart';
 import 'package:furqan/features/settings/presentation/widgets/section_header.dart';
@@ -42,12 +43,12 @@ class AudioLanguageSection extends StatelessWidget {
           SectionHeader(
             isDark: isDark,
             icon: Iconsax.volume_high5,
-            title: 'Audio & Language',
+            title: 'settings_audio_language_title'.tr(),
           ),
           const SizedBox(height: 16),
           SelectSetting(
             isDark: isDark,
-            label: 'Default Reciter',
+            label: 'settings_audio_language_default_reciter'.tr(),
             value: selectedReciterId,
             options: reciters,
             onChanged: onReciterChanged,
@@ -55,7 +56,7 @@ class AudioLanguageSection extends StatelessWidget {
           const Divider(height: 24),
           SelectSetting(
             isDark: isDark,
-            label: 'Interface Language',
+            label: 'settings_audio_language_interface_language'.tr(),
             value: language,
             options: availableLanguages,
             onChanged: onLanguageChanged,
@@ -63,14 +64,14 @@ class AudioLanguageSection extends StatelessWidget {
           const Divider(height: 24),
           ToggleSettings(
             isDark: isDark,
-            label: 'Auto Play Next Ayah',
+            label: 'settings_audio_language_auto_play_next'.tr(),
             value: autoPlay,
             onChanged: onAutoPlayChanged,
           ),
           const Divider(height: 24),
           ToggleSettings(
             isDark: isDark,
-            label: 'Show Translation',
+            label: 'settings_audio_language_show_translation'.tr(),
             value: showTranslation,
             onChanged: onShowTranslationChanged,
           ),

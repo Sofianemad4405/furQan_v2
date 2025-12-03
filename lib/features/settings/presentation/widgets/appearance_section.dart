@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
@@ -30,17 +31,17 @@ class AppearanceSection extends StatelessWidget {
           SectionHeader(
             isDark: isDark,
             icon: isDark ? Iconsax.moon5 : Iconsax.sun_15,
-            title: 'Appearance',
+            title: 'settings_appearance_title'.tr(),
           ),
           const Gap(16),
           SelectSetting(
             isDark: isDark,
-            label: 'Theme',
+            label: 'settings_appearance_theme'.tr(),
             value: theme,
-            options: const {
-              'light': 'Light Mode',
-              'dark': 'Dark Mode',
-              'auto': 'Auto (System)',
+            options: {
+              'light': 'settings_appearance_light_mode'.tr(),
+              'dark': 'settings_appearance_dark_mode'.tr(),
+              'auto': 'settings_appearance_auto_mode'.tr(),
             },
             onChanged: (value) {
               context.read<ThemeCubit>().changeTheme(value);
@@ -49,23 +50,23 @@ class AppearanceSection extends StatelessWidget {
           const Divider(height: 24),
           SelectSetting(
             isDark: isDark,
-            label: 'Font Size',
+            label: 'settings_appearance_font_size'.tr(),
             value: fontSize,
-            options: const {
-              'small': 'Small',
-              'medium': 'Medium',
-              'large': 'Large',
+            options: {
+              'small': 'settings_small'.tr(),
+              'medium': 'settings_medium'.tr(),
+              'large': 'settings_large'.tr(),
             },
             onChanged: (value) {},
           ),
           const Divider(height: 24),
           SelectSetting(
             isDark: isDark,
-            label: 'Arabic Font',
+            label: 'settings_appearance_arabic_font'.tr(),
             value: arabicFont,
-            options: const {
-              'amiri': 'Amiri',
-              'scheherazade': 'Scheherazade New',
+            options: {
+              'amiri': 'settings_amiri'.tr(),
+              'scheherazade': 'settings_appearance_scheherazade'.tr(),
             },
             onChanged: (value) {},
           ),

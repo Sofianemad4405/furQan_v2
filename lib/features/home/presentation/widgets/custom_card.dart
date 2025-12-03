@@ -26,7 +26,10 @@ class CustomCard extends StatelessWidget {
           end: Alignment.bottomRight,
         ),
         border: Border.all(color: border, width: 1.5),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(16),
+          bottomRight: Radius.circular(16),
+        ),
       ),
       child: Column(
         // mainAxisSize: MainAxisSize.min,

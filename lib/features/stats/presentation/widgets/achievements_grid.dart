@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:furqan/features/home/presentation/widgets/custom_container.dart';
 import 'package:furqan/features/stats/data/models/achievement.dart';
 import 'package:furqan/features/stats/data/models/user_achievement.dart';
@@ -30,7 +31,7 @@ class AchievementsGrid extends StatelessWidget {
                 const Icon(Icons.emoji_events, size: 20),
                 const SizedBox(width: 8),
                 Text(
-                  'Achievements',
+                  'stats_achievements'.tr(),
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,

@@ -1,7 +1,8 @@
 import 'dart:math' hide log;
-import 'dart:ui';
+import 'dart:ui' as ui;
 
 import 'package:audio_video_progress_bar/audio_video_progress_bar.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
@@ -229,14 +230,14 @@ class _ListeningToSurahState extends State<ListeningToSurah>
               Column(
                 children: [
                   Text(
-                    "Listening Mode",
+                    "reading_listening_mode".tr(),
                     style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                       color: const Color(0xff00B590),
                     ),
                   ),
                   const Gap(5),
                   Text(
-                    "Immerse yourself in Quranic recitation Melodic",
+                    "reading_immerse".tr(),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
@@ -276,7 +277,7 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                                   children: [
                                     const Gap(10),
                                     Text(
-                                      "Select Surah",
+                                      "reading_select_surah".tr(),
                                       style: Theme.of(
                                         context,
                                       ).textTheme.titleLarge,
@@ -366,7 +367,7 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                               animation: _surahNoSlideAnimation,
                               builder: (context, child) {
                                 return Transform.translate(
-                                  offset: Offset(
+                                  offset: ui.Offset(
                                     _surahNoSlideAnimation.value,
                                     0,
                                   ),
@@ -433,7 +434,7 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                               children: [
                                 const Gap(20),
                                 Text(
-                                  "Select Reciter",
+                                  "reading_select_reciter".tr(),
                                   style: Theme.of(context).textTheme.titleLarge,
                                 ),
                                 const Gap(20),
@@ -572,7 +573,7 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                                             .textTheme
                                             .bodyMedium
                                             ?.copyWith(fontFamily: "Amiri"),
-                                        textDirection: TextDirection.rtl,
+                                        textDirection: ui.TextDirection.rtl,
                                       ),
                                       const Gap(5),
                                       const Icon(
@@ -682,7 +683,7 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
                       IconButton(
-                        tooltip: "Previous Surah",
+                        tooltip: "reading_previous_surah".tr(),
                         onPressed: () {
                           previousSurah();
                         },
@@ -695,7 +696,7 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                         ),
                       ),
                       IconButton(
-                        tooltip: "Back 15s",
+                        tooltip: "reading_back_15s".tr(),
                         onPressed: () {
                           player.seek(
                             player.position - const Duration(seconds: 15),
@@ -753,7 +754,7 @@ class _ListeningToSurahState extends State<ListeningToSurah>
 
                       //next
                       IconButton(
-                        tooltip: "Forward 15s",
+                        tooltip: "reading_forward_15s".tr(),
                         onPressed: () {
                           player.seek(
                             player.position + const Duration(seconds: 15),
@@ -770,7 +771,7 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                         ),
                       ),
                       IconButton(
-                        tooltip: "Next Surah",
+                        tooltip: "reading_next_surah".tr(),
                         onPressed: () {
                           nextSurah();
                         },
@@ -807,7 +808,7 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                           ),
                           const Spacer(),
                           Text(
-                            "Ayahs",
+                            "reading_ayahs".tr(),
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                         ],
@@ -832,7 +833,7 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                           ),
                           const Spacer(),
                           Text(
-                            "Duration",
+                            "reading_duration".tr(),
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                         ],
@@ -855,7 +856,7 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                           ),
                           const Spacer(),
                           Text(
-                            "Type",
+                            "reading_type".tr(),
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                         ],
@@ -879,7 +880,7 @@ Widget buildBlurredSheet({
   required Color color,
 }) {
   return BackdropFilter(
-    filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+    filter: ui.ImageFilter.blur(sigmaX: 5, sigmaY: 5),
     child: Container(
       decoration: BoxDecoration(
         color: color,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:furqan/features/reading/presentation/widgets/session_stats.dart';
 import 'package:furqan/features/stats/data/utils/helpers.dart';
 import 'package:gap/gap.dart';
@@ -27,10 +28,10 @@ class _AllSessionStatsState extends State<AllSessionStats> {
           Expanded(
             child: SessionStats(
               icon: const Icon(Icons.alarm, color: Color(0xff598BF3), size: 15),
-              title: 'Reading\nTime',
+              title: 'reading_reading_time'.tr(),
               iconColor: const Color(0xff598BF3),
               topColumn: Text(
-                formatTime(widget.seconds),
+                formatSessionTime(widget.seconds),
                 style: Theme.of(context).textTheme.titleMedium,
                 textAlign: TextAlign.center,
               ),
@@ -44,7 +45,7 @@ class _AllSessionStatsState extends State<AllSessionStats> {
                 color: Color(0xff27A57A),
                 size: 20,
               ),
-              title: 'Ayahs\nRead',
+              title: 'reading_ayahs_read'.tr(),
               iconColor: const Color(0xff27A57A),
               topColumn: Text(
                 widget.ayahsRead.toString(),
@@ -58,7 +59,7 @@ class _AllSessionStatsState extends State<AllSessionStats> {
               icon: Center(
                 child: Text("✨", style: Theme.of(context).textTheme.bodyMedium),
               ),
-              title: 'Hasanat',
+              title: 'reading_hasanat'.tr(),
               iconColor: const Color(0xffDDB557),
               topColumn: Text(
                 "${widget.ayahsRead * 10}",

@@ -1,3 +1,5 @@
+import 'package:furqan/features/user_data/models/daily_challenge_model.dart';
+
 const String baseUrl = "https://quranapi.pages.dev/api";
 const String tafsirBaseUrl = "http://api.quran-tafseer.com";
 const String dhikrBaseUrl = "https://ahegazy.github.io/muslimKit/json";
