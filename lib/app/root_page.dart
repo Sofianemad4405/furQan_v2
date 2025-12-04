@@ -82,6 +82,8 @@ class _RootPageState extends State<RootPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Listen to locale changes to rebuild all child widgets
+    context.watch<LocaleCubit>();
     // final canPop = _navKeys[_currentIndex].currentState?.canPop() ?? false;
     final isDark = context.watch<ThemeCubit>().isDarkMood();
 

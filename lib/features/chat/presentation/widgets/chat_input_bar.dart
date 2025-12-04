@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:iconsax/iconsax.dart';
@@ -28,11 +29,11 @@ class _ChatInputBarState extends State<ChatInputBar> {
       _controller.clear();
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          duration: Duration(seconds: 1),
+        SnackBar(
+          duration: const Duration(seconds: 1),
           content: Text(
-            'Please enter a message',
-            style: TextStyle(color: Colors.white),
+            'chat_enter_message'.tr(),
+            style: const TextStyle(color: Colors.white),
           ),
         ),
       );
@@ -67,7 +68,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
               child: IconButton(
                 icon: const Icon(Iconsax.image),
                 onPressed: widget.onSendImage,
-                tooltip: 'Send Image',
+                tooltip: 'chat_send_image_tooltip'.tr(),
               ),
             ),
             const Gap(5),
@@ -75,7 +76,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
               child: IconButton(
                 icon: const Icon(Iconsax.microphone_2),
                 onPressed: widget.onSendVoice,
-                tooltip: 'Record Voice',
+                tooltip: 'chat_send_voice_tooltip'.tr(),
               ),
             ),
             const Gap(5),
@@ -87,7 +88,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
                 textInputAction: TextInputAction.newline,
                 style: const TextStyle(fontSize: 16),
                 decoration: InputDecoration(
-                  hintText: 'Type a message...',
+                  hintText: 'chat_type_message'.tr(),
                   filled: true,
                   fillColor: Colors.grey.withOpacity(0.1),
                   contentPadding: const EdgeInsets.symmetric(

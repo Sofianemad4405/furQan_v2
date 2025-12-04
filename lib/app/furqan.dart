@@ -46,9 +46,8 @@ class _FurqanState extends State<Furqan> {
       builder: (context, localeState) {
         return BlocBuilder<ThemeCubit, ThemeMode>(
           builder: (context, themeState) {
-            // Force rebuild by using localeState in a key
+            // Locale change is handled by context.locale, no need to force rebuild
             return GetMaterialApp(
-              key: ValueKey(localeState.languageCode),
               localizationsDelegates: context.localizationDelegates,
               supportedLocales: context.supportedLocales,
               locale: context.locale,

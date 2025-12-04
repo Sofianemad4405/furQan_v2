@@ -231,7 +231,13 @@ class QuranAppTheme {
             borderRadius: BorderRadius.circular(12),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          textStyle: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            fontFamily: languageCode == 'ar'
+                ? 'IBM Plex Sans Arabic'
+                : 'Ubuntu',
+          ),
         ),
       ),
 
@@ -543,7 +549,13 @@ class QuranAppTheme {
             borderRadius: BorderRadius.circular(12),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          textStyle: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            fontFamily: languageCode == 'ar'
+                ? 'IBM Plex Sans Arabic'
+                : 'Ubuntu',
+          ),
         ),
       ),
 

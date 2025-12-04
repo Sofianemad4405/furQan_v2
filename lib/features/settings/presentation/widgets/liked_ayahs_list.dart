@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:furqan/core/models/external_models/verse_model.dart';
+import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart';
@@ -60,13 +61,14 @@ class _LikedAyahsListState extends State<LikedAyahsList> {
     });
   }
 
-  String _formatDate(DateTime date) {
+  String _formatDate(DateTime date, bool isArabic) {
     final now = DateTime.now();
     final difference = now.difference(date).inDays;
 
-    if (difference == 0) return 'Today';
-    if (difference == 1) return 'Yesterday';
-    if (difference < 7) return '$difference days ago';
+    if (difference == 0) return 'date_today'.tr();
+    if (difference == 1) return 'date_yesterday'.tr();
+    if (difference < 7)
+      return 'date_days_ago'.tr(namedArgs: {'count': difference.toString()});
     return '${date.day}/${date.month}/${date.year}';
   }
 
@@ -146,7 +148,7 @@ class _LikedAyahsListState extends State<LikedAyahsList> {
                   onPressed: () => setState(() => _showClearDialog = true),
                   icon: const Icon(Icons.delete, size: 16, color: Colors.red),
                   label: Text(
-                    'clear_all'.tr(),
+                    'settings_liked_ayahs_clear_all'.tr(),
                     style: const TextStyle(color: Colors.red),
                   ),
                 ),
@@ -202,12 +204,21 @@ class _LikedAyahsListState extends State<LikedAyahsList> {
                                   color: Colors.pink,
                                 ),
                                 const SizedBox(width: 4),
-                                Text(
-                                  "${ayah.surahName} • ${ayah.ayahNo}",
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    color: Colors.pink,
-                                  ),
+                                Builder(
+                                  builder: (context) {
+                                    final isArabic = context
+                                        .watch<LocaleCubit>()
+                                        .isArabic;
+                                    return Text(
+                                      isArabic
+                                          ? "${ayah.surahNameArabic} • ${ayah.ayahNo}"
+                                          : "${ayah.surahName} • ${ayah.ayahNo}",
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        color: Colors.pink,
+                                      ),
+                                    );
+                                  },
                                 ),
                               ],
                             ),

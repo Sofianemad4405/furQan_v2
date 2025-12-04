@@ -59,6 +59,20 @@ class UserDataController implements UserControllerAbstract {
     }
   }
 
+  Future<void> updateUserDailyChallengeProgress(
+    String challengeId,
+    int newCompleted,
+  ) async {
+    try {
+      await _userProgressService.updateUserDailyChallengeProgress(
+        challengeId,
+        newCompleted,
+      );
+    } catch (e) {
+      throw Exception('Failed to update challenge progress: $e');
+    }
+  }
+
   @override
   Future<List<UserAchievement>> getUserAchievements(String userId) async {
     try {

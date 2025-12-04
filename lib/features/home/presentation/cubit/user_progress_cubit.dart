@@ -116,7 +116,7 @@ class UserProgressCubit extends Cubit<UserProgresState> {
     );
   }
 
-  Map<String, dynamic> _pendingUpdates = {};
+  final Map<String, dynamic> _pendingUpdates = {};
 
   Future<void> updateUserData(Map<String, dynamic> updates) async {
     if (userId == null) return;
@@ -325,6 +325,29 @@ class UserProgressCubit extends Cubit<UserProgresState> {
 
   Future<List<UserDailyChallenge>> getUserDailyChallengesProgress() async {
     return await _userDataController.getUserDailyChallengesProgress(userId!);
+  }
+
+  Future<void> updateUserDailyChallengeProgress(
+    String challengeId,
+    int newCompleted,
+  ) async {
+    try {
+      // Update in Supabase
+      await _userDataController.updateUserDailyChallengeProgress(
+        challengeId,
+        newCompleted,
+      );
+
+      // Reload user data to get fresh challenge progress
+      await loadUserData();
+    } catch (e) {
+      log('Error updating challenge progress: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> loadUserData() async {
+    await loadUserProgress();
   }
 
   // TODO: Update to use UserMetadata service
