@@ -34,8 +34,6 @@ class _StatsScreenState extends State<StatsScreen>
   // List<Achievement> achievements = [];
   // List<UserAchievement> userAchievements = [];
 
-  List<WeeklyProgress> _weeklyProgress = [];
-
   @override
   void initState() {
     super.initState();

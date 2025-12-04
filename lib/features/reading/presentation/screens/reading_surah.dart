@@ -204,19 +204,34 @@ class _ReadingSurahState extends State<ReadingSurah> {
                         },
                       ),
                       const SizedBox(width: 8),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            "reading_reading_mode".tr(),
-                            style: Theme.of(context).textTheme.headlineLarge
-                                ?.copyWith(color: const Color(0xff00B590)),
-                          ),
-                          Text(
-                            "reading_read_complete_surah".tr(),
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                        ],
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xff00B590).withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(
+                          Icons.menu_book_rounded,
+                          color: Color(0xff00B590),
+                          size: 32,
+                        ),
+                      ),
+                      const Gap(12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "reading_reading_mode".tr(),
+                              style: Theme.of(context).textTheme.headlineLarge
+                                  ?.copyWith(color: const Color(0xff00B590)),
+                            ),
+                            Text(
+                              "reading_read_complete_surah".tr(),
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),

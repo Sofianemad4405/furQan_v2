@@ -124,7 +124,7 @@ class _ChatPageState extends State<ChatPage> {
                   child: messages.isEmpty
                       ? Center(
                           child: Text(
-                            'chat.noMessages'.tr(),
+                            'chat_noMessages'.tr(),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 16,
@@ -171,7 +171,7 @@ class _ChatPageState extends State<ChatPage> {
                                           ),
                                           const SizedBox(width: 8),
                                           Text(
-                                            'chat.typing'.tr(),
+                                            'chat_typing'.tr(),
                                             style: TextStyle(
                                               color: Colors.grey.shade600,
                                             ),

@@ -5,6 +5,8 @@ import 'package:audio_video_progress_bar/audio_video_progress_bar.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/themes/cubit/locale_cubit.dart';
+import 'package:furqan/core/utils/number_formatter.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:furqan/core/entities/surah_entity.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
@@ -219,6 +221,7 @@ class _ListeningToSurahState extends State<ListeningToSurah>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ///Heading
+          const Gap(16),
           Row(
             children: [
               IconButton(
@@ -227,20 +230,35 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                 },
                 icon: const Icon(Icons.arrow_back),
               ),
-              Column(
-                children: [
-                  Text(
-                    "reading_listening_mode".tr(),
-                    style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                      color: const Color(0xff00B590),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xff00B590).withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.headphones_rounded,
+                  color: Color(0xff00B590),
+                  size: 32,
+                ),
+              ),
+              const Gap(12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "reading_listening_mode".tr(),
+                      style: Theme.of(context).textTheme.headlineLarge
+                          ?.copyWith(color: const Color(0xff00B590)),
                     ),
-                  ),
-                  const Gap(5),
-                  Text(
-                    "reading_immerse".tr(),
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ],
+                    const Gap(5),
+                    Text(
+                      "reading_immerse".tr(),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -333,22 +351,42 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                                               subtitle: Row(
                                                 children: [
                                                   Text(
-                                                    "${surahs[index].totalAyah} Ayahs  •  ",
+                                                    "reading_ayah_count".tr(
+                                                      namedArgs: {
+                                                        "count":
+                                                            context
+                                                                .watch<
+                                                                  LocaleCubit
+                                                                >()
+                                                                .isArabic
+                                                            ? NumberFormatter.toArabicNumbers(
+                                                                surahs[index]
+                                                                    .totalAyah
+                                                                    .toString(),
+                                                              )
+                                                            : surahs[index]
+                                                                  .totalAyah
+                                                                  .toString(),
+                                                      },
+                                                    ),
                                                   ),
+                                                  const Text("  •  "),
                                                   Text(
-                                                    surahs[index]
-                                                        .revelationPlace,
+                                                    _getRevelationPlaceText(
+                                                      surahs[index]
+                                                          .revelationPlace,
+                                                      context
+                                                          .watch<LocaleCubit>()
+                                                          .isArabic,
+                                                    ),
                                                   ),
                                                 ],
                                               ),
                                               trailing: Text(
                                                 surahs[index].surahNameArabic,
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .bodyLarge
-                                                    ?.copyWith(
-                                                      fontFamily: "Amiri",
-                                                    ),
+                                                style: Theme.of(
+                                                  context,
+                                                ).textTheme.bodyLarge,
                                               ),
                                             ),
                                           );
@@ -375,7 +413,11 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                                 );
                               },
                               child: Text(
-                                currentPlayingSurah!.surahNo.toString(),
+                                context.watch<LocaleCubit>().isArabic
+                                    ? NumberFormatter.toArabicNumbers(
+                                        currentPlayingSurah!.surahNo.toString(),
+                                      )
+                                    : currentPlayingSurah!.surahNo.toString(),
                                 style: const TextStyle(
                                   fontSize: 32,
                                   fontWeight: FontWeight.bold,
@@ -384,21 +426,35 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                               ),
                             ),
                             const Gap(20),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  currentPlayingSurah!.surahName,
-                                  style: Theme.of(
-                                    context,
-                                  ).textTheme.titleMedium,
-                                ),
-                                Text(
-                                  currentPlayingSurah!.surahNameArabicLong,
-                                  style: Theme.of(context).textTheme.bodyMedium
-                                      ?.copyWith(fontFamily: "Amiri"),
-                                ),
-                              ],
+                            Builder(
+                              builder: (context) {
+                                final isArabic = context
+                                    .watch<LocaleCubit>()
+                                    .isArabic;
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                      isArabic
+                                          ? currentPlayingSurah!
+                                                .surahNameArabicLong
+                                          : currentPlayingSurah!.surahName,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.titleMedium,
+                                    ),
+                                    Text(
+                                      isArabic
+                                          ? currentPlayingSurah!.surahName
+                                          : currentPlayingSurah!
+                                                .surahNameArabicLong,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.bodyMedium,
+                                    ),
+                                  ],
+                                );
+                              },
                             ),
                             const Gap(10),
                             const Icon(Icons.keyboard_arrow_down_rounded),
@@ -503,10 +559,9 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                                             reciterMapper(
                                               reciters.values.toList()[index],
                                             ),
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodyMedium
-                                                ?.copyWith(fontFamily: "Amiri"),
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.bodyMedium,
                                           ),
                                         ),
                                       );
@@ -569,10 +624,9 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                                     children: [
                                       Text(
                                         reciterMapper(currentReciter),
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodyMedium
-                                            ?.copyWith(fontFamily: "Amiri"),
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.bodyMedium,
                                         textDirection: ui.TextDirection.rtl,
                                       ),
                                       const Gap(5),
@@ -582,7 +636,7 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                                     ],
                                   ),
                                   Text(
-                                    "Kuwait • Melodic",
+                                    "reading_reciter_style".tr(),
                                     style: Theme.of(
                                       context,
                                     ).textTheme.bodySmall,
@@ -610,7 +664,16 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                             builder: (context, asyncSnapshot) {
                               final position =
                                   asyncSnapshot.data ?? Duration.zero;
-                              return Text(formatDuration(position));
+                              final formattedDuration = formatDuration(
+                                position,
+                              );
+                              return Text(
+                                context.watch<LocaleCubit>().isArabic
+                                    ? NumberFormatter.toArabicNumbers(
+                                        formattedDuration,
+                                      )
+                                    : formattedDuration,
+                              );
                             },
                           ),
                         ],
@@ -633,44 +696,60 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                             builder: (context, asyncSnapshot) {
                               final position =
                                   asyncSnapshot.data ?? Duration.zero;
+                              final percentage = max(
+                                0,
+                                ((position.inSeconds /
+                                        (currentSurahDuration?.inSeconds ??
+                                            1)) *
+                                    100),
+                              ).toStringAsFixed(2);
                               return Text(
-                                "${max(0, ((position.inSeconds / (currentSurahDuration?.inSeconds ?? 1)) * 100)).toStringAsFixed(2)}%",
+                                context.watch<LocaleCubit>().isArabic
+                                    ? "${NumberFormatter.toArabicNumbers(percentage)}٪"
+                                    : "$percentage%",
                               );
                             },
                           ),
                         ),
                       ),
-                      Text(
-                        formatDuration(currentSurahDuration ?? Duration.zero),
+                      Builder(
+                        builder: (context) {
+                          final formattedDuration = formatDuration(
+                            currentSurahDuration ?? Duration.zero,
+                          );
+                          return Text(
+                            context.watch<LocaleCubit>().isArabic
+                                ? NumberFormatter.toArabicNumbers(
+                                    formattedDuration,
+                                  )
+                                : formattedDuration,
+                          );
+                        },
                       ),
                     ],
                   ),
                   const Gap(10),
 
                   ///Linear progress indicator
-                  StreamBuilder<Duration?>(
-                    stream: player.durationStream,
-                    builder: (context, snapshot) {
-                      final duration = snapshot.data ?? Duration.zero;
-                      return StreamBuilder<Duration>(
-                        stream: player.positionStream,
-                        builder: (context, asyncSnapshot) {
-                          final position = asyncSnapshot.data ?? Duration.zero;
-                          return ProgressBar(
-                            progress: position,
-                            total: duration,
-                            progressBarColor: const Color(0xff007568),
-                            baseBarColor: Colors.grey.shade400,
-                            thumbColor: const Color(0xff007568),
-                            thumbRadius: 6,
-                            thumbGlowRadius: 2,
-                            timeLabelTextStyle: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
-                            onSeek: (duration) {
-                              player.seek(duration);
-                            },
-                          );
+                  StreamBuilder<Duration>(
+                    stream: player.positionStream,
+                    builder: (context, asyncSnapshot) {
+                      final position = asyncSnapshot.data ?? Duration.zero;
+                      final duration = currentSurahDuration ?? Duration.zero;
+                      return ProgressBar(
+                        progress: position,
+                        total: duration,
+                        progressBarColor: const Color(0xff007568),
+                        baseBarColor: Colors.grey.shade400,
+                        thumbColor: const Color(0xff007568),
+                        thumbRadius: 6,
+                        thumbGlowRadius: 2,
+                        timeLabelTextStyle: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurface,
+                        ),
+                        timeLabelLocation: TimeLabelLocation.none,
+                        onSeek: (duration) {
+                          player.seek(duration);
                         },
                       );
                     },
@@ -801,10 +880,18 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text(
-                            "${currentPlayingSurah!.totalAyah}",
-                            style: Theme.of(context).textTheme.bodyLarge
-                                ?.copyWith(color: const Color(0xff00B590)),
+                          Builder(
+                            builder: (context) {
+                              final ayahCount = currentPlayingSurah!.totalAyah
+                                  .toString();
+                              return Text(
+                                context.watch<LocaleCubit>().isArabic
+                                    ? NumberFormatter.toArabicNumbers(ayahCount)
+                                    : ayahCount,
+                                style: Theme.of(context).textTheme.bodyLarge
+                                    ?.copyWith(color: const Color(0xff00B590)),
+                              );
+                            },
                           ),
                           const Spacer(),
                           Text(
@@ -824,12 +911,21 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text(
-                            formatDuration(
-                              currentSurahDuration ?? const Duration(),
-                            ),
-                            style: Theme.of(context).textTheme.bodyLarge
-                                ?.copyWith(color: const Color(0xff00B590)),
+                          Builder(
+                            builder: (context) {
+                              final formattedDuration = formatDuration(
+                                currentSurahDuration ?? const Duration(),
+                              );
+                              return Text(
+                                context.watch<LocaleCubit>().isArabic
+                                    ? NumberFormatter.toArabicNumbers(
+                                        formattedDuration,
+                                      )
+                                    : formattedDuration,
+                                style: Theme.of(context).textTheme.bodyLarge
+                                    ?.copyWith(color: const Color(0xff00B590)),
+                              );
+                            },
                           ),
                           const Spacer(),
                           Text(
@@ -849,10 +945,20 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text(
-                            currentPlayingSurah!.revelationPlace,
-                            style: Theme.of(context).textTheme.bodyLarge
-                                ?.copyWith(color: const Color(0xff00B590)),
+                          Builder(
+                            builder: (context) {
+                              final isArabic = context
+                                  .watch<LocaleCubit>()
+                                  .isArabic;
+                              return Text(
+                                _getRevelationPlaceText(
+                                  currentPlayingSurah!.revelationPlace,
+                                  isArabic,
+                                ),
+                                style: Theme.of(context).textTheme.bodyLarge
+                                    ?.copyWith(color: const Color(0xff00B590)),
+                              );
+                            },
                           ),
                           const Spacer(),
                           Text(
@@ -919,4 +1025,16 @@ String reciterMapper(String reciterInEng) {
     default:
       return "سفيان";
   }
+}
+
+String _getRevelationPlaceText(String place, bool isArabic) {
+  if (!isArabic) return place;
+
+  final lowerPlace = place.toLowerCase();
+  if (lowerPlace.contains('mecc') || lowerPlace.contains('makk')) {
+    return 'مكة';
+  } else if (lowerPlace.contains('madin') || lowerPlace.contains('medin')) {
+    return 'المدينة';
+  }
+  return place;
 }

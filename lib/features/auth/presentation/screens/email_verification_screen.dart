@@ -683,7 +683,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.auto_awesome, size: 16, color: _emerald500),
+          const Icon(Icons.auto_awesome, size: 16, color: _emerald500),
           const SizedBox(width: 8),
           Expanded(
             child: Text(

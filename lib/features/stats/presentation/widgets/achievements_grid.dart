@@ -49,16 +49,27 @@ class AchievementsGrid extends StatelessWidget {
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,
                 childAspectRatio: (height > 0 && width > 0)
-                    ? (height / width) * .3
+                    ? (height / width) * .4
                     : 1.0,
               ),
               itemCount: achievements.length,
               itemBuilder: (context, index) {
                 final achievement = achievements[index];
+                // Find matching user achievement by achievement_id
+                final userAchievement = userAchievements.firstWhere(
+                  (ua) => ua.achievementId == achievement.id,
+                  orElse: () => UserAchievement(
+                    id: 0,
+                    userId: '',
+                    achievementId: achievement.id,
+                    unlocked: false,
+                    unlockedAt: null,
+                  ),
+                );
                 return AchievementCard(
                   achievement: achievement,
                   isDark: isDark,
-                  userAchievement: userAchievements[index],
+                  userAchievement: userAchievement,
                 );
               },
             ),

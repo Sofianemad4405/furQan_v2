@@ -501,7 +501,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       icon: const Icon(Icons.location_on, size: 16),
                       label: Text(
                         'prayer_enable_location_button'.tr(),
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 14,
                         ),

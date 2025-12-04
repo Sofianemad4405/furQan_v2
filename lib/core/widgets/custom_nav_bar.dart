@@ -1,9 +1,9 @@
-import 'dart:ui';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:furqan/core/design/app_design_system.dart';
+import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/utils/constants_imgs.dart';
 import 'package:furqan/features/home/presentation/widgets/custom_container.dart';
@@ -24,6 +24,8 @@ class GlassBottomNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Listen to locale changes to rebuild when language is changed
+    context.watch<LocaleCubit>();
     final isDark = context.watch<ThemeCubit>().isDarkMood();
     final tabs = [
       {

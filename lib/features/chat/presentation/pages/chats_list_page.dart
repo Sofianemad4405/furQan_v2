@@ -5,7 +5,6 @@ import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/features/chat/domain/entities/chat_entity.dart';
 import 'package:furqan/features/chat/domain/repo/domain_chat_repo_abstract.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:intl/intl.dart';
 import '../cubit/chat_cubit.dart';
 import 'chat_page.dart';
 
@@ -65,13 +64,17 @@ class _ChatsListPageState extends State<ChatsListPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Row(children: [Text('chat.yourChats'.tr())]),
-        // actions: [
-        //   IconButton(icon: const Icon(Icons.search), onPressed: () {}),
-        //   IconButton(icon: const Icon(Icons.more_vert), onPressed: () {}),
-        // ],
-      ),
+      // appBar: AppBar(
+      //   title: Row(
+      //     children: [
+      //       Text('chat_yourChats'.tr(), style: const TextStyle(fontSize: 16)),
+      //     ],
+      //   ),
+      //   // actions: [
+      //   //   IconButton(icon: const Icon(Icons.search), onPressed: () {}),
+      //   //   IconButton(icon: const Icon(Icons.more_vert), onPressed: () {}),
+      //   // ],
+      // ),
       body: FutureBuilder<List<ChatEntity>>(
         future: _loadChats(),
         builder: (context, snapshot) {
@@ -93,13 +96,13 @@ class _ChatsListPageState extends State<ChatsListPage> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'chat.failedToLoad'.tr(),
+                    'chat_failedToLoad'.tr(),
                     style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
                   ),
                   const SizedBox(height: 8),
                   TextButton(
                     onPressed: () => setState(() {}),
-                    child: Text('chat.retry'.tr()),
+                    child: Text('chat_retry'.tr()),
                   ),
                 ],
               ),
@@ -117,7 +120,7 @@ class _ChatsListPageState extends State<ChatsListPage> {
                   Icon(Iconsax.message, size: 80, color: Colors.grey.shade300),
                   const SizedBox(height: 16),
                   Text(
-                    'chat.noChatsTitle'.tr(),
+                    'chat_noChatsTitle'.tr(),
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -126,7 +129,7 @@ class _ChatsListPageState extends State<ChatsListPage> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'chat.startNewChatHelp'.tr(),
+                    'chat_startNewChatHelp'.tr(),
                     style: TextStyle(fontSize: 14, color: Colors.grey.shade500),
                   ),
                 ],
@@ -151,11 +154,11 @@ class _ChatsListPageState extends State<ChatsListPage> {
                   ),
                 ),
                 title: Text(
-                  chat.title ?? 'chat.defaultTitle'.tr(),
+                  chat.title ?? 'chat_defaultTitle'.tr(),
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 subtitle: Text(
-                  '${'chat.created'.tr()} ${_formatDate(chat.createdAt)}',
+                  '${'chat_created'.tr()} ${_formatDate(chat.createdAt)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -183,11 +186,11 @@ class _ChatsListPageState extends State<ChatsListPage> {
       final difference = now.difference(date);
 
       if (difference.inDays == 0) {
-        return 'chat.today'.tr();
+        return 'date_today'.tr();
       } else if (difference.inDays == 1) {
-        return 'chat.yesterday'.tr();
+        return 'date_yesterday'.tr();
       } else if (difference.inDays < 7) {
-        return 'chat.daysAgo'.tr(
+        return 'date_days_ago'.tr(
           namedArgs: {'count': difference.inDays.toString()},
         );
       } else {

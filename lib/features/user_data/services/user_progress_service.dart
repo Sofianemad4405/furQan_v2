@@ -85,6 +85,16 @@ class UserProgressService implements UserProgressServiceAbstract {
     return result.map((e) => UserDailyChallenge.fromJson(e)).toList();
   }
 
+  Future<void> updateUserDailyChallengeProgress(
+    String challengeId,
+    int newCompleted,
+  ) async {
+    await supabase
+        .from('user_daily_challenges')
+        .update({'completed': newCompleted})
+        .eq('id', challengeId);
+  }
+
   @override
   Future<List<DailyChallengeModel>> fetchDailyChallenges() async {
     // 1. هات كل التشالنجز

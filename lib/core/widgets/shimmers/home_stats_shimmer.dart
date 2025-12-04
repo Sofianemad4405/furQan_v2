@@ -25,15 +25,15 @@ class HomeStatsShimmer extends StatelessWidget {
         color: Colors.grey.withOpacity(0.1),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Column(
+      child: const Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const ShimmerContainer(height: 24, width: 24, borderRadius: 8),
-          const SizedBox(height: 8),
-          const ShimmerContainer(height: 12, width: 60, borderRadius: 4),
-          const SizedBox(height: 4),
-          const ShimmerContainer(height: 20, width: 40, borderRadius: 4),
+          ShimmerContainer(height: 24, width: 24, borderRadius: 8),
+          SizedBox(height: 8),
+          ShimmerContainer(height: 12, width: 60, borderRadius: 4),
+          SizedBox(height: 4),
+          ShimmerContainer(height: 20, width: 40, borderRadius: 4),
         ],
       ),
     );

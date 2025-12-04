@@ -11,7 +11,7 @@ class ReadingSurahShimmer extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(
+          const SizedBox(
             height: 90,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -24,13 +24,13 @@ class ReadingSurahShimmer extends StatelessWidget {
               ],
             ),
           ),
-          Gap(30),
+          const Gap(30),
 
           // Bismillah
-          Center(
+          const Center(
             child: ShimmerContainer(height: 40, width: 200, borderRadius: 8),
           ),
-          Gap(30),
+          const Gap(30),
 
           // Verses
           ListView.separated(
@@ -39,18 +39,14 @@ class ReadingSurahShimmer extends StatelessWidget {
             itemCount: 5,
             separatorBuilder: (context, index) => const Gap(20),
             itemBuilder: (context, index) {
-              return Column(
+              return const Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // Verse header (number/actions)
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const ShimmerContainer(
-                        height: 30,
-                        width: 40,
-                        borderRadius: 15,
-                      ),
+                      ShimmerContainer(height: 30, width: 40, borderRadius: 15),
                       Row(
                         children: [
                           ShimmerContainer(
@@ -68,37 +64,29 @@ class ReadingSurahShimmer extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const Gap(10),
+                  Gap(10),
                   // Arabic Text
-                  const ShimmerContainer(
+                  ShimmerContainer(
                     height: 40,
                     width: double.infinity,
                     borderRadius: 8,
                   ),
-                  const Gap(8),
-                  const ShimmerContainer(
-                    height: 40,
-                    width: 250,
-                    borderRadius: 8,
-                  ),
-                  const Gap(16),
+                  Gap(8),
+                  ShimmerContainer(height: 40, width: 250, borderRadius: 8),
+                  Gap(16),
                   // Translation
-                  const ShimmerContainer(
+                  ShimmerContainer(
                     height: 16,
                     width: double.infinity,
                     borderRadius: 4,
                   ),
-                  const Gap(4),
-                  const ShimmerContainer(
-                    height: 16,
-                    width: 200,
-                    borderRadius: 4,
-                  ),
+                  Gap(4),
+                  ShimmerContainer(height: 16, width: 200, borderRadius: 4),
                 ],
               );
             },
           ),
-          Gap(50),
+          const Gap(50),
         ],
       ),
     );
