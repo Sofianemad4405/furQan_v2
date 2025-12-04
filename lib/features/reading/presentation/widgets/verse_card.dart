@@ -510,16 +510,16 @@ class _VerseCardState extends State<VerseCard> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      GestureDetector(
-                        onTap: () {},
-                        child: Icon(
+                      IconButton(
+                        onPressed: () {},
+                        icon: Icon(
                           Icons.ios_share_outlined,
                           color: state == ThemeMode.dark
                               ? Colors.white
                               : Colors.black,
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      // const SizedBox(width: 8),
 
                       ///like/unlike
                       IconButton(
@@ -549,12 +549,12 @@ class _VerseCardState extends State<VerseCard> {
                           ],
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      // const SizedBox(width: 8),
 
                       ///select reciter
-                      GestureDetector(
-                        onTap: () => _showReciterSheet(context),
-                        child: SvgPicture.asset(
+                      IconButton(
+                        onPressed: () => _showReciterSheet(context),
+                        icon: SvgPicture.asset(
                           "assets/svgs/microphone-svgrepo-com.svg",
                           height: 30,
                           width: 30,
@@ -567,9 +567,9 @@ class _VerseCardState extends State<VerseCard> {
                       const SizedBox(width: 8),
 
                       ///tafsir
-                      GestureDetector(
-                        onTap: () => _showTafsirDialog(context),
-                        child: SvgPicture.asset(
+                      IconButton(
+                        onPressed: () => _showTafsirDialog(context),
+                        icon: SvgPicture.asset(
                           "assets/svgs/bookopen-icon.svg",
                           colorFilter: ColorFilter.mode(
                             Theme.of(context).colorScheme.onSurface,

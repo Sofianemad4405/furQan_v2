@@ -32,9 +32,11 @@ class AchievementCard extends StatelessWidget {
                     : [const Color(0xFFD1FAE5), const Color(0xFFA7F3D0)],
               )
             : null,
-        color: !isUnlocked
-            ? (isDark ? Colors.grey[900] : Colors.grey[100])
-            : null,
+        // color: !isUnlocked
+        //     ? (isDark
+        //           ? const Color.fromARGB(255, 192, 38, 38)
+        //           : Colors.grey[100])
+        // : null,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isUnlocked
@@ -89,7 +91,7 @@ class AchievementCard extends StatelessWidget {
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
-                      Iconsax.tick_circle5,
+                      Iconsax.tick_circle,
                       color: Colors.white,
                       size: 16,
                     ),

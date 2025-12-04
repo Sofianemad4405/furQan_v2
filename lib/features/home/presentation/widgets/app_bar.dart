@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'dart:math' as math;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 
 /// Modern Glassmorphic App Bar for Quran App
@@ -105,6 +106,9 @@ class _ModernAppBarState extends State<ModernAppBar>
 
   @override
   Widget build(BuildContext context) {
+    // Listen to locale changes to rebuild when language is changed
+    context.watch<LocaleCubit>();
+
     return BlocBuilder<ThemeCubit, ThemeMode>(
       builder: (context, state) {
         final isDark = state == ThemeMode.dark;

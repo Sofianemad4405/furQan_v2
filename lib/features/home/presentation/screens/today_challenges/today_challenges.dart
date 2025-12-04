@@ -1,17 +1,17 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
-import 'package:furqan/features/home/presentation/models/challenge_model.dart';
+import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/features/home/presentation/screens/today_challenges/widgets/all_completed_card.dart';
-import 'package:furqan/features/home/presentation/screens/today_challenges/widgets/challenge_card.dart';
+import 'package:furqan/features/home/presentation/screens/today_challenges/widgets/challenge_card_synced.dart';
 import 'package:furqan/features/home/presentation/screens/today_challenges/widgets/challenges_header.dart';
 import 'package:furqan/features/home/presentation/screens/today_challenges/widgets/stat_card.dart';
 import 'package:furqan/features/home/presentation/screens/today_challenges/widgets/tips_card.dart';
+import 'package:furqan/features/user_data/models/user_daily_challenge.dart';
 import 'package:gap/gap.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'dart:convert';
 
 class DailyChallengesScreen extends StatefulWidget {
   const DailyChallengesScreen({super.key});
@@ -20,192 +20,28 @@ class DailyChallengesScreen extends StatefulWidget {
   State<DailyChallengesScreen> createState() => _DailyChallengesScreenState();
 }
 
-class _DailyChallengesScreenState extends State<DailyChallengesScreen>
-    with SingleTickerProviderStateMixin {
-  List<Challenge> _challenges = [];
-  int _totalHasanat = 0;
-  int _currentStreak = 0;
-  int _completedChallengesTotal = 0;
-  String? _completingChallengeId;
-  late AnimationController _animationController;
-
+class _DailyChallengesScreenState extends State<DailyChallengesScreen> {
   @override
   void initState() {
     super.initState();
-    _animationController = AnimationController(
-      duration: const Duration(milliseconds: 300),
-      vsync: this,
-    );
-    _initializeChallenges();
-    _loadUserData();
+    // Load/refresh challenges when screen loads
+    context.read<UserProgressCubit>().loadUserData();
   }
 
-  @override
-  void dispose() {
-    _animationController.dispose();
-    super.dispose();
+  int _getCompletedCount(List<UserDailyChallenge> userChallenges) {
+    return userChallenges
+        .where((uc) => uc.completed >= uc.challenge.target)
+        .length;
   }
 
-  void _initializeChallenges() {
-    _challenges = [
-      Challenge(
-        id: 'reading-1',
-        type: ChallengeType.reading,
-        title: 'challenges_read_one_surah',
-        description: 'challenges_description_read_one_surah',
-        current: 0,
-        target: 1,
-        reward: 50,
-        completed: false,
-      ),
-      Challenge(
-        id: 'duas-1',
-        type: ChallengeType.duas,
-        title: 'challenges_recite_duas',
-        description: 'challenges_description_recite_duas',
-        current: 0,
-        target: 5,
-        reward: 30,
-        completed: false,
-      ),
-      Challenge(
-        id: 'dhikr-1',
-        type: ChallengeType.dhikr,
-        title: 'challenges_complete_dhikr',
-        description: 'challenges_description_complete_dhikr',
-        current: 0,
-        target: 100,
-        reward: 40,
-        completed: false,
-      ),
-      Challenge(
-        id: 'charity-1',
-        type: ChallengeType.charity,
-        title: 'challenges_act_of_kindness',
-        description: 'challenges_description_act_of_kindness',
-        current: 0,
-        target: 1,
-        reward: 75,
-        completed: false,
-      ),
-      Challenge(
-        id: 'prayer-1',
-        type: ChallengeType.prayer,
-        title: 'challenges_pray_five_times',
-        description: 'challenges_description_pray_five_times',
-        current: 0,
-        target: 5,
-        reward: 100,
-        completed: false,
-      ),
-    ];
+  double _getCompletionRate(List<UserDailyChallenge> userChallenges) {
+    if (userChallenges.isEmpty) return 0;
+    return (_getCompletedCount(userChallenges) / userChallenges.length) * 100;
   }
 
-  Future<void> _loadUserData() async {
-    final prefs = await SharedPreferences.getInstance();
-    final today = DateTime.now().toString().split(' ')[0];
-
-    final challengesJson = prefs.getString('daily-challenges-$today');
-    if (challengesJson != null) {
-      final List<dynamic> decoded = json.decode(challengesJson);
-      setState(() {
-        _challenges = decoded.map((c) => Challenge.fromJson(c)).toList();
-      });
-    }
-
-    setState(() {
-      _totalHasanat = prefs.getInt('total_hasanat') ?? 0;
-      _currentStreak = prefs.getInt('current_streak') ?? 0;
-      _completedChallengesTotal =
-          prefs.getInt('completed_challenges_total') ?? 0;
-    });
-  }
-
-  Future<void> _saveChallenges() async {
-    final prefs = await SharedPreferences.getInstance();
-    final today = DateTime.now().toString().split(' ')[0];
-    final challengesJson = json.encode(
-      _challenges.map((c) => c.toJson()).toList(),
-    );
-    await prefs.setString('daily-challenges-$today', challengesJson);
-  }
-
-  Future<void> _updateUserStats() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('total_hasanat', _totalHasanat);
-    await prefs.setInt('current_streak', _currentStreak);
-    await prefs.setInt('completed_challenges_total', _completedChallengesTotal);
-  }
-
-  void _updateChallengeProgress(String challengeId, int amount) {
-    setState(() {
-      final index = _challenges.indexWhere((c) => c.id == challengeId);
-      if (index != -1) {
-        final challenge = _challenges[index];
-        challenge.current = (challenge.current + amount).clamp(
-          0,
-          challenge.target,
-        );
-
-        if (challenge.current >= challenge.target && !challenge.completed) {
-          challenge.completed = true;
-          _totalHasanat += challenge.reward;
-          _completedChallengesTotal++;
-
-          _animationController.forward().then(
-            (_) => _animationController.reverse(),
-          );
-
-          _showSuccessMessage(
-            'challenges.challengeCompletedMessage'.tr(
-              namedArgs: {
-                'title': challenge.title.tr(),
-                'reward': challenge.reward.toString(),
-              },
-            ),
-          );
-
-          if (_allChallengesCompleted()) {
-            _showAllCompletedDialog();
-            _totalHasanat += 50;
-          }
-        }
-
-        _saveChallenges();
-        _updateUserStats();
-      }
-    });
-  }
-
-  void _completeChallenge(String challengeId) {
-    final challenge = _challenges.firstWhere((c) => c.id == challengeId);
-    final remaining = challenge.target - challenge.current;
-    _updateChallengeProgress(challengeId, remaining);
-  }
-
-  bool _allChallengesCompleted() {
-    return _challenges.every((c) => c.completed);
-  }
-
-  int _getCompletedCount() {
-    return _challenges.where((c) => c.completed).length;
-  }
-
-  double _getCompletionRate() {
-    if (_challenges.isEmpty) return 0;
-    return (_getCompletedCount() / _challenges.length) * 100;
-  }
-
-  void _showSuccessMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Colors.green,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        duration: const Duration(seconds: 2),
-      ),
-    );
+  bool _allChallengesCompleted(List<UserDailyChallenge> userChallenges) {
+    if (userChallenges.isEmpty) return false;
+    return userChallenges.every((uc) => uc.completed >= uc.challenge.target);
   }
 
   void _showAllCompletedDialog() {
@@ -303,100 +139,116 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
   @override
   Widget build(BuildContext context) {
     final isDark = context.watch<ThemeCubit>().isDarkMood();
-    final completedCount = _getCompletedCount();
-    final completionRate = _getCompletionRate();
+    final isArabic = context.watch<LocaleCubit>().isArabic;
 
-    return SafeArea(
-      child: Column(
-        children: [
-          ChallengesHeader(
-            completedCount: completedCount,
-            totalCount: _challenges.length,
-            completionRate: completionRate,
-            isDark: isDark,
-          ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                // Stats Cards
-                Row(
+    return BlocBuilder<UserProgressCubit, UserProgresState>(
+      builder: (context, state) {
+        if (state is! UserProgressLoaded) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        final userChallenges = state.userDailyChallenges;
+        final userProgress = state.userProgress;
+        final completedCount = _getCompletedCount(userChallenges);
+        final completionRate = _getCompletionRate(userChallenges);
+
+        return SafeArea(
+          child: Column(
+            children: [
+              ChallengesHeader(
+                completedCount: completedCount,
+                totalCount: userChallenges.length,
+                completionRate: completionRate,
+                isDark: isDark,
+              ),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
                   children: [
-                    Expanded(
-                      child: StatCard(
-                        icon: Icons.calendar_today,
-                        label: 'challenges_streak'.tr(),
-                        value: '$_currentStreak ${'challenges_days'.tr()}',
-                        color: EmeraldColors.emerald,
-                        isDark: isDark,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: StatCard(
-                        icon: Icons.emoji_events,
-                        label: 'stats_completed'.tr(),
-                        value: '$_completedChallengesTotal',
-                        color: Colors.yellow.shade700,
-                        isDark: isDark,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-
-                // Today's Challenges Header
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.access_time,
-                      color: EmeraldColors.emerald,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'challenges_today'.tr(),
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.white : Colors.grey.shade900,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-
-                // Challenges List
-                ..._challenges
-                    .map(
-                      (challenge) => Padding(
-                        padding: const EdgeInsets.only(bottom: 8.0),
-                        child: ChallengeCard(
-                          challenge: challenge,
-                          onComplete: () => _completeChallenge(challenge.id),
-                          onAddProgress: (amount) =>
-                              _updateChallengeProgress(challenge.id, amount),
-                          isCompleting: _completingChallengeId == challenge.id,
-                          isDark: isDark,
+                    // Stats Cards
+                    Row(
+                      children: [
+                        Expanded(
+                          child: StatCard(
+                            icon: Icons.calendar_today,
+                            label: 'challenges_streak'.tr(),
+                            value:
+                                '${userProgress.currentStreak} ${'challenges_days'.tr()}',
+                            color: EmeraldColors.emerald,
+                            isDark: isDark,
+                          ),
                         ),
-                      ),
-                    )
-                    .toList(),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: StatCard(
+                            icon: Icons.emoji_events,
+                            label: 'stats_completed'.tr(),
+                            value: '${userProgress.dailyChallenges.length}',
+                            color: Colors.yellow.shade700,
+                            isDark: isDark,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
 
-                // All Completed Card
-                if (_allChallengesCompleted() && _challenges.isNotEmpty)
-                  AllCompletedCard(isDark: isDark),
+                    // Today's Challenges Header
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.access_time,
+                          color: EmeraldColors.emerald,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'challenges_today'.tr(),
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: isDark ? Colors.white : Colors.grey.shade900,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
 
-                const SizedBox(height: 16),
+                    // Challenges List
+                    ...userChallenges
+                        .map(
+                          (userChallenge) => Padding(
+                            padding: const EdgeInsets.only(bottom: 8.0),
+                            child: ChallengeSyncedCard(
+                              userChallenge: userChallenge,
+                              isArabic: isArabic,
+                              isDark: isDark,
+                              onChallengeCompleted: () {
+                                if (_allChallengesCompleted(userChallenges)) {
+                                  _showAllCompletedDialog();
+                                }
+                              },
+                            ),
+                          ),
+                        )
+                        .toList(),
 
-                // Tips Card
-                TipsCard(isDark: isDark),
-                const Gap(100),
-              ],
-            ),
+                    // All Completed Card
+                    if (_allChallengesCompleted(userChallenges) &&
+                        userChallenges.isNotEmpty)
+                      AllCompletedCard(isDark: isDark),
+
+                    const SizedBox(height: 16),
+
+                    // Tips Card
+                    TipsCard(isDark: isDark),
+                    const Gap(100),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

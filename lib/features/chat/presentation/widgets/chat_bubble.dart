@@ -1,7 +1,7 @@
 import 'dart:ui' as ui;
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:intl/intl.dart';
 
 class ChatBubble extends StatelessWidget {
   final String message;
@@ -118,7 +118,7 @@ class ChatBubble extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        "Audio Message",
+                        'chat_audio_message'.tr(),
                         style: TextStyle(
                           color: isUser ? Colors.white : Colors.black87,
                         ),

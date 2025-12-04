@@ -441,8 +441,8 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
           // Subtitle
           Text(
             _isLogin
-                ? 'auth.welcomeBackSubtitle'.tr()
-                : 'auth.beginJourney'.tr(),
+                ? 'auth_welcome_back_subtitle'.tr()
+                : 'auth_begin_journey'.tr(),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 14, color: colors.subtitleColor),
           ),
@@ -499,7 +499,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                 return _buildSocialButton(
                   colors: colors,
                   provider: 'google',
-                  label: 'auth.continueWith'.tr(
+                  label: 'auth_continue_with'.tr(
                     namedArgs: {'provider': 'Google'},
                   ),
                   icon: _GoogleIcon(),
@@ -530,7 +530,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                 return _buildSocialButton(
                   colors: colors,
                   provider: 'facebook',
-                  label: 'auth.continueWith'.tr(
+                  label: 'auth_continue_with'.tr(
                     namedArgs: {'provider': 'Facebook'},
                   ),
                   icon: const Icon(
@@ -551,7 +551,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
             _buildSocialButton(
               colors: colors,
               provider: 'github',
-              label: 'auth.continueWith'.tr(namedArgs: {'provider': 'GitHub'}),
+              label: 'auth_continue_with'.tr(namedArgs: {'provider': 'GitHub'}),
               icon: SvgPicture.asset("assets/svgs/github-svgrepo-com.svg"),
               buttonColor: colors.githubButtonColor,
               textColor: colors.githubButtonText,
@@ -571,7 +571,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Text(
-                    'auth.or'.tr(),
+                    'auth_or'.tr(),
                     style: TextStyle(
                       fontSize: 14,
                       color: colors.dividerTextColor,
@@ -595,11 +595,11 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                         _buildTextField(
                           colors: colors,
                           controller: _nameController,
-                          hint: 'auth.fullName'.tr(),
+                          hint: 'auth_full_name'.tr(),
                           icon: Iconsax.user,
                           validator: (value) {
                             if (!_isLogin && (value == null || value.isEmpty)) {
-                              return 'auth.enterName'.tr();
+                              return 'auth_enter_name'.tr();
                             }
                             return null;
                           },
@@ -614,15 +614,15 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
             _buildTextField(
               colors: colors,
               controller: _emailController,
-              hint: 'auth.email'.tr(),
+              hint: 'auth_email'.tr(),
               icon: Iconsax.sms,
               keyboardType: TextInputType.emailAddress,
               validator: (value) {
                 if (value == null || value.isEmpty) {
-                  return 'auth.enterEmail'.tr();
+                  return 'auth_enter_email'.tr();
                 }
                 if (!value.contains('@')) {
-                  return 'auth.validEmail'.tr();
+                  return 'auth_valid_email'.tr();
                 }
                 return null;
               },
@@ -633,7 +633,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
             _buildTextField(
               colors: colors,
               controller: _passwordController,
-              hint: 'auth.password'.tr(),
+              hint: 'auth_password'.tr(),
               icon: Iconsax.lock,
               obscureText: !_showPassword,
               suffixIcon: IconButton(
@@ -649,10 +649,10 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
               ),
               validator: (value) {
                 if (value == null || value.isEmpty) {
-                  return 'auth.enterPassword'.tr();
+                  return 'auth_enter_password'.tr();
                 }
                 if (value.length < 6) {
-                  return 'auth.passwordLength'.tr();
+                  return 'auth_password_length'.tr();
                 }
                 return null;
               },
@@ -669,13 +669,13 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                         _buildTextField(
                           colors: colors,
                           controller: _confirmPasswordController,
-                          hint: 'auth.confirmPassword'.tr(),
+                          hint: 'auth_confirm_password'.tr(),
                           icon: Iconsax.lock,
                           obscureText: !_showPassword,
                           validator: (value) {
                             if (!_isLogin &&
                                 value != _passwordController.text) {
-                              return 'auth.passwordsDoNotMatch'.tr();
+                              return 'auth_passwords_do_not_match'.tr();
                             }
                             return null;
                           },
@@ -705,7 +705,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     Text(
-                      'auth.forgotPassword'.tr(),
+                      'auth_forgot_password'.tr(),
                       style: const TextStyle(
                         fontSize: 14,
                         color: Color(0xff009A86),
@@ -733,8 +733,8 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                   children: [
                     TextSpan(
                       text: _isLogin
-                          ? "${'auth.noAccount'.tr()} "
-                          : "${'auth.haveAccount'.tr()} ",
+                          ? "${'auth_no_account'.tr()} "
+                          : "${'auth_have_account'.tr()} ",
                     ),
                     const TextSpan(
                       text: ' ',
@@ -744,7 +744,9 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                       ),
                     ),
                     TextSpan(
-                      text: _isLogin ? 'auth.signUp'.tr() : 'auth.signIn'.tr(),
+                      text: _isLogin
+                          ? 'auth_sign_up'.tr()
+                          : 'auth_sign_in'.tr(),
                       style: const TextStyle(
                         color: Color(0xFF059669),
                         fontWeight: FontWeight.w500,
@@ -774,7 +776,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'auth.syncProgress'.tr(),
+                    'auth_sync_progress'.tr(),
                     style: TextStyle(
                       fontSize: 12,
                       color: colors.dividerTextColor,

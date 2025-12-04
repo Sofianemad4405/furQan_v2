@@ -12,8 +12,7 @@ import 'package:iconsax/iconsax.dart';
 class ResetPasswordScreen extends StatefulWidget {
   final VoidCallback onBackToLogin;
 
-  const ResetPasswordScreen({Key? key, required this.onBackToLogin})
-    : super(key: key);
+  const ResetPasswordScreen({super.key, required this.onBackToLogin});
 
   @override
   State<ResetPasswordScreen> createState() => _ResetPasswordScreenState();
