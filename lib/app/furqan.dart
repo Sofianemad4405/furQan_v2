@@ -46,21 +46,21 @@ class _FurqanState extends State<Furqan> {
       builder: (context, localeState) {
         return BlocBuilder<ThemeCubit, ThemeMode>(
           builder: (context, themeState) {
-            // Locale change is handled by context.locale, no need to force rebuild
+            final lang = localeState.languageCode;
+
             return GetMaterialApp(
               localizationsDelegates: context.localizationDelegates,
               supportedLocales: context.supportedLocales,
-              locale: context.locale,
+              locale: localeState,
               debugShowCheckedModeBanner: false,
-              theme: QuranAppTheme.lightTheme(localeState.languageCode),
-              darkTheme: QuranAppTheme.darkTheme(localeState.languageCode),
+              theme: QuranAppTheme.lightTheme(lang),
+              darkTheme: QuranAppTheme.darkTheme(lang),
               themeMode: themeState,
-              builder: (context, child) {
-                return ConnectivityWrapper(child: child!);
-              },
-              home: _isLoggedIn
-                  ? RootPage(onLogout: _handleLogout)
-                  : AuthScreen(onAuthComplete: _handleAuthComplete),
+              home: ConnectivityWrapper(
+                child: _isLoggedIn
+                    ? RootPage(onLogout: _handleLogout)
+                    : AuthScreen(onAuthComplete: _handleAuthComplete),
+              ),
             );
           },
         );
