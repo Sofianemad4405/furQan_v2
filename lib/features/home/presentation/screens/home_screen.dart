@@ -237,7 +237,8 @@ class _HomeScreenState extends State<HomeScreen>
                               MainChallenge(
                                 challengeIcon: '✨',
                                 challengeName: 'adhkar_title'.tr(),
-                                challengeDesc: 'adhkar_morning'.tr(),
+                                challengeDesc:
+                                    '${state.userProgress.zikrCount} ${'common_today'.tr()}',
                               ),
                               // 🕌
                               // Prayer Times

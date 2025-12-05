@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'dart:math';
+import 'dart:ui' as ui;
 import 'dart:ui';
+
+import 'package:easy_localization/easy_localization.dart';
 
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
@@ -15,9 +18,15 @@ import 'package:furqan/features/stats/data/utils/helpers.dart';
 import 'package:gap/gap.dart';
 
 class ZikrCounter extends StatefulWidget {
-  const ZikrCounter({super.key, required this.dhikr, required this.title});
+  const ZikrCounter({
+    super.key,
+    required this.dhikr,
+    required this.title,
+    this.displayTitle,
+  });
   final DhikrEntity? dhikr;
   final String? title;
+  final String? displayTitle;
   @override
   State<ZikrCounter> createState() => _ZikrCounterState();
 }
@@ -46,6 +55,8 @@ class _ZikrCounterState extends State<ZikrCounter>
   int _seconds = 0;
   UserProgressCubit userProgressCubit = sl<UserProgressCubit>();
   late Timer _timer;
+  Timer? _hideTimer;
+  bool _showCount = false;
 
   @override
   void initState() {
@@ -67,6 +78,15 @@ class _ZikrCounterState extends State<ZikrCounter>
       if (count == (widget.dhikr?.repeat ?? 1)) {
         _confettiController.play();
       }
+      _showCount = true;
+    });
+    _hideTimer?.cancel();
+    _hideTimer = Timer(const Duration(seconds: 1), () {
+      if (mounted) {
+        setState(() {
+          _showCount = false;
+        });
+      }
     });
     rewardBoxKey.currentState?.animate();
     increaseCount();
@@ -87,6 +107,7 @@ class _ZikrCounterState extends State<ZikrCounter>
   void dispose() {
     _controller.dispose();
     _timer.cancel();
+    _hideTimer?.cancel();
     _confettiController.dispose();
     super.dispose();
   }
@@ -114,12 +135,16 @@ class _ZikrCounterState extends State<ZikrCounter>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "${widget.title}",
+                        widget.title ?? "",
                         style: Theme.of(context).textTheme.headlineSmall,
                       ),
                       const Gap(5),
                       Text(
-                        "Repeat ${widget.dhikr?.repeat} times",
+                        "adhkar_repeat_times".tr(
+                          namedArgs: {
+                            'count': widget.dhikr?.repeat.toString() ?? '1',
+                          },
+                        ),
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                     ],
@@ -162,7 +187,7 @@ class _ZikrCounterState extends State<ZikrCounter>
                                     fontFamily: "Amiri",
                                     fontSize: 24,
                                   ),
-                              textDirection: TextDirection.rtl,
+                              textDirection: ui.TextDirection.rtl,
                             ),
                             const Gap(30),
                             LinearProgressIndicator(
@@ -177,12 +202,33 @@ class _ZikrCounterState extends State<ZikrCounter>
                             Row(
                               children: [
                                 Text(
-                                  "${(count / (widget.dhikr?.repeat ?? 1) * 100).toInt()}% complete",
+                                  "adhkar_percent_complete".tr(
+                                    namedArgs: {
+                                      'percent':
+                                          (count /
+                                                  (widget.dhikr?.repeat ?? 1) *
+                                                  100)
+                                              .toInt()
+                                              .toString(),
+                                    },
+                                  ),
                                   style: const TextStyle(color: Colors.white),
                                 ),
                                 const Spacer(),
                                 Text(
-                                  "${(widget.dhikr?.repeat ?? 1) - count >= 0 ? (widget.dhikr?.repeat ?? 1) - count : 0} remaining",
+                                  "adhkar_remaining".tr(
+                                    namedArgs: {
+                                      'count':
+                                          ((widget.dhikr?.repeat ?? 1) -
+                                                          count >=
+                                                      0
+                                                  ? (widget.dhikr?.repeat ??
+                                                            1) -
+                                                        count
+                                                  : 0)
+                                              .toString(),
+                                    },
+                                  ),
                                   style: const TextStyle(color: Colors.white),
                                 ),
                               ],
@@ -226,7 +272,7 @@ class _ZikrCounterState extends State<ZikrCounter>
                                                 ),
                                                 const Gap(10),
                                                 Text(
-                                                  "Count",
+                                                  "adhkar_count".tr(),
                                                   style: Theme.of(context)
                                                       .textTheme
                                                       .titleLarge
@@ -289,16 +335,20 @@ class _ZikrCounterState extends State<ZikrCounter>
                       ),
                     ),
                     Center(
-                      child: AnimatedScale(
-                        scale: 1.0 + (countChange ? 0.2 : 0.0),
+                      child: AnimatedOpacity(
+                        opacity: _showCount ? 1.0 : 0.0,
                         duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeOut,
-                        child: Text(
-                          count.toString(),
-                          style: const TextStyle(
-                            fontSize: 80,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                        child: AnimatedScale(
+                          scale: 1.0 + (countChange ? 0.2 : 0.0),
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.easeOut,
+                          child: Text(
+                            count.toString(),
+                            style: TextStyle(
+                              fontSize: 80,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white.withOpacity(0.5),
+                            ),
                           ),
                         ),
                       ),
@@ -318,10 +368,10 @@ class _ZikrCounterState extends State<ZikrCounter>
                             color: Color(0xff27A57A),
                             size: 15,
                           ),
-                          title: 'Sessions Time',
+                          title: 'adhkar_session_time'.tr(),
                           iconColor: const Color(0xff27A57A),
                           topColumn: Text(
-                            formatTime(_seconds),
+                            formatSessionTime(_seconds),
                             style: Theme.of(context).textTheme.labelMedium,
                           ),
                         ),
@@ -337,7 +387,7 @@ class _ZikrCounterState extends State<ZikrCounter>
                           title: '+$count',
                           iconColor: const Color(0xff27A57A),
                           topColumn: Text(
-                            "Hasanat Earned",
+                            "adhkar_hasanat_earned_title".tr(),
                             style: Theme.of(context).textTheme.labelMedium,
                           ),
                         ),
@@ -361,10 +411,10 @@ class _ZikrCounterState extends State<ZikrCounter>
                                 "assets/svgs/sparkles-svgrepo-com.svg",
                               ),
                               Text(
-                                "البركة والفضل ",
+                                "adhkar_blessings".tr(),
                                 style: Theme.of(context).textTheme.titleMedium,
                                 textAlign: TextAlign.center,
-                                textDirection: TextDirection.rtl,
+                                textDirection: ui.TextDirection.rtl,
                               ),
                             ],
                           ),
@@ -373,7 +423,7 @@ class _ZikrCounterState extends State<ZikrCounter>
                             widget.dhikr?.bless ?? "",
                             style: Theme.of(context).textTheme.bodyLarge
                                 ?.copyWith(fontFamily: "Amiri"),
-                            textDirection: TextDirection.rtl,
+                            textDirection: ui.TextDirection.rtl,
                           ),
                         ],
                       ),
@@ -456,7 +506,7 @@ class _AnimatedRewardBoxState extends State<AnimatedRewardBox> {
                         ),
                         const Gap(10),
                         Text(
-                          "Target Reached!",
+                          "adhkar_target_reached".tr(),
                           style: Theme.of(
                             context,
                           ).textTheme.titleLarge?.copyWith(color: Colors.white),
@@ -464,7 +514,9 @@ class _AnimatedRewardBoxState extends State<AnimatedRewardBox> {
                       ],
                     ),
                     Text(
-                      "+ ${widget.count} hasanat earned!",
+                      "adhkar_hasanat_earned_msg".tr(
+                        namedArgs: {'count': widget.count.toString()},
+                      ),
                       style: const TextStyle(color: Colors.white),
                     ),
                   ],

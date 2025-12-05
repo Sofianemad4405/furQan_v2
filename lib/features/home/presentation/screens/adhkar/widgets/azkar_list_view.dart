@@ -54,21 +54,25 @@ class _AzkarListViewState extends State<AzkarListView> {
                 ),
               ),
               const Gap(10),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    widget.azkarSectionEntity?.title ?? "",
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontFamily: "IBM Plex Sans Arabic",
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.azkarSectionEntity?.title ?? "",
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(
+                            fontFamily: "IBM Plex Sans Arabic",
+                            fontWeight: FontWeight.bold,
+                          ),
                     ),
-                  ),
-                  const Gap(10),
-                  Text(
-                    widget.titleTranslation,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                ],
+                    const Gap(10),
+                    Text(
+                      widget.titleTranslation,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -85,6 +89,7 @@ class _AzkarListViewState extends State<AzkarListView> {
                         page: () => ZikrCounter(
                           dhikr: widget.azkarSectionEntity?.content[index],
                           title: widget.azkarSectionEntity?.title ?? "",
+                          displayTitle: widget.titleTranslation,
                         ),
                       ),
                     );
