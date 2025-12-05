@@ -139,6 +139,7 @@ class _AzkarScreenState extends State<AzkarScreen> {
                                   page: () => AzkarListView(
                                     titleTranslation: "adhkar_morning_subtitle"
                                         .tr(),
+                                    title: "adhkar_morning_title".tr(),
                                     azkarSectionEntity: morningAzkar,
                                     icon:
                                         'assets/svgs/sunrise-up-svgrepo-com.svg',
@@ -161,6 +162,7 @@ class _AzkarScreenState extends State<AzkarScreen> {
                                   page: () => AzkarListView(
                                     titleTranslation: "adhkar_evening_subtitle"
                                         .tr(),
+                                    title: "adhkar_evening_title".tr(),
                                     azkarSectionEntity: eveningAzkar,
                                     icon: 'assets/svgs/moon-svgrepo-com.svg',
                                   ),
@@ -182,6 +184,7 @@ class _AzkarScreenState extends State<AzkarScreen> {
                                   page: () => AzkarListView(
                                     titleTranslation:
                                         "adhkar_after_prayer_subtitle".tr(),
+                                    title: "adhkar_after_prayer_title".tr(),
                                     azkarSectionEntity: postPratAzkar,
                                     icon:
                                         'assets/svgs/prayer-beads-svgrepo-com.svg',

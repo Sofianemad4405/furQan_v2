@@ -14,9 +14,11 @@ class AzkarListView extends StatefulWidget {
     required this.titleTranslation,
     required this.azkarSectionEntity,
     required this.icon,
+    this.title,
   });
   final AzkarSectionEntity? azkarSectionEntity;
   final String titleTranslation;
+  final String? title;
   final String icon;
   @override
   State<AzkarListView> createState() => _AzkarListViewState();
@@ -79,6 +81,7 @@ class _AzkarListViewState extends State<AzkarListView> {
           const Gap(10),
           Expanded(
             child: ListView.builder(
+              padding: const EdgeInsets.only(bottom: 20),
               shrinkWrap: true,
               itemCount: widget.azkarSectionEntity?.content.length ?? 0,
               itemBuilder: (context, index) {
@@ -88,7 +91,7 @@ class _AzkarListViewState extends State<AzkarListView> {
                       GetPageRoute(
                         page: () => ZikrCounter(
                           dhikr: widget.azkarSectionEntity?.content[index],
-                          title: widget.azkarSectionEntity?.title ?? "",
+                          title: widget.title,
                           displayTitle: widget.titleTranslation,
                         ),
                       ),
@@ -97,7 +100,10 @@ class _AzkarListViewState extends State<AzkarListView> {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16.0),
                     child: ZikrContainer(
-                      title: widget.azkarSectionEntity?.title ?? "",
+                      title:
+                          widget.title ??
+                          widget.azkarSectionEntity?.title ??
+                          "",
                       dhikrEntity:
                           widget.azkarSectionEntity?.content[index] ??
                           DhikrEntity(zekr: "zekr", repeat: 0, bless: "bless"),

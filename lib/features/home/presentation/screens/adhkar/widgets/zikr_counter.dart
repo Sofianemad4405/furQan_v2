@@ -7,8 +7,8 @@ import 'package:easy_localization/easy_localization.dart';
 
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/entities/dhikr_entity.dart';
 import 'package:furqan/core/themes/theme_system.dart';
 import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart';
@@ -53,7 +53,7 @@ class _ZikrCounterState extends State<ZikrCounter>
   final GlobalKey<_AnimatedRewardBoxState> rewardBoxKey =
       GlobalKey<_AnimatedRewardBoxState>();
   int _seconds = 0;
-  UserProgressCubit userProgressCubit = sl<UserProgressCubit>();
+  late UserProgressCubit userProgressCubit;
   late Timer _timer;
   Timer? _hideTimer;
   bool _showCount = false;
@@ -61,6 +61,7 @@ class _ZikrCounterState extends State<ZikrCounter>
   @override
   void initState() {
     super.initState();
+    userProgressCubit = context.read<UserProgressCubit>();
     _handleTimer();
     _controller = AnimationController(
       vsync: this,
