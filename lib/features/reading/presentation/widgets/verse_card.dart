@@ -12,6 +12,7 @@ import 'package:furqan/core/entities/surah_entity.dart';
 import 'package:furqan/core/entities/tafsir_entity.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
+import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/theme_system.dart';
 import 'package:furqan/core/utils/constants.dart';
 
@@ -166,7 +167,10 @@ class _VerseCardState extends State<VerseCard> {
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         trailing: Text(
-                          reciterMapper(reciters.values.toList()[index]),
+                          getReciterStyle(
+                            reciters.values.toList()[index],
+                            context.watch<LocaleCubit>().isArabic,
+                          ),
                           style: Theme.of(
                             context,
                           ).textTheme.bodyMedium?.copyWith(fontFamily: "Amiri"),
