@@ -14,7 +14,7 @@ import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart
 import 'package:furqan/features/home/presentation/screens/home_screen.dart';
 import 'package:furqan/features/home/presentation/widgets/app_bar.dart';
 import 'package:furqan/features/reading/presentation/screens/reading_page.dart';
-import 'package:furqan/features/search/presentation/screens/search_page.dart';
+import 'package:furqan/features/ai_mode/presentation/screens/ai_mode_screen.dart';
 import 'package:furqan/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:furqan/features/settings/presentation/screens/settings_screen.dart';
 import 'package:furqan/features/stats/data/utils/helpers.dart';
@@ -150,7 +150,7 @@ class _RootPageState extends State<RootPage> {
                             1,
                             ReadingScreen(userProgress: userProgress!),
                           ),
-                          _buildOffstageNavigator(2, const SearchScreen()),
+                          _buildOffstageNavigator(2, const MainLayout()),
                           _buildOffstageNavigator(3, const StatsScreen()),
                           _buildOffstageNavigator(4, const ChatsListPage()),
                           _buildOffstageNavigator(

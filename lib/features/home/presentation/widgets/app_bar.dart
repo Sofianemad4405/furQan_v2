@@ -651,7 +651,7 @@ class _ModernAppBarState extends State<ModernAppBar>
                             ),
                           ),
                         );
-                      }).toList(),
+                      }),
                     ],
                   ),
                 ),

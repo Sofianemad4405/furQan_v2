@@ -232,7 +232,7 @@ class ChallengeSyncedCard extends StatelessWidget {
                 else
                   IconButton(
                     onPressed: () => _showProgressDialog(context),
-                    icon: Icon(
+                    icon: const Icon(
                       Icons.add_circle_outline,
                       color: EmeraldColors.emerald,
                       size: 28,

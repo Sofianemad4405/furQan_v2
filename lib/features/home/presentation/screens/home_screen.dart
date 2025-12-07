@@ -156,6 +156,15 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final state = context.read<PrayerTimesCubit>().state;
+    if (state is PrayerTimesLoaded) {
+      _calculateAndSaveNextPrayer(state.prayerResponseEntity);
+    }
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();

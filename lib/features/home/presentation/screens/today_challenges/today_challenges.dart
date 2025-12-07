@@ -214,23 +214,21 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen> {
                     const SizedBox(height: 16),
 
                     // Challenges List
-                    ...userChallenges
-                        .map(
-                          (userChallenge) => Padding(
-                            padding: const EdgeInsets.only(bottom: 8.0),
-                            child: ChallengeSyncedCard(
-                              userChallenge: userChallenge,
-                              isArabic: isArabic,
-                              isDark: isDark,
-                              onChallengeCompleted: () {
-                                if (_allChallengesCompleted(userChallenges)) {
-                                  _showAllCompletedDialog();
-                                }
-                              },
-                            ),
-                          ),
-                        )
-                        .toList(),
+                    ...userChallenges.map(
+                      (userChallenge) => Padding(
+                        padding: const EdgeInsets.only(bottom: 8.0),
+                        child: ChallengeSyncedCard(
+                          userChallenge: userChallenge,
+                          isArabic: isArabic,
+                          isDark: isDark,
+                          onChallengeCompleted: () {
+                            if (_allChallengesCompleted(userChallenges)) {
+                              _showAllCompletedDialog();
+                            }
+                          },
+                        ),
+                      ),
+                    ),
 
                     // All Completed Card
                     if (_allChallengesCompleted(userChallenges) &&

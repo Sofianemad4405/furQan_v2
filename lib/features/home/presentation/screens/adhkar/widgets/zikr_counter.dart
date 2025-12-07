@@ -11,10 +11,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:furqan/core/entities/dhikr_entity.dart';
 import 'package:furqan/core/themes/theme_system.dart';
+import 'package:furqan/core/themes/cubit/locale_cubit.dart';
+import 'package:furqan/core/utils/number_formatter.dart';
 import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/features/home/presentation/widgets/custom_container.dart';
 import 'package:furqan/features/reading/presentation/widgets/session_stats.dart';
-import 'package:furqan/features/stats/data/utils/helpers.dart';
 import 'package:gap/gap.dart';
 
 class ZikrCounter extends StatefulWidget {
@@ -371,9 +372,21 @@ class _ZikrCounterState extends State<ZikrCounter>
                           ),
                           title: 'adhkar_session_time'.tr(),
                           iconColor: const Color(0xff27A57A),
-                          topColumn: Text(
-                            formatSessionTime(_seconds),
-                            style: Theme.of(context).textTheme.labelMedium,
+                          topColumn: Builder(
+                            builder: (context) {
+                              final minutes = _seconds ~/ 60;
+                              final seconds = _seconds % 60;
+                              final isArabic = context
+                                  .watch<LocaleCubit>()
+                                  .isArabic;
+                              final timeStr = isArabic
+                                  ? '${NumberFormatter.toArabicNumbers(minutes.toString())}د ${NumberFormatter.toArabicNumbers(seconds.toString())}ث'
+                                  : '${minutes}m ${seconds}s';
+                              return Text(
+                                timeStr,
+                                style: Theme.of(context).textTheme.labelMedium,
+                              );
+                            },
                           ),
                         ),
                       ),
@@ -404,7 +417,7 @@ class _ZikrCounterState extends State<ZikrCounter>
                       child: Column(
                         children: [
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
+                            mainAxisAlignment: MainAxisAlignment.start,
                             children: [
                               SvgPicture.asset(
                                 height: 20,

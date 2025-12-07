@@ -28,7 +28,7 @@ class ToggleSettings extends StatelessWidget {
         Switch(
           value: value,
           onChanged: onChanged,
-          activeColor: const Color(0xFF10B981),
+          activeThumbColor: const Color(0xFF10B981),
           activeTrackColor: const Color(0xFF34D399),
         ),
       ],
