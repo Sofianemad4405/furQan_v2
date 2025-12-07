@@ -9,6 +9,7 @@ import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/utils/number_formatter.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:furqan/core/entities/surah_entity.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/utils/constants.dart';
 import 'package:furqan/features/home/presentation/widgets/custom_container.dart';
@@ -55,6 +56,7 @@ class _ListeningToSurahState extends State<ListeningToSurah>
   @override
   void initState() {
     super.initState();
+    currentPlayingSurah = widget.surah;
 
     // Initialize animation controller for surahNo slide animation
     _surahNoAnimationController = AnimationController(
@@ -72,7 +74,7 @@ class _ListeningToSurahState extends State<ListeningToSurah>
     _surahNoAnimationController.repeat(reverse: true);
 
     _loadRecitersAndSurahs();
-    _initializeAudio();
+    // _initializeAudio is called inside _loadRecitersAndSurahs now
     player.playerStateStream.listen((state) {
       if (state.processingState == ProcessingState.completed) {
         nextSurah();
@@ -91,12 +93,18 @@ class _ListeningToSurahState extends State<ListeningToSurah>
     );
   }
 
-  Future<void> _initializeAudio() async {
+  Future<void> _initializeAudio({Duration? startPosition}) async {
     try {
-      final url = widget.surah.surahAudio["1"]?.url;
+      final url =
+          currentPlayingSurah?.surahAudio[reciterId.toString()]?.url ??
+          currentPlayingSurah?.surahAudio["1"]?.url;
+
       if (url != null && url.isNotEmpty) {
         await player.setUrl(url);
-        await getCurrentSurahDuration(widget.surah.surahNo);
+        if (startPosition != null) {
+          await player.seek(startPosition);
+        }
+        await getCurrentSurahDuration(currentPlayingSurah!.surahNo);
       }
     } catch (e) {
       if (mounted) {
@@ -108,21 +116,54 @@ class _ListeningToSurahState extends State<ListeningToSurah>
   }
 
   Future<void> _loadRecitersAndSurahs() async {
-    currentPlayingSurah = widget.surah;
     reciters = await context.read<ReadingCubit>().getAvailableReciters();
     surahs = await context.read<ReadingCubit>().getAllSurahs();
 
-    // Make sure we have reciters before accessing
+    final prefs = await SharedPreferences.getInstance();
+    final savedReciterId = prefs.getInt('last_reciter_id');
+    final savedPosition = prefs.getInt(
+      'surah_${currentPlayingSurah!.surahNo}_position',
+    );
+
+    // Do NOT override currentPlayingSurah with a globally saved one.
+    // We stick to widget.surah (which is already assigned to currentPlayingSurah in initState).
+
     if (reciters.isNotEmpty) {
-      String firstReciterId = reciters.keys.first;
-      currentReciter = reciters[firstReciterId] ?? "";
-      reciterId = int.tryParse(firstReciterId) ?? 0;
-      hasChangedReciter = true; // Force audio reload with new reciter
+      if (savedReciterId != null &&
+          reciters.containsKey(savedReciterId.toString())) {
+        reciterId = savedReciterId;
+        currentReciter = reciters[reciterId.toString()] ?? "";
+      } else {
+        String firstReciterId = reciters.keys.first;
+        currentReciter = reciters[firstReciterId] ?? "";
+        reciterId = int.tryParse(firstReciterId) ?? 0;
+      }
+      hasChangedReciter = true;
 
       if (mounted) {
         setState(() {});
       }
+
+      // Initialize audio with saved position if available for THIS surah
+      if (savedPosition != null) {
+        await _initializeAudio(startPosition: Duration(seconds: savedPosition));
+      } else {
+        await _initializeAudio();
+      }
     }
+  }
+
+  Future<void> _saveProgress() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (currentPlayingSurah != null) {
+      // Save position specifically for this surah
+      await prefs.setInt(
+        'surah_${currentPlayingSurah!.surahNo}_position',
+        player.position.inSeconds,
+      );
+    }
+    // Save global reciter preference
+    await prefs.setInt('last_reciter_id', reciterId);
   }
 
   Future<void> setCurrentReciter(String reciter, String reciterId) async {
@@ -171,7 +212,7 @@ class _ListeningToSurahState extends State<ListeningToSurah>
   Future<void> getCurrentSurahDuration(int surahNo) async {
     currentPlayingSurah = await context.read<ReadingCubit>().getSurah(surahNo);
     final surahAudio =
-        currentPlayingSurah?.surahAudio[(reciterId + 1).toString()]!.url;
+        currentPlayingSurah?.surahAudio[reciterId.toString()]!.url;
     await player.setUrl(surahAudio!);
     await player.play();
     final duration = await player.durationStream.firstWhere((d) => d != null);
@@ -186,9 +227,7 @@ class _ListeningToSurahState extends State<ListeningToSurah>
       currentPlayingSurah!.surahNo - 1,
     );
     getCurrentSurahDuration(currentPlayingSurah!.surahNo);
-    player.setUrl(
-      currentPlayingSurah!.surahAudio[(reciterId + 1).toString()]!.url,
-    );
+    player.setUrl(currentPlayingSurah!.surahAudio[reciterId.toString()]!.url);
     player.play();
     setState(() {});
   }
@@ -199,15 +238,14 @@ class _ListeningToSurahState extends State<ListeningToSurah>
       currentPlayingSurah!.surahNo + 1,
     );
     getCurrentSurahDuration(currentPlayingSurah!.surahNo);
-    player.setUrl(
-      currentPlayingSurah!.surahAudio[(reciterId + 1).toString()]!.url,
-    );
+    player.setUrl(currentPlayingSurah!.surahAudio[reciterId.toString()]!.url);
     player.play();
     setState(() {});
   }
 
   @override
   void dispose() {
+    _saveProgress();
     _surahNoAnimationController.dispose();
     player.stop();
     player.dispose();
@@ -272,7 +310,6 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                 children: [
                   ///Surah ,Like & options
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       // Text(
                       //   surahIcons[(currentPlayingSurah?.surahNo ?? 1) - 1],
@@ -340,9 +377,10 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                                                 await controlSurah();
                                               },
                                               leading: Text(
-                                                surahIcons[index],
+                                                "${index + 1}",
                                                 style: const TextStyle(
-                                                  fontSize: 24,
+                                                  fontSize: 18,
+                                                  fontWeight: FontWeight.bold,
                                                 ),
                                               ),
                                               title: Text(
@@ -461,15 +499,6 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                           ],
                         ),
                       ),
-                      const Spacer(),
-                      // IconButton(
-                      //   icon: const Icon(Iconsax.heart),
-                      //   onPressed: () {},
-                      // ),
-                      IconButton(
-                        onPressed: () {},
-                        icon: const Icon(Iconsax.more_circle),
-                      ),
                     ],
                   ),
                   const Gap(10),
@@ -499,8 +528,10 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                                     shrinkWrap: true,
                                     itemCount: reciters.length,
                                     itemBuilder: (context, index) {
+                                      final reciterName = reciters.values
+                                          .toList()[index];
                                       bool isThisSheikhPlaying =
-                                          currentReciter == reciters[index];
+                                          currentReciter == reciterName;
                                       return Container(
                                         decoration: BoxDecoration(
                                           border: isThisSheikhPlaying
@@ -510,9 +541,9 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                                                   ),
                                                 )
                                               : null,
-                                          borderRadius: isThisSheikhPlaying
-                                              ? BorderRadius.circular(12)
-                                              : null,
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
                                           color: isThisSheikhPlaying
                                               ? const Color(
                                                   0xff005C42,
@@ -550,14 +581,22 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                                             ),
                                           ),
                                           title: Text(
-                                            reciters.values.toList()[index],
+                                            getReciterName(
+                                              reciters.values.toList()[index],
+                                              context
+                                                  .watch<LocaleCubit>()
+                                                  .isArabic,
+                                            ),
                                             style: Theme.of(
                                               context,
                                             ).textTheme.titleMedium,
                                           ),
                                           trailing: Text(
-                                            reciterMapper(
+                                            getReciterStyle(
                                               reciters.values.toList()[index],
+                                              context
+                                                  .watch<LocaleCubit>()
+                                                  .isArabic,
                                             ),
                                             style: Theme.of(
                                               context,
@@ -603,7 +642,10 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                               ),
                               child: ClipOval(
                                 child: Image.asset(
-                                  recitersImgs[reciterId],
+                                  recitersImgs[(reciterId - 1).clamp(
+                                    0,
+                                    recitersImgs.length - 1,
+                                  )],
                                   fit: BoxFit.cover,
                                 ),
                               ),
@@ -614,20 +656,31 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    currentReciter,
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.labelLarge,
+                                    getReciterName(
+                                      currentReciter,
+                                      context.watch<LocaleCubit>().isArabic,
+                                    ),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium, // Reduced from labelLarge/headlineSmall
                                   ),
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.end,
                                     children: [
-                                      Text(
-                                        reciterMapper(currentReciter),
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.bodyMedium,
-                                        textDirection: ui.TextDirection.rtl,
+                                      Flexible(
+                                        child: Text(
+                                          getReciterStyle(
+                                            currentReciter,
+                                            context
+                                                .watch<LocaleCubit>()
+                                                .isArabic,
+                                          ),
+                                          style: Theme.of(
+                                            context,
+                                          ).textTheme.bodyMedium,
+                                          textDirection: ui.TextDirection.rtl,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
                                       ),
                                       const Gap(5),
                                       const Icon(
@@ -736,9 +789,13 @@ class _ListeningToSurahState extends State<ListeningToSurah>
                     builder: (context, asyncSnapshot) {
                       final position = asyncSnapshot.data ?? Duration.zero;
                       final duration = currentSurahDuration ?? Duration.zero;
+                      // Ensure total is not zero to avoid errors
+                      final total = duration.inMilliseconds > 0
+                          ? duration
+                          : const Duration(seconds: 1);
                       return ProgressBar(
                         progress: position,
-                        total: duration,
+                        total: total,
                         progressBarColor: const Color(0xff007568),
                         baseBarColor: Colors.grey.shade400,
                         thumbColor: const Color(0xff007568),
@@ -1010,21 +1067,55 @@ String formatDuration(Duration d) {
   return "$hours:$minutes:$seconds";
 }
 
-String reciterMapper(String reciterInEng) {
-  switch (reciterInEng) {
-    case "Mishary Rashid Al Afasy":
-      return "مشاري راشد العفاسي";
-    case "Abu Bakr Al Shatri":
-      return "أبو بكر الشاطري";
-    case "Nasser Al Qatami":
-      return "ناصر القطامي";
-    case "Yasser Al Dosari":
-      return "ياسر الدوسري";
-    case "Hani Ar Rifai":
-      return "هاني الرفاعي";
-    default:
-      return "سفيان";
+final Map<String, Map<String, String>> reciterDetails = {
+  "Mishary Rashid Al Afasy": {
+    "ar_name": "مشاري راشد العفاسي",
+    "en_name": "Mishary Rashid Al Afasy",
+    "ar_style": "الكويت • حفص عن عاصم",
+    "en_style": "Kuwait • Hafs an Asim",
+  },
+  "Abu Bakr Al Shatri": {
+    "ar_name": "أبو بكر الشاطري",
+    "en_name": "Abu Bakr Al Shatri",
+    "ar_style": "السعودية • حفص عن عاصم",
+    "en_style": "Saudi Arabia • Hafs an Asim",
+  },
+  "Nasser Al Qatami": {
+    "ar_name": "ناصر القطامي",
+    "en_name": "Nasser Al Qatami",
+    "ar_style": "السعودية • حفص عن عاصم",
+    "en_style": "Saudi Arabia • Hafs an Asim",
+  },
+  "Yasser Al Dosari": {
+    "ar_name": "ياسر الدوسري",
+    "en_name": "Yasser Al Dosari",
+    "ar_style": "السعودية • حفص عن عاصم",
+    "en_style": "Saudi Arabia • Hafs an Asim",
+  },
+  "Hani Ar Rifai": {
+    "ar_name": "هاني الرفاعي",
+    "en_name": "Hani Ar Rifai",
+    "ar_style": "السعودية • حفص عن عاصم",
+    "en_style": "Saudi Arabia • Hafs an Asim",
+  },
+};
+
+String getReciterName(String reciterInEng, bool isArabic) {
+  if (reciterDetails.containsKey(reciterInEng)) {
+    return isArabic
+        ? reciterDetails[reciterInEng]!["ar_name"]!
+        : reciterDetails[reciterInEng]!["en_name"]!;
   }
+  return reciterInEng;
+}
+
+String getReciterStyle(String reciterInEng, bool isArabic) {
+  if (reciterDetails.containsKey(reciterInEng)) {
+    return isArabic
+        ? reciterDetails[reciterInEng]!["ar_style"]!
+        : reciterDetails[reciterInEng]!["en_style"]!;
+  }
+  return isArabic ? "قارئ" : "Reciter";
 }
 
 String _getRevelationPlaceText(String place, bool isArabic) {

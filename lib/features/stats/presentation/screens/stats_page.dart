@@ -5,7 +5,6 @@ import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart';
-import 'package:furqan/features/stats/data/models/weekly_progress.dart';
 import 'package:furqan/features/stats/presentation/cubit/stats_cubit.dart';
 import 'package:furqan/features/stats/presentation/widgets/achievements_grid.dart';
 import 'package:furqan/features/stats/presentation/widgets/additional_stats.dart';

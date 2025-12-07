@@ -22,7 +22,7 @@ class AchievementsGrid extends StatelessWidget {
     final width = MediaQuery.of(context).size.width;
     return CustomContainer(
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -49,7 +49,7 @@ class AchievementsGrid extends StatelessWidget {
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,
                 childAspectRatio: (height > 0 && width > 0)
-                    ? (height / width) * .4
+                    ? (height / width) * .35
                     : 1.0,
               ),
               itemCount: achievements.length,

@@ -156,7 +156,9 @@ class GlassBottomNavigation extends StatelessWidget {
                             AnimatedDefaultTextStyle(
                               duration: const Duration(milliseconds: 300),
                               style: TextStyle(
-                                fontFamily: "IBM Plex Sans Arabic",
+                                fontFamily: context.locale.languageCode == 'ar'
+                                    ? "IBM Plex Sans Arabic"
+                                    : "Ubuntu",
                                 fontSize: 9,
                                 fontWeight: isActive
                                     ? FontWeight.w800

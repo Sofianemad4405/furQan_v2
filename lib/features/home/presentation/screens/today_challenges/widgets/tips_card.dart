@@ -18,12 +18,12 @@ class TipsCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(
+                const Icon(
                   Icons.lightbulb_outline,
                   color: EmeraldColors.emerald,
                   size: 20,
                 ),
-                SizedBox(width: 8),
+                const SizedBox(width: 8),
                 Text(
                   'challenges_tips_title'.tr(),
                   style: const TextStyle(
