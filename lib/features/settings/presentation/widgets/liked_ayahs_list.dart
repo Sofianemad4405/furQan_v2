@@ -67,8 +67,9 @@ class _LikedAyahsListState extends State<LikedAyahsList> {
 
     if (difference == 0) return 'date_today'.tr();
     if (difference == 1) return 'date_yesterday'.tr();
-    if (difference < 7)
+    if (difference < 7) {
       return 'date_days_ago'.tr(namedArgs: {'count': difference.toString()});
+    }
     return '${date.day}/${date.month}/${date.year}';
   }
 

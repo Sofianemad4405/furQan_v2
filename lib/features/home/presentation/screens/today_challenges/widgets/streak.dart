@@ -59,7 +59,7 @@ class Streak extends StatelessWidget {
                           ),
                           const Gap(5),
                           Text(
-                            "challenges.streak".tr(),
+                            "challenges_streak".tr(),
                             style: Theme.of(context).textTheme.titleSmall,
                           ),
                         ],
@@ -69,7 +69,7 @@ class Streak extends StatelessWidget {
                         // mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            "$currentStreak ${'challenges.days'.tr()}",
+                            "$currentStreak ${'challenges_days'.tr()}",
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                         ],
@@ -129,7 +129,7 @@ class Streak extends StatelessWidget {
                         // mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            "$challengesCompleted ${'navigation.challenges'.tr()}",
+                            "$challengesCompleted ${'navigation_challenges'.tr()}",
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                         ],

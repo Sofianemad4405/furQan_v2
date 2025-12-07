@@ -24,6 +24,7 @@ import 'package:furqan/features/home/presentation/screens/prayer_times/data/pray
 import 'package:furqan/features/home/presentation/screens/prayer_times/domain/prayer_times_repo_abstract.dart';
 import 'package:furqan/features/home/presentation/screens/prayer_times/domain/prayer_times_repo_impl.dart';
 import 'package:furqan/features/home/presentation/screens/prayer_times/presentation/cubit/prayer_times_cubit.dart';
+import 'package:furqan/features/settings/data/repositories/settings_repository.dart';
 import 'package:furqan/features/settings/presentation/cubit/settings_cubit.dart';
 
 import 'package:furqan/features/reading/data/reading_data_source.dart';
@@ -90,6 +91,11 @@ Future<void> init() async {
     () => ChatRepoImpl(dataChatRepoAbstract: sl<DataChatRepoAbstract>()),
   );
 
+  // Settings repository
+  sl.registerLazySingleton<SettingsRepository>(
+    () => SettingsRepository(sl<SupabaseClient>()),
+  );
+
   // Controllers
   sl.registerLazySingleton<UserDataController>(
     () => UserDataController(sl<UserProgressService>()),
@@ -115,7 +121,13 @@ Future<void> init() async {
   sl.registerFactory<StatsCubit>(
     () => StatsCubit(sl<UserDataController>(), sl<Prefs>()),
   );
-  sl.registerFactory<SettingsCubit>(() => SettingsCubit(sl<Prefs>()));
+  sl.registerFactory<SettingsCubit>(
+    () => SettingsCubit(
+      sl<Prefs>(),
+      sl<SettingsRepository>(),
+      localeCubit: sl<LocaleCubit>(),
+    ),
+  );
 }
 
 Future<void> setupLocator() async {

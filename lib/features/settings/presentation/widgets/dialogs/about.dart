@@ -186,7 +186,7 @@ class AboutAppDialog extends StatelessWidget {
 class SignOutDialog extends StatelessWidget {
   final VoidCallback? onConfirm;
 
-  const SignOutDialog({Key? key, this.onConfirm}) : super(key: key);
+  const SignOutDialog({super.key, this.onConfirm});
 
   @override
   Widget build(BuildContext context) {

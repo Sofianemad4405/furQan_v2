@@ -156,6 +156,15 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final state = context.read<PrayerTimesCubit>().state;
+    if (state is PrayerTimesLoaded) {
+      _calculateAndSaveNextPrayer(state.prayerResponseEntity);
+    }
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
@@ -237,7 +246,8 @@ class _HomeScreenState extends State<HomeScreen>
                               MainChallenge(
                                 challengeIcon: '✨',
                                 challengeName: 'adhkar_title'.tr(),
-                                challengeDesc: 'adhkar_morning'.tr(),
+                                challengeDesc:
+                                    '${state.userProgress.zikrCount} ${'common_today'.tr()}',
                               ),
                               // 🕌
                               // Prayer Times

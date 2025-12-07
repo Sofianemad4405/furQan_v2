@@ -1,7 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:furqan/features/home/presentation/widgets/custom_container.dart';
-import 'package:furqan/features/home/presentation/screens/adhkar/widgets/custom_zikr_category_container.dart';
 
 class DhikrListTile extends StatelessWidget {
   const DhikrListTile({
@@ -30,22 +31,34 @@ class DhikrListTile extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                SizedBox(
+                Container(
                   height: 60,
                   width: 60,
-                  child: CustomZikrCategoryContainer(
-                    gradient: gradient,
-                    iconPath: icon,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    gradient: LinearGradient(
+                      colors: gradient,
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                  ),
+                  child: Center(
+                    child: SvgPicture.asset(icon, height: 24, width: 24),
                   ),
                 ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      title,
-                      style: Theme.of(context).textTheme.headlineSmall,
-                    ),
-                  ],
+                const Gap(16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 Container(
                   decoration: BoxDecoration(
@@ -56,7 +69,7 @@ class DhikrListTile extends StatelessWidget {
                     padding: const EdgeInsets.all(8.0),
                     child: Center(
                       child: Text(
-                        "adhkar.itemsCount".tr(
+                        "adhkar_items_count".tr(
                           namedArgs: {'count': count.toString()},
                         ),
                         style: Theme.of(context).textTheme.titleMedium

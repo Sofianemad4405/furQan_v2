@@ -55,9 +55,13 @@ class MainChallengesGridView extends StatelessWidget {
                         mainChallenges[index].challengeName,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
-                      Text(
-                        mainChallenges[index].challengeDesc,
-                        style: Theme.of(context).textTheme.bodySmall,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Text(
+                          mainChallenges[index].challengeDesc,
+                          style: Theme.of(context).textTheme.bodySmall,
+                          textAlign: TextAlign.center,
+                        ),
                       ),
                     ],
                   ),

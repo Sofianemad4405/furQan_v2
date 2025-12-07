@@ -8,6 +8,8 @@ class SettingsState extends Equatable {
   final bool notificationsChallenges;
   final String language;
   final String selectedReciterId;
+  final String fontSize;
+  final bool isLoading;
 
   const SettingsState({
     this.showTranslation = true,
@@ -15,8 +17,10 @@ class SettingsState extends Equatable {
     this.notificationsPrayer = true,
     this.notificationsReading = true,
     this.notificationsChallenges = false,
-    this.language = 'english',
+    this.language = 'ar',
     this.selectedReciterId = '1',
+    this.fontSize = 'medium',
+    this.isLoading = false,
   });
 
   SettingsState copyWith({
@@ -27,6 +31,8 @@ class SettingsState extends Equatable {
     bool? notificationsChallenges,
     String? language,
     String? selectedReciterId,
+    String? fontSize,
+    bool? isLoading,
   }) {
     return SettingsState(
       showTranslation: showTranslation ?? this.showTranslation,
@@ -37,6 +43,8 @@ class SettingsState extends Equatable {
           notificationsChallenges ?? this.notificationsChallenges,
       language: language ?? this.language,
       selectedReciterId: selectedReciterId ?? this.selectedReciterId,
+      fontSize: fontSize ?? this.fontSize,
+      isLoading: isLoading ?? this.isLoading,
     );
   }
 
@@ -49,5 +57,7 @@ class SettingsState extends Equatable {
     notificationsChallenges,
     language,
     selectedReciterId,
+    fontSize,
+    isLoading,
   ];
 }

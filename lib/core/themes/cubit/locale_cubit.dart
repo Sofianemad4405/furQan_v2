@@ -2,6 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/services/prefs.dart';
+import 'package:get/get.dart';
 
 part 'locale_state.dart';
 
@@ -23,11 +24,11 @@ class LocaleCubit extends Cubit<Locale> {
   /// Change the app locale
   Future<void> changeLocale(BuildContext context, String languageCode) async {
     final newLocale = Locale(languageCode);
-    // Emit first to trigger rebuilds
-    emit(newLocale);
-    // Then update easy_localization's context
+
     await context.setLocale(newLocale);
-    // Save to preferences
+    Get.updateLocale(newLocale);
+    emit(newLocale); // Emit the new locale to trigger rebuilds
+
     await prefs.saveLocale(languageCode);
   }
 
