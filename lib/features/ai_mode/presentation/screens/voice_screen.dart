@@ -1,11 +1,17 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
+import 'package:furqan/features/ai_mode/data/enums/ai_enums.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:record/record.dart';
 import '../theme/ai_mode_theme.dart';
 import '../widgets/animated_bar.dart';
 
 class VoiceScreen extends StatefulWidget {
   final LearningMode mode;
+  final Function() onBack;
 
-  const VoiceScreen({super.key, required this.mode});
+  const VoiceScreen({super.key, required this.mode, required this.onBack});
 
   @override
   State<VoiceScreen> createState() => _VoiceScreenState();
@@ -14,7 +20,7 @@ class VoiceScreen extends StatefulWidget {
 class _VoiceScreenState extends State<VoiceScreen>
     with SingleTickerProviderStateMixin {
   // 'idle', 'recording', 'processing', 'results'
-  String _status = 'idle';
+
   late AnimationController _pulseController;
 
   @override
@@ -32,19 +38,74 @@ class _VoiceScreenState extends State<VoiceScreen>
     super.dispose();
   }
 
+  final AudioRecorder record = AudioRecorder();
+  MicStatus _status = MicStatus.idle;
+  String? _audioPath;
+
+  Future<void> _startRecording() async {
+    final hasPermission = await record.hasPermission();
+    if (!hasPermission) return;
+
+    final dir = await getApplicationDocumentsDirectory();
+    final path =
+        "${dir.path}/recitation_${DateTime.now().millisecondsSinceEpoch}.wav";
+
+    await record.start(
+      const RecordConfig(encoder: AudioEncoder.wav, sampleRate: 16000),
+      path: path,
+    );
+
+    _audioPath = path;
+    log("this is my path $path");
+
+    setState(() => _status = MicStatus.recording);
+  }
+
+  IconData get micIcon {
+    switch (_status) {
+      case MicStatus.recording:
+        return Icons.stop;
+      case MicStatus.processing:
+        return Icons.hourglass_top;
+      default:
+        return Icons.mic;
+    }
+  }
+
+  Future<void> _stopRecording() async {
+    final path = await record.stop();
+
+    if (path != null) {
+      _audioPath = path;
+      setState(() => _status = MicStatus.processing);
+
+      // ✅ Here later you will:
+      // send audio to backend → Gemini STT → RAG → Gemini correction
+
+      await Future.delayed(const Duration(seconds: 2)); // TEMP (until backend)
+
+      if (mounted) {
+        setState(() => _status = MicStatus.results);
+      }
+    }
+  }
+
   void _handleMicTap() {
-    if (_status == 'idle') {
-      setState(() => _status = 'recording');
-      // Simulate recording duration
-      Future.delayed(const Duration(seconds: 4), () {
-        if (mounted) setState(() => _status = 'processing');
-        // Simulate processing
-        Future.delayed(const Duration(seconds: 2), () {
-          if (mounted) setState(() => _status = 'results');
-        });
-      });
-    } else if (_status == 'results') {
-      setState(() => _status = 'idle');
+    switch (_status) {
+      case MicStatus.idle:
+        _startRecording();
+        break;
+
+      case MicStatus.recording:
+        _stopRecording();
+        break;
+
+      case MicStatus.results:
+        setState(() => _status = MicStatus.idle);
+        break;
+
+      default:
+        break;
     }
   }
 
@@ -59,19 +120,44 @@ class _VoiceScreenState extends State<VoiceScreen>
           top: 20,
           left: 0,
           right: 0,
-          child: Center(
-            child: Column(
-              children: [
-                Text(
-                  "Surah Al-Mulk",
-                  style: AiModeTheme.fontSerif(24, weight: FontWeight.bold),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  "Ayah 1-5 • Tajweed Mode",
-                  style: AiModeTheme.fontSans(12, color: Colors.grey),
-                ),
-              ],
+          child: SafeArea(
+            bottom: false,
+            child: SizedBox(
+              height: 64,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: IconButton(
+                      onPressed: widget.onBack,
+                      icon: const Icon(Icons.arrow_back),
+                    ),
+                  ),
+
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        "Surah Al-Mulk",
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AiModeTheme.fontSerif(
+                          22,
+                          weight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        "Ayah 1-5 • Tajweed Mode",
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AiModeTheme.fontSans(11, color: Colors.grey),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -99,13 +185,15 @@ class _VoiceScreenState extends State<VoiceScreen>
                       width: 8,
                       height: 8,
                       decoration: BoxDecoration(
-                        color: _status == 'recording' ? Colors.red : modeColor,
+                        color: _status == MicStatus.recording
+                            ? Colors.red
+                            : modeColor,
                         shape: BoxShape.circle,
                       ),
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      _status == 'recording'
+                      _status == MicStatus.recording
                           ? "Listening..."
                           : "High Precision Active",
                       style: AiModeTheme.fontSans(12),
@@ -124,7 +212,7 @@ class _VoiceScreenState extends State<VoiceScreen>
                   alignment: Alignment.center,
                   children: [
                     // Outer Pulse
-                    if (_status == 'recording')
+                    if (_status == MicStatus.recording)
                       AnimatedBuilder(
                         animation: _pulseController,
                         builder: (context, child) {
@@ -143,20 +231,22 @@ class _VoiceScreenState extends State<VoiceScreen>
 
                     // Main Button
                     GestureDetector(
-                      onTap: _handleMicTap,
+                      onTap: _status == MicStatus.processing
+                          ? null
+                          : _handleMicTap,
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 300),
-                        width: _status == 'recording' ? 90 : 100,
-                        height: _status == 'recording' ? 90 : 100,
+                        width: _status == MicStatus.recording ? 90 : 100,
+                        height: _status == MicStatus.recording ? 90 : 100,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           gradient: LinearGradient(
-                            colors: _status == 'recording'
+                            colors: _status == MicStatus.recording
                                 ? [Colors.red.shade900, Colors.red.shade600]
                                 : [AiModeTheme.bgCard, AiModeTheme.bgCard],
                           ),
                           border: Border.all(
-                            color: _status == 'recording'
+                            color: _status == MicStatus.recording
                                 ? Colors.red
                                 : modeColor.withOpacity(0.5),
                             width: 2,
@@ -170,8 +260,8 @@ class _VoiceScreenState extends State<VoiceScreen>
                           ],
                         ),
                         child: Icon(
-                          _status == 'recording' ? Icons.stop : Icons.mic,
-                          color: _status == 'recording'
+                          micIcon,
+                          color: _status == MicStatus.recording
                               ? Colors.white
                               : modeColor,
                           size: 32,
@@ -187,7 +277,7 @@ class _VoiceScreenState extends State<VoiceScreen>
               // Dynamic Status Text or Waveform Placeholder
               SizedBox(
                 height: 40,
-                child: _status == 'recording'
+                child: _status == MicStatus.recording
                     ? Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: List.generate(
@@ -211,7 +301,7 @@ class _VoiceScreenState extends State<VoiceScreen>
         ),
 
         // Results Bottom Sheet (Simulated)
-        if (_status == 'results')
+        if (_status == MicStatus.results)
           Positioned(
             bottom: 0,
             left: 0,
@@ -302,7 +392,8 @@ class _VoiceScreenState extends State<VoiceScreen>
                     children: [
                       Expanded(
                         child: OutlinedButton(
-                          onPressed: () => setState(() => _status = 'idle'),
+                          onPressed: () =>
+                              setState(() => _status = MicStatus.idle),
                           style: OutlinedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 16),
                             side: const BorderSide(color: Colors.white24),

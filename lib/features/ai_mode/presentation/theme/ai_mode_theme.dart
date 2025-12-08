@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-
-enum LearningMode { hafiz, tajweed, tasmia }
+import 'package:furqan/features/ai_mode/data/enums/ai_enums.dart';
 
 class AiModeTheme {
   static const bgDark = Color(0xFF020617); // Slate 950

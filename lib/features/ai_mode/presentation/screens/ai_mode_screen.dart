@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:furqan/features/ai_mode/data/enums/ai_enums.dart';
 import '../theme/ai_mode_theme.dart';
 import '../widgets/islamic_background.dart';
 import '../widgets/immersive_entrance.dart';
@@ -88,6 +89,7 @@ class _MainLayoutState extends State<MainLayout> with TickerProviderStateMixin {
                 currentIndex: _currentIndex,
                 onTap: _switchTab,
                 activeColor: AiModeTheme.getModeColor(_currentMode),
+                isShown: _currentIndex != 2 && _currentIndex != 1,
               ),
             ),
         ],
@@ -103,7 +105,14 @@ class _MainLayoutState extends State<MainLayout> with TickerProviderStateMixin {
           onModeChanged: _switchMode,
         );
       case 1:
-        return VoiceScreen(mode: _currentMode);
+        return VoiceScreen(
+          mode: _currentMode,
+          onBack: () {
+            setState(() {
+              _currentIndex = 0;
+            });
+          },
+        );
       case 2:
         return ChatScreen(mode: _currentMode, onBack: () => _switchTab(0));
       default:

@@ -131,14 +131,19 @@ class _RootPageState extends State<RootPage> {
               // Scaffold on top
               Scaffold(
                 backgroundColor: Colors.transparent,
-                appBar: ModernAppBar(
-                  title: "FurQan",
-                  currentLanguage: localeState.languageCode,
-                  onLanguageChanged: (value) {
-                    log(value);
-                    context.read<LocaleCubit>().changeLocale(context, value);
-                  },
-                ),
+                appBar: (_currentIndex == 2 || _currentIndex == 4)
+                    ? null
+                    : ModernAppBar(
+                        title: "FurQan",
+                        currentLanguage: localeState.languageCode,
+                        onLanguageChanged: (value) {
+                          log(value);
+                          context.read<LocaleCubit>().changeLocale(
+                            context,
+                            value,
+                          );
+                        },
+                      ),
                 extendBody: true,
                 body: userProgress == null
                     ? const HomeShimmer()
@@ -161,25 +166,27 @@ class _RootPageState extends State<RootPage> {
                       ),
                 floatingActionButtonLocation:
                     FloatingActionButtonLocation.centerFloat,
-                floatingActionButton: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: GlassBottomNavigation(
-                    activeTab: TabType.values[_currentIndex],
-                    onTabChange: (TabType tab) {
-                      if (_currentIndex == tab.index) {
-                        // لو دوست على نفس التاب رجع للرووت
-                        _navKeys[tab.index].currentState!.popUntil(
-                          (route) => route.isFirst,
-                        );
-                      } else {
-                        setState(() {
-                          _currentIndex = tab.index;
-                        });
-                      }
-                    },
-                    currentIndex: _currentIndex,
-                  ),
-                ),
+                floatingActionButton: (_currentIndex == 2 || _currentIndex == 4)
+                    ? null
+                    : Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: GlassBottomNavigation(
+                          activeTab: TabType.values[_currentIndex],
+                          onTabChange: (TabType tab) {
+                            if (_currentIndex == tab.index) {
+                              // لو دوست على نفس التاب رجع للرووت
+                              _navKeys[tab.index].currentState!.popUntil(
+                                (route) => route.isFirst,
+                              );
+                            } else {
+                              setState(() {
+                                _currentIndex = tab.index;
+                              });
+                            }
+                          },
+                          currentIndex: _currentIndex,
+                        ),
+                      ),
               ),
             ],
           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:furqan/features/ai_mode/data/enums/ai_enums.dart';
 import '../theme/ai_mode_theme.dart';
 
 class ModeCard extends StatelessWidget {
