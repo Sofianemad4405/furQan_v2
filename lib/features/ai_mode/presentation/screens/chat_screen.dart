@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:furqan/features/ai_mode/data/enums/ai_enums.dart';
 import '../theme/ai_mode_theme.dart';
 import '../../data/models/chat_message.dart';
 import '../widgets/glass_container.dart';

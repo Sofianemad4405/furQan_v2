@@ -5,71 +5,78 @@ class GlassBottomNav extends StatelessWidget {
   final int currentIndex;
   final Function(int) onTap;
   final Color activeColor;
+  final bool isShown;
 
   const GlassBottomNav({
     super.key,
     required this.currentIndex,
     required this.onTap,
     required this.activeColor,
+    required this.isShown,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 80,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [AiModeTheme.bgDark.withOpacity(0.8), AiModeTheme.bgDark],
-        ),
-        border: const Border(top: BorderSide(color: Colors.white10)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _NavItem(
-            icon: Icons.menu_book,
-            label: "Quran",
-            isActive: currentIndex == 0,
-            onTap: () => onTap(0),
-            color: activeColor,
-          ),
-          // Center FAB-like button
-          GestureDetector(
-            onTap: () => onTap(1),
-            child: Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Colors.grey.shade800, Colors.grey.shade900],
-                ),
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white10),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.4),
-                    blurRadius: 10,
-                  ),
+    return isShown
+        ? Container(
+            height: 80,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  AiModeTheme.bgDark.withOpacity(0.8),
+                  AiModeTheme.bgDark,
                 ],
               ),
-              child: Icon(
-                Icons.mic,
-                color: currentIndex == 1 ? activeColor : Colors.white,
-              ),
+              border: const Border(top: BorderSide(color: Colors.white10)),
             ),
-          ),
-          _NavItem(
-            icon: Icons.chat_bubble_outline,
-            label: "AI Guide",
-            isActive: currentIndex == 2,
-            onTap: () => onTap(2),
-            color: activeColor,
-          ),
-        ],
-      ),
-    );
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _NavItem(
+                  icon: Icons.menu_book,
+                  label: "Quran",
+                  isActive: currentIndex == 0,
+                  onTap: () => onTap(0),
+                  color: activeColor,
+                ),
+                // Center FAB-like button
+                GestureDetector(
+                  onTap: () => onTap(1),
+                  child: Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [Colors.grey.shade800, Colors.grey.shade900],
+                      ),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white10),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.4),
+                          blurRadius: 10,
+                        ),
+                      ],
+                    ),
+                    child: Icon(
+                      Icons.mic,
+                      color: currentIndex == 1 ? activeColor : Colors.white,
+                    ),
+                  ),
+                ),
+                _NavItem(
+                  icon: Icons.chat_bubble_outline,
+                  label: "AI Guide",
+                  isActive: currentIndex == 2,
+                  onTap: () => onTap(2),
+                  color: activeColor,
+                ),
+              ],
+            ),
+          )
+        : Container();
   }
 }
 
