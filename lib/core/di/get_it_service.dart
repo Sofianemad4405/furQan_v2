@@ -43,6 +43,7 @@ final sl = GetIt.instance;
 Future<void> init() async {
   // Core Services
   sl.registerLazySingleton<DioFactory>(() => DioFactory());
+  sl.registerLazySingleton(() => sl<DioFactory>().getDio());
   sl.registerLazySingleton<SupabaseClient>(() => Supabase.instance.client);
 
   // API Clients

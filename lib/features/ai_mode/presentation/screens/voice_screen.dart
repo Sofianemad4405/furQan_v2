@@ -1,6 +1,9 @@
 import 'dart:developer';
+import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/features/ai_mode/data/enums/ai_enums.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
@@ -61,17 +64,6 @@ class _VoiceScreenState extends State<VoiceScreen>
     setState(() => _status = MicStatus.recording);
   }
 
-  IconData get micIcon {
-    switch (_status) {
-      case MicStatus.recording:
-        return Icons.stop;
-      case MicStatus.processing:
-        return Icons.hourglass_top;
-      default:
-        return Icons.mic;
-    }
-  }
-
   Future<void> _stopRecording() async {
     final path = await record.stop();
 
@@ -90,7 +82,7 @@ class _VoiceScreenState extends State<VoiceScreen>
     }
   }
 
-  void _handleMicTap() {
+  void _handleMicTap() async {
     switch (_status) {
       case MicStatus.idle:
         _startRecording();
@@ -106,6 +98,49 @@ class _VoiceScreenState extends State<VoiceScreen>
 
       default:
         break;
+    }
+    final trnscripted = await _sendToWhisper(_audioPath!);
+    log("transsss ${trnscripted.toString()}");
+  }
+
+  Future<String?> _sendToWhisper(String path) async {
+    try {
+      final dio = sl<Dio>();
+
+      // Read file as bytes to avoid content-length issues
+      final file = File(path);
+      final bytes = await file.readAsBytes();
+
+      final multipartFile = MultipartFile.fromBytes(
+        bytes,
+        filename: path.split('/').last,
+      );
+
+      final formData = FormData.fromMap({"file": multipartFile});
+
+      final response = await dio.post(
+        "http://192.168.1.5:8001/transcribe",
+        data: formData,
+        options: Options(
+          receiveTimeout: const Duration(seconds: 60),
+          sendTimeout: const Duration(seconds: 60),
+        ),
+      );
+      return response.data["text"];
+    } catch (e) {
+      log("Whisper Error: $e");
+      return null;
+    }
+  }
+
+  IconData get micIcon {
+    switch (_status) {
+      case MicStatus.recording:
+        return Icons.stop;
+      case MicStatus.processing:
+        return Icons.hourglass_top;
+      default:
+        return Icons.mic;
     }
   }
 
