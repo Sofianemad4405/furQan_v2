@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:furqan/features/ai_mode/data/enums/ai_enums.dart';
 import '../theme/ai_mode_theme.dart';
 
 class IslamicBackground extends StatelessWidget {
@@ -24,7 +25,7 @@ class IslamicBackground extends StatelessWidget {
               center: const Alignment(0, -0.5),
               radius: 1.5,
               colors: [
-                AiModeTheme.getModeColor(mode).withOpacity(0.15),
+                AiModeTheme.getModeColor(mode).withValues(alpha: 0.15),
                 AiModeTheme.bgDark,
               ],
             ),
@@ -37,7 +38,7 @@ class IslamicBackground extends StatelessWidget {
             builder: (context, child) {
               return CustomPaint(
                 painter: GeometryPainter(
-                  color: Colors.white.withOpacity(0.03),
+                  color: Colors.white.withValues(alpha: 0.03),
                   rotation: controller.value * 2 * math.pi,
                 ),
               );
