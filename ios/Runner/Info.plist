@@ -13,6 +13,8 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
+	<key>NSMicrophoneUsageDescription</key>
+    <string>This app needs microphone access to record audio for transcription</string>
 	<string>furqaaan</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>

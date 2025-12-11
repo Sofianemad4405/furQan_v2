@@ -4,15 +4,16 @@ import shutil
 import os
 import subprocess
 import logging
+import traceback
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 app = FastAPI()
 
-# Upgraded to "medium" model for better accuracy
+# Using "small" model for better performance on CPU. 
 # Options: tiny, base, small, medium, large-v3
-model = WhisperModel("medium", device="cpu", compute_type="int8")
+model = WhisperModel("small", device="cpu", compute_type="int8")
 
 def convert_audio_to_wav(input_path: str, output_path: str):
     """Convert audio to WAV format using ffmpeg"""
@@ -83,6 +84,7 @@ async def transcribe_audio(file: UploadFile = File(...)):
     
     except Exception as e:
         logger.error(f"Transcription error: {str(e)}")
+        logger.error(traceback.format_exc())
         raise HTTPException(status_code=500, detail=str(e))
     
     finally:
