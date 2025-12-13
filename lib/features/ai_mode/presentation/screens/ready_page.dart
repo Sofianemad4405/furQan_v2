@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:furqan/features/ai_mode/data/consts/app_colors.dart';
 import 'package:furqan/features/ai_mode/data/models/mode_config.dart';
 import 'package:furqan/features/ai_mode/presentation/screens/active_session_page.dart';
@@ -119,7 +118,6 @@ class ReadyPage extends StatelessWidget {
                         mode: mode,
                         surah: surah,
                         range: range,
-                        openAiApiKey: dotenv.env['OPENAI_API_KEY']!,
                       ),
                     ),
                   );

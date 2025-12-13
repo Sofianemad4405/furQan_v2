@@ -1,8 +1,7 @@
 import 'dart:developer';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_whisper_api/flutter_whisper_api.dart';
+import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:furqan/features/ai_mode/data/consts/app_colors.dart';
 import 'package:furqan/features/ai_mode/data/enums/enums.dart';
 import 'package:furqan/features/ai_mode/data/models/mode_config.dart';
@@ -12,14 +11,12 @@ class ActiveSessionPage extends StatefulWidget {
   final ModeConfig mode;
   final Map<String, dynamic> surah;
   final Map<String, int> range;
-  final String openAiApiKey;
 
   const ActiveSessionPage({
     super.key,
     required this.mode,
     required this.surah,
     required this.range,
-    required this.openAiApiKey,
   });
 
   @override
@@ -31,8 +28,8 @@ class _ActiveSessionPageState extends State<ActiveSessionPage>
   Session _status =
       Session.intro; // intro, idle, recording, processing, results
   late AnimationController _pulseController;
-  final WhisperRecorder _recorder = WhisperRecorder();
-  late final WhisperClient _client;
+  late stt.SpeechToText _speech;
+  bool _speechAvailable = false;
   String? _transcription;
   String? _errorMessage;
 
@@ -44,23 +41,52 @@ class _ActiveSessionPageState extends State<ActiveSessionPage>
       duration: const Duration(seconds: 1),
     )..repeat(reverse: true);
 
+    _initSpeech();
+
     // Simulate Intro End
     Future.delayed(const Duration(seconds: 3), () {
       if (mounted) setState(() => _status = Session.idle);
     });
+  }
 
-    // Initialize Whisper client
-    _client = WhisperClient(apiKey: widget.openAiApiKey);
+  Future<void> _initSpeech() async {
+    _speech = stt.SpeechToText();
+    _speechAvailable = await _speech.initialize(
+      onError: (error) {
+        log('Speech recognition error: $error');
+        setState(() {
+          _errorMessage = 'Speech recognition error: ${error.errorMsg}';
+          _status = Session.idle;
+        });
+      },
+      onStatus: (status) {
+        log('Speech recognition status: $status');
+      },
+    );
+
+    if (!_speechAvailable) {
+      setState(() {
+        _errorMessage = 'Speech recognition not available on this device';
+      });
+    }
   }
 
   @override
   void dispose() {
     _pulseController.dispose();
+    _speech.stop();
     super.dispose();
   }
 
   Future<void> _toggleRecording() async {
     if (_status == Session.idle) {
+      if (!_speechAvailable) {
+        setState(() {
+          _errorMessage = 'Speech recognition not available';
+        });
+        return;
+      }
+
       setState(() {
         _status = Session.recording;
         _transcription = null;
@@ -68,91 +94,51 @@ class _ActiveSessionPageState extends State<ActiveSessionPage>
       });
 
       try {
-        // request permission optionally
-        final hasPerm = await _recorder.requestPermission();
-        if (!hasPerm) {
-          setState(() {
-            _status = Session.idle;
-            _errorMessage = 'Microphone permission denied';
-          });
-          return;
-        }
-
-        // start recording (you can choose fileName and quality)
-        await _recorder.startRecording(
-          fileName: 'user_recording',
-          quality: WhisperAudioQuality.medium,
+        await _speech.listen(
+          onResult: (result) {
+            setState(() {
+              _transcription = result.recognizedWords;
+              log("Recognized: ${result.recognizedWords}");
+            });
+          },
+          localeId: 'ar_SA', // Arabic locale
+          listenMode: stt.ListenMode.confirmation,
+          cancelOnError: true,
+          partialResults: true,
         );
-      } catch (e, st) {
+      } catch (e) {
         setState(() {
           _status = Session.idle;
-          _errorMessage = 'Recording failed: $e';
+          _errorMessage = 'Failed to start listening: $e';
         });
-        log(e.toString());
-        log(st.toString());
+        log("Error starting speech recognition: $e");
       }
       return;
     }
 
-    // If currently recording, stop and transcribe
+    // If currently recording, stop listening
     if (_status == Session.recording) {
       setState(() => _status = Session.processing);
       try {
-        final File? audioFile = await _recorder.stopRecording();
-        if (audioFile == null) {
-          setState(() {
-            _status = Session.idle;
-            _errorMessage = 'No audio captured';
-          });
-          return;
-        }
+        await _speech.stop();
 
-        // Build the request; you may set language, model, responseFormat, prompt,...
-        final request = WhisperRequest(
-          audioFile: audioFile,
-          language: 'ar', // optional: specify if you want to force a language
-          model: 'whisper-1',
-          responseFormat: WhisperResponseFormat.text,
-        );
-
-        final response = await _client.transcribe(request);
+        // Wait a moment for final results
+        await Future.delayed(const Duration(milliseconds: 500));
 
         setState(() {
           _status = Session.results;
-          _transcription = response.text;
+          if (_transcription == null || _transcription!.isEmpty) {
+            _errorMessage = 'No speech detected';
+            _status = Session.idle;
+          }
         });
-        log("transsss ${_transcription.toString()}");
-      } on WhisperAuthenticationException catch (e) {
-        setState(() {
-          _status = Session.idle;
-          _errorMessage = 'Auth error: ${e.message}';
-        });
-        log("WhisperAuthenticationException ${e.toString()}");
-      } on WhisperNetworkException catch (e) {
-        setState(() {
-          _status = Session.idle;
-          _errorMessage = 'Network error: ${e.message}';
-        });
-      } on WhisperAudioException catch (e) {
-        setState(() {
-          _status = Session.idle;
-          _errorMessage = 'Audio error: ${e.message}';
-        });
-        log("WhisperAudioException ${e.toString()}");
-      } on WhisperRecordingException catch (e) {
-        setState(() {
-          _status = Session.idle;
-          _errorMessage = 'Recording error: ${e.message}';
-        });
-        log("WhisperRecordingException ${e.toString()}");
+        log("Final transcription: $_transcription");
       } catch (e) {
         setState(() {
           _status = Session.idle;
-          _errorMessage = 'Unexpected error: $e';
+          _errorMessage = 'Error stopping speech recognition: $e';
         });
-        log("Unexpected error: $e");
-      } finally {
-        // Optionally remove or keep the audio file depending on your flow
+        log("Error: $e");
       }
       return;
     }
@@ -344,6 +330,84 @@ class _ActiveSessionPageState extends State<ActiveSessionPage>
                           },
                         ),
                       ),
+
+                      // Live Transcription Display (during recording)
+                      if (_status == Session.recording &&
+                          _transcription != null &&
+                          _transcription!.isNotEmpty) ...[
+                        const SizedBox(height: 30),
+                        Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 30),
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.05),
+                            borderRadius: BorderRadius.circular(15),
+                            border: Border.all(
+                              color: widget.mode.accentColor.withOpacity(0.3),
+                            ),
+                          ),
+                          child: Column(
+                            children: [
+                              Text(
+                                "Recognized Text",
+                                style: TextStyle(
+                                  color: widget.mode.accentColor,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              Text(
+                                _transcription!,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  height: 1.5,
+                                ),
+                                textAlign: TextAlign.center,
+                                textDirection: TextDirection.rtl,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+
+                      // Error Message Display
+                      if (_errorMessage != null) ...[
+                        const SizedBox(height: 20),
+                        Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 30),
+                          padding: const EdgeInsets.all(15),
+                          decoration: BoxDecoration(
+                            color: Colors.red.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: Colors.red.withOpacity(0.3),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.error_outline,
+                                color: Colors.red,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 10),
+                              Flexible(
+                                child: Text(
+                                  _errorMessage!,
+                                  style: const TextStyle(
+                                    color: Colors.red,
+                                    fontSize: 13,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
