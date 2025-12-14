@@ -6,6 +6,7 @@ import 'package:furqan/core/entities/tafsir_entity.dart';
 import 'package:furqan/features/reading/data/reading_data_source.dart';
 import 'package:furqan/features/reading/domain/entities/surah_base_entity.dart';
 import 'package:furqan/features/reading/domain/entities/tafsir_provider_entity.dart';
+import 'package:hive/hive.dart';
 
 abstract class ReadingRepo {
   Future<List<SurahBaseEntity>> getSurahs();
@@ -25,8 +26,14 @@ class ReadingRepoImpl implements ReadingRepo {
   ReadingRepoImpl(this._dataSource);
   @override
   Future<List<SurahBaseEntity>> getSurahs() async {
+    final box = Hive.box<SurahBaseEntity>('surahs');
+    if (box.isNotEmpty) {
+      return box.values.toList();
+    }
     final surahs = await _dataSource.getSurahs();
-    return surahs.map((surah) => surah.baseToEntity()).toList();
+    await box.clear();
+    await box.addAll(surahs.map((surah) => surah.baseToEntity()));
+    return box.values.toList();
   }
 
   @override

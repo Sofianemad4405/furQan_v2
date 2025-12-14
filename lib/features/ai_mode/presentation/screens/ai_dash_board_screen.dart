@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/features/ai_mode/ai.dart';
 import 'package:furqan/features/ai_mode/data/consts/app_colors.dart';
 import 'package:furqan/features/ai_mode/data/models/mode_config.dart';
@@ -17,6 +19,14 @@ class AiDashboardScreen extends StatefulWidget {
 
 class _AiDashboardScreenState extends State<AiDashboardScreen> {
   ModeConfig _activeMode = kModes[0]; // Default Hafiz
+  String? name;
+
+  @override
+  void initState() {
+    final prefs = sl<Prefs>();
+    name = prefs.name;
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -100,9 +110,9 @@ class _AiDashboardScreenState extends State<AiDashboardScreen> {
                 ),
 
                 const SizedBox(height: 20),
-                const Text(
-                  "Salam, Ahmad",
-                  style: TextStyle(
+                Text(
+                  "Salam, $name",
+                  style: const TextStyle(
                     fontSize: 32,
                     fontWeight: FontWeight.bold,
                     fontFamily: 'serif',

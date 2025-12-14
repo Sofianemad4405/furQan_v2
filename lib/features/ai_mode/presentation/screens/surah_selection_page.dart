@@ -1,12 +1,38 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/features/ai_mode/data/consts/app_colors.dart';
-import 'package:furqan/features/ai_mode/data/consts/constants.dart';
 import 'package:furqan/features/ai_mode/data/models/mode_config.dart';
 import 'package:furqan/features/ai_mode/presentation/screens/ayah_range.dart';
+import 'package:furqan/features/reading/domain/entities/surah_base_entity.dart';
+import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart';
 
-class SurahSelectionPage extends StatelessWidget {
+class SurahSelectionPage extends StatefulWidget {
   final ModeConfig mode;
   const SurahSelectionPage({super.key, required this.mode});
+
+  @override
+  State<SurahSelectionPage> createState() => _SurahSelectionPageState();
+}
+
+class _SurahSelectionPageState extends State<SurahSelectionPage> {
+  late Future<List<SurahBaseEntity>> _surahsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _surahsFuture = context.read<ReadingCubit>().getAllSurahs();
+  }
+
+  // Helper method to convert SurahBaseEntity to Map format for compatibility
+  Map<String, dynamic> _surahEntityToMap(SurahBaseEntity entity, int index) {
+    return {
+      'number': index + 1, // Surah number (1-based index)
+      'nameEn': entity.surahName,
+      'nameAr': entity.surahNameArabic,
+      'ayahs': entity.totalAyah,
+      'meaning': entity.surahNameTranslation,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,8 +68,8 @@ class SurahSelectionPage extends StatelessWidget {
                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                   ),
                   Text(
-                    "for ${mode.label} Session",
-                    style: TextStyle(color: mode.accentColor),
+                    "for ${widget.mode.label} Session",
+                    style: TextStyle(color: widget.mode.accentColor),
                   ),
                   const SizedBox(height: 15),
                   TextField(
@@ -63,53 +89,91 @@ class SurahSelectionPage extends StatelessWidget {
               ),
             ),
 
-            // List
+            // List with FutureBuilder
             Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.all(20),
-                itemCount: kSurahList.length,
-                itemBuilder: (context, index) {
-                  final surah = kSurahList[index];
-                  return ListTile(
-                    contentPadding: const EdgeInsets.symmetric(vertical: 8),
-                    leading: Container(
-                      width: 40,
-                      height: 40,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.05),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white10),
-                      ),
+              child: FutureBuilder<List<SurahBaseEntity>>(
+                future: _surahsFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(
+                      child: CircularProgressIndicator(color: Colors.white),
+                    );
+                  }
+
+                  if (snapshot.hasError) {
+                    return Center(
                       child: Text(
-                        "${surah['number']}",
-                        style: const TextStyle(fontWeight: FontWeight.bold),
+                        'Error loading surahs: ${snapshot.error}',
+                        style: const TextStyle(color: Colors.red),
                       ),
-                    ),
-                    title: Text(
-                      surah['nameEn'],
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    subtitle: Text(
-                      "${surah['meaning']} • ${surah['ayahs']} Ayahs",
-                      style: const TextStyle(fontSize: 12, color: Colors.grey),
-                    ),
-                    trailing: Text(
-                      surah['nameAr'],
-                      style: const TextStyle(
-                        fontFamily: 'serif',
-                        fontSize: 18,
-                        color: Colors.grey,
+                    );
+                  }
+
+                  if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                    return const Center(
+                      child: Text(
+                        'No surahs available',
+                        style: TextStyle(color: Colors.grey),
                       ),
-                    ),
-                    onTap: () {
-                      // Navigate to Range Selector for ALL modes now
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              AyahRangePage(mode: mode, surah: surah),
+                    );
+                  }
+
+                  final surahs = snapshot.data!;
+
+                  return ListView.builder(
+                    padding: const EdgeInsets.all(20),
+                    itemCount: surahs.length,
+                    itemBuilder: (context, index) {
+                      final surahEntity = surahs[index];
+                      final surah = _surahEntityToMap(surahEntity, index);
+
+                      return ListTile(
+                        contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                        leading: Container(
+                          width: 40,
+                          height: 40,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.05),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white10),
+                          ),
+                          child: Text(
+                            "${surah['number']}",
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
                         ),
+                        title: Text(
+                          surah['nameEn'],
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        subtitle: Text(
+                          "${surah['meaning']} • ${surah['ayahs']} Ayahs",
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey,
+                          ),
+                        ),
+                        trailing: Text(
+                          surah['nameAr'],
+                          style: const TextStyle(
+                            fontFamily: 'serif',
+                            fontSize: 18,
+                            color: Colors.grey,
+                          ),
+                        ),
+                        onTap: () {
+                          // Navigate to Range Selector for ALL modes now
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => AyahRangePage(
+                                mode: widget.mode,
+                                surah: surah,
+                              ),
+                            ),
+                          );
+                        },
                       );
                     },
                   );

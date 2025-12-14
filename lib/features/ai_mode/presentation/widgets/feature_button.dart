@@ -8,6 +8,7 @@ class FeatureButton extends StatelessWidget {
   final VoidCallback onTap;
 
   const FeatureButton({
+    super.key,
     required this.title,
     required this.subtitle,
     required this.icon,

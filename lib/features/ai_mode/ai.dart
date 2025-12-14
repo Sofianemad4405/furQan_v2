@@ -1,12 +1,6 @@
-import 'dart:async';
-import 'dart:math' as math;
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:furqan/features/ai_mode/data/consts/app_colors.dart';
-import 'package:furqan/features/ai_mode/data/consts/constants.dart';
 import 'package:furqan/features/ai_mode/data/models/mode_config.dart';
-import 'package:furqan/features/ai_mode/presentation/screens/ayah_range.dart';
 
 final List<ModeConfig> kModes = [
   const ModeConfig(
