@@ -1,0 +1,51 @@
+const List<Map<String, dynamic>> kSurahList = [
+  {
+    "number": 1,
+    "nameEn": "Al-Fatiha",
+    "nameAr": "الفاتحة",
+    "ayahs": 7,
+    "meaning": "The Opening",
+  },
+  {
+    "number": 2,
+    "nameEn": "Al-Baqarah",
+    "nameAr": "البقرة",
+    "ayahs": 286,
+    "meaning": "The Cow",
+  },
+  {
+    "number": 3,
+    "nameEn": "Ali 'Imran",
+    "nameAr": "آل عمران",
+    "ayahs": 200,
+    "meaning": "Family of Imran",
+  },
+  {
+    "number": 18,
+    "nameEn": "Al-Kahf",
+    "nameAr": "الكهف",
+    "ayahs": 110,
+    "meaning": "The Cave",
+  },
+  {
+    "number": 36,
+    "nameEn": "Ya-Sin",
+    "nameAr": "يس",
+    "ayahs": 83,
+    "meaning": "Ya Sin",
+  },
+  {
+    "number": 67,
+    "nameEn": "Al-Mulk",
+    "nameAr": "الملك",
+    "ayahs": 30,
+    "meaning": "The Sovereignty",
+  },
+  {
+    "number": 112,
+    "nameEn": "Al-Ikhlas",
+    "nameAr": "الإخلاص",
+    "ayahs": 4,
+    "meaning": "The Sincerity",
+  },
+];
