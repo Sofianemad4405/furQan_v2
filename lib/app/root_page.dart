@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
+import 'package:furqan/features/ai_mode/presentation/screens/ai_entrance_screen.dart';
 import 'package:furqan/features/chat/presentation/pages/chats_list_page.dart';
 import 'package:lottie/lottie.dart';
 import 'package:furqan/core/di/get_it_service.dart';
@@ -14,7 +15,6 @@ import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart
 import 'package:furqan/features/home/presentation/screens/home_screen.dart';
 import 'package:furqan/features/home/presentation/widgets/app_bar.dart';
 import 'package:furqan/features/reading/presentation/screens/reading_page.dart';
-import 'package:furqan/features/ai_mode/presentation/screens/ai_mode_screen.dart';
 import 'package:furqan/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:furqan/features/settings/presentation/screens/settings_screen.dart';
 import 'package:furqan/features/stats/data/utils/helpers.dart';
@@ -155,7 +155,7 @@ class _RootPageState extends State<RootPage> {
                             1,
                             ReadingScreen(userProgress: userProgress!),
                           ),
-                          _buildOffstageNavigator(2, const MainLayout()),
+                          _buildOffstageNavigator(2, const AiEntranceScreen()),
                           _buildOffstageNavigator(3, const StatsScreen()),
                           _buildOffstageNavigator(4, const ChatsListPage()),
                           _buildOffstageNavigator(
@@ -168,23 +168,35 @@ class _RootPageState extends State<RootPage> {
                     FloatingActionButtonLocation.centerFloat,
                 floatingActionButton: (_currentIndex == 2 || _currentIndex == 4)
                     ? null
-                    : Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: GlassBottomNavigation(
-                          activeTab: TabType.values[_currentIndex],
-                          onTabChange: (TabType tab) {
-                            if (_currentIndex == tab.index) {
-                              // لو دوست على نفس التاب رجع للرووت
-                              _navKeys[tab.index].currentState!.popUntil(
-                                (route) => route.isFirst,
-                              );
-                            } else {
-                              setState(() {
-                                _currentIndex = tab.index;
-                              });
-                            }
-                          },
-                          currentIndex: _currentIndex,
+                    : SizedBox(
+                        height: 90,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: GlassBottomNavigation(
+                            activeTab: TabType.values[_currentIndex],
+                            onTabChange: (TabType tab) {
+                              if (_currentIndex == tab.index) {
+                                // لو دوست على نفس التاب رجع للرووت
+                                _navKeys[tab.index].currentState!.popUntil(
+                                  (route) => route.isFirst,
+                                );
+                              } else if (tab.index == 2) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) {
+                                      return const AiEntranceScreen();
+                                    },
+                                  ),
+                                );
+                              } else {
+                                setState(() {
+                                  _currentIndex = tab.index;
+                                });
+                              }
+                            },
+                            currentIndex: _currentIndex,
+                          ),
                         ),
                       ),
               ),

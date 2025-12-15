@@ -12,11 +12,19 @@ import 'package:furqan/features/home/presentation/screens/adhkar/cubit/adhkar_cu
 import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/features/home/presentation/screens/prayer_times/presentation/cubit/prayer_times_cubit.dart';
 import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart';
+import 'package:furqan/features/reading/domain/entities/surah_base_entity.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
+
+  // Initialize Hive
+  await Hive.initFlutter();
+  Hive.registerAdapter(SurahBaseEntityAdapter());
+  await Hive.openBox<SurahBaseEntity>('surahs');
+
   init();
   await setupLocator();
   await dotenv.load();

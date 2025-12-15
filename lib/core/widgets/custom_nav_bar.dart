@@ -2,13 +2,14 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:avatar_glow/avatar_glow.dart';
 import 'package:furqan/core/design/app_design_system.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/utils/constants_imgs.dart';
 import 'package:furqan/features/home/presentation/widgets/custom_container.dart';
 
-enum TabType { home, reading, search, stats, chat, settings }
+enum TabType { home, reading, noorAi, stats, chat, settings }
 
 class GlassBottomNavigation extends StatelessWidget {
   final TabType activeTab;
@@ -39,9 +40,9 @@ class GlassBottomNavigation extends StatelessWidget {
         'label': 'quran_reading'.tr(),
       },
       {
-        'id': TabType.search,
+        'id': TabType.noorAi,
         'iconPath': ConstantsImgs.searchIcon,
-        'label': 'common_search'.tr(),
+        'label': 'Noor AI',
       },
       {
         'id': TabType.stats,
@@ -63,24 +64,59 @@ class GlassBottomNavigation extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
       child: CustomContainer(
-        // decoration: BoxDecoration(
-        //   // color: isDark
-        //   //     ? Colors.black.withValues(alpha: 0.2)
-        //   //     : Colors.white.withValues(alpha: 0.1),
-        //   border: Border.all(
-        //     color: isDark
-        //         ? Colors.white.withValues(alpha: 0.1)
-        //         : Colors.white.withValues(alpha: 0.2),
-        //     width: 1,
-        //   ),
-        //   borderRadius: BorderRadius.circular(20),
-        // ),
+        color: isDark ? const Color(0x33000000) : const Color(0xB3FFFFFF),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: tabs.map((tab) {
               final isActive = activeTab == tab['id'];
+              final isNoorAi = tab['id'] == TabType.noorAi;
+
+              // Special rendering for Noor AI tab
+              if (isNoorAi) {
+                return Expanded(
+                  child: GestureDetector(
+                    onTap: () => onTabChange(TabType.noorAi),
+                    child: Center(
+                      child: AvatarGlow(
+                        glowColor: const Color(0xFF3B82F6),
+                        glowCount: 9,
+                        glowRadiusFactor: 0.3,
+                        animate: isActive,
+                        child: Container(
+                          width: 56,
+                          height: 56,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: const LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [Color(0xFF3B82F6), Color(0xFF2563EB)],
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(
+                                  0xFF3B82F6,
+                                ).withValues(alpha: 0.4),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.auto_awesome,
+                            color: Colors.white,
+                            size: 26,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }
+
+              // Regular tabs
               return Expanded(
                 child: GestureDetector(
                   onTap: () => onTabChange(tab['id'] as TabType),
