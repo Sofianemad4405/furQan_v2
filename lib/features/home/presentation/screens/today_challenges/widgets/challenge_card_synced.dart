@@ -6,21 +6,21 @@ import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart
 import 'package:furqan/features/user_data/models/user_daily_challenge.dart';
 
 class ChallengeSyncedCard extends StatelessWidget {
-  final UserDailyChallenge userChallenge;
+  final ChallengeProgress challengeProgress;
   final bool isArabic;
   final bool isDark;
   final VoidCallback onChallengeCompleted;
 
   const ChallengeSyncedCard({
     super.key,
-    required this.userChallenge,
+    required this.challengeProgress,
     required this.isArabic,
     required this.isDark,
     required this.onChallengeCompleted,
   });
 
   Color _getIconColor() {
-    final challenge = userChallenge.challenge;
+    final challenge = challengeProgress.challenge;
     // Map based on challenge type/id
     if (challenge.title.toLowerCase().contains('surah') ||
         challenge.title.toLowerCase().contains('read')) {
@@ -37,20 +37,20 @@ class ChallengeSyncedCard extends StatelessWidget {
 
   Future<void> _updateProgress(BuildContext context, int amount) async {
     final cubit = context.read<UserProgressCubit>();
-    final newCompleted = (userChallenge.completed + amount).clamp(
+    final newCompleted = (challengeProgress.completed + amount).clamp(
       0,
-      userChallenge.challenge.target,
+      challengeProgress.challenge.target,
     );
 
     // Update in Supabase
-    await cubit.updateUserDailyChallengeProgress(
-      userChallenge.id,
+    await cubit.updateChallengeProgress(
+      challengeProgress.challengeId,
       newCompleted,
     );
 
     // Check if just completed
-    if (newCompleted >= userChallenge.challenge.target &&
-        userChallenge.completed < userChallenge.challenge.target) {
+    if (newCompleted >= challengeProgress.challenge.target &&
+        challengeProgress.completed < challengeProgress.challenge.target) {
       onChallengeCompleted();
 
       // Show completion message
@@ -61,8 +61,8 @@ class ChallengeSyncedCard extends StatelessWidget {
               'challenges_challenge_completed'.tr(
                 namedArgs: {
                   'title': isArabic
-                      ? userChallenge.challenge.titleAr
-                      : userChallenge.challenge.title,
+                      ? challengeProgress.challenge.titleAr
+                      : challengeProgress.challenge.title,
                 },
               ),
             ),
@@ -79,7 +79,8 @@ class ChallengeSyncedCard extends StatelessWidget {
   }
 
   void _showProgressDialog(BuildContext context) {
-    final remaining = userChallenge.challenge.target - userChallenge.completed;
+    final remaining =
+        challengeProgress.challenge.target - challengeProgress.completed;
     if (remaining <= 0) return;
 
     showDialog(
@@ -143,9 +144,9 @@ class ChallengeSyncedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final challenge = userChallenge.challenge;
-    final isCompleted = userChallenge.completed >= challenge.target;
-    final progress = userChallenge.completed / challenge.target;
+    final challenge = challengeProgress.challenge;
+    final isCompleted = challengeProgress.completed >= challenge.target;
+    final progress = challengeProgress.completed / challenge.target;
 
     return Container(
       decoration: BoxDecoration(
@@ -204,7 +205,7 @@ class ChallengeSyncedCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${userChallenge.completed}/${challenge.target}',
+                        '${challengeProgress.completed}/${challenge.target}',
                         style: TextStyle(
                           fontSize: 14,
                           color: isDark

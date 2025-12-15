@@ -217,7 +217,7 @@ class _HomeScreenState extends State<HomeScreen>
                           TodayChallengesList(
                             userProgress: state.userProgress,
                             dailyChallenges: state.todayChallenges,
-                            userDailyChallenge: state.userDailyChallenges,
+                            todayUserChallenges: state.todayUserChallenges,
                           ),
                           const Gap(20),
 

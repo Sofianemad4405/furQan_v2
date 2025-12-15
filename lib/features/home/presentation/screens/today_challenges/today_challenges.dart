@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -6,7 +8,7 @@ import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/features/home/presentation/screens/today_challenges/widgets/all_completed_card.dart';
-import 'package:furqan/features/home/presentation/screens/today_challenges/widgets/challenge_card_synced.dart';
+import 'package:furqan/features/home/presentation/screens/today_challenges/widgets/challenge_card.dart';
 import 'package:furqan/features/home/presentation/screens/today_challenges/widgets/challenges_header.dart';
 import 'package:furqan/features/home/presentation/screens/today_challenges/widgets/stat_card.dart';
 import 'package:furqan/features/home/presentation/screens/today_challenges/widgets/tips_card.dart';
@@ -24,24 +26,37 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen> {
   @override
   void initState() {
     super.initState();
-    // Load/refresh challenges when screen loads
-    context.read<UserProgressCubit>().loadUserData();
+    log("🟢 DailyChallengesScreen initState called");
+
+    // Don't reload data - use existing cubit state from home screen
+    // Only reload if state is not loaded
+    final currentState = context.read<UserProgressCubit>().state;
+    log("🟢 Current state type: ${currentState.runtimeType}");
+
+    if (currentState is UserProgressLoaded) {
+      log(
+        "🟢 State is already loaded! today's challenges count: ${currentState.todayUserChallenges?.challenges.length ?? 0}",
+      );
+    }
+
+    if (currentState is! UserProgressLoaded) {
+      log("🟢 State is NOT loaded, calling loadUserData()");
+      context.read<UserProgressCubit>().loadUserData();
+    }
   }
 
-  int _getCompletedCount(List<UserDailyChallenge> userChallenges) {
-    return userChallenges
-        .where((uc) => uc.completed >= uc.challenge.target)
-        .length;
+  int _getCompletedCount(List<ChallengeProgress> challenges) {
+    return challenges.where((c) => c.completed >= c.challenge.target).length;
   }
 
-  double _getCompletionRate(List<UserDailyChallenge> userChallenges) {
-    if (userChallenges.isEmpty) return 0;
-    return (_getCompletedCount(userChallenges) / userChallenges.length) * 100;
+  double _getCompletionRate(List<ChallengeProgress> challenges) {
+    if (challenges.isEmpty) return 0;
+    return (_getCompletedCount(challenges) / challenges.length) * 100;
   }
 
-  bool _allChallengesCompleted(List<UserDailyChallenge> userChallenges) {
-    if (userChallenges.isEmpty) return false;
-    return userChallenges.every((uc) => uc.completed >= uc.challenge.target);
+  bool _allChallengesCompleted(List<ChallengeProgress> challenges) {
+    if (challenges.isEmpty) return false;
+    return challenges.every((c) => c.completed >= c.challenge.target);
   }
 
   void _showAllCompletedDialog() {
@@ -143,109 +158,131 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen> {
 
     return BlocBuilder<UserProgressCubit, UserProgresState>(
       builder: (context, state) {
-        if (state is! UserProgressLoaded) {
+        log(
+          "🔴 DailyChallengesScreen build - State type: ${state.runtimeType}",
+        );
+
+        if (state is UserProgressLoading) {
+          log("🔴 State is UserProgressLoading - showing loading indicator");
           return const Center(child: CircularProgressIndicator());
         }
+        if (state is UserProgressLoaded) {
+          final challengeProgresses =
+              state.todayUserChallenges?.challenges ?? [];
+          final userProgress = state.userProgress;
+          final completedCount = _getCompletedCount(challengeProgresses);
+          final completionRate = _getCompletionRate(challengeProgresses);
 
-        final userChallenges = state.userDailyChallenges;
-        final userProgress = state.userProgress;
-        final completedCount = _getCompletedCount(userChallenges);
-        final completionRate = _getCompletionRate(userChallenges);
+          log("🔴 State is UserProgressLoaded");
+          log("🔴 challengeProgresses.length: ${challengeProgresses.length}");
+          log(
+            "🔴 state.todayChallenges.length: ${state.todayChallenges.length}",
+          );
 
-        return SafeArea(
-          child: Column(
-            children: [
-              ChallengesHeader(
-                completedCount: completedCount,
-                totalCount: userChallenges.length,
-                completionRate: completionRate,
-                isDark: isDark,
-              ),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    // Stats Cards
-                    Row(
-                      children: [
-                        Expanded(
-                          child: StatCard(
-                            icon: Icons.calendar_today,
-                            label: 'challenges_streak'.tr(),
-                            value:
-                                '${userProgress.currentStreak} ${'challenges_days'.tr()}',
+          for (var i = 0; i < challengeProgresses.length; i++) {
+            log(
+              "🔴 Challenge $i: ${challengeProgresses[i].challenge.title} - completed: ${challengeProgresses[i].completed}/${challengeProgresses[i].challenge.target}",
+            );
+          }
+
+          return SafeArea(
+            child: Column(
+              children: [
+                ChallengesHeader(
+                  completedCount: completedCount,
+                  totalCount: challengeProgresses.length,
+                  completionRate: completionRate,
+                  isDark: isDark,
+                ),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      // Stats Cards
+                      Row(
+                        children: [
+                          Expanded(
+                            child: StatCard(
+                              icon: Icons.calendar_today,
+                              label: 'challenges_streak'.tr(),
+                              value:
+                                  '${userProgress.currentStreak} ${'challenges_days'.tr()}',
+                              color: EmeraldColors.emerald,
+                              isDark: isDark,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: StatCard(
+                              icon: Icons.emoji_events,
+                              label: 'stats_completed'.tr(),
+                              value: '${userProgress.dailyChallenges.length}',
+                              color: Colors.yellow.shade700,
+                              isDark: isDark,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+
+                      // Today's Challenges Header
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.access_time,
                             color: EmeraldColors.emerald,
-                            isDark: isDark,
+                            size: 20,
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: StatCard(
-                            icon: Icons.emoji_events,
-                            label: 'stats_completed'.tr(),
-                            value: '${userProgress.dailyChallenges.length}',
-                            color: Colors.yellow.shade700,
-                            isDark: isDark,
+                          const SizedBox(width: 8),
+                          Text(
+                            'challenges_today'.tr(),
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: isDark
+                                  ? Colors.white
+                                  : Colors.grey.shade900,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
 
-                    // Today's Challenges Header
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.access_time,
-                          color: EmeraldColors.emerald,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'challenges_today'.tr(),
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: isDark ? Colors.white : Colors.grey.shade900,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Challenges List
-                    ...userChallenges.map(
-                      (userChallenge) => Padding(
-                        padding: const EdgeInsets.only(bottom: 8.0),
-                        child: ChallengeSyncedCard(
-                          userChallenge: userChallenge,
-                          isArabic: isArabic,
-                          isDark: isDark,
-                          onChallengeCompleted: () {
-                            if (_allChallengesCompleted(userChallenges)) {
+                      // Challenges List
+                      ...challengeProgresses.map(
+                        (challengeProgress) => Padding(
+                          padding: const EdgeInsets.only(bottom: 8.0),
+                          child: ChallengeCard(
+                            challengeProgress: challengeProgress,
+                            onComplete: () {
                               _showAllCompletedDialog();
-                            }
-                          },
+                            },
+                            onAddProgress: (int p1) {},
+                            isCompleting: false,
+                            isDark: isDark,
+                          ),
                         ),
                       ),
-                    ),
 
-                    // All Completed Card
-                    if (_allChallengesCompleted(userChallenges) &&
-                        userChallenges.isNotEmpty)
-                      AllCompletedCard(isDark: isDark),
+                      // All Completed Card
+                      if (_allChallengesCompleted(challengeProgresses) &&
+                          challengeProgresses.isNotEmpty)
+                        AllCompletedCard(isDark: isDark),
 
-                    const SizedBox(height: 16),
+                      const SizedBox(height: 16),
 
-                    // Tips Card
-                    TipsCard(isDark: isDark),
-                    const Gap(100),
-                  ],
+                      // Tips Card
+                      TipsCard(isDark: isDark),
+                      const Gap(100),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
-        );
+              ],
+            ),
+          );
+        } else {
+          return const Center(child: CircularProgressIndicator());
+        }
       },
     );
   }

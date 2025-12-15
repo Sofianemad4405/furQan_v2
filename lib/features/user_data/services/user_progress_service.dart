@@ -75,24 +75,99 @@ class UserProgressService implements UserProgressServiceAbstract {
   }
 
   @override
-  Future<List<UserDailyChallenge>> fetchUserDailyChallengesProgress(
-    String userId,
-  ) async {
+  Future<UserDailyChallenge?> fetchTodayUserChallenges(String userId) async {
+    final today = DateTime.now().toIso8601String().split('T')[0];
+
     final result = await supabase
         .from('user_daily_challenges')
         .select()
-        .eq('user_id', userId);
-    return result.map((e) => UserDailyChallenge.fromJson(e)).toList();
+        .eq('user_id', userId)
+        .eq('date', today)
+        .maybeSingle();
+
+    if (result == null) {
+      // No challenges for today - create them
+      final todayChallenges = await fetchDailyChallenges();
+      try {
+        return await createTodayUserChallenges(userId, todayChallenges);
+      } catch (e) {
+        // If creation fails (e.g., duplicate key), try fetching again
+        // This handles race conditions where another request created it
+        log('Challenge creation failed, attempting to fetch: $e');
+        final retryResult = await supabase
+            .from('user_daily_challenges')
+            .select()
+            .eq('user_id', userId)
+            .eq('date', today)
+            .maybeSingle();
+
+        if (retryResult != null) {
+          return UserDailyChallenge.fromJson(retryResult, todayChallenges);
+        }
+        // If still null, rethrow the original error
+        rethrow;
+      }
+    }
+
+    // Fetch all daily challenges to map them
+    final allChallenges = await fetchDailyChallenges();
+
+    return UserDailyChallenge.fromJson(result, allChallenges);
   }
 
-  Future<void> updateUserDailyChallengeProgress(
-    String challengeId,
+  Future<UserDailyChallenge> createTodayUserChallenges(
+    String userId,
+    List<DailyChallengeModel> todayChallenges,
+  ) async {
+    final today = DateTime.now().toIso8601String().split('T')[0];
+
+    final challengesJson = todayChallenges
+        .map((c) => {'challenge_id': c.id, 'completed': 0})
+        .toList();
+
+    final result = await supabase
+        .from('user_daily_challenges')
+        .insert({
+          'user_id': userId,
+          'date': today,
+          'challenges': challengesJson,
+        })
+        .select()
+        .single();
+
+    return UserDailyChallenge.fromJson(result, todayChallenges);
+  }
+
+  Future<void> updateChallengeProgress(
+    String userDailyChallengeId,
+    int challengeId,
     int newCompleted,
   ) async {
+    // Get current challenges array
+    final current = await supabase
+        .from('user_daily_challenges')
+        .select('challenges')
+        .eq('id', userDailyChallengeId)
+        .single();
+
+    final challenges = List<Map<String, dynamic>>.from(current['challenges']);
+
+    // Update the specific challenge
+    for (var i = 0; i < challenges.length; i++) {
+      if (challenges[i]['challenge_id'] == challengeId) {
+        challenges[i]['completed'] = newCompleted;
+        break;
+      }
+    }
+
+    // Save back
     await supabase
         .from('user_daily_challenges')
-        .update({'completed': newCompleted})
-        .eq('id', challengeId);
+        .update({
+          'challenges': challenges,
+          'updated_at': DateTime.now().toIso8601String(),
+        })
+        .eq('id', userDailyChallengeId);
   }
 
   @override
