@@ -12,6 +12,7 @@ dependencies:
   audio_service: ^0.18.18
   audio_video_progress_bar: ^2.0.3
   audioplayers: ^5.2.1
+  avatar_glow: ^3.0.1
   bloc: ^8.1.2
   confetti: ^0.8.0
   cupertino_icons: ^1.0.2
