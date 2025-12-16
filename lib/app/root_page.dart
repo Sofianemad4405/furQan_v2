@@ -166,39 +166,37 @@ class _RootPageState extends State<RootPage> {
                       ),
                 floatingActionButtonLocation:
                     FloatingActionButtonLocation.centerFloat,
-                floatingActionButton: (_currentIndex == 2 || _currentIndex == 4)
-                    ? null
-                    : SizedBox(
-                        height: 90,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: GlassBottomNavigation(
-                            activeTab: TabType.values[_currentIndex],
-                            onTabChange: (TabType tab) {
-                              if (_currentIndex == tab.index) {
-                                // لو دوست على نفس التاب رجع للرووت
-                                _navKeys[tab.index].currentState!.popUntil(
-                                  (route) => route.isFirst,
-                                );
-                              } else if (tab.index == 2) {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) {
-                                      return const AiEntranceScreen();
-                                    },
-                                  ),
-                                );
-                              } else {
-                                setState(() {
-                                  _currentIndex = tab.index;
-                                });
-                              }
-                            },
-                            currentIndex: _currentIndex,
-                          ),
-                        ),
-                      ),
+                floatingActionButton: SizedBox(
+                  height: 70,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: GlassBottomNavigation(
+                      activeTab: TabType.values[_currentIndex],
+                      onTabChange: (TabType tab) {
+                        if (_currentIndex == tab.index) {
+                          // لو دوست على نفس التاب رجع للرووت
+                          _navKeys[tab.index].currentState!.popUntil(
+                            (route) => route.isFirst,
+                          );
+                        } else if (tab.index == 2) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) {
+                                return const AiEntranceScreen();
+                              },
+                            ),
+                          );
+                        } else {
+                          setState(() {
+                            _currentIndex = tab.index;
+                          });
+                        }
+                      },
+                      currentIndex: _currentIndex,
+                    ),
+                  ),
+                ),
               ),
             ],
           ),

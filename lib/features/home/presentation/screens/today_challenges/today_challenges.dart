@@ -45,13 +45,29 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen> {
     }
   }
 
+  // Count of fully completed challenges (not partial progress)
   int _getCompletedCount(List<ChallengeProgress> challenges) {
     return challenges.where((c) => c.completed >= c.challenge.target).length;
   }
 
+  // Completion rate based on total progress across all challenges
   double _getCompletionRate(List<ChallengeProgress> challenges) {
     if (challenges.isEmpty) return 0;
-    return (_getCompletedCount(challenges) / challenges.length) * 100;
+
+    // Sum of all completed progress
+    final totalCompleted = challenges.fold<int>(
+      0,
+      (sum, c) => sum + c.completed,
+    );
+
+    // Sum of all targets
+    final totalTarget = challenges.fold<int>(
+      0,
+      (sum, c) => sum + c.challenge.target,
+    );
+
+    if (totalTarget == 0) return 0;
+    return (totalCompleted / totalTarget) * 100;
   }
 
   bool _allChallengesCompleted(List<ChallengeProgress> challenges) {
@@ -249,20 +265,43 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen> {
                       const SizedBox(height: 16),
 
                       // Challenges List
-                      ...challengeProgresses.map(
-                        (challengeProgress) => Padding(
+                      ...challengeProgresses.asMap().entries.map((entry) {
+                        // final index = entry.key;
+                        final challengeProgress = entry.value;
+
+                        return Padding(
                           padding: const EdgeInsets.only(bottom: 8.0),
                           child: ChallengeCard(
                             challengeProgress: challengeProgress,
-                            onComplete: () {
-                              _showAllCompletedDialog();
+                            // challengeIndex: index,
+                            onComplete: () async {
+                              // Mark as fully completed
+                              await context
+                                  .read<UserProgressCubit>()
+                                  .updateChallengeProgress(
+                                    challengeProgress.challengeId,
+                                    challengeProgress.challenge.target,
+                                  );
                             },
-                            onAddProgress: (int p1) {},
+                            onAddProgress: (int amount) async {
+                              // Add progress
+                              final newCompleted =
+                                  (challengeProgress.completed + amount).clamp(
+                                    0,
+                                    challengeProgress.challenge.target,
+                                  );
+                              await context
+                                  .read<UserProgressCubit>()
+                                  .updateChallengeProgress(
+                                    challengeProgress.challengeId,
+                                    newCompleted,
+                                  );
+                            },
                             isCompleting: false,
                             isDark: isDark,
                           ),
-                        ),
-                      ),
+                        );
+                      }),
 
                       // All Completed Card
                       if (_allChallengesCompleted(challengeProgresses) &&

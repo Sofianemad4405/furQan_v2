@@ -61,9 +61,7 @@ class TodayChallengesList extends StatelessWidget {
                           width: 48,
                           height: 48,
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFF667eea), Color(0xFF764ba2)],
-                            ),
+                            gradient: _getChallengeGradient(index),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Center(
@@ -148,6 +146,27 @@ class TodayChallengesList extends StatelessWidget {
         );
       },
     );
+  }
+
+  LinearGradient _getChallengeGradient(int index) {
+    switch (index) {
+      case 0:
+        return const LinearGradient(
+          colors: [Color(0xFF667eea), Color(0xFF764ba2)], // Purple
+        );
+      case 1:
+        return const LinearGradient(
+          colors: [Color(0xFF11998e), Color(0xFF38ef7d)], // Green
+        );
+      case 2:
+        return const LinearGradient(
+          colors: [Color(0xFFf093fb), Color(0xFFf5576c)], // Pink
+        );
+      default:
+        return const LinearGradient(
+          colors: [Color(0xFF4facfe), Color(0xFF00f2fe)], // Blue
+        );
+    }
   }
 }
 

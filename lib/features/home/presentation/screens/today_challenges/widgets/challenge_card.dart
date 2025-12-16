@@ -20,7 +20,7 @@ class ChallengeCard extends StatelessWidget {
     required this.onAddProgress,
     required this.isCompleting,
     required this.isDark,
-  });
+  });       
 
   @override
   Widget build(BuildContext context) {
