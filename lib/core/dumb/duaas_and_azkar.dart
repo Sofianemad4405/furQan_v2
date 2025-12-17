@@ -227,7 +227,7 @@ class _NoorAppState extends State<NoorApp> {
       const Center(
         child: Text("Chat Placeholder", style: TextStyle(color: Colors.white)),
       ), // 0
-      AzkarNavigator(), // 1
+      const AzkarNavigator(), // 1
       DuaasNavigator(readDuaas: _readDuaas, onToggleRead: _toggleDuaRead), // 2
     ];
 
@@ -467,73 +467,79 @@ class AzkarListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Header with back button and title in same row
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Row(
-                children: [
-                  // Back Button
-                  GlassIconButton(icon: Icons.arrow_back, onTap: onBack),
-                  const SizedBox(width: 16),
-                  // Category Icon
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(colors: category.gradient),
-                      borderRadius: BorderRadius.circular(12),
+    return WillPopScope(
+      onWillPop: () async {
+        onBack();
+        return false;
+      },
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          child: Column(
+            children: [
+              // Header with back button and title in same row
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Row(
+                  children: [
+                    // Back Button
+                    GlassIconButton(icon: Icons.arrow_back, onTap: onBack),
+                    const SizedBox(width: 16),
+                    // Category Icon
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(colors: category.gradient),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(category.icon, color: Colors.white, size: 20),
                     ),
-                    child: Icon(category.icon, color: Colors.white, size: 20),
-                  ),
-                  const SizedBox(width: 12),
-                  // Title
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          category.title,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
+                    const SizedBox(width: 12),
+                    // Title
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            category.title,
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
-                        ),
-                        Text(
-                          category.arabic,
-                          style: AppTheme.arabicFont.copyWith(
-                            fontSize: 14,
-                            color: AppTheme.textSec,
-                            height: 1,
+                          Text(
+                            category.arabic,
+                            style: AppTheme.arabicFont.copyWith(
+                              fontSize: 14,
+                              color: AppTheme.textSec,
+                              height: 1,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
 
-            // Azkar List
-            Expanded(
-              child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
-                itemCount: kAzkarList.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
-                itemBuilder: (context, index) {
-                  final zikr = kAzkarList[index];
-                  return _ExpandableZikrTile(
-                    zikr: zikr,
-                    category: category,
-                    onTap: () => onSelect(zikr),
-                  );
-                },
+              // Azkar List
+              Expanded(
+                child: ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
+                  itemCount: kAzkarList.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    final zikr = kAzkarList[index];
+                    return _ExpandableZikrTile(
+                      zikr: zikr,
+                      category: category,
+                      onTap: () => onSelect(zikr),
+                    );
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -598,307 +604,313 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen> {
     double progress = count / widget.zikr.target;
     final isCompleted = count >= widget.zikr.target;
 
-    return Scaffold(
-      backgroundColor: AppTheme.bgDark,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              // Header with back and reset buttons
-              Padding(
-                padding: const EdgeInsets.all(20),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    GlassIconButton(icon: Icons.close, onTap: widget.onBack),
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: widget.category.gradient,
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Icon(
-                            widget.category.icon,
-                            color: Colors.white,
-                            size: 20,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              widget.category.title,
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            GlassTag(
-                              text: _formattedTime,
-                              icon: Icons.timer_outlined,
-                              color: AppTheme.emerald,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    GlassIconButton(
-                      icon: Icons.refresh,
-                      onTap: () => setState(() {
-                        count = 0;
-                        hassanat = 0;
-                        seconds = 0;
-                      }),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              // Arabic Text Card
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: GlassContainer(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      children: [
-                        Text(
-                          widget.zikr.text,
-                          textAlign: TextAlign.center,
-                          style: AppTheme.arabicFont.copyWith(
-                            fontSize: 26,
-                            height: 1.6,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          widget.zikr.textEn,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: AppTheme.textSec,
-                            fontSize: 13,
-                            fontStyle: FontStyle.italic,
-                          ),
-                        ),
-                        const Divider(color: Colors.white10, height: 24),
-                        Text(
-                          widget.zikr.meaning,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: AppTheme.textSec,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 40),
-
-              // Counter Button
-              GestureDetector(
-                onTap: _increment,
-                child: Container(
-                  width: 200,
-                  height: 200,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        widget.category.gradient.first.withOpacity(0.3),
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                  child: Stack(
-                    alignment: Alignment.center,
+    return WillPopScope(
+      onWillPop: () async {
+        widget.onBack();
+        return false;
+      },
+      child: Scaffold(
+        backgroundColor: AppTheme.bgDark,
+        body: SafeArea(
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                // Header with back and reset buttons
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      // Progress Ring
-                      SizedBox(
-                        width: 180,
-                        height: 180,
-                        child: CircularProgressIndicator(
-                          value: progress,
-                          strokeWidth: 10,
-                          backgroundColor: Colors.white.withOpacity(0.1),
-                          valueColor: AlwaysStoppedAnimation(
-                            isCompleted
-                                ? AppTheme.emerald
-                                : widget.category.gradient.first,
+                      GlassIconButton(icon: Icons.close, onTap: widget.onBack),
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: widget.category.gradient,
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              widget.category.icon,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                widget.category.title,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              GlassTag(
+                                text: _formattedTime,
+                                icon: Icons.timer_outlined,
+                                color: AppTheme.emerald,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      GlassIconButton(
+                        icon: Icons.refresh,
+                        onTap: () => setState(() {
+                          count = 0;
+                          hassanat = 0;
+                          seconds = 0;
+                        }),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                // Arabic Text Card
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: GlassContainer(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        children: [
+                          Text(
+                            widget.zikr.text,
+                            textAlign: TextAlign.center,
+                            style: AppTheme.arabicFont.copyWith(
+                              fontSize: 26,
+                              height: 1.6,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            widget.zikr.textEn,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: AppTheme.textSec,
+                              fontSize: 13,
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+                          const Divider(color: Colors.white10, height: 24),
+                          Text(
+                            widget.zikr.meaning,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: AppTheme.textSec,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 40),
+
+                // Counter Button
+                GestureDetector(
+                  onTap: _increment,
+                  child: Container(
+                    width: 200,
+                    height: 200,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: [
+                          widget.category.gradient.first.withOpacity(0.3),
+                          Colors.transparent,
+                        ],
+                      ),
+                    ),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        // Progress Ring
+                        SizedBox(
+                          width: 180,
+                          height: 180,
+                          child: CircularProgressIndicator(
+                            value: progress,
+                            strokeWidth: 10,
+                            backgroundColor: Colors.white.withOpacity(0.1),
+                            valueColor: AlwaysStoppedAnimation(
+                              isCompleted
+                                  ? AppTheme.emerald
+                                  : widget.category.gradient.first,
+                            ),
+                          ),
+                        ),
+                        // Inner Circle
+                        Container(
+                          width: 150,
+                          height: 150,
+                          decoration: BoxDecoration(
+                            color: AppTheme.cardDark,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.4),
+                                blurRadius: 20,
+                                spreadRadius: 5,
+                              ),
+                            ],
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.1),
+                              width: 2,
+                            ),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              if (isCompleted)
+                                const Icon(
+                                  Icons.check_circle,
+                                  color: AppTheme.emerald,
+                                  size: 48,
+                                )
+                              else ...[
+                                Text(
+                                  "$count",
+                                  style: TextStyle(
+                                    fontSize: 48,
+                                    fontWeight: FontWeight.bold,
+                                    color: widget.category.gradient.first,
+                                  ),
+                                ),
+                                Text(
+                                  "/ ${widget.zikr.target}",
+                                  style: const TextStyle(
+                                    color: AppTheme.textSec,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 40),
+
+                // Stats Row
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: GlassContainer(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              children: [
+                                const Icon(
+                                  Icons.star,
+                                  color: AppTheme.amber,
+                                  size: 24,
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  "$hassanat",
+                                  style: const TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppTheme.amber,
+                                  ),
+                                ),
+                                const Text(
+                                  "Hassanat",
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: AppTheme.textSec,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                      // Inner Circle
-                      Container(
-                        width: 150,
-                        height: 150,
-                        decoration: BoxDecoration(
-                          color: AppTheme.cardDark,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.4),
-                              blurRadius: 20,
-                              spreadRadius: 5,
-                            ),
-                          ],
-                          border: Border.all(
-                            color: Colors.white.withOpacity(0.1),
-                            width: 2,
-                          ),
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            if (isCompleted)
-                              const Icon(
-                                Icons.check_circle,
-                                color: AppTheme.emerald,
-                                size: 48,
-                              )
-                            else ...[
-                              Text(
-                                "$count",
-                                style: TextStyle(
-                                  fontSize: 48,
-                                  fontWeight: FontWeight.bold,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: GlassContainer(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              children: [
+                                Icon(
+                                  Icons.track_changes,
                                   color: widget.category.gradient.first,
+                                  size: 24,
                                 ),
-                              ),
-                              Text(
-                                "/ ${widget.zikr.target}",
-                                style: const TextStyle(
-                                  color: AppTheme.textSec,
-                                  fontSize: 14,
+                                const SizedBox(height: 4),
+                                Text(
+                                  "${(progress * 100).round()}%",
+                                  style: TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                    color: widget.category.gradient.first,
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ],
+                                const Text(
+                                  "Progress",
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: AppTheme.textSec,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
-              ),
 
-              const SizedBox(height: 40),
+                const SizedBox(height: 16),
 
-              // Stats Row
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: GlassContainer(
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            children: [
-                              const Icon(
-                                Icons.star,
-                                color: AppTheme.amber,
-                                size: 24,
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                "$hassanat",
-                                style: const TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.amber,
-                                ),
-                              ),
-                              const Text(
-                                "Hassanat",
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: AppTheme.textSec,
-                                ),
-                              ),
-                            ],
+                // Virtue Note
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: GlassContainer(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.info_outline,
+                            color: widget.category.gradient.last,
+                            size: 20,
                           ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: GlassContainer(
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            children: [
-                              Icon(
-                                Icons.track_changes,
-                                color: widget.category.gradient.first,
-                                size: 24,
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              widget.zikr.notes,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: AppTheme.textSec,
                               ),
-                              const SizedBox(height: 4),
-                              Text(
-                                "${(progress * 100).round()}%",
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
-                                  color: widget.category.gradient.first,
-                                ),
-                              ),
-                              const Text(
-                                "Progress",
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: AppTheme.textSec,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              // Virtue Note
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: GlassContainer(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.info_outline,
-                          color: widget.category.gradient.last,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            widget.zikr.notes,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppTheme.textSec,
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
 
-              const SizedBox(height: 40),
-            ],
+                const SizedBox(height: 40),
+              ],
+            ),
           ),
         ),
       ),
@@ -1069,7 +1081,7 @@ class DuaaCategoriesScreen extends StatelessWidget {
                                   colors: cat.gradient,
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
-                                  stops: [0, 0.6],
+                                  stops: const [0, 0.6],
                                 ),
                               ),
                               child: Opacity(
@@ -1177,120 +1189,100 @@ class DuaasListScreen extends StatelessWidget {
     final displayList = duaas.isEmpty ? kDuaaList : duaas;
 
     final readCount = displayList.where((d) => readDuaas.contains(d.id)).length;
-
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: Stack(
-        children: [
-          // Floating X Button (Consistent with Zikr Counter)
-          Positioned(
-            top: 50,
-            left: 24,
-            child: GlassIconButton(icon: Icons.close, onTap: onBack),
-          ),
-
-          Positioned.fill(
-            top: 100,
-            child: Column(
-              children: [
-                // Header
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 10,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: category.gradient,
-                              ),
-                              borderRadius: BorderRadius.circular(16),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: category.gradient.first.withOpacity(
-                                    0.3,
-                                  ),
-                                  blurRadius: 10,
-                                ),
-                              ],
-                            ),
-                            child: Icon(
-                              category.icon,
-                              color: Colors.white,
-                              size: 24,
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                category.title,
-                                style: const TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const Text(
-                                "Authentic Supplications",
-                                style: TextStyle(
-                                  color: AppTheme.textSec,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+    final width = MediaQuery.of(context).size.width;
+    return WillPopScope(
+      onWillPop: () async {
+        onBack();
+        return false;
+      },
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          child: Column(
+            children: [
+              // Header with back button
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Row(
+                  children: [
+                    // Back Button
+                    GlassIconButton(icon: Icons.arrow_back, onTap: onBack),
+                    const SizedBox(width: 16),
+                    // Category Icon
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(colors: category.gradient),
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      // Progress
-                      Column(
+                      child: Icon(category.icon, color: Colors.white, size: 20),
+                    ),
+                    const SizedBox(width: 12),
+                    // Title
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "$readCount",
+                            category.title,
                             style: const TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
-                              color: AppTheme.emerald,
                             ),
                           ),
                           Text(
-                            "/${displayList.length}",
-                            style: const TextStyle(
-                              color: Colors.grey,
-                              fontSize: 12,
+                            category.arabic,
+                            style: AppTheme.arabicFont.copyWith(
+                              fontSize: 14,
+                              color: AppTheme.textSec,
+                              height: 1,
                             ),
                           ),
                         ],
                       ),
-                    ],
-                  ),
+                    ),
+                    // Progress
+                    Column(
+                      children: [
+                        Text(
+                          "$readCount",
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.emerald,
+                          ),
+                        ),
+                        Text(
+                          "/${displayList.length}",
+                          style: const TextStyle(
+                            color: Colors.grey,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
+              ),
 
-                Expanded(
-                  child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(24, 10, 24, 120),
-                    itemCount: displayList.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      return _DuaaTile(
-                        duaa: displayList[index],
-                        category: category,
-                        isRead: readDuaas.contains(displayList[index].id),
-                        onToggleRead: () => onToggleRead(displayList[index].id),
-                      );
-                    },
-                  ),
+              Expanded(
+                child: ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
+                  itemCount: displayList.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    return _DuaaTile(
+                      duaa: displayList[index],
+                      category: category,
+                      isRead: readDuaas.contains(displayList[index].id),
+                      onToggleRead: () => onToggleRead(displayList[index].id),
+                    );
+                  },
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -1366,7 +1358,7 @@ class _DuaaTileState extends State<_DuaaTile> {
                       if (widget.isRead)
                         Container(
                           padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             color: AppTheme.emerald,
                             shape: BoxShape.circle,
                           ),
@@ -1418,70 +1410,86 @@ class _DuaaTileState extends State<_DuaaTile> {
             ),
             if (isExpanded) ...[
               const Divider(color: Colors.white10, height: 24),
-              _InfoRow(
-                "Transliteration",
-                widget.duaa.transliteration,
-                italic: true,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _InfoRow(
+                    "Transliteration",
+                    widget.duaa.transliteration,
+                    italic: true,
+                  ),
+                  const SizedBox(height: 12),
+                  _InfoRow("Translation", widget.duaa.translation),
+                ],
               ),
-              const SizedBox(height: 12),
-              _InfoRow("Translation", widget.duaa.translation),
               const SizedBox(height: 16),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  GlassTag(
-                    text: "Reward: ${widget.duaa.reward}",
-                    icon: Icons.star_rounded,
-                    color: AppTheme.amber,
+                  Expanded(
+                    child: GlassTag(
+                      text: "Reward: ${widget.duaa.reward}",
+                      icon: Icons.star_rounded,
+                      color: AppTheme.amber,
+                    ),
                   ),
+                  const SizedBox(width: 12),
                   // Mark as Read Button - Enhanced
-                  GestureDetector(
-                    onTap: widget.onToggleRead,
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: widget.isRead
-                            ? AppTheme.emerald
-                            : Colors.white.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: widget.onToggleRead,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
                           color: widget.isRead
                               ? AppTheme.emerald
-                              : Colors.white.withOpacity(0.2),
-                          width: 2,
-                        ),
-                        boxShadow: widget.isRead
-                            ? [
-                                BoxShadow(
-                                  color: AppTheme.emerald.withOpacity(0.3),
-                                  blurRadius: 8,
-                                ),
-                              ]
-                            : [],
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            widget.isRead
-                                ? Icons.check_circle
-                                : Icons.circle_outlined,
-                            size: 18,
-                            color: widget.isRead ? Colors.white : Colors.grey,
+                              : Colors.white.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: widget.isRead
+                                ? AppTheme.emerald
+                                : Colors.white.withOpacity(0.2),
+                            width: 2,
                           ),
-                          const SizedBox(width: 8),
-                          Text(
-                            widget.isRead ? "Completed" : "Mark as Read",
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
+                          boxShadow: widget.isRead
+                              ? [
+                                  BoxShadow(
+                                    color: AppTheme.emerald.withOpacity(0.3),
+                                    blurRadius: 8,
+                                  ),
+                                ]
+                              : [],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              widget.isRead
+                                  ? Icons.check_circle
+                                  : Icons.circle_outlined,
+                              size: 18,
                               color: widget.isRead ? Colors.white : Colors.grey,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                widget.isRead ? "Completed" : "Mark as Read",
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: widget.isRead
+                                      ? Colors.white
+                                      : Colors.grey,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -1521,7 +1529,6 @@ class _DuaaTileState extends State<_DuaaTile> {
     );
   }
 }
-
 // --- 3. ASK AI DIALOG ---
 
 class AiDuaDialog extends StatefulWidget {
@@ -1644,7 +1651,7 @@ class _AiDuaDialogState extends State<AiDuaDialog> {
                     decoration: BoxDecoration(
                       color: AppTheme.cardDark,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border(
+                      border: const Border(
                         left: BorderSide(color: AppTheme.indigo, width: 4),
                       ),
                     ),
@@ -1698,10 +1705,10 @@ class _AiDuaDialogState extends State<AiDuaDialog> {
                             result = null;
                             _controller.clear();
                           }),
-                          child: const Text("Ask Another"),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppTheme.indigo,
                           ),
+                          child: const Text("Ask Another"),
                         ),
                       ),
                     ],

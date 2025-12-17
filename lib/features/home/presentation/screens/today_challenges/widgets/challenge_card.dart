@@ -20,7 +20,7 @@ class ChallengeCard extends StatelessWidget {
     required this.onAddProgress,
     required this.isCompleting,
     required this.isDark,
-  });       
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +28,10 @@ class ChallengeCard extends StatelessWidget {
     final challenge = challengeProgress.challenge;
     final isCompleted = challengeProgress.completed >= challenge.target;
     final progressPercentage =
-        (challengeProgress.completed / challenge.target * 100).clamp(0.0, 100.0);
+        (challengeProgress.completed / challenge.target * 100).clamp(
+          0.0,
+          100.0,
+        );
 
     return CustomContainer(
       child: Padding(
@@ -62,14 +65,14 @@ class ChallengeCard extends StatelessWidget {
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
-                          color: isDark
-                              ? Colors.white
-                              : Colors.grey.shade900,
+                          color: isDark ? Colors.white : Colors.grey.shade900,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        isArabic ? challenge.descriptionAr : challenge.description,
+                        isArabic
+                            ? challenge.descriptionAr
+                            : challenge.description,
                         style: TextStyle(
                           fontSize: 12,
                           color: isDark
@@ -158,9 +161,7 @@ class ChallengeCard extends StatelessWidget {
                   // +1 Button
                   Expanded(
                     child: ElevatedButton.icon(
-                      onPressed: isCompleting
-                          ? null
-                          : () => onAddProgress(1),
+                      onPressed: isCompleting ? null : () => onAddProgress(1),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: isDark
                             ? Colors.grey.shade800
@@ -175,9 +176,9 @@ class ChallengeCard extends StatelessWidget {
                         elevation: 0,
                       ),
                       icon: const Icon(Icons.add, size: 20),
-                      label: Text(
+                      label: const Text(
                         '+1',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
@@ -189,9 +190,7 @@ class ChallengeCard extends StatelessWidget {
                   Expanded(
                     flex: 2,
                     child: ElevatedButton.icon(
-                      onPressed: isCompleting
-                          ? null
-                          : onComplete,
+                      onPressed: isCompleting ? null : onComplete,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: EmeraldColors.emerald,
                         foregroundColor: Colors.white,
@@ -225,10 +224,7 @@ class ChallengeCard extends StatelessWidget {
                       ? EmeraldColors.emerald900.withOpacity(0.3)
                       : EmeraldColors.emerald100,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: EmeraldColors.emerald,
-                    width: 1,
-                  ),
+                  border: Border.all(color: EmeraldColors.emerald, width: 1),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
