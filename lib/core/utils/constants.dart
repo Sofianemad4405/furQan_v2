@@ -10,7 +10,7 @@ const String turkish = "turkish";
 const String uzbek = "uzbek";
 
 ///days chars
-const List<String> days = ["SU", "M", "T", "W", "TH", "F", "SA"];
+// const List<String> days = ["SU", "M", "T", "W", "TH", "F", "SA"];
 
 ///Main challenges
 // List<MainChallenge> mainChallenges = [
@@ -201,3 +201,6 @@ final List<String> nationalities = [
   "Saudi",
   "Saudi",
 ];
+
+////////// THE REAL CONSTS
+const List<String> days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];

@@ -4,20 +4,19 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
-import 'package:furqan/core/dumb/home.dart';
+import 'package:furqan/core/dumb/home/presentation/screens/home.dart';
 import 'package:furqan/core/dumb/reading.dart';
+import 'package:furqan/core/dumb/settings/presentation/screens/settings.dart';
 import 'package:furqan/core/dumb/stats.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
+import 'package:furqan/core/widgets/shimmers/home_shimmer.dart';
 import 'package:furqan/features/ai_mode/presentation/screens/ai_entrance_screen.dart';
-import 'package:furqan/features/chat/presentation/pages/chats_list_page.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/widgets/custom_nav_bar.dart';
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart';
-import 'package:furqan/features/home/presentation/screens/home_screen.dart';
 import 'package:furqan/features/home/presentation/widgets/app_bar.dart';
 import 'package:furqan/features/settings/presentation/cubit/settings_cubit.dart';
-import 'package:furqan/features/settings/presentation/screens/settings_screen.dart';
 import 'package:furqan/features/stats/data/utils/helpers.dart';
 import 'package:furqan/features/stats/presentation/cubit/stats_cubit.dart';
 import 'package:furqan/core/models/main_models/user_progress.dart';
@@ -34,7 +33,7 @@ class RootPage extends StatefulWidget {
 class _RootPageState extends State<RootPage> {
   int _currentIndex = 0;
 
-  final _navKeys = List.generate(6, (_) => GlobalKey<NavigatorState>());
+  final _navKeys = List.generate(5, (_) => GlobalKey<NavigatorState>());
 
   void _refresh() => setState(() {});
 
@@ -97,7 +96,7 @@ class _RootPageState extends State<RootPage> {
               // Scaffold on top
               Scaffold(
                 backgroundColor: Colors.transparent,
-                appBar: (_currentIndex == 2 || _currentIndex == 4)
+                appBar: _currentIndex == 2
                     ? null
                     : ModernAppBar(
                         title: "FurQan",
@@ -158,10 +157,13 @@ class _RootPageState extends State<RootPage> {
                           ),
                           _buildOffstageNavigator(2, const AiEntranceScreen()),
                           _buildOffstageNavigator(3, const StatsPage()),
-                          _buildOffstageNavigator(4, const ChatsListPage()),
                           _buildOffstageNavigator(
-                            5,
-                            SettingsScreen(onLogout: _handleLogout),
+                            4,
+                            SettingsScreen(
+                              toggleTheme: () {},
+                              fontSize: 'MEDIUM',
+                              onFontSizeChanged: (String p1) {},
+                            ),
                           ),
                         ],
                       ),

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'dart:ui';
 import 'dart:math' as math;
 
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/widgets/custom_nav_bar.dart';
 
 // void main() {
@@ -175,6 +177,8 @@ class _StatsPageState extends State<StatsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.watch<ThemeCubit>().isDarkMood();
+
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
         24,
@@ -192,7 +196,7 @@ class _StatsPageState extends State<StatsPage> {
             style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           Text(
@@ -299,6 +303,8 @@ class _StatsPageState extends State<StatsPage> {
           Column(
             children: [
               _buildCompletionItem(
+                context,
+                isDark,
                 'Quran Completion',
                 '15%',
                 0.15,
@@ -306,6 +312,8 @@ class _StatsPageState extends State<StatsPage> {
                 '15%',
               ),
               _buildCompletionItem(
+                context,
+                isDark,
                 'Surahs Completed',
                 '12/114',
                 0.12,
@@ -313,6 +321,8 @@ class _StatsPageState extends State<StatsPage> {
                 '12/114',
               ),
               _buildCompletionItem(
+                context,
+                isDark,
                 'Daily Challenges',
                 '3/5',
                 0.60,
@@ -377,9 +387,29 @@ class _StatsPageState extends State<StatsPage> {
             height: 200,
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E293B).withOpacity(0.4),
+              gradient: isDark
+                  ? LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        const Color(0xFF1E293B).withOpacity(0.6),
+                        const Color(0xFF0F172A).withOpacity(0.4),
+                      ],
+                    )
+                  : LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Colors.white.withOpacity(0.8),
+                        Colors.grey.shade100.withOpacity(0.6),
+                      ],
+                    ),
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: Colors.white.withOpacity(0.05)),
+              border: Border.all(
+                color: isDark
+                    ? Colors.white.withOpacity(0.05)
+                    : Colors.grey.shade300,
+              ),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -413,7 +443,7 @@ class _StatsPageState extends State<StatsPage> {
             Colors.amber,
           ),
           const SizedBox(height: 16),
-          _buildAchievementsGrid(context),
+          _buildAchievementsGrid(context, isDark),
           const SizedBox(height: 32),
 
           // 5. Summary Cards
@@ -422,6 +452,7 @@ class _StatsPageState extends State<StatsPage> {
               Expanded(
                 child: _buildSummaryCard(
                   context,
+                  isDark,
                   '45',
                   'Duas Recited',
                   Icons.volunteer_activism_rounded,
@@ -432,6 +463,7 @@ class _StatsPageState extends State<StatsPage> {
               Expanded(
                 child: _buildSummaryCard(
                   context,
+                  isDark,
                   '1.2k',
                   'Azkar Done',
                   Icons.wb_sunny_rounded,
@@ -560,6 +592,8 @@ class _StatsPageState extends State<StatsPage> {
   }
 
   Widget _buildCompletionItem(
+    BuildContext context,
+    bool isDark,
     String label,
     String value,
     double percent,
@@ -570,9 +604,27 @@ class _StatsPageState extends State<StatsPage> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B).withOpacity(0.6), // Slate 800 glass
+        gradient: isDark
+            ? LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  const Color(0xFF1E293B).withOpacity(0.6),
+                  const Color(0xFF0F172A).withOpacity(0.5),
+                ],
+              )
+            : LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Colors.white.withOpacity(0.9),
+                  color.shade50.withOpacity(0.5),
+                ],
+              ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withOpacity(0.05)),
+        border: Border.all(
+          color: isDark ? Colors.white.withOpacity(0.05) : color.shade200,
+        ),
       ),
       child: Column(
         children: [
@@ -601,8 +653,12 @@ class _StatsPageState extends State<StatsPage> {
             borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
               value: percent,
-              backgroundColor: const Color(0xFF0F172A),
-              valueColor: AlwaysStoppedAnimation<Color>(color[500]!),
+              backgroundColor: isDark
+                  ? const Color(0xFF0F172A)
+                  : color.shade100,
+              valueColor: AlwaysStoppedAnimation<Color>(
+                isDark ? color[500]! : color[700]!,
+              ),
               minHeight: 8,
             ),
           ),
@@ -658,7 +714,7 @@ class _StatsPageState extends State<StatsPage> {
     );
   }
 
-  Widget _buildAchievementsGrid(BuildContext context) {
+  Widget _buildAchievementsGrid(BuildContext context, bool isDark) {
     final achievements = [
       {
         'title': 'First Steps',
@@ -798,19 +854,33 @@ class _StatsPageState extends State<StatsPage> {
                   ? LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [
-                        color.withOpacity(0.3),
-                        color.withOpacity(0.15),
-                        const Color(0xFF1E293B).withOpacity(0.8),
-                      ],
+                      colors: isDark
+                          ? [
+                              color.withOpacity(0.3),
+                              color.withOpacity(0.15),
+                              const Color(0xFF1E293B).withOpacity(0.8),
+                            ]
+                          : [
+                              color.withOpacity(0.2),
+                              color.withOpacity(0.1),
+                              Colors.white.withOpacity(0.9),
+                            ],
                     )
                   : null,
-              color: unlocked ? null : const Color(0xFF1E293B).withOpacity(0.3),
+              color: unlocked
+                  ? null
+                  : isDark
+                  ? const Color(0xFF1E293B).withOpacity(0.3)
+                  : Colors.grey.shade100.withOpacity(0.5),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: unlocked
-                    ? color.withOpacity(0.3)
-                    : Colors.white.withOpacity(0.05),
+                    ? isDark
+                          ? color.withOpacity(0.3)
+                          : color.withOpacity(0.5)
+                    : isDark
+                    ? Colors.white.withOpacity(0.05)
+                    : Colors.grey.shade300,
               ),
             ),
             child: Column(
@@ -821,8 +891,12 @@ class _StatsPageState extends State<StatsPage> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: unlocked
-                        ? color.withOpacity(0.2)
-                        : Colors.white.withOpacity(0.05),
+                        ? isDark
+                              ? color.withOpacity(0.2)
+                              : color.withOpacity(0.15)
+                        : isDark
+                        ? Colors.white.withOpacity(0.05)
+                        : Colors.grey.shade200,
                     boxShadow: unlocked
                         ? [
                             BoxShadow(
@@ -834,7 +908,11 @@ class _StatsPageState extends State<StatsPage> {
                   ),
                   child: Icon(
                     unlocked ? item['icon'] as IconData : Icons.lock_outline,
-                    color: unlocked ? color : Colors.blueGrey[600],
+                    color: unlocked
+                        ? color
+                        : isDark
+                        ? Colors.blueGrey[600]
+                        : Colors.grey[500],
                     size: 20,
                   ),
                 ),
@@ -865,6 +943,7 @@ class _StatsPageState extends State<StatsPage> {
 
   Widget _buildSummaryCard(
     BuildContext context,
+    bool isDark,
     String title,
     String subtitle,
     IconData icon,
@@ -881,19 +960,38 @@ class _StatsPageState extends State<StatsPage> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: color[900]!.withOpacity(0.3),
+          gradient: isDark
+              ? LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    color[900]!.withOpacity(0.4),
+                    color[800]!.withOpacity(0.2),
+                  ],
+                )
+              : LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [color.shade50, Colors.white],
+                ),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: color[500]!.withOpacity(0.3)),
+          border: Border.all(
+            color: isDark ? color[500]!.withOpacity(0.3) : color.shade200,
+          ),
         ),
         child: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: color[500]!.withOpacity(0.2),
+                color: isDark ? color[500]!.withOpacity(0.2) : color.shade100,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(icon, color: color[300], size: 20),
+              child: Icon(
+                icon,
+                color: isDark ? color[300] : color[700],
+                size: 20,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -910,7 +1008,10 @@ class _StatsPageState extends State<StatsPage> {
                   ),
                   Text(
                     subtitle,
-                    style: TextStyle(color: color[200], fontSize: 10),
+                    style: TextStyle(
+                      color: isDark ? color[200] : color[600],
+                      fontSize: 10,
+                    ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
@@ -1127,11 +1228,6 @@ class CustomBottomNavBar extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
                           _buildNavItem(
-                            TabType.chat,
-                            Icons.chat_bubble_outline_rounded,
-                            'Chat',
-                          ),
-                          _buildNavItem(
                             TabType.stats,
                             Icons.bar_chart_rounded,
                             'Stats',
@@ -1235,6 +1331,8 @@ class InfoDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.watch<ThemeCubit>().isDarkMood();
+
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.all(20),
@@ -1245,9 +1343,29 @@ class InfoDialog extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: const Color(0xFF0F172A).withOpacity(0.9),
+              gradient: isDark
+                  ? LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        const Color(0xFF1E293B).withOpacity(0.95),
+                        const Color(0xFF0F172A).withOpacity(0.98),
+                      ],
+                    )
+                  : LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Colors.white.withOpacity(0.95),
+                        Colors.grey.shade50.withOpacity(0.98),
+                      ],
+                    ),
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: Colors.white.withOpacity(0.1)),
+              border: Border.all(
+                color: isDark
+                    ? Colors.white.withOpacity(0.1)
+                    : Colors.grey.shade300,
+              ),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -1256,9 +1374,15 @@ class InfoDialog extends StatelessWidget {
                   width: 64,
                   height: 64,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1E293B),
+                    color: isDark
+                        ? const Color(0xFF1E293B)
+                        : Colors.grey.shade100,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.white.withOpacity(0.1)),
+                    border: Border.all(
+                      color: isDark
+                          ? Colors.white.withOpacity(0.1)
+                          : Colors.grey.shade300,
+                    ),
                   ),
                   child: Icon(icon, color: iconColor, size: 32),
                 ),
@@ -1288,12 +1412,20 @@ class InfoDialog extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: () => Navigator.pop(context),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF1E293B),
-                      foregroundColor: Colors.white,
+                      backgroundColor: isDark
+                          ? const Color(0xFF1E293B)
+                          : Colors.grey.shade200,
+                      foregroundColor: isDark
+                          ? Colors.white
+                          : Colors.grey.shade800,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
-                        side: BorderSide(color: Colors.white.withOpacity(0.05)),
+                        side: BorderSide(
+                          color: isDark
+                              ? Colors.white.withOpacity(0.05)
+                              : Colors.grey.shade300,
+                        ),
                       ),
                       elevation: 0,
                     ),
