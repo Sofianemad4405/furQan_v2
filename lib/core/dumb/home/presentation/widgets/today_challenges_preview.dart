@@ -1,0 +1,38 @@
+import 'package:flutter/material.dart';
+
+class TodayChallengesPreview extends StatelessWidget {
+  const TodayChallengesPreview({
+    super.key,
+    required this.textColor,
+    required this.onNavigateToChallenges,
+  });
+  final Color textColor;
+  final VoidCallback onNavigateToChallenges;
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          "Today's Challenges",
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: textColor,
+          ),
+        ),
+        GestureDetector(
+          onTap: onNavigateToChallenges,
+          child: const Text(
+            "View All",
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF10B981),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

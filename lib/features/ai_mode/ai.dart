@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:furqan/features/ai_mode/data/consts/app_colors.dart';
 import 'package:furqan/features/ai_mode/data/models/mode_config.dart';
+import 'package:iconsax/iconsax.dart';
 
 final List<ModeConfig> kModes = [
   const ModeConfig(
@@ -9,7 +10,7 @@ final List<ModeConfig> kModes = [
     arabic: 'حافظ القرآن',
     baseColor: AIModeColors.hafizBase,
     accentColor: AIModeColors.hafizAccent,
-    icon: Icons.menu_book,
+    icon: Iconsax.book_saved,
   ),
   const ModeConfig(
     id: 'tajweed',
@@ -17,7 +18,7 @@ final List<ModeConfig> kModes = [
     arabic: 'تحسين التجويد',
     baseColor: AIModeColors.tajweedBase,
     accentColor: AIModeColors.tajweedAccent,
-    icon: Icons.mic,
+    icon: Iconsax.microphone_24,
   ),
   const ModeConfig(
     id: 'recitation',
@@ -25,7 +26,7 @@ final List<ModeConfig> kModes = [
     arabic: 'مراجعة / تسميع',
     baseColor: AIModeColors.recitationBase,
     accentColor: AIModeColors.recitationAccent,
-    icon: Icons.record_voice_over,
+    icon: Icons.record_voice_over_outlined,
   ),
 ];
 

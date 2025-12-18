@@ -9,7 +9,7 @@ import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/utils/constants_imgs.dart';
 import 'package:furqan/features/home/presentation/widgets/custom_container.dart';
 
-enum TabType { home, reading, noorAi, stats, chat, settings }
+enum TabType { home, reading, noorAi, stats, settings }
 
 class GlassBottomNavigation extends StatelessWidget {
   final TabType activeTab;
@@ -39,6 +39,7 @@ class GlassBottomNavigation extends StatelessWidget {
         'iconPath': ConstantsImgs.readingIcon,
         'label': 'quran_reading'.tr(),
       },
+
       {
         'id': TabType.noorAi,
         'iconPath': ConstantsImgs.searchIcon,
@@ -49,11 +50,7 @@ class GlassBottomNavigation extends StatelessWidget {
         'iconPath': ConstantsImgs.statsIcon,
         'label': 'navigation_stats'.tr(),
       },
-      {
-        'id': TabType.chat,
-        'iconPath': ConstantsImgs.chatIcon,
-        'label': 'navigation_chat'.tr(),
-      },
+
       {
         'id': TabType.settings,
         'iconPath': ConstantsImgs.settingsIcon,
@@ -120,45 +117,9 @@ class GlassBottomNavigation extends StatelessWidget {
               return Expanded(
                 child: GestureDetector(
                   onTap: () => onTabChange(tab['id'] as TabType),
-                  child: AnimatedContainer(
+                  child: Container(
                     height: 65,
-                    duration: const Duration(milliseconds: 100),
-                    curve: Curves.easeInOut,
-                    decoration: BoxDecoration(
-                      color: isActive
-                          ? QuranDesignSystem
-                                .components
-                                .bottomNavigation
-                                .activeColor
-                                .withValues(alpha: 0.2)
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
-                      // gradient: isActive
-                      //     ? LinearGradient(
-                      //         begin: Alignment.topLeft,
-                      //         end: Alignment.bottomRight,
-                      //         colors: [
-                      //           const Color(
-                      //             0xFF10B981,
-                      //           ).withValues(alpha: 0.7),
-                      //           const Color(
-                      //             0xFF14B8A6,
-                      //           ).withValues(alpha: 0.7),
-                      //         ],
-                      //       )
-                      //     : null,
-                      // boxShadow: isActive
-                      //     ? [
-                      //         BoxShadow(
-                      //           color: const Color(
-                      //             0xFF10B981,
-                      //           ).withValues(alpha: 0.3),
-                      //           blurRadius: 0.4,
-                      //           offset: const Offset(0, 2),
-                      //         ),
-                      //       ]
-                      //     : null,
-                    ),
+                    color: Colors.transparent,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                         vertical: 8,

@@ -2,188 +2,226 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
-import 'package:furqan/features/home/presentation/screens/today_challenges/today_challenges.dart';
-import 'package:furqan/features/home/presentation/widgets/custom_container.dart';
 import 'package:furqan/features/user_data/models/daily_challenge_model.dart';
 import 'package:furqan/features/user_data/models/user_daily_challenge.dart';
 import 'package:furqan/core/models/main_models/user_progress.dart';
-import 'package:gap/gap.dart';
-import 'package:get/get.dart';
 
 class TodayChallengesList extends StatelessWidget {
   const TodayChallengesList({
     super.key,
     required this.userProgress,
     required this.dailyChallenges,
-    required this.userDailyChallenge,
+    required this.todayUserChallenges,
   });
   final UserProgress userProgress;
   final List<DailyChallengeModel> dailyChallenges;
-  final List<UserDailyChallenge> userDailyChallenge;
+  final UserDailyChallenge? todayUserChallenges;
 
   @override
   Widget build(BuildContext context) {
     final isDark = context.watch<ThemeCubit>().isDarkMood();
     final isArabic = context.watch<LocaleCubit>().isArabic;
-    final colors = isDark ? _DarkMood() : _LightMood();
-    // Use the minimum of dailyChallenges length and 3 to avoid RangeError
-    final itemCount = dailyChallenges.length > 3 ? 3 : dailyChallenges.length;
+    final dynamic colors = isDark ? _DarkMood() : _LightMood();
+
+    // Get challenge progresses from todayUserChallenges
+    final challengeProgresses = todayUserChallenges?.challenges ?? [];
+    final itemCount = challengeProgresses.length > 3
+        ? 3
+        : challengeProgresses.length;
 
     return ListView.builder(
       itemCount: itemCount,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemBuilder: (context, index) {
-        final challenge = dailyChallenges[index];
-        // Find the matching user challenge by challenge ID
-        final userChallenge = _getUserChallengeProgress(challenge.id);
+        final challengeProgress = challengeProgresses[index];
+        final challenge = challengeProgress.challenge;
 
-        return GestureDetector(
-          onTap: () {
-            Navigator.of(
-              context,
-            ).push(GetPageRoute(page: () => const DailyChallengesScreen()));
-          },
-          child: BlocBuilder<ThemeCubit, ThemeMode>(
-            builder: (context, state) {
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: CustomContainer(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 16,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            ///challenge icon
-                            _buildChallengeIconAndTitle(
-                              color: colors.iconsColors[index],
-                              userProgress: userProgress,
-                              context: context,
-                              index: index,
-                              dailyChallenges: dailyChallenges,
-                              iSArabic: isArabic,
-                            ),
-                            const Spacer(),
-                            Text(
-                              "${userChallenge.completed}/${challenge.target}",
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                          ],
-                        ),
-                        const Gap(20),
-                        Text(
-                          isArabic
-                              ? challenge.descriptionAr
-                              : challenge.description,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        const Gap(20),
-                        LinearProgressIndicator(
-                          minHeight: 5,
-                          borderRadius: BorderRadius.circular(12),
-                          value: userChallenge.completed / challenge.target,
-                          backgroundColor: Colors.grey,
-                          color: Colors.green,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              );
-            },
+        return _buildHomeChallengeTile(
+          challenge: challenge,
+          isDark: isDark,
+          todayUserChallenges: todayUserChallenges!,
+          challengeProgress: challengeProgress,
+          onNavigateToChallenges: () {},
+          isCompleted: challengeProgress.completed >= challenge.target,
+          progress: (challengeProgress.completed / challenge.target).clamp(
+            0.0,
+            1.0,
           ),
+          index: index,
         );
       },
     );
   }
 
-  // Helper function to get user challenge progress by challenge ID
-  UserDailyChallenge _getUserChallengeProgress(int challengeId) {
-    try {
-      return userDailyChallenge.firstWhere(
-        (uc) => uc.challengeId == challengeId,
-      );
-    } catch (e) {
-      // If no matching user challenge found, return a default one with 0 completed
-      return UserDailyChallenge(
-        id: '',
-        challengeId: challengeId,
-        completed: 0,
-        date: DateTime.now(),
-        challenge: dailyChallenges.firstWhere((c) => c.id == challengeId),
-      );
+  LinearGradient _getChallengeGradient(int index) {
+    switch (index) {
+      case 0:
+        return const LinearGradient(
+          colors: [Color(0xFF667eea), Color(0xFF764ba2)], // Purple
+        );
+      case 1:
+        return const LinearGradient(
+          colors: [Color(0xFF11998e), Color(0xFF38ef7d)], // Green
+        );
+      case 2:
+        return const LinearGradient(
+          colors: [Color(0xFFf093fb), Color(0xFFf5576c)], // Pink
+        );
+      default:
+        return const LinearGradient(
+          colors: [Color(0xFF4facfe), Color(0xFF00f2fe)], // Blue
+        );
     }
+  }
+
+  Widget _buildHomeChallengeTile({
+    required DailyChallengeModel challenge,
+    required bool isDark,
+    required UserDailyChallenge todayUserChallenges,
+    required ChallengeProgress challengeProgress,
+    required VoidCallback onNavigateToChallenges,
+    required bool isCompleted,
+    required double progress,
+    required int index,
+  }) {
+    return GestureDetector(
+      onTap: onNavigateToChallenges,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: isDark ? Colors.white.withOpacity(0.05) : Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isDark
+                ? Colors.white.withOpacity(0.05)
+                : Colors.grey.shade200,
+          ),
+          boxShadow: isDark
+              ? []
+              : [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.02),
+                    blurRadius: 5,
+                  ),
+                ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                gradient: _getChallengeGradient(index),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Center(
+                child: Text(
+                  challenge.icon,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            challenge.title,
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                              color: isDark ? Colors.white : Colors.black,
+                              decoration:
+                                  challengeProgress.completed >=
+                                      challenge.target
+                                  ? TextDecoration.lineThrough
+                                  : null,
+                            ),
+                          ),
+                          Text(
+                            challenge.description,
+                            style: TextStyle(
+                              fontWeight: FontWeight.normal,
+                              fontSize: 12,
+                              color: isDark ? Colors.grey : Colors.black,
+                              decoration:
+                                  challengeProgress.completed >=
+                                      challenge.target
+                                  ? TextDecoration.lineThrough
+                                  : null,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (isCompleted)
+                        const Icon(
+                          Icons.check_circle,
+                          color: Color(0xFF10B981),
+                          size: 14,
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  // Small Progress Bar in Tile
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: LinearProgressIndicator(
+                            value: progress,
+                            minHeight: 4,
+                            backgroundColor: isDark
+                                ? Colors.black26
+                                : Colors.grey.shade200,
+                            valueColor: AlwaysStoppedAnimation(
+                              _getChallengeGradient(index).colors[0],
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        "${challengeProgress.completed}/${challenge.target}",
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: isDark ? Colors.grey : Colors.grey.shade600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
-Widget _buildChallengeIconAndTitle({
-  required Color color,
-  required UserProgress userProgress,
-  required List<DailyChallengeModel> dailyChallenges,
-  required BuildContext context,
-  required int index,
-  required bool iSArabic,
-}) {
-  return Row(
-    children: [
-      Container(
-        height: 40,
-        width: 40,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          color: color,
-        ),
-        child: Center(
-          child: Text(
-            dailyChallenges[index].icon,
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-        ),
-      ),
-      const Gap(10),
-      Text(
-        iSArabic
-            ? dailyChallenges[index].titleAr
-            : dailyChallenges[index].title,
-        style: Theme.of(context).textTheme.titleMedium,
-      ),
-    ],
-  );
+class _DarkMood {
+  Color textColor = Colors.white;
+  Color subTextColor = Colors.white70;
+  Color progressBg = Colors.white24;
 }
 
-abstract class ColorScheme {
-  List<Color> get iconsColors;
-}
-
-class _DarkMood implements ColorScheme {
-  @override
-  List<Color> get iconsColors => [
-    ///Complete a Surah
-    const Color(0xFF143236),
-
-    ///Dhikr Session
-    const Color(0xFF1C2B4E),
-
-    ///Morning Duaas
-    const Color(0xFF2D224D),
-  ];
-}
-
-class _LightMood implements ColorScheme {
-  @override
-  List<Color> get iconsColors => [
-    ///Complete a Surah
-    const Color(0xFFC8F0DC),
-
-    ///Dhikr Session
-    const Color(0xFFD2E1F4),
-
-    ///Morning Duaas
-    const Color(0xFFE9DFF5),
-  ];
+class _LightMood {
+  Color textColor = Colors.black87;
+  Color subTextColor = Colors.black54;
+  Color progressBg = Colors.black12;
 }

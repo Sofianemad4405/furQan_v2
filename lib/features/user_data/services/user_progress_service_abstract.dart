@@ -11,9 +11,7 @@ abstract class UserProgressServiceAbstract {
   Future<UserProgress> fetchUserProgress(String userId);
 
   Future<List<DailyChallengeModel>> fetchDailyChallenges();
-  Future<List<UserDailyChallenge>> fetchUserDailyChallengesProgress(
-    String userId,
-  );
+  Future<UserDailyChallenge?> fetchTodayUserChallenges(String userId);
 
   Future<List<Achievement>> fetchAchievements();
   Future<List<UserAchievement>> fetchUserAchievements(String userId);

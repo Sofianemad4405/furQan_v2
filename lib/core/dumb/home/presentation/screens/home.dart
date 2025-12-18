@@ -1,0 +1,312 @@
+import 'dart:developer';
+
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/bgs/bgs.dart';
+import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/dumb/home/presentation/widgets/greeting_user.dart';
+import 'package:furqan/core/dumb/home/presentation/widgets/quick_access_grid.dart';
+import 'package:furqan/core/dumb/home/presentation/widgets/stats_cards_row.dart';
+import 'package:furqan/core/dumb/home/presentation/widgets/streak_card.dart';
+import 'package:furqan/core/dumb/home/presentation/widgets/today_challenges_preview.dart';
+import 'package:furqan/core/dumb/home/presentation/widgets/week_row.dart';
+import 'package:furqan/core/services/location_service.dart';
+import 'package:furqan/core/services/prefs.dart';
+import 'package:furqan/core/utils/constants.dart' as consts;
+import 'package:furqan/core/widgets/shimmers/home_shimmer.dart';
+import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart';
+import 'package:furqan/features/home/presentation/screens/prayer_times/presentation/cubit/prayer_times_cubit.dart';
+import 'package:furqan/features/home/presentation/widgets/today_challenges_list_view.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// --------------------------------------------------------------------------
+/// 1. HOME LANDING SCREEN (Dashboard)
+/// --------------------------------------------------------------------------
+
+class HomeLandingScreen extends StatefulWidget {
+  final VoidCallback onNavigateToChallenges;
+
+  const HomeLandingScreen({super.key, required this.onNavigateToChallenges});
+
+  @override
+  State<HomeLandingScreen> createState() => _HomeLandingScreenState();
+}
+
+class _HomeLandingScreenState extends State<HomeLandingScreen>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<Offset> _slideAnimation;
+  late Animation<double> _fadeAnimation;
+  final prefs = sl<Prefs>();
+  String? userName;
+  String? userPhoto;
+  String? userEmail;
+  Future<void> getUserData() async {
+    final prefs = sl<Prefs>();
+    final name = prefs.name;
+    final photo = prefs.photo;
+    final email = prefs.email;
+    log("my name $name");
+
+    setState(() {
+      userName = name;
+      userPhoto = photo;
+      userEmail = email;
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    getUserData();
+    context.read<UserProgressCubit>().init();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
+
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0, 0.2),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
+
+    _fadeAnimation = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
+
+    // Fetch prayer times based on user location
+    _fetchPrayerTimes();
+  }
+
+  Future<void> _fetchPrayerTimes() async {
+    try {
+      // Get location service
+      final prefsInstance = await SharedPreferences.getInstance();
+      final locationService = LocationService(prefsInstance);
+
+      // Get user position
+      final position = await locationService.getCurrentLocation();
+
+      if (position != null) {
+        // Fetch prayer times using the PrayerTimesCubit
+        final now = DateTime.now();
+        final formattedDate = "${now.day}-${now.month}-${now.year}";
+
+        if (mounted) {
+          // Fetch prayer times
+          await context.read<PrayerTimesCubit>().getPrayerTimings(
+            formattedDate,
+            position.latitude,
+            position.longitude,
+            2, // calculation method
+          );
+
+          // Listen to the state to get prayer times and calculate next prayer
+          final state = context.read<PrayerTimesCubit>().state;
+          if (state is PrayerTimesLoaded) {
+            _calculateAndSaveNextPrayer(state.prayerResponseEntity);
+          }
+        }
+      }
+    } catch (e) {
+      // If location fetch fails, just continue with default/cached prayer times
+      // The user can still see prayer times from the PrayerTimesScreen
+    }
+  }
+
+  void _calculateAndSaveNextPrayer(dynamic prayerResponse) async {
+    try {
+      final timings = prayerResponse.timings;
+      final now = DateTime.now();
+      final currentMinutes = now.hour * 60 + now.minute;
+
+      // List of prayer times in order
+      final prayers = [
+        {'key': 'prayer.fajr', 'time': timings.fajr},
+        {'key': 'prayer.dhuhr', 'time': timings.dhuhr},
+        {'key': 'prayer.asr', 'time': timings.asr},
+        {'key': 'prayer.maghrib', 'time': timings.maghrib},
+        {'key': 'prayer.isha', 'time': timings.isha},
+      ];
+
+      // Find the next prayer
+      for (final prayer in prayers) {
+        final timeParts = prayer['time']!.split(':');
+        final prayerMinutes =
+            int.parse(timeParts[0]) * 60 + int.parse(timeParts[1]);
+
+        if (prayerMinutes > currentMinutes) {
+          final remainingMinutes = prayerMinutes - currentMinutes;
+          final hours = remainingMinutes ~/ 60;
+          final minutes = remainingMinutes % 60;
+
+          final prayerName = prayer['key']!.tr();
+          final h = 'prayer_h'.tr();
+          final m = 'prayer_m'.tr();
+          final inStr = 'prayer_in'.tr();
+
+          String remaining = '';
+          if (hours > 0) remaining += '$hours$h ';
+          remaining += '$minutes$m';
+
+          // Save to SharedPreferences
+          await prefs.saveNextPrayer('$prayerName $inStr $remaining');
+          if (mounted) setState(() {});
+          return;
+        }
+      }
+
+      // If no prayer left today, show tomorrow's Fajr
+      final tomorrowMinutes =
+          (24 * 60) -
+          currentMinutes +
+          (int.parse(timings.fajr.split(':')[0]) * 60 +
+              int.parse(timings.fajr.split(':')[1]));
+      final hours = tomorrowMinutes ~/ 60;
+      final minutes = tomorrowMinutes % 60;
+
+      final prayerName = 'prayer_fajr'.tr();
+      final h = 'prayer_h'.tr();
+      final m = 'prayer_m'.tr();
+      final inStr = 'prayer_in'.tr();
+
+      await prefs.saveNextPrayer('$prayerName $inStr $hours$h $minutes$m');
+      if (mounted) setState(() {});
+    } catch (e) {
+      // If calculation fails, just keep the current value
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final state = context.read<PrayerTimesCubit>().state;
+    if (state is PrayerTimesLoaded) {
+      _calculateAndSaveNextPrayer(state.prayerResponseEntity);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final subTextColor = isDark ? Colors.blueGrey[400] : Colors.blueGrey[600];
+
+    return RefreshIndicator(
+      onRefresh: () async {
+        context.read<UserProgressCubit>().init();
+        await _fetchPrayerTimes();
+      },
+      child: Scaffold(
+        extendBody: true,
+        body: BlocConsumer<UserProgressCubit, UserProgresState>(
+          listener: (context, state) {},
+          builder: (context, state) {
+            if (state is UserProgressLoaded) {
+              return Stack(
+                children: [
+                  // 1. Background
+                  const Positioned.fill(child: AnimatedBackground()),
+
+                  // 2. Content
+                  SafeArea(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 120),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // --- Greeting Section ---
+                          GreetingUser(
+                            userPhoto: userPhoto,
+                            userName: userName,
+                            textColor: textColor,
+                            subTextColor: subTextColor,
+                          ),
+                          const SizedBox(height: 24),
+
+                          // --- Week Days Row ---
+                          WeekRow(
+                            isDark: isDark,
+                            days: consts.days,
+                            currentWeekday: DateTime.now().weekday,
+                            textColor: textColor,
+                            subColor: subTextColor ?? Colors.red,
+                          ),
+                          const SizedBox(height: 32),
+
+                          // --- Stats Cards (With Corner Borders) ---
+                          StatsCardsRow(
+                            isDark: isDark,
+                            context: context,
+                            values: [
+                              state.userProgress.totalHassanat.toString(),
+                              state.userProgress.surahsRead.toString(),
+                              state.userProgress.readingMinutes.toString(),
+                            ],
+                          ),
+                          const SizedBox(height: 32),
+
+                          // --- Today's Challenges Preview ---
+                          TodayChallengesPreview(
+                            textColor: textColor,
+                            onNavigateToChallenges:
+                                widget.onNavigateToChallenges,
+                          ),
+                          const SizedBox(height: 16),
+
+                          // --- Today's Challenges List ---
+                          TodayChallengesList(
+                            userProgress: state.userProgress,
+                            dailyChallenges: state.todayChallenges,
+                            todayUserChallenges: state.todayUserChallenges,
+                          ),
+                          const SizedBox(height: 32),
+
+                          // --- Streak Card ---
+                          StreakCard(
+                            isDark: isDark,
+                            streak: state.userProgress.currentStreak,
+                          ),
+                          const SizedBox(height: 32),
+
+                          // --- Quick Access Grid ---
+                          GridView.count(
+                            crossAxisCount: 2,
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            mainAxisSpacing: 12,
+                            crossAxisSpacing: 12,
+                            childAspectRatio: 1.2,
+                            children: quickAccessCards(isDark, context),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            } else if (state is UserProgressLoading) {
+              return const HomeShimmer();
+            } else if (state is UserProgressError) {
+              return RefreshIndicator(
+                onRefresh: () async {
+                  context.read<UserProgressCubit>().init();
+                },
+                child: SingleChildScrollView(
+                  child: Center(child: Text(state.message)),
+                ),
+              );
+            } else {
+              return const SizedBox();
+            }
+          },
+        ),
+      ),
+    );
+  }
+}

@@ -38,10 +38,10 @@ class CustomContainer extends StatelessWidget {
             //     ? const Color(0x33000000) // dark glass
             //     : const Color(0xB3FFFFFF), // light glass
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: isDark ? const Color(0x1AFFFFFF) : const Color(0x33FFFFFF),
-              width: 1,
-            ),
+            // border: Border.all(
+            //   color: isDark ? const Color(0x1AFFFFFF) : const Color(0x33FFFFFF),
+            //   width: 1,
+            // ),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withOpacity(isDark ? 0.3 : 0.1),

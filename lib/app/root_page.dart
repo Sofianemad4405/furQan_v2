@@ -3,24 +3,25 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/bgs/bgs.dart';
+import 'package:furqan/core/dumb/home/presentation/screens/home.dart';
+import 'package:furqan/core/dumb/reading.dart';
+import 'package:furqan/core/dumb/settings/presentation/screens/settings.dart';
+import 'package:furqan/core/dumb/stats.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
-import 'package:furqan/core/themes/cubit/theme_cubit.dart';
+import 'package:furqan/core/widgets/shimmers/home_shimmer.dart';
 import 'package:furqan/features/ai_mode/presentation/screens/ai_entrance_screen.dart';
-import 'package:furqan/features/chat/presentation/pages/chats_list_page.dart';
-import 'package:lottie/lottie.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/widgets/custom_nav_bar.dart';
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart';
-import 'package:furqan/features/home/presentation/screens/home_screen.dart';
 import 'package:furqan/features/home/presentation/widgets/app_bar.dart';
-import 'package:furqan/features/reading/presentation/screens/reading_page.dart';
 import 'package:furqan/features/settings/presentation/cubit/settings_cubit.dart';
-import 'package:furqan/features/settings/presentation/screens/settings_screen.dart';
 import 'package:furqan/features/stats/data/utils/helpers.dart';
 import 'package:furqan/features/stats/presentation/cubit/stats_cubit.dart';
-import 'package:furqan/features/stats/presentation/screens/stats_page.dart';
 import 'package:furqan/core/models/main_models/user_progress.dart';
+
+import '../core/dumb/home/presentation/screens/daily_challenges.dart';
 
 class RootPage extends StatefulWidget {
   final VoidCallback? onLogout;
@@ -34,7 +35,7 @@ class RootPage extends StatefulWidget {
 class _RootPageState extends State<RootPage> {
   int _currentIndex = 0;
 
-  final _navKeys = List.generate(6, (_) => GlobalKey<NavigatorState>());
+  final _navKeys = List.generate(5, (_) => GlobalKey<NavigatorState>());
 
   void _refresh() => setState(() {});
 
@@ -82,8 +83,6 @@ class _RootPageState extends State<RootPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.watch<ThemeCubit>().isDarkMood();
-
     return BlocBuilder<LocaleCubit, Locale>(
       builder: (context, localeState) {
         return MultiBlocProvider(
@@ -94,44 +93,12 @@ class _RootPageState extends State<RootPage> {
           ],
           child: Stack(
             children: [
-              // Lottie background with blur
-              Positioned.fill(
-                child: Stack(
-                  children: [
-                    // Solid color background (fallback while Lottie loads)
-                    Positioned.fill(
-                      child: Container(
-                        color: isDark
-                            ? const Color(0xFF0F172A) // Dark blue-gray
-                            : const Color(0xFFE0F2FE), // Light blue
-                      ),
-                    ),
-                    // Lottie animation
-                    Positioned.fill(
-                      child: Lottie.asset(
-                        isDark
-                            ? 'assets/lottie/Background_shooting_star.json'
-                            : 'assets/lottie/Clouds.json',
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                    // Blur overlay
-                    if (!isDark)
-                      Positioned.fill(
-                        child: ClipRect(
-                          child: BackdropFilter(
-                            filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
-                            child: Container(color: Colors.transparent),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+              // Animated background (Shooting stars for dark, Floating particles for light)
+              const Positioned.fill(child: AnimatedBackground()),
               // Scaffold on top
               Scaffold(
                 backgroundColor: Colors.transparent,
-                appBar: (_currentIndex == 2 || _currentIndex == 4)
+                appBar: _currentIndex == 2
                     ? null
                     : ModernAppBar(
                         title: "FurQan",
@@ -150,55 +117,95 @@ class _RootPageState extends State<RootPage> {
                     : IndexedStack(
                         index: _currentIndex,
                         children: [
-                          _buildOffstageNavigator(0, const HomeScreen()),
+                          _buildOffstageNavigator(
+                            0,
+                            HomeLandingScreen(
+                              onNavigateToChallenges: () {
+                                // Get the current user progress state
+                                final userProgressState = context
+                                    .read<UserProgressCubit>()
+                                    .state;
+
+                                if (userProgressState is UserProgressLoaded) {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) {
+                                        return DailyChallengesScreen(
+                                          onBack: () {
+                                            Navigator.pop(context);
+                                          },
+                                          userProgress:
+                                              userProgressState.userProgress,
+                                          dailyChallenges:
+                                              userProgressState.todayChallenges,
+                                          todayUserChallenges: userProgressState
+                                              .todayUserChallenges,
+                                        );
+                                      },
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
+                          ),
                           _buildOffstageNavigator(
                             1,
-                            ReadingScreen(userProgress: userProgress!),
+                            const ReadingLandingScreen(),
                           ),
                           _buildOffstageNavigator(2, const AiEntranceScreen()),
-                          _buildOffstageNavigator(3, const StatsScreen()),
-                          _buildOffstageNavigator(4, const ChatsListPage()),
+                          _buildOffstageNavigator(3, const StatsPage()),
                           _buildOffstageNavigator(
-                            5,
-                            SettingsScreen(onLogout: _handleLogout),
+                            4,
+                            SettingsScreen(
+                              toggleTheme: () {},
+                              fontSize: 'MEDIUM',
+                              onFontSizeChanged: (String p1) {},
+                            ),
                           ),
                         ],
                       ),
                 floatingActionButtonLocation:
                     FloatingActionButtonLocation.centerFloat,
-                floatingActionButton: (_currentIndex == 2 || _currentIndex == 4)
-                    ? null
-                    : SizedBox(
-                        height: 90,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: GlassBottomNavigation(
-                            activeTab: TabType.values[_currentIndex],
-                            onTabChange: (TabType tab) {
-                              if (_currentIndex == tab.index) {
-                                // لو دوست على نفس التاب رجع للرووت
-                                _navKeys[tab.index].currentState!.popUntil(
-                                  (route) => route.isFirst,
-                                );
-                              } else if (tab.index == 2) {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) {
-                                      return const AiEntranceScreen();
-                                    },
-                                  ),
-                                );
-                              } else {
-                                setState(() {
-                                  _currentIndex = tab.index;
-                                });
-                              }
-                            },
-                            currentIndex: _currentIndex,
-                          ),
-                        ),
-                      ),
+                floatingActionButton: SizedBox(
+                  height: 80,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: GlassBottomNavigation(
+                      activeTab: TabType.values[_currentIndex],
+                      onTabChange: (TabType tab) {
+                        if (_currentIndex == tab.index) {
+                          // لو دوست على نفس التاب رجع للرووت
+                          _navKeys[tab.index].currentState!.popUntil(
+                            (route) => route.isFirst,
+                          );
+                        } else if (tab.index == 2) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) {
+                                return const AiEntranceScreen();
+                              },
+                            ),
+                          );
+                        } else {
+                          setState(() {
+                            _currentIndex = tab.index;
+                          });
+                        }
+                      },
+                      currentIndex: _currentIndex,
+                    ),
+                    // child: CustomBottomNavBar(
+                    //   activeTab: TabType.home,
+                    //   onTabChange: (TabType p1) {
+                    //     setState(() {
+                    //       _currentIndex = TabType.values.indexOf(p1);
+                    //     });
+                    //   },
+                    // ),
+                  ),
+                ),
               ),
             ],
           ),

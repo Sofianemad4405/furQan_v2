@@ -47,24 +47,22 @@ class UserDataController implements UserControllerAbstract {
   }
 
   @override
-  Future<List<UserDailyChallenge>> getUserDailyChallengesProgress(
-    String userId,
-  ) async {
+  Future<UserDailyChallenge?> getTodayUserChallenges(String userId) async {
     try {
-      return await _userProgressService.fetchUserDailyChallengesProgress(
-        userId,
-      );
+      return await _userProgressService.fetchTodayUserChallenges(userId);
     } on Exception catch (e) {
-      throw Exception('Failed to get user daily challenges progress: $e');
+      throw Exception('Failed to get today user challenges: $e');
     }
   }
 
-  Future<void> updateUserDailyChallengeProgress(
-    String challengeId,
+  Future<void> updateChallengeProgress(
+    String userDailyChallengeId,
+    int challengeId,
     int newCompleted,
   ) async {
     try {
-      await _userProgressService.updateUserDailyChallengeProgress(
+      await _userProgressService.updateChallengeProgress(
+        userDailyChallengeId,
         challengeId,
         newCompleted,
       );

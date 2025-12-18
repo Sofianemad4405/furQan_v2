@@ -16,17 +16,50 @@ class SurahSelectionPage extends StatefulWidget {
 
 class _SurahSelectionPageState extends State<SurahSelectionPage> {
   late Future<List<SurahBaseEntity>> _surahsFuture;
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
 
   @override
   void initState() {
     super.initState();
     _surahsFuture = context.read<ReadingCubit>().getAllSurahs();
+    _searchController.addListener(() {
+      setState(() {
+        _searchQuery = _searchController.text.toLowerCase();
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<SurahBaseEntity> _filterSurahs(List<SurahBaseEntity> surahs) {
+    if (_searchQuery.isEmpty) return surahs;
+
+    return surahs
+        .asMap()
+        .entries
+        .where((entry) {
+          final index = entry.key;
+          final surah = entry.value;
+          final surahNumber = (index + 1).toString();
+
+          return surah.surahName.toLowerCase().contains(_searchQuery) ||
+              surah.surahNameArabic.contains(_searchQuery) ||
+              surah.surahNameTranslation.toLowerCase().contains(_searchQuery) ||
+              surahNumber.contains(_searchQuery);
+        })
+        .map((entry) => entry.value)
+        .toList();
   }
 
   // Helper method to convert SurahBaseEntity to Map format for compatibility
   Map<String, dynamic> _surahEntityToMap(SurahBaseEntity entity, int index) {
     return {
-      'number': index + 1, // Surah number (1-based index)
+      'number': index + 1,
       'nameEn': entity.surahName,
       'nameAr': entity.surahNameArabic,
       'ayahs': entity.totalAyah,
@@ -73,12 +106,22 @@ class _SurahSelectionPageState extends State<SurahSelectionPage> {
                   ),
                   const SizedBox(height: 15),
                   TextField(
+                    controller: _searchController,
+                    style: const TextStyle(color: Colors.white),
                     decoration: InputDecoration(
                       filled: true,
                       fillColor: Colors.white.withOpacity(0.05),
                       hintText: "Search Surah...",
                       hintStyle: const TextStyle(color: Colors.grey),
                       prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                      suffixIcon: _searchQuery.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.clear, color: Colors.grey),
+                              onPressed: () {
+                                _searchController.clear();
+                              },
+                            )
+                          : null,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(15),
                         borderSide: BorderSide.none,
@@ -119,13 +162,28 @@ class _SurahSelectionPageState extends State<SurahSelectionPage> {
                   }
 
                   final surahs = snapshot.data!;
+                  final filteredSurahs = _filterSurahs(surahs);
+
+                  if (filteredSurahs.isEmpty) {
+                    return const Center(
+                      child: Text(
+                        'No surahs found',
+                        style: TextStyle(color: Colors.grey),
+                      ),
+                    );
+                  }
 
                   return ListView.builder(
                     padding: const EdgeInsets.all(20),
-                    itemCount: surahs.length,
+                    itemCount: filteredSurahs.length,
                     itemBuilder: (context, index) {
-                      final surahEntity = surahs[index];
-                      final surah = _surahEntityToMap(surahEntity, index);
+                      final surahEntity = filteredSurahs[index];
+                      // Find the original index for correct surah numbering
+                      final originalIndex = surahs.indexOf(surahEntity);
+                      final surah = _surahEntityToMap(
+                        surahEntity,
+                        originalIndex,
+                      );
 
                       return ListTile(
                         contentPadding: const EdgeInsets.symmetric(vertical: 8),

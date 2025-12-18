@@ -13,9 +13,7 @@ abstract class UserControllerAbstract {
   Future<List<Achievement>> getAchievementsMetaData();
   Future<void> unlockAchievement(String userId, int achievementId);
   Future<List<DailyChallengeModel>> getDailyChallenges();
-  Future<List<UserDailyChallenge>> getUserDailyChallengesProgress(
-    String userId,
-  );
+  Future<UserDailyChallenge?> getTodayUserChallenges(String userId);
   Future<List<WeeklyProgress>> getUserWeeklyProgress(String userId);
   Future<TodayStats> getUserTodayStats(String userId);
 }

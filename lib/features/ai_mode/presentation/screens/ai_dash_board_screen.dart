@@ -9,6 +9,7 @@ import 'package:furqan/features/ai_mode/presentation/screens/chat_page.dart';
 import 'package:furqan/features/ai_mode/presentation/screens/surah_selection_page.dart';
 import 'package:furqan/features/ai_mode/presentation/widgets/feature_button.dart';
 import 'package:furqan/features/ai_mode/presentation/widgets/glass_panel.dart';
+import 'package:iconsax/iconsax.dart';
 
 class AiDashboardScreen extends StatefulWidget {
   const AiDashboardScreen({super.key});
@@ -65,7 +66,7 @@ class _AiDashboardScreenState extends State<AiDashboardScreen> {
                         onTap: () => Navigator.of(context).pop(), // Exit AI
                         child: const Row(
                           children: [
-                            Icon(Icons.close, color: Colors.white70),
+                            Icon(Iconsax.close_circle, color: Colors.white70),
                             SizedBox(width: 8),
                             Text(
                               "Exit Mode",
@@ -205,7 +206,7 @@ class _AiDashboardScreenState extends State<AiDashboardScreen> {
                         child: FeatureButton(
                           title: "AI Guide",
                           subtitle: "Ask Noor",
-                          icon: Icons.chat_bubble_outline,
+                          icon: Iconsax.message,
                           color: _activeMode.accentColor,
                           onTap: () {
                             Navigator.push(
@@ -223,7 +224,7 @@ class _AiDashboardScreenState extends State<AiDashboardScreen> {
                         child: FeatureButton(
                           title: "Start Session",
                           subtitle: "Begin ${_activeMode.label}",
-                          icon: Icons.mic_none,
+                          icon: Iconsax.microphone_24,
                           color: _activeMode.accentColor,
                           onTap: () {
                             // MANDATORY STEP 1: Select Surah
@@ -270,7 +271,7 @@ class _AiDashboardScreenState extends State<AiDashboardScreen> {
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Icon(
-                                Icons.play_arrow_rounded,
+                                Iconsax.play4,
                                 color: _activeMode.accentColor,
                               ),
                             ),
