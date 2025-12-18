@@ -98,8 +98,8 @@ class _SettingsScreenState extends State<SettingsScreen>
   @override
   void initState() {
     super.initState();
-    _getUserData();
     _tabController = TabController(length: 2, vsync: this);
+    _getUserData();
     getAvailableReciters();
   }
 

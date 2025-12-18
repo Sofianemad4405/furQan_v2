@@ -14,19 +14,20 @@ final class UserProgressLoading extends UserProgresState {}
 final class UserProgressLoaded extends UserProgresState {
   final UserProgress userProgress;
   final List<DailyChallengeModel> todayChallenges;
-  final List<UserDailyChallenge> userDailyChallenges;
+  final UserDailyChallenge?
+  todayUserChallenges; // Single object for today's challenges
 
   const UserProgressLoaded({
     required this.userProgress,
     required this.todayChallenges,
-    required this.userDailyChallenges,
+    required this.todayUserChallenges,
   });
 
   @override
   List<Object> get props => [
     userProgress,
     todayChallenges,
-    userDailyChallenges,
+    if (todayUserChallenges != null) todayUserChallenges!,
   ];
 }
 

@@ -74,16 +74,19 @@ class UserProgressCubit extends Cubit<UserProgresState> {
       final dailyChallengesRaw = await _userDataController.getDailyChallenges();
       log("Daily Challenges Raw: ${dailyChallengesRaw[0].description}");
       final todayChallenges = dailyChallengesRaw.cast<DailyChallengeModel>();
-      final userDailyRaw = await _userDataController
-          .getUserDailyChallengesProgress(userId!);
-      log("User Daily Progress Raw: $userDailyRaw");
-      final userDailyChallengesProgress = userDailyRaw.toList();
+
+      // Fetch today's user challenges (automatically created if don't exist)
+      final todayUserChallenges = await _userDataController
+          .getTodayUserChallenges(userId!);
+      log(
+        "📊 Today's user challenges loaded: ${todayUserChallenges?.challenges.length ?? 0} challenges",
+      );
 
       emit(
         UserProgressLoaded(
           userProgress: userProgress,
           todayChallenges: todayChallenges,
-          userDailyChallenges: userDailyChallengesProgress,
+          todayUserChallenges: todayUserChallenges,
         ),
       );
     } catch (e, stack) {
@@ -108,7 +111,7 @@ class UserProgressCubit extends Cubit<UserProgresState> {
             UserProgressLoaded(
               userProgress: updatedProgress,
               todayChallenges: currentState.todayChallenges,
-              userDailyChallenges: currentState.userDailyChallenges,
+              todayUserChallenges: currentState.todayUserChallenges,
             ),
           );
         }
@@ -209,7 +212,7 @@ class UserProgressCubit extends Cubit<UserProgresState> {
           UserProgressLoaded(
             userProgress: updatedUser,
             todayChallenges: currentState.todayChallenges,
-            userDailyChallenges: currentState.userDailyChallenges,
+            todayUserChallenges: currentState.todayUserChallenges,
           ),
         );
 
@@ -311,7 +314,7 @@ class UserProgressCubit extends Cubit<UserProgresState> {
       UserProgressLoaded(
         userProgress: newProgress,
         todayChallenges: currentState.todayChallenges,
-        userDailyChallenges: currentState.userDailyChallenges,
+        todayUserChallenges: currentState.todayUserChallenges,
       ),
     );
 
@@ -323,26 +326,73 @@ class UserProgressCubit extends Cubit<UserProgresState> {
     return await _userDataController.getDailyChallenges();
   }
 
-  Future<List<UserDailyChallenge>> getUserDailyChallengesProgress() async {
-    return await _userDataController.getUserDailyChallengesProgress(userId!);
-  }
-
-  Future<void> updateUserDailyChallengeProgress(
-    String challengeId,
+  // New method to update challenge progress with new schema
+  Future<void> updateChallengeProgress(
+    int challengeId,
     int newCompleted,
   ) async {
     try {
-      // Update in Supabase
-      await _userDataController.updateUserDailyChallengeProgress(
+      final curState = state;
+      if (curState is! UserProgressLoaded ||
+          curState.todayUserChallenges == null) {
+        log('Cannot update challenge: no challenges loaded');
+        return;
+      }
+
+      // Create updated challenges list with new progress
+      final updatedChallenges = curState.todayUserChallenges!.challenges.map((
+        challengeProgress,
+      ) {
+        if (challengeProgress.challengeId == challengeId) {
+          // Update this specific challenge
+          return ChallengeProgress(
+            challengeId: challengeProgress.challengeId,
+            completed: newCompleted,
+            challenge: challengeProgress.challenge,
+          );
+        }
+        return challengeProgress;
+      }).toList();
+
+      // Create updated UserDailyChallenge with new challenges list
+      final updatedUserChallenges = UserDailyChallenge(
+        id: curState.todayUserChallenges!.id,
+        userId: curState.todayUserChallenges!.userId,
+        date: curState.todayUserChallenges!.date,
+        challenges: updatedChallenges,
+        createdAt: curState.todayUserChallenges!.createdAt,
+        updatedAt: DateTime.now(),
+      );
+
+      // Emit updated state immediately (optimistic update)
+      emit(
+        UserProgressLoaded(
+          userProgress: curState.userProgress,
+          todayChallenges: curState.todayChallenges,
+          todayUserChallenges: updatedUserChallenges,
+        ),
+      );
+
+      log('✅ Optimistically updated challenge $challengeId to $newCompleted');
+
+      // Update in Supabase in the background
+      await _userDataController.updateChallengeProgress(
+        curState.todayUserChallenges!.id,
         challengeId,
         newCompleted,
       );
 
-      // Reload user data to get fresh challenge progress
+      log('✅ Database updated successfully');
+    } catch (e, stack) {
+      log(
+        '❌ Error updating challenge progress: $e',
+        error: e,
+        stackTrace: stack,
+      );
+
+      // On error, reload to get correct state from server
+      log('⚠️ Reloading data due to error...');
       await loadUserData();
-    } catch (e) {
-      log('Error updating challenge progress: $e');
-      rethrow;
     }
   }
 
