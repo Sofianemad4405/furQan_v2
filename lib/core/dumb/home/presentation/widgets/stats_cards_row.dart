@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:furqan/features/home/presentation/screens/today_challenges/widgets/stat_card.dart';
+import 'package:furqan/core/dumb/home/presentation/widgets/stat_card.dart';
 
 class StatsCardsRow extends StatelessWidget {
   const StatsCardsRow({

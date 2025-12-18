@@ -21,6 +21,8 @@ import 'package:furqan/features/stats/data/utils/helpers.dart';
 import 'package:furqan/features/stats/presentation/cubit/stats_cubit.dart';
 import 'package:furqan/core/models/main_models/user_progress.dart';
 
+import '../core/dumb/home/presentation/screens/daily_challenges.dart';
+
 class RootPage extends StatefulWidget {
   final VoidCallback? onLogout;
 
@@ -147,10 +149,6 @@ class _RootPageState extends State<RootPage> {
                               },
                             ),
                           ),
-                          // _buildOffstageNavigator(
-                          //   1,
-                          //   ReadingScreen(userProgress: userProgress!),
-                          // ),
                           _buildOffstageNavigator(
                             1,
                             const ReadingLandingScreen(),
