@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/dumb/home/presentation/screens/home.dart';
-import 'package:furqan/core/dumb/reading.dart';
+import 'package:furqan/core/dumb/reading/presentation/screens/reading_landing.dart';
 import 'package:furqan/core/dumb/settings/presentation/screens/settings.dart';
-import 'package:furqan/core/dumb/stats.dart';
+import 'package:furqan/core/dumb/stats/stats.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/widgets/shimmers/home_shimmer.dart';
 import 'package:furqan/features/ai_mode/presentation/screens/ai_entrance_screen.dart';
@@ -42,11 +42,23 @@ class _RootPageState extends State<RootPage> {
   Widget _buildOffstageNavigator(int index, Widget child) {
     return Offstage(
       offstage: _currentIndex != index,
-      child: Navigator(
-        key: _navKeys[index],
-        observers: [_RouteObserver(() => _refresh())],
-        onGenerateRoute: (settings) {
-          return MaterialPageRoute(builder: (_) => child);
+      child: Builder(
+        builder: (context) {
+          // Capture the BlocProviders from parent context
+          return MultiBlocProvider(
+            providers: [
+              BlocProvider.value(value: context.read<UserProgressCubit>()),
+              BlocProvider.value(value: context.read<StatsCubit>()),
+              BlocProvider.value(value: context.read<SettingsCubit>()),
+            ],
+            child: Navigator(
+              key: _navKeys[index],
+              observers: [_RouteObserver(() => _refresh())],
+              onGenerateRoute: (settings) {
+                return MaterialPageRoute(builder: (_) => child);
+              },
+            ),
+          );
         },
       ),
     );

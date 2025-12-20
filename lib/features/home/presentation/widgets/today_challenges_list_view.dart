@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
+import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/features/user_data/models/daily_challenge_model.dart';
 import 'package:furqan/features/user_data/models/user_daily_challenge.dart';
 import 'package:furqan/core/models/main_models/user_progress.dart';
@@ -12,10 +13,12 @@ class TodayChallengesList extends StatelessWidget {
     required this.userProgress,
     required this.dailyChallenges,
     required this.todayUserChallenges,
+    required this.onNavigateToChallenges,
   });
   final UserProgress userProgress;
   final List<DailyChallengeModel> dailyChallenges;
   final UserDailyChallenge? todayUserChallenges;
+  final VoidCallback onNavigateToChallenges;
 
   @override
   Widget build(BuildContext context) {
@@ -23,32 +26,46 @@ class TodayChallengesList extends StatelessWidget {
     final isArabic = context.watch<LocaleCubit>().isArabic;
     final dynamic colors = isDark ? _DarkMood() : _LightMood();
 
-    // Get challenge progresses from todayUserChallenges
-    final challengeProgresses = todayUserChallenges?.challenges ?? [];
-    final itemCount = challengeProgresses.length > 3
-        ? 3
-        : challengeProgresses.length;
+    return BlocBuilder<UserProgressCubit, UserProgresState>(
+      builder: (context, state) {
+        // Get the latest data from state
+        final latestTodayUserChallenges = state is UserProgressLoaded
+            ? state.todayUserChallenges
+            : todayUserChallenges;
 
-    return ListView.builder(
-      itemCount: itemCount,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemBuilder: (context, index) {
-        final challengeProgress = challengeProgresses[index];
-        final challenge = challengeProgress.challenge;
+        // Return empty if no challenges
+        if (latestTodayUserChallenges == null) {
+          return const SizedBox.shrink();
+        }
 
-        return _buildHomeChallengeTile(
-          challenge: challenge,
-          isDark: isDark,
-          todayUserChallenges: todayUserChallenges!,
-          challengeProgress: challengeProgress,
-          onNavigateToChallenges: () {},
-          isCompleted: challengeProgress.completed >= challenge.target,
-          progress: (challengeProgress.completed / challenge.target).clamp(
-            0.0,
-            1.0,
-          ),
-          index: index,
+        // Get challenge progresses from todayUserChallenges
+        final challengeProgresses = latestTodayUserChallenges.challenges;
+        final itemCount = challengeProgresses.length > 3
+            ? 3
+            : challengeProgresses.length;
+
+        return ListView.builder(
+          itemCount: itemCount,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemBuilder: (context, index) {
+            final challengeProgress = challengeProgresses[index];
+            final challenge = challengeProgress.challenge;
+
+            return _buildHomeChallengeTile(
+              challenge: challenge,
+              isDark: isDark,
+              todayUserChallenges: latestTodayUserChallenges,
+              challengeProgress: challengeProgress,
+              onNavigateToChallenges: onNavigateToChallenges,
+              isCompleted: challengeProgress.completed >= challenge.target,
+              progress: (challengeProgress.completed / challenge.target).clamp(
+                0.0,
+                1.0,
+              ),
+              index: index,
+            );
+          },
         );
       },
     );

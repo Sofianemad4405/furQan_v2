@@ -186,13 +186,13 @@ List<String> surahIcons = [
   "👥", // الناس
 ];
 
-List<String> recitersImgs = [
-  "assets/imgs/mashary.png",
-  "assets/imgs/abubakr.png",
-  "assets/imgs/nasser.png",
-  "assets/imgs/yasser.png",
-  "assets/imgs/hany.png",
-];
+Map<int, String> recitersImgs = {
+  1: "assets/imgs/mashary.png",
+  2: "assets/imgs/abubakr.png",
+  3: "assets/imgs/nasser.png",
+  4: "assets/imgs/yasser.png",
+  5: "assets/imgs/hany.png",
+};
 
 final List<String> nationalities = [
   "Kuwaiti",

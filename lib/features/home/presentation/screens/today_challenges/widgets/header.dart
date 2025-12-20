@@ -35,14 +35,14 @@ class Header extends StatelessWidget {
                     ),
                     const Gap(10),
                     Text(
-                      "challenges_title".tr(),
+                      "challenges.title".tr(),
                       style: Theme.of(context).textTheme.headlineMedium,
                     ),
                   ],
                 ),
                 const Gap(5),
                 Text(
-                  'challenges_complete_to_earn'.tr(),
+                  'challenges.completeToEarn'.tr(),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
@@ -51,7 +51,7 @@ class Header extends StatelessWidget {
             Column(
               children: [
                 Text(
-                  "challenges_progress".tr(),
+                  "challenges.todaysProgress".tr(),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const Gap(5),
@@ -73,7 +73,7 @@ class Header extends StatelessWidget {
               Row(
                 children: [
                   Text(
-                    "challenges_daily_completion".tr(),
+                    "challenges.dailyCompletion".tr(),
                     style: Theme.of(context).textTheme.labelMedium,
                   ),
                   const Spacer(),

@@ -264,6 +264,8 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                             userProgress: state.userProgress,
                             dailyChallenges: state.todayChallenges,
                             todayUserChallenges: state.todayUserChallenges,
+                            onNavigateToChallenges:
+                                widget.onNavigateToChallenges,
                           ),
                           const SizedBox(height: 32),
 
