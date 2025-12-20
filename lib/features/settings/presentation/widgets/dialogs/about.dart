@@ -1,6 +1,5 @@
 import 'dart:ui';
 
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 class AboutAppDialog extends StatelessWidget {
@@ -54,9 +53,9 @@ class AboutAppDialog extends StatelessWidget {
                   shaderCallback: (bounds) => const LinearGradient(
                     colors: [Color(0xFF10B981), Color(0xFF0D9488)],
                   ).createShader(bounds),
-                  child: Text(
-                    'settings_dialog_about_title'.tr(),
-                    style: const TextStyle(
+                  child: const Text(
+                    'FurQan',
+                    style: TextStyle(
                       fontSize: 32,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
@@ -66,7 +65,7 @@ class AboutAppDialog extends StatelessWidget {
                 const SizedBox(height: 8),
 
                 Text(
-                  'settings_dialog_about_version'.tr(),
+                  'Version 1.0.0',
                   style: TextStyle(
                     fontSize: 14,
                     color: isDark
@@ -85,7 +84,7 @@ class AboutAppDialog extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    'settings_dialog_about_description'.tr(),
+                    'A comprehensive Quran application designed to help you read, listen, and understand the Holy Quran with modern features and beautiful design.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 13,
@@ -101,31 +100,27 @@ class AboutAppDialog extends StatelessWidget {
                 // Features
                 _buildFeatureRow(
                   Icons.menu_book,
-                  'settings_dialog_about_feature_read'.tr(),
+                  'Read & Track Progress',
                   isDark,
                 ),
                 const SizedBox(height: 12),
                 _buildFeatureRow(
                   Icons.headphones,
-                  'settings_dialog_about_feature_listen'.tr(),
+                  'Listen to Recitations',
                   isDark,
                 ),
                 const SizedBox(height: 12),
                 _buildFeatureRow(
                   Icons.translate,
-                  'settings_dialog_about_feature_translations'.tr(),
+                  'Multiple Translations',
                   isDark,
                 ),
                 const SizedBox(height: 12),
-                _buildFeatureRow(
-                  Icons.favorite,
-                  'settings_dialog_about_feature_favorite'.tr(),
-                  isDark,
-                ),
+                _buildFeatureRow(Icons.favorite, 'Save Favorite Ayahs', isDark),
 
                 const SizedBox(height: 24),
                 Text(
-                  'settings_made_with_love'.tr(),
+                  'Made with ❤️ for the Muslim community',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12,
@@ -148,9 +143,9 @@ class AboutAppDialog extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: Text(
-                      'common_close'.tr(),
-                      style: const TextStyle(
+                    child: const Text(
+                      'Close',
+                      style: TextStyle(
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                       ),
@@ -221,16 +216,13 @@ class SignOutDialog extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 20),
-                Text(
-                  'settings_dialog_signout_title'.tr(),
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
+                const Text(
+                  'Sign Out?',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'settings_dialog_signout_message'.tr(),
+                  'Are you sure you want to sign out? Your progress will be saved.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 14,
@@ -256,7 +248,7 @@ class SignOutDialog extends StatelessWidget {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: Text('common_cancel'.tr()),
+                        child: const Text('Cancel'),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -273,9 +265,9 @@ class SignOutDialog extends StatelessWidget {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: Text(
-                          'settings_sign_out'.tr(),
-                          style: const TextStyle(
+                        child: const Text(
+                          'Sign Out',
+                          style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: Colors.white,
                           ),

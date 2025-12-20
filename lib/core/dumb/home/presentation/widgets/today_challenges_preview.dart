@@ -23,12 +23,14 @@ class TodayChallengesPreview extends StatelessWidget {
         ),
         GestureDetector(
           onTap: onNavigateToChallenges,
-          child: const Text(
-            "View All",
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF10B981),
+          child: const Text.rich(
+            TextSpan(
+              text: "View All",
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF10B981),
+              ),
             ),
           ),
         ),

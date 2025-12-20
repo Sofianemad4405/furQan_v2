@@ -1,10 +1,8 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'dart:ui';
 import 'dart:math' as math;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 
 /// Modern Glassmorphic App Bar for Quran App
@@ -106,9 +104,6 @@ class _ModernAppBarState extends State<ModernAppBar>
 
   @override
   Widget build(BuildContext context) {
-    // Listen to locale changes to rebuild when language is changed
-    context.watch<LocaleCubit>();
-
     return BlocBuilder<ThemeCubit, ThemeMode>(
       builder: (context, state) {
         final isDark = state == ThemeMode.dark;
@@ -356,7 +351,7 @@ class _ModernAppBarState extends State<ModernAppBar>
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
-          'app_name'.tr(),
+          widget.title,
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
@@ -365,16 +360,14 @@ class _ModernAppBarState extends State<ModernAppBar>
                 : const Color(0xFF1F2937), // gray-800
           ),
         ),
-        Expanded(
-          child: Text(
-            'app_subtitle'.tr(),
-            style: TextStyle(
-              fontSize: 9,
-              fontWeight: FontWeight.w500,
-              color: isDark
-                  ? const Color(0xFF9CA3AF) // gray-400
-                  : const Color(0xFF4B5563), // gray-600
-            ),
+        Text(
+          'Digital Companion',
+          style: TextStyle(
+            fontSize: 9,
+            fontWeight: FontWeight.w500,
+            color: isDark
+                ? const Color(0xFF9CA3AF) // gray-400
+                : const Color(0xFF4B5563), // gray-600
           ),
         ),
       ],

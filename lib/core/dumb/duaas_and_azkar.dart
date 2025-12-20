@@ -4,15 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 // import 'package:google_fonts/google_fonts.dart'; // Uncomment if you add the package
 
-void main() {
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
-    ),
-  );
-  runApp(const NoorApp());
-}
+// void main() {
+//   SystemChrome.setSystemUIOverlayStyle(
+//     const SystemUiOverlayStyle(
+//       statusBarColor: Colors.transparent,
+//       statusBarIconBrightness: Brightness.light,
+//     ),
+//   );
+//   runApp(const NoorApp());
+// }
 
 // --- THEME & CONSTANTS ---
 
@@ -233,10 +233,12 @@ class _NoorAppState extends State<NoorApp> {
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark().copyWith(
+      theme: ThemeData.light(),
+      darkTheme: ThemeData.dark().copyWith(
         scaffoldBackgroundColor: AppTheme.bgDark,
         colorScheme: const ColorScheme.dark(primary: AppTheme.emerald),
       ),
+      themeMode: ThemeMode.system,
       home: Scaffold(
         body: Stack(
           children: [
@@ -345,11 +347,11 @@ class AzkarCategoriesScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 16),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      const Text(
                         "Athkar & Duas",
                         style: TextStyle(
                           fontSize: 20,
@@ -358,7 +360,12 @@ class AzkarCategoriesScreen extends StatelessWidget {
                       ),
                       Text(
                         "Fortress of the Muslim",
-                        style: TextStyle(color: AppTheme.textSec, fontSize: 12),
+                        style: TextStyle(
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? AppTheme.textSec
+                              : Colors.black54,
+                          fontSize: 12,
+                        ),
                       ),
                     ],
                   ),
@@ -425,6 +432,7 @@ class AzkarCategoriesScreen extends StatelessWidget {
                                     style: const TextStyle(
                                       fontSize: 22,
                                       fontWeight: FontWeight.bold,
+                                      color: Colors.white,
                                     ),
                                   ),
                                   Text(
@@ -601,6 +609,8 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final secondaryTextColor = isDark ? AppTheme.textSec : Colors.black54;
     double progress = count / widget.zikr.target;
     final isCompleted = count >= widget.zikr.target;
 
@@ -610,7 +620,7 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen> {
         return false;
       },
       child: Scaffold(
-        backgroundColor: AppTheme.bgDark,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: SafeArea(
           child: SingleChildScrollView(
             child: Column(
@@ -652,7 +662,9 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen> {
                               GlassTag(
                                 text: _formattedTime,
                                 icon: Icons.timer_outlined,
-                                color: AppTheme.emerald,
+                                color: isDark
+                                    ? AppTheme.emerald
+                                    : Theme.of(context).primaryColor,
                               ),
                             ],
                           ),
@@ -692,18 +704,23 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen> {
                           Text(
                             widget.zikr.textEn,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: AppTheme.textSec,
+                            style: TextStyle(
+                              color: secondaryTextColor,
                               fontSize: 13,
                               fontStyle: FontStyle.italic,
                             ),
                           ),
-                          const Divider(color: Colors.white10, height: 24),
+                          Divider(
+                            color: isDark
+                                ? Colors.white10
+                                : Colors.black.withOpacity(0.05),
+                            height: 24,
+                          ),
                           Text(
                             widget.zikr.meaning,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: AppTheme.textSec,
+                            style: TextStyle(
+                              color: secondaryTextColor,
                               fontSize: 14,
                             ),
                           ),
@@ -740,7 +757,9 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen> {
                           child: CircularProgressIndicator(
                             value: progress,
                             strokeWidth: 10,
-                            backgroundColor: Colors.white.withOpacity(0.1),
+                            backgroundColor: isDark
+                                ? Colors.white.withOpacity(0.1)
+                                : Colors.black.withOpacity(0.05),
                             valueColor: AlwaysStoppedAnimation(
                               isCompleted
                                   ? AppTheme.emerald
@@ -753,17 +772,21 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen> {
                           width: 150,
                           height: 150,
                           decoration: BoxDecoration(
-                            color: AppTheme.cardDark,
+                            color: isDark ? AppTheme.cardDark : Colors.white,
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.4),
+                                color: isDark
+                                    ? Colors.black.withOpacity(0.4)
+                                    : Colors.black.withOpacity(0.1),
                                 blurRadius: 20,
                                 spreadRadius: 5,
                               ),
                             ],
                             border: Border.all(
-                              color: Colors.white.withOpacity(0.1),
+                              color: isDark
+                                  ? Colors.white.withOpacity(0.1)
+                                  : Colors.black.withOpacity(0.05),
                               width: 2,
                             ),
                           ),
@@ -787,8 +810,8 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen> {
                                 ),
                                 Text(
                                   "/ ${widget.zikr.target}",
-                                  style: const TextStyle(
-                                    color: AppTheme.textSec,
+                                  style: TextStyle(
+                                    color: secondaryTextColor,
                                     fontSize: 14,
                                   ),
                                 ),
@@ -832,7 +855,7 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen> {
                                   "Hassanat",
                                   style: TextStyle(
                                     fontSize: 10,
-                                    color: AppTheme.textSec,
+                                    color: Colors.grey,
                                   ),
                                 ),
                               ],
@@ -865,7 +888,7 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen> {
                                   "Progress",
                                   style: TextStyle(
                                     fontSize: 10,
-                                    color: AppTheme.textSec,
+                                    color: Colors.grey,
                                   ),
                                 ),
                               ],
@@ -896,9 +919,9 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen> {
                           Expanded(
                             child: Text(
                               widget.zikr.notes,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
-                                color: AppTheme.textSec,
+                                color: secondaryTextColor,
                               ),
                             ),
                           ),
@@ -1006,11 +1029,11 @@ class DuaaCategoriesScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 16),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        const Text(
                           "Duaas",
                           style: TextStyle(
                             fontSize: 20,
@@ -1020,7 +1043,10 @@ class DuaaCategoriesScreen extends StatelessWidget {
                         Text(
                           "Supplications",
                           style: TextStyle(
-                            color: AppTheme.textSec,
+                            color:
+                                Theme.of(context).brightness == Brightness.dark
+                                ? AppTheme.textSec
+                                : Colors.black54,
                             fontSize: 12,
                           ),
                         ),
@@ -1573,11 +1599,17 @@ class _AiDuaDialogState extends State<AiDuaDialog> {
             width: MediaQuery.of(context).size.width * 0.9,
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: AppTheme.bgDark,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? AppTheme.bgDark
+                  : Colors.white,
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: Colors.white10),
+              border: Border.all(
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? Colors.white10
+                    : Colors.black12,
+              ),
               boxShadow: const [
-                BoxShadow(color: Colors.black54, blurRadius: 40),
+                BoxShadow(color: Colors.black26, blurRadius: 40),
               ],
             ),
             child: Column(
@@ -1743,7 +1775,9 @@ class GlassNavBar extends StatelessWidget {
         filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
         child: Container(
           height: 70,
-          color: const Color(0xFF0F172A).withOpacity(0.8),
+          color: Theme.of(context).brightness == Brightness.dark
+              ? const Color(0xFF0F172A).withOpacity(0.8)
+              : Colors.white.withOpacity(0.8),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
@@ -1832,11 +1866,16 @@ class GlassContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: color.withOpacity(0.05),
+        color: isDark ? color.withOpacity(0.05) : color.withOpacity(0.1),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withOpacity(0.05)),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withOpacity(0.05)
+              : Colors.black.withOpacity(0.05),
+        ),
       ),
       child: child,
     );
@@ -1850,6 +1889,7 @@ class GlassIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       onTap: onTap,
       child: ClipRRect(
@@ -1859,11 +1899,17 @@ class GlassIconButton extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.1),
+              color: isDark
+                  ? Colors.white.withOpacity(0.1)
+                  : Colors.black.withOpacity(0.05),
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withOpacity(0.1)),
+              border: Border.all(
+                color: isDark
+                    ? Colors.white.withOpacity(0.1)
+                    : Colors.black.withOpacity(0.05),
+              ),
             ),
-            child: Icon(icon, color: Colors.white),
+            child: Icon(icon, color: isDark ? Colors.white : Colors.black87),
           ),
         ),
       ),
@@ -1877,10 +1923,13 @@ class GlassIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.2),
+        color: isDark
+            ? Colors.white.withOpacity(0.2)
+            : Colors.black.withOpacity(0.05),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Icon(icon, color: Colors.white, size: 20),
@@ -1950,14 +1999,23 @@ class _ExpandableZikrTileState extends State<_ExpandableZikrTile> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final secondaryTextColor = isDark ? AppTheme.textSec : Colors.black54;
+
     return GestureDetector(
       onTap: widget.onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.white.withOpacity(0.05)),
-          color: AppTheme.cardDark.withOpacity(0.6),
+          border: Border.all(
+            color: isDark
+                ? Colors.white.withOpacity(0.05)
+                : Colors.black.withOpacity(0.05),
+          ),
+          color: isDark
+              ? AppTheme.cardDark.withOpacity(0.6)
+              : Colors.white.withOpacity(0.8),
         ),
         child: Stack(
           children: [
@@ -1992,7 +2050,9 @@ class _ExpandableZikrTileState extends State<_ExpandableZikrTile> {
                         child: Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.1),
+                            color: isDark
+                                ? Colors.white.withOpacity(0.1)
+                                : Colors.black.withOpacity(0.05),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Row(
@@ -2027,8 +2087,8 @@ class _ExpandableZikrTileState extends State<_ExpandableZikrTile> {
                   // Transliteration
                   Text(
                     widget.zikr.textEn,
-                    style: const TextStyle(
-                      color: AppTheme.textSec,
+                    style: TextStyle(
+                      color: secondaryTextColor,
                       fontSize: 11,
                       fontStyle: FontStyle.italic,
                     ),
@@ -2038,15 +2098,12 @@ class _ExpandableZikrTileState extends State<_ExpandableZikrTile> {
                   // Meaning
                   Text(
                     widget.zikr.meaning,
-                    style: const TextStyle(
-                      color: AppTheme.textSec,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: secondaryTextColor, fontSize: 12),
                   ),
 
                   // Expanded Section - Virtue
                   if (isExpanded) ...[
-                    const Divider(color: Colors.white10, height: 24),
+                    const Divider(color: Colors.black12, height: 24),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -2072,9 +2129,11 @@ class _ExpandableZikrTileState extends State<_ExpandableZikrTile> {
                               const SizedBox(height: 4),
                               Text(
                                 widget.zikr.notes,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
-                                  color: Colors.white70,
+                                  color: isDark
+                                      ? Colors.white70
+                                      : Colors.black87,
                                   fontStyle: FontStyle.italic,
                                 ),
                               ),

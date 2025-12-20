@@ -1,0 +1,156 @@
+import 'package:flutter/material.dart';
+import 'package:furqan/core/bgs/bgs.dart';
+import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/dumb/reading/presentation/widgets/dialogs/surah_selection_dialog.dart';
+import 'package:furqan/features/reading/domain/entities/surah_base_entity.dart';
+import 'package:furqan/features/reading/domain/reading_repo.dart';
+
+class ReadingLandingScreen extends StatefulWidget {
+  const ReadingLandingScreen({super.key});
+
+  @override
+  State<ReadingLandingScreen> createState() => _ReadingLandingScreenState();
+}
+
+class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
+  List<SurahBaseEntity> surahs = [];
+  @override
+  void initState() {
+    super.initState();
+    _getSurahs();
+  }
+
+  void _getSurahs() async {
+    final readingRepo = sl<ReadingRepo>();
+    surahs = await readingRepo.getSurahs();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Scaffold(
+      extendBody: true,
+      body: Stack(
+        children: [
+          const Positioned.fill(child: AnimatedBackground()),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: Column(
+                children: [
+                  // Large Icon with Glow
+                  Container(
+                    width: 160,
+                    height: 160,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: isDark
+                            ? [
+                                const Color(0xFF059669).withOpacity(0.2),
+                                Colors.transparent,
+                              ]
+                            : [
+                                const Color(0xFF10B981).withOpacity(0.2),
+                                Colors.transparent,
+                              ],
+                      ),
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withOpacity(0.1)
+                            : const Color(0xFF10B981).withOpacity(0.3),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF10B981).withOpacity(0.2),
+                          blurRadius: 60,
+                          spreadRadius: 10,
+                        ),
+                      ],
+                    ),
+                    child: Icon(
+                      Icons.menu_book_rounded,
+                      size: 64,
+                      color: isDark
+                          ? const Color(0xFF34D399)
+                          : const Color(0xFF059669),
+                    ),
+                  ),
+                  const SizedBox(height: 40),
+
+                  // Title
+                  Text(
+                    "Start Your Quran\nReading Journey",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 28,
+                      height: 1.2,
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? Colors.white : const Color(0xFF1E293B),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Subtitle
+                  Text(
+                    "Select a Surah and begin your spiritual journey. Each ayah you read brings you closer to Allah.",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14,
+                      height: 1.5,
+                      color: isDark
+                          ? Colors.blueGrey[400]
+                          : Colors.blueGrey[600],
+                    ),
+                  ),
+                  const SizedBox(height: 40),
+
+                  // CTA Button
+                  SizedBox(
+                    height: 56,
+                    child: ElevatedButton(
+                      onPressed: () => _showSurahDialog(context, surahs),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF059669),
+                        foregroundColor: Colors.white,
+                        elevation: 8,
+                        shadowColor: const Color(0xFF059669).withOpacity(0.4),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ),
+                      child: const Text(
+                        "Choose Surah",
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 40),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showSurahDialog(BuildContext context, List<SurahBaseEntity> surahs) {
+    showGeneralDialog(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: "Surah Selection",
+      pageBuilder: (_, __, ___) => SurahSelectionDialog(surahs: surahs),
+      transitionBuilder: (ctx, a1, a2, child) => Transform.scale(
+        scale: Curves.easeOutBack.transform(a1.value),
+        child: child,
+      ),
+    );
+  }
+}

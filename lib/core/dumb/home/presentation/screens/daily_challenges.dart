@@ -545,7 +545,7 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
                             ],
                           ),
                         );
-                      }).toList(),
+                      }),
 
                       const SizedBox(height: 24),
 

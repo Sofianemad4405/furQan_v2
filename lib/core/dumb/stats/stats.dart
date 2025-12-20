@@ -580,7 +580,7 @@ class _StatsPageState extends State<StatsPage> {
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: TextStyle(color: Colors.white54, fontSize: 10),
+                    style: const TextStyle(color: Colors.white54, fontSize: 10),
                   ),
                 ],
               ),
@@ -1039,7 +1039,7 @@ class ShootingStarsBackground extends StatefulWidget {
 class _ShootingStarsBackgroundState extends State<ShootingStarsBackground>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
-  List<ShootingStar> _stars = [];
+  final List<ShootingStar> _stars = [];
   final math.Random _rng = math.Random();
   final int _starCount = 15;
 

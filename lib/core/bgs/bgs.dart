@@ -27,20 +27,24 @@ class _ShootingStars extends StatefulWidget {
 class _ShootingStarsState extends State<_ShootingStars>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
-  List<_Star> _stars = [];
+  final List<_Star> _stars = [];
   final math.Random _rng = math.Random();
 
   @override
   void initState() {
     super.initState();
     // Initialize stars
-    for (int i = 0; i < 15; i++) _stars.add(_generateStar());
+    for (int i = 0; i < 15; i++) {
+      _stars.add(_generateStar());
+    }
 
     _controller =
         AnimationController(vsync: this, duration: const Duration(seconds: 10))
           ..addListener(() {
             setState(() {
-              for (var star in _stars) star.update();
+              for (var star in _stars) {
+                star.update();
+              }
             });
           })
           ..repeat();
@@ -141,19 +145,23 @@ class _FloatingParticles extends StatefulWidget {
 class _FloatingParticlesState extends State<_FloatingParticles>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
-  List<_Particle> _particles = [];
+  final List<_Particle> _particles = [];
   final math.Random _rng = math.Random();
 
   @override
   void initState() {
     super.initState();
-    for (int i = 0; i < 25; i++) _particles.add(_generateParticle());
+    for (int i = 0; i < 25; i++) {
+      _particles.add(_generateParticle());
+    }
 
     _controller =
         AnimationController(vsync: this, duration: const Duration(seconds: 20))
           ..addListener(() {
             setState(() {
-              for (var p in _particles) p.update();
+              for (var p in _particles) {
+                p.update();
+              }
             });
           })
           ..repeat();

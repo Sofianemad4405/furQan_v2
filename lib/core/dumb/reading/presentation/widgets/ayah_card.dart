@@ -1,0 +1,709 @@
+import 'dart:developer';
+import 'dart:ui';
+
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/entities/audio_entity.dart';
+import 'package:furqan/core/entities/surah_entity.dart';
+import 'package:furqan/core/entities/tafsir_entity.dart';
+import 'package:furqan/core/services/prefs.dart';
+import 'package:furqan/core/themes/cubit/theme_cubit.dart';
+import 'package:furqan/core/themes/theme_system.dart';
+import 'package:furqan/core/utils/constants.dart';
+import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart';
+import 'package:furqan/features/reading/domain/entities/tafsir_provider_entity.dart';
+import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart';
+import 'package:furqan/features/reading/presentation/widgets/tafsir_provider_tile.dart';
+import 'package:gap/gap.dart';
+import 'package:iconsax/iconsax.dart';
+import 'package:just_audio/just_audio.dart';
+
+class AyahCard extends StatefulWidget {
+  const AyahCard({
+    super.key,
+    required this.surah,
+    required this.ayahNumber,
+    required this.player,
+    required this.verseAudios,
+    this.openSheet,
+    this.toggleAyahToLikes,
+    required this.isLiked,
+  });
+
+  final SurahEntity surah;
+  final int ayahNumber;
+  final AudioPlayer player;
+  final List<AudioEntity> verseAudios;
+  final Function()? openSheet;
+  final Function()? toggleAyahToLikes;
+  final bool isLiked;
+
+  @override
+  State<AyahCard> createState() => _AyahCardState();
+}
+
+class _AyahCardState extends State<AyahCard> {
+  List<TafsirProviderEntity> tafsirProviders = [];
+  VerseTafsirEntity? verseTafsir;
+  Map<String, String> reciters = {};
+  String currentReciter = "";
+  int reciterId = 1;
+  bool hasChangedReciter = false;
+
+  @override
+  void initState() {
+    getTafsirProviders();
+    _loadReciters();
+    super.initState();
+  }
+
+  Future<void> setCurrentReciter(String reciter) async {
+    currentReciter = reciter;
+    setState(() {});
+  }
+
+  ///load reciters
+  Future<void> _loadReciters() async {
+    reciters = await context.read<ReadingCubit>().getAvailableReciters();
+    currentReciter = reciters.keys.first;
+    reciterId = sl<Prefs>().readingModeDefaultReciter;
+  }
+
+  ///get tafsir providers
+  Future<void> getTafsirProviders() async {
+    try {
+      final providers = await context.read<ReadingCubit>().getTafsirProviders();
+      setState(() {
+        tafsirProviders = providers;
+      });
+      if (providers.isNotEmpty) {
+        getVerseTafsir(providers[0].id);
+      }
+    } on Exception catch (e) {
+      log("Error getting tafsir providers: ${e.toString()}");
+    }
+  }
+
+  ///get verse tafsir
+  Future<VerseTafsirEntity> getVerseTafsir(int tafseerId) async {
+    final verseTafsir = await context.read<ReadingCubit>().getVerseTafsir(
+      tafseerId,
+      widget.surah.surahNo,
+      widget.ayahNumber,
+    );
+    return verseTafsir;
+  }
+
+  // void _showReciterSheet(BuildContext context) {
+  //   showModalBottomSheet(
+  //     context: context,
+  //     backgroundColor: Colors.transparent,
+  //     isScrollControlled: true,
+  //     builder: (context) {
+  //       return ClipRRect(
+  //         borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+  //         child: BackdropFilter(
+  //           filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+  //           child: Container(
+  //             height: MediaQuery.of(context).size.height * 0.6,
+  //             decoration: BoxDecoration(
+  //               color: Theme.of(
+  //                 context,
+  //               ).colorScheme.inverseSurface.withOpacity(0.9),
+  //               borderRadius: const BorderRadius.vertical(
+  //                 top: Radius.circular(32),
+  //               ),
+  //               border: Border.all(color: Colors.white.withOpacity(0.1)),
+  //             ),
+  //             child: Column(
+  //               children: [
+  //                 const Gap(20),
+  //                 Text(
+  //                   "reading_select_reciter".tr(),
+  //                   style: Theme.of(context).textTheme.titleLarge,
+  //                 ),
+  //                 const Gap(20),
+  //                 Expanded(
+  //                   child: ListView.builder(
+  //                     shrinkWrap: true,
+  //                     itemCount: reciters.length,
+  //                     itemBuilder: (context, index) {
+  //                       bool isThisSheikhPlaying =
+  //                           currentReciter == reciters.values.toList()[index];
+  //                       return Container(
+  //                         margin: const EdgeInsets.symmetric(
+  //                           horizontal: 16,
+  //                           vertical: 4,
+  //                         ),
+  //                         decoration: BoxDecoration(
+  //                           border: isThisSheikhPlaying
+  //                               ? Border.all(color: const Color(0xff005C42))
+  //                               : null,
+  //                           borderRadius: BorderRadius.circular(12),
+  //                           color: isThisSheikhPlaying
+  //                               ? const Color(0xff005C42).withOpacity(0.1)
+  //                               : null,
+  //                         ),
+  //                         child: ListTile(
+  //                           onTap: () {
+  //                             setCurrentReciter(
+  //                               reciters.values.toList()[index],
+  //                             );
+  //                             sl<Prefs>().saveReadingModeDefaultReciter(index);
+  //                             bool isDifferent = reciterId != index;
+  //                             reciterId = index;
+  //                             hasChangedReciter = isDifferent;
+  //                             Navigator.pop(context);
+  //                           },
+  //                           leading: Container(
+  //                             width: 48,
+  //                             height: 48,
+  //                             decoration: BoxDecoration(
+  //                               shape: BoxShape.circle,
+  //                               color: Colors.white,
+  //                               border: Border.all(
+  //                                 color: Colors.grey,
+  //                                 width: 2,
+  //                               ),
+  //                             ),
+  //                             child: ClipOval(
+  //                               child: Image.asset(
+  //                                 recitersImgs[index]!,
+  //                                 fit: BoxFit.cover,
+  //                               ),
+  //                             ),
+  //                           ),
+  //                           title: Text(
+  //                             reciters.values.toList()[index],
+  //                             style: Theme.of(context).textTheme.titleMedium,
+  //                           ),
+  //                           trailing: Text(
+  //                             getReciterStyle(
+  //                               reciters.values.toList()[index],
+  //                               context.watch<LocaleCubit>().isArabic,
+  //                             ),
+  //                             style: Theme.of(context).textTheme.bodyMedium
+  //                                 ?.copyWith(fontFamily: "Amiri"),
+  //                           ),
+  //                         ),
+  //                       );
+  //                     },
+  //                   ),
+  //                 ),
+  //               ],
+  //             ),
+  //           ),
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
+
+  void _showTafsirDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(32),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(32),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+              child: Container(
+                height: 500,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surface.withOpacity(0.9),
+                  borderRadius: BorderRadius.circular(32),
+                  border: Border.all(color: Colors.white.withOpacity(0.1)),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          SvgPicture.asset(
+                            "assets/svgs/bookopen-icon.svg",
+                            height: 24,
+                            width: 24,
+                            colorFilter: const ColorFilter.mode(
+                              Color(0xff72C1A6),
+                              BlendMode.srcIn,
+                            ),
+                          ),
+                          const Gap(5),
+                          Text(
+                            "reading_tafsir_ayah".tr(
+                              namedArgs: {'ayah': widget.ayahNumber.toString()},
+                            ),
+                            style: Theme.of(context).textTheme.headlineSmall,
+                          ),
+                          const Spacer(),
+                          GestureDetector(
+                            onTap: () {
+                              Navigator.pop(context);
+                            },
+                            child: const Icon(Icons.close, size: 16),
+                          ),
+                        ],
+                      ),
+                      const Gap(5),
+                      Text(
+                        "reading_explore_tafsir".tr(),
+                        style: Theme.of(context).textTheme.bodySmall,
+                        textAlign: TextAlign.center,
+                      ),
+                      const Gap(5),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.surfaceContainerHighest,
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(8),
+                          ),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Text(
+                            "reading_tafsirs_available".tr(
+                              namedArgs: {
+                                'count': tafsirProviders.length.toString(),
+                              },
+                            ),
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                        ),
+                      ),
+                      const Gap(5),
+                      Expanded(
+                        child: ListView.builder(
+                          shrinkWrap: true,
+                          itemCount: tafsirProviders.length,
+                          itemBuilder: (context, index) {
+                            final tafsirProvider = tafsirProviders[index];
+                            return Padding(
+                              padding: const EdgeInsets.all(4.0),
+                              child: BlocBuilder<ThemeCubit, ThemeMode>(
+                                builder: (context, state) {
+                                  return TafsirProviderTile(
+                                    tafsirProvider: tafsirProvider,
+                                    isDark: state == ThemeMode.dark,
+                                    children: [
+                                      FutureBuilder(
+                                        future: getVerseTafsir(
+                                          tafsirProvider.id,
+                                        ),
+                                        builder: (context, snapshot) {
+                                          if (snapshot.connectionState ==
+                                              ConnectionState.waiting) {
+                                            return const Center(
+                                              child:
+                                                  CircularProgressIndicator(),
+                                            );
+                                          } else if (snapshot.hasError) {
+                                            return Text(
+                                              "Error: ${snapshot.error}",
+                                            );
+                                          } else if (!snapshot.hasData) {
+                                            return Text(
+                                              "reading_no_tafsir".tr(),
+                                            );
+                                          }
+                                          final verseTafsir = snapshot.data!;
+                                          return Container(
+                                            decoration: BoxDecoration(
+                                              color: state == ThemeMode.dark
+                                                  ? QuranAppTheme
+                                                        .tafsirSecondContainerBorderDark
+                                                  : Colors.transparent,
+                                              border: Border.all(
+                                                width: 0.2,
+                                                color: const Color(0xff9EEAC7),
+                                              ),
+                                              borderRadius:
+                                                  const BorderRadius.all(
+                                                    Radius.circular(8),
+                                                  ),
+                                            ),
+                                            child: Padding(
+                                              padding: const EdgeInsets.all(16),
+                                              child: Column(
+                                                children: [
+                                                  Row(
+                                                    children: [
+                                                      Container(
+                                                        decoration: BoxDecoration(
+                                                          borderRadius:
+                                                              const BorderRadius.all(
+                                                                Radius.circular(
+                                                                  8,
+                                                                ),
+                                                              ),
+                                                          color: const Color(
+                                                            0xff00B578,
+                                                          ).withOpacity(0.05),
+                                                          border: Border.all(
+                                                            width: 0.2,
+                                                            color: const Color(
+                                                              0xff9EEAC7,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        child: Padding(
+                                                          padding:
+                                                              const EdgeInsets.symmetric(
+                                                                horizontal: 12,
+                                                                vertical: 4,
+                                                              ),
+                                                          child: Text(
+                                                            "${'quran_ayah'.tr()} ${widget.ayahNumber}",
+                                                            style: Theme.of(context)
+                                                                .textTheme
+                                                                .bodySmall
+                                                                ?.copyWith(
+                                                                  color: const Color(
+                                                                    0xff00B578,
+                                                                  ),
+                                                                ),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      const Spacer(),
+                                                      Text(
+                                                        "Tafseer ID: ${tafsirProvider.id}",
+                                                        style: Theme.of(context)
+                                                            .textTheme
+                                                            .bodySmall
+                                                            ?.copyWith(
+                                                              color:
+                                                                  const Color(
+                                                                    0xff00B578,
+                                                                  ),
+                                                            ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  const Gap(10),
+                                                  Text(
+                                                    verseTafsir.text,
+                                                    style: Theme.of(context)
+                                                        .textTheme
+                                                        .bodyLarge
+                                                        ?.copyWith(
+                                                          fontFamily: "Amiri",
+                                                        ),
+                                                    // textDirection:
+                                                    //     TextDirection.,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ],
+                                  );
+                                },
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  double _getFontSize(String size) {
+    switch (size) {
+      case 'small':
+        return 20.0;
+      case 'large':
+        return 32.0;
+      case 'medium':
+      default:
+        return 24.0;
+    }
+  }
+
+  Widget _buildReciterAvatar() {
+    if (reciters.isEmpty) {
+      return const SizedBox(width: 48, height: 48);
+    }
+    return GestureDetector(
+      onTap: () {},
+      child: Container(
+        width: 48,
+        height: 48,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white,
+          border: Border.all(color: const Color(0xFF059669), width: 2),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF059669).withOpacity(0.3),
+              blurRadius: 8,
+            ),
+          ],
+        ),
+        child: ClipOval(
+          child: Image.asset(
+            recitersImgs[reciterId] ?? recitersImgs[1]!,
+            fit: BoxFit.cover,
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = context.watch<ThemeCubit>().isDarkMood();
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 24),
+      constraints: BoxConstraints(
+        minHeight: MediaQuery.of(context).size.height * 0.4,
+      ),
+      decoration: BoxDecoration(
+        color: isDark
+            ? const Color(0xFF0F172A).withOpacity(0.6)
+            : Colors.white.withOpacity(0.8),
+        borderRadius: BorderRadius.circular(32),
+        border: Border.all(
+          color: isDark ? Colors.white.withOpacity(0.1) : Colors.white,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(32),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              children: [
+                // Header
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Icon(
+                      Icons.share_outlined,
+                      color: isDark ? Colors.white54 : Colors.black45,
+                    ),
+                    GestureDetector(
+                      onTap: widget.openSheet,
+                      child: Row(
+                        children: [
+                          Text(
+                            widget.surah.surahName,
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: isDark
+                                  ? const Color(0xff56D4A6)
+                                  : const Color(0xff1D6E58),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF059669),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              "${widget.ayahNumber}",
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: widget.toggleAyahToLikes,
+                      child: Icon(
+                        widget.isLiked ? Iconsax.heart5 : Iconsax.heart,
+                        color: widget.isLiked
+                            ? Colors.red
+                            : (isDark ? Colors.white54 : Colors.black45),
+                      ),
+                    ),
+                  ],
+                ),
+                const Gap(40),
+                // Verse Text
+                StreamBuilder<PlayerState>(
+                  stream: widget.player.playerStateStream,
+                  builder: (context, snapshot) {
+                    final state = snapshot.data;
+                    final playing = state?.playing ?? false;
+                    final buffering =
+                        state?.processingState == ProcessingState.buffering;
+                    final completed =
+                        state?.processingState == ProcessingState.completed;
+
+                    return BlocBuilder<UserProgressCubit, UserProgresState>(
+                      builder: (context, state) {
+                        double fontSize = 24.0;
+                        String fontFamily = "Amiri";
+
+                        if (state is UserProgressLoaded) {
+                          fontSize = _getFontSize(sl<Prefs>().fontSize);
+                          fontFamily = sl<Prefs>().arabicFont;
+                        }
+
+                        return Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            color: (playing && !buffering && !completed)
+                                ? (isDark
+                                      ? const Color(0xff005C47)
+                                      : const Color(0xff9DEACA))
+                                : Colors.transparent,
+                          ),
+                          padding: const EdgeInsets.all(16.0),
+                          child: Text(
+                            widget.surah.arabic1?[widget.ayahNumber - 1] ??
+                                "reading_ayah_not_found".tr(),
+                            textAlign: TextAlign.center,
+                            // textDirection: TextDirection.rtl,
+                            style: TextStyle(
+                              fontFamily: fontFamily,
+                              fontSize: fontSize,
+                              height: 1.8,
+                              fontWeight: FontWeight.bold,
+                              color: isDark ? Colors.white : Colors.black,
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
+                const Gap(40),
+                // Controls
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _buildReciterAvatar(),
+                    const SizedBox(width: 20),
+                    GestureDetector(
+                      onTap: () async {
+                        if (widget.player.playing) {
+                          await widget.player.pause();
+                        } else {
+                          try {
+                            await widget.player.setUrl(
+                              widget.verseAudios[reciterId].url,
+                            );
+                            await widget.player.play();
+                          } catch (e) {
+                            log("${e.toString()} ${e.runtimeType}");
+                          }
+                        }
+                      },
+                      child: StreamBuilder<PlayerState>(
+                        stream: widget.player.playerStateStream,
+                        builder: (context, snapshot) {
+                          final state = snapshot.data;
+                          final playing = state?.playing ?? false;
+                          final completed =
+                              state?.processingState ==
+                              ProcessingState.completed;
+
+                          return Container(
+                            width: 56,
+                            height: 56,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF059669),
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(
+                                    0xFF059669,
+                                  ).withOpacity(0.4),
+                                  blurRadius: 10,
+                                ),
+                              ],
+                            ),
+                            child: Icon(
+                              (playing && !completed)
+                                  ? Icons.pause_rounded
+                                  : Icons.play_arrow_rounded,
+                              color: Colors.white,
+                              size: 32,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 20),
+                    GestureDetector(
+                      onTap: () => _showTafsirDialog(context),
+                      child: Icon(
+                        Icons.translate_rounded,
+                        color: isDark ? Colors.white54 : Colors.black45,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Divider(color: isDark ? Colors.white10 : Colors.black12),
+                const SizedBox(height: 16),
+                // Translation
+                BlocBuilder<UserProgressCubit, UserProgresState>(
+                  builder: (context, state) {
+                    bool showTranslation = true;
+                    if (state is UserProgressLoaded) {
+                      showTranslation = sl<Prefs>().showTranslation;
+                    }
+                    if (!showTranslation) return const SizedBox.shrink();
+
+                    return Text(
+                      widget.surah.english?[widget.ayahNumber - 1] ??
+                          "reading_translate_not_found".tr(),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: isDark
+                            ? Colors.blueGrey[200]
+                            : Colors.blueGrey[600],
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

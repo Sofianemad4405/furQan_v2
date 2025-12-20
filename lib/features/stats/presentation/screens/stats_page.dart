@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart';
+import 'package:furqan/features/stats/data/models/weekly_progress.dart';
 import 'package:furqan/features/stats/presentation/cubit/stats_cubit.dart';
 import 'package:furqan/features/stats/presentation/widgets/achievements_grid.dart';
 import 'package:furqan/features/stats/presentation/widgets/additional_stats.dart';
@@ -32,6 +32,8 @@ class _StatsScreenState extends State<StatsScreen>
   // Provide safe defaults for lists to avoid LateInitializationError
   // List<Achievement> achievements = [];
   // List<UserAchievement> userAchievements = [];
+
+  final List<WeeklyProgress> _weeklyProgress = [];
 
   @override
   void initState() {
@@ -163,11 +165,9 @@ class _StatsScreenState extends State<StatsScreen>
                           ? const Center(child: CircularProgressIndicator())
                           : (state is StatsError)
                           ? Text(
-                              'stats_error_weekly'.tr(
-                                namedArgs: {"error": state.error},
-                              ),
+                              'Error loading weekly activity: ${state.error}',
                             )
-                          : SizedBox(child: Text("stats_no_data".tr()));
+                          : const SizedBox(child: Text("No Data"));
                     },
                   ),
                   const Gap(32),
@@ -190,12 +190,8 @@ class _StatsScreenState extends State<StatsScreen>
                           : (state is StatsLoading)
                           ? const Center(child: CircularProgressIndicator())
                           : (state is StatsError)
-                          ? Text(
-                              'stats_error_loading'.tr(
-                                namedArgs: {"error": state.error},
-                              ),
-                            )
-                          : SizedBox(child: Text("stats_no_data".tr()));
+                          ? Text('Error loading stats ${state.error}')
+                          : const SizedBox(child: Text("Sifia"));
                     },
                   ),
                   const Gap(32),
