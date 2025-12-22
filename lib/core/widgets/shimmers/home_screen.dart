@@ -172,7 +172,7 @@
 
 //   @override
 //   Widget build(BuildContext context) {
-//     return BlocConsumer<UserProgressCubit, UserProgresState>(
+//     return BlocConsumer<UserProgressCubit, UserProgressState>(
 //       listener: (context, state) {},
 //       builder: (context, state) {
 //         if (state is UserProgressLoaded) {

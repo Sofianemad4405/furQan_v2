@@ -174,7 +174,7 @@
 //         ? (userProgressCubit.state as UserProgressLoaded).userProgress
 //         : null;
 
-//     return BlocListener<UserProgressCubit, UserProgresState>(
+//     return BlocListener<UserProgressCubit, UserProgressState>(
 //       listener: (context, state) {
 //         if (state is UserProgressError) {
 //           ScaffoldMessenger.of(
@@ -244,7 +244,7 @@
 //                 const Gap(30),
 
 //                 ///ELcard ely feh elAyah
-//                 BlocBuilder<UserProgressCubit, UserProgresState>(
+//                 BlocBuilder<UserProgressCubit, UserProgressState>(
 //                   builder: (context, state) {
 //                     bool isLiked = false;
 //                     if (state is UserProgressLoaded) {

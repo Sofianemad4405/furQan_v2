@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
-import 'package:furqan/core/models/main_models/user_progress.dart';
-import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart';
-import 'package:furqan/features/user_data/models/daily_challenge_model.dart';
-import 'package:furqan/features/user_data/models/user_daily_challenge.dart';
+import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
+import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_state.dart';
+import 'package:furqan/core/dumb/home/presentation/widgets/daily_challenge_card.dart';
+import 'package:furqan/core/dumb/home/presentation/widgets/daily_header.dart';
+import 'package:furqan/core/dumb/home/presentation/widgets/progress_card.dart';
+import 'package:furqan/core/dumb/home/presentation/widgets/tips.dart';
 
 /// --------------------------------------------------------------------------
 /// 2. DAILY CHALLENGES SCREEN
@@ -12,17 +14,8 @@ import 'package:furqan/features/user_data/models/user_daily_challenge.dart';
 
 class DailyChallengesScreen extends StatefulWidget {
   final VoidCallback onBack;
-  final UserProgress userProgress;
-  final List<DailyChallengeModel> dailyChallenges;
-  final UserDailyChallenge? todayUserChallenges;
 
-  const DailyChallengesScreen({
-    super.key,
-    required this.onBack,
-    required this.dailyChallenges,
-    required this.userProgress,
-    required this.todayUserChallenges,
-  });
+  const DailyChallengesScreen({super.key, required this.onBack});
 
   @override
   State<DailyChallengesScreen> createState() => _DailyChallengesScreenState();
@@ -44,6 +37,7 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
       begin: 1.0,
       end: 1.2,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+    context.read<HomeCubit>().loadHome();
   }
 
   @override
@@ -70,541 +64,121 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       extendBody: true,
-      body: BlocBuilder<UserProgressCubit, UserProgresState>(
-        builder: (context, state) {
-          // Get the latest data from the state
-          final challengeProgresses = state is UserProgressLoaded
-              ? (state.todayUserChallenges?.challenges ?? [])
-              : (widget.todayUserChallenges?.challenges ?? []);
+      body: Stack(
+        children: [
+          // Background is always visible
+          const Positioned.fill(child: AnimatedBackground()),
 
-          final dailyChallenges = state is UserProgressLoaded
-              ? state.todayChallenges
-              : widget.dailyChallenges;
+          // Content with BlocBuilder
+          BlocBuilder<HomeCubit, HomeState>(
+            builder: (context, state) {
+              final challenges = state.dailyChallenges;
 
-          // Calculate real completion data
-          final completedCount = challengeProgresses
-              .where((cp) => cp.completed >= cp.challenge.target)
-              .length;
-          final totalCount = dailyChallenges.length;
-          final progress = totalCount > 0 ? completedCount / totalCount : 0.0;
-          final isAllCompleted = completedCount == totalCount && totalCount > 0;
+              final completedCount = challenges
+                  .where((c) => c.progress.isCompleted)
+                  .length;
 
-          if (isAllCompleted) {
-            _controller.repeat(reverse: true);
-          } else {
-            _controller.reset();
-          }
+              final totalCount = challenges.length;
 
-          return Stack(
-            children: [
-              const Positioned.fill(child: AnimatedBackground()),
-              SafeArea(
+              final progress = totalCount > 0
+                  ? completedCount / totalCount
+                  : 0.0;
+
+              final isAllCompleted =
+                  completedCount == totalCount && totalCount > 0;
+
+              return SafeArea(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(24, 24, 24, 120),
                   child: Column(
                     children: [
                       // Header
-                      Row(
-                        children: [
-                          GestureDetector(
-                            onTap: widget.onBack,
-                            child: Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: isDark
-                                      ? Colors.white10
-                                      : Colors.grey.shade300,
-                                ),
-                              ),
-                              child: Icon(
-                                Icons.arrow_back,
-                                color: isDark ? Colors.white : Colors.black,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                "Daily Challenges",
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
-                                  color: isDark ? Colors.white : Colors.black,
-                                ),
-                              ),
-                              Text(
-                                "Complete challenges to earn hasanat",
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: isDark
-                                      ? Colors.grey
-                                      : Colors.grey[600],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+                      DailyHeader(
+                        isDark: isDark,
+                        onBack: () {
+                          widget.onBack();
+                        },
                       ),
                       const SizedBox(height: 32),
 
-                      // Progress Card (Target/Bullseye)
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 500),
-                        padding: const EdgeInsets.all(24),
-                        decoration: BoxDecoration(
-                          gradient: isAllCompleted
-                              ? const LinearGradient(
-                                  colors: [
-                                    Color(0xFF059669),
-                                    Color(0xFF064E3B),
-                                  ],
-                                )
-                              : (isDark
-                                    ? const LinearGradient(
-                                        colors: [
-                                          Color(0xFF312E81),
-                                          Color(0xFF0F172A),
-                                        ],
-                                      )
-                                    : const LinearGradient(
-                                        colors: [
-                                          Color(0xFF6366F1),
-                                          Color(0xFF2563EB),
-                                        ],
-                                      )),
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(
-                            color: Colors.white.withOpacity(0.1),
+                      // Show loading or error states inline
+                      if (state.isLoading)
+                        const Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(48.0),
+                            child: CircularProgressIndicator(),
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 20,
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      isAllCompleted
-                                          ? "All Goals Achieved!"
-                                          : "Daily Progress",
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    Text(
-                                      "$completedCount / $totalCount",
-                                      style: const TextStyle(
-                                        fontSize: 32,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                Container(
-                                  width: 60,
-                                  height: 60,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withOpacity(0.2),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: isAllCompleted
-                                      ? ScaleTransition(
-                                          scale: _scaleAnimation,
-                                          child: Stack(
-                                            alignment: Alignment.center,
-                                            children: [
-                                              const Icon(
-                                                Icons.track_changes,
-                                                color: Colors.white,
-                                                size: 36,
-                                              ),
-                                              Transform.translate(
-                                                offset: const Offset(4, -4),
-                                                child: const Icon(
-                                                  Icons.arrow_forward,
-                                                  color: Colors.white,
-                                                  size: 16,
-                                                ),
-                                              ), // Mock arrow hitting
-                                            ],
-                                          ),
-                                        )
-                                      : const Icon(
-                                          Icons.track_changes,
-                                          color: Colors.white,
-                                          size: 32,
-                                        ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 16),
-                            TweenAnimationBuilder<double>(
-                              duration: const Duration(milliseconds: 500),
-                              curve: Curves.easeInOut,
-                              tween: Tween<double>(
-                                begin: progress,
-                                end: progress,
-                              ),
-                              builder: (context, value, _) {
-                                return ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: LinearProgressIndicator(
-                                    value: value,
-                                    minHeight: 8,
-                                    backgroundColor: Colors.black26,
-                                    valueColor: const AlwaysStoppedAnimation(
-                                      Colors.white,
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 32),
-
-                      // Challenges List
-                      ...challengeProgresses.asMap().entries.map((entry) {
-                        final index = entry.key;
-                        final challengeProgress = entry.value;
-                        final challenge = challengeProgress.challenge;
-                        final isCompleted =
-                            challengeProgress.completed >= challenge.target;
-                        final progress =
-                            (challengeProgress.completed / challenge.target)
-                                .clamp(0.0, 1.0);
-
-                        // Get gradient colors based on index
-                        final gradientColors = _getChallengeGradientColors(
-                          index,
-                        );
-
-                        return Container(
-                          margin: const EdgeInsets.only(bottom: 16),
-                          padding: const EdgeInsets.all(20),
-                          decoration: BoxDecoration(
-                            color: isCompleted
-                                ? (isDark
-                                      ? const Color(0xFF064E3B).withOpacity(0.3)
-                                      : const Color(0xFFECFDF5))
-                                : (isDark
-                                      ? Colors.white.withOpacity(0.05)
-                                      : Colors.white),
-                            borderRadius: BorderRadius.circular(24),
-                            border: Border.all(
-                              color: isCompleted
-                                  ? const Color(0xFF10B981)
-                                  : (isDark
-                                        ? Colors.white10
-                                        : Colors.grey.shade200),
+                        )
+                      else if (state.error != null)
+                        Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24.0),
+                            child: Text(
+                              state.error!,
+                              style: const TextStyle(color: Colors.red),
+                              textAlign: TextAlign.center,
                             ),
                           ),
-                          child: Column(
-                            children: [
-                              // Icon & Text
-                              Row(
-                                children: [
-                                  Container(
-                                    width: 48,
-                                    height: 48,
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        colors: gradientColors,
-                                      ),
-                                      borderRadius: BorderRadius.circular(16),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: gradientColors[0].withOpacity(
-                                            0.3,
-                                          ),
-                                          blurRadius: 8,
-                                        ),
-                                      ],
-                                    ),
-                                    child: Center(
-                                      child: Text(
-                                        challenge.icon,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 24,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 16),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          challenge.title,
-                                          style: TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.bold,
-                                            color: isDark
-                                                ? Colors.white
-                                                : Colors.black,
-                                            decoration: isCompleted
-                                                ? TextDecoration.lineThrough
-                                                : null,
-                                          ),
-                                        ),
-                                        Text(
-                                          challenge.description,
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: isDark
-                                                ? Colors.grey
-                                                : Colors.grey[600],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 20),
+                        )
+                      else ...[
+                        // Progress Card (Target/Bullseye)
+                        ProgressCard(
+                          isAllCompleted: isAllCompleted,
+                          completedCount: completedCount,
+                          totalCount: totalCount,
+                          progress: progress,
+                          isDark: isDark,
+                          scaleAnimation: _scaleAnimation,
+                        ),
+                        const SizedBox(height: 32),
 
-                              // Progress Bar
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    "Progress",
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                      color: isDark
-                                          ? Colors.grey
-                                          : Colors.grey[600],
-                                    ),
-                                  ),
-                                  Text(
-                                    "${challengeProgress.completed} / ${challenge.target}",
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                      color: isDark
-                                          ? Colors.white
-                                          : Colors.black,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 8),
-                              TweenAnimationBuilder<double>(
-                                duration: const Duration(milliseconds: 500),
-                                curve: Curves.easeInOut,
-                                tween: Tween<double>(
-                                  begin: progress,
-                                  end: progress,
-                                ),
-                                builder: (context, value, _) {
-                                  return ClipRRect(
-                                    borderRadius: BorderRadius.circular(8),
-                                    child: LinearProgressIndicator(
-                                      value: value,
-                                      minHeight: 8,
-                                      backgroundColor: isDark
-                                          ? Colors.black26
-                                          : Colors.grey.shade100,
-                                      valueColor: AlwaysStoppedAnimation(
-                                        gradientColors[0],
-                                      ),
-                                    ),
+                        // Challenges List
+                        ...challenges.asMap().entries.map((entry) {
+                          // Get gradient colors based on index
+                          final gradientColors = _getChallengeGradientColors(
+                            entry.key,
+                          );
+                          final challenge = entry.value;
+                          final isCompleted = entry.value.progress.isCompleted;
+                          return DailyChallengeCard(
+                            isCompleted: isCompleted,
+                            isDark: isDark,
+                            gradientColors: gradientColors,
+                            challenge: challenge,
+                            onAddOne: () {
+                              context
+                                  .read<HomeCubit>()
+                                  .updateDailyChallengeProgress(
+                                    challengeId: challenge.meta.id,
+                                    newProgress:
+                                        challenge.progress.progress + 1,
                                   );
-                                },
-                              ),
+                            },
+                            onComplete: () {
+                              context
+                                  .read<HomeCubit>()
+                                  .updateDailyChallengeProgress(
+                                    challengeId: challenge.meta.id,
+                                    newProgress: challenge.progress.target,
+                                  );
+                            },
+                          );
+                        }),
 
-                              // Actions
-                              if (!isCompleted) ...[
-                                const SizedBox(height: 20),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: ElevatedButton.icon(
-                                        onPressed: () async {
-                                          // Add progress
-                                          final newCompleted =
-                                              (challengeProgress.completed + 1)
-                                                  .clamp(
-                                                    0,
-                                                    challengeProgress
-                                                        .challenge
-                                                        .target,
-                                                  );
-                                          await context
-                                              .read<UserProgressCubit>()
-                                              .updateChallengeProgress(
-                                                challengeProgress.challengeId,
-                                                newCompleted,
-                                              );
-                                        },
-                                        icon: const Icon(Icons.add, size: 16),
-                                        label: const Text("Add 1"),
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: isDark
-                                              ? Colors.white.withOpacity(0.1)
-                                              : Colors.grey.shade100,
-                                          foregroundColor: isDark
-                                              ? Colors.white
-                                              : Colors.black,
-                                          elevation: 0,
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              12,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    ElevatedButton(
-                                      onPressed: () async {
-                                        // Mark as fully completed
-                                        await context
-                                            .read<UserProgressCubit>()
-                                            .updateChallengeProgress(
-                                              challengeProgress.challengeId,
-                                              challengeProgress
-                                                  .challenge
-                                                  .target,
-                                            );
-                                      },
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: const Color(
-                                          0xFF10B981,
-                                        ).withOpacity(0.2),
-                                        foregroundColor: const Color(
-                                          0xFF10B981,
-                                        ),
-                                        elevation: 0,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            12,
-                                          ),
-                                        ),
-                                      ),
-                                      child: const Text("Complete"),
-                                    ),
-                                  ],
-                                ),
-                              ] else ...[
-                                const SizedBox(height: 16),
-                                Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 8,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: const Color(
-                                      0xFF10B981,
-                                    ).withOpacity(0.1),
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: const Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.check_circle,
-                                        size: 16,
-                                        color: Color(0xFF10B981),
-                                      ),
-                                      SizedBox(width: 8),
-                                      Text(
-                                        "Challenge Completed",
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 12,
-                                          color: Color(0xFF10B981),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        );
-                      }),
+                        const SizedBox(height: 24),
 
-                      const SizedBox(height: 24),
-
-                      // Tips
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? Colors.blue.withOpacity(0.1)
-                              : Colors.blue.withOpacity(0.05),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: Colors.blue.withOpacity(0.2),
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.lightbulb_outline,
-                              color: Colors.blue,
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    "Challenge Tips",
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: isDark
-                                          ? Colors.blue[100]
-                                          : Colors.blue[900],
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    "• Reset daily at midnight\n• Complete all for bonus\n• Maintain streak for rewards",
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: isDark
-                                          ? Colors.blue[200]
-                                          : Colors.blue[800],
-                                      height: 1.5,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                        // Tips
+                        Tips(isDark: isDark),
+                      ],
                     ],
                   ),
                 ),
-              ),
-            ],
-          );
-        },
+              );
+            },
+          ),
+        ],
       ),
     );
   }

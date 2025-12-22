@@ -4,12 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:furqan/app/furqan.dart';
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
-import 'package:furqan/features/home/presentation/screens/adhkar/cubit/adhkar_cubit.dart';
-import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/features/home/presentation/screens/prayer_times/presentation/cubit/prayer_times_cubit.dart';
 import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart';
 import 'package:furqan/features/reading/domain/entities/surah_base_entity.dart';
@@ -48,9 +47,8 @@ Future<void> main() async {
           BlocProvider(create: (context) => sl<LocaleCubit>()..init(context)),
           BlocProvider(create: (context) => sl<ReadingCubit>()),
           BlocProvider(create: (context) => sl<AuthCubit>()),
-          BlocProvider(create: (context) => sl<AdhkarCubit>()),
           BlocProvider(create: (context) => sl<PrayerTimesCubit>()),
-          BlocProvider(create: (context) => sl<UserProgressCubit>()),
+          BlocProvider(create: (context) => sl<HomeCubit>()),
         ],
         child: Furqan(isLoggedIn: isLoggedIn),
       ),
