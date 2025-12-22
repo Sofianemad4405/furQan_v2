@@ -2,6 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
+import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
 import 'package:furqan/features/settings/data/models/user_settings.dart';
 import 'package:furqan/features/settings/data/repositories/settings_repository.dart';
 import 'package:furqan/features/settings/presentation/cubit/settings_state.dart';
@@ -9,11 +10,13 @@ import 'package:furqan/features/settings/presentation/cubit/settings_state.dart'
 class SettingsCubit extends Cubit<SettingsState> {
   final Prefs _prefs;
   final SettingsRepository _settingsRepository;
+  final UserProgressRepository _userProgressRepository;
   final LocaleCubit? _localeCubit;
 
   SettingsCubit(
     this._prefs,
-    this._settingsRepository, {
+    this._settingsRepository,
+    this._userProgressRepository, {
     LocaleCubit? localeCubit,
   }) : _localeCubit = localeCubit,
        super(const SettingsState()) {
@@ -26,6 +29,7 @@ class SettingsCubit extends Cubit<SettingsState> {
     try {
       // Fetch from Supabase
       final settings = await _settingsRepository.getUserSettings();
+      final userProgress = await _userProgressRepository.getUserProgress();
 
       if (settings != null) {
         // Update state with Supabase data
@@ -40,6 +44,7 @@ class SettingsCubit extends Cubit<SettingsState> {
             selectedReciterId: settings.defaultReciterId ?? '1',
             fontSize: settings.fontSize ?? 'medium',
             isLoading: false,
+            userProgress: userProgress,
           ),
         );
 

@@ -12,8 +12,9 @@ import 'package:furqan/core/entities/tafsir_entity.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/themes/theme_system.dart';
+import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
+import 'package:furqan/core/user_progress/presentation/cubit/user_progress_state.dart';
 import 'package:furqan/core/utils/constants.dart';
-import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/features/reading/domain/entities/tafsir_provider_entity.dart';
 import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart';
 import 'package:furqan/features/reading/presentation/widgets/tafsir_provider_tile.dart';
@@ -569,12 +570,12 @@ class _AyahCardState extends State<AyahCard> {
                     final completed =
                         state?.processingState == ProcessingState.completed;
 
-                    return BlocBuilder<UserProgressCubit, UserProgresState>(
+                    return BlocBuilder<UserProgressCubit, UserProgressState>(
                       builder: (context, state) {
                         double fontSize = 24.0;
                         String fontFamily = "Amiri";
 
-                        if (state is UserProgressLoaded) {
+                        if (!state.isLoading) {
                           fontSize = _getFontSize(sl<Prefs>().fontSize);
                           fontFamily = sl<Prefs>().arabicFont;
                         }
@@ -678,10 +679,10 @@ class _AyahCardState extends State<AyahCard> {
                 Divider(color: isDark ? Colors.white10 : Colors.black12),
                 const SizedBox(height: 16),
                 // Translation
-                BlocBuilder<UserProgressCubit, UserProgresState>(
+                BlocBuilder<UserProgressCubit, UserProgressState>(
                   builder: (context, state) {
                     bool showTranslation = true;
-                    if (state is UserProgressLoaded) {
+                    if (!state.isLoading) {
                       showTranslation = sl<Prefs>().showTranslation;
                     }
                     if (!showTranslation) return const SizedBox.shrink();

@@ -6,104 +6,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/widgets/custom_nav_bar.dart';
 
-// void main() {
-//   runApp(const NoorApp());
-// }
-
-// class NoorApp extends StatelessWidget {
-//   const NoorApp({super.key});
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return MaterialApp(
-//       title: 'Noor AI',
-//       debugShowCheckedModeBanner: false,
-//       theme: ThemeData.dark().copyWith(
-//         scaffoldBackgroundColor: const Color(0xFF0F172A), // Slate 900
-//         primaryColor: const Color(0xFF2563EB), // Blue 600
-//         textTheme: Typography.englishLike2018.apply(fontSizeFactor: 1.0),
-//       ),
-//       home: const MainScreen(),
-//     );
-//   }
-// }
-
-/// --------------------------------------------------------------------------
-/// MAIN SCREEN (Shell for Nav & Pages)
-/// --------------------------------------------------------------------------
-
-// class MainScreen extends StatefulWidget {
-//   const MainScreen({super.key});
-
-//   @override
-//   State<MainScreen> createState() => _MainScreenState();
-// }
-
-// class _MainScreenState extends State<MainScreen> {
-//   String _activeTab =
-//       'stats'; // Default to stats to show the main requested page
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       extendBody: true, // Important for glass nav bar over content
-//       body: Stack(
-//         children: [
-//           // 1. Global Animated Background
-//           const Positioned.fill(child: ShootingStarsBackground()),
-
-//           // 2. Content Area
-//           SafeArea(
-//             bottom: false, // Let content go behind nav bar
-//             child: _buildBody(),
-//           ),
-
-//           // 3. Floating Navigation Bar
-//           Positioned(
-//             bottom: 0,
-//             left: 0,
-//             right: 0,
-//             child: CustomBottomNavBar(
-//               activeTab: _activeTab,
-//               onTabChange: (tab) => setState(() => _activeTab = tab),
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-
-// Widget _buildBody() {
-//   switch (_activeTab) {
-//     case 'stats':
-//       return const StatsPage();
-//     case 'home':
-//       return _buildPlaceholder('Home Page');
-//     case 'reading':
-//       return _buildPlaceholder('Reading Page');
-//     case 'search':
-//       return _buildPlaceholder('Search Page');
-//     case 'ai':
-//       return _buildPlaceholder('AI Center Mode');
-//     case 'chat':
-//       return _buildPlaceholder('Chat Page');
-//     case 'settings':
-//       return _buildPlaceholder('Settings Page');
-//     default:
-//       return const StatsPage();
-//   }
-// }
-
-// Widget _buildPlaceholder(String title) {
-//   return Center(
-//     child: Text(
-//       title,
-//       style: const TextStyle(color: Colors.white54, fontSize: 20),
-//     ),
-//   );
-// }
-// }
-
 /// --------------------------------------------------------------------------
 /// STATS PAGE (The Core Request)
 /// --------------------------------------------------------------------------
@@ -137,18 +39,18 @@ class _StatsPageState extends State<StatsPage> {
   ];
 
   final List<Map<String, dynamic>> _chartDataYear = [
-    {'label': 'J', 'val': 0.3},
-    {'label': 'F', 'val': 0.4},
-    {'label': 'M', 'val': 0.6},
-    {'label': 'A', 'val': 0.5},
-    {'label': 'M', 'val': 0.7},
-    {'label': 'J', 'val': 0.8},
-    {'label': 'J', 'val': 0.9, 'active': true},
-    {'label': 'A', 'val': 0.6},
-    {'label': 'S', 'val': 0.5},
-    {'label': 'O', 'val': 0.0},
-    {'label': 'N', 'val': 0.0},
-    {'label': 'D', 'val': 0.0},
+    {'label': 'Jan', 'val': 0.3},
+    {'label': 'Feb', 'val': 0.4},
+    {'label': 'Mar', 'val': 0.6},
+    {'label': 'Apr', 'val': 0.5},
+    {'label': 'May', 'val': 0.7},
+    {'label': 'Jun', 'val': 0.8},
+    {'label': 'Jul', 'val': 0.9, 'active': true},
+    {'label': 'Aug', 'val': 0.6},
+    {'label': 'Sep', 'val': 0.5},
+    {'label': 'Oct', 'val': 0.0},
+    {'label': 'Nov', 'val': 0.0},
+    {'label': 'Dec', 'val': 0.0},
   ];
 
   List<Map<String, dynamic>> get _currentChartData {

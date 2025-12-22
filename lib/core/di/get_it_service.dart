@@ -1,3 +1,7 @@
+import 'package:furqan/core/dumb/home/data/repo/home_repo_abstract.dart';
+import 'package:furqan/core/dumb/home/domain/repo/home_repo_impl.dart';
+import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
+import 'package:furqan/core/dumb/stats/presentation/cubit/stats_cubit.dart';
 import 'package:furqan/core/network/adhkar_client.dart';
 import 'package:furqan/core/network/dio_factory.dart';
 import 'package:furqan/core/network/prayer_times_client.dart';
@@ -15,10 +19,6 @@ import 'package:furqan/features/chat/domain/repo/domain_chat_repo_impl.dart';
 import 'package:furqan/features/chat/presentation/cubit/chat_cubit.dart';
 import 'package:furqan/features/home/data/abstract_remote_data_source.dart';
 import 'package:furqan/features/home/data/remote_data_source_impl.dart';
-import 'package:furqan/features/home/domain/home_repo_abstract.dart';
-import 'package:furqan/features/home/domain/home_repo_impl.dart';
-import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart';
-import 'package:furqan/features/home/presentation/screens/adhkar/cubit/adhkar_cubit.dart';
 import 'package:furqan/features/home/presentation/screens/prayer_times/data/prayer_times_abstract.dart';
 import 'package:furqan/features/home/presentation/screens/prayer_times/data/prayer_times_impl.dart';
 import 'package:furqan/features/home/presentation/screens/prayer_times/domain/prayer_times_repo_abstract.dart';
@@ -26,14 +26,17 @@ import 'package:furqan/features/home/presentation/screens/prayer_times/domain/pr
 import 'package:furqan/features/home/presentation/screens/prayer_times/presentation/cubit/prayer_times_cubit.dart';
 import 'package:furqan/features/settings/data/repositories/settings_repository.dart';
 import 'package:furqan/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:furqan/core/dumb/settings/data/repos/preferences_settings_repo.dart';
+import 'package:furqan/core/dumb/settings/data/repos/preferences_repo_impl.dart';
+import 'package:furqan/core/dumb/settings/data/repos/profile_settings_repo.dart';
+import 'package:furqan/core/dumb/settings/data/repos/profile_settings_repo_impl.dart';
 
 import 'package:furqan/features/reading/data/reading_data_source.dart';
 import 'package:furqan/features/reading/domain/reading_repo.dart';
 import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart';
-import 'package:furqan/features/stats/data/services/achievement_tracker.dart';
-import 'package:furqan/features/stats/presentation/cubit/stats_cubit.dart';
-import 'package:furqan/features/user_data/controller/user_data_controller.dart';
-import 'package:furqan/features/user_data/services/user_progress_service.dart';
+import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
+import 'package:furqan/core/user_progress/data/user_progress_repo_impl.dart';
+import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -70,20 +73,19 @@ Future<void> init() async {
   sl.registerLazySingleton<PrayerTimesDataAbstract>(
     () => PrayerTimesImpl(sl<PrayerTimesClient>()),
   );
-  sl.registerLazySingleton<UserProgressService>(() => UserProgressService());
-  sl.registerLazySingleton<AchievementTracker>(
-    () => AchievementTracker(sl<UserProgressService>()),
-  );
 
   // Repositories
   sl.registerLazySingleton<ReadingRepo>(
     () => ReadingRepoImpl(sl<ReadingDataSource>()),
   );
-  sl.registerLazySingleton<HomeRepoAbstract>(
-    () => HomeRepoImpl(sl<RemoteDataSource>()),
-  );
   sl.registerLazySingleton<PrayerTimesRepoAbstract>(
     () => PrayerTimesRepoImpl(sl<PrayerTimesDataAbstract>()),
+  );
+  sl.registerLazySingleton<HomeRepository>(
+    () => HomeRepositoryImpl(sl<SupabaseClient>()),
+  );
+  sl.registerLazySingleton<UserProgressRepository>(
+    () => UserProgressRepositoryImpl(sl<SupabaseClient>()),
   );
 
   // Chat repositories
@@ -92,23 +94,18 @@ Future<void> init() async {
     () => ChatRepoImpl(dataChatRepoAbstract: sl<DataChatRepoAbstract>()),
   );
 
-  // Settings repository
+  // Settings repositories
   sl.registerLazySingleton<SettingsRepository>(
     () => SettingsRepository(sl<SupabaseClient>()),
   );
 
-  // Controllers
-  sl.registerLazySingleton<UserDataController>(
-    () => UserDataController(sl<UserProgressService>()),
+  // Settings profile repository (doesn't depend on SharedPreferences)
+  sl.registerLazySingleton<ProfileSettingsRepository>(
+    () => ProfileSettingsRepositoryImpl(sl<SupabaseClient>()),
   );
 
-  // Cubits
-  sl.registerLazySingleton<ThemeCubit>(() => ThemeCubit(sl<Prefs>()));
-  sl.registerLazySingleton<LocaleCubit>(() => LocaleCubit(sl<Prefs>()));
+  // Cubits (that don't depend on Prefs or SharedPreferences)
   sl.registerLazySingleton<ReadingCubit>(() => ReadingCubit(sl<ReadingRepo>()));
-  sl.registerLazySingleton<AdhkarCubit>(
-    () => AdhkarCubit(sl<HomeRepoAbstract>()),
-  );
   sl.registerLazySingleton<AuthCubit>(() => AuthCubit());
 
   // Chat cubit - factory to get fresh instances
@@ -116,19 +113,11 @@ Future<void> init() async {
 
   // User-specific cubits should be factories to ensure fresh instances per user
   sl.registerFactory<UserProgressCubit>(
-    () => UserProgressCubit(sl<UserDataController>(), sl<Prefs>()),
+    () => UserProgressCubit(sl<UserProgressRepository>(), sl<SupabaseClient>()),
   );
   sl.registerLazySingleton<PrayerTimesCubit>(() => PrayerTimesCubit());
-  sl.registerFactory<StatsCubit>(
-    () => StatsCubit(sl<UserDataController>(), sl<Prefs>()),
-  );
-  sl.registerFactory<SettingsCubit>(
-    () => SettingsCubit(
-      sl<Prefs>(),
-      sl<SettingsRepository>(),
-      localeCubit: sl<LocaleCubit>(),
-    ),
-  );
+  sl.registerLazySingleton<StatsCubit>(() => StatsCubit());
+  sl.registerFactory<HomeCubit>(() => HomeCubit(sl<HomeRepository>()));
 }
 
 Future<void> setupLocator() async {
@@ -141,4 +130,22 @@ Future<void> setupLocator() async {
   );
 
   sl.registerLazySingleton(() => Prefs(prefs));
+
+  // Cubits that depend on Prefs
+  sl.registerLazySingleton<ThemeCubit>(() => ThemeCubit(sl<Prefs>()));
+  sl.registerLazySingleton<LocaleCubit>(() => LocaleCubit(sl<Prefs>()));
+
+  // Settings local repository (depends on SharedPreferences)
+  sl.registerLazySingleton<SettingsLocalRepository>(
+    () => SettingsLocalRepositoryImpl(sl<SharedPreferences>()),
+  );
+
+  // Settings cubit (depends on Prefs, SettingsRepository, UserProgressRepository)
+  sl.registerLazySingleton<SettingsCubit>(
+    () => SettingsCubit(
+      sl<Prefs>(),
+      sl<SettingsRepository>(),
+      sl<UserProgressRepository>(),
+    ),
+  );
 }
