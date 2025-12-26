@@ -1,5 +1,5 @@
-import 'package:furqan/core/entities/azkar_section_entity.dart';
+// import 'package:furqan/core/entities/azkar_section_entity.dart';
 
-abstract class HomeRepoAbstract {
-  Future<AzkarSectionEntity> getAdhkar(String category);
-}
+// abstract class HomeRepoAbstract {
+//   Future<AzkarSectionEntity> getAdhkar(String category);
+// }

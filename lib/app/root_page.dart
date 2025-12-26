@@ -4,23 +4,20 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
+import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/core/dumb/home/presentation/screens/home.dart';
 import 'package:furqan/core/dumb/reading/presentation/screens/reading_landing.dart';
 import 'package:furqan/core/dumb/settings/presentation/screens/settings.dart';
-import 'package:furqan/core/dumb/stats/stats.dart';
+import 'package:furqan/core/dumb/stats/presentation/cubit/stats_cubit.dart';
+import 'package:furqan/core/dumb/stats/presentation/screens/stats.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
-import 'package:furqan/core/widgets/shimmers/home_shimmer.dart';
 import 'package:furqan/features/ai_mode/presentation/screens/ai_entrance_screen.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/widgets/custom_nav_bar.dart';
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
-import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/features/home/presentation/widgets/app_bar.dart';
 import 'package:furqan/features/settings/presentation/cubit/settings_cubit.dart';
-import 'package:furqan/features/stats/data/utils/helpers.dart';
-import 'package:furqan/features/stats/presentation/cubit/stats_cubit.dart';
-import 'package:furqan/core/models/main_models/user_progress.dart';
-
+import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import '../core/dumb/home/presentation/screens/daily_challenges.dart';
 
 class RootPage extends StatefulWidget {
@@ -43,28 +40,34 @@ class _RootPageState extends State<RootPage> {
     return Offstage(
       offstage: _currentIndex != index,
       child: Builder(
-        builder: (context) {
-          // Capture the BlocProviders from parent context
-          return MultiBlocProvider(
-            providers: [
-              BlocProvider.value(value: context.read<UserProgressCubit>()),
-              BlocProvider.value(value: context.read<StatsCubit>()),
-              BlocProvider.value(value: context.read<SettingsCubit>()),
-            ],
-            child: Navigator(
-              key: _navKeys[index],
-              observers: [_RouteObserver(() => _refresh())],
-              onGenerateRoute: (settings) {
-                return MaterialPageRoute(builder: (_) => child);
-              },
-            ),
+        builder: (outerContext) {
+          // Capture cubits from the parent MultiBlocProvider context
+          final homeCubit = outerContext.read<HomeCubit>();
+          final statsCubit = outerContext.read<StatsCubit>();
+          final settingsCubit = outerContext.read<SettingsCubit>();
+          final userProgressCubit = outerContext.read<UserProgressCubit>();
+
+          return Navigator(
+            key: _navKeys[index],
+            observers: [_RouteObserver(() => _refresh())],
+            onGenerateRoute: (settings) {
+              return MaterialPageRoute(
+                builder: (_) => MultiBlocProvider(
+                  providers: [
+                    BlocProvider.value(value: homeCubit),
+                    BlocProvider.value(value: statsCubit),
+                    BlocProvider.value(value: settingsCubit),
+                    BlocProvider.value(value: userProgressCubit),
+                  ],
+                  child: child,
+                ),
+              );
+            },
           );
         },
       ),
     );
   }
-
-  UserProgress? userProgress;
 
   @override
   void initState() {
@@ -73,16 +76,9 @@ class _RootPageState extends State<RootPage> {
   }
 
   Future<void> _loadUserProgress() async {
-    final userCubit = sl<UserProgressCubit>();
+    final homeCubit = sl<HomeCubit>();
 
-    final progress = await userCubit.getUserProgress();
-
-    setState(() {
-      userProgress = progress;
-    });
-    log(
-      'Loaded user progress: ${userProgress?.weeklyHassanat[getTodayKey()]?.hassanat}',
-    );
+    await homeCubit.loadHome();
   }
 
   Future<void> _handleLogout() async {
@@ -95,15 +91,16 @@ class _RootPageState extends State<RootPage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<LocaleCubit, Locale>(
-      builder: (context, localeState) {
-        return MultiBlocProvider(
-          providers: [
-            BlocProvider(create: (context) => sl<UserProgressCubit>()..init()),
-            BlocProvider(create: (context) => sl<StatsCubit>()..init()),
-            BlocProvider(create: (context) => sl<SettingsCubit>()),
-          ],
-          child: Stack(
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (context) => sl<HomeCubit>()..loadHome()),
+        BlocProvider(create: (context) => sl<StatsCubit>()),
+        BlocProvider(create: (context) => sl<SettingsCubit>()),
+        BlocProvider(create: (context) => sl<UserProgressCubit>()..load()),
+      ],
+      child: BlocBuilder<LocaleCubit, Locale>(
+        builder: (context, localeState) {
+          return Stack(
             children: [
               // Animated background (Shooting stars for dark, Floating particles for light)
               const Positioned.fill(child: AnimatedBackground()),
@@ -124,59 +121,49 @@ class _RootPageState extends State<RootPage> {
                         },
                       ),
                 extendBody: true,
-                body: userProgress == null
-                    ? const HomeShimmer()
-                    : IndexedStack(
-                        index: _currentIndex,
-                        children: [
-                          _buildOffstageNavigator(
-                            0,
-                            HomeLandingScreen(
-                              onNavigateToChallenges: () {
-                                // Get the current user progress state
-                                final userProgressState = context
-                                    .read<UserProgressCubit>()
-                                    .state;
+                body: IndexedStack(
+                  index: _currentIndex,
+                  children: [
+                    _buildOffstageNavigator(
+                      0,
+                      HomeLandingScreen(
+                        onNavigateToChallenges: () {
+                          // Get the current user progress state
+                          final homeState = context.read<HomeCubit>().state;
 
-                                if (userProgressState is UserProgressLoaded) {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) {
-                                        return DailyChallengesScreen(
-                                          onBack: () {
-                                            Navigator.pop(context);
-                                          },
-                                          userProgress:
-                                              userProgressState.userProgress,
-                                          dailyChallenges:
-                                              userProgressState.todayChallenges,
-                                          todayUserChallenges: userProgressState
-                                              .todayUserChallenges,
-                                        );
-                                      },
-                                    ),
+                          if (!homeState.isLoading) {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) {
+                                  return DailyChallengesScreen(
+                                    onBack: () {
+                                      Navigator.pop(context);
+                                    },
                                   );
-                                }
-                              },
-                            ),
-                          ),
-                          _buildOffstageNavigator(
-                            1,
-                            const ReadingLandingScreen(),
-                          ),
-                          _buildOffstageNavigator(2, const AiEntranceScreen()),
-                          _buildOffstageNavigator(3, const StatsPage()),
-                          _buildOffstageNavigator(
-                            4,
-                            SettingsScreen(
-                              toggleTheme: () {},
-                              fontSize: 'MEDIUM',
-                              onFontSizeChanged: (String p1) {},
-                            ),
-                          ),
-                        ],
+                                },
+                              ),
+                            ).then((_) {
+                              // Reload home data when returning from daily challenges
+                              context.read<HomeCubit>().loadHome();
+                            });
+                          }
+                        },
                       ),
+                    ),
+                    _buildOffstageNavigator(1, const ReadingLandingScreen()),
+                    _buildOffstageNavigator(2, const AiEntranceScreen()),
+                    _buildOffstageNavigator(3, const StatsPage()),
+                    _buildOffstageNavigator(
+                      4,
+                      SettingsScreen(
+                        toggleTheme: () {},
+                        fontSize: 'MEDIUM',
+                        onFontSizeChanged: (String p1) {},
+                      ),
+                    ),
+                  ],
+                ),
                 floatingActionButtonLocation:
                     FloatingActionButtonLocation.centerFloat,
                 floatingActionButton: SizedBox(
@@ -220,9 +207,9 @@ class _RootPageState extends State<RootPage> {
                 ),
               ),
             ],
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

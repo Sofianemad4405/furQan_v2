@@ -1,0 +1,78 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/dumb/stats/data/enums/stats_enums.dart';
+import '../../domain/repo/stats_repo.dart';
+import 'stats_state.dart';
+
+export 'stats_state.dart';
+export 'package:furqan/core/dumb/stats/data/enums/stats_enums.dart';
+
+class StatsCubit extends Cubit<StatsState> {
+  final StatsRepository _repo;
+
+  StatsCubit(this._repo) : super(StatsState.initial());
+
+  Future<void> loadStats() async {
+    emit(state.copyWith(isLoading: true, error: null));
+
+    try {
+      final monthly = await _repo.getMonthlyStats();
+
+      emit(state.copyWith(isLoading: false, monthlyStats: monthly));
+    } catch (e) {
+      emit(state.copyWith(isLoading: false, error: e.toString()));
+    }
+  }
+
+  Future<void> changePeriod(StatsPeriod period) async {
+    if (state.period == period) return;
+
+    emit(state.copyWith(period: period));
+
+    try {
+      switch (period) {
+        case StatsPeriod.last7Days:
+          if (state.last7Days.isEmpty) {
+            emit(state.copyWith(isLoading: true));
+            final data = await _repo.getLast7DaysStats();
+            emit(state.copyWith(isLoading: false, last7Days: data));
+          }
+          break;
+
+        case StatsPeriod.weekly:
+          if (state.weeklyStats.isEmpty) {
+            emit(state.copyWith(isLoading: true));
+            final data = await _repo.getMonthlyWeeklyStats();
+            emit(state.copyWith(isLoading: false, weeklyStats: data));
+          }
+          break;
+
+        case StatsPeriod.monthly:
+          // monthly stats already loaded
+          break;
+
+        case StatsPeriod.specificDate:
+          // Handled separately via loadStatsByDate
+          break;
+      }
+    } catch (e) {
+      emit(state.copyWith(isLoading: false, error: e.toString()));
+    }
+  }
+
+  Future<void> loadStatsByDate(DateTime date) async {
+    emit(
+      state.copyWith(
+        isLoading: true,
+        period: StatsPeriod.specificDate,
+        selectedDate: date,
+      ),
+    );
+
+    try {
+      final stats = await _repo.getStatsByDate(date);
+      emit(state.copyWith(isLoading: false, dateStats: stats));
+    } catch (e) {
+      emit(state.copyWith(isLoading: false, error: e.toString()));
+    }
+  }
+}

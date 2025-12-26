@@ -1,11 +1,9 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_cubit.dart';
 import 'package:furqan/core/dumb/settings/presentation/widgets/text_field.dart';
 import 'package:furqan/core/dumb/settings/presentation/widgets/edit_stat.dart';
 import 'package:furqan/core/dumb/settings/presentation/widgets/avatar_upload.dart';
-import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart';
 import 'package:image_picker/image_picker.dart';
 
 class EditProfileView extends StatefulWidget {
@@ -113,8 +111,8 @@ class _EditProfileViewState extends State<EditProfileView>
     setState(() => _isLoading = true);
 
     try {
-      await context.read<UserProgressCubit>().uploadProfileImage(
-        File(_profileImagePath!),
+      await context.read<SettingsCubit>().uploadAvatar(
+        filePath: _profileImagePath!,
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -145,14 +143,13 @@ class _EditProfileViewState extends State<EditProfileView>
         }
 
         // Then update profile info
-        await context.read<UserProgressCubit>().updateProfileInfo(
+        await context.read<SettingsCubit>().updateProfile(
           name: _nameController.text,
           email: _emailController.text,
-          bio: _bioController.text,
         );
 
         // Refresh user progress to get updated data
-        await context.read<UserProgressCubit>().getUserProgress();
+        await context.read<SettingsCubit>().loadSettings();
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
