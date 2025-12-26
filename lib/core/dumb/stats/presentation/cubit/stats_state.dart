@@ -1,10 +1,52 @@
-part of 'stats_cubit.dart';
+import 'package:furqan/core/dumb/stats/data/enums/stats_enums.dart';
+import 'package:furqan/core/dumb/stats/data/models/monthly_stats.dart';
+import 'package:furqan/core/dumb/stats/data/models/weekly_stats.dart';
+import 'package:furqan/features/home/presentation/models/today_stats.dart';
 
-sealed class StatsState extends Equatable {
-  const StatsState();
+class StatsState {
+  final bool isLoading;
+  final StatsPeriod period;
+  final MonthlyStats? monthlyStats;
+  final List<DailyStatPoint> last7Days;
+  final List<WeeklyStatPoint> weeklyStats;
+  final DateTime? selectedDate;
+  final TodayStats? dateStats;
+  final String? error;
 
-  @override
-  List<Object> get props => [];
+  const StatsState({
+    required this.isLoading,
+    required this.period,
+    this.monthlyStats,
+    this.last7Days = const [],
+    this.weeklyStats = const [],
+    this.selectedDate,
+    this.dateStats,
+    this.error,
+  });
+
+  factory StatsState.initial() {
+    return const StatsState(isLoading: false, period: StatsPeriod.monthly);
+  }
+
+  StatsState copyWith({
+    bool? isLoading,
+    StatsPeriod? period,
+    MonthlyStats? monthlyStats,
+    List<DailyStatPoint>? last7Days,
+    List<WeeklyStatPoint>? weeklyStats,
+    DateTime? selectedDate,
+    TodayStats? dateStats,
+    String? error,
+  }) {
+    return StatsState(
+      isLoading: isLoading ?? this.isLoading,
+      period: period ?? this.period,
+      monthlyStats: monthlyStats ?? this.monthlyStats,
+      last7Days: last7Days ?? this.last7Days,
+      weeklyStats: weeklyStats ?? this.weeklyStats,
+      selectedDate: selectedDate ?? this.selectedDate,
+      dateStats: dateStats ?? this.dateStats,
+      error: error,
+    );
+  }
 }
-
-final class StatsInitial extends StatsState {}

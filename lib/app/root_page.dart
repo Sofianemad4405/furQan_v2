@@ -40,22 +40,29 @@ class _RootPageState extends State<RootPage> {
     return Offstage(
       offstage: _currentIndex != index,
       child: Builder(
-        builder: (context) {
-          // Capture the BlocProviders from parent context
-          return MultiBlocProvider(
-            providers: [
-              BlocProvider.value(value: context.read<HomeCubit>()),
-              BlocProvider.value(value: context.read<StatsCubit>()),
-              BlocProvider.value(value: context.read<SettingsCubit>()),
-              BlocProvider.value(value: context.read<UserProgressCubit>()),
-            ],
-            child: Navigator(
-              key: _navKeys[index],
-              observers: [_RouteObserver(() => _refresh())],
-              onGenerateRoute: (settings) {
-                return MaterialPageRoute(builder: (_) => child);
-              },
-            ),
+        builder: (outerContext) {
+          // Capture cubits from the parent MultiBlocProvider context
+          final homeCubit = outerContext.read<HomeCubit>();
+          final statsCubit = outerContext.read<StatsCubit>();
+          final settingsCubit = outerContext.read<SettingsCubit>();
+          final userProgressCubit = outerContext.read<UserProgressCubit>();
+
+          return Navigator(
+            key: _navKeys[index],
+            observers: [_RouteObserver(() => _refresh())],
+            onGenerateRoute: (settings) {
+              return MaterialPageRoute(
+                builder: (_) => MultiBlocProvider(
+                  providers: [
+                    BlocProvider.value(value: homeCubit),
+                    BlocProvider.value(value: statsCubit),
+                    BlocProvider.value(value: settingsCubit),
+                    BlocProvider.value(value: userProgressCubit),
+                  ],
+                  child: child,
+                ),
+              );
+            },
           );
         },
       ),
@@ -84,16 +91,16 @@ class _RootPageState extends State<RootPage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<LocaleCubit, Locale>(
-      builder: (context, localeState) {
-        return MultiBlocProvider(
-          providers: [
-            BlocProvider(create: (context) => sl<HomeCubit>()..loadHome()),
-            BlocProvider(create: (context) => sl<StatsCubit>()),
-            BlocProvider(create: (context) => sl<SettingsCubit>()),
-            BlocProvider(create: (context) => sl<UserProgressCubit>()..load()),
-          ],
-          child: Stack(
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (context) => sl<HomeCubit>()..loadHome()),
+        BlocProvider(create: (context) => sl<StatsCubit>()),
+        BlocProvider(create: (context) => sl<SettingsCubit>()),
+        BlocProvider(create: (context) => sl<UserProgressCubit>()..load()),
+      ],
+      child: BlocBuilder<LocaleCubit, Locale>(
+        builder: (context, localeState) {
+          return Stack(
             children: [
               // Animated background (Shooting stars for dark, Floating particles for light)
               const Positioned.fill(child: AnimatedBackground()),
@@ -200,9 +207,9 @@ class _RootPageState extends State<RootPage> {
                 ),
               ),
             ],
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

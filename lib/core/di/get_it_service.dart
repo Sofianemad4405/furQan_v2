@@ -1,6 +1,8 @@
 import 'package:furqan/core/dumb/home/data/repo/home_repo_abstract.dart';
 import 'package:furqan/core/dumb/home/domain/repo/home_repo_impl.dart';
 import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
+import 'package:furqan/core/dumb/stats/data/repo/stats_repo_impl.dart';
+import 'package:furqan/core/dumb/stats/domain/repo/stats_repo.dart';
 import 'package:furqan/core/dumb/stats/presentation/cubit/stats_cubit.dart';
 import 'package:furqan/core/network/adhkar_client.dart';
 import 'package:furqan/core/network/dio_factory.dart';
@@ -87,6 +89,9 @@ Future<void> init() async {
   sl.registerLazySingleton<UserProgressRepository>(
     () => UserProgressRepositoryImpl(sl<SupabaseClient>()),
   );
+  sl.registerLazySingleton<StatsRepository>(
+    () => StatsRepositoryImpl(sl<SupabaseClient>()),
+  );
 
   // Chat repositories
   sl.registerLazySingleton<DataChatRepoAbstract>(() => DataChatRepoImpl());
@@ -116,7 +121,7 @@ Future<void> init() async {
     () => UserProgressCubit(sl<UserProgressRepository>(), sl<SupabaseClient>()),
   );
   sl.registerLazySingleton<PrayerTimesCubit>(() => PrayerTimesCubit());
-  sl.registerLazySingleton<StatsCubit>(() => StatsCubit());
+  sl.registerLazySingleton<StatsCubit>(() => StatsCubit(sl<StatsRepository>()));
   sl.registerFactory<HomeCubit>(() => HomeCubit(sl<HomeRepository>()));
 }
 
