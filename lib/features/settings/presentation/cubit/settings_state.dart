@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
+import 'package:furqan/core/models/main_models/user_progress.dart';
 
 class SettingsState extends Equatable {
+  final UserProgress? userProgress;
   final bool showTranslation;
   final bool autoPlay;
   final bool notificationsPrayer;
@@ -21,6 +23,7 @@ class SettingsState extends Equatable {
     this.selectedReciterId = '1',
     this.fontSize = 'medium',
     this.isLoading = false,
+    this.userProgress,
   });
 
   SettingsState copyWith({
@@ -33,6 +36,7 @@ class SettingsState extends Equatable {
     String? selectedReciterId,
     String? fontSize,
     bool? isLoading,
+    UserProgress? userProgress,
   }) {
     return SettingsState(
       showTranslation: showTranslation ?? this.showTranslation,
@@ -45,6 +49,7 @@ class SettingsState extends Equatable {
       selectedReciterId: selectedReciterId ?? this.selectedReciterId,
       fontSize: fontSize ?? this.fontSize,
       isLoading: isLoading ?? this.isLoading,
+      userProgress: userProgress ?? UserProgress.mock(),
     );
   }
 

@@ -3,6 +3,8 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_cubit.dart';
+import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_state.dart';
 import 'package:furqan/core/dumb/settings/presentation/screens/edit_profile_view.dart';
 
 import 'package:furqan/core/dumb/settings/presentation/widgets/mini_stat.dart';
@@ -19,10 +21,9 @@ import 'package:furqan/core/dumb/settings/presentation/widgets/dialogs/privacy_d
 import 'package:furqan/core/dumb/settings/presentation/widgets/dialogs/signout_dialog.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
-import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart';
+import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
+import 'package:furqan/core/user_progress/presentation/cubit/user_progress_state.dart';
 import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart';
-import 'package:furqan/features/settings/presentation/cubit/settings_cubit.dart';
-import 'package:furqan/features/settings/presentation/cubit/settings_state.dart';
 import 'package:get/get_navigation/src/routes/default_route.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -89,7 +90,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await _getUserData();
     await getAvailableReciters();
     if (mounted) {
-      context.read<UserProgressCubit>().init();
+      context.read<SettingsCubit>().loadSettings();
     }
   }
 
@@ -100,7 +101,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Color cardColor,
     Color borderColor,
   ) async {
-    final state = context.read<UserProgressCubit>().state;
+    final userState = context.read<UserProgressCubit>().state;
     String? name = userName;
     String? email = userEmail;
     String? bio = userBio;
@@ -109,15 +110,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     int hasanat = 0;
     int surahs = 0;
 
-    if (state is UserProgressLoaded) {
-      // name = state.userProgress.userName ?? name;
-      // email = state.userProgress.email ?? email;
-      // bio = state.userProgress.bio;
-      // photo = state.userProgress.profileImage ?? photo;
-      streak = state.userProgress.currentStreak;
-      hasanat = state.userProgress.totalHassanat;
-      surahs = state.userProgress.surahsRead;
-    }
+    // name = state.userProgress.userName ?? name;
+    // email = state.userProgress.email ?? email;
+    // bio = state.userProgress.bio;
+    // photo = state.userProgress.profileImage ?? photo;
+    streak = userState.progress!.bestStreak;
+    hasanat = userState.progress!.totalHassanat;
+    surahs = userState.progress!.surahsRead;
 
     await Navigator.of(context).push(
       GetPageRoute(
@@ -252,38 +251,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Profile Card with User Progress
-            BlocBuilder<UserProgressCubit, UserProgresState>(
+            BlocBuilder<UserProgressCubit, UserProgressState>(
               builder: (context, userState) {
                 String? photo = userPhoto;
                 String? name = userName;
                 int streak = 0;
                 int hasanat = 0;
                 String readingSince = 'Member since 2024';
-
-                if (userState is UserProgressLoaded) {
-                  streak = userState.userProgress.currentStreak;
-                  hasanat = userState.userProgress.totalHassanat;
-                  // Format createdAt if available
-                  // Format as "Member since Month Year" (e.g., "Member since January 2024")
-                  final months = [
-                    'January',
-                    'February',
-                    'March',
-                    'April',
-                    'May',
-                    'June',
-                    'July',
-                    'August',
-                    'September',
-                    'October',
-                    'November',
-                    'December',
-                  ];
-                  final month =
-                      months[userState.userProgress.createdAt.month - 1];
-                  readingSince =
-                      'Member since $month ${userState.userProgress.createdAt.year}';
-                }
+                streak = userState.progress!.currentStreak;
+                hasanat = userState.progress!.totalHassanat;
+                // Format createdAt if available
+                // Format as "Member since Month Year" (e.g., "Member since January 2024")
+                final months = [
+                  'January',
+                  'February',
+                  'March',
+                  'April',
+                  'May',
+                  'June',
+                  'July',
+                  'August',
+                  'September',
+                  'October',
+                  'November',
+                  'December',
+                ];
+                final month = months[userState.progress!.createdAt.month - 1];
+                readingSince =
+                    'Member since $month ${userState.progress!.createdAt.year}';
 
                 return GestureDetector(
                   onTap: () => _navigateToProfileEdit(
@@ -440,18 +435,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           SettingsDivider(isDark: isDark),
                           SwitchRow(
                             label: "Auto Play Audio",
-                            value: settingsState.autoPlay,
-                            onChanged: (v) =>
-                                context.read<SettingsCubit>().toggleAutoPlay(v),
+                            value: settingsState.preferences.autoPlay,
+                            onChanged: (v) => context
+                                .read<SettingsCubit>()
+                                .updatePreferences(autoPlay: v),
                             isDark: isDark,
                           ),
                           SettingsDivider(isDark: isDark),
                           SwitchRow(
                             label: "Show Translation",
-                            value: settingsState.showTranslation,
+                            value: settingsState.preferences.showTranslation,
                             onChanged: (v) => context
                                 .read<SettingsCubit>()
-                                .toggleShowTranslation(v),
+                                .updatePreferences(showTranslation: v),
                             isDark: isDark,
                           ),
                           SettingsDivider(isDark: isDark),
@@ -476,7 +472,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     s,
                                   ) {
                                     bool isSelected =
-                                        settingsState.fontSize == s;
+                                        settingsState.preferences.fontSize == s;
                                     return GestureDetector(
                                       onTap: () => widget.onFontSizeChanged(s),
                                       child: AnimatedContainer(
@@ -544,28 +540,33 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         children: [
                           SwitchRow(
                             label: "Prayer Times",
-                            value: settingsState.notificationsPrayer,
+                            value:
+                                settingsState.preferences.prayerNotifications,
                             onChanged: (v) => context
                                 .read<SettingsCubit>()
-                                .updateNotifications(prayer: v),
+                                .updatePreferences(prayerNotifications: v),
                             isDark: isDark,
                           ),
                           SettingsDivider(isDark: isDark),
                           SwitchRow(
                             label: "Reading Reminders",
-                            value: settingsState.notificationsReading,
+                            value:
+                                settingsState.preferences.readingNotifications,
                             onChanged: (v) => context
                                 .read<SettingsCubit>()
-                                .updateNotifications(reading: v),
+                                .updatePreferences(readingNotifications: v),
                             isDark: isDark,
                           ),
                           SettingsDivider(isDark: isDark),
                           SwitchRow(
                             label: "Daily Challenges",
-                            value: settingsState.notificationsChallenges,
-                            onChanged: (v) => context
-                                .read<SettingsCubit>()
-                                .updateNotifications(challenges: v),
+                            value: settingsState
+                                .preferences
+                                .dailyChallengesNotifications,
+                            onChanged: (v) =>
+                                context.read<SettingsCubit>().updatePreferences(
+                                  dailyChallengesNotifications: v,
+                                ),
                             isDark: isDark,
                           ),
                         ],

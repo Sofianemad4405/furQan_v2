@@ -463,7 +463,7 @@
 //           ),
 //           child: Padding(
 //             padding: const EdgeInsets.all(16.0),
-//             child: BlocBuilder<UserProgressCubit, UserProgresState>(
+//             child: BlocBuilder<UserProgressCubit, UserProgressState>(
 //               builder: (context, state) {
 //                 double fontSize = 24.0;
 //                 String fontFamily = "Amiri";
@@ -589,7 +589,7 @@
 //                 const Gap(50),
 //                 const Divider(thickness: 1),
 //                 const Gap(20),
-//                 BlocBuilder<UserProgressCubit, UserProgresState>(
+//                 BlocBuilder<UserProgressCubit, UserProgressState>(
 //                   builder: (context, state) {
 //                     bool showTranslation = true;
 //                     if (state is UserProgressLoaded) {

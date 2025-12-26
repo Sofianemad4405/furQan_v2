@@ -1,28 +1,28 @@
-part of 'adhkar_cubit.dart';
+// part of 'adhkar_cubit.dart';
 
-sealed class AdhkarState extends Equatable {
-  const AdhkarState();
+// sealed class AdhkarState extends Equatable {
+//   const AdhkarState();
 
-  @override
-  List<Object> get props => [];
-}
+//   @override
+//   List<Object> get props => [];
+// }
 
-final class AdhkarInitial extends AdhkarState {}
+// final class AdhkarInitial extends AdhkarState {}
 
-final class AdhkarLoading extends AdhkarState {}
+// final class AdhkarLoading extends AdhkarState {}
 
-final class AdhkarLoaded extends AdhkarState {
-  final AzkarSectionEntity adhkar;
+// final class AdhkarLoaded extends AdhkarState {
+//   final AzkarSectionEntity adhkar;
 
-  const AdhkarLoaded({required this.adhkar});
-}
+//   const AdhkarLoaded({required this.adhkar});
+// }
 
-final class AdhkarError extends AdhkarState {
-  final String message;
+// final class AdhkarError extends AdhkarState {
+//   final String message;
 
-  const AdhkarError({required this.message});
-}
+//   const AdhkarError({required this.message});
+// }
 
-final class AdhkarCategoriesLoaded extends AdhkarState {
-  const AdhkarCategoriesLoaded();
-}
+// final class AdhkarCategoriesLoaded extends AdhkarState {
+//   const AdhkarCategoriesLoaded();
+// }

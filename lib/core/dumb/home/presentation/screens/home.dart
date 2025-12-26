@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
+import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_state.dart';
+import 'package:furqan/core/dumb/home/presentation/views/today_challenge_list_view.dart';
 import 'package:furqan/core/dumb/home/presentation/widgets/greeting_user.dart';
 import 'package:furqan/core/dumb/home/presentation/widgets/quick_access_grid.dart';
 import 'package:furqan/core/dumb/home/presentation/widgets/stats_cards_row.dart';
@@ -13,11 +16,10 @@ import 'package:furqan/core/dumb/home/presentation/widgets/today_challenges_prev
 import 'package:furqan/core/dumb/home/presentation/widgets/week_row.dart';
 import 'package:furqan/core/services/location_service.dart';
 import 'package:furqan/core/services/prefs.dart';
+import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/utils/constants.dart' as consts;
 import 'package:furqan/core/widgets/shimmers/home_shimmer.dart';
-import 'package:furqan/features/home/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/features/home/presentation/screens/prayer_times/presentation/cubit/prayer_times_cubit.dart';
-import 'package:furqan/features/home/presentation/widgets/today_challenges_list_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// --------------------------------------------------------------------------
@@ -60,7 +62,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
   void initState() {
     super.initState();
     getUserData();
-    context.read<UserProgressCubit>().init();
+    context.read<HomeCubit>().loadHome();
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 800),
@@ -199,113 +201,117 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
 
     return RefreshIndicator(
       onRefresh: () async {
-        context.read<UserProgressCubit>().init();
+        context.read<HomeCubit>().loadHome();
+
         await _fetchPrayerTimes();
       },
       child: Scaffold(
         extendBody: true,
-        body: BlocConsumer<UserProgressCubit, UserProgresState>(
+        body: BlocConsumer<HomeCubit, HomeState>(
           listener: (context, state) {},
           builder: (context, state) {
-            if (state is UserProgressLoaded) {
-              return Stack(
-                children: [
-                  // 1. Background
-                  const Positioned.fill(child: AnimatedBackground()),
-
-                  // 2. Content
-                  SafeArea(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 120),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // --- Greeting Section ---
-                          GreetingUser(
-                            userPhoto: userPhoto,
-                            userName: userName,
-                            textColor: textColor,
-                            subTextColor: subTextColor,
-                          ),
-                          const SizedBox(height: 24),
-
-                          // --- Week Days Row ---
-                          WeekRow(
-                            isDark: isDark,
-                            days: consts.days,
-                            currentWeekday: DateTime.now().weekday,
-                            textColor: textColor,
-                            subColor: subTextColor ?? Colors.red,
-                          ),
-                          const SizedBox(height: 32),
-
-                          // --- Stats Cards (With Corner Borders) ---
-                          StatsCardsRow(
-                            isDark: isDark,
-                            context: context,
-                            values: [
-                              state.userProgress.totalHassanat.toString(),
-                              state.userProgress.surahsRead.toString(),
-                              state.userProgress.readingMinutes.toString(),
-                            ],
-                          ),
-                          const SizedBox(height: 32),
-
-                          // --- Today's Challenges Preview ---
-                          TodayChallengesPreview(
-                            textColor: textColor,
-                            onNavigateToChallenges:
-                                widget.onNavigateToChallenges,
-                          ),
-                          const SizedBox(height: 16),
-
-                          // --- Today's Challenges List ---
-                          TodayChallengesList(
-                            userProgress: state.userProgress,
-                            dailyChallenges: state.todayChallenges,
-                            todayUserChallenges: state.todayUserChallenges,
-                            onNavigateToChallenges:
-                                widget.onNavigateToChallenges,
-                          ),
-                          const SizedBox(height: 32),
-
-                          // --- Streak Card ---
-                          StreakCard(
-                            isDark: isDark,
-                            streak: state.userProgress.currentStreak,
-                          ),
-                          const SizedBox(height: 32),
-
-                          // --- Quick Access Grid ---
-                          GridView.count(
-                            crossAxisCount: 2,
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            mainAxisSpacing: 12,
-                            crossAxisSpacing: 12,
-                            childAspectRatio: 1.2,
-                            children: quickAccessCards(isDark, context),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            } else if (state is UserProgressLoading) {
-              return const HomeShimmer();
-            } else if (state is UserProgressError) {
-              return RefreshIndicator(
-                onRefresh: () async {
-                  context.read<UserProgressCubit>().init();
-                },
-                child: SingleChildScrollView(
-                  child: Center(child: Text(state.message)),
+            if (state.isLoading) {
+              return const Center(child: HomeShimmer());
+            }
+            if (state.error != null) {
+              return Center(
+                child: Text(
+                  state.error!,
+                  style: const TextStyle(color: Colors.red),
                 ),
               );
-            } else {
-              return const SizedBox();
             }
+            final progress = state.userDailyProgress;
+            final streak =
+                context
+                    .watch<UserProgressCubit>()
+                    .state
+                    .progress
+                    ?.currentStreak ??
+                0;
+
+            final challenges = state.dailyChallenges;
+            if (progress == null) {
+              return const SizedBox.shrink();
+            }
+
+            return Stack(
+              children: [
+                // 1. Background
+                const Positioned.fill(child: AnimatedBackground()),
+
+                // 2. Content
+                SafeArea(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(24, 24, 24, 120),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // --- Greeting Section ---
+                        GreetingUser(
+                          userPhoto: userPhoto,
+                          userName: userName,
+                          textColor: textColor,
+                          subTextColor: subTextColor,
+                        ),
+                        const SizedBox(height: 24),
+
+                        // --- Week Days Row ---
+                        WeekRow(
+                          isDark: isDark,
+                          days: consts.days,
+                          currentWeekday: DateTime.now().weekday,
+                          textColor: textColor,
+                          subColor: subTextColor ?? Colors.red,
+                        ),
+                        const SizedBox(height: 32),
+
+                        // --- Stats Cards (With Corner Borders) ---
+                        StatsCardsRow(
+                          isDark: isDark,
+                          context: context,
+                          values: [
+                            progress.hassanat.toString(),
+                            progress.surahsRead.toString(),
+                            progress.readingMinutes.toString(),
+                          ],
+                        ),
+                        const SizedBox(height: 32),
+
+                        // --- Today's Challenges Preview ---
+                        TodayChallengesPreview(
+                          textColor: textColor,
+                          onNavigateToChallenges: widget.onNavigateToChallenges,
+                        ),
+                        const SizedBox(height: 16),
+
+                        // --- Today's Challenges List ---
+                        TodayChallengesList(
+                          onNavigateToChallenges: widget.onNavigateToChallenges,
+                          dailyChallenges: challenges,
+                        ),
+                        const SizedBox(height: 32),
+
+                        // --- Streak Card ---
+                        StreakCard(isDark: isDark, streak: streak),
+                        const SizedBox(height: 32),
+
+                        // --- Quick Access Grid ---
+                        GridView.count(
+                          crossAxisCount: 2,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          mainAxisSpacing: 12,
+                          crossAxisSpacing: 12,
+                          childAspectRatio: 1.2,
+                          children: quickAccessCards(isDark, context),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            );
           },
         ),
       ),

@@ -1,0 +1,218 @@
+import 'package:flutter/material.dart';
+import 'package:furqan/core/dumb/home/data/models/daily_challenge_view.dart';
+
+class DailyChallengeCard extends StatefulWidget {
+  const DailyChallengeCard({
+    super.key,
+    required this.isCompleted,
+    required this.isDark,
+    required this.gradientColors,
+    required this.challenge,
+    required this.onAddOne,
+    required this.onComplete,
+  });
+  final bool isCompleted;
+  final bool isDark;
+  final List<Color> gradientColors;
+  final DailyChallengeView challenge;
+  final Function() onAddOne;
+  final Function() onComplete;
+
+  @override
+  State<DailyChallengeCard> createState() => _DailyChallengeCardState();
+}
+
+class _DailyChallengeCardState extends State<DailyChallengeCard> {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: widget.isCompleted
+            ? (widget.isDark
+                  ? const Color(0xFF064E3B).withOpacity(0.3)
+                  : const Color(0xFFECFDF5))
+            : (widget.isDark ? Colors.white.withOpacity(0.05) : Colors.white),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: widget.isCompleted
+              ? const Color(0xFF10B981)
+              : (widget.isDark ? Colors.white10 : Colors.grey.shade200),
+        ),
+      ),
+      child: Column(
+        children: [
+          // Icon & Text
+          Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(colors: widget.gradientColors),
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: widget.gradientColors[0].withOpacity(0.3),
+                      blurRadius: 8,
+                    ),
+                  ],
+                ),
+                child: Center(
+                  child: Text(
+                    widget.challenge.meta.icon,
+                    style: const TextStyle(color: Colors.white, fontSize: 24),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.challenge.meta.title,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: widget.isDark ? Colors.white : Colors.black,
+                        decoration: widget.isCompleted
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
+                    ),
+                    Text(
+                      widget.challenge.meta.description,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: widget.isDark ? Colors.grey : Colors.grey[600],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+
+          // Progress Bar
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "Progress",
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: widget.isDark ? Colors.grey : Colors.grey[600],
+                ),
+              ),
+              Text(
+                "${widget.challenge.progress.progress} / ${widget.challenge.meta.target}",
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: widget.isDark ? Colors.white : Colors.black,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          TweenAnimationBuilder<double>(
+            duration: const Duration(milliseconds: 500),
+            curve: Curves.easeInOut,
+            tween: Tween<double>(
+              begin:
+                  widget.challenge.progress.progress /
+                  widget.challenge.progress.target,
+              end:
+                  widget.challenge.progress.progress /
+                  widget.challenge.progress.target,
+            ),
+            builder: (context, value, _) {
+              return ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: value,
+                  minHeight: 8,
+                  backgroundColor: widget.isDark
+                      ? Colors.black26
+                      : Colors.grey.shade100,
+                  valueColor: AlwaysStoppedAnimation(widget.gradientColors[0]),
+                ),
+              );
+            },
+          ),
+
+          // Actions
+          if (!widget.isCompleted) ...[
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: widget.onAddOne,
+                    icon: const Icon(Icons.add, size: 16),
+                    label: const Text("Add 1"),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: widget.isDark
+                          ? Colors.white.withOpacity(0.1)
+                          : Colors.grey.shade100,
+                      foregroundColor: widget.isDark
+                          ? Colors.white
+                          : Colors.black,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                ElevatedButton(
+                  onPressed: widget.onComplete,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF10B981).withOpacity(0.2),
+                    foregroundColor: const Color(0xFF10B981),
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: const Text("Complete"),
+                ),
+              ],
+            ),
+          ] else ...[
+            const SizedBox(height: 16),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              decoration: BoxDecoration(
+                color: const Color(0xFF10B981).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              alignment: Alignment.center,
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.check_circle, size: 16, color: Color(0xFF10B981)),
+                  SizedBox(width: 8),
+                  Text(
+                    "Challenge Completed",
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                      color: Color(0xFF10B981),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
