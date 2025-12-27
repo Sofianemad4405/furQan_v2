@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/dumb/reading/domain/view_models/surah_view.dart';
 import 'package:furqan/core/entities/surah_entity.dart';
 import 'package:furqan/core/utils/constants.dart';
 import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart';
@@ -12,7 +13,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ListeningSessionScreen extends StatefulWidget {
-  final SurahEntity surah;
+  final SurahView surah;
   const ListeningSessionScreen({super.key, required this.surah});
 
   @override
@@ -24,7 +25,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
   final player = AudioPlayer();
 
   ///Current Playing Surah
-  SurahEntity? currentPlayingSurah;
+  SurahView? currentPlayingSurah;
 
   ///current surah duration
   Duration? _currentSurahDuration;

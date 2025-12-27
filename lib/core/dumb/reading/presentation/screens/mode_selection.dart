@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/dumb/reading/domain/view_models/surah_view.dart';
 import 'package:furqan/core/dumb/reading/presentation/screens/listening_session.dart';
-import 'package:furqan/core/dumb/reading/presentation/screens/reading.dart';
 import 'package:furqan/core/dumb/reading/presentation/screens/reading_session.dart';
 import 'package:furqan/core/entities/surah_entity.dart';
 import 'package:furqan/features/reading/domain/reading_repo.dart';
+
+enum ModeType { reading, listening, pages }
 
 class ModeSelectionScreen extends StatefulWidget {
   final int surahNumber;
@@ -172,7 +174,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
     required BuildContext context,
     required ModeType mode,
     required String title,
-    required SurahEntity surah,
+    required SurahView surah,
     required String subtitle,
     required IconData icon,
     required bool highlight,

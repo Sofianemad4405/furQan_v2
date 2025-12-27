@@ -1,6 +1,12 @@
 import 'package:furqan/core/dumb/home/data/repo/home_repo_abstract.dart';
 import 'package:furqan/core/dumb/home/domain/repo/home_repo_impl.dart';
 import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
+import 'package:furqan/core/dumb/reading/data/repos/surahs/abstract/liked_verse_repo.dart';
+import 'package:furqan/core/dumb/reading/data/repos/surahs/abstract/surah_meta_repo.dart';
+import 'package:furqan/core/dumb/reading/data/repos/surahs/abstract/surah_repo.dart';
+import 'package:furqan/core/dumb/reading/data/repos/surahs/impl/liked_verse_repo_impl.dart';
+import 'package:furqan/core/dumb/reading/data/repos/surahs/impl/surah_meta_repo_impl.dart';
+import 'package:furqan/core/dumb/reading/presentation/cubit/cubit/surah_cubit.dart';
 import 'package:furqan/core/dumb/stats/data/repo/stats_repo_impl.dart';
 import 'package:furqan/core/dumb/stats/domain/repo/stats_repo.dart';
 import 'package:furqan/core/dumb/stats/presentation/cubit/stats_cubit.dart';
@@ -40,6 +46,7 @@ import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
 import 'package:furqan/core/user_progress/data/user_progress_repo_impl.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:get_it/get_it.dart';
+import 'package:hive/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -92,6 +99,11 @@ Future<void> init() async {
   sl.registerLazySingleton<StatsRepository>(
     () => StatsRepositoryImpl(sl<SupabaseClient>()),
   );
+  sl.registerLazySingleton<SurahMetaRepo>(() => SurahMetaRepoImpl());
+  sl.registerLazySingleton<LikedVerseRepository>(
+    () => LikedVerseRepositoryImpl(sl<Box<bool>>()),
+  );
+  sl.registerLazySingleton<Box<bool>>(() => sl<Box<bool>>());
 
   // Chat repositories
   sl.registerLazySingleton<DataChatRepoAbstract>(() => DataChatRepoImpl());
@@ -112,6 +124,9 @@ Future<void> init() async {
   // Cubits (that don't depend on Prefs or SharedPreferences)
   sl.registerLazySingleton<ReadingCubit>(() => ReadingCubit(sl<ReadingRepo>()));
   sl.registerLazySingleton<AuthCubit>(() => AuthCubit());
+  sl.registerLazySingleton<SurahCubit>(
+    () => SurahCubit(sl<SurahRepository>(), sl<LikedVerseRepository>()),
+  );
 
   // Chat cubit - factory to get fresh instances
   sl.registerFactory<ChatCubit>(() => ChatCubit(sl<DomainChatRepoAbstract>()));
