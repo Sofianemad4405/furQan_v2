@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/dumb/reading/presentation/widgets/ayah_card.dart';
-import 'package:furqan/core/entities/surah_entity.dart';
+import 'package:furqan/core/dumb/reading/domain/view_models/surah_view.dart';
 import 'package:gap/gap.dart';
 import 'package:just_audio/just_audio.dart';
 
 class ReadingSessionScreen extends StatefulWidget {
-  final SurahEntity surah;
+  final SurahView surah;
   const ReadingSessionScreen({super.key, required this.surah});
 
   @override
@@ -18,13 +18,15 @@ class ReadingSessionScreen extends StatefulWidget {
 class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
   int _seconds = 0;
   Timer? _timer;
-  int _currentAyah = 1;
+  int _currentAyah = 0; // Changed to 0 for 0-indexed verses array
   final bool _isPlaying = false;
   final bool _isLiked = false;
+  late final AudioPlayer _player;
 
   @override
   void initState() {
     super.initState();
+    _player = AudioPlayer();
     _startTimer();
   }
 
@@ -38,6 +40,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
   @override
   void dispose() {
     _timer?.cancel();
+    _player.dispose();
     super.dispose();
   }
 
@@ -94,7 +97,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                     ),
                                   ),
                                   Text(
-                                    widget.surah.surahName,
+                                    widget.surah.name,
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 16,
@@ -131,7 +134,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                               const SizedBox(width: 10),
                               _statChip(
                                 Icons.menu_book_rounded,
-                                "$_currentAyah/${widget.surah.totalAyah}",
+                                "${_currentAyah + 1}/${widget.surah.verses.length}",
                                 "Ayahs",
                                 isDark,
                               ),
@@ -149,10 +152,8 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                         const Gap(20),
                         AyahCard(
                           surah: widget.surah,
-                          ayahNumber: _currentAyah,
-                          player: AudioPlayer(),
-                          verseAudios: const [],
-                          isLiked: true,
+                          verseNumber: _currentAyah,
+                          player: _player,
                           openSheet: () {},
                           toggleAyahToLikes: () {},
                         ),
@@ -168,12 +169,12 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               _circleBtn(Icons.arrow_back_rounded, isDark, () {
-                                if (_currentAyah > 1) {
+                                if (_currentAyah > 0) {
                                   setState(() => _currentAyah--);
                                 }
                               }),
                               Text(
-                                "$_currentAyah of ${widget.surah.totalAyah}",
+                                "${_currentAyah + 1} of ${widget.surah.verses.length}",
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   color: isDark
@@ -185,7 +186,8 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                 Icons.arrow_forward_rounded,
                                 isDark,
                                 () {
-                                  if (_currentAyah < (widget.surah.totalAyah)) {
+                                  if (_currentAyah <
+                                      (widget.surah.verses.length - 1)) {
                                     setState(() => _currentAyah++);
                                   }
                                 },

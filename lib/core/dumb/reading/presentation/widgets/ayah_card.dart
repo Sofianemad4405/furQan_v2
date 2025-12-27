@@ -1,23 +1,18 @@
 import 'dart:developer';
 import 'dart:ui';
 
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:furqan/core/di/get_it_service.dart';
-import 'package:furqan/core/entities/audio_entity.dart';
-import 'package:furqan/core/entities/surah_entity.dart';
+import 'package:furqan/core/dumb/reading/domain/view_models/surah_view.dart';
 import 'package:furqan/core/entities/tafsir_entity.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
-import 'package:furqan/core/themes/theme_system.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_state.dart';
 import 'package:furqan/core/utils/constants.dart';
 import 'package:furqan/features/reading/domain/entities/tafsir_provider_entity.dart';
 import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart';
-import 'package:furqan/features/reading/presentation/widgets/tafsir_provider_tile.dart';
 import 'package:gap/gap.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:just_audio/just_audio.dart';
@@ -25,22 +20,17 @@ import 'package:just_audio/just_audio.dart';
 class AyahCard extends StatefulWidget {
   const AyahCard({
     super.key,
-    required this.surah,
-    required this.ayahNumber,
-    required this.player,
-    required this.verseAudios,
     this.openSheet,
     this.toggleAyahToLikes,
-    required this.isLiked,
+    required this.surah,
+    required this.verseNumber,
+    required this.player,
   });
-
-  final SurahEntity surah;
-  final int ayahNumber;
-  final AudioPlayer player;
-  final List<AudioEntity> verseAudios;
+  final SurahView surah;
+  final int verseNumber;
   final Function()? openSheet;
   final Function()? toggleAyahToLikes;
-  final bool isLiked;
+  final AudioPlayer player;
 
   @override
   State<AyahCard> createState() => _AyahCardState();
@@ -56,7 +46,7 @@ class _AyahCardState extends State<AyahCard> {
 
   @override
   void initState() {
-    getTafsirProviders();
+    // getTafsirProviders();
     _loadReciters();
     super.initState();
   }
@@ -74,29 +64,29 @@ class _AyahCardState extends State<AyahCard> {
   }
 
   ///get tafsir providers
-  Future<void> getTafsirProviders() async {
-    try {
-      final providers = await context.read<ReadingCubit>().getTafsirProviders();
-      setState(() {
-        tafsirProviders = providers;
-      });
-      if (providers.isNotEmpty) {
-        getVerseTafsir(providers[0].id);
-      }
-    } on Exception catch (e) {
-      log("Error getting tafsir providers: ${e.toString()}");
-    }
-  }
+  // Future<void> getTafsirProviders() async {
+  //   try {
+  //     final providers = await context.read<ReadingCubit>().getTafsirProviders();
+  //     setState(() {
+  //       tafsirProviders = providers;
+  //     });
+  //     if (providers.isNotEmpty) {
+  //       getVerseTafsir(providers[0].id);
+  //     }
+  //   } on Exception catch (e) {
+  //     log("Error getting tafsir providers: ${e.toString()}");
+  //   }
+  // }
 
   ///get verse tafsir
-  Future<VerseTafsirEntity> getVerseTafsir(int tafseerId) async {
-    final verseTafsir = await context.read<ReadingCubit>().getVerseTafsir(
-      tafseerId,
-      widget.surah.surahNo,
-      widget.ayahNumber,
-    );
-    return verseTafsir;
-  }
+  // Future<VerseTafsirEntity> getVerseTafsir(int tafseerId) async {
+  //   final verseTafsir = await context.read<ReadingCubit>().getVerseTafsir(
+  //     tafseerId,
+  //     widget.verse.,
+  //     widget.ayahNumber,
+  //   );
+  //   return verseTafsir;
+  // }
 
   // void _showReciterSheet(BuildContext context) {
   //   showModalBottomSheet(
@@ -203,231 +193,231 @@ class _AyahCardState extends State<AyahCard> {
   //   );
   // }
 
-  void _showTafsirDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(32),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(32),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-              child: Container(
-                height: 500,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface.withOpacity(0.9),
-                  borderRadius: BorderRadius.circular(32),
-                  border: Border.all(color: Colors.white.withOpacity(0.1)),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          SvgPicture.asset(
-                            "assets/svgs/bookopen-icon.svg",
-                            height: 24,
-                            width: 24,
-                            colorFilter: const ColorFilter.mode(
-                              Color(0xff72C1A6),
-                              BlendMode.srcIn,
-                            ),
-                          ),
-                          const Gap(5),
-                          Text(
-                            "reading_tafsir_ayah".tr(
-                              namedArgs: {'ayah': widget.ayahNumber.toString()},
-                            ),
-                            style: Theme.of(context).textTheme.headlineSmall,
-                          ),
-                          const Spacer(),
-                          GestureDetector(
-                            onTap: () {
-                              Navigator.pop(context);
-                            },
-                            child: const Icon(Icons.close, size: 16),
-                          ),
-                        ],
-                      ),
-                      const Gap(5),
-                      Text(
-                        "reading_explore_tafsir".tr(),
-                        style: Theme.of(context).textTheme.bodySmall,
-                        textAlign: TextAlign.center,
-                      ),
-                      const Gap(5),
-                      Container(
-                        decoration: BoxDecoration(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.surfaceContainerHighest,
-                          borderRadius: const BorderRadius.all(
-                            Radius.circular(8),
-                          ),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: Text(
-                            "reading_tafsirs_available".tr(
-                              namedArgs: {
-                                'count': tafsirProviders.length.toString(),
-                              },
-                            ),
-                            style: Theme.of(context).textTheme.titleSmall,
-                          ),
-                        ),
-                      ),
-                      const Gap(5),
-                      Expanded(
-                        child: ListView.builder(
-                          shrinkWrap: true,
-                          itemCount: tafsirProviders.length,
-                          itemBuilder: (context, index) {
-                            final tafsirProvider = tafsirProviders[index];
-                            return Padding(
-                              padding: const EdgeInsets.all(4.0),
-                              child: BlocBuilder<ThemeCubit, ThemeMode>(
-                                builder: (context, state) {
-                                  return TafsirProviderTile(
-                                    tafsirProvider: tafsirProvider,
-                                    isDark: state == ThemeMode.dark,
-                                    children: [
-                                      FutureBuilder(
-                                        future: getVerseTafsir(
-                                          tafsirProvider.id,
-                                        ),
-                                        builder: (context, snapshot) {
-                                          if (snapshot.connectionState ==
-                                              ConnectionState.waiting) {
-                                            return const Center(
-                                              child:
-                                                  CircularProgressIndicator(),
-                                            );
-                                          } else if (snapshot.hasError) {
-                                            return Text(
-                                              "Error: ${snapshot.error}",
-                                            );
-                                          } else if (!snapshot.hasData) {
-                                            return Text(
-                                              "reading_no_tafsir".tr(),
-                                            );
-                                          }
-                                          final verseTafsir = snapshot.data!;
-                                          return Container(
-                                            decoration: BoxDecoration(
-                                              color: state == ThemeMode.dark
-                                                  ? QuranAppTheme
-                                                        .tafsirSecondContainerBorderDark
-                                                  : Colors.transparent,
-                                              border: Border.all(
-                                                width: 0.2,
-                                                color: const Color(0xff9EEAC7),
-                                              ),
-                                              borderRadius:
-                                                  const BorderRadius.all(
-                                                    Radius.circular(8),
-                                                  ),
-                                            ),
-                                            child: Padding(
-                                              padding: const EdgeInsets.all(16),
-                                              child: Column(
-                                                children: [
-                                                  Row(
-                                                    children: [
-                                                      Container(
-                                                        decoration: BoxDecoration(
-                                                          borderRadius:
-                                                              const BorderRadius.all(
-                                                                Radius.circular(
-                                                                  8,
-                                                                ),
-                                                              ),
-                                                          color: const Color(
-                                                            0xff00B578,
-                                                          ).withOpacity(0.05),
-                                                          border: Border.all(
-                                                            width: 0.2,
-                                                            color: const Color(
-                                                              0xff9EEAC7,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                        child: Padding(
-                                                          padding:
-                                                              const EdgeInsets.symmetric(
-                                                                horizontal: 12,
-                                                                vertical: 4,
-                                                              ),
-                                                          child: Text(
-                                                            "${'quran_ayah'.tr()} ${widget.ayahNumber}",
-                                                            style: Theme.of(context)
-                                                                .textTheme
-                                                                .bodySmall
-                                                                ?.copyWith(
-                                                                  color: const Color(
-                                                                    0xff00B578,
-                                                                  ),
-                                                                ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                      const Spacer(),
-                                                      Text(
-                                                        "Tafseer ID: ${tafsirProvider.id}",
-                                                        style: Theme.of(context)
-                                                            .textTheme
-                                                            .bodySmall
-                                                            ?.copyWith(
-                                                              color:
-                                                                  const Color(
-                                                                    0xff00B578,
-                                                                  ),
-                                                            ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                  const Gap(10),
-                                                  Text(
-                                                    verseTafsir.text,
-                                                    style: Theme.of(context)
-                                                        .textTheme
-                                                        .bodyLarge
-                                                        ?.copyWith(
-                                                          fontFamily: "Amiri",
-                                                        ),
-                                                    // textDirection:
-                                                    //     TextDirection.,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          );
-                                        },
-                                      ),
-                                    ],
-                                  );
-                                },
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
+  // void _showTafsirDialog(BuildContext context) {
+  //   showDialog(
+  //     context: context,
+  //     builder: (context) {
+  //       return Dialog(
+  //         backgroundColor: Colors.transparent,
+  //         shape: RoundedRectangleBorder(
+  //           borderRadius: BorderRadius.circular(32),
+  //         ),
+  //         child: ClipRRect(
+  //           borderRadius: BorderRadius.circular(32),
+  //           child: BackdropFilter(
+  //             filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+  //             child: Container(
+  //               height: 500,
+  //               width: double.infinity,
+  //               decoration: BoxDecoration(
+  //                 color: Theme.of(context).colorScheme.surface.withOpacity(0.9),
+  //                 borderRadius: BorderRadius.circular(32),
+  //                 border: Border.all(color: Colors.white.withOpacity(0.1)),
+  //               ),
+  //               child: Padding(
+  //                 padding: const EdgeInsets.all(16.0),
+  //                 child: Column(
+  //                   children: [
+  //                     Row(
+  //                       children: [
+  //                         SvgPicture.asset(
+  //                           "assets/svgs/bookopen-icon.svg",
+  //                           height: 24,
+  //                           width: 24,
+  //                           colorFilter: const ColorFilter.mode(
+  //                             Color(0xff72C1A6),
+  //                             BlendMode.srcIn,
+  //                           ),
+  //                         ),
+  //                         const Gap(5),
+  //                         Text(
+  //                           "reading_tafsir_ayah".tr(
+  //                             namedArgs: {'ayah': widget.verse.surahIndex},
+  //                           ),
+  //                           style: Theme.of(context).textTheme.headlineSmall,
+  //                         ),
+  //                         const Spacer(),
+  //                         GestureDetector(
+  //                           onTap: () {
+  //                             Navigator.pop(context);
+  //                           },
+  //                           child: const Icon(Icons.close, size: 16),
+  //                         ),
+  //                       ],
+  //                     ),
+  //                     const Gap(5),
+  //                     Text(
+  //                       "reading_explore_tafsir".tr(),
+  //                       style: Theme.of(context).textTheme.bodySmall,
+  //                       textAlign: TextAlign.center,
+  //                     ),
+  //                     const Gap(5),
+  //                     Container(
+  //                       decoration: BoxDecoration(
+  //                         color: Theme.of(
+  //                           context,
+  //                         ).colorScheme.surfaceContainerHighest,
+  //                         borderRadius: const BorderRadius.all(
+  //                           Radius.circular(8),
+  //                         ),
+  //                       ),
+  //                       child: Padding(
+  //                         padding: const EdgeInsets.all(8.0),
+  //                         child: Text(
+  //                           "reading_tafsirs_available".tr(
+  //                             namedArgs: {
+  //                               'count': tafsirProviders.length.toString(),
+  //                             },
+  //                           ),
+  //                           style: Theme.of(context).textTheme.titleSmall,
+  //                         ),
+  //                       ),
+  //                     ),
+  //                     const Gap(5),
+  //                     Expanded(
+  //                       child: ListView.builder(
+  //                         shrinkWrap: true,
+  //                         itemCount: tafsirProviders.length,
+  //                         itemBuilder: (context, index) {
+  //                           final tafsirProvider = tafsirProviders[index];
+  //                           return Padding(
+  //                             padding: const EdgeInsets.all(4.0),
+  //                             child: BlocBuilder<ThemeCubit, ThemeMode>(
+  //                               builder: (context, state) {
+  //                                 return TafsirProviderTile(
+  //                                   tafsirProvider: tafsirProvider,
+  //                                   isDark: state == ThemeMode.dark,
+  //                                   children: [
+  //                                     FutureBuilder(
+  //                                       future: getVerseTafsir(
+  //                                         tafsirProvider.id,
+  //                                       ),
+  //                                       builder: (context, snapshot) {
+  //                                         if (snapshot.connectionState ==
+  //                                             ConnectionState.waiting) {
+  //                                           return const Center(
+  //                                             child:
+  //                                                 CircularProgressIndicator(),
+  //                                           );
+  //                                         } else if (snapshot.hasError) {
+  //                                           return Text(
+  //                                             "Error: ${snapshot.error}",
+  //                                           );
+  //                                         } else if (!snapshot.hasData) {
+  //                                           return Text(
+  //                                             "reading_no_tafsir".tr(),
+  //                                           );
+  //                                         }
+  //                                         final verseTafsir = snapshot.data!;
+  //                                         return Container(
+  //                                           decoration: BoxDecoration(
+  //                                             color: state == ThemeMode.dark
+  //                                                 ? QuranAppTheme
+  //                                                       .tafsirSecondContainerBorderDark
+  //                                                 : Colors.transparent,
+  //                                             border: Border.all(
+  //                                               width: 0.2,
+  //                                               color: const Color(0xff9EEAC7),
+  //                                             ),
+  //                                             borderRadius:
+  //                                                 const BorderRadius.all(
+  //                                                   Radius.circular(8),
+  //                                                 ),
+  //                                           ),
+  //                                           child: Padding(
+  //                                             padding: const EdgeInsets.all(16),
+  //                                             child: Column(
+  //                                               children: [
+  //                                                 Row(
+  //                                                   children: [
+  //                                                     Container(
+  //                                                       decoration: BoxDecoration(
+  //                                                         borderRadius:
+  //                                                             const BorderRadius.all(
+  //                                                               Radius.circular(
+  //                                                                 8,
+  //                                                               ),
+  //                                                             ),
+  //                                                         color: const Color(
+  //                                                           0xff00B578,
+  //                                                         ).withOpacity(0.05),
+  //                                                         border: Border.all(
+  //                                                           width: 0.2,
+  //                                                           color: const Color(
+  //                                                             0xff9EEAC7,
+  //                                                           ),
+  //                                                         ),
+  //                                                       ),
+  //                                                       child: Padding(
+  //                                                         padding:
+  //                                                             const EdgeInsets.symmetric(
+  //                                                               horizontal: 12,
+  //                                                               vertical: 4,
+  //                                                             ),
+  //                                                         child: Text(
+  //                                                           "${'quran_ayah'.tr()} ${widget.ayahNumber}",
+  //                                                           style: Theme.of(context)
+  //                                                               .textTheme
+  //                                                               .bodySmall
+  //                                                               ?.copyWith(
+  //                                                                 color: const Color(
+  //                                                                   0xff00B578,
+  //                                                                 ),
+  //                                                               ),
+  //                                                         ),
+  //                                                       ),
+  //                                                     ),
+  //                                                     const Spacer(),
+  //                                                     Text(
+  //                                                       "Tafseer ID: ${tafsirProvider.id}",
+  //                                                       style: Theme.of(context)
+  //                                                           .textTheme
+  //                                                           .bodySmall
+  //                                                           ?.copyWith(
+  //                                                             color:
+  //                                                                 const Color(
+  //                                                                   0xff00B578,
+  //                                                                 ),
+  //                                                           ),
+  //                                                     ),
+  //                                                   ],
+  //                                                 ),
+  //                                                 const Gap(10),
+  //                                                 Text(
+  //                                                   verseTafsir.text,
+  //                                                   style: Theme.of(context)
+  //                                                       .textTheme
+  //                                                       .bodyLarge
+  //                                                       ?.copyWith(
+  //                                                         fontFamily: "Amiri",
+  //                                                       ),
+  //                                                   // textDirection:
+  //                                                   //     TextDirection.,
+  //                                                 ),
+  //                                               ],
+  //                                             ),
+  //                                           ),
+  //                                         );
+  //                                       },
+  //                                     ),
+  //                                   ],
+  //                                 );
+  //                               },
+  //                             ),
+  //                           );
+  //                         },
+  //                       ),
+  //                     ),
+  //                   ],
+  //                 ),
+  //               ),
+  //             ),
+  //           ),
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
 
   double _getFontSize(String size) {
     switch (size) {
@@ -517,7 +507,7 @@ class _AyahCardState extends State<AyahCard> {
                       child: Row(
                         children: [
                           Text(
-                            widget.surah.surahName,
+                            widget.surah.name,
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               color: isDark
@@ -536,7 +526,10 @@ class _AyahCardState extends State<AyahCard> {
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
-                              "${widget.ayahNumber}",
+                              widget
+                                  .surah
+                                  .verses[widget.verseNumber]
+                                  .surahIndex,
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 10,
@@ -550,8 +543,10 @@ class _AyahCardState extends State<AyahCard> {
                     GestureDetector(
                       onTap: widget.toggleAyahToLikes,
                       child: Icon(
-                        widget.isLiked ? Iconsax.heart5 : Iconsax.heart,
-                        color: widget.isLiked
+                        widget.surah.verses[widget.verseNumber].isLiked
+                            ? Iconsax.heart5
+                            : Iconsax.heart,
+                        color: widget.surah.verses[widget.verseNumber].isLiked
                             ? Colors.red
                             : (isDark ? Colors.white54 : Colors.black45),
                       ),
@@ -591,8 +586,7 @@ class _AyahCardState extends State<AyahCard> {
                           ),
                           padding: const EdgeInsets.all(16.0),
                           child: Text(
-                            widget.surah.arabic1?[widget.ayahNumber - 1] ??
-                                "reading_ayah_not_found".tr(),
+                            widget.surah.verses[widget.verseNumber].arabic,
                             textAlign: TextAlign.center,
                             // textDirection: TextDirection.rtl,
                             style: TextStyle(
@@ -617,16 +611,24 @@ class _AyahCardState extends State<AyahCard> {
                     const SizedBox(width: 20),
                     GestureDetector(
                       onTap: () async {
+                        final verse = widget.surah.verses[widget.verseNumber];
+                        final audioPath = verse.audioPath;
+
+                        if (audioPath == null || audioPath.isEmpty) {
+                          log("No audio available for this verse");
+                          return;
+                        }
+
                         if (widget.player.playing) {
                           await widget.player.pause();
                         } else {
                           try {
-                            await widget.player.setUrl(
-                              widget.verseAudios[reciterId].url,
-                            );
+                            await widget.player.setUrl(audioPath);
                             await widget.player.play();
                           } catch (e) {
-                            log("${e.toString()} ${e.runtimeType}");
+                            log(
+                              "Error playing audio: ${e.toString()} ${e.runtimeType}",
+                            );
                           }
                         }
                       },
@@ -667,7 +669,7 @@ class _AyahCardState extends State<AyahCard> {
                     ),
                     const SizedBox(width: 20),
                     GestureDetector(
-                      onTap: () => _showTafsirDialog(context),
+                      onTap: () {},
                       child: Icon(
                         Icons.translate_rounded,
                         color: isDark ? Colors.white54 : Colors.black45,
@@ -688,8 +690,7 @@ class _AyahCardState extends State<AyahCard> {
                     if (!showTranslation) return const SizedBox.shrink();
 
                     return Text(
-                      widget.surah.english?[widget.ayahNumber - 1] ??
-                          "reading_translate_not_found".tr(),
+                      widget.surah.verses[widget.verseNumber].translation,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 14,

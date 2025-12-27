@@ -8,7 +8,6 @@ import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/core/dumb/home/presentation/screens/home.dart';
 import 'package:furqan/core/dumb/reading/presentation/screens/reading_landing.dart';
 import 'package:furqan/core/dumb/settings/presentation/screens/settings.dart';
-import 'package:furqan/core/dumb/stats/presentation/cubit/stats_cubit.dart';
 import 'package:furqan/core/dumb/stats/presentation/screens/stats.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/features/ai_mode/presentation/screens/ai_entrance_screen.dart';
@@ -16,8 +15,6 @@ import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/widgets/custom_nav_bar.dart';
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:furqan/features/home/presentation/widgets/app_bar.dart';
-import 'package:furqan/features/settings/presentation/cubit/settings_cubit.dart';
-import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import '../core/dumb/home/presentation/screens/daily_challenges.dart';
 
 class RootPage extends StatefulWidget {
@@ -39,31 +36,11 @@ class _RootPageState extends State<RootPage> {
   Widget _buildOffstageNavigator(int index, Widget child) {
     return Offstage(
       offstage: _currentIndex != index,
-      child: Builder(
-        builder: (outerContext) {
-          // Capture cubits from the parent MultiBlocProvider context
-          final homeCubit = outerContext.read<HomeCubit>();
-          final statsCubit = outerContext.read<StatsCubit>();
-          final settingsCubit = outerContext.read<SettingsCubit>();
-          final userProgressCubit = outerContext.read<UserProgressCubit>();
-
-          return Navigator(
-            key: _navKeys[index],
-            observers: [_RouteObserver(() => _refresh())],
-            onGenerateRoute: (settings) {
-              return MaterialPageRoute(
-                builder: (_) => MultiBlocProvider(
-                  providers: [
-                    BlocProvider.value(value: homeCubit),
-                    BlocProvider.value(value: statsCubit),
-                    BlocProvider.value(value: settingsCubit),
-                    BlocProvider.value(value: userProgressCubit),
-                  ],
-                  child: child,
-                ),
-              );
-            },
-          );
+      child: Navigator(
+        key: _navKeys[index],
+        observers: [_RouteObserver(() => _refresh())],
+        onGenerateRoute: (settings) {
+          return MaterialPageRoute(builder: (_) => child);
         },
       ),
     );
@@ -91,125 +68,117 @@ class _RootPageState extends State<RootPage> {
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(create: (context) => sl<HomeCubit>()..loadHome()),
-        BlocProvider(create: (context) => sl<StatsCubit>()),
-        BlocProvider(create: (context) => sl<SettingsCubit>()),
-        BlocProvider(create: (context) => sl<UserProgressCubit>()..load()),
-      ],
-      child: BlocBuilder<LocaleCubit, Locale>(
-        builder: (context, localeState) {
-          return Stack(
-            children: [
-              // Animated background (Shooting stars for dark, Floating particles for light)
-              const Positioned.fill(child: AnimatedBackground()),
-              // Scaffold on top
-              Scaffold(
-                backgroundColor: Colors.transparent,
-                appBar: _currentIndex == 2
-                    ? null
-                    : ModernAppBar(
-                        title: "FurQan",
-                        currentLanguage: localeState.languageCode,
-                        onLanguageChanged: (value) {
-                          log(value);
-                          context.read<LocaleCubit>().changeLocale(
-                            context,
-                            value,
-                          );
-                        },
-                      ),
-                extendBody: true,
-                body: IndexedStack(
-                  index: _currentIndex,
-                  children: [
-                    _buildOffstageNavigator(
-                      0,
-                      HomeLandingScreen(
-                        onNavigateToChallenges: () {
-                          // Get the current user progress state
-                          final homeState = context.read<HomeCubit>().state;
+    return BlocBuilder<LocaleCubit, Locale>(
+      builder: (context, localeState) {
+        return Stack(
+          children: [
+            // Animated background (Shooting stars for dark, Floating particles for light)
+            const Positioned.fill(child: AnimatedBackground()),
+            // Scaffold on top
+            Scaffold(
+              backgroundColor: Colors.transparent,
+              appBar: _currentIndex == 2
+                  ? null
+                  : ModernAppBar(
+                      title: "FurQan",
+                      currentLanguage: localeState.languageCode,
+                      onLanguageChanged: (value) {
+                        log(value);
+                        context.read<LocaleCubit>().changeLocale(
+                          context,
+                          value,
+                        );
+                      },
+                    ),
+              extendBody: true,
+              body: IndexedStack(
+                index: _currentIndex,
+                children: [
+                  _buildOffstageNavigator(
+                    0,
+                    HomeLandingScreen(
+                      onNavigateToChallenges: () {
+                        // Get the current user progress state
+                        final homeState = context.read<HomeCubit>().state;
 
-                          if (!homeState.isLoading) {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) {
-                                  return DailyChallengesScreen(
-                                    onBack: () {
-                                      Navigator.pop(context);
-                                    },
-                                  );
-                                },
-                              ),
-                            ).then((_) {
-                              // Reload home data when returning from daily challenges
-                              context.read<HomeCubit>().loadHome();
-                            });
-                          }
-                        },
-                      ),
-                    ),
-                    _buildOffstageNavigator(1, const ReadingLandingScreen()),
-                    _buildOffstageNavigator(2, const AiEntranceScreen()),
-                    _buildOffstageNavigator(3, const StatsPage()),
-                    _buildOffstageNavigator(
-                      4,
-                      SettingsScreen(
-                        toggleTheme: () {},
-                        fontSize: 'MEDIUM',
-                        onFontSizeChanged: (String p1) {},
-                      ),
-                    ),
-                  ],
-                ),
-                floatingActionButtonLocation:
-                    FloatingActionButtonLocation.centerFloat,
-                floatingActionButton: SizedBox(
-                  height: 80,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: GlassBottomNavigation(
-                      activeTab: TabType.values[_currentIndex],
-                      onTabChange: (TabType tab) {
-                        if (_currentIndex == tab.index) {
-                          // لو دوست على نفس التاب رجع للرووت
-                          _navKeys[tab.index].currentState!.popUntil(
-                            (route) => route.isFirst,
-                          );
-                        } else if (tab.index == 2) {
+                        if (!homeState.isLoading) {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
                               builder: (context) {
-                                return const AiEntranceScreen();
+                                return DailyChallengesScreen(
+                                  onBack: () {
+                                    Navigator.pop(context);
+                                  },
+                                );
                               },
                             ),
-                          );
-                        } else {
-                          setState(() {
-                            _currentIndex = tab.index;
+                          ).then((_) {
+                            // Reload home data when returning from daily challenges
+                            context.read<HomeCubit>().loadHome();
                           });
                         }
                       },
-                      currentIndex: _currentIndex,
                     ),
-                    // child: CustomBottomNavBar(
-                    //   activeTab: TabType.home,
-                    //   onTabChange: (TabType p1) {
-                    //     setState(() {
-                    //       _currentIndex = TabType.values.indexOf(p1);
-                    //     });
-                    //   },
-                    // ),
                   ),
+                  _buildOffstageNavigator(1, const ReadingLandingScreen()),
+                  _buildOffstageNavigator(2, const AiEntranceScreen()),
+                  _buildOffstageNavigator(3, const StatsPage()),
+                  _buildOffstageNavigator(
+                    4,
+                    SettingsScreen(
+                      toggleTheme: () {},
+                      fontSize: 'MEDIUM',
+                      onFontSizeChanged: (String p1) {},
+                    ),
+                  ),
+                ],
+              ),
+              floatingActionButtonLocation:
+                  FloatingActionButtonLocation.centerFloat,
+              floatingActionButton: SizedBox(
+                height: 80,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: GlassBottomNavigation(
+                    activeTab: TabType.values[_currentIndex],
+                    onTabChange: (TabType tab) {
+                      if (_currentIndex == tab.index) {
+                        // لو دوست على نفس التاب رجع للرووت
+                        _navKeys[tab.index].currentState!.popUntil(
+                          (route) => route.isFirst,
+                        );
+                      } else if (tab.index == 2) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) {
+                              return const AiEntranceScreen();
+                            },
+                          ),
+                        );
+                      } else {
+                        setState(() {
+                          _currentIndex = tab.index;
+                        });
+                      }
+                    },
+                    currentIndex: _currentIndex,
+                  ),
+                  // child: CustomBottomNavBar(
+                  //   activeTab: TabType.home,
+                  //   onTabChange: (TabType p1) {
+                  //     setState(() {
+                  //       _currentIndex = TabType.values.indexOf(p1);
+                  //     });
+                  //   },
+                  // ),
                 ),
               ),
-            ],
-          );
-        },
-      ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
