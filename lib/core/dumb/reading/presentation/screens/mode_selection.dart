@@ -1,11 +1,12 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
-import 'package:furqan/core/di/get_it_service.dart';
-import 'package:furqan/core/dumb/reading/domain/view_models/surah_view.dart';
-import 'package:furqan/core/dumb/reading/presentation/screens/listening_session.dart';
+import 'package:furqan/core/dumb/reading/data/enums/enums.dart';
+import 'package:furqan/core/dumb/reading/presentation/cubit/reading_cubit.dart';
+import 'package:furqan/core/dumb/reading/presentation/cubit/reading_state.dart';
 import 'package:furqan/core/dumb/reading/presentation/screens/reading_session.dart';
-import 'package:furqan/core/entities/surah_entity.dart';
-import 'package:furqan/features/reading/domain/reading_repo.dart';
 
 enum ModeType { reading, listening, pages }
 
@@ -23,19 +24,14 @@ class ModeSelectionScreen extends StatefulWidget {
 }
 
 class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
-  SurahEntity? surah;
   @override
   void initState() {
     super.initState();
-    _getSurah(widget.surahNumber);
-  }
 
-  void _getSurah(int no) {
-    final readingRepo = sl<ReadingRepo>();
-    readingRepo.getSurahWithAudioAndTranslation(no).then((value) {
-      setState(() {
-        surah = value;
-      });
+    final surahIndex = widget.surahNumber.toString().padLeft(3, '0');
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<ReadingCubit>().loadSurah(surahIndex);
     });
   }
 
@@ -48,95 +44,115 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
       body: Stack(
         children: [
           const Positioned.fill(child: AnimatedBackground()),
-          surah == null
-              ? const Center(
+          BlocBuilder<ReadingCubit, ReadingState>(
+            builder: (context, state) {
+              if (state.status == ReadingStatus.loading) {
+                return const Center(
                   child: CircularProgressIndicator(color: Color(0xFF059669)),
-                )
-              : SafeArea(
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 90),
+                );
+              }
 
-                      // Question prompt
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
-                        child: Column(
-                          children: [
-                            Text(
-                              "How do you want to read",
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.w500,
-                                color: isDark
-                                    ? Colors.grey[400]
-                                    : Colors.grey[700],
-                              ),
+              if (state.status == ReadingStatus.error) {
+                log("error ${state.errorMessage}");
+                return Center(
+                  child: Text(
+                    'Error: ${state.errorMessage}',
+                    style: TextStyle(
+                      color: isDark ? Colors.white : Colors.black,
+                    ),
+                  ),
+                );
+              }
+
+              if (state.status != ReadingStatus.loaded || state.surah == null) {
+                return const SizedBox.shrink();
+              }
+
+              // final surah = state.surah!; // No longer needed directly here
+
+              return SafeArea(
+                child: Column(
+                  children: [
+                    const SizedBox(height: 90),
+
+                    // Question prompt
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Column(
+                        children: [
+                          Text(
+                            "How do you want to read",
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w500,
+                              color: isDark
+                                  ? Colors.grey[400]
+                                  : Colors.grey[700],
                             ),
-                            const SizedBox(height: 8),
-                            Text(
-                              widget.surahName,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 32,
-                                fontWeight: FontWeight.bold,
-                                color: isDark ? Colors.white : Colors.black,
-                              ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            widget.surahName,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 32,
+                              fontWeight: FontWeight.bold,
+                              color: isDark ? Colors.white : Colors.black,
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
+                    ),
 
-                      // Centered mode cards
-                      Expanded(
-                        child: Center(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 24),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                _buildModeCard(
-                                  context: context,
-                                  mode: ModeType.reading,
-                                  title: "Reading Mode",
-                                  subtitle:
-                                      "Read ayah by ayah with translation",
-                                  surah: surah!,
-                                  icon: Icons.menu_book_rounded,
-                                  highlight: false,
-                                  isDark: isDark,
-                                ),
-                                const SizedBox(height: 16),
-                                _buildModeCard(
-                                  context: context,
-                                  mode: ModeType.listening,
-                                  title: "Listening Mode",
-                                  subtitle: "Listen to beautiful recitations",
-                                  surah: surah!,
-                                  icon: Icons.headphones_rounded,
-                                  highlight: false,
-                                  isDark: isDark,
-                                ),
-                                const SizedBox(height: 16),
-                                _buildModeCard(
-                                  context: context,
-                                  mode: ModeType.pages,
-                                  title: "Pages Mode",
-                                  subtitle: "Read traditional Mushaf pages",
-                                  surah: surah!,
-                                  icon: Icons.auto_stories_rounded,
-                                  highlight: false,
-                                  isDark: isDark,
-                                ),
-                              ],
-                            ),
+                    // Centered mode cards
+                    Expanded(
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _buildModeCard(
+                                context: context,
+                                mode: ModeType.reading,
+                                title: "Reading Mode",
+                                subtitle: "Read ayah by ayah with translation",
+                                icon: Icons.menu_book_rounded,
+                                highlight: false,
+                                isDark: isDark,
+                              ),
+                              const SizedBox(height: 16),
+                              _buildModeCard(
+                                context: context,
+                                mode: ModeType.listening,
+                                title: "Listening Mode",
+                                subtitle: "Listen to beautiful recitations",
+                                icon: Icons.headphones_rounded,
+                                highlight: false,
+                                isDark: isDark,
+                              ),
+                              const SizedBox(height: 16),
+                              _buildModeCard(
+                                context: context,
+                                mode: ModeType.pages,
+                                title: "Pages Mode",
+                                subtitle: "Read traditional Mushaf pages",
+                                icon: Icons.auto_stories_rounded,
+                                highlight: false,
+                                isDark: isDark,
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                      const SizedBox(height: 100), // Space for bottom nav
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 100), // Space for bottom nav
+                  ],
                 ),
+              );
+            },
+          ),
 
           // Floating back button
           Positioned(
@@ -174,7 +190,6 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
     required BuildContext context,
     required ModeType mode,
     required String title,
-    required SurahView surah,
     required String subtitle,
     required IconData icon,
     required bool highlight,
@@ -182,20 +197,25 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
   }) {
     return InkWell(
       onTap: () {
+        final state = context.read<ReadingCubit>().state;
+        if (state.surah == null) return;
+
         if (mode == ModeType.reading) {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => ReadingSessionScreen(surah: surah),
+              builder: (_) =>
+                  ReadingSessionScreen(surahIndex: widget.surahNumber),
             ),
           );
         } else if (mode == ModeType.listening) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => ListeningSessionScreen(surah: surah),
-            ),
-          );
+          // TODO: Navigate to listening session
+          // Navigator.push(
+          //   context,
+          //   MaterialPageRoute(
+          //     builder: (_) => ListeningSessionScreen(),
+          //   ),
+          // );
         }
       },
       child: Container(
