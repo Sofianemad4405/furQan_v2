@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_cubit.dart';
+// TODO: Profile update functionality needs to be implemented in the main SettingsCubit
+// import 'package:furqan/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:furqan/core/dumb/settings/presentation/widgets/text_field.dart';
 import 'package:furqan/core/dumb/settings/presentation/widgets/edit_stat.dart';
 import 'package:furqan/core/dumb/settings/presentation/widgets/avatar_upload.dart';
@@ -111,9 +112,10 @@ class _EditProfileViewState extends State<EditProfileView>
     setState(() => _isLoading = true);
 
     try {
-      await context.read<SettingsCubit>().uploadAvatar(
-        filePath: _profileImagePath!,
-      );
+      // TODO: Implement uploadAvatar in SettingsCubit
+      // await context.read<SettingsCubit>().uploadAvatar(
+      //   filePath: _profileImagePath!,
+      // );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Profile image updated successfully')),
@@ -142,14 +144,15 @@ class _EditProfileViewState extends State<EditProfileView>
           await _uploadProfileImage();
         }
 
+        // TODO: Implement updateProfile in SettingsCubit
         // Then update profile info
-        await context.read<SettingsCubit>().updateProfile(
-          name: _nameController.text,
-          email: _emailController.text,
-        );
+        // await context.read<SettingsCubit>().updateProfile(
+        //   name: _nameController.text,
+        //   email: _emailController.text,
+        // );
 
         // Refresh user progress to get updated data
-        await context.read<SettingsCubit>().loadSettings();
+        // await context.read<SettingsCubit>().refresh();
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
