@@ -1,0 +1,9 @@
+import '../entities/surah.dart';
+import '../entities/verse_audio.dart';
+import '../entities/surah_meta.dart';
+
+abstract class ReadingRepository {
+  Future<Surah> getSurah(String surahIndex);
+  Future<VerseAudio> getVerseAudio(String surahIndex, int verseNumber);
+  Future<List<SurahMeta>> getAllSurahMeta();
+}

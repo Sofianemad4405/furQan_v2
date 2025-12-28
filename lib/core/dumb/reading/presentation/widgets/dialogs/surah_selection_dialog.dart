@@ -2,7 +2,9 @@ import 'dart:developer';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:furqan/core/dumb/reading/data/models/surahs/surah_meta.dart';
+import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/dumb/reading/data/data_source/local/reading_local_data_source.dart';
+import 'package:furqan/core/dumb/reading/domain/entities/surah_meta.dart';
 import 'package:furqan/core/dumb/reading/presentation/screens/mode_selection.dart';
 
 class SurahSelectionDialog extends StatefulWidget {
@@ -16,6 +18,7 @@ class SurahSelectionDialog extends StatefulWidget {
 class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
   String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
+  final readingRepo = sl<ReadingLocalDataSource>();
 
   List<SurahMeta> get _filteredSurahs {
     if (_searchQuery.isEmpty) return widget.surahs;
@@ -435,7 +438,7 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
                                                   ),
                                                   const SizedBox(width: 4),
                                                   Text(
-                                                    "${surah.ayahCount} Ayahs",
+                                                    "${surah.count} Ayahs",
                                                     style: TextStyle(
                                                       fontSize: 10,
                                                       color: isDark

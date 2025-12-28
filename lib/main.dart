@@ -12,7 +12,8 @@ import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:furqan/features/home/presentation/screens/prayer_times/presentation/cubit/prayer_times_cubit.dart';
-import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart';
+import 'package:furqan/core/dumb/reading/presentation/cubit/reading_cubit.dart'
+    as new_reading;
 import 'package:furqan/features/reading/domain/entities/surah_base_entity.dart';
 import 'package:furqan/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -52,9 +53,9 @@ Future<void> main() async {
 
           // Auth cubit
           BlocProvider(create: (context) => sl<AuthCubit>()),
-
-          // Feature cubits - available globally to all screens
-          BlocProvider(create: (context) => sl<ReadingCubit>()),
+          BlocProvider<new_reading.ReadingCubit>(
+            create: (context) => sl<new_reading.ReadingCubit>(),
+          ),
           BlocProvider(create: (context) => sl<PrayerTimesCubit>()),
           BlocProvider(create: (context) => sl<HomeCubit>()..loadHome()),
           BlocProvider(create: (context) => sl<StatsCubit>()),

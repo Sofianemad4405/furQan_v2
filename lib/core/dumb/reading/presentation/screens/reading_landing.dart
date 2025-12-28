@@ -1,8 +1,10 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/di/get_it_service.dart';
-import 'package:furqan/core/dumb/reading/data/models/surahs/surah_meta.dart';
-import 'package:furqan/core/dumb/reading/data/repos/surahs/abstract/surah_meta_repo.dart';
+import 'package:furqan/core/dumb/reading/domain/entities/surah_meta.dart';
+import 'package:furqan/core/dumb/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
 import 'package:furqan/core/dumb/reading/presentation/widgets/dialogs/surah_selection_dialog.dart';
 
 class ReadingLandingScreen extends StatefulWidget {
@@ -21,8 +23,10 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
   }
 
   void _getSurahs() async {
-    final surahMetaRepo = sl<SurahMetaRepo>();
-    surahs = await surahMetaRepo.getAllSurahs();
+    final getAllSurahMetaUseCase = sl<GetAllSurahMetaUseCase>();
+    surahs = await getAllSurahMetaUseCase();
+    log("sofiaa $surahs");
+    setState(() {});
   }
 
   @override

@@ -4,15 +4,16 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/di/get_it_service.dart';
-import 'package:furqan/core/dumb/reading/domain/view_models/surah_view.dart';
+import 'package:furqan/core/dumb/reading/presentation/widgets/verse_audio_highlight.dart';
 import 'package:furqan/core/entities/tafsir_entity.dart';
+import 'package:furqan/core/dumb/reading/presentation/cubit/reading_cubit.dart';
+import 'package:furqan/core/dumb/reading/presentation/cubit/reading_state.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_state.dart';
 import 'package:furqan/core/utils/constants.dart';
 import 'package:furqan/features/reading/domain/entities/tafsir_provider_entity.dart';
-import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart';
 import 'package:gap/gap.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:just_audio/just_audio.dart';
@@ -22,15 +23,15 @@ class AyahCard extends StatefulWidget {
     super.key,
     this.openSheet,
     this.toggleAyahToLikes,
-    required this.surah,
     required this.verseNumber,
     required this.player,
+    required this.surahIndex,
   });
-  final SurahView surah;
   final int verseNumber;
   final Function()? openSheet;
   final Function()? toggleAyahToLikes;
   final AudioPlayer player;
+  final int surahIndex;
 
   @override
   State<AyahCard> createState() => _AyahCardState();
@@ -47,20 +48,13 @@ class _AyahCardState extends State<AyahCard> {
   @override
   void initState() {
     // getTafsirProviders();
-    _loadReciters();
+    // _loadReciters(); // TODO: Implement reciters in new architecture
     super.initState();
   }
 
   Future<void> setCurrentReciter(String reciter) async {
     currentReciter = reciter;
     setState(() {});
-  }
-
-  ///load reciters
-  Future<void> _loadReciters() async {
-    reciters = await context.read<ReadingCubit>().getAvailableReciters();
-    currentReciter = reciters.keys.first;
-    reciterId = sl<Prefs>().readingModeDefaultReciter;
   }
 
   ///get tafsir providers
@@ -465,247 +459,238 @@ class _AyahCardState extends State<AyahCard> {
   Widget build(BuildContext context) {
     final isDark = context.watch<ThemeCubit>().isDarkMood();
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 24),
-      constraints: BoxConstraints(
-        minHeight: MediaQuery.of(context).size.height * 0.4,
-      ),
-      decoration: BoxDecoration(
-        color: isDark
-            ? const Color(0xFF0F172A).withOpacity(0.6)
-            : Colors.white.withOpacity(0.8),
-        borderRadius: BorderRadius.circular(32),
-        border: Border.all(
-          color: isDark ? Colors.white.withOpacity(0.1) : Colors.white,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
+    return BlocBuilder<ReadingCubit, ReadingState>(
+      builder: (context, state) {
+        log(
+          '🟡 AyahCard build: verseNumber=${widget.verseNumber}, surah=${state.surah?.index}, verses=${state.surah?.verses.length}',
+        );
+
+        if (state.surah == null ||
+            widget.verseNumber < 0 || // Check for negative index
+            widget.verseNumber >= state.surah!.verses.length) {
+          log(
+            '🔴 AyahCard: Invalid index! verseNumber=${widget.verseNumber}, length=${state.surah?.verses.length}',
+          );
+          return const SizedBox.shrink();
+        }
+
+        final surah = state.surah!;
+        final verse = surah.verses[widget.verseNumber];
+
+        return Container(
+          margin: const EdgeInsets.symmetric(horizontal: 24),
+          constraints: BoxConstraints(
+            minHeight: MediaQuery.of(context).size.height * 0.4,
           ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(32),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              children: [
-                // Header
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          decoration: BoxDecoration(
+            color: isDark
+                ? const Color(0xFF0F172A).withOpacity(0.6)
+                : Colors.white.withOpacity(0.8),
+            borderRadius: BorderRadius.circular(32),
+            border: Border.all(
+              color: isDark ? Colors.white.withOpacity(0.1) : Colors.white,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(32),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
                   children: [
-                    Icon(
-                      Icons.share_outlined,
-                      color: isDark ? Colors.white54 : Colors.black45,
-                    ),
-                    GestureDetector(
-                      onTap: widget.openSheet,
-                      child: Row(
-                        children: [
-                          Text(
-                            widget.surah.name,
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: isDark
-                                  ? const Color(0xff56D4A6)
-                                  : const Color(0xff1D6E58),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF059669),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              widget
-                                  .surah
-                                  .verses[widget.verseNumber]
-                                  .surahIndex,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
+                    // Header
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Icon(
+                          Icons.share_outlined,
+                          color: isDark ? Colors.white54 : Colors.black45,
+                        ),
+                        GestureDetector(
+                          onTap: widget.openSheet,
+                          child: Row(
+                            children: [
+                              Text(
+                                surah.name,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: isDark
+                                      ? const Color(0xff56D4A6)
+                                      : const Color(0xff1D6E58),
+                                ),
                               ),
-                            ),
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF059669),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  "${widget.surahIndex}",
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
+                        ),
+                        GestureDetector(
+                          onTap: widget.toggleAyahToLikes,
+                          child: Icon(
+                            verse.isLiked ? Iconsax.heart5 : Iconsax.heart,
+                            color: verse.isLiked
+                                ? Colors.red
+                                : (isDark ? Colors.white54 : Colors.black45),
+                          ),
+                        ),
+                      ],
                     ),
-                    GestureDetector(
-                      onTap: widget.toggleAyahToLikes,
-                      child: Icon(
-                        widget.surah.verses[widget.verseNumber].isLiked
-                            ? Iconsax.heart5
-                            : Iconsax.heart,
-                        color: widget.surah.verses[widget.verseNumber].isLiked
-                            ? Colors.red
-                            : (isDark ? Colors.white54 : Colors.black45),
-                      ),
+                    const Gap(20),
+                    // Verse Text with Animated Audio Sync
+                    VerseAudioHighlight(
+                      player: widget.player,
+                      verseText: verse.text,
+                      isDark: isDark,
                     ),
-                  ],
-                ),
-                const Gap(40),
-                // Verse Text
-                StreamBuilder<PlayerState>(
-                  stream: widget.player.playerStateStream,
-                  builder: (context, snapshot) {
-                    final state = snapshot.data;
-                    final playing = state?.playing ?? false;
-                    final buffering =
-                        state?.processingState == ProcessingState.buffering;
-                    final completed =
-                        state?.processingState == ProcessingState.completed;
+                    const Gap(20),
+                    // Controls
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _buildReciterAvatar(),
+                        const SizedBox(width: 20),
+                        GestureDetector(
+                          onTap: () async {
+                            // Get audio from cubit
+                            final verseAudio = await context
+                                .read<ReadingCubit>()
+                                .getVerseAudio(surah.index, widget.verseNumber);
 
-                    return BlocBuilder<UserProgressCubit, UserProgressState>(
+                            if (verseAudio == null || verseAudio.path.isEmpty) {
+                              log("No audio available for this verse");
+                              return;
+                            }
+
+                            final processingState =
+                                widget.player.processingState;
+
+                            if (widget.player.playing) {
+                              // Pause the audio
+                              await widget.player.pause();
+                            } else if (processingState ==
+                                    ProcessingState.completed ||
+                                processingState == ProcessingState.idle) {
+                              // Audio completed or not loaded yet - need to set the asset
+                              try {
+                                await widget.player.setAsset(verseAudio.path);
+                                await widget.player.play();
+                              } catch (e) {
+                                log(
+                                  "Error playing audio: ${e.toString()} ${e.runtimeType}",
+                                );
+                              }
+                            } else {
+                              // Audio is paused - just resume
+                              try {
+                                await widget.player.play();
+                              } catch (e) {
+                                log(
+                                  "Error resuming audio: ${e.toString()} ${e.runtimeType}",
+                                );
+                              }
+                            }
+                          },
+                          child: StreamBuilder<PlayerState>(
+                            stream: widget.player.playerStateStream,
+                            builder: (context, snapshot) {
+                              final state = snapshot.data;
+                              final playing = state?.playing ?? false;
+                              final completed =
+                                  state?.processingState ==
+                                  ProcessingState.completed;
+
+                              return Container(
+                                width: 56,
+                                height: 56,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF059669),
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: const Color(
+                                        0xFF059669,
+                                      ).withOpacity(0.4),
+                                      blurRadius: 10,
+                                    ),
+                                  ],
+                                ),
+                                child: Icon(
+                                  (playing && !completed)
+                                      ? Icons.pause_rounded
+                                      : Icons.play_arrow_rounded,
+                                  color: Colors.white,
+                                  size: 32,
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 20),
+                        GestureDetector(
+                          onTap: () {},
+                          child: Icon(
+                            Icons.translate_rounded,
+                            color: isDark ? Colors.white54 : Colors.black45,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Divider(color: isDark ? Colors.white10 : Colors.black12),
+                    const SizedBox(height: 8),
+                    // Translation
+                    BlocBuilder<UserProgressCubit, UserProgressState>(
                       builder: (context, state) {
-                        double fontSize = 24.0;
-                        String fontFamily = "Amiri";
-
+                        bool showTranslation = true;
                         if (!state.isLoading) {
-                          fontSize = _getFontSize(sl<Prefs>().fontSize);
-                          fontFamily = sl<Prefs>().arabicFont;
+                          showTranslation = sl<Prefs>().showTranslation;
                         }
+                        if (!showTranslation) return const SizedBox.shrink();
 
-                        return Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
-                            color: (playing && !buffering && !completed)
-                                ? (isDark
-                                      ? const Color(0xff005C47)
-                                      : const Color(0xff9DEACA))
-                                : Colors.transparent,
-                          ),
-                          padding: const EdgeInsets.all(16.0),
-                          child: Text(
-                            widget.surah.verses[widget.verseNumber].arabic,
-                            textAlign: TextAlign.center,
-                            // textDirection: TextDirection.rtl,
-                            style: TextStyle(
-                              fontFamily: fontFamily,
-                              fontSize: fontSize,
-                              height: 1.8,
-                              fontWeight: FontWeight.bold,
-                              color: isDark ? Colors.white : Colors.black,
-                            ),
+                        return Text(
+                          verse.translation, // Display English translation
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: isDark
+                                ? Colors.blueGrey[200]
+                                : Colors.blueGrey[600],
                           ),
                         );
                       },
-                    );
-                  },
-                ),
-                const Gap(40),
-                // Controls
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _buildReciterAvatar(),
-                    const SizedBox(width: 20),
-                    GestureDetector(
-                      onTap: () async {
-                        final verse = widget.surah.verses[widget.verseNumber];
-                        final audioPath = verse.audioPath;
-
-                        if (audioPath == null || audioPath.isEmpty) {
-                          log("No audio available for this verse");
-                          return;
-                        }
-
-                        if (widget.player.playing) {
-                          await widget.player.pause();
-                        } else {
-                          try {
-                            await widget.player.setUrl(audioPath);
-                            await widget.player.play();
-                          } catch (e) {
-                            log(
-                              "Error playing audio: ${e.toString()} ${e.runtimeType}",
-                            );
-                          }
-                        }
-                      },
-                      child: StreamBuilder<PlayerState>(
-                        stream: widget.player.playerStateStream,
-                        builder: (context, snapshot) {
-                          final state = snapshot.data;
-                          final playing = state?.playing ?? false;
-                          final completed =
-                              state?.processingState ==
-                              ProcessingState.completed;
-
-                          return Container(
-                            width: 56,
-                            height: 56,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF059669),
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(
-                                    0xFF059669,
-                                  ).withOpacity(0.4),
-                                  blurRadius: 10,
-                                ),
-                              ],
-                            ),
-                            child: Icon(
-                              (playing && !completed)
-                                  ? Icons.pause_rounded
-                                  : Icons.play_arrow_rounded,
-                              color: Colors.white,
-                              size: 32,
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 20),
-                    GestureDetector(
-                      onTap: () {},
-                      child: Icon(
-                        Icons.translate_rounded,
-                        color: isDark ? Colors.white54 : Colors.black45,
-                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
-                Divider(color: isDark ? Colors.white10 : Colors.black12),
-                const SizedBox(height: 16),
-                // Translation
-                BlocBuilder<UserProgressCubit, UserProgressState>(
-                  builder: (context, state) {
-                    bool showTranslation = true;
-                    if (!state.isLoading) {
-                      showTranslation = sl<Prefs>().showTranslation;
-                    }
-                    if (!showTranslation) return const SizedBox.shrink();
-
-                    return Text(
-                      widget.surah.verses[widget.verseNumber].translation,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: isDark
-                            ? Colors.blueGrey[200]
-                            : Colors.blueGrey[600],
-                      ),
-                    );
-                  },
-                ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
