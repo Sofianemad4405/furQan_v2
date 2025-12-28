@@ -1,6 +1,18 @@
 import 'package:furqan/core/dumb/home/data/repo/home_repo_abstract.dart';
 import 'package:furqan/core/dumb/home/domain/repo/home_repo_impl.dart';
 import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
+import 'package:furqan/core/dumb/reading/data/data_source/local/reading_local_data_source.dart';
+import 'package:furqan/core/dumb/reading/data/data_source/local/reading_local_data_source_impl.dart';
+import 'package:furqan/core/dumb/reading/data/data_source/remote/liked_ayahs_remote_data_source.dart';
+import 'package:furqan/core/dumb/reading/data/data_source/remote/liked_ayahs_remote_data_source_impl.dart';
+import 'package:furqan/core/dumb/reading/data/repos/reading_repo_impl.dart';
+import 'package:furqan/core/dumb/reading/domain/repo/reading_repo.dart';
+import 'package:furqan/core/dumb/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
+import 'package:furqan/core/dumb/reading/domain/repo/use_cases/get_surah_use_case.dart';
+import 'package:furqan/core/dumb/reading/domain/repo/use_cases/get_verse_audio_usecase.dart';
+import 'package:furqan/core/dumb/reading/domain/repo/use_cases/toggle_verse_like_usecase.dart';
+import 'package:furqan/core/dumb/reading/presentation/cubit/reading_cubit.dart'
+    as new_reading;
 import 'package:furqan/core/dumb/stats/data/repo/stats_repo_impl.dart';
 import 'package:furqan/core/dumb/stats/domain/repo/stats_repo.dart';
 import 'package:furqan/core/dumb/stats/presentation/cubit/stats_cubit.dart';
@@ -40,6 +52,7 @@ import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
 import 'package:furqan/core/user_progress/data/user_progress_repo_impl.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:get_it/get_it.dart';
+import 'package:hive/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -92,6 +105,38 @@ Future<void> init() async {
   sl.registerLazySingleton<StatsRepository>(
     () => StatsRepositoryImpl(sl<SupabaseClient>()),
   );
+  sl.registerLazySingleton<Box<bool>>(() => sl<Box<bool>>());
+  sl.registerLazySingleton<ReadingLocalDataSource>(
+    () => ReadingLocalDataSourceImpl(),
+  );
+
+  sl.registerLazySingleton<LikedAyahsRemoteDataSource>(
+    () => LikedAyahsRemoteDataSourceImpl(sl<SupabaseClient>()),
+  );
+
+  sl.registerLazySingleton<ReadingRepository>(
+    () => ReadingRepositoryImpl(
+      localDataSource: sl<ReadingLocalDataSource>(),
+      remoteDataSource: sl<LikedAyahsRemoteDataSource>(),
+    ),
+  );
+
+  // Reading Use Cases
+  sl.registerLazySingleton<GetSurahUseCase>(
+    () => GetSurahUseCase(sl<ReadingRepository>()),
+  );
+
+  sl.registerLazySingleton<GetVerseAudioUseCase>(
+    () => GetVerseAudioUseCase(sl<ReadingRepository>()),
+  );
+
+  sl.registerLazySingleton<GetAllSurahMetaUseCase>(
+    () => GetAllSurahMetaUseCase(sl<ReadingRepository>()),
+  );
+
+  sl.registerLazySingleton<ToggleVerseLikeUseCase>(
+    () => ToggleVerseLikeUseCase(sl<LikedAyahsRemoteDataSource>()),
+  );
 
   // Chat repositories
   sl.registerLazySingleton<DataChatRepoAbstract>(() => DataChatRepoImpl());
@@ -111,6 +156,15 @@ Future<void> init() async {
 
   // Cubits (that don't depend on Prefs or SharedPreferences)
   sl.registerLazySingleton<ReadingCubit>(() => ReadingCubit(sl<ReadingRepo>()));
+
+  // New Reading Cubit with clean architecture
+  sl.registerFactory<new_reading.ReadingCubit>(
+    () => new_reading.ReadingCubit(
+      getSurahUseCase: sl<GetSurahUseCase>(),
+      getVerseAudioUseCase: sl<GetVerseAudioUseCase>(),
+      toggleVerseLikeUseCase: sl<ToggleVerseLikeUseCase>(),
+    ),
+  );
   sl.registerLazySingleton<AuthCubit>(() => AuthCubit());
 
   // Chat cubit - factory to get fresh instances

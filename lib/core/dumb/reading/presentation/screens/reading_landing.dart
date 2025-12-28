@@ -1,9 +1,11 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/dumb/reading/domain/entities/surah_meta.dart';
+import 'package:furqan/core/dumb/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
 import 'package:furqan/core/dumb/reading/presentation/widgets/dialogs/surah_selection_dialog.dart';
-import 'package:furqan/features/reading/domain/entities/surah_base_entity.dart';
-import 'package:furqan/features/reading/domain/reading_repo.dart';
 
 class ReadingLandingScreen extends StatefulWidget {
   const ReadingLandingScreen({super.key});
@@ -13,7 +15,7 @@ class ReadingLandingScreen extends StatefulWidget {
 }
 
 class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
-  List<SurahBaseEntity> surahs = [];
+  List<SurahMeta> surahs = [];
   @override
   void initState() {
     super.initState();
@@ -21,8 +23,10 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
   }
 
   void _getSurahs() async {
-    final readingRepo = sl<ReadingRepo>();
-    surahs = await readingRepo.getSurahs();
+    final getAllSurahMetaUseCase = sl<GetAllSurahMetaUseCase>();
+    surahs = await getAllSurahMetaUseCase();
+    log("sofiaa $surahs");
+    setState(() {});
   }
 
   @override
@@ -141,7 +145,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
     );
   }
 
-  void _showSurahDialog(BuildContext context, List<SurahBaseEntity> surahs) {
+  void _showSurahDialog(BuildContext context, List<SurahMeta> surahs) {
     showGeneralDialog(
       context: context,
       barrierDismissible: true,
