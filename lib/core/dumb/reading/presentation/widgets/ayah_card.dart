@@ -575,11 +575,18 @@ class _AyahCardState extends State<AyahCard> {
                         _buildReciterAvatar(),
                         const SizedBox(width: 20),
                         GestureDetector(
+                          behavior: HitTestBehavior.opaque,
                           onTap: () async {
+                            log(
+                              "🎵 Play button tapped! Verse: ${widget.verseNumber}",
+                            );
+
                             // Get audio from cubit
                             final verseAudio = await context
                                 .read<ReadingCubit>()
                                 .getVerseAudio(surah.index, widget.verseNumber);
+
+                            log("🎵 Got verseAudio: $verseAudio");
 
                             if (verseAudio == null || verseAudio.path.isEmpty) {
                               log("No audio available for this verse");
@@ -588,6 +595,9 @@ class _AyahCardState extends State<AyahCard> {
 
                             final processingState =
                                 widget.player.processingState;
+                            log(
+                              "🎵 Audio path: ${verseAudio.path}, processingState: $processingState",
+                            );
 
                             if (widget.player.playing) {
                               // Pause the audio
@@ -595,9 +605,13 @@ class _AyahCardState extends State<AyahCard> {
                             } else if (processingState ==
                                     ProcessingState.completed ||
                                 processingState == ProcessingState.idle) {
-                              // Audio completed or not loaded yet - need to set the asset
+                              // Audio completed or not loaded yet - need to load the file
                               try {
-                                await widget.player.setAsset(verseAudio.path);
+                                log("🎵 Loading audio file...");
+                                await widget.player.setFilePath(
+                                  verseAudio.path,
+                                );
+                                log("🎵 Playing audio...");
                                 await widget.player.play();
                               } catch (e) {
                                 log(

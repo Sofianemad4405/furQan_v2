@@ -1,10 +1,16 @@
+import 'dart:io';
+
 import 'package:furqan/core/dumb/home/data/repo/home_repo_abstract.dart';
 import 'package:furqan/core/dumb/home/domain/repo/home_repo_impl.dart';
 import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
+import 'package:furqan/core/dumb/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
+import 'package:furqan/core/dumb/reading/data/data_source/cashing/reading_cashe_data_source_impl.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/local/reading_local_data_source.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/local/reading_local_data_source_impl.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/remote/liked_ayahs_remote_data_source.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/remote/liked_ayahs_remote_data_source_impl.dart';
+import 'package:furqan/core/dumb/reading/data/data_source/remote/reading_remote_data_source_abstract.dart';
+import 'package:furqan/core/dumb/reading/data/data_source/remote/reading_remote_data_sourcec_impl.dart';
 import 'package:furqan/core/dumb/reading/data/repos/reading_repo_impl.dart';
 import 'package:furqan/core/dumb/reading/domain/repo/reading_repo.dart';
 import 'package:furqan/core/dumb/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
@@ -109,6 +115,15 @@ Future<void> init() async {
   sl.registerLazySingleton<ReadingLocalDataSource>(
     () => ReadingLocalDataSourceImpl(),
   );
+  sl.registerLazySingleton<ReadingRemoteDataSource>(
+    () => ReadingRemoteDataSourceImpl(sl<SupabaseClient>()),
+  );
+  sl.registerLazySingleton<Directory>(
+    () => Directory("/storage/emulated/0/Download"),
+  );
+  sl.registerLazySingleton<ReadingCacheDataSource>(
+    () => ReadingCacheDataSourceImpl(sl<Directory>()),
+  );
 
   sl.registerLazySingleton<LikedAyahsRemoteDataSource>(
     () => LikedAyahsRemoteDataSourceImpl(sl<SupabaseClient>()),
@@ -117,7 +132,8 @@ Future<void> init() async {
   sl.registerLazySingleton<ReadingRepository>(
     () => ReadingRepositoryImpl(
       localDataSource: sl<ReadingLocalDataSource>(),
-      remoteDataSource: sl<LikedAyahsRemoteDataSource>(),
+      remoteDataSource: sl<ReadingRemoteDataSource>(),
+      cacheDataSource: sl<ReadingCacheDataSource>(),
     ),
   );
 
