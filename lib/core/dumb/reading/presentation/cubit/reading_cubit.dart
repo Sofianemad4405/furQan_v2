@@ -27,16 +27,19 @@ class ReadingCubit extends Cubit<ReadingState> {
       '🔵 Current state BEFORE: index=${state.currentVerseIndex}, surah=${state.surah?.index}',
     );
 
-    // 🔴 DON'T clear surah here (avoid UI crash)
+    // 🔴 Clear old surah when loading new one to prevent showing stale data
     emit(
       state.copyWith(
         status: ReadingStatus.loading,
         currentVerseIndex: 0,
         errorMessage: null,
+        clearSurah: true, // Clear old surah!
       ),
     );
 
-    dev.log('🔵 State AFTER reset: index=${state.currentVerseIndex}');
+    dev.log(
+      '🔵 State AFTER reset: index=${state.currentVerseIndex}, surah=${state.surah}',
+    );
 
     try {
       final surah = await getSurahUseCase(surahIndex);
@@ -120,11 +123,25 @@ class ReadingCubit extends Cubit<ReadingState> {
   }
 
   /// جلب صوت آية
+  /// Note: verseNumber should be 1-indexed (matching audio file naming: 001.mp3, 002.mp3, etc.)
   Future<VerseAudio?> getVerseAudio(String surahIndex, int verseNumber) async {
-    if (state.surah == null || state.currentVerse == null) {
+    dev.log('🎵 getVerseAudio called: surah=$surahIndex, verse=$verseNumber');
+    dev.log(
+      '🎵 Current state: surah=${state.surah?.index}, currentVerse=${state.currentVerse}',
+    );
+
+    if (state.surah == null) {
+      dev.log('🎵 getVerseAudio: surah is null, returning null');
       return null;
     }
 
-    return await getVerseAudioUseCase(surahIndex, verseNumber);
+    try {
+      final audio = await getVerseAudioUseCase(surahIndex, verseNumber);
+      dev.log('🎵 getVerseAudio: got audio path=${audio.path}');
+      return audio;
+    } catch (e) {
+      dev.log('🎵 getVerseAudio ERROR: $e');
+      return null;
+    }
   }
 }

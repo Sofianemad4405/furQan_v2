@@ -375,71 +375,113 @@ class _ModernAppBarState extends State<ModernAppBar>
   }
 
   Widget _buildLanguageButton(bool isDark) {
+    final isArabic = widget.currentLanguage == 'ar';
+
     return GestureDetector(
-      onTap: () => _showLanguageMenu(context),
+      onTap: () {
+        // Toggle between AR and EN
+        final newLang = isArabic ? 'en' : 'ar';
+        widget.onLanguageChanged?.call(newLang);
+      },
       child: Container(
-        height: 48,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        height: 42,
+        width: 90,
         decoration: BoxDecoration(
-          color: isDark
-              ? const Color(0x33000000) // black/20
-              : const Color(0x33FFFFFF), // white/20
-          borderRadius: BorderRadius.circular(16),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: isDark
+                ? [const Color(0xFF1E293B), const Color(0xFF0F172A)]
+                : [const Color(0xFFF1F5F9), const Color(0xFFE2E8F0)],
+          ),
+          borderRadius: BorderRadius.circular(21),
           border: Border.all(
-            color: isDark
-                ? const Color(0x1AFFFFFF) // white/10
-                : const Color(0x4DFFFFFF), // white/30
+            color: isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1),
             width: 1,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: isDark
+                  ? Colors.black.withOpacity(0.3)
+                  : Colors.black.withOpacity(0.08),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-            child: Row(
-              children: [
-                // Animated Flag
-                AnimatedBuilder(
-                  animation: _flagController,
-                  builder: (context, child) {
-                    final rotation =
-                        math.sin(_flagController.value * 2 * math.pi) *
-                        0.174533; // 10 degrees in radians
-                    return Transform.rotate(
-                      angle: rotation,
-                      child: Text(
-                        _currentLanguage.flag,
-                        style: const TextStyle(fontSize: 18),
-                      ),
-                    );
-                  },
+        child: Stack(
+          children: [
+            // Animated sliding indicator
+            AnimatedPositioned(
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeOutCubic,
+              left: isArabic ? 48 : 4,
+              top: 4,
+              child: Container(
+                width: 38,
+                height: 34,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFF10B981), Color(0xFF059669)],
+                  ),
+                  borderRadius: BorderRadius.circular(17),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF10B981).withOpacity(0.4),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 8),
-
-                // Short Name
-                Text(
-                  _currentLanguage.shortName,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: isDark
-                        ? const Color(0xFFE2E8F0) // slate-200
-                        : const Color(0xFF334155), // slate-700
+              ),
+            ),
+            // Labels
+            Row(
+              children: [
+                // EN
+                Expanded(
+                  child: Center(
+                    child: AnimatedDefaultTextStyle(
+                      duration: const Duration(milliseconds: 200),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: !isArabic
+                            ? Colors.white
+                            : (isDark
+                                  ? const Color(0xFF94A3B8)
+                                  : const Color(0xFF64748B)),
+                        letterSpacing: 0.5,
+                      ),
+                      child: const Text('EN'),
+                    ),
                   ),
                 ),
-                const SizedBox(width: 4),
-
-                // Globe Icon
-                Icon(
-                  Icons.language,
-                  size: 16,
-                  color: isDark
-                      ? const Color(0xFFCBD5E1) // slate-300
-                      : const Color(0xFF475569), // slate-600
+                // AR
+                Expanded(
+                  child: Center(
+                    child: AnimatedDefaultTextStyle(
+                      duration: const Duration(milliseconds: 200),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        fontFamily: 'IBM Plex Sans Arabic',
+                        color: isArabic
+                            ? Colors.white
+                            : (isDark
+                                  ? const Color(0xFF94A3B8)
+                                  : const Color(0xFF64748B)),
+                        letterSpacing: 0.5,
+                      ),
+                      child: const Text('ع'),
+                    ),
+                  ),
                 ),
               ],
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -448,75 +490,229 @@ class _ModernAppBarState extends State<ModernAppBar>
   Widget _buildThemeButton(bool isDark) {
     return GestureDetector(
       onTap: _handleThemeToggle,
-      child: Container(
-        width: 48,
-        height: 48,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeInOut,
+        width: 54,
+        height: 42,
         decoration: BoxDecoration(
-          color: isDark
-              ? const Color(0x33000000) // black/20
-              : const Color(0x33FFFFFF), // white/20
-          borderRadius: BorderRadius.circular(16),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: isDark
+                ? [
+                    const Color(0xFF1E1B4B), // Indigo-950
+                    const Color(0xFF312E81), // Indigo-900
+                  ]
+                : [
+                    const Color(0xFF7DD3FC), // Sky-300
+                    const Color(0xFF38BDF8), // Sky-400
+                  ],
+          ),
+          borderRadius: BorderRadius.circular(21),
           border: Border.all(
             color: isDark
-                ? const Color(0x1AFFFFFF) // white/10
-                : const Color(0x4DFFFFFF), // white/30
-            width: 1,
+                ? const Color(0xFF4338CA).withOpacity(0.5)
+                : const Color(0xFFBAE6FD).withOpacity(0.8),
+            width: 1.5,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: isDark
+                  ? const Color(0xFF4338CA).withOpacity(0.3)
+                  : const Color(0xFF38BDF8).withOpacity(0.4),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-            child: Stack(
-              children: [
-                // Glow Effect
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: isDark
-                          ? [
-                              const Color(0x3360A5FA), // blue-400/20
-                              const Color(0x33A855F7), // purple-400/20
-                            ]
-                          : [
-                              const Color(0x33FBBF24), // yellow-400/20
-                              const Color(0x33FB923C), // orange-400/20
-                            ],
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-
-                // Icon
-                Center(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 300),
-                    transitionBuilder: (child, animation) {
-                      return RotationTransition(
-                        turns: Tween<double>(
-                          begin: widget.isDarkMode ? -0.5 : 0.5,
-                          end: 0.0,
-                        ).animate(animation),
-                        child: ScaleTransition(scale: animation, child: child),
+          borderRadius: BorderRadius.circular(21),
+          child: Stack(
+            children: [
+              // Stars (visible in dark mode)
+              if (isDark) ...[
+                Positioned(
+                  top: 8,
+                  left: 10,
+                  child: AnimatedBuilder(
+                    animation: _sparkle1Controller,
+                    builder: (context, child) {
+                      final opacity =
+                          0.4 +
+                          0.6 *
+                              math.sin(_sparkle1Controller.value * 2 * math.pi);
+                      return Opacity(
+                        opacity: opacity,
+                        child: Container(
+                          width: 3,
+                          height: 3,
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
                       );
                     },
-                    child: Icon(
-                      isDark ? Icons.wb_sunny : Icons.nightlight_round,
-                      key: ValueKey(isDark),
-                      size: 20,
-                      color: isDark
-                          ? const Color(0xFFFBBF24) // amber-500
-                          : const Color(0xFF475569), // slate-600
+                  ),
+                ),
+                Positioned(
+                  top: 14,
+                  left: 18,
+                  child: AnimatedBuilder(
+                    animation: _sparkle2Controller,
+                    builder: (context, child) {
+                      final opacity =
+                          0.3 +
+                          0.5 *
+                              math.sin(_sparkle2Controller.value * 2 * math.pi);
+                      return Opacity(
+                        opacity: opacity,
+                        child: Container(
+                          width: 2,
+                          height: 2,
+                          decoration: const BoxDecoration(
+                            color: Colors.white70,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                Positioned(
+                  bottom: 10,
+                  left: 8,
+                  child: AnimatedBuilder(
+                    animation: _sparkle1Controller,
+                    builder: (context, child) {
+                      final opacity =
+                          0.5 +
+                          0.5 *
+                              math.cos(_sparkle1Controller.value * 2 * math.pi);
+                      return Opacity(
+                        opacity: opacity,
+                        child: Container(
+                          width: 2,
+                          height: 2,
+                          decoration: const BoxDecoration(
+                            color: Colors.white60,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+
+              // Clouds (visible in light mode)
+              if (!isDark) ...[
+                Positioned(
+                  bottom: 6,
+                  left: 6,
+                  child: Container(
+                    width: 14,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.7),
+                      borderRadius: BorderRadius.circular(4),
                     ),
                   ),
                 ),
-
-                // Sparkle Animation
+                Positioned(
+                  bottom: 10,
+                  left: 12,
+                  child: Container(
+                    width: 10,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.5),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                ),
               ],
-            ),
+
+              // Sun/Moon
+              Center(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 500),
+                  transitionBuilder: (child, animation) {
+                    return RotationTransition(
+                      turns:
+                          Tween<double>(
+                            begin: isDark ? 0.0 : -0.25,
+                            end: isDark ? 0.25 : 0.0,
+                          ).animate(
+                            CurvedAnimation(
+                              parent: animation,
+                              curve: Curves.easeOutBack,
+                            ),
+                          ),
+                      child: ScaleTransition(scale: animation, child: child),
+                    );
+                  },
+                  child: isDark
+                      ? Stack(
+                          key: const ValueKey('moon'),
+                          alignment: Alignment.center,
+                          children: [
+                            // Moon glow
+                            Container(
+                              width: 28,
+                              height: 28,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(
+                                      0xFFFDE68A,
+                                    ).withOpacity(0.4),
+                                    blurRadius: 12,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            // Moon icon
+                            const Icon(
+                              Icons.nightlight_round,
+                              size: 22,
+                              color: Color(0xFFFDE68A),
+                            ),
+                          ],
+                        )
+                      : Stack(
+                          key: const ValueKey('sun'),
+                          alignment: Alignment.center,
+                          children: [
+                            // Sun glow
+                            Container(
+                              width: 32,
+                              height: 32,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(
+                                      0xFFFBBF24,
+                                    ).withOpacity(0.5),
+                                    blurRadius: 14,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            // Sun icon
+                            const Icon(
+                              Icons.wb_sunny_rounded,
+                              size: 22,
+                              color: Color(0xFFF59E0B),
+                            ),
+                          ],
+                        ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

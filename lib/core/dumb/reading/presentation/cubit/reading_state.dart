@@ -28,6 +28,7 @@ class ReadingState {
     Surah? surah,
     int? currentVerseIndex,
     String? errorMessage,
+    bool clearSurah = false, // New: explicitly clear surah
   }) {
     final newIndex = currentVerseIndex ?? this.currentVerseIndex;
     // Ensure index is never negative
@@ -35,7 +36,7 @@ class ReadingState {
 
     return ReadingState(
       status: status ?? this.status,
-      surah: surah ?? this.surah,
+      surah: clearSurah ? null : (surah ?? this.surah),
       currentVerseIndex: safeIndex,
       errorMessage: errorMessage,
     );
