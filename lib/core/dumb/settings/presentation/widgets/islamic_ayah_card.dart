@@ -162,17 +162,21 @@ class IslamicAyahCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          // Unlike button
+                          // Delete button
                           GestureDetector(
                             onTap: onUnlike,
                             child: Container(
-                              padding: const EdgeInsets.all(6),
+                              padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: Colors.red.withOpacity(0.1),
+                                color: Colors.red.withOpacity(0.15),
                                 shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.red.withOpacity(0.3),
+                                  width: 1,
+                                ),
                               ),
                               child: const Icon(
-                                Icons.favorite,
+                                Icons.delete_outline_rounded,
                                 size: 18,
                                 color: Colors.redAccent,
                               ),

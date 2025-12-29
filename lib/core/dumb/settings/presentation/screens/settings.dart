@@ -62,6 +62,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   // Liked Ayahs Data
   List<LikedAyahDisplay> _likedAyahs = [];
   bool _isLoadingLikedAyahs = false;
+  final GlobalKey<AnimatedListState> _likedAyahsListKey =
+      GlobalKey<AnimatedListState>();
 
   Future<void> _getUserData() async {
     final prefs = sl<Prefs>();
@@ -178,16 +180,53 @@ class _SettingsScreenState extends State<SettingsScreen> {
         verseNumber: ayah.verseNumber,
       );
 
-      setState(() {
-        _likedAyahs.removeWhere(
-          (a) =>
-              a.surahIndex == ayah.surahIndex &&
-              a.verseNumber == ayah.verseNumber,
-        );
-      });
+      // Find the index of the ayah to remove
+      final index = _likedAyahs.indexWhere(
+        (a) =>
+            a.surahIndex == ayah.surahIndex &&
+            a.verseNumber == ayah.verseNumber,
+      );
+
+      if (index != -1) {
+        // Remove with animation
+        final removedAyah = _likedAyahs[index];
+        _likedAyahs.removeAt(index);
+
+        _likedAyahsListKey.currentState?.removeItem(index, (
+          context,
+          animation,
+        ) {
+          return _buildAnimatedAyahCard(removedAyah, animation);
+        }, duration: const Duration(milliseconds: 400));
+      }
     } catch (e) {
       log('Error unliking ayah: $e');
     }
+  }
+
+  Widget _buildAnimatedAyahCard(
+    LikedAyahDisplay ayah,
+    Animation<double> animation,
+  ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return SlideTransition(
+      position: Tween<Offset>(
+        begin: Offset.zero,
+        end: const Offset(-1.0, 0.0),
+      ).animate(CurvedAnimation(parent: animation, curve: Curves.easeInOut)),
+      child: FadeTransition(
+        opacity: animation,
+        child: SizeTransition(
+          sizeFactor: animation,
+          child: IslamicAyahCard(
+            ayah: ayah,
+            isDark: isDark,
+            onToggleExpand: () {},
+            onUnlike: () {},
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _navigateToProfileEdit(
@@ -792,11 +831,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 const Color(0xFFD4AF37).withOpacity(0.05),
                               ],
                             )
-                          : LinearGradient(
-                              colors: [
-                                const Color(0xFFF0FDF4),
-                                const Color(0xFFFFFBEB),
-                              ],
+                          : const LinearGradient(
+                              colors: [Color(0xFFF0FDF4), Color(0xFFFFFBEB)],
                             ),
                       shape: BoxShape.circle,
                     ),
@@ -838,26 +874,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
       );
     }
 
-    // Show liked ayahs with Islamic cards
+    // Show liked ayahs with AnimatedList for smooth removal
     return RefreshIndicator(
       onRefresh: _refreshData,
-      child: SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        child: Column(
-          key: const ValueKey('liked'),
-          children: _likedAyahs.map((ayah) {
-            return IslamicAyahCard(
-              ayah: ayah,
-              isDark: isDark,
-              onToggleExpand: () {
-                setState(() {
-                  ayah.isExpanded = !ayah.isExpanded;
-                });
-              },
-              onUnlike: () => _unlikeAyah(ayah),
-            );
-          }).toList(),
-        ),
+      child: AnimatedList(
+        key: _likedAyahsListKey,
+        initialItemCount: _likedAyahs.length,
+        padding: const EdgeInsets.only(bottom: 20),
+        itemBuilder: (context, index, animation) {
+          if (index >= _likedAyahs.length) return const SizedBox.shrink();
+          final ayah = _likedAyahs[index];
+          return SlideTransition(
+            position:
+                Tween<Offset>(
+                  begin: const Offset(1.0, 0.0),
+                  end: Offset.zero,
+                ).animate(
+                  CurvedAnimation(parent: animation, curve: Curves.easeOut),
+                ),
+            child: FadeTransition(
+              opacity: animation,
+              child: IslamicAyahCard(
+                ayah: ayah,
+                isDark: isDark,
+                onToggleExpand: () {
+                  setState(() {
+                    ayah.isExpanded = !ayah.isExpanded;
+                  });
+                },
+                onUnlike: () => _unlikeAyah(ayah),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
