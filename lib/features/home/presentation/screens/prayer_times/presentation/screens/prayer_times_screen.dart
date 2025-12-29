@@ -365,7 +365,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
             ),
           ),
           IconButton(
-            onPressed: _loadAddress,
+            onPressed: () async {
+              // Refresh everything - coordinates, address, and prayer times
+              await _loadCoordinates();
+              await _loadAddress();
+              _loadPrayerTimes();
+            },
             icon: AnimatedRotation(
               turns: _isLoading ? 1 : 0,
               duration: const Duration(seconds: 1),
@@ -530,55 +535,317 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
             ),
           ),
       child: Container(
-        padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFFFB923C), Color(0xFFF87171)],
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: isDark
+                ? [
+                    const Color(0xFF064E3B),
+                    const Color(0xFF065F46),
+                    const Color(0xFF047857),
+                  ]
+                : [
+                    const Color(0xFF059669),
+                    const Color(0xFF10B981),
+                    const Color(0xFF34D399),
+                  ],
           ),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Column(
-          children: [
-            SvgPicture.asset(
-              "assets/svgs/mosque-svgrepo-com.svg",
-              height: 50,
-              width: 50,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'prayer_next_prayer_name'.tr(
-                namedArgs: {"name": _nextPrayer!.name},
-              ),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              _formatTime12Hour(_nextPrayer!.time),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-                fontFamily: 'monospace',
-              ),
-            ),
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              decoration: BoxDecoration(
-                color: Colors.white.withAlpha(51),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white.withAlpha(77)),
-              ),
-              child: Text(
-                '${'prayer_in'.tr()} ${_nextPrayer!.remaining}',
-                style: const TextStyle(color: Colors.white, fontSize: 12),
-              ),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+            color: isDark
+                ? const Color(0xFFD4AF37).withOpacity(0.3)
+                : const Color(0xFFD4AF37).withOpacity(0.5),
+            width: 2,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF10B981).withOpacity(0.4),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
             ),
           ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: Stack(
+            children: [
+              // Decorative background patterns
+              Positioned(
+                top: -30,
+                right: -30,
+                child: Opacity(
+                  opacity: 0.1,
+                  child: Container(
+                    width: 120,
+                    height: 120,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 2),
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                bottom: -40,
+                left: -40,
+                child: Opacity(
+                  opacity: 0.08,
+                  child: Container(
+                    width: 140,
+                    height: 140,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 2),
+                    ),
+                  ),
+                ),
+              ),
+              // Star decorations
+              Positioned(
+                top: 20,
+                left: 20,
+                child: Icon(
+                  Icons.star,
+                  color: const Color(0xFFD4AF37).withOpacity(0.6),
+                  size: 16,
+                ),
+              ),
+              Positioned(
+                top: 40,
+                right: 40,
+                child: Icon(
+                  Icons.star,
+                  color: const Color(0xFFD4AF37).withOpacity(0.4),
+                  size: 12,
+                ),
+              ),
+              Positioned(
+                bottom: 30,
+                right: 20,
+                child: Icon(
+                  Icons.star,
+                  color: const Color(0xFFD4AF37).withOpacity(0.5),
+                  size: 14,
+                ),
+              ),
+
+              // Main content
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  children: [
+                    // Top ornament line
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _buildOrnamentLine(40),
+                        const SizedBox(width: 12),
+                        Icon(
+                          Icons.star,
+                          color: const Color(0xFFD4AF37),
+                          size: 10,
+                        ),
+                        const SizedBox(width: 12),
+                        _buildOrnamentLine(40, flip: true),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Mosque icon with glow
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white.withOpacity(0.15),
+                        border: Border.all(
+                          color: const Color(0xFFD4AF37).withOpacity(0.5),
+                          width: 2,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFFD4AF37).withOpacity(0.3),
+                            blurRadius: 20,
+                          ),
+                        ],
+                      ),
+                      child: SvgPicture.asset(
+                        "assets/svgs/mosque-svgrepo-com.svg",
+                        height: 40,
+                        width: 40,
+                        colorFilter: const ColorFilter.mode(
+                          Colors.white,
+                          BlendMode.srcIn,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    // "Next Prayer" label
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: Colors.white.withOpacity(0.3),
+                        ),
+                      ),
+                      child: Text(
+                        'prayer_next'.tr().toUpperCase(),
+                        style: TextStyle(
+                          color: Colors.white.withOpacity(0.9),
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 2,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Prayer name
+                    Text(
+                      _nextPrayer!.name,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        fontFamily: 'IBM Plex Sans Arabic',
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+
+                    // Time display with ornament
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 30,
+                          height: 2,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Colors.transparent,
+                                const Color(0xFFD4AF37).withOpacity(0.8),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Text(
+                          _formatTime12Hour(_nextPrayer!.time),
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 36,
+                            fontWeight: FontWeight.bold,
+                            fontFamily: 'monospace',
+                            shadows: [
+                              Shadow(
+                                color: Colors.black.withOpacity(0.3),
+                                blurRadius: 8,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Container(
+                          width: 30,
+                          height: 2,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                const Color(0xFFD4AF37).withOpacity(0.8),
+                                Colors.transparent,
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Countdown badge
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            const Color(0xFFD4AF37).withOpacity(0.3),
+                            const Color(0xFFD4AF37).withOpacity(0.1),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(
+                          color: const Color(0xFFD4AF37).withOpacity(0.5),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.timer_outlined,
+                            color: const Color(0xFFD4AF37),
+                            size: 18,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            '${'prayer_in'.tr()} ${_nextPrayer!.remaining}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Bottom ornament line
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _buildOrnamentLine(40),
+                        const SizedBox(width: 12),
+                        Icon(
+                          Icons.star,
+                          color: const Color(0xFFD4AF37),
+                          size: 10,
+                        ),
+                        const SizedBox(width: 12),
+                        _buildOrnamentLine(40, flip: true),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOrnamentLine(double width, {bool flip = false}) {
+    return Transform.scale(
+      scaleX: flip ? -1 : 1,
+      child: Container(
+        width: width,
+        height: 3,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              const Color(0xFFD4AF37),
+              const Color(0xFFD4AF37).withOpacity(0.2),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(2),
         ),
       ),
     );
@@ -687,70 +954,162 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     final isNext = status == PrayerStatus.next;
     final isPassed = status == PrayerStatus.passed;
 
+    // Islamic-styled prayer tile
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         gradient: isNext
             ? LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
                 colors: isDark
                     ? [
-                        const Color(0xFF064E3B).withAlpha(77),
-                        const Color(0xFF115E59).withAlpha(77),
+                        const Color(0xFF064E3B).withOpacity(0.6),
+                        const Color(0xFF065F46).withOpacity(0.4),
                       ]
-                    : [const Color(0xFFD1FAE5), const Color(0xFFCCFBF1)],
+                    : [const Color(0xFFD1FAE5), const Color(0xFFECFDF5)],
               )
             : null,
         color: isNext
             ? null
             : isPassed
-            ? (isDark ? Colors.white.withAlpha(13) : Colors.grey.shade50)
+            ? (isDark
+                  ? Colors.white.withOpacity(0.03)
+                  : Colors.grey.shade100.withOpacity(0.7))
             : (isDark
-                  ? Colors.white.withAlpha(18)
-                  : Colors.white.withAlpha(179)),
+                  ? Colors.white.withOpacity(0.05)
+                  : Colors.white.withOpacity(0.8)),
         borderRadius: BorderRadius.circular(16),
-        border: isNext
-            ? Border.all(
-                color: isDark
-                    ? const Color(0xFF047857)
-                    : const Color(0xFF6EE7B7),
-                width: 2,
-              )
-            : null,
+        border: Border.all(
+          color: isNext
+              ? (isDark
+                    ? const Color(0xFFD4AF37).withOpacity(0.5)
+                    : const Color(0xFF10B981))
+              : isPassed
+              ? (isDark ? Colors.white.withOpacity(0.05) : Colors.grey.shade300)
+              : (isDark
+                    ? Colors.white.withOpacity(0.08)
+                    : Colors.grey.shade200),
+          width: isNext ? 2 : 1,
+        ),
         boxShadow: isNext
             ? [
                 BoxShadow(
-                  color:
-                      (isDark
-                              ? const Color(0xFF047857)
-                              : const Color(0xFF10B981))
-                          .withAlpha(77),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
+                  color: const Color(0xFF10B981).withOpacity(0.2),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
                 ),
               ]
             : null,
       ),
       child: Row(
         children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: isNext
-                  ? (isDark ? const Color(0xFF047857) : const Color(0xFFA7F3D0))
-                  : (isDark
-                        ? Colors.white.withAlpha(26)
-                        : Colors.grey.shade200),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              prayer.icon,
-              color: isNext
-                  ? (isDark ? const Color(0xFF6EE7B7) : const Color(0xFF065F46))
-                  : (isDark ? Colors.white54 : Colors.black54),
-              size: 20,
-            ),
+          // Prayer icon with ornament
+          Stack(
+            children: [
+              Container(
+                width: 50,
+                height: 50,
+                decoration: BoxDecoration(
+                  gradient: isNext
+                      ? const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Color(0xFF059669), Color(0xFF10B981)],
+                        )
+                      : isPassed
+                      ? LinearGradient(
+                          colors: isDark
+                              ? [Colors.grey.shade800, Colors.grey.shade700]
+                              : [Colors.grey.shade300, Colors.grey.shade200],
+                        )
+                      : LinearGradient(
+                          colors: isDark
+                              ? [
+                                  Colors.white.withOpacity(0.1),
+                                  Colors.white.withOpacity(0.05),
+                                ]
+                              : [Colors.grey.shade200, Colors.grey.shade100],
+                        ),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: isNext
+                        ? const Color(0xFFD4AF37).withOpacity(0.5)
+                        : Colors.transparent,
+                    width: 1.5,
+                  ),
+                  boxShadow: isNext
+                      ? [
+                          BoxShadow(
+                            color: const Color(0xFF10B981).withOpacity(0.3),
+                            blurRadius: 8,
+                          ),
+                        ]
+                      : null,
+                ),
+                child: Icon(
+                  prayer.icon,
+                  color: isNext
+                      ? Colors.white
+                      : isPassed
+                      ? (isDark ? Colors.grey.shade500 : Colors.grey.shade500)
+                      : (isDark ? Colors.white60 : Colors.grey.shade600),
+                  size: 24,
+                ),
+              ),
+              // Passed checkmark
+              if (isPassed)
+                Positioned(
+                  right: -2,
+                  bottom: -2,
+                  child: Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? Colors.grey.shade700
+                          : Colors.grey.shade400,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+                        width: 2,
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.check,
+                      color: Colors.white,
+                      size: 10,
+                    ),
+                  ),
+                ),
+              // Next prayer indicator dot
+              if (isNext)
+                Positioned(
+                  right: -3,
+                  top: -3,
+                  child: Container(
+                    width: 14,
+                    height: 14,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFD4AF37),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isDark ? const Color(0xFF064E3B) : Colors.white,
+                        width: 2,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFFD4AF37).withOpacity(0.5),
+                          blurRadius: 6,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
           ),
           const SizedBox(width: 16),
+
+          // Prayer name and description
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -758,70 +1117,144 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                 Text(
                   prayer.name,
                   style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 16,
+                    fontWeight: isNext ? FontWeight.bold : FontWeight.w600,
+                    fontSize: isNext ? 18 : 16,
+                    fontFamily: 'IBM Plex Sans Arabic',
                     color: isNext
                         ? (isDark
                               ? const Color(0xFF6EE7B7)
                               : const Color(0xFF065F46))
+                        : isPassed
+                        ? (isDark ? Colors.grey.shade500 : Colors.grey.shade600)
                         : (isDark ? Colors.white : Colors.black87),
                   ),
                 ),
+                const SizedBox(height: 2),
                 Text(
                   prayer.description,
                   style: TextStyle(
                     fontSize: 12,
-                    color: isDark ? Colors.white54 : Colors.black54,
+                    color: isPassed
+                        ? (isDark ? Colors.grey.shade600 : Colors.grey.shade500)
+                        : (isDark ? Colors.white54 : Colors.grey.shade600),
                   ),
                 ),
               ],
             ),
           ),
+
+          // Time and status
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(
-                _formatTime12Hour(prayer.time),
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: isNext ? FontWeight.bold : FontWeight.w500,
-                  fontFamily: 'monospace',
-                  color: isNext
-                      ? (isDark
-                            ? const Color(0xFF6EE7B7)
-                            : const Color(0xFF047857))
-                      : (isDark ? Colors.white70 : Colors.black87),
-                ),
-              ),
-              const SizedBox(height: 4),
+              // Time with decorative background for next prayer
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: isNext
-                      ? (isDark
-                            ? const Color(0xFF047857)
-                            : const Color(0xFFA7F3D0))
-                      : isPassed
-                      ? (isDark
-                            ? Colors.white.withAlpha(26)
-                            : Colors.grey.shade300)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(8),
-                ),
+                padding: isNext
+                    ? const EdgeInsets.symmetric(horizontal: 12, vertical: 6)
+                    : EdgeInsets.zero,
+                decoration: isNext
+                    ? BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            const Color(0xFFD4AF37).withOpacity(0.2),
+                            const Color(0xFFD4AF37).withOpacity(0.05),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: const Color(0xFFD4AF37).withOpacity(0.3),
+                        ),
+                      )
+                    : null,
                 child: Text(
-                  isNext
-                      ? 'prayer_next'.tr()
-                      : isPassed
-                      ? 'prayer_passed'.tr()
-                      : '',
+                  _formatTime12Hour(prayer.time),
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: isNext ? 20 : 17,
+                    fontWeight: isNext ? FontWeight.bold : FontWeight.w600,
+                    fontFamily: 'monospace',
                     color: isNext
                         ? (isDark
-                              ? const Color(0xFFD1FAE5)
-                              : const Color(0xFF065F46))
-                        : (isDark ? Colors.white54 : Colors.black54),
+                              ? const Color(0xFFD4AF37)
+                              : const Color(0xFF047857))
+                        : isPassed
+                        ? (isDark ? Colors.grey.shade600 : Colors.grey.shade500)
+                        : (isDark ? Colors.white70 : Colors.black87),
+                    decoration: isPassed ? TextDecoration.lineThrough : null,
+                    decorationColor: isDark
+                        ? Colors.grey.shade600
+                        : Colors.grey.shade400,
                   ),
+                ),
+              ),
+              const SizedBox(height: 6),
+
+              // Status badge
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  gradient: isNext
+                      ? const LinearGradient(
+                          colors: [Color(0xFF059669), Color(0xFF10B981)],
+                        )
+                      : null,
+                  color: isNext
+                      ? null
+                      : isPassed
+                      ? (isDark
+                            ? Colors.grey.shade800.withOpacity(0.5)
+                            : Colors.grey.shade200)
+                      : (isDark
+                            ? Colors.white.withOpacity(0.05)
+                            : Colors.grey.shade100),
+                  borderRadius: BorderRadius.circular(20),
+                  border: isNext
+                      ? Border.all(
+                          color: const Color(0xFFD4AF37).withOpacity(0.5),
+                        )
+                      : null,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (isNext) ...[
+                      const Icon(
+                        Icons.timer_outlined,
+                        color: Colors.white,
+                        size: 12,
+                      ),
+                      const SizedBox(width: 4),
+                    ] else if (isPassed) ...[
+                      Icon(
+                        Icons.check_circle_outline,
+                        color: isDark
+                            ? Colors.grey.shade500
+                            : Colors.grey.shade600,
+                        size: 12,
+                      ),
+                      const SizedBox(width: 4),
+                    ],
+                    Text(
+                      isNext
+                          ? 'prayer_next'.tr()
+                          : isPassed
+                          ? 'prayer_passed'.tr()
+                          : 'prayer_upcoming'.tr(),
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: isNext
+                            ? Colors.white
+                            : isPassed
+                            ? (isDark
+                                  ? Colors.grey.shade500
+                                  : Colors.grey.shade600)
+                            : (isDark ? Colors.white38 : Colors.grey.shade500),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

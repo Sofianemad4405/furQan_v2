@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/services/prefs.dart';
 import 'dart:math' as math;
 
 class AnimatedBackground extends StatelessWidget {
@@ -7,26 +9,36 @@ class AnimatedBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final prefs = sl<Prefs>();
+    final animationsEnabled = prefs.animationsEnabled;
 
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 800),
       child: isDark
-          ? const _ShootingStars(key: ValueKey('stars'))
-          : const _FloatingParticles(key: ValueKey('particles')),
+          ? _ShootingStars(
+              key: const ValueKey('stars'),
+              animate: animationsEnabled,
+            )
+          : _FloatingParticles(
+              key: const ValueKey('particles'),
+              animate: animationsEnabled,
+            ),
     );
   }
 }
 
 // --- Dark Mode: Shooting Stars ---
 class _ShootingStars extends StatefulWidget {
-  const _ShootingStars({super.key});
+  const _ShootingStars({super.key, required this.animate});
+  final bool animate;
+
   @override
   State<_ShootingStars> createState() => _ShootingStarsState();
 }
 
 class _ShootingStarsState extends State<_ShootingStars>
     with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
+  AnimationController? _controller;
   final List<_Star> _stars = [];
   final math.Random _rng = math.Random();
 
@@ -38,16 +50,21 @@ class _ShootingStarsState extends State<_ShootingStars>
       _stars.add(_generateStar());
     }
 
-    _controller =
-        AnimationController(vsync: this, duration: const Duration(seconds: 10))
-          ..addListener(() {
-            setState(() {
-              for (var star in _stars) {
-                star.update();
-              }
-            });
-          })
-          ..repeat();
+    if (widget.animate) {
+      _controller =
+          AnimationController(
+              vsync: this,
+              duration: const Duration(seconds: 10),
+            )
+            ..addListener(() {
+              setState(() {
+                for (var star in _stars) {
+                  star.update();
+                }
+              });
+            })
+            ..repeat();
+    }
   }
 
   _Star _generateStar() {
@@ -63,7 +80,7 @@ class _ShootingStarsState extends State<_ShootingStars>
 
   @override
   void dispose() {
-    _controller.dispose();
+    _controller?.dispose();
     super.dispose();
   }
 
@@ -78,7 +95,9 @@ class _ShootingStarsState extends State<_ShootingStars>
           colors: [Color(0xFF020617), Color(0xFF0F172A), Colors.black],
         ),
       ),
-      child: CustomPaint(painter: _StarPainter(_stars), child: Container()),
+      child: widget.animate
+          ? CustomPaint(painter: _StarPainter(_stars), child: Container())
+          : Container(), // No stars when animation is disabled
     );
   }
 }
@@ -137,14 +156,16 @@ class _StarPainter extends CustomPainter {
 
 // --- Light Mode: Floating Particles ---
 class _FloatingParticles extends StatefulWidget {
-  const _FloatingParticles({super.key});
+  const _FloatingParticles({super.key, required this.animate});
+  final bool animate;
+
   @override
   State<_FloatingParticles> createState() => _FloatingParticlesState();
 }
 
 class _FloatingParticlesState extends State<_FloatingParticles>
     with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
+  AnimationController? _controller;
   final List<_Particle> _particles = [];
   final math.Random _rng = math.Random();
 
@@ -155,16 +176,21 @@ class _FloatingParticlesState extends State<_FloatingParticles>
       _particles.add(_generateParticle());
     }
 
-    _controller =
-        AnimationController(vsync: this, duration: const Duration(seconds: 20))
-          ..addListener(() {
-            setState(() {
-              for (var p in _particles) {
-                p.update();
-              }
-            });
-          })
-          ..repeat();
+    if (widget.animate) {
+      _controller =
+          AnimationController(
+              vsync: this,
+              duration: const Duration(seconds: 20),
+            )
+            ..addListener(() {
+              setState(() {
+                for (var p in _particles) {
+                  p.update();
+                }
+              });
+            })
+            ..repeat();
+    }
   }
 
   _Particle _generateParticle() {
@@ -180,7 +206,7 @@ class _FloatingParticlesState extends State<_FloatingParticles>
 
   @override
   void dispose() {
-    _controller.dispose();
+    _controller?.dispose();
     super.dispose();
   }
 
@@ -195,10 +221,12 @@ class _FloatingParticlesState extends State<_FloatingParticles>
           colors: [Color(0xFFF8FAFC), Color(0xFFF1F5F9), Colors.white],
         ),
       ),
-      child: CustomPaint(
-        painter: _ParticlePainter(_particles),
-        child: Container(),
-      ),
+      child: widget.animate
+          ? CustomPaint(
+              painter: _ParticlePainter(_particles),
+              child: Container(),
+            )
+          : Container(), // No particles when animation is disabled
     );
   }
 }

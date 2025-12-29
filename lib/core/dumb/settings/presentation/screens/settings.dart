@@ -3,6 +3,10 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/dumb/reading/data/data_source/local/reading_local_data_source.dart';
+import 'package:furqan/core/dumb/reading/data/data_source/remote/liked_ayahs_remote_data_source.dart';
+import 'package:furqan/core/dumb/settings/data/models/liked_ayah_display.dart';
+import 'package:furqan/core/dumb/settings/presentation/widgets/islamic_ayah_card.dart';
 import 'package:furqan/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:furqan/features/settings/presentation/cubit/settings_state.dart';
 import 'package:furqan/core/dumb/settings/presentation/screens/edit_profile_view.dart';
@@ -55,8 +59,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String? userBio;
   Map<String, String> reciters = {};
 
-  // Mock Liked Data
-  final List<Map<String, dynamic>> _likedAyahs = [];
+  // Liked Ayahs Data
+  List<LikedAyahDisplay> _likedAyahs = [];
+  bool _isLoadingLikedAyahs = false;
 
   Future<void> _getUserData() async {
     final prefs = sl<Prefs>();
@@ -89,8 +94,99 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _refreshData() async {
     await _getUserData();
     await getAvailableReciters();
+    await _loadLikedAyahs();
     if (mounted) {
       context.read<SettingsCubit>().refresh();
+    }
+  }
+
+  Future<void> _loadLikedAyahs() async {
+    if (_isLoadingLikedAyahs) return;
+
+    setState(() {
+      _isLoadingLikedAyahs = true;
+    });
+
+    try {
+      final likedAyahsDataSource = sl<LikedAyahsRemoteDataSource>();
+      final readingLocalDataSource = sl<ReadingLocalDataSource>();
+
+      // Get the liked ayahs map: {"1": [1, 5, 10], "2": [3, 7]}
+      final likedMap = await likedAyahsDataSource.getLikedAyahs();
+
+      final List<LikedAyahDisplay> displayList = [];
+
+      // For each surah with liked ayahs
+      for (final entry in likedMap.entries) {
+        final surahIndex = entry.key;
+        final verseNumbers = entry.value;
+
+        if (verseNumbers.isEmpty) continue;
+
+        try {
+          // Get the surah data
+          final surah = await readingLocalDataSource.getSurah(surahIndex);
+
+          // For each liked verse in this surah
+          for (final verseNumber in verseNumbers) {
+            // Find the verse in the surah
+            final verse = surah.verses.firstWhere(
+              (v) => v.verseNumber == verseNumber,
+              orElse: () => surah.verses.first,
+            );
+
+            // Get surah meta forname
+            final allMeta = await readingLocalDataSource.getAllSurahMeta();
+            final surahMeta = allMeta.firstWhere(
+              (m) => int.parse(m.index) == int.parse(surahIndex),
+              orElse: () => allMeta.first,
+            );
+
+            displayList.add(
+              LikedAyahDisplay(
+                surahIndex: surahIndex,
+                surahName: surahMeta.titleEn,
+                surahNameAr: surahMeta.titleAr,
+                verseNumber: verseNumber,
+                text: verse.text,
+                translation: verse.translation,
+              ),
+            );
+          }
+        } catch (e) {
+          log('Error loading surah $surahIndex: $e');
+        }
+      }
+
+      setState(() {
+        _likedAyahs = displayList;
+        _isLoadingLikedAyahs = false;
+      });
+    } catch (e) {
+      log('Error loading liked ayahs: $e');
+      setState(() {
+        _isLoadingLikedAyahs = false;
+      });
+    }
+  }
+
+  Future<void> _unlikeAyah(LikedAyahDisplay ayah) async {
+    try {
+      final likedAyahsDataSource = sl<LikedAyahsRemoteDataSource>();
+      await likedAyahsDataSource.toggleAyahLike(
+        surahIndex: ayah.surahIndex,
+        verseNumber: ayah.verseNumber,
+      );
+
+      setState(() {
+        _likedAyahs.removeWhere(
+          (a) =>
+              a.surahIndex == ayah.surahIndex &&
+              a.verseNumber == ayah.verseNumber,
+        );
+      });
+    } catch (e) {
+      log('Error unliking ayah: $e');
     }
   }
 
@@ -148,6 +244,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.initState();
     _getUserData();
     getAvailableReciters();
+    _loadLikedAyahs();
   }
 
   @override
@@ -276,8 +373,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   'November',
                   'December',
                 ];
-                final month =
-                    months[userState.progress?.createdAt.month ?? 1 - 1];
+                final monthIndex =
+                    (userState.progress?.createdAt.month ?? 1) - 1;
+                final month = months[monthIndex];
                 readingSince =
                     'Member since $month ${userState.progress?.createdAt.year}';
 
@@ -448,6 +546,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             onChanged: (v) => context
                                 .read<SettingsCubit>()
                                 .toggleShowTranslation(v),
+                            isDark: isDark,
+                          ),
+                          SettingsDivider(isDark: isDark),
+                          // Animations Toggle
+                          SwitchRow(
+                            label: "Background Animations",
+                            value: sl<Prefs>().animationsEnabled,
+                            onChanged: (v) {
+                              sl<Prefs>().saveAnimationsEnabled(v);
+                              setState(() {}); // Trigger rebuild
+                            },
                             isDark: isDark,
                           ),
                           SettingsDivider(isDark: isDark),
@@ -638,154 +747,117 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Color cardColor,
     Color borderColor,
   ) {
+    // Show loading state
+    if (_isLoadingLikedAyahs) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.only(top: 60),
+          child: Column(
+            children: [
+              CircularProgressIndicator(
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  isDark ? const Color(0xFF10B981) : const Color(0xFF047857),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                "Loading liked ayahs...",
+                style: TextStyle(fontSize: 12, color: subTextColor),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    // Show empty state
     if (_likedAyahs.isEmpty) {
       return RefreshIndicator(
         onRefresh: _refreshData,
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.only(top: 60),
-            child: Column(
-              children: [
-                Icon(
-                  Icons.favorite_border_rounded,
-                  size: 48,
-                  color: subTextColor,
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  "No Liked Ayahs",
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: textColor,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 60),
+              child: Column(
+                children: [
+                  // Beautiful empty state with Islamic touch
+                  Container(
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      gradient: isDark
+                          ? LinearGradient(
+                              colors: [
+                                const Color(0xFF10B981).withOpacity(0.1),
+                                const Color(0xFFD4AF37).withOpacity(0.05),
+                              ],
+                            )
+                          : LinearGradient(
+                              colors: [
+                                const Color(0xFFF0FDF4),
+                                const Color(0xFFFFFBEB),
+                              ],
+                            ),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.favorite_border_rounded,
+                      size: 64,
+                      color: isDark
+                          ? const Color(0xFF10B981)
+                          : const Color(0xFF059669),
+                    ),
                   ),
-                ),
-                Text(
-                  "Ayahs you like will appear here.",
-                  style: TextStyle(fontSize: 12, color: subTextColor),
-                ),
-              ],
+                  const SizedBox(height: 24),
+                  Text(
+                    "No Liked Ayahs",
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: textColor,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    "Ayahs you like will appear here.",
+                    style: TextStyle(fontSize: 14, color: subTextColor),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    "Tap the ❤️ icon while reading to save ayahs.",
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: subTextColor.withOpacity(0.7),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       );
     }
 
+    // Show liked ayahs with Islamic cards
     return RefreshIndicator(
       onRefresh: _refreshData,
-      child: Column(
-        key: const ValueKey('liked'),
-        children: _likedAyahs.map((ayah) {
-          return Container(
-            margin: const EdgeInsets.only(bottom: 16),
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: cardColor,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: borderColor),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF10B981).withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        "${ayah['surah']} • ${ayah['ayah']}",
-                        style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF10B981),
-                        ),
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          _likedAyahs.removeWhere(
-                            (element) => element['id'] == ayah['id'],
-                          );
-                        });
-                      },
-                      child: Icon(
-                        Icons.delete_outline_rounded,
-                        size: 20,
-                        color: subTextColor,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  ayah['text'],
-                  textAlign: TextAlign.right,
-                  style: TextStyle(
-                    fontFamily: 'Amiri',
-                    fontSize: 22,
-                    height: 1.8,
-                    color: textColor,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                if (ayah['expanded']) ...[
-                  Divider(color: borderColor),
-                  const SizedBox(height: 8),
-                  Text(
-                    ayah['trans'],
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: subTextColor,
-                      height: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                ],
-                GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      final index = _likedAyahs.indexOf(ayah);
-                      _likedAyahs[index]['expanded'] =
-                          !_likedAyahs[index]['expanded'];
-                    });
-                  },
-                  child: Center(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          ayah['expanded']
-                              ? "Hide Translation"
-                              : "Show Translation",
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: subTextColor,
-                          ),
-                        ),
-                        Icon(
-                          ayah['expanded']
-                              ? Icons.keyboard_arrow_up_rounded
-                              : Icons.keyboard_arrow_down_rounded,
-                          size: 16,
-                          color: subTextColor,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-        }).toList(),
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: Column(
+          key: const ValueKey('liked'),
+          children: _likedAyahs.map((ayah) {
+            return IslamicAyahCard(
+              ayah: ayah,
+              isDark: isDark,
+              onToggleExpand: () {
+                setState(() {
+                  ayah.isExpanded = !ayah.isExpanded;
+                });
+              },
+              onUnlike: () => _unlikeAyah(ayah),
+            );
+          }).toList(),
+        ),
       ),
     );
   }
