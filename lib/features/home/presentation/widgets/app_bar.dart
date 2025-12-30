@@ -47,12 +47,6 @@ class _ModernAppBarState extends State<ModernAppBar>
   late AnimationController _gradientController;
   late AnimationController _sparkle1Controller;
   late AnimationController _sparkle2Controller;
-  late AnimationController _flagController;
-
-  final List<Language> _languages = [
-    Language(code: 'en', name: 'English', flag: '🇺🇸', shortName: 'EN'),
-    Language(code: 'ar', name: 'العربية', flag: '🇪🇬', shortName: 'AR'),
-  ];
 
   @override
   void initState() {
@@ -75,11 +69,6 @@ class _ModernAppBarState extends State<ModernAppBar>
       duration: const Duration(seconds: 3),
       vsync: this,
     )..repeat();
-
-    _flagController = AnimationController(
-      duration: const Duration(seconds: 3),
-      vsync: this,
-    )..repeat();
   }
 
   @override
@@ -87,19 +76,11 @@ class _ModernAppBarState extends State<ModernAppBar>
     _gradientController.dispose();
     _sparkle1Controller.dispose();
     _sparkle2Controller.dispose();
-    _flagController.dispose();
     super.dispose();
   }
 
   void _handleThemeToggle() {
     context.read<ThemeCubit>().toggleTheme();
-  }
-
-  Language get _currentLanguage {
-    return _languages.firstWhere(
-      (lang) => lang.code == widget.currentLanguage,
-      orElse: () => _languages[0],
-    );
   }
 
   @override
@@ -192,7 +173,8 @@ class _ModernAppBarState extends State<ModernAppBar>
             final scale =
                 1.0 + 0.5 * math.sin(_sparkle1Controller.value * 2 * math.pi);
             final opacity =
-                0.6 + 0.4 * math.sin(_sparkle1Controller.value * 2 * math.pi);
+                (0.6 + 0.4 * math.sin(_sparkle1Controller.value * 2 * math.pi))
+                    .clamp(0.0, 1.0);
 
             return Positioned(
               top: 8,
@@ -222,7 +204,8 @@ class _ModernAppBarState extends State<ModernAppBar>
             final scale =
                 1.0 + 1.0 * math.sin(_sparkle2Controller.value * 2 * math.pi);
             final opacity =
-                0.4 + 0.4 * math.sin(_sparkle2Controller.value * 2 * math.pi);
+                (0.4 + 0.4 * math.sin(_sparkle2Controller.value * 2 * math.pi))
+                    .clamp(0.0, 1.0);
 
             return Positioned(
               top: 16,
@@ -539,9 +522,12 @@ class _ModernAppBarState extends State<ModernAppBar>
                     animation: _sparkle1Controller,
                     builder: (context, child) {
                       final opacity =
-                          0.4 +
-                          0.6 *
-                              math.sin(_sparkle1Controller.value * 2 * math.pi);
+                          (0.4 +
+                                  0.6 *
+                                      math.sin(
+                                        _sparkle1Controller.value * 2 * math.pi,
+                                      ))
+                              .clamp(0.0, 1.0);
                       return Opacity(
                         opacity: opacity,
                         child: Container(
@@ -563,9 +549,12 @@ class _ModernAppBarState extends State<ModernAppBar>
                     animation: _sparkle2Controller,
                     builder: (context, child) {
                       final opacity =
-                          0.3 +
-                          0.5 *
-                              math.sin(_sparkle2Controller.value * 2 * math.pi);
+                          (0.3 +
+                                  0.5 *
+                                      math.sin(
+                                        _sparkle2Controller.value * 2 * math.pi,
+                                      ))
+                              .clamp(0.0, 1.0);
                       return Opacity(
                         opacity: opacity,
                         child: Container(
@@ -587,9 +576,12 @@ class _ModernAppBarState extends State<ModernAppBar>
                     animation: _sparkle1Controller,
                     builder: (context, child) {
                       final opacity =
-                          0.5 +
-                          0.5 *
-                              math.cos(_sparkle1Controller.value * 2 * math.pi);
+                          (0.5 +
+                                  0.5 *
+                                      math.cos(
+                                        _sparkle1Controller.value * 2 * math.pi,
+                                      ))
+                              .clamp(0.0, 1.0);
                       return Opacity(
                         opacity: opacity,
                         child: Container(
@@ -718,152 +710,4 @@ class _ModernAppBarState extends State<ModernAppBar>
       ),
     );
   }
-
-  void _showLanguageMenu(BuildContext context) {
-    final isDark = context.read<ThemeCubit>().isDarkMood();
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        return ClipRRect(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 40, sigmaY: 40),
-            child: Container(
-              decoration: BoxDecoration(
-                color: isDark
-                    ? const Color(0xCC000000) // black/80
-                    : const Color(0xE6FFFFFF), // white/90
-                border: Border(
-                  top: BorderSide(
-                    color: isDark
-                        ? const Color(0x1AFFFFFF) // white/10
-                        : const Color(0x4DFFFFFF), // white/30
-                    width: 1,
-                  ),
-                ),
-              ),
-              child: SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Handle
-                      Container(
-                        width: 40,
-                        height: 4,
-                        margin: const EdgeInsets.only(bottom: 16),
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? const Color(0x4DFFFFFF)
-                              : const Color(0x33000000),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-
-                      // Languages
-                      ..._languages.asMap().entries.map((entry) {
-                        final index = entry.key;
-                        final lang = entry.value;
-                        final isSelected = widget.currentLanguage == lang.code;
-
-                        return TweenAnimationBuilder<double>(
-                          duration: Duration(milliseconds: 200 + (index * 50)),
-                          tween: Tween(begin: 0.0, end: 1.0),
-                          builder: (context, value, child) {
-                            return Transform.translate(
-                              offset: Offset(0, -10 * (1 - value)),
-                              child: Opacity(opacity: value, child: child),
-                            );
-                          },
-                          child: Material(
-                            color: Colors.transparent,
-                            child: InkWell(
-                              onTap: () {
-                                widget.onLanguageChanged?.call(lang.code);
-                                Navigator.pop(context);
-                              },
-                              borderRadius: BorderRadius.circular(12),
-                              child: Container(
-                                padding: const EdgeInsets.all(12),
-                                margin: const EdgeInsets.only(bottom: 8),
-                                decoration: BoxDecoration(
-                                  color: isSelected
-                                      ? const Color(0x0D10B981)
-                                      : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Text(
-                                      lang.flag,
-                                      style: const TextStyle(fontSize: 18),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Text(
-                                        lang.name,
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w500,
-                                          color: isDark
-                                              ? const Color(0xFFE5E7EB)
-                                              : const Color(0xFF1F2937),
-                                        ),
-                                      ),
-                                    ),
-                                    Text(
-                                      lang.shortName,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w500,
-                                        color: isDark
-                                            ? const Color(0xFF9CA3AF)
-                                            : const Color(0xFF6B7280),
-                                      ),
-                                    ),
-                                    if (isSelected) ...[
-                                      const SizedBox(width: 8),
-                                      const Text(
-                                        '✓',
-                                        style: TextStyle(
-                                          color: Color(0xFF10B981),
-                                          fontSize: 18,
-                                        ),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-// Language Model
-class Language {
-  final String code;
-  final String name;
-  final String flag;
-  final String shortName;
-
-  Language({
-    required this.code,
-    required this.name,
-    required this.flag,
-    required this.shortName,
-  });
 }

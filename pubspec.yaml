@@ -85,7 +85,6 @@ flutter:
   uses-material-design: true
   assets:
     - assets/svgs/
-    - assets/imgs/
     - assets/lottie/
     - assets/translations/
     - assets/quran/

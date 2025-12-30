@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 class Tips extends StatelessWidget {
@@ -24,7 +25,7 @@ class Tips extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "Challenge Tips",
+                  'home_tips_title'.tr(),
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: isDark ? Colors.blue[100] : Colors.blue[900],
@@ -32,7 +33,7 @@ class Tips extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  "• Reset daily at midnight\n• Complete all for bonus\n• Maintain streak for rewards",
+                  'home_tips_content'.tr(),
                   style: TextStyle(
                     fontSize: 12,
                     color: isDark ? Colors.blue[200] : Colors.blue[800],

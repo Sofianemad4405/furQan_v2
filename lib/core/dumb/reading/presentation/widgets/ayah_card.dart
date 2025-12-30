@@ -513,35 +513,35 @@ class _AyahCardState extends State<AyahCard> {
     }
   }
 
-  Widget _buildReciterAvatar() {
-    if (reciters.isEmpty) {
-      return const SizedBox(width: 48, height: 48);
-    }
-    return GestureDetector(
-      onTap: () {},
-      child: Container(
-        width: 48,
-        height: 48,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.white,
-          border: Border.all(color: const Color(0xFF059669), width: 2),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF059669).withOpacity(0.3),
-              blurRadius: 8,
-            ),
-          ],
-        ),
-        child: ClipOval(
-          child: Image.asset(
-            recitersImgs[reciterId] ?? recitersImgs[1]!,
-            fit: BoxFit.cover,
-          ),
-        ),
-      ),
-    );
-  }
+  // Widget _buildReciterAvatar() {
+  //   if (reciters.isEmpty) {
+  //     return const SizedBox(width: 48, height: 48);
+  //   }
+  //   return GestureDetector(
+  //     onTap: () {},
+  //     child: Container(
+  //       width: 48,
+  //       height: 48,
+  //       decoration: BoxDecoration(
+  //         shape: BoxShape.circle,
+  //         color: Colors.white,
+  //         border: Border.all(color: const Color(0xFF059669), width: 2),
+  //         boxShadow: [
+  //           BoxShadow(
+  //             color: const Color(0xFF059669).withOpacity(0.3),
+  //             blurRadius: 8,
+  //           ),
+  //         ],
+  //       ),
+  //       child: ClipOval(
+  //         child: Image.asset(
+  //           recitersImgs[reciterId] ?? recitersImgs[1]!,
+  //           fit: BoxFit.cover,
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
 
   @override
   Widget build(BuildContext context) {

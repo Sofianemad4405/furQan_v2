@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/dumb/home/presentation/widgets/stat_card.dart';
 
@@ -126,7 +127,7 @@ class StatsCardsRow extends StatelessWidget {
                     Icon(Icons.calendar_today_rounded, size: 14, color: color),
                     const SizedBox(width: 8),
                     Text(
-                      "Today's Progress",
+                      'home_today_progress'.tr(),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -168,9 +169,9 @@ class StatsCardsRow extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: const Text(
-                    "Awesome! ✨",
-                    style: TextStyle(
+                  child: Text(
+                    'home_stat_dialog_awesome'.tr(),
+                    style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
@@ -201,17 +202,17 @@ List<Widget> statsCards(
   Expanded(
     child: StatCard(
       isDark: isDark,
-      label: "Hasanat",
+      label: 'home_stat_hasanat'.tr(),
       value: values[0],
       icon: Icons.star_rounded,
       color: Colors.amber,
       onTap: () => showDialog(
         context,
-        "HASANAT",
+        'home_stat_hasanat_title'.tr(),
         values[0],
         Icons.star_rounded,
         Colors.amber,
-        "Every good deed counts! Keep earning rewards through reading, prayers, and remembrance.",
+        'home_stat_hasanat_desc'.tr(),
         isDark,
       ),
     ),
@@ -220,17 +221,17 @@ List<Widget> statsCards(
   Expanded(
     child: StatCard(
       isDark: isDark,
-      label: "Surahs",
+      label: 'home_stat_surahs'.tr(),
       value: values[1],
       icon: Icons.menu_book_rounded,
       color: Colors.blue,
       onTap: () => showDialog(
         context,
-        "SURAHS READ",
+        'home_stat_surahs_title'.tr(),
         values[1],
         Icons.menu_book_rounded,
         Colors.blue,
-        "Beautiful progress! Each surah brings you closer to completing the Quran.",
+        'home_stat_surahs_desc'.tr(),
         isDark,
       ),
     ),
@@ -239,17 +240,17 @@ List<Widget> statsCards(
   Expanded(
     child: StatCard(
       isDark: isDark,
-      label: "Minutes",
+      label: 'home_stat_minutes'.tr(),
       value: values[2],
       icon: Icons.access_time_filled_rounded,
       color: const Color(0xFF10B981),
       onTap: () => showDialog(
         context,
-        "READING TIME",
+        'home_stat_minutes_title'.tr(),
         values[2],
         Icons.access_time_filled_rounded,
         const Color(0xFF10B981),
-        "Time well spent with the Quran! Every minute is a blessing.",
+        'home_stat_minutes_desc'.tr(),
         isDark,
       ),
     ),

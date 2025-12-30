@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/dumb/home/data/models/daily_challenge_view.dart';
 
@@ -101,7 +102,7 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "Progress",
+                'home_challenge_progress'.tr(),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
@@ -109,7 +110,12 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
                 ),
               ),
               Text(
-                "${widget.challenge.progress.progress} / ${widget.challenge.meta.target}",
+                'home_challenge_progress_format'.tr(
+                  namedArgs: {
+                    'current': widget.challenge.progress.progress.toString(),
+                    'target': widget.challenge.meta.target.toString(),
+                  },
+                ),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
@@ -154,7 +160,7 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
                   child: ElevatedButton.icon(
                     onPressed: widget.onAddOne,
                     icon: const Icon(Icons.add, size: 16),
-                    label: const Text("Add 1"),
+                    label: Text('home_challenge_add_one'.tr()),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: widget.isDark
                           ? Colors.white.withOpacity(0.1)
@@ -180,7 +186,7 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text("Complete"),
+                  child: Text('home_challenge_complete'.tr()),
                 ),
               ],
             ),
@@ -194,14 +200,18 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
                 borderRadius: BorderRadius.circular(12),
               ),
               alignment: Alignment.center,
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.check_circle, size: 16, color: Color(0xFF10B981)),
-                  SizedBox(width: 8),
+                  const Icon(
+                    Icons.check_circle,
+                    size: 16,
+                    color: Color(0xFF10B981),
+                  ),
+                  const SizedBox(width: 8),
                   Text(
-                    "Challenge Completed",
-                    style: TextStyle(
+                    'home_challenge_completed'.tr(),
+                    style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                       color: Color(0xFF10B981),

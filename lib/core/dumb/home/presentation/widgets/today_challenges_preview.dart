@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 class TodayChallengesPreview extends StatelessWidget {
@@ -8,13 +9,14 @@ class TodayChallengesPreview extends StatelessWidget {
   });
   final Color textColor;
   final VoidCallback onNavigateToChallenges;
+
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
-          "Today's Challenges",
+          'home_todays_challenges'.tr(),
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -23,14 +25,12 @@ class TodayChallengesPreview extends StatelessWidget {
         ),
         GestureDetector(
           onTap: onNavigateToChallenges,
-          child: const Text.rich(
-            TextSpan(
-              text: "View All",
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF10B981),
-              ),
+          child: Text(
+            'home_view_all'.tr(),
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF10B981),
             ),
           ),
         ),
