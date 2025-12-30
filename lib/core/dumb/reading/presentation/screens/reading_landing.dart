@@ -39,7 +39,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
         children: [
           const Positioned.fill(child: AnimatedBackground()),
           SafeArea(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(32),
               child: Column(
                 children: [

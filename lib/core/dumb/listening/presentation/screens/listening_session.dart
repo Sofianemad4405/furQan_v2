@@ -1,785 +1,1212 @@
-// import 'dart:async';
+import 'dart:async';
 
-// import 'package:flutter/material.dart';
-// import 'package:furqan/core/bgs/bgs.dart';
-// import 'package:furqan/core/di/get_it_service.dart';
-// import 'package:furqan/core/dumb/reading/presentation/view_models/surah_view_model.dart';
-// import 'package:furqan/core/entities/surah_entity.dart';
-// import 'package:furqan/core/utils/constants.dart';
-// import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart';
-// import 'package:furqan/features/reading/domain/entities/surah_base_entity.dart';
-// import 'package:gap/gap.dart';
-// import 'package:just_audio/just_audio.dart';
-// import 'package:shared_preferences/shared_preferences.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:furqan/core/bgs/bgs.dart';
+import 'package:furqan/core/dumb/listening/data/datasources/reciters_data_source.dart';
+import 'package:furqan/core/dumb/listening/domain/entities/moshaf.dart';
+import 'package:furqan/core/dumb/listening/domain/entities/reciter.dart';
+import 'package:furqan/core/dumb/listening/presentation/screens/recitation_selection.dart';
+import 'package:furqan/core/dumb/listening/presentation/screens/reciter_selection.dart';
+import 'package:gap/gap.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:furqan/core/dumb/reading/data/data_source/local/reading_local_data_source_impl.dart';
+import 'package:furqan/core/dumb/reading/domain/entities/surah_meta.dart';
+import 'package:furqan/core/dumb/reading/presentation/widgets/sheets/surah_selection_sheet.dart';
 
-// class ListeningSessionScreen extends StatefulWidget {
-//   final SurahViewModel surah;
-//   const ListeningSessionScreen({super.key, required this.surah});
+class ListeningSessionScreen extends StatefulWidget {
+  /// Surah number (1-114)
+  final int surahNumber;
 
-//   @override
-//   State<ListeningSessionScreen> createState() => _ListeningSessionScreenState();
-// }
+  /// Surah name in English
+  final String surahName;
 
-// class _ListeningSessionScreenState extends State<ListeningSessionScreen>
-//     with SingleTickerProviderStateMixin {
-//   final player = AudioPlayer();
+  /// Surah name in Arabic
+  final String surahNameArabic;
 
-//   ///Current Playing Surah
-//   SurahView? currentPlayingSurah;
+  /// Revelation place (Meccan/Medinan)
+  final String revelationPlace;
 
-//   ///current surah duration
-//   Duration? _currentSurahDuration;
-//   Duration _currentPosition = Duration.zero;
+  /// Total number of ayahs
+  final int totalAyahs;
 
-//   ///All Surahs
-//   List<SurahBaseEntity> surahs = [];
+  /// Optional: Pre-selected reciter (when coming from reciter selection flow)
+  final Reciter? initialReciter;
 
-//   ///current reciter
-//   Map<String, String> reciters = {};
-//   String currentReciterName = '';
-//   int currentReciterId = 1;
-//   bool hasChangedReciter = false;
+  /// Optional: Pre-selected moshaf (when coming from recitation selection flow)
+  final Moshaf? initialMoshaf;
 
-//   final rc = sl<ReadingCubit>();
+  const ListeningSessionScreen({
+    super.key,
+    required this.surahNumber,
+    required this.surahName,
+    required this.surahNameArabic,
+    required this.revelationPlace,
+    required this.totalAyahs,
+    this.initialReciter,
+    this.initialMoshaf,
+  });
 
-//   ///Animation for surahNo
-//   late AnimationController _surahNoAnimationController;
-//   late Animation<double> _surahNoSlideAnimation;
-//   @override
-//   void initState() {
-//     super.initState();
-//     currentPlayingSurah = widget.surah;
+  @override
+  State<ListeningSessionScreen> createState() => _ListeningSessionScreenState();
+}
 
-//     // Initialize animation controller for surahNo slide animation
-//     _surahNoAnimationController = AnimationController(
-//       duration: const Duration(milliseconds: 1500),
-//       vsync: this,
-//     );
+class _ListeningSessionScreenState extends State<ListeningSessionScreen>
+    with TickerProviderStateMixin {
+  final AudioPlayer _player = AudioPlayer();
+  final RecitersDataSource _dataSource = RecitersDataSource();
 
-//     _surahNoSlideAnimation = Tween<double>(begin: -8.0, end: 8.0).animate(
-//       CurvedAnimation(
-//         parent: _surahNoAnimationController,
-//         curve: Curves.easeInOut,
-//       ),
-//     );
+  // Current state
+  int _currentSurahNumber = 1;
+  String _currentSurahName = '';
+  String _currentSurahNameArabic = '';
+  String _currentSurahTitleEn = ''; // Translation/meaning
+  String _currentRevelationPlace = '';
+  int _currentTotalAyahs = 0;
 
-//     _surahNoAnimationController.repeat(reverse: true);
+  // Audio state
+  Duration? _currentSurahDuration;
+  Duration _currentPosition = Duration.zero;
 
-//     _loadRecitersAndSurahs();
+  // Reciter state
+  Reciter? _selectedReciter;
+  Moshaf? _selectedMoshaf;
+  bool _isLoading = true;
+  bool _isDefaultReciter = false;
+  List<SurahMeta> _surahs = [];
 
-//     player.playerStateStream.listen((state) {
-//       if (state.processingState == ProcessingState.completed) {
-//         nextSurah();
-//       }
-//       if (mounted) setState(() {});
-//     });
+  // Animation for surahNo
+  late AnimationController _surahNoAnimationController;
+  late Animation<double> _surahNoSlideAnimation;
 
-//     player.positionStream.listen((pos) {
-//       if (mounted) setState(() => _currentPosition = pos);
-//     });
+  // Animation for set as default button
+  late AnimationController _defaultButtonAnimController;
+  late Animation<double> _defaultButtonScaleAnimation;
 
-//     player.durationStream.listen((dur) {
-//       if (mounted) setState(() => _currentSurahDuration = dur);
-//     });
+  @override
+  void initState() {
+    super.initState();
+    _initializeState();
+    _initializeAnimation();
+    _setupPlayerListeners();
 
-//     player.playbackEventStream.listen(
-//       null,
-//       onError: (Object e, StackTrace st) {
-//         if (mounted) {
-//           ScaffoldMessenger.of(
-//             context,
-//           ).showSnackBar(SnackBar(content: Text('An error occurred: $e')));
-//         }
-//       },
-//     );
-//   }
+    _fetchSurahs();
+    // If initial reciter and moshaf are provided, use them directly
+    if (widget.initialReciter != null && widget.initialMoshaf != null) {
+      _selectedReciter = widget.initialReciter;
+      _selectedMoshaf = widget.initialMoshaf;
+      _isLoading = false;
+      // Load audio after frame is built
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _loadAudio();
+        _checkIfDefault();
+      });
+    } else {
+      _loadSavedReciter();
+    }
+  }
 
-//   Future<void> _initializeAudio({Duration? startPosition}) async {
-//     try {
-//       final url =
-//           currentPlayingSurah?.surahAudio[currentReciterId.toString()]?.url ??
-//           currentPlayingSurah?.surahAudio["1"]?.url;
+  Future<void> _fetchSurahs() async {
+    final dataSource = ReadingLocalDataSourceImpl();
+    final metaModels = await dataSource.getAllSurahMeta();
+    if (mounted) {
+      setState(() {
+        _surahs = metaModels
+            .map(
+              (m) => SurahMeta(
+                index: m.index,
+                count: m.count,
+                place: m.place,
+                type: m.type,
+                title: m.title,
+                titleAr: m.titleAr,
+                titleEn: m.titleEn,
+              ),
+            )
+            .toList();
+      });
+    }
+  }
 
-//       if (url != null && url.isNotEmpty) {
-//         await player.setUrl(url);
-//         if (startPosition != null) {
-//           await player.seek(startPosition);
-//         }
-//       }
-//     } catch (e) {
-//       if (mounted) {
-//         ScaffoldMessenger.of(
-//           context,
-//         ).showSnackBar(SnackBar(content: Text('Failed to load audio: $e')));
-//       }
-//     }
-//   }
+  void _initializeState() {
+    _currentSurahNumber = widget.surahNumber;
+    _currentSurahName = widget.surahName;
+    _currentSurahNameArabic = widget.surahNameArabic;
+    _currentSurahTitleEn = ''; // Will be populated from surahs list
+    _currentRevelationPlace = widget.revelationPlace;
+    _currentTotalAyahs = widget.totalAyahs;
+  }
 
-//   Future<void> _loadRecitersAndSurahs() async {
-//     reciters = await rc.getAvailableReciters();
-//     surahs = await rc.getAllSurahs();
+  void _initializeAnimation() {
+    _surahNoAnimationController = AnimationController(
+      duration: const Duration(milliseconds: 1500),
+      vsync: this,
+    );
 
-//     final prefs = await SharedPreferences.getInstance();
-//     final savedReciterId = prefs.getInt('last_reciter_id');
-//     final savedPosition = prefs.getInt(
-//       'surah_${currentPlayingSurah!.surahNo}_position',
-//     );
+    _surahNoSlideAnimation = Tween<double>(begin: -8.0, end: 8.0).animate(
+      CurvedAnimation(
+        parent: _surahNoAnimationController,
+        curve: Curves.easeInOut,
+      ),
+    );
 
-//     if (reciters.isNotEmpty) {
-//       if (savedReciterId != null &&
-//           reciters.containsKey(savedReciterId.toString())) {
-//         currentReciterId = savedReciterId;
-//         currentReciterName = reciters[currentReciterId.toString()] ?? "";
-//       } else {
-//         String firstReciterId = reciters.keys.first;
-//         currentReciterName = reciters[firstReciterId] ?? "";
-//         currentReciterId = int.tryParse(firstReciterId) ?? 1;
-//       }
-//       hasChangedReciter = true;
+    _surahNoAnimationController.repeat(reverse: true);
 
-//       if (mounted) {
-//         setState(() {});
-//       }
+    // Default button animation (like button effect)
+    _defaultButtonAnimController = AnimationController(
+      duration: const Duration(milliseconds: 300),
+      vsync: this,
+    );
 
-//       // Initialize audio with saved position if available for THIS surah
-//       if (savedPosition != null) {
-//         await _initializeAudio(startPosition: Duration(seconds: savedPosition));
-//       } else {
-//         await _initializeAudio();
-//       }
-//     }
-//   }
+    _defaultButtonScaleAnimation =
+        TweenSequence<double>([
+          TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.3), weight: 50),
+          TweenSequenceItem(tween: Tween(begin: 1.3, end: 1.0), weight: 50),
+        ]).animate(
+          CurvedAnimation(
+            parent: _defaultButtonAnimController,
+            curve: Curves.easeOut,
+          ),
+        );
+  }
 
-//   Future<void> _saveProgress() async {
-//     final prefs = await SharedPreferences.getInstance();
-//     if (currentPlayingSurah != null) {
-//       await prefs.setInt(
-//         'surah_${currentPlayingSurah!.surahNo}_position',
-//         player.position.inSeconds,
-//       );
-//     }
-//     await prefs.setInt('last_reciter_id', currentReciterId);
-//   }
+  void _setupPlayerListeners() {
+    _player.playerStateStream.listen((state) {
+      if (state.processingState == ProcessingState.completed) {
+        _nextSurah();
+      }
+      if (mounted) setState(() {});
+    });
 
-//   Future<void> controlSurah() async {
-//     try {
-//       if (player.playing) {
-//         await player.pause();
-//       } else {
-//         if (player.audioSource == null || hasChangedReciter) {
-//           final url =
-//               currentPlayingSurah?.surahAudio[currentReciterId.toString()]?.url;
-//           if (url != null && url.isNotEmpty) {
-//             await player.setUrl(url);
-//             hasChangedReciter = false;
-//           } else {
-//             throw Exception('Invalid audio URL');
-//           }
-//         }
-//         await player.play();
-//       }
-//       if (mounted) setState(() {});
-//     } catch (e) {
-//       if (mounted) {
-//         ScaffoldMessenger.of(
-//           context,
-//         ).showSnackBar(SnackBar(content: Text('Failed to play audio: $e')));
-//       }
-//     }
-//   }
+    _player.positionStream.listen((pos) {
+      if (mounted) setState(() => _currentPosition = pos);
+    });
 
-//   Future<void> previousSurah() async {
-//     if (currentPlayingSurah!.surahNo <= 1) return;
-//     player.stop();
-//     currentPlayingSurah = await rc.getSurah(currentPlayingSurah!.surahNo - 1);
-//     await _initializeAudio();
-//     player.play();
-//     setState(() {});
-//   }
+    _player.durationStream.listen((dur) {
+      if (mounted) setState(() => _currentSurahDuration = dur);
+    });
 
-//   Future<void> nextSurah() async {
-//     if (currentPlayingSurah!.surahNo >= 114) return;
-//     player.stop();
-//     currentPlayingSurah = await rc.getSurah(currentPlayingSurah!.surahNo + 1);
-//     await _initializeAudio();
-//     player.play();
-//     setState(() {});
-//   }
+    _player.playbackEventStream.listen(
+      null,
+      onError: (Object e, StackTrace st) {
+        if (mounted) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('An error occurred: $e')));
+        }
+      },
+    );
+  }
 
-//   @override
-//   void dispose() {
-//     _saveProgress();
-//     player.dispose();
-//     _surahNoAnimationController.dispose();
-//     super.dispose();
-//   }
+  Future<void> _checkIfDefault() async {
+    final prefs = await SharedPreferences.getInstance();
+    final defaultReciterId = prefs.getInt('default_reciter_id');
+    final defaultMoshafId = prefs.getInt('default_moshaf_id');
 
-//   String _formattedTime(Duration d) {
-//     final m = d.inMinutes.toString().padLeft(2, '0');
-//     final s = (d.inSeconds % 60).toString().padLeft(2, '0');
-//     return "$m:$s";
-//   }
+    if (mounted && _selectedReciter != null && _selectedMoshaf != null) {
+      setState(() {
+        _isDefaultReciter =
+            _selectedReciter!.id == defaultReciterId &&
+            _selectedMoshaf!.id == defaultMoshafId;
+      });
+    }
+  }
 
-//   void _showReciterDialog(bool isDark) {
-//     showModalBottomSheet(
-//       context: context,
-//       backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
-//       shape: const RoundedRectangleBorder(
-//         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-//       ),
-//       builder: (ctx) => Container(
-//         padding: const EdgeInsets.all(24),
-//         child: Column(
-//           mainAxisSize: MainAxisSize.min,
-//           crossAxisAlignment: CrossAxisAlignment.start,
-//           children: [
-//             Text(
-//               "Select Reciter",
-//               style: TextStyle(
-//                 fontSize: 18,
-//                 fontWeight: FontWeight.bold,
-//                 color: isDark ? Colors.white : Colors.black,
-//               ),
-//             ),
-//             const SizedBox(height: 16),
-//             ...reciters.entries.map(
-//               (r) => ListTile(
-//                 onTap: () {
-//                   setState(() {
-//                     currentReciterName = r.value;
-//                     currentReciterId = int.tryParse(r.key) ?? 1;
-//                     hasChangedReciter = true;
-//                   });
-//                   Navigator.pop(ctx);
-//                 },
-//                 contentPadding: EdgeInsets.zero,
-//                 leading: CircleAvatar(
-//                   backgroundImage: AssetImage(
-//                     recitersImgs[int.tryParse(r.key) ?? 1] ?? recitersImgs[1]!,
-//                   ),
-//                 ),
-//                 title: Text(
-//                   r.value,
-//                   style: TextStyle(color: isDark ? Colors.white : Colors.black),
-//                 ),
-//                 trailing: currentReciterName == r.value
-//                     ? const Icon(Icons.check, color: Color(0xFF059669))
-//                     : null,
-//               ),
-//             ),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
+  Future<void> _loadSavedReciter() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
 
-//   @override
-//   Widget build(BuildContext context) {
-//     final isDark = Theme.of(context).brightness == Brightness.dark;
+      // Check for default reciter first
+      int? targetReciterId = prefs.getInt('default_reciter_id');
+      int? targetMoshafId = prefs.getInt('default_moshaf_id');
 
-//     return Scaffold(
-//       backgroundColor: Colors.transparent,
-//       extendBody: true,
-//       body: Stack(
-//         children: [
-//           const Positioned.fill(child: AnimatedBackground()),
-//           SafeArea(
-//             child: LayoutBuilder(
-//               builder: (context, constraints) {
-//                 return SingleChildScrollView(
-//                   // physics: const BouncingScrollPhysics(),
-//                   child: ConstrainedBox(
-//                     constraints: BoxConstraints(
-//                       minHeight: constraints.maxHeight,
-//                     ),
-//                     child: Column(
-//                       children: [
-//                         // Top Bar
-//                         Padding(
-//                           padding: const EdgeInsets.symmetric(
-//                             horizontal: 20,
-//                             vertical: 10,
-//                           ),
-//                           child: Row(
-//                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                             children: [
-//                               IconButton(
-//                                 icon: Icon(
-//                                   Icons.arrow_back_ios_new_rounded,
-//                                   color: isDark ? Colors.white : Colors.black,
-//                                 ),
-//                                 onPressed: () => Navigator.pop(context),
-//                               ),
-//                               Column(
-//                                 children: [
-//                                   Text(
-//                                     "Listening Mode",
-//                                     style: TextStyle(
-//                                       fontSize: 16,
-//                                       fontWeight: FontWeight.bold,
-//                                       color: isDark
-//                                           ? Colors.white
-//                                           : Colors.black,
-//                                     ),
-//                                   ),
-//                                   Text(
-//                                     "Listen to complete Surah",
-//                                     style: TextStyle(
-//                                       fontSize: 12,
-//                                       color: isDark
-//                                           ? Colors.white54
-//                                           : Colors.black54,
-//                                     ),
-//                                   ),
-//                                 ],
-//                               ),
-//                               IconButton(
-//                                 icon: Icon(
-//                                   Icons.playlist_play_rounded,
-//                                   color: isDark ? Colors.white : Colors.black,
-//                                 ),
-//                                 onPressed: () {},
-//                               ), // List placeholder
-//                             ],
-//                           ),
-//                         ),
+      // If no default, check for last played
+      if (targetReciterId == null) {
+        targetReciterId = prefs.getInt('last_reciter_id');
+        targetMoshafId = prefs.getInt('last_moshaf_id');
+      }
 
-//                         const Gap(20),
+      if (targetReciterId != null) {
+        final reciter = await _dataSource.getReciterById(targetReciterId);
+        if (reciter != null && mounted) {
+          setState(() {
+            _selectedReciter = reciter;
+          });
 
-//                         // Main Player Card
-//                         Container(
-//                           margin: const EdgeInsets.symmetric(horizontal: 24),
-//                           padding: const EdgeInsets.symmetric(
-//                             horizontal: 20,
-//                             vertical: 32,
-//                           ),
-//                           decoration: BoxDecoration(
-//                             color: isDark
-//                                 ? const Color(0xFF0F172A).withOpacity(0.6)
-//                                 : Colors.white.withOpacity(0.9),
-//                             borderRadius: BorderRadius.circular(40),
-//                             border: Border.all(
-//                               color: isDark
-//                                   ? Colors.white.withOpacity(0.1)
-//                                   : Colors.white,
-//                             ),
-//                             boxShadow: [
-//                               BoxShadow(
-//                                 color: Colors.black.withOpacity(0.15),
-//                                 blurRadius: 30,
-//                                 offset: const Offset(0, 10),
-//                               ),
-//                             ],
-//                           ),
-//                           child: Column(
-//                             children: [
-//                               // Avatar
-//                               GestureDetector(
-//                                 onTap: () => _showReciterDialog(isDark),
-//                                 child: Stack(
-//                                   alignment: Alignment.center,
-//                                   children: [
-//                                     Container(
-//                                       width: 140,
-//                                       height: 140,
-//                                       decoration: BoxDecoration(
-//                                         shape: BoxShape.circle,
-//                                         border: Border.all(
-//                                           color: const Color(
-//                                             0xFF059669,
-//                                           ).withOpacity(0.3),
-//                                           width: 4,
-//                                         ),
-//                                         boxShadow: [
-//                                           BoxShadow(
-//                                             color: const Color(
-//                                               0xFF059669,
-//                                             ).withOpacity(0.2),
-//                                             blurRadius: 40,
-//                                           ),
-//                                         ],
-//                                         image: DecorationImage(
-//                                           image: AssetImage(
-//                                             recitersImgs[currentReciterId] ??
-//                                                 recitersImgs[1]!,
-//                                           ),
-//                                           fit: BoxFit.cover,
-//                                         ),
-//                                       ),
-//                                     ),
-//                                     Container(
-//                                       width: 140,
-//                                       height: 140,
-//                                       decoration: BoxDecoration(
-//                                         shape: BoxShape.circle,
-//                                         color: Colors.black.withOpacity(0.3),
-//                                       ),
-//                                       child: const Icon(
-//                                         Icons.edit,
-//                                         color: Colors.white,
-//                                       ),
-//                                     ),
-//                                   ],
-//                                 ),
-//                               ),
-//                               const SizedBox(height: 32),
+          // Find the saved moshaf or first available one
+          if (targetMoshafId != null) {
+            final moshaf = reciter.moshafList
+                .where((m) => m.id == targetMoshafId)
+                .firstOrNull;
+            if (moshaf != null &&
+                moshaf.isSurahAvailable(_currentSurahNumber)) {
+              _selectedMoshaf = moshaf;
+            }
+          }
 
-//                               // Info
-//                               Container(
-//                                 padding: const EdgeInsets.symmetric(
-//                                   horizontal: 12,
-//                                   vertical: 4,
-//                                 ),
-//                                 decoration: BoxDecoration(
-//                                   border: Border.all(
-//                                     color: isDark
-//                                         ? Colors.white24
-//                                         : Colors.black12,
-//                                   ),
-//                                   borderRadius: BorderRadius.circular(20),
-//                                   color: isDark
-//                                       ? Colors.white.withOpacity(0.05)
-//                                       : Colors.grey.withOpacity(0.05),
-//                                 ),
-//                                 child: AnimatedBuilder(
-//                                   animation: _surahNoSlideAnimation,
-//                                   builder: (context, child) {
-//                                     return Transform.translate(
-//                                       offset: Offset(
-//                                         _surahNoSlideAnimation.value,
-//                                         0,
-//                                       ),
-//                                       child: Text(
-//                                         "SURAH ${currentPlayingSurah?.surahNo ?? widget.surah.surahNo}",
-//                                         style: const TextStyle(
-//                                           fontSize: 10,
-//                                           fontWeight: FontWeight.bold,
-//                                           color: Color(0xFF059669),
-//                                         ),
-//                                       ),
-//                                     );
-//                                   },
-//                                 ),
-//                               ),
-//                               const SizedBox(height: 12),
-//                               Text(
-//                                 currentPlayingSurah?.surahName ??
-//                                     widget.surah.surahName,
-//                                 style: TextStyle(
-//                                   fontSize: 28,
-//                                   fontWeight: FontWeight.bold,
-//                                   color: isDark ? Colors.white : Colors.black,
-//                                 ),
-//                               ),
-//                               Text(
-//                                 currentPlayingSurah?.surahNameArabic ??
-//                                     widget.surah.surahNameArabic,
-//                                 style: const TextStyle(
-//                                   fontFamily: 'Amiri',
-//                                   fontSize: 22,
-//                                   color: Color(0xFF059669),
-//                                 ),
-//                               ),
-//                               const SizedBox(height: 8),
+          // Fallback to first available moshaf
+          if (_selectedMoshaf == null) {
+            final availableMoshafs = reciter.getMoshafsWithSurah(
+              _currentSurahNumber,
+            );
+            if (availableMoshafs.isNotEmpty) {
+              _selectedMoshaf = availableMoshafs.first;
+            }
+          }
 
-//                               GestureDetector(
-//                                 onTap: () => _showReciterDialog(isDark),
-//                                 child: Row(
-//                                   mainAxisAlignment: MainAxisAlignment.center,
-//                                   children: [
-//                                     Text(
-//                                       "Recited by $currentReciterName",
-//                                       style: TextStyle(
-//                                         fontSize: 14,
-//                                         color: isDark
-//                                             ? Colors.blueGrey[200]
-//                                             : Colors.blueGrey[500],
-//                                       ),
-//                                     ),
-//                                     const Icon(
-//                                       Icons.keyboard_arrow_down_rounded,
-//                                       size: 16,
-//                                       color: Colors.grey,
-//                                     ),
-//                                   ],
-//                                 ),
-//                               ),
-//                               const SizedBox(height: 32),
+          if (_selectedMoshaf != null) {
+            await _loadAudio();
+            await _checkIfDefault();
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('Error loading saved reciter: $e');
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
 
-//                               // Progress (Above Slider)
-//                               Row(
-//                                 mainAxisAlignment:
-//                                     MainAxisAlignment.spaceBetween,
-//                                 children: [
-//                                   Text(
-//                                     _formattedTime(_currentPosition),
-//                                     style: const TextStyle(
-//                                       fontFamily: 'monospace',
-//                                       fontSize: 12,
-//                                       color: Colors.grey,
-//                                     ),
-//                                   ),
-//                                   Text(
-//                                     _formattedTime(
-//                                       _currentSurahDuration ?? Duration.zero,
-//                                     ),
-//                                     style: const TextStyle(
-//                                       fontFamily: 'monospace',
-//                                       fontSize: 12,
-//                                       color: Colors.grey,
-//                                     ),
-//                                   ),
-//                                 ],
-//                               ),
-//                               const SizedBox(height: 8),
-//                               SliderTheme(
-//                                 data: SliderThemeData(
-//                                   trackHeight: 4,
-//                                   thumbShape: const RoundSliderThumbShape(
-//                                     enabledThumbRadius: 6,
-//                                   ),
-//                                   activeTrackColor: const Color(0xFF059669),
-//                                   inactiveTrackColor: isDark
-//                                       ? Colors.white10
-//                                       : Colors.black12,
-//                                   thumbColor: const Color(0xFF059669),
-//                                   overlayColor: const Color(
-//                                     0xFF059669,
-//                                   ).withOpacity(0.2),
-//                                 ),
-//                                 child: Slider(
-//                                   value: _currentPosition.inSeconds.toDouble(),
-//                                   min: 0,
-//                                   max: (_currentSurahDuration?.inSeconds ?? 0)
-//                                       .toDouble(),
-//                                   onChanged: (v) {
-//                                     player.seek(Duration(seconds: v.toInt()));
-//                                   },
-//                                 ),
-//                               ),
-//                               const SizedBox(height: 24),
+  Future<void> _loadAudio() async {
+    if (_selectedMoshaf == null) return;
 
-//                               // Controls
-//                               FittedBox(
-//                                 fit: BoxFit.scaleDown,
-//                                 child: Row(
-//                                   mainAxisAlignment: MainAxisAlignment.center,
-//                                   mainAxisSize: MainAxisSize.min,
-//                                   children: [
-//                                     //previous surah
-//                                     IconButton(
-//                                       padding: EdgeInsets.zero,
-//                                       constraints: const BoxConstraints(),
-//                                       icon: Icon(
-//                                         Icons.skip_previous_rounded,
-//                                         size: 28,
-//                                         color: isDark
-//                                             ? Colors.white
-//                                             : Colors.black87,
-//                                       ),
-//                                       onPressed: previousSurah,
-//                                     ),
+    final audioUrl = _selectedMoshaf!.getSurahAudioUrl(_currentSurahNumber);
+    if (audioUrl == null) return;
 
-//                                     const Gap(24),
+    debugPrint('Playing: $audioUrl');
 
-//                                     //5 seconds back
-//                                     IconButton(
-//                                       padding: EdgeInsets.zero,
-//                                       constraints: const BoxConstraints(),
-//                                       icon: Column(
-//                                         mainAxisSize: MainAxisSize.min,
-//                                         children: [
-//                                           Icon(
-//                                             Icons.replay_5_rounded,
-//                                             size: 22,
-//                                             color: isDark
-//                                                 ? Colors.white54
-//                                                 : Colors.black54,
-//                                           ),
-//                                           const Text(
-//                                             "-5s",
-//                                             style: TextStyle(fontSize: 9),
-//                                           ),
-//                                         ],
-//                                       ),
-//                                       onPressed: () => player.seek(
-//                                         Duration(
-//                                           seconds:
-//                                               (player.position.inSeconds - 5)
-//                                                   .clamp(0, 99999),
-//                                         ),
-//                                       ),
-//                                     ),
+    try {
+      await _player.setUrl(audioUrl);
 
-//                                     const Gap(24),
+      // Load saved position for this surah
+      final prefs = await SharedPreferences.getInstance();
+      final savedPosition = prefs.getInt(
+        'surah_${_currentSurahNumber}_position',
+      );
+      if (savedPosition != null) {
+        await _player.seek(Duration(seconds: savedPosition));
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Failed to load audio: $e')));
+      }
+    }
+  }
 
-//                                     //play/pause
-//                                     GestureDetector(
-//                                       onTap: controlSurah,
-//                                       child: Container(
-//                                         width: 64,
-//                                         height: 64,
-//                                         decoration: BoxDecoration(
-//                                           color: const Color(0xFF059669),
-//                                           shape: BoxShape.circle,
-//                                           boxShadow: [
-//                                             BoxShadow(
-//                                               color: const Color(
-//                                                 0xFF059669,
-//                                               ).withOpacity(0.4),
-//                                               blurRadius: 15,
-//                                             ),
-//                                           ],
-//                                         ),
-//                                         child: Icon(
-//                                           player.playing
-//                                               ? Icons.pause_rounded
-//                                               : Icons.play_arrow_rounded,
-//                                           color: Colors.white,
-//                                           size: 36,
-//                                         ),
-//                                       ),
-//                                     ),
+  Future<void> _saveProgress() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(
+      'surah_${_currentSurahNumber}_position',
+      _player.position.inSeconds,
+    );
+    if (_selectedReciter != null) {
+      await prefs.setInt('last_reciter_id', _selectedReciter!.id);
+      await prefs.setInt('last_moshaf_id', _selectedMoshaf!.id);
+      if (_isDefaultReciter) {
+        await prefs.setInt('default_reciter_id', _selectedReciter!.id);
+        await prefs.setInt('default_moshaf_id', _selectedMoshaf!.id);
+      }
+    }
+  }
 
-//                                     const Gap(24),
+  Future<void> _playPause() async {
+    if (_selectedMoshaf == null) {
+      // No reciter selected, open selection
+      _openReciterSelection();
+      return;
+    }
 
-//                                     //5 seconds forward
-//                                     IconButton(
-//                                       padding: EdgeInsets.zero,
-//                                       constraints: const BoxConstraints(),
-//                                       icon: Column(
-//                                         mainAxisSize: MainAxisSize.min,
-//                                         children: [
-//                                           Icon(
-//                                             Icons.forward_5_rounded,
-//                                             size: 22,
-//                                             color: isDark
-//                                                 ? Colors.white54
-//                                                 : Colors.black54,
-//                                           ),
-//                                           const Text(
-//                                             "+5s",
-//                                             style: TextStyle(fontSize: 9),
-//                                           ),
-//                                         ],
-//                                       ),
-//                                       onPressed: () => player.seek(
-//                                         Duration(
-//                                           seconds:
-//                                               player.position.inSeconds + 5,
-//                                         ),
-//                                       ),
-//                                     ),
+    try {
+      if (_player.playing) {
+        await _player.pause();
+      } else {
+        if (_player.audioSource == null) {
+          await _loadAudio();
+        }
+        await _player.play();
+      }
+      if (mounted) setState(() {});
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Failed to play audio: $e')));
+      }
+    }
+  }
 
-//                                     const Gap(24),
+  void _updateSurahMetadata(int surahNumber) {
+    if (_surahs.isEmpty) return;
+    try {
+      final meta = _surahs[surahNumber - 1];
+      setState(() {
+        _currentSurahNumber = surahNumber;
+        _currentSurahName = meta.title;
+        _currentSurahNameArabic = meta.titleAr;
+        _currentSurahTitleEn = meta.titleEn;
+        _currentRevelationPlace = meta.place;
+        _currentTotalAyahs = meta.count;
+      });
+    } catch (e) {
+      debugPrint('Error updating surah metadata: $e');
+    }
+  }
 
-//                                     //next surah
-//                                     IconButton(
-//                                       padding: EdgeInsets.zero,
-//                                       constraints: const BoxConstraints(),
-//                                       icon: Icon(
-//                                         Icons.skip_next_rounded,
-//                                         size: 28,
-//                                         color: isDark
-//                                             ? Colors.white
-//                                             : Colors.black87,
-//                                       ),
-//                                       onPressed: nextSurah,
-//                                     ),
-//                                   ],
-//                                 ),
-//                               ),
-//                             ],
-//                           ),
-//                         ),
+  Future<void> _previousSurah() async {
+    if (_currentSurahNumber <= 1) return;
+    await _player.stop();
 
-//                         const Gap(24),
+    int targetSurah = _currentSurahNumber - 1;
+    bool found = false;
 
-//                         // Metadata Chips
-//                         Padding(
-//                           padding: const EdgeInsets.symmetric(
-//                             horizontal: 20,
-//                             vertical: 24,
-//                           ),
-//                           child: Row(
-//                             children: [
-//                               _metaChip(
-//                                 Icons.access_time_rounded,
-//                                 "Duration",
-//                                 _formattedTime(
-//                                   _currentSurahDuration ?? Duration.zero,
-//                                 ),
-//                                 isDark,
-//                               ),
-//                               const SizedBox(width: 12),
-//                               _metaChip(
-//                                 Icons.place_outlined,
-//                                 "Type",
-//                                 currentPlayingSurah?.revelationPlace ??
-//                                     widget.surah.revelationPlace,
-//                                 isDark,
-//                               ),
-//                               const SizedBox(width: 12),
-//                               _metaChip(
-//                                 Icons.format_list_numbered_rounded,
-//                                 "Ayahs",
-//                                 "${currentPlayingSurah?.totalAyah ?? widget.surah.totalAyah}",
-//                                 isDark,
-//                               ),
-//                             ],
-//                           ),
-//                         ),
-//                       ],
-//                     ),
-//                   ),
-//                 );
-//               },
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
+    while (targetSurah >= 1) {
+      // Check if current moshaf has this surah
+      if (_selectedMoshaf != null &&
+          _selectedMoshaf!.isSurahAvailable(targetSurah)) {
+        found = true;
+        break;
+      }
 
-//   Widget _metaChip(IconData icon, String label, String value, bool isDark) {
-//     return Expanded(
-//       child: Container(
-//         padding: const EdgeInsets.symmetric(vertical: 12),
-//         decoration: BoxDecoration(
-//           color: isDark
-//               ? const Color(0xFF0F172A).withOpacity(0.5)
-//               : Colors.white,
-//           borderRadius: BorderRadius.circular(16),
-//           border: Border.all(
-//             color: isDark
-//                 ? Colors.white.withOpacity(0.05)
-//                 : Colors.black.withOpacity(0.05),
-//           ),
-//         ),
-//         child: Column(
-//           children: [
-//             Icon(icon, size: 16, color: const Color(0xFF059669)),
-//             const SizedBox(height: 4),
-//             Text(
-//               label.toUpperCase(),
-//               style: const TextStyle(
-//                 fontSize: 9,
-//                 fontWeight: FontWeight.bold,
-//                 letterSpacing: 0.5,
-//                 color: Colors.grey,
-//               ),
-//             ),
-//             Text(
-//               value,
-//               style: TextStyle(
-//                 fontWeight: FontWeight.bold,
-//                 fontSize: 12,
-//                 color: isDark ? Colors.white : Colors.black,
-//               ),
-//             ),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-// }
+      // Check if current reciter has another moshaf with this surah
+      if (_selectedReciter != null) {
+        final availableMoshafs = _selectedReciter!.getMoshafsWithSurah(
+          targetSurah,
+        );
+        if (availableMoshafs.isNotEmpty) {
+          _selectedMoshaf = availableMoshafs.first;
+          found = true;
+          break;
+        }
+      }
+
+      // Not available, show snackbar and try previous
+      if (mounted) {
+        final meta = _surahs[targetSurah - 1];
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '${meta.title} is not available for this recitation',
+              style: const TextStyle(color: Colors.white),
+            ),
+            backgroundColor: Colors.redAccent,
+            duration: const Duration(seconds: 1),
+          ),
+        );
+      }
+      targetSurah--;
+    }
+
+    if (found) {
+      _updateSurahMetadata(targetSurah);
+      await _loadAudio();
+      await _player.play();
+    } else {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No previous surah found')),
+        );
+      }
+    }
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _nextSurah() async {
+    if (_currentSurahNumber >= 114) return;
+    await _player.stop();
+
+    int targetSurah = _currentSurahNumber + 1;
+    bool found = false;
+
+    while (targetSurah <= 114) {
+      // Check if current moshaf has this surah
+      if (_selectedMoshaf != null &&
+          _selectedMoshaf!.isSurahAvailable(targetSurah)) {
+        found = true;
+        break;
+      }
+
+      // Check if current reciter has another moshaf with this surah
+      if (_selectedReciter != null) {
+        final availableMoshafs = _selectedReciter!.getMoshafsWithSurah(
+          targetSurah,
+        );
+        if (availableMoshafs.isNotEmpty) {
+          _selectedMoshaf = availableMoshafs.first;
+          found = true;
+          break;
+        }
+      }
+
+      // Not available, show snackbar and try next
+      if (mounted) {
+        final meta = _surahs[targetSurah - 1];
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '${meta.title} is not available for this recitation',
+              style: const TextStyle(color: Colors.white),
+            ),
+            backgroundColor: Colors.redAccent,
+            duration: const Duration(seconds: 1),
+          ),
+        );
+      }
+      targetSurah++;
+    }
+
+    if (found) {
+      _updateSurahMetadata(targetSurah);
+      await _loadAudio();
+      await _player.play();
+    } else {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('No next surah found')));
+      }
+    }
+    if (mounted) setState(() {});
+  }
+
+  void _openSurahSelection() async {
+    final selectedSurah = await showSurahSelectionSheet(
+      context: context,
+      surahs: _surahs,
+      currentSurahIndex: _currentSurahNumber,
+    );
+
+    if (selectedSurah != null && selectedSurah != _currentSurahNumber) {
+      // Keep current reciter, just check if surah is available
+      if (_selectedMoshaf != null &&
+          _selectedMoshaf!.isSurahAvailable(selectedSurah)) {
+        _updateSurahMetadata(selectedSurah);
+        await _player.stop();
+        await _loadAudio();
+        await _player.play();
+        if (mounted) setState(() {});
+      } else if (_selectedReciter != null) {
+        // Check if any other moshaf from this reciter has the surah
+        final availableMoshafs = _selectedReciter!.getMoshafsWithSurah(
+          selectedSurah,
+        );
+        if (availableMoshafs.isNotEmpty) {
+          _selectedMoshaf = availableMoshafs.first;
+          _updateSurahMetadata(selectedSurah);
+          await _player.stop();
+          await _loadAudio();
+          await _player.play();
+          if (mounted) setState(() {});
+        } else {
+          // Show snackbar that surah is not available for this reciter
+          if (mounted) {
+            final meta = _surahs[selectedSurah - 1];
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  '${meta.title} is not available for this reciter',
+                  style: const TextStyle(color: Colors.white),
+                ),
+                backgroundColor: Colors.redAccent,
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                margin: const EdgeInsets.all(16),
+              ),
+            );
+          }
+        }
+      } else {
+        // No reciter selected, open selection flow
+        _updateSurahMetadata(selectedSurah);
+        _openReciterSelection();
+      }
+    }
+  }
+
+  void _openReciterSelection() async {
+    // Stop current audio before navigating
+    await _player.stop();
+
+    if (!mounted) return;
+
+    // If we already have a selected reciter in this session, go to recitation selection
+    if (_selectedReciter != null) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => RecitationSelectionPage(
+            reciter: _selectedReciter!,
+            currentSurahNumber: _currentSurahNumber,
+            surahName: _currentSurahName,
+            surahNameArabic: _currentSurahNameArabic,
+            revelationPlace: _currentRevelationPlace,
+            totalAyahs: _currentTotalAyahs,
+            isDark: Theme.of(context).brightness == Brightness.dark,
+          ),
+        ),
+      );
+      return;
+    }
+
+    // TODO: Default reciter feature - commented out for now
+    // final prefs = await SharedPreferences.getInstance();
+    // final defaultReciterId = prefs.getInt('default_reciter_id');
+    // if (defaultReciterId != null) {
+    //   final reciter = await _dataSource.getReciterById(defaultReciterId);
+    //   if (reciter != null && mounted) {
+    //     Navigator.push(
+    //       context,
+    //       MaterialPageRoute(
+    //         builder: (context) => RecitationSelectionPage(
+    //           reciter: reciter,
+    //           currentSurahNumber: _currentSurahNumber,
+    //           surahName: _currentSurahName,
+    //           surahNameArabic: _currentSurahNameArabic,
+    //           revelationPlace: _currentRevelationPlace,
+    //           totalAyahs: _currentTotalAyahs,
+    //           isDark: Theme.of(context).brightness == Brightness.dark,
+    //         ),
+    //       ),
+    //     );
+    //     return;
+    //   }
+    // }
+
+    // No selected reciter, go to reciter selection
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ReciterSelectionPage(
+          currentSurahNumber: _currentSurahNumber,
+          surahName: _currentSurahName,
+          surahNameArabic: _currentSurahNameArabic,
+          revelationPlace: _currentRevelationPlace,
+          totalAyahs: _currentTotalAyahs,
+          isDark: Theme.of(context).brightness == Brightness.dark,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _setAsDefaultReciter() async {
+    if (_selectedReciter != null && _selectedMoshaf != null) {
+      // Trigger animation
+      _defaultButtonAnimController.forward(from: 0);
+
+      // Toggle default state
+      setState(() {
+        _isDefaultReciter = true;
+      });
+
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt('default_reciter_id', _selectedReciter!.id);
+      await prefs.setInt('default_moshaf_id', _selectedMoshaf!.id);
+      await _saveProgress();
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Set ${_selectedReciter!.getLocalizedName(Localizations.localeOf(context).languageCode)} as default reciter',
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            backgroundColor: const Color(0xFF059669),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            margin: const EdgeInsets.all(16),
+          ),
+        );
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _saveProgress();
+    _player.dispose();
+    _surahNoAnimationController.dispose();
+    _defaultButtonAnimController.dispose();
+    super.dispose();
+  }
+
+  String _formatTime(Duration d) {
+    final m = d.inMinutes.toString().padLeft(2, '0');
+    final s = (d.inSeconds % 60).toString().padLeft(2, '0');
+    return "$m:$s";
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isArabic = context.locale.languageCode == 'ar';
+    final reciterName =
+        _selectedReciter?.getLocalizedName(context.locale.languageCode) ??
+        (isArabic ? "اختر القارئ" : "Select Reciter");
+
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      extendBody: true,
+      body: Stack(
+        children: [
+          const Positioned.fill(child: AnimatedBackground()),
+          SafeArea(
+            child: _isLoading
+                ? const Center(
+                    child: CircularProgressIndicator(color: Color(0xFF059669)),
+                  )
+                : LayoutBuilder(
+                    builder: (context, constraints) {
+                      return SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight,
+                          ),
+                          child: Column(
+                            children: [
+                              // Top Bar
+                              _buildTopBar(isDark, isArabic),
+                              const Gap(20),
+                              // Main Player Card
+                              _buildPlayerCard(isDark, isArabic, reciterName),
+                              const Gap(24),
+                              // Metadata Chips
+                              _buildMetadataChips(isDark),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTopBar(bool isDark, bool isArabic) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          IconButton(
+            icon: Icon(
+              Icons.arrow_back_ios_new_rounded,
+              color: isDark ? Colors.white : Colors.black,
+            ),
+            onPressed: () => Navigator.pop(context),
+          ),
+          Column(
+            children: [
+              Text(
+                isArabic ? "وضع الاستماع" : "Listening Mode",
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : Colors.black,
+                ),
+              ),
+              Text(
+                isArabic ? "استمع للسورة كاملة" : "Listen to complete Surah",
+                style: TextStyle(
+                  fontSize: 12,
+                  color: isDark ? Colors.white54 : Colors.black54,
+                ),
+              ),
+            ],
+          ),
+          IconButton(
+            icon: Icon(
+              Icons.playlist_play_rounded,
+              color: isDark ? Colors.white : Colors.black,
+            ),
+            onPressed: _openSurahSelection,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPlayerCard(bool isDark, bool isArabic, String reciterName) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
+      decoration: BoxDecoration(
+        color: isDark
+            ? const Color(0xFF0F172A).withValues(alpha: 0.6)
+            : Colors.white.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(40),
+        border: Border.all(
+          color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.white,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.15),
+            blurRadius: 30,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          // Reciter Avatar
+          GestureDetector(
+            onTap: _openReciterSelection,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Container(
+                  width: 140,
+                  height: 140,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: const Color(0xFF059669).withValues(alpha: 0.2),
+                    border: Border.all(
+                      color: const Color(0xFF059669).withValues(alpha: 0.3),
+                      width: 4,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF059669).withValues(alpha: 0.2),
+                        blurRadius: 40,
+                      ),
+                    ],
+                  ),
+                  child: Center(
+                    child: Text(
+                      _selectedReciter?.letter ?? "?",
+                      style: const TextStyle(
+                        fontFamily: 'Amiri',
+                        fontSize: 48,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF059669),
+                      ),
+                    ),
+                  ),
+                ),
+                Container(
+                  width: 140,
+                  height: 140,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.black.withValues(alpha: 0.3),
+                  ),
+                  child: const Icon(Icons.edit, color: Colors.white),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 32),
+
+          // Surah Info
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            decoration: BoxDecoration(
+              border: Border.all(
+                color: isDark ? Colors.white24 : Colors.black12,
+              ),
+              borderRadius: BorderRadius.circular(20),
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.05)
+                  : Colors.grey.withValues(alpha: 0.05),
+            ),
+            child: AnimatedBuilder(
+              animation: _surahNoSlideAnimation,
+              builder: (context, child) {
+                return Transform.translate(
+                  offset: Offset(_surahNoSlideAnimation.value, 0),
+                  child: Text(
+                    "${isArabic ? 'سورة' : 'SURAH'} $_currentSurahNumber",
+                    style: const TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF059669),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            isArabic ? _currentSurahNameArabic : _currentSurahName,
+            style: TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.bold,
+              fontFamily: isArabic ? 'Amiri' : null,
+              color: isDark ? Colors.white : Colors.black,
+            ),
+          ),
+          Text(
+            _currentSurahTitleEn.isNotEmpty
+                ? _currentSurahTitleEn
+                : (isArabic ? _currentSurahName : _currentSurahNameArabic),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: isArabic ? null : 'Amiri',
+              fontSize: 18,
+              color: const Color(0xFF059669),
+            ),
+          ),
+          const SizedBox(height: 8),
+
+          // Reciter Name
+          GestureDetector(
+            onTap: _openReciterSelection,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: RichText(
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    text: TextSpan(
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: isDark
+                            ? Colors.blueGrey[200]
+                            : Colors.blueGrey[600],
+                      ),
+                      children: [
+                        TextSpan(text: "${isArabic ? 'بصوت' : 'Recited by'} "),
+                        TextSpan(
+                          text: reciterName,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontFamily: 'Amiri',
+                            fontSize: 17,
+                            color: isDark ? Colors.white : Colors.black87,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  size: 16,
+                  color: Colors.grey,
+                ),
+              ],
+            ),
+          ),
+          // Recitation (Moshaf) Name
+          if (_selectedMoshaf != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              _selectedMoshaf!.name,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 12,
+                color: isDark ? Colors.grey[400] : Colors.grey[600],
+              ),
+            ),
+          ],
+          const SizedBox(height: 8),
+
+          // Set as Default Button
+          GestureDetector(
+            onTap: _setAsDefaultReciter,
+            child: AnimatedBuilder(
+              animation: _defaultButtonScaleAnimation,
+              builder: (context, child) {
+                return Transform.scale(
+                  scale: _defaultButtonScaleAnimation.value,
+                  child: child,
+                );
+              },
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: _isDefaultReciter
+                      ? const Color(0xFF059669)
+                      : const Color(0xFF059669).withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: const Color(0xFF059669).withValues(alpha: 0.3),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 200),
+                      transitionBuilder: (child, animation) {
+                        return ScaleTransition(scale: animation, child: child);
+                      },
+                      child: Icon(
+                        _isDefaultReciter
+                            ? Icons.star_rounded
+                            : Icons.star_outline_rounded,
+                        key: ValueKey(_isDefaultReciter),
+                        size: 14,
+                        color: _isDefaultReciter
+                            ? Colors.white
+                            : const Color(0xFF059669),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      _isDefaultReciter
+                          ? (isArabic ? 'الافتراضي' : 'Default')
+                          : (isArabic ? 'حفظ كافتراضي' : 'Set as Default'),
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: _isDefaultReciter
+                            ? Colors.white
+                            : const Color(0xFF059669),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+
+          // Progress
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                _formatTime(_currentPosition),
+                style: const TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 12,
+                  color: Colors.grey,
+                ),
+              ),
+              Text(
+                _formatTime(_currentSurahDuration ?? Duration.zero),
+                style: const TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 12,
+                  color: Colors.grey,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          SliderTheme(
+            data: SliderThemeData(
+              trackHeight: 4,
+              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+              activeTrackColor: const Color(0xFF059669),
+              inactiveTrackColor: isDark ? Colors.white10 : Colors.black12,
+              thumbColor: const Color(0xFF059669),
+              overlayColor: const Color(0xFF059669).withValues(alpha: 0.2),
+            ),
+            child: Slider(
+              value: _currentPosition.inSeconds.toDouble(),
+              min: 0,
+              max: (_currentSurahDuration?.inSeconds ?? 1).toDouble(),
+              onChanged: (v) {
+                _player.seek(Duration(seconds: v.toInt()));
+              },
+            ),
+          ),
+          const SizedBox(height: 24),
+
+          // Controls
+          _buildControls(isDark),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildControls(bool isDark) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Previous Surah
+          IconButton(
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+            icon: Icon(
+              Icons.skip_previous_rounded,
+              size: 28,
+              color: isDark ? Colors.white : Colors.black87,
+            ),
+            onPressed: _previousSurah,
+          ),
+          const Gap(24),
+
+          // Rewind 5s
+          IconButton(
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+            icon: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.replay_5_rounded,
+                  size: 22,
+                  color: isDark ? Colors.white54 : Colors.black54,
+                ),
+                const Text("-5s", style: TextStyle(fontSize: 9)),
+              ],
+            ),
+            onPressed: () => _player.seek(
+              Duration(
+                seconds: (_player.position.inSeconds - 5).clamp(0, 99999),
+              ),
+            ),
+          ),
+          const Gap(24),
+
+          // Play/Pause
+          GestureDetector(
+            onTap: _playPause,
+            child: Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: const Color(0xFF059669),
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF059669).withValues(alpha: 0.4),
+                    blurRadius: 15,
+                  ),
+                ],
+              ),
+              child: Icon(
+                _player.playing
+                    ? Icons.pause_rounded
+                    : Icons.play_arrow_rounded,
+                color: Colors.white,
+                size: 36,
+              ),
+            ),
+          ),
+          const Gap(24),
+
+          // Forward 5s
+          IconButton(
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+            icon: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.forward_5_rounded,
+                  size: 22,
+                  color: isDark ? Colors.white54 : Colors.black54,
+                ),
+                const Text("+5s", style: TextStyle(fontSize: 9)),
+              ],
+            ),
+            onPressed: () =>
+                _player.seek(Duration(seconds: _player.position.inSeconds + 5)),
+          ),
+          const Gap(24),
+
+          // Next Surah
+          IconButton(
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+            icon: Icon(
+              Icons.skip_next_rounded,
+              size: 28,
+              color: isDark ? Colors.white : Colors.black87,
+            ),
+            onPressed: _nextSurah,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMetadataChips(bool isDark) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      child: Row(
+        children: [
+          _metaChip(
+            Icons.access_time_rounded,
+            "Duration",
+            _formatTime(_currentSurahDuration ?? Duration.zero),
+            isDark,
+          ),
+          const SizedBox(width: 12),
+          _metaChip(
+            Icons.place_outlined,
+            "Type",
+            _currentRevelationPlace,
+            isDark,
+          ),
+          const SizedBox(width: 12),
+          _metaChip(
+            Icons.format_list_numbered_rounded,
+            "Ayahs",
+            "$_currentTotalAyahs",
+            isDark,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _metaChip(IconData icon, String label, String value, bool isDark) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          color: isDark
+              ? const Color(0xFF0F172A).withValues(alpha: 0.5)
+              : Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.05)
+                : Colors.black.withValues(alpha: 0.05),
+          ),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, size: 16, color: const Color(0xFF059669)),
+            const SizedBox(height: 4),
+            Text(
+              label.toUpperCase(),
+              style: const TextStyle(
+                fontSize: 9,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 0.5,
+                color: Colors.grey,
+              ),
+            ),
+            Text(
+              value,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+                color: isDark ? Colors.white : Colors.black,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,20 +1,13 @@
-class MoshafModel {
-  final int id;
-  final String name;
-  final String server;
-  final int surahTotal;
-  final int moshafType;
+import 'package:furqan/core/dumb/listening/domain/entities/moshaf.dart';
 
-  /// Stored as formatted strings: ["001", "002", "114"]
-  final List<String> availableSurahs;
-
-  MoshafModel({
-    required this.id,
-    required this.name,
-    required this.server,
-    required this.surahTotal,
-    required this.moshafType,
-    required this.availableSurahs,
+class MoshafModel extends Moshaf {
+  const MoshafModel({
+    required super.id,
+    required super.name,
+    required super.server,
+    required super.surahTotal,
+    required super.moshafType,
+    required super.availableSurahs,
   });
 
   factory MoshafModel.fromJson(Map<String, dynamic> json) {
@@ -37,24 +30,28 @@ class MoshafModel {
     );
   }
 
-  // =============================
-  // Business Logic (المهم)
-  // =============================
-
-  /// هل السورة موجودة في القراءة دي؟
-  bool hasSurah(int surahNumber) {
-    final formatted = surahNumber.toString().padLeft(3, '0');
-    return availableSurahs.contains(formatted);
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'server': server,
+      'surah_total': surahTotal,
+      'moshaf_type': moshafType,
+      'surah_list': availableSurahs
+          .map((s) => int.parse(s).toString())
+          .join(','),
+    };
   }
 
-  /// يرجع لينك mp3 للسورة
-  /// throws Exception لو السورة مش موجودة
-  String getSurahAudioUrl(int surahNumber) {
-    if (!hasSurah(surahNumber)) {
-      throw Exception('Surah $surahNumber is not available in this recitation');
-    }
-
-    final formatted = surahNumber.toString().padLeft(3, '0');
-    return '$server$formatted.mp3';
+  /// Convert to domain entity
+  Moshaf toEntity() {
+    return Moshaf(
+      id: id,
+      name: name,
+      server: server,
+      surahTotal: surahTotal,
+      moshafType: moshafType,
+      availableSurahs: availableSurahs,
+    );
   }
 }

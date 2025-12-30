@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 class StreakCard extends StatefulWidget {
@@ -46,17 +47,17 @@ class _StreakCardState extends State<StreakCard> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Row(
+                    Row(
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.local_fire_department_rounded,
                           color: Colors.orange,
                           size: 20,
                         ),
-                        SizedBox(width: 4),
+                        const SizedBox(width: 4),
                         Text(
-                          "YOUR STREAK",
-                          style: TextStyle(
+                          'home_your_streak'.tr(),
+                          style: const TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
                             color: Colors.orange,
@@ -66,7 +67,7 @@ class _StreakCardState extends State<StreakCard> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      "${widget.streak} Days",
+                      'home_days'.tr(args: [widget.streak.toString()]),
                       style: TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
@@ -77,7 +78,7 @@ class _StreakCardState extends State<StreakCard> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      "You're on fire! Keep it up.",
+                      'home_streak_message'.tr(),
                       style: TextStyle(
                         fontSize: 12,
                         color: widget.isDark
@@ -97,9 +98,9 @@ class _StreakCardState extends State<StreakCard> {
                   color: Colors.white.withOpacity(0.1),
                 ),
                 alignment: Alignment.center,
-                child: const Text(
-                  "+50",
-                  style: TextStyle(
+                child: Text(
+                  'home_streak_bonus'.tr(args: ['50']),
+                  style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     color: Colors.orange,
                   ),
