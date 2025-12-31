@@ -1,11 +1,11 @@
 import 'package:furqan/core/dumb/reading/data/models/surah_meta_model.dart';
 import 'package:furqan/core/dumb/reading/data/models/surah_model.dart';
-import 'package:furqan/core/dumb/reading/data/models/verse_audio_model.dart';
 
 abstract class ReadingLocalDataSource {
   Future<SurahModel> getSurah(String surahIndex);
 
-  Future<VerseAudioModel> getVerseAudio(String surahIndex, int verseNumber);
+  // Note: getVerseAudio has been removed - audio is now fetched from Supabase storage
+  // See: reading_remote_data_sourcec_impl.dart
 
   Future<List<SurahMetaModel>> getAllSurahMeta();
 }

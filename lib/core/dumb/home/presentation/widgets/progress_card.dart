@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 class ProgressCard extends StatefulWidget {
@@ -54,15 +55,20 @@ class _ProgressCardState extends State<ProgressCard> {
                 children: [
                   Text(
                     widget.isAllCompleted
-                        ? "All Goals Achieved!"
-                        : "Daily Progress",
+                        ? 'home_all_goals_achieved'.tr()
+                        : 'home_daily_progress'.tr(),
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   Text(
-                    "${widget.completedCount} / ${widget.totalCount}",
+                    'home_challenge_progress_format'.tr(
+                      namedArgs: {
+                        'current': widget.completedCount.toString(),
+                        'target': widget.totalCount.toString(),
+                      },
+                    ),
                     style: const TextStyle(
                       fontSize: 32,
                       fontWeight: FontWeight.bold,

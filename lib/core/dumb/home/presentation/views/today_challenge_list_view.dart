@@ -30,7 +30,7 @@ class TodayChallengesList extends StatelessWidget {
         return _buildHomeChallengeTile(
           challenge: challenge,
           isArabic: context.watch<LocaleCubit>().isArabic,
-          onNavigateToChallenges: () {},
+          onNavigateToChallenges: onNavigateToChallenges,
           isDark: isDark,
         );
       },

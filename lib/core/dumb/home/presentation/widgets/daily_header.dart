@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 class DailyHeader extends StatelessWidget {
@@ -30,7 +31,7 @@ class DailyHeader extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              "Daily Challenges",
+              'home_daily_challenges'.tr(),
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
@@ -38,7 +39,7 @@ class DailyHeader extends StatelessWidget {
               ),
             ),
             Text(
-              "Complete challenges to earn hasanat",
+              'home_challenges_subtitle'.tr(),
               style: TextStyle(
                 fontSize: 12,
                 color: isDark ? Colors.grey : Colors.grey[600],

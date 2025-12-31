@@ -99,10 +99,28 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
                       builder: (context, state) {
                         // Show loading or error states
                         if (state.isLoading) {
-                          return const Center(
-                            child: Padding(
-                              padding: EdgeInsets.all(48.0),
-                              child: CircularProgressIndicator(),
+                          // Calculate remaining height for loading indicator
+                          final screenHeight = MediaQuery.of(
+                            context,
+                          ).size.height;
+                          final topPadding = MediaQuery.of(context).padding.top;
+                          const headerHeight =
+                              80.0; // approximate header height
+                          final remainingHeight =
+                              screenHeight - topPadding - headerHeight - 200;
+
+                          return SizedBox(
+                            height: remainingHeight > 200
+                                ? remainingHeight
+                                : 200,
+                            child: Center(
+                              child: CircularProgressIndicator(
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  isDark
+                                      ? const Color(0xFF10B981)
+                                      : const Color(0xFF047857),
+                                ),
+                              ),
                             ),
                           );
                         }

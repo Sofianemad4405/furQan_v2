@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/dumb/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
 import 'package:furqan/core/dumb/reading/presentation/widgets/verse_audio_highlight.dart';
 import 'package:furqan/core/entities/tafsir_entity.dart';
 import 'package:furqan/core/dumb/reading/presentation/cubit/reading_cubit.dart';
@@ -17,6 +18,7 @@ import 'package:furqan/features/reading/domain/entities/tafsir_provider_entity.d
 import 'package:gap/gap.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:like_button/like_button.dart';
 
 class AyahCard extends StatefulWidget {
   const AyahCard({
@@ -45,11 +47,97 @@ class _AyahCardState extends State<AyahCard> {
   int reciterId = 1;
   bool hasChangedReciter = false;
 
+  // Download state
+  bool _isDownloading = false;
+  bool _isDownloaded = false;
+
   @override
   void initState() {
-    // getTafsirProviders();
-    // _loadReciters(); // TODO: Implement reciters in new architecture
     super.initState();
+    // Check if audio is already cached (without downloading)
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkIfAudioCached();
+    });
+  }
+
+  @override
+  void didUpdateWidget(AyahCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Check cache status when verse changes
+    if (oldWidget.verseNumber != widget.verseNumber) {
+      setState(() {
+        _isDownloading = false;
+        _isDownloaded = false;
+      });
+      _checkIfAudioCached();
+    }
+  }
+
+  /// Check if audio is cached locally (without downloading)
+  Future<void> _checkIfAudioCached() async {
+    try {
+      final cacheDataSource = sl<ReadingCacheDataSource>();
+      final cubit = context.read<ReadingCubit>();
+      if (cubit.state.surah == null) return;
+
+      // widget.verseNumber is 0-indexed, audio files are 1-indexed
+      final audioVerseNumber = widget.verseNumber;
+
+      final isCached = await cacheDataSource.isVerseCached(
+        surahIndex: cubit.state.surah!.index,
+        verseNumber: audioVerseNumber,
+      );
+
+      if (mounted) {
+        setState(() {
+          _isDownloaded = isCached;
+        });
+      }
+    } catch (e) {
+      log("Error checking cache: $e");
+    }
+  }
+
+  Future<void> _downloadAudio() async {
+    if (_isDownloading) return;
+
+    setState(() {
+      _isDownloading = true;
+    });
+
+    final cubit = context.read<ReadingCubit>();
+    if (cubit.state.surah == null) {
+      setState(() {
+        _isDownloading = false;
+      });
+      return;
+    }
+
+    // widget.verseNumber is 0-indexed, audio files are 1-indexed
+    final audioVerseNumber = widget.verseNumber + 1;
+    try {
+      log("📥 Downloading audio for verse $audioVerseNumber...");
+      final audio = await cubit.getVerseAudio(
+        cubit.state.surah!.index,
+        audioVerseNumber,
+      );
+
+      if (mounted) {
+        setState(() {
+          _isDownloading = false;
+          _isDownloaded = audio != null && audio.path.isNotEmpty;
+        });
+        log("📥 Download complete: ${audio?.path}");
+      }
+    } catch (e) {
+      log("📥 Download failed: $e");
+      if (mounted) {
+        setState(() {
+          _isDownloading = false;
+          _isDownloaded = false;
+        });
+      }
+    }
   }
 
   Future<void> setCurrentReciter(String reciter) async {
@@ -425,35 +513,35 @@ class _AyahCardState extends State<AyahCard> {
     }
   }
 
-  Widget _buildReciterAvatar() {
-    if (reciters.isEmpty) {
-      return const SizedBox(width: 48, height: 48);
-    }
-    return GestureDetector(
-      onTap: () {},
-      child: Container(
-        width: 48,
-        height: 48,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.white,
-          border: Border.all(color: const Color(0xFF059669), width: 2),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF059669).withOpacity(0.3),
-              blurRadius: 8,
-            ),
-          ],
-        ),
-        child: ClipOval(
-          child: Image.asset(
-            recitersImgs[reciterId] ?? recitersImgs[1]!,
-            fit: BoxFit.cover,
-          ),
-        ),
-      ),
-    );
-  }
+  // Widget _buildReciterAvatar() {
+  //   if (reciters.isEmpty) {
+  //     return const SizedBox(width: 48, height: 48);
+  //   }
+  //   return GestureDetector(
+  //     onTap: () {},
+  //     child: Container(
+  //       width: 48,
+  //       height: 48,
+  //       decoration: BoxDecoration(
+  //         shape: BoxShape.circle,
+  //         color: Colors.white,
+  //         border: Border.all(color: const Color(0xFF059669), width: 2),
+  //         boxShadow: [
+  //           BoxShadow(
+  //             color: const Color(0xFF059669).withOpacity(0.3),
+  //             blurRadius: 8,
+  //           ),
+  //         ],
+  //       ),
+  //       child: ClipOval(
+  //         child: Image.asset(
+  //           recitersImgs[reciterId] ?? recitersImgs[1]!,
+  //           fit: BoxFit.cover,
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -549,14 +637,31 @@ class _AyahCardState extends State<AyahCard> {
                             ],
                           ),
                         ),
-                        GestureDetector(
-                          onTap: widget.toggleAyahToLikes,
-                          child: Icon(
-                            verse.isLiked ? Iconsax.heart5 : Iconsax.heart,
-                            color: verse.isLiked
-                                ? Colors.red
-                                : (isDark ? Colors.white54 : Colors.black45),
+                        LikeButton(
+                          size: 28,
+                          isLiked: verse.isLiked,
+                          circleColor: const CircleColor(
+                            start: Color(0xFFFF5722),
+                            end: Color(0xFFE91E63),
                           ),
+                          bubblesColor: const BubblesColor(
+                            dotPrimaryColor: Color(0xFFE91E63),
+                            dotSecondaryColor: Color(0xFFFF5722),
+                          ),
+                          likeBuilder: (bool isLiked) {
+                            return Icon(
+                              isLiked ? Iconsax.heart5 : Iconsax.heart,
+                              color: isLiked
+                                  ? Colors.red
+                                  : (isDark ? Colors.white54 : Colors.black45),
+                              size: 24,
+                            );
+                          },
+                          onTap: (isLiked) async {
+                            // Call the toggle function and return the new state
+                            widget.toggleAyahToLikes?.call();
+                            return !isLiked;
+                          },
                         ),
                       ],
                     ),
@@ -568,18 +673,70 @@ class _AyahCardState extends State<AyahCard> {
                       isDark: isDark,
                     ),
                     const Gap(20),
-                    // Controls
+                    // Controls - Order: Reciter | Download | PLAY/PAUSE (center) | Translate
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        _buildReciterAvatar(),
-                        const SizedBox(width: 20),
+                        // Download button (LEFT of play)
                         GestureDetector(
+                          onTap: _isDownloading ? null : _downloadAudio,
+                          child: Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: _isDownloaded
+                                  ? const Color(0xFF10B981).withOpacity(0.2)
+                                  : (isDark
+                                        ? Colors.white.withOpacity(0.1)
+                                        : Colors.grey.shade200),
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: _isDownloaded
+                                    ? const Color(0xFF10B981)
+                                    : Colors.transparent,
+                                width: 1.5,
+                              ),
+                            ),
+                            child: _isDownloading
+                                ? const Padding(
+                                    padding: EdgeInsets.all(10),
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        Color(0xFF059669),
+                                      ),
+                                    ),
+                                  )
+                                : Icon(
+                                    _isDownloaded
+                                        ? Icons.download_done_rounded
+                                        : Icons.download_rounded,
+                                    color: _isDownloaded
+                                        ? const Color(0xFF10B981)
+                                        : (isDark
+                                              ? Colors.white54
+                                              : Colors.black45),
+                                    size: 22,
+                                  ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        // Play/Pause button (CENTER)
+                        GestureDetector(
+                          behavior: HitTestBehavior.opaque,
                           onTap: () async {
-                            // Get audio from cubit
+                            // widget.verseNumber is 0-indexed, audio files are 1-indexed
+                            final audioVerseNumber = widget.verseNumber + 1;
+                            log(
+                              "🎵 Play button tapped! UI verse: ${widget.verseNumber}, audio verse: $audioVerseNumber",
+                            );
+
+                            // Get audio from cubit (1-indexed)
                             final verseAudio = await context
                                 .read<ReadingCubit>()
-                                .getVerseAudio(surah.index, widget.verseNumber);
+                                .getVerseAudio(surah.index, audioVerseNumber);
+
+                            log("🎵 Got verseAudio: $verseAudio");
 
                             if (verseAudio == null || verseAudio.path.isEmpty) {
                               log("No audio available for this verse");
@@ -588,6 +745,9 @@ class _AyahCardState extends State<AyahCard> {
 
                             final processingState =
                                 widget.player.processingState;
+                            log(
+                              "🎵 Audio path: ${verseAudio.path}, processingState: $processingState",
+                            );
 
                             if (widget.player.playing) {
                               // Pause the audio
@@ -595,9 +755,13 @@ class _AyahCardState extends State<AyahCard> {
                             } else if (processingState ==
                                     ProcessingState.completed ||
                                 processingState == ProcessingState.idle) {
-                              // Audio completed or not loaded yet - need to set the asset
+                              // Audio completed or not loaded yet - need to load the file
                               try {
-                                await widget.player.setAsset(verseAudio.path);
+                                log("🎵 Loading audio file...");
+                                await widget.player.setFilePath(
+                                  verseAudio.path,
+                                );
+                                log("🎵 Playing audio...");
                                 await widget.player.play();
                               } catch (e) {
                                 log(
@@ -650,7 +814,8 @@ class _AyahCardState extends State<AyahCard> {
                             },
                           ),
                         ),
-                        const SizedBox(width: 20),
+                        const SizedBox(width: 16),
+                        // Translate button (RIGHT of play)
                         GestureDetector(
                           onTap: () {},
                           child: Icon(
@@ -660,9 +825,9 @@ class _AyahCardState extends State<AyahCard> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 16),
                     Divider(color: isDark ? Colors.white10 : Colors.black12),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 16),
                     // Translation
                     BlocBuilder<UserProgressCubit, UserProgressState>(
                       builder: (context, state) {

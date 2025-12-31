@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
+import 'package:furqan/core/dumb/listening/presentation/screens/reciter_selection.dart';
 import 'package:furqan/core/dumb/reading/data/enums/enums.dart';
 import 'package:furqan/core/dumb/reading/presentation/cubit/reading_cubit.dart';
 import 'package:furqan/core/dumb/reading/presentation/cubit/reading_state.dart';
@@ -209,13 +210,21 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
             ),
           );
         } else if (mode == ModeType.listening) {
-          // TODO: Navigate to listening session
-          // Navigator.push(
-          //   context,
-          //   MaterialPageRoute(
-          //     builder: (_) => ListeningSessionScreen(),
-          //   ),
-          // );
+          final surah = state.surah!;
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => ReciterSelectionPage(
+                currentSurahNumber: widget.surahNumber,
+                surahName: widget.surahName,
+                surahNameArabic:
+                    surah.name, // Using surah.name as Arabic fallback for now
+                revelationPlace: 'Meccan', // TODO: Get from surah data
+                totalAyahs: surah.count,
+                isDark: isDark,
+              ),
+            ),
+          );
         }
       },
       child: Container(

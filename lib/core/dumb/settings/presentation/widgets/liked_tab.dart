@@ -71,7 +71,7 @@ class _LikedTabState extends State<LikedTab> {
             border: Border.all(color: widget.borderColor),
           ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            // crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

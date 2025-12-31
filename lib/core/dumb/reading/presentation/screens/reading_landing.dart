@@ -39,7 +39,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
         children: [
           const Positioned.fill(child: AnimatedBackground()),
           SafeArea(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(32),
               child: Column(
                 children: [
@@ -145,7 +145,21 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
     );
   }
 
-  void _showSurahDialog(BuildContext context, List<SurahMeta> surahs) {
+  void _showSurahDialog(BuildContext context, List<SurahMeta> surahs) async {
+    // If surahs are not loaded yet, load them first
+    if (surahs.isEmpty) {
+      final getAllSurahMetaUseCase = sl<GetAllSurahMetaUseCase>();
+      final loadedSurahs = await getAllSurahMetaUseCase();
+      if (loadedSurahs.isNotEmpty) {
+        setState(() {
+          this.surahs = loadedSurahs;
+        });
+        surahs = loadedSurahs;
+      }
+    }
+
+    if (!mounted) return;
+
     showGeneralDialog(
       context: context,
       barrierDismissible: true,

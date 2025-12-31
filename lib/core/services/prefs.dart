@@ -132,4 +132,11 @@ class Prefs {
   }
 
   String get arabicFont => _prefs.getString('arabic_font') ?? 'amiri';
+
+  // Animation settings
+  Future<void> saveAnimationsEnabled(bool value) async {
+    await _prefs.setBool('animations_enabled', value);
+  }
+
+  bool get animationsEnabled => _prefs.getBool('animations_enabled') ?? true;
 }

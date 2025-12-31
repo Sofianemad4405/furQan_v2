@@ -5,7 +5,6 @@ import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/local/reading_local_data_source.dart';
 import 'package:furqan/core/dumb/reading/data/models/surah_meta_model.dart';
 import 'package:furqan/core/dumb/reading/data/models/surah_model.dart';
-import 'package:furqan/core/dumb/reading/data/models/verse_audio_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ReadingLocalDataSourceImpl implements ReadingLocalDataSource {
@@ -59,43 +58,8 @@ class ReadingLocalDataSourceImpl implements ReadingLocalDataSource {
 
     return ayahs.cast<int>();
   }
-
-  // Load audio info from assets/quran/audio/001/index.json
-  @override
-  Future<VerseAudioModel> getVerseAudio(
-    String surahIndex,
-    int verseNumber,
-  ) async {
-    // Convert to int to remove leading zeros, then format back with leading zeros
-    final surahNumber = int.parse(surahIndex);
-    final surahFormatted = surahNumber.toString().padLeft(3, '0');
-
-    // Load the index.json file for this surah
-    final indexJsonString = await rootBundle.loadString(
-      'assets/quran/audio/$surahFormatted/index.json',
-    );
-
-    final Map<String, dynamic> indexJson = json.decode(indexJsonString);
-    final Map<String, dynamic> verseMap = Map<String, dynamic>.from(
-      indexJson['verse'],
-    );
-
-    final verseKey = 'verse_$verseNumber';
-    final verseData = verseMap[verseKey];
-
-    if (verseData == null) {
-      throw Exception('Verse $verseNumber not found in surah $surahFormatted');
-    }
-
-    final fileName = verseData['file'];
-    final audioPath = 'assets/quran/audio/$surahFormatted/$fileName';
-
-    return VerseAudioModel(
-      verseNumber: verseNumber,
-      fileName: fileName,
-      path: audioPath,
-    );
-  }
+  // Note: getVerseAudio has been removed - audio is now fetched from Supabase storage
+  // See: reading_remote_data_sourcec_impl.dart
 
   @override
   Future<List<SurahMetaModel>> getAllSurahMeta() async {
