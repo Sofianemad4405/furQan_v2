@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/dumb/home/presentation/widgets/user_img.dart';
 
@@ -22,6 +23,9 @@ class _GreetingUserState extends State<GreetingUser> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
+    final firstName =
+        widget.userName?.split(' ').first ?? widget.userName ?? '';
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -31,7 +35,7 @@ class _GreetingUserState extends State<GreetingUser> {
             ConstrainedBox(
               constraints: BoxConstraints(maxWidth: width * .7),
               child: Text(
-                "Assalamu Alaikum, ${widget.userName?.split(' ').first ?? widget.userName}",
+                'home_greeting_with_name'.tr(args: [firstName]),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -42,7 +46,7 @@ class _GreetingUserState extends State<GreetingUser> {
             ),
             const SizedBox(height: 4),
             Text(
-              "May your day be filled with peace",
+              'home_blessing_subtitle'.tr(),
               style: TextStyle(fontSize: 12, color: widget.subTextColor),
             ),
           ],

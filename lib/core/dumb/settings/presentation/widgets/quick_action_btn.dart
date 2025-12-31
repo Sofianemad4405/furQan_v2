@@ -23,6 +23,7 @@ class QuickActionBtn extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
           color: isDestructive
               ? null
@@ -39,28 +40,34 @@ class QuickActionBtn extends StatelessWidget {
           ],
         ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (!isDestructive)
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: gradient),
-                  shape: BoxShape.circle,
+            // Fixed-width icon container for consistent alignment
+            SizedBox(
+              width: 36,
+              height: 36,
+              child: isDestructive
+                  ? Center(child: Icon(icon, size: 20, color: Colors.redAccent))
+                  : Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(colors: gradient),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Icon(icon, size: 16, color: Colors.white),
+                      ),
+                    ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: isDestructive
+                      ? Colors.redAccent
+                      : (isDark ? Colors.white : Colors.black87),
                 ),
-                child: Icon(icon, size: 16, color: Colors.white),
-              )
-            else
-              Icon(icon, size: 20, color: Colors.redAccent),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: isDestructive
-                    ? Colors.redAccent
-                    : (isDark ? Colors.white : Colors.black87),
               ),
             ),
           ],

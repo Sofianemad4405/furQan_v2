@@ -1,5 +1,6 @@
+import 'package:furqan/core/dumb/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/local/reading_local_data_source.dart';
-import 'package:furqan/core/dumb/reading/data/data_source/remote/liked_ayahs_remote_data_source.dart';
+import 'package:furqan/core/dumb/reading/data/data_source/remote/reading_remote_data_source_abstract.dart';
 import 'package:furqan/core/dumb/reading/domain/entities/surah.dart';
 import 'package:furqan/core/dumb/reading/domain/entities/surah_meta.dart';
 import 'package:furqan/core/dumb/reading/domain/entities/verse_audio.dart';
@@ -7,11 +8,13 @@ import 'package:furqan/core/dumb/reading/domain/repo/reading_repo.dart';
 
 class ReadingRepositoryImpl implements ReadingRepository {
   final ReadingLocalDataSource localDataSource;
-  final LikedAyahsRemoteDataSource remoteDataSource;
+  final ReadingRemoteDataSource remoteDataSource;
+  final ReadingCacheDataSource cacheDataSource;
 
   ReadingRepositoryImpl({
     required this.localDataSource,
     required this.remoteDataSource,
+    required this.cacheDataSource,
   });
 
   @override
@@ -28,9 +31,31 @@ class ReadingRepositoryImpl implements ReadingRepository {
 
   @override
   Future<VerseAudio> getVerseAudio(String surahIndex, int verseNumber) async {
-    final model = await localDataSource.getVerseAudio(surahIndex, verseNumber);
+    final isCached = await cacheDataSource.isVerseCached(
+      surahIndex: surahIndex,
+      verseNumber: verseNumber,
+    );
 
-    return VerseAudio(verseNumber: model.verseNumber, path: model.path);
+    if (isCached) {
+      final path = await cacheDataSource.getCachedVersePath(
+        surahIndex: surahIndex,
+        verseNumber: verseNumber,
+      );
+      return VerseAudio(verseNumber: verseNumber, path: path);
+    }
+
+    final bytes = await remoteDataSource.downloadVerseAudio(
+      surahIndex: surahIndex,
+      verseNumber: verseNumber,
+    );
+
+    final cachedPath = await cacheDataSource.cacheVerseAudio(
+      surahIndex: surahIndex,
+      verseNumber: verseNumber,
+      bytes: bytes,
+    );
+
+    return VerseAudio(verseNumber: verseNumber, path: cachedPath);
   }
 
   @override

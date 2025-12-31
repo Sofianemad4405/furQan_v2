@@ -19,7 +19,7 @@ class VerseAudioModel {
     return VerseAudioModel(
       verseNumber: verseNumber,
       fileName: json['file'],
-      path: 'assets/quran/audio/$surahIndex/${json['file']}',
+      path: 'assets/quran/audio/surah_$surahIndex/${json['file']}',
     );
   }
 }

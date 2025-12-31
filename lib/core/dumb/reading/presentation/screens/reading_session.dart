@@ -251,10 +251,16 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                   _circleBtn(
                                     Icons.arrow_back_rounded,
                                     isDark,
-                                    () {
-                                      context
-                                          .read<ReadingCubit>()
-                                          .previousVerse();
+                                    () async {
+                                      // Stop current audio before navigating
+                                      if (_player.playing) {
+                                        await _player.stop();
+                                      }
+                                      if (mounted) {
+                                        context
+                                            .read<ReadingCubit>()
+                                            .previousVerse();
+                                      }
                                     },
                                   ),
                                   Text(
@@ -269,8 +275,16 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                   _circleBtn(
                                     Icons.arrow_forward_rounded,
                                     isDark,
-                                    () {
-                                      context.read<ReadingCubit>().nextVerse();
+                                    () async {
+                                      // Stop current audio before navigating
+                                      if (_player.playing) {
+                                        await _player.stop();
+                                      }
+                                      if (mounted) {
+                                        context
+                                            .read<ReadingCubit>()
+                                            .nextVerse();
+                                      }
                                     },
                                   ),
                                 ],
