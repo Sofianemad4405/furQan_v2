@@ -1295,8 +1295,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
             ),
             const SizedBox(height: 12),
             Text(
-              '"And establish prayer at the two ends of the day and at the approach of the night. '
-              'Indeed, good deeds do away with misdeeds."',
+              'prayer_quote_verse'.tr(),
               style: TextStyle(
                 fontSize: 14,
                 fontStyle: FontStyle.italic,
@@ -1307,7 +1306,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
             ),
             const SizedBox(height: 8),
             Text(
-              '- Quran 11:114',
+              'prayer_quote_reference'.tr(),
               style: TextStyle(
                 fontSize: 12,
                 color: isDark ? Colors.white54 : Colors.black54,
