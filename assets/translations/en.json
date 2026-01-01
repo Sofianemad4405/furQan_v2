@@ -154,6 +154,7 @@
     "prayer_enable_location_button": "Enable Location",
     "prayer_next_prayer_name": "Next: {name}",
     "prayer_passed": "Passed",
+    "prayer_upcoming":"Upcoming",
     "prayer_next": "Next",
     "prayer_loading": "Loading prayer times...",
     "prayer_fajr": "Fajr",

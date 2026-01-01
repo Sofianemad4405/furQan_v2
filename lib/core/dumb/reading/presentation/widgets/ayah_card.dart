@@ -80,8 +80,15 @@ class _AyahCardState extends State<AyahCard> {
       final cubit = context.read<ReadingCubit>();
       if (cubit.state.surah == null) return;
 
-      // widget.verseNumber is 0-indexed, audio files are 1-indexed
-      final audioVerseNumber = widget.verseNumber;
+      // Get the verse's canonical verseNumber
+      final verseIndex =
+          widget.verseNumber - 1; // widget.verseNumber is 1-indexed for display
+      if (verseIndex < 0 || verseIndex >= cubit.state.surah!.verses.length)
+        return;
+
+      final verse = cubit.state.surah!.verses[verseIndex];
+      // Use the verse's actual verseNumber for audio file lookup
+      final audioVerseNumber = verse.verseNumber;
 
       final isCached = await cacheDataSource.isVerseCached(
         surahIndex: cubit.state.surah!.index,
@@ -113,10 +120,23 @@ class _AyahCardState extends State<AyahCard> {
       return;
     }
 
-    // widget.verseNumber is 0-indexed, audio files are 1-indexed
-    final audioVerseNumber = widget.verseNumber + 1;
+    // Get the verse's canonical verseNumber for audio file lookup
+    final verseIndex =
+        widget.verseNumber - 1; // widget.verseNumber is 1-indexed for display
+    if (verseIndex < 0 || verseIndex >= cubit.state.surah!.verses.length) {
+      setState(() {
+        _isDownloading = false;
+      });
+      return;
+    }
+
+    final verse = cubit.state.surah!.verses[verseIndex];
+    final audioVerseNumber = verse.verseNumber;
+
     try {
-      log("📥 Downloading audio for verse $audioVerseNumber...");
+      log(
+        "📥 Downloading audio for verse $audioVerseNumber (display: ${widget.verseNumber})...",
+      );
       final audio = await cubit.getVerseAudio(
         cubit.state.surah!.index,
         audioVerseNumber,
@@ -725,13 +745,14 @@ class _AyahCardState extends State<AyahCard> {
                         GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onTap: () async {
-                            // widget.verseNumber is 0-indexed, audio files are 1-indexed
-                            final audioVerseNumber = widget.verseNumber + 1;
+                            // Use the verse's canonical verseNumber for audio file lookup
+                            // verse.verseNumber is the actual verse number from JSON (verse_0, verse_1, etc.)
+                            final audioVerseNumber = verse.verseNumber;
                             log(
-                              "🎵 Play button tapped! UI verse: ${widget.verseNumber}, audio verse: $audioVerseNumber",
+                              "🎵 Play button tapped! Display verse: ${widget.verseNumber}, audio verse: $audioVerseNumber, verse.verseNumber: ${verse.verseNumber}",
                             );
 
-                            // Get audio from cubit (1-indexed)
+                            // Get audio from cubit using the canonical verseNumber
                             final verseAudio = await context
                                 .read<ReadingCubit>()
                                 .getVerseAudio(surah.index, audioVerseNumber);
