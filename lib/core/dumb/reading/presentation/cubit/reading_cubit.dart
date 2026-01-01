@@ -89,6 +89,14 @@ class ReadingCubit extends Cubit<ReadingState> {
     }
   }
 
+  /// الذهاب لآية معينة
+  void goToVerse(int index) {
+    if (state.surah == null) return;
+
+    final clampedIndex = index.clamp(0, state.surah!.verses.length - 1);
+    emit(state.copyWith(currentVerseIndex: clampedIndex));
+  }
+
   /// Toggle Like (Optimistic)
   Future<void> toggleLike() async {
     final surah = state.surah;

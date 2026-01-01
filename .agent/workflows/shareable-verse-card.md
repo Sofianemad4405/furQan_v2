@@ -1,3 +1,7 @@
+---
+description:
+---
+
 # Shareable Verse Card Feature - Implementation Plan
 
 ## Overview
