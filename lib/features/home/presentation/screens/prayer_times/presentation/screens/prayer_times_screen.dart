@@ -7,6 +7,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:furqan/core/entities/prayer_response_entity.dart';
 import 'package:furqan/core/services/location_service.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
+import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/features/home/presentation/screens/prayer_times/data/models/next_prayer_info.dart';
 import 'package:furqan/features/home/presentation/screens/prayer_times/data/models/prayer_list_item.dart';
 import 'package:furqan/features/home/presentation/screens/prayer_times/presentation/cubit/prayer_times_cubit.dart';
@@ -180,6 +181,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
 
     final now = DateTime.now();
     final currentMinutes = now.hour * 60 + now.minute;
+    final locale = Localizations.localeOf(context);
+    final isArabic = locale.languageCode == 'ar';
+
     for (final prayer in prayers) {
       final timeParts = prayer.time.split(':');
       final prayerMinutes =
@@ -190,9 +194,17 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         final hours = remainingMinutes ~/ 60;
         final minutes = remainingMinutes % 60;
 
+        // Localize the numbers
+        final hoursStr = isArabic
+            ? toArabicDigits(hours.toString())
+            : hours.toString();
+        final minutesStr = isArabic
+            ? toArabicDigits(minutes.toString())
+            : minutes.toString();
+
         String remaining = '';
-        if (hours > 0) remaining += '$hours${'prayer_hours'.tr()} ';
-        remaining += '$minutes${'prayer_minutes'.tr()}';
+        if (hours > 0) remaining += '$hoursStr${'prayer_hours'.tr()} ';
+        remaining += '$minutesStr${'prayer_minutes'.tr()}';
 
         setState(() {
           _nextPrayer = NextPrayerInfo(
@@ -218,12 +230,20 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     final hours = tomorrowMinutes ~/ 60;
     final minutes = tomorrowMinutes % 60;
 
+    // Localize the numbers
+    final hoursStr = isArabic
+        ? toArabicDigits(hours.toString())
+        : hours.toString();
+    final minutesStr = isArabic
+        ? toArabicDigits(minutes.toString())
+        : minutes.toString();
+
     setState(() {
       _nextPrayer = NextPrayerInfo(
         name: 'prayer_fajr'.tr(),
         time: _prayerTimes!.timings.fajr,
         remaining:
-            '$hours${'prayer_hours'.tr()} $minutes${'prayer_minutes'.tr()}',
+            '$hoursStr${'prayer_hours'.tr()} $minutesStr${'prayer_minutes'.tr()}',
       );
     });
 
@@ -231,7 +251,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
       'next_prayer',
-      '${'prayer_fajr'.tr()} ${'prayer_in'.tr()} $hours${'prayer_hours'.tr()} $minutes${'prayer_minutes'.tr()}',
+      '${'prayer_fajr'.tr()} ${'prayer_in'.tr()} $hoursStr${'prayer_hours'.tr()} $minutesStr${'prayer_minutes'.tr()}',
     );
   }
 
@@ -397,19 +417,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         _userAddress![1] != 'prayer_location_unavailable'.tr() &&
         _userAddress![1]!.trim().isNotEmpty;
 
-    // Debug logging
-    log('=== _buildLocationCard DEBUG ===');
-    log('_userAddress: $_userAddress');
-    log('_userAddress.length: ${_userAddress?.length}');
-    if (_userAddress != null && _userAddress!.length >= 2) {
-      log('_userAddress[1]: "${_userAddress![1]}"');
-      log(
-        '_userAddress[1] is not empty: ${_userAddress![1]!.trim().isNotEmpty}',
-      );
-    }
-    log('hasLocation: $hasLocation');
-    log('================================');
-
     return SlideTransition(
       position: Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero)
           .animate(
@@ -419,41 +426,133 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
             ),
           ),
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: hasLocation
-                ? [const Color(0xFF10B981), const Color(0xFF14B8A6)]
-                : [const Color(0xFFF59E0B), const Color(0xFFEF4444)],
+          color: isDark
+              ? Colors.white.withOpacity(0.05)
+              : Colors.white.withOpacity(0.9),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: hasLocation
+                ? (isDark
+                      ? const Color(0xFF10B981).withOpacity(0.3)
+                      : const Color(0xFF10B981).withOpacity(0.2))
+                : (isDark
+                      ? const Color(0xFFF59E0B).withOpacity(0.3)
+                      : const Color(0xFFF59E0B).withOpacity(0.2)),
+            width: 1.5,
           ),
-          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: hasLocation
+                  ? const Color(0xFF10B981).withOpacity(0.1)
+                  : const Color(0xFFF59E0B).withOpacity(0.1),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+            ),
+          ],
         ),
         child: hasLocation
             ? Row(
                 children: [
-                  const Icon(Icons.location_on, color: Colors.white, size: 20),
-                  const SizedBox(width: 12),
+                  // Location icon with gradient background
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF10B981), Color(0xFF059669)],
+                      ),
+                      borderRadius: BorderRadius.circular(14),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF10B981).withOpacity(0.4),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.location_on_rounded,
+                      color: Colors.white,
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           _userAddress![1]!,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 16,
+                          style: TextStyle(
+                            color: isDark ? Colors.white : Colors.black87,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 18,
                           ),
                         ),
-                        if ((_userAddress?.length ?? 0) > 2)
-                          Text(
-                            '${_userAddress![2]} • $timezone',
-                            style: TextStyle(
-                              color: Colors.white.withAlpha(204),
-                              fontSize: 12,
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.access_time_rounded,
+                              size: 14,
+                              color: isDark
+                                  ? const Color(0xFF6EE7B7)
+                                  : const Color(0xFF059669),
                             ),
-                          ),
+                            const SizedBox(width: 4),
+                            Text(
+                              timezone,
+                              style: TextStyle(
+                                color: isDark ? Colors.white60 : Colors.black54,
+                                fontSize: 13,
+                              ),
+                            ),
+                            if ((_userAddress?.length ?? 0) > 2) ...[
+                              Container(
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                ),
+                                width: 4,
+                                height: 4,
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? Colors.white30
+                                      : Colors.black26,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              Expanded(
+                                child: Text(
+                                  _userAddress![2] ?? '',
+                                  style: TextStyle(
+                                    color: isDark
+                                        ? Colors.white60
+                                        : Colors.black54,
+                                    fontSize: 13,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
                       ],
+                    ),
+                  ),
+                  // Status indicator
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF10B981).withOpacity(0.15),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.check_circle_rounded,
+                      color: Color(0xFF10B981),
+                      size: 20,
                     ),
                   ),
                 ],
@@ -463,33 +562,57 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                 children: [
                   Row(
                     children: [
-                      const Icon(
-                        Icons.location_off,
-                        color: Colors.white,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          'prayer_location_access_required'.tr(),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 16,
+                      // Warning icon with gradient background
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [Color(0xFFF59E0B), Color(0xFFEF4444)],
                           ),
+                          borderRadius: BorderRadius.circular(14),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFFF59E0B).withOpacity(0.4),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          Icons.location_off_rounded,
+                          color: Colors.white,
+                          size: 24,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'prayer_location_access_required'.tr(),
+                              style: TextStyle(
+                                color: isDark ? Colors.white : Colors.black87,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'prayer_enable_location_message'.tr(),
+                              style: TextStyle(
+                                color: isDark ? Colors.white60 : Colors.black54,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'prayer_enable_location_message'.tr(),
-                    style: TextStyle(
-                      color: Colors.white.withAlpha(204),
-                      fontSize: 12,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton.icon(
@@ -501,7 +624,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                           _loadPrayerTimes();
                         }
                       },
-                      icon: const Icon(Icons.location_on, size: 16),
+                      icon: const Icon(Icons.my_location_rounded, size: 18),
                       label: Text(
                         'prayer_enable_location_button'.tr(),
                         style: const TextStyle(
@@ -510,12 +633,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: const Color(0xFFEF4444),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        backgroundColor: const Color(0xFFF59E0B),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(14),
                         ),
+                        elevation: 0,
                       ),
                     ),
                   ),
@@ -736,7 +860,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                         ),
                         const SizedBox(width: 16),
                         Text(
-                          _formatTime12Hour(_nextPrayer!.time),
+                          _formatTime12Hour(_nextPrayer!.time, localize: true),
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 36,
@@ -788,9 +912,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.timer_outlined,
-                            color: const Color(0xFFD4AF37),
+                            color: Color(0xFFD4AF37),
                             size: 18,
                           ),
                           const SizedBox(width: 8),
@@ -813,9 +937,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       children: [
                         _buildOrnamentLine(40),
                         const SizedBox(width: 12),
-                        Icon(
+                        const Icon(
                           Icons.star,
-                          color: const Color(0xFFD4AF37),
+                          color: Color(0xFFD4AF37),
                           size: 10,
                         ),
                         const SizedBox(width: 12),
@@ -1167,7 +1291,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       )
                     : null,
                 child: Text(
-                  _formatTime12Hour(prayer.time),
+                  _formatTime12Hour(prayer.time, localize: true),
                   style: TextStyle(
                     fontSize: isNext ? 20 : 17,
                     fontWeight: isNext ? FontWeight.bold : FontWeight.w600,
@@ -1295,8 +1419,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
             ),
             const SizedBox(height: 12),
             Text(
-              '"And establish prayer at the two ends of the day and at the approach of the night. '
-              'Indeed, good deeds do away with misdeeds."',
+              'prayer_quote_verse'.tr(),
               style: TextStyle(
                 fontSize: 14,
                 fontStyle: FontStyle.italic,
@@ -1307,7 +1430,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
             ),
             const SizedBox(height: 8),
             Text(
-              '- Quran 11:114',
+              'prayer_quote_reference'.tr(),
               style: TextStyle(
                 fontSize: 12,
                 color: isDark ? Colors.white54 : Colors.black54,
@@ -1337,12 +1460,22 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     return PrayerStatus.upcoming;
   }
 
-  String _formatTime12Hour(String time24) {
+  String _formatTime12Hour(String time24, {bool localize = false}) {
     final parts = time24.split(':');
     final hour = int.parse(parts[0]);
     final minute = parts[1];
     final period = hour >= 12 ? 'PM' : 'AM';
     final hour12 = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
+
+    if (localize) {
+      final locale = Localizations.localeOf(context);
+      if (locale.languageCode == 'ar') {
+        final localizedHour = toArabicDigits(hour12.toString());
+        final localizedMinute = toArabicDigits(minute);
+        final localizedPeriod = period == 'AM' ? 'ص' : 'م';
+        return '$localizedHour:$localizedMinute $localizedPeriod';
+      }
+    }
     return '$hour12:$minute $period';
   }
 }

@@ -44,6 +44,15 @@ class _VerseAudioHighlightState extends State<VerseAudioHighlight> {
   }
 
   @override
+  void didUpdateWidget(VerseAudioHighlight oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Reset the highlight progress when the verse text changes
+    if (oldWidget.verseText != widget.verseText) {
+      _smoothedProgress = 0.0;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     // Split verse into words
     final allWords = widget.verseText.split(RegExp(r'\s+'));
@@ -74,10 +83,10 @@ class _VerseAudioHighlightState extends State<VerseAudioHighlight> {
       builder: (context, playerSnapshot) {
         final playerState = playerSnapshot.data;
         final playing = playerState?.playing ?? false;
-        final buffering =
-            playerState?.processingState == ProcessingState.buffering;
-        final completed =
-            playerState?.processingState == ProcessingState.completed;
+        final processingState = playerState?.processingState;
+        final isIdle = processingState == ProcessingState.idle;
+        final buffering = processingState == ProcessingState.buffering;
+        final completed = processingState == ProcessingState.completed;
 
         return StreamBuilder<Duration>(
           stream: widget.player.positionStream,
@@ -85,14 +94,22 @@ class _VerseAudioHighlightState extends State<VerseAudioHighlight> {
             final position = positionSnapshot.data ?? Duration.zero;
             final duration = widget.player.duration ?? Duration.zero;
 
+            // Force progress to 0 if player is idle (stopped) or has no duration
+            // This prevents highlight from persisting when navigating to new verse
             double rawProgress = 0.0;
-            if (duration.inMilliseconds > 0) {
+            if (!isIdle && duration.inMilliseconds > 0) {
               rawProgress = (position.inMilliseconds / duration.inMilliseconds)
                   .clamp(0.0, 1.0);
             }
 
-            // Smooth the progress for fluid animation
-            _smoothedProgress = _smooth(_smoothedProgress, rawProgress);
+            // If player is idle, reset smoothed progress immediately
+            // This handles the case when user navigates to new verse
+            if (isIdle || duration.inMilliseconds == 0) {
+              _smoothedProgress = 0.0;
+            } else {
+              // Smooth the progress for fluid animation
+              _smoothedProgress = _smooth(_smoothedProgress, rawProgress);
+            }
 
             // Calculate which REAL word is currently being read
             // Only count words that actually have audio
@@ -103,14 +120,16 @@ class _VerseAudioHighlightState extends State<VerseAudioHighlight> {
                   )
                 : 0;
 
-            // Show highlight when playing OR when paused (has position and not completed)
+            // Show highlight only when actually playing or paused (not idle)
+            // Don't show highlight when player is idle (stopped/navigated away)
             final isPaused =
                 !playing &&
                 !completed &&
+                !isIdle &&
                 position.inMilliseconds > 0 &&
                 duration.inMilliseconds > 0;
             final showHighlight =
-                (playing && !buffering && !completed) || isPaused;
+                (playing && !buffering && !completed && !isIdle) || isPaused;
 
             final highlightColor = widget.isDark
                 ? const Color(0xff00D4AA) // Brighter green for dark mode

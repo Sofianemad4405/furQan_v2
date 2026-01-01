@@ -4,7 +4,6 @@ import 'package:furqan/features/ai_mode/data/consts/app_colors.dart';
 import 'package:furqan/features/ai_mode/data/models/mode_config.dart';
 import 'package:furqan/features/ai_mode/presentation/screens/ayah_range.dart';
 import 'package:furqan/features/reading/domain/entities/surah_base_entity.dart';
-import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart';
 
 class SurahSelectionPage extends StatefulWidget {
   final ModeConfig mode;
@@ -22,7 +21,6 @@ class _SurahSelectionPageState extends State<SurahSelectionPage> {
   @override
   void initState() {
     super.initState();
-    _surahsFuture = context.read<ReadingCubit>().getAllSurahs();
     _searchController.addListener(() {
       setState(() {
         _searchQuery = _searchController.text.toLowerCase();

@@ -19,6 +19,22 @@ class DailyChallengeMeta {
     required this.type,
   });
 
+  /// Get title based on locale
+  String localizedTitle(bool isArabic) {
+    if (isArabic && titleAr.isNotEmpty) {
+      return titleAr;
+    }
+    return title;
+  }
+
+  /// Get description based on locale
+  String localizedDescription(bool isArabic) {
+    if (isArabic && descriptionAr.isNotEmpty) {
+      return descriptionAr;
+    }
+    return description;
+  }
+
   factory DailyChallengeMeta.fromJson(Map<String, dynamic> json) {
     return DailyChallengeMeta(
       id: json['challenge_id'] ?? json['id'],

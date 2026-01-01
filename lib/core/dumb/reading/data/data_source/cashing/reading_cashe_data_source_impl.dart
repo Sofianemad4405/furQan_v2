@@ -39,4 +39,31 @@ class ReadingCacheDataSourceImpl implements ReadingCacheDataSource {
     await file.writeAsBytes(bytes, flush: true);
     return file.path;
   }
+
+  @override
+  Future<List<({String surahIndex, int verseNumber})>>
+  listCachedVerses() async {
+    if (!await cacheDir.exists()) return [];
+
+    final List<({String surahIndex, int verseNumber})> cached = [];
+    final files = cacheDir.listSync();
+
+    for (final file in files) {
+      if (file is File && file.path.endsWith('.mp3')) {
+        final fileName = file.path.split('/').last;
+        // Expected format: s001_v1.mp3
+        final regex = RegExp(r'^s(\d+)_v(\d+)\.mp3$');
+        final match = regex.firstMatch(fileName);
+
+        if (match != null) {
+          final surahIndex = int.parse(
+            match.group(1)!,
+          ).toString(); // Canonicalize "001" to "1"
+          final verseNumber = int.parse(match.group(2)!);
+          cached.add((surahIndex: surahIndex, verseNumber: verseNumber));
+        }
+      }
+    }
+    return cached;
+  }
 }

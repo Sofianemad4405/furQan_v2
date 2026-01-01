@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:furqan/core/utils/localization_utils.dart';
 
 class StreakCard extends StatefulWidget {
   const StreakCard({super.key, required this.isDark, required this.streak});
@@ -67,7 +68,11 @@ class _StreakCardState extends State<StreakCard> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'home_days'.tr(args: [widget.streak.toString()]),
+                      'home_days'.tr(
+                        namedArgs: {
+                          'count': localizeNumber(widget.streak, context),
+                        },
+                      ),
                       style: TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
@@ -99,7 +104,9 @@ class _StreakCardState extends State<StreakCard> {
                 ),
                 alignment: Alignment.center,
                 child: Text(
-                  'home_streak_bonus'.tr(args: ['50']),
+                  'home_streak_bonus'.tr(
+                    namedArgs: {'count': localizeNumber(50, context)},
+                  ),
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     color: Colors.orange,
