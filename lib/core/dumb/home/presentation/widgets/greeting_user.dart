@@ -35,7 +35,7 @@ class _GreetingUserState extends State<GreetingUser> {
             ConstrainedBox(
               constraints: BoxConstraints(maxWidth: width * .7),
               child: Text(
-                'home_greeting_with_name'.tr(args: [firstName]),
+                'home_greeting_with_name'.tr(namedArgs: {'name': firstName}),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,

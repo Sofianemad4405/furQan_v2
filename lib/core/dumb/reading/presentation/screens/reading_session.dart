@@ -228,7 +228,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
 
                             const Gap(20),
                             AyahCard(
-                              verseNumber: currentVerseIndex,
+                              verseNumber: currentVerseIndex + 1,
                               player: _player,
                               openSheet: _openSurahSelectionSheet,
                               toggleAyahToLikes: () {
@@ -257,6 +257,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                         await _player.stop();
                                       }
                                       if (mounted) {
+                                        // ignore: use_build_context_synchronously
                                         context
                                             .read<ReadingCubit>()
                                             .previousVerse();
@@ -281,6 +282,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                         await _player.stop();
                                       }
                                       if (mounted) {
+                                        // ignore: use_build_context_synchronously
                                         context
                                             .read<ReadingCubit>()
                                             .nextVerse();

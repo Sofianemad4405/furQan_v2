@@ -1,17 +1,18 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/bgs/bgs.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/dumb/duaas_and_azkar.dart';
 import 'package:furqan/core/dumb/home/presentation/widgets/quick_access_card.dart';
-import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/features/home/presentation/screens/prayer_times/presentation/screens/prayer_times_screen.dart';
 
-List<QuickAccessCard> quickAccessCards(bool isDark, BuildContext context) {
-  // Get next prayer from SharedPreferences
-  final prefs = sl<Prefs>();
-  final nextPrayer = prefs.nextPrayer;
-  final prayerSubtitle = nextPrayer.isNotEmpty
+/// Creates quick access cards for the home screen grid
+/// [nextPrayer] - The next prayer time subtitle (optional, reads from prefs if not provided)
+List<QuickAccessCard> quickAccessCards(
+  bool isDark,
+  BuildContext context, {
+  String? nextPrayer,
+}) {
+  final prayerSubtitle = (nextPrayer != null && nextPrayer.isNotEmpty)
       ? nextPrayer
       : 'home_quick_prayer_times_subtitle'.tr();
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:furqan/core/utils/localization_utils.dart';
 
 class StatCard extends StatefulWidget {
   const StatCard({
@@ -132,7 +133,7 @@ class _StatCardState extends State<StatCard> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    widget.value,
+                    widget.value.localizedDigits(context),
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 18,

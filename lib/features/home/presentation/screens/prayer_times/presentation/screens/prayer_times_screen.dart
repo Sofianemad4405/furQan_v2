@@ -788,9 +788,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.timer_outlined,
-                            color: const Color(0xFFD4AF37),
+                            color: Color(0xFFD4AF37),
                             size: 18,
                           ),
                           const SizedBox(width: 8),
@@ -813,9 +813,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       children: [
                         _buildOrnamentLine(40),
                         const SizedBox(width: 12),
-                        Icon(
+                        const Icon(
                           Icons.star,
-                          color: const Color(0xFFD4AF37),
+                          color: Color(0xFFD4AF37),
                           size: 10,
                         ),
                         const SizedBox(width: 12),
