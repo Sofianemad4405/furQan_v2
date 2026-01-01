@@ -875,39 +875,55 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
 
     // Show liked ayahs with AnimatedList for smooth removal
-    return RefreshIndicator(
-      onRefresh: _refreshData,
-      child: AnimatedList(
-        key: _likedAyahsListKey,
-        initialItemCount: _likedAyahs.length,
-        padding: const EdgeInsets.only(bottom: 20),
-        itemBuilder: (context, index, animation) {
-          if (index >= _likedAyahs.length) return const SizedBox.shrink();
-          final ayah = _likedAyahs[index];
-          return SlideTransition(
-            position:
-                Tween<Offset>(
-                  begin: const Offset(1.0, 0.0),
-                  end: Offset.zero,
-                ).animate(
-                  CurvedAnimation(parent: animation, curve: Curves.easeOut),
-                ),
-            child: FadeTransition(
-              opacity: animation,
-              child: IslamicAyahCard(
-                ayah: ayah,
-                isDark: isDark,
-                onToggleExpand: () {
-                  setState(() {
-                    ayah.isExpanded = !ayah.isExpanded;
-                  });
-                },
-                onUnlike: () => _unlikeAyah(ayah),
-              ),
+    // Wrap in LayoutBuilder to get proper constraints for AnimatedList
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Use a fixed height based on available space or a reasonable minimum
+        final listHeight = constraints.maxHeight > 0
+            ? constraints.maxHeight
+            : MediaQuery.of(context).size.height * 0.6;
+
+        return SizedBox(
+          height: listHeight,
+          child: RefreshIndicator(
+            onRefresh: _refreshData,
+            child: AnimatedList(
+              key: _likedAyahsListKey,
+              initialItemCount: _likedAyahs.length,
+              padding: const EdgeInsets.only(bottom: 20),
+              itemBuilder: (context, index, animation) {
+                if (index >= _likedAyahs.length) return const SizedBox.shrink();
+                final ayah = _likedAyahs[index];
+                return SlideTransition(
+                  position:
+                      Tween<Offset>(
+                        begin: const Offset(1.0, 0.0),
+                        end: Offset.zero,
+                      ).animate(
+                        CurvedAnimation(
+                          parent: animation,
+                          curve: Curves.easeOut,
+                        ),
+                      ),
+                  child: FadeTransition(
+                    opacity: animation,
+                    child: IslamicAyahCard(
+                      ayah: ayah,
+                      isDark: isDark,
+                      onToggleExpand: () {
+                        setState(() {
+                          ayah.isExpanded = !ayah.isExpanded;
+                        });
+                      },
+                      onUnlike: () => _unlikeAyah(ayah),
+                    ),
+                  ),
+                );
+              },
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }
