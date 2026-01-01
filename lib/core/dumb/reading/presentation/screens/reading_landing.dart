@@ -25,7 +25,6 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
   void _getSurahs() async {
     final getAllSurahMetaUseCase = sl<GetAllSurahMetaUseCase>();
     surahs = await getAllSurahMetaUseCase();
-    log("sofiaa $surahs");
     setState(() {});
   }
 
