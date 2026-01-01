@@ -252,10 +252,9 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                     Icons.arrow_back_rounded,
                                     isDark,
                                     () async {
-                                      // Stop current audio before navigating
-                                      if (_player.playing) {
-                                        await _player.stop();
-                                      }
+                                      // Always stop and reset audio player when navigating
+                                      // This ensures the player is in idle state for the new verse
+                                      await _player.stop();
                                       if (mounted) {
                                         // ignore: use_build_context_synchronously
                                         context
@@ -277,10 +276,9 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                     Icons.arrow_forward_rounded,
                                     isDark,
                                     () async {
-                                      // Stop current audio before navigating
-                                      if (_player.playing) {
-                                        await _player.stop();
-                                      }
+                                      // Always stop and reset audio player when navigating
+                                      // This ensures the player is in idle state for the new verse
+                                      await _player.stop();
                                       if (mounted) {
                                         // ignore: use_build_context_synchronously
                                         context
