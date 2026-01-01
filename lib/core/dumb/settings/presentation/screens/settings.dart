@@ -3,13 +3,17 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/dumb/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/local/reading_local_data_source.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/remote/liked_ayahs_remote_data_source.dart';
+import 'package:furqan/core/dumb/reading/presentation/cubit/reading_cubit.dart';
 import 'package:furqan/core/dumb/settings/data/models/liked_ayah_display.dart';
 import 'package:furqan/core/dumb/settings/presentation/widgets/islamic_ayah_card.dart';
 import 'package:furqan/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:furqan/features/settings/presentation/cubit/settings_state.dart';
 import 'package:furqan/core/dumb/settings/presentation/screens/edit_profile_view.dart';
+import 'package:furqan/core/dumb/settings/presentation/widgets/downloaded_ayah_card.dart';
+import 'package:just_audio/just_audio.dart';
 
 import 'package:furqan/core/dumb/settings/presentation/widgets/mini_stat.dart';
 import 'package:furqan/core/dumb/settings/presentation/widgets/tab_button.dart';
@@ -27,7 +31,6 @@ import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_state.dart';
-import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart';
 import 'package:get/get_navigation/src/routes/default_route.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -51,19 +54,24 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   // Navigation State
-  String _activeTab = 'general'; // 'general' or 'liked'
+  String _activeTab = 'general'; // 'general', 'liked', or 'downloaded'
 
   String? userName;
   String? userPhoto;
   String? userEmail;
   String? userBio;
   Map<String, String> reciters = {};
+  final AudioPlayer _audioPlayer = AudioPlayer();
 
   // Liked Ayahs Data
   List<LikedAyahDisplay> _likedAyahs = [];
   bool _isLoadingLikedAyahs = false;
   final GlobalKey<AnimatedListState> _likedAyahsListKey =
       GlobalKey<AnimatedListState>();
+
+  // Downloaded Verses Data
+  List<LikedAyahDisplay> _downloadedVerses = [];
+  bool _isLoadingDownloaded = false;
 
   Future<void> _getUserData() async {
     final prefs = sl<Prefs>();
@@ -80,23 +88,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     });
   }
 
-  Future<void> getAvailableReciters() async {
-    try {
-      final reciters = await context
-          .read<ReadingCubit>()
-          .getAvailableReciters();
-      setState(() {
-        this.reciters = reciters;
-      });
-    } catch (e) {
-      log(e.toString());
-    }
-  }
-
   Future<void> _refreshData() async {
     await _getUserData();
-    await getAvailableReciters();
     await _loadLikedAyahs();
+    await _loadDownloadedVerses();
     if (mounted) {
       context.read<SettingsCubit>().refresh();
     }
@@ -168,6 +163,61 @@ class _SettingsScreenState extends State<SettingsScreen> {
       log('Error loading liked ayahs: $e');
       setState(() {
         _isLoadingLikedAyahs = false;
+      });
+    }
+  }
+
+  Future<void> _loadDownloadedVerses() async {
+    if (_isLoadingDownloaded) return;
+
+    setState(() {
+      _isLoadingDownloaded = true;
+    });
+
+    try {
+      final cacheDataSource = sl<ReadingCacheDataSource>();
+      final readingLocalDataSource = sl<ReadingLocalDataSource>();
+
+      final cachedVerses = await cacheDataSource.listCachedVerses();
+      final List<LikedAyahDisplay> displayList = [];
+
+      for (final item in cachedVerses) {
+        try {
+          final surah = await readingLocalDataSource.getSurah(item.surahIndex);
+          final verse = surah.verses.firstWhere(
+            (v) => v.verseNumber == item.verseNumber,
+            orElse: () => surah.verses.first,
+          );
+
+          final allMeta = await readingLocalDataSource.getAllSurahMeta();
+          final surahMeta = allMeta.firstWhere(
+            (m) => int.parse(m.index) == int.parse(item.surahIndex),
+            orElse: () => allMeta.first,
+          );
+
+          displayList.add(
+            LikedAyahDisplay(
+              surahIndex: item.surahIndex,
+              surahName: surahMeta.titleEn,
+              surahNameAr: surahMeta.titleAr,
+              verseNumber: item.verseNumber,
+              text: verse.text,
+              translation: verse.translation,
+            ),
+          );
+        } catch (e) {
+          log('Error loading cached verse: $e');
+        }
+      }
+
+      setState(() {
+        _downloadedVerses = displayList;
+        _isLoadingDownloaded = false;
+      });
+    } catch (e) {
+      log('Error listing cached verses: $e');
+      setState(() {
+        _isLoadingDownloaded = false;
       });
     }
   }
@@ -282,8 +332,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void initState() {
     super.initState();
     _getUserData();
-    getAvailableReciters();
     _loadLikedAyahs();
+    _loadDownloadedVerses();
+  }
+
+  @override
+  void dispose() {
+    _audioPlayer.dispose();
+    super.dispose();
   }
 
   @override
@@ -340,6 +396,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     isDark: isDark,
                     onTap: () => setState(() => _activeTab = 'liked'),
                   ),
+                  TabButton(
+                    label: "Downloaded",
+                    isActive: _activeTab == 'downloaded',
+                    isDark: isDark,
+                    onTap: () => setState(() => _activeTab = 'downloaded'),
+                  ),
                 ],
               ),
             ),
@@ -356,7 +418,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       cardColor,
                       borderColor,
                     )
-                  : _buildLikedTab(
+                  : _activeTab == 'liked'
+                  ? _buildLikedTab(
+                      isDark,
+                      textColor,
+                      subTextColor!,
+                      cardColor,
+                      borderColor,
+                    )
+                  : _buildDownloadedTab(
                       isDark,
                       textColor,
                       subTextColor!,
@@ -924,6 +994,103 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildDownloadedTab(
+    bool isDark,
+    Color textColor,
+    Color subTextColor,
+    Color cardColor,
+    Color borderColor,
+  ) {
+    if (_isLoadingDownloaded) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.only(top: 60),
+          child: Column(
+            children: [
+              CircularProgressIndicator(
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  isDark ? const Color(0xFF10B981) : const Color(0xFF047857),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                "Loading downloaded verses...",
+                style: TextStyle(fontSize: 12, color: subTextColor),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (_downloadedVerses.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: _refreshData,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 60),
+              child: Column(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF10B981).withOpacity(0.1)
+                          : const Color(0xFFF0FDF4),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.download_for_offline_rounded,
+                      size: 64,
+                      color: isDark
+                          ? const Color(0xFF10B981)
+                          : const Color(0xFF059669),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    "No Downloaded Verses",
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: textColor,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    "Cached verses will appear here for offline reading.",
+                    style: TextStyle(fontSize: 14, color: subTextColor),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        ListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: _downloadedVerses.length,
+          itemBuilder: (context, index) {
+            final ayah = _downloadedVerses[index];
+            return DownloadedAyahCard(
+              ayah: ayah,
+              isDark: isDark,
+              player: _audioPlayer,
+            );
+          },
+        ),
+        const SizedBox(height: 20),
+      ],
     );
   }
 }

@@ -211,7 +211,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                   const SizedBox(width: 10),
                                   _statChip(
                                     Icons.menu_book_rounded,
-                                    "${currentVerseIndex + 1}/${surah.verses.length}",
+                                    "${currentVerseIndex + 1}/${surah.count}",
                                     "Ayahs",
                                     isDark,
                                   ),

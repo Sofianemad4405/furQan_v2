@@ -19,7 +19,6 @@ class ReadingLocalDataSourceImpl implements ReadingLocalDataSource {
       'assets/quran/surah/surah_$surahNumber.json',
       //assets/quran/surah/surah_1.json
     );
-    log("jsonString $jsonString");
 
     // Load English translation
     final translationString = await rootBundle.loadString(
@@ -68,7 +67,6 @@ class ReadingLocalDataSourceImpl implements ReadingLocalDataSource {
       // assets/quran/surah.json
 
       final List list = json.decode(jsonString);
-      log("konda ${list.toString()}");
 
       return list.map((e) => SurahMetaModel.fromJson(e)).toList();
     } on Exception catch (e) {
