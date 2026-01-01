@@ -15,6 +15,7 @@ import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_state.dart';
 import 'package:furqan/features/reading/domain/entities/tafsir_provider_entity.dart';
+import 'package:furqan/features/reading/domain/reading_repo.dart';
 import 'package:gap/gap.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:just_audio/just_audio.dart';
@@ -261,6 +262,225 @@ class _AyahCardState extends State<AyahCard> {
                 ),
                 const SizedBox(height: 32),
               ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// Show Islamic-styled Tafsir dialog
+  void _showTafsirDialog(BuildContext context, dynamic surah, dynamic verse) {
+    final isDark = context.read<ThemeCubit>().isDarkMood();
+    final readingRepo = sl<ReadingRepo>();
+
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.all(20),
+          child: Container(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(dialogContext).size.height * 0.75,
+            ),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: isDark
+                    ? [const Color(0xFF0A2E2E), const Color(0xFF0F3D3E)]
+                    : [Colors.white, const Color(0xFFF0F9FF)],
+              ),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: const Color(0xFFD4AF37).withOpacity(0.4),
+                width: 1.5,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.3),
+                  blurRadius: 20,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Header
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 16,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(
+                        0xFFD4AF37,
+                      ).withOpacity(isDark ? 0.2 : 0.1),
+                      border: Border(
+                        bottom: BorderSide(
+                          color: const Color(0xFFD4AF37).withOpacity(0.3),
+                        ),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFD4AF37).withOpacity(0.2),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.auto_stories_rounded,
+                            color: Color(0xFFD4AF37),
+                            size: 24,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'تفسير الآية',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  fontFamily: 'Amiri',
+                                  color: isDark ? Colors.white : Colors.black87,
+                                ),
+                              ),
+                              Text(
+                                'Verse ${verse.verseNumber == 0 ? "Basmala" : verse.verseNumber} - ${surah.name}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: isDark
+                                      ? Colors.white60
+                                      : Colors.black54,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: () => Navigator.pop(dialogContext),
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? Colors.white10
+                                  : Colors.black.withOpacity(0.05),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.close_rounded,
+                              size: 20,
+                              color: isDark ? Colors.white60 : Colors.black45,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // Content
+                  Flexible(
+                    child: FutureBuilder<List<TafsirProviderEntity>>(
+                      future: readingRepo.getTafsirProviders(),
+                      builder: (context, providersSnapshot) {
+                        if (providersSnapshot.connectionState ==
+                            ConnectionState.waiting) {
+                          return Padding(
+                            padding: const EdgeInsets.all(40),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                CircularProgressIndicator(
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    isDark
+                                        ? const Color(0xFFD4AF37)
+                                        : const Color(0xFF059669),
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                                Text(
+                                  'Loading Tafsir...',
+                                  style: TextStyle(
+                                    color: isDark
+                                        ? Colors.white60
+                                        : Colors.black54,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+
+                        if (providersSnapshot.hasError ||
+                            !providersSnapshot.hasData) {
+                          return Padding(
+                            padding: const EdgeInsets.all(40),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.error_outline_rounded,
+                                  size: 48,
+                                  color: isDark
+                                      ? Colors.white38
+                                      : Colors.black26,
+                                ),
+                                const SizedBox(height: 16),
+                                Text(
+                                  'Unable to load tafsir',
+                                  style: TextStyle(
+                                    color: isDark
+                                        ? Colors.white60
+                                        : Colors.black54,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+
+                        final providers = providersSnapshot.data!;
+                        if (providers.isEmpty) {
+                          return Padding(
+                            padding: const EdgeInsets.all(40),
+                            child: Text(
+                              'No tafsir available',
+                              style: TextStyle(
+                                color: isDark ? Colors.white60 : Colors.black54,
+                              ),
+                            ),
+                          );
+                        }
+
+                        return ListView.builder(
+                          shrinkWrap: true,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          itemCount: providers.length,
+                          itemBuilder: (context, index) {
+                            final provider = providers[index];
+                            return _TafsirProviderCard(
+                              provider: provider,
+                              surahNo: int.parse(surah.index),
+                              ayahNo: verse.verseNumber,
+                              isDark: isDark,
+                              readingRepo: readingRepo,
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -947,12 +1167,23 @@ class _AyahCardState extends State<AyahCard> {
                           ),
                         ),
                         const SizedBox(width: 16),
-                        // Translate button (RIGHT of play)
+                        // Tafsir button (RIGHT of play)
                         GestureDetector(
-                          onTap: () {},
-                          child: Icon(
-                            Icons.translate_rounded,
-                            color: isDark ? Colors.white54 : Colors.black45,
+                          onTap: () => _showTafsirDialog(context, surah, verse),
+                          child: Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? Colors.white.withOpacity(0.1)
+                                  : Colors.grey.shade200,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.auto_stories_rounded,
+                              color: isDark ? Colors.white54 : Colors.black45,
+                              size: 22,
+                            ),
                           ),
                         ),
                       ],
@@ -988,6 +1219,212 @@ class _AyahCardState extends State<AyahCard> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Expandable Tafsir Provider Card
+class _TafsirProviderCard extends StatefulWidget {
+  final TafsirProviderEntity provider;
+  final int surahNo;
+  final int ayahNo;
+  final bool isDark;
+  final ReadingRepo readingRepo;
+
+  const _TafsirProviderCard({
+    required this.provider,
+    required this.surahNo,
+    required this.ayahNo,
+    required this.isDark,
+    required this.readingRepo,
+  });
+
+  @override
+  State<_TafsirProviderCard> createState() => _TafsirProviderCardState();
+}
+
+class _TafsirProviderCardState extends State<_TafsirProviderCard> {
+  bool _isExpanded = false;
+  VerseTafsirEntity? _tafsir;
+  bool _isLoading = false;
+  String? _error;
+
+  Future<void> _loadTafsir() async {
+    if (_tafsir != null || _isLoading) return;
+
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+
+    try {
+      final tafsir = await widget.readingRepo.getVerseTafsir(
+        widget.provider.id,
+        widget.surahNo,
+        widget.ayahNo,
+      );
+      setState(() {
+        _tafsir = tafsir;
+        _isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _error = e.toString();
+        _isLoading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      decoration: BoxDecoration(
+        color: widget.isDark
+            ? Colors.white.withOpacity(0.05)
+            : Colors.black.withOpacity(0.03),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: _isExpanded
+              ? const Color(0xFFD4AF37).withOpacity(0.4)
+              : Colors.transparent,
+        ),
+      ),
+      child: Column(
+        children: [
+          // Provider Header (tappable)
+          GestureDetector(
+            onTap: () {
+              setState(() {
+                _isExpanded = !_isExpanded;
+              });
+              if (_isExpanded) {
+                _loadTafsir();
+              }
+            },
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF10B981).withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Center(
+                      child: Icon(
+                        Icons.menu_book_rounded,
+                        color: Color(0xFF10B981),
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.provider.name ?? 'Tafsir',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: widget.isDark
+                                ? Colors.white
+                                : Colors.black87,
+                          ),
+                        ),
+                        Text(
+                          widget.provider.language ?? '',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: widget.isDark
+                                ? Colors.white54
+                                : Colors.black45,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(
+                    _isExpanded
+                        ? Icons.keyboard_arrow_up_rounded
+                        : Icons.keyboard_arrow_down_rounded,
+                    color: widget.isDark ? Colors.white38 : Colors.black38,
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // Expandable Content
+          AnimatedCrossFade(
+            duration: const Duration(milliseconds: 200),
+            crossFadeState: _isExpanded
+                ? CrossFadeState.showSecond
+                : CrossFadeState.showFirst,
+            firstChild: const SizedBox.shrink(),
+            secondChild: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: _isLoading
+                  ? const Padding(
+                      padding: EdgeInsets.all(20),
+                      child: Center(
+                        child: SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Color(0xFFD4AF37),
+                            ),
+                          ),
+                        ),
+                      ),
+                    )
+                  : _error != null
+                  ? Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(
+                        'Error loading tafsir',
+                        style: TextStyle(
+                          color: widget.isDark
+                              ? Colors.white54
+                              : Colors.black45,
+                        ),
+                      ),
+                    )
+                  : _tafsir != null
+                  ? Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: widget.isDark
+                            ? Colors.black.withOpacity(0.2)
+                            : Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: const Color(0xFFD4AF37).withOpacity(0.2),
+                        ),
+                      ),
+                      child: Text(
+                        _tafsir!.text,
+                        style: TextStyle(
+                          fontFamily: 'Amiri',
+                          fontSize: 16,
+                          height: 1.8,
+                          color: widget.isDark ? Colors.white : Colors.black87,
+                        ),
+                        textDirection: TextDirection.rtl,
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

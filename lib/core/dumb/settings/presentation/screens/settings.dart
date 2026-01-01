@@ -155,6 +155,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
         }
       }
 
+      // Sort by surah index, then by verse number
+      displayList.sort((a, b) {
+        final surahCompare = int.parse(
+          a.surahIndex,
+        ).compareTo(int.parse(b.surahIndex));
+        if (surahCompare != 0) return surahCompare;
+        return a.verseNumber.compareTo(b.verseNumber);
+      });
+
       setState(() {
         _likedAyahs = displayList;
         _isLoadingLikedAyahs = false;
@@ -209,6 +218,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
           log('Error loading cached verse: $e');
         }
       }
+
+      // Sort by surah index, then by verse number
+      displayList.sort((a, b) {
+        final surahCompare = int.parse(
+          a.surahIndex,
+        ).compareTo(int.parse(b.surahIndex));
+        if (surahCompare != 0) return surahCompare;
+        return a.verseNumber.compareTo(b.verseNumber);
+      });
 
       setState(() {
         _downloadedVerses = displayList;

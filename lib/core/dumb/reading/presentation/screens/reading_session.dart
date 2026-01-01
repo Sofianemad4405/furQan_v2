@@ -28,12 +28,15 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
   late final AudioPlayer _player;
   late int _currentSurahIndex;
   List<SurahMeta> _surahs = [];
+  late PageController _pageController;
+  bool _surahWasChanged = false; // Track if surah was changed
 
   @override
   void initState() {
     super.initState();
     _player = AudioPlayer();
     _currentSurahIndex = widget.surahIndex;
+    _pageController = PageController();
     _startTimer();
     _loadSurahs();
   }
@@ -81,6 +84,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
       // User selected a different surah
       setState(() {
         _currentSurahIndex = selectedSurahIndex;
+        _surahWasChanged = true; // Mark that surah was changed
       });
 
       // Reset all counters and timer
@@ -98,6 +102,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
   void dispose() {
     _timer?.cancel();
     _player.dispose();
+    _pageController.dispose();
     super.dispose();
   }
 
@@ -111,196 +116,229 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      extendBody: true,
-      body: Stack(
-        children: [
-          const Positioned.fill(child: AnimatedBackground()),
-          BlocBuilder<ReadingCubit, ReadingState>(
-            builder: (context, state) {
-              if (state.status != ReadingStatus.loaded || state.surah == null) {
-                return const Center(
-                  child: CircularProgressIndicator(color: Color(0xFF059669)),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        if (_surahWasChanged) {
+          // Pop both ReadingSession and ModeSelection to avoid stale UI
+          Navigator.of(context).pop();
+          Navigator.of(context).pop();
+        } else {
+          Navigator.of(context).pop();
+        }
+      },
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        extendBody: true,
+        body: Stack(
+          children: [
+            const Positioned.fill(child: AnimatedBackground()),
+            BlocBuilder<ReadingCubit, ReadingState>(
+              builder: (context, state) {
+                if (state.status != ReadingStatus.loaded ||
+                    state.surah == null) {
+                  return const Center(
+                    child: CircularProgressIndicator(color: Color(0xFF059669)),
+                  );
+                }
+
+                final surah = state.surah!;
+                // Safety: Clamp index to valid range
+                print(
+                  '🟢 ReadingSession RAW index: ${state.currentVerseIndex}, verses: ${surah.verses.length}',
                 );
-              }
+                final currentVerseIndex = state.currentVerseIndex.clamp(
+                  0,
+                  surah.verses.length - 1,
+                );
+                print('🟢 ReadingSession CLAMPED index: $currentVerseIndex');
 
-              final surah = state.surah!;
-              // Safety: Clamp index to valid range
-              print(
-                '🟢 ReadingSession RAW index: ${state.currentVerseIndex}, verses: ${surah.verses.length}',
-              );
-              final currentVerseIndex = state.currentVerseIndex.clamp(
-                0,
-                surah.verses.length - 1,
-              );
-              print('🟢 ReadingSession CLAMPED index: $currentVerseIndex');
+                // Sync PageController with cubit state
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (_pageController.hasClients &&
+                      _pageController.page?.round() != currentVerseIndex) {
+                    _pageController.jumpToPage(currentVerseIndex);
+                  }
+                });
 
-              return SafeArea(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    return SingleChildScrollView(
-                      // physics: const BouncingScrollPhysics(),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: constraints.maxHeight,
+                return SafeArea(
+                  child: Column(
+                    children: [
+                      // Top Bar
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 10,
                         ),
-                        child: Column(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            // Top Bar
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 20,
-                                vertical: 10,
-                              ),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  _circleBtn(
-                                    Icons.arrow_back_ios_new_rounded,
-                                    isDark,
-                                    () => Navigator.pop(context),
-                                  ),
-                                  Column(
-                                    children: [
-                                      Text(
-                                        "Reading Mode",
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: isDark
-                                              ? Colors.white54
-                                              : Colors.black54,
-                                        ),
-                                      ),
-                                      Text(
-                                        surah.name,
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 16,
-                                          color: isDark
-                                              ? Colors.white
-                                              : Colors.black,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  _circleBtn(
-                                    Icons.more_horiz_rounded,
-                                    isDark,
-                                    () {},
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            // Stats Row
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 20,
-                                vertical: 10,
-                              ),
-                              child: Row(
-                                children: [
-                                  _statChip(
-                                    Icons.timer_outlined,
-                                    _formattedTime,
-                                    "Time",
-                                    isDark,
-                                  ),
-                                  const SizedBox(width: 10),
-                                  _statChip(
-                                    Icons.menu_book_rounded,
-                                    "${currentVerseIndex + 1}/${surah.count}",
-                                    "Ayahs",
-                                    isDark,
-                                  ),
-                                  const SizedBox(width: 10),
-                                  _statChip(
-                                    Icons.star_border_rounded,
-                                    "${(_seconds * 0.5).toInt()}",
-                                    "Hasanat",
-                                    isDark,
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            const Gap(20),
-                            AyahCard(
-                              verseNumber: currentVerseIndex + 1,
-                              player: _player,
-                              openSheet: _openSurahSelectionSheet,
-                              toggleAyahToLikes: () {
-                                context.read<ReadingCubit>().toggleLike();
+                            _circleBtn(
+                              Icons.arrow_back_ios_new_rounded,
+                              isDark,
+                              () {
+                                if (_surahWasChanged) {
+                                  // Pop both ReadingSession and ModeSelection to avoid stale UI
+                                  Navigator.of(context).pop();
+                                  Navigator.of(context).pop();
+                                } else {
+                                  Navigator.of(context).pop();
+                                }
                               },
-                              surahIndex: _currentSurahIndex,
                             ),
-                            const Gap(20),
-
-                            // Bottom Nav
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 40,
-                                vertical: 24,
-                              ),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  _circleBtn(
-                                    Icons.arrow_back_rounded,
-                                    isDark,
-                                    () async {
-                                      // Always stop and reset audio player when navigating
-                                      // This ensures the player is in idle state for the new verse
-                                      await _player.stop();
-                                      if (mounted) {
-                                        // ignore: use_build_context_synchronously
-                                        context
-                                            .read<ReadingCubit>()
-                                            .previousVerse();
-                                      }
-                                    },
+                            Column(
+                              children: [
+                                Text(
+                                  "Reading Mode",
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: isDark
+                                        ? Colors.white54
+                                        : Colors.black54,
                                   ),
-                                  Text(
-                                    "${currentVerseIndex + 1} of ${surah.verses.length}",
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: isDark
-                                          ? Colors.white54
-                                          : Colors.black54,
-                                    ),
+                                ),
+                                Text(
+                                  surah.name,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                    color: isDark ? Colors.white : Colors.black,
                                   ),
-                                  _circleBtn(
-                                    Icons.arrow_forward_rounded,
-                                    isDark,
-                                    () async {
-                                      // Always stop and reset audio player when navigating
-                                      // This ensures the player is in idle state for the new verse
-                                      await _player.stop();
-                                      if (mounted) {
-                                        // ignore: use_build_context_synchronously
-                                        context
-                                            .read<ReadingCubit>()
-                                            .nextVerse();
-                                      }
-                                    },
-                                  ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
-                            const Gap(40), // Extra space at bottom
+                            _circleBtn(Icons.more_horiz_rounded, isDark, () {}),
                           ],
                         ),
                       ),
-                    );
-                  },
-                ),
-              );
-            },
-          ),
-        ],
+
+                      // Stats Row
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 10,
+                        ),
+                        child: Row(
+                          children: [
+                            _statChip(
+                              Icons.timer_outlined,
+                              _formattedTime,
+                              "Time",
+                              isDark,
+                            ),
+                            const SizedBox(width: 10),
+                            _statChip(
+                              Icons.menu_book_rounded,
+                              "${currentVerseIndex + 1}/${surah.count}",
+                              "Ayahs",
+                              isDark,
+                            ),
+                            const SizedBox(width: 10),
+                            _statChip(
+                              Icons.star_border_rounded,
+                              "${(_seconds * 0.5).toInt()}",
+                              "Hasanat",
+                              isDark,
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const Gap(20),
+
+                      // Swipeable PageView for verses
+                      Expanded(
+                        child: PageView.builder(
+                          controller: _pageController,
+                          itemCount: surah.verses.length,
+                          onPageChanged: (index) async {
+                            // Stop audio when swiping
+                            await _player.stop();
+                            if (mounted) {
+                              context.read<ReadingCubit>().goToVerse(index);
+                            }
+                          },
+                          itemBuilder: (context, index) {
+                            return SingleChildScrollView(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 0,
+                                ),
+                                child: AyahCard(
+                                  verseNumber: index + 1,
+                                  player: _player,
+                                  openSheet: _openSurahSelectionSheet,
+                                  toggleAyahToLikes: () {
+                                    context.read<ReadingCubit>().toggleLike();
+                                  },
+                                  surahIndex: _currentSurahIndex,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+
+                      // Bottom Nav
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 40,
+                          vertical: 24,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            _circleBtn(
+                              Icons.arrow_back_rounded,
+                              isDark,
+                              () async {
+                                await _player.stop();
+                                if (mounted) {
+                                  final newIndex = (currentVerseIndex - 1)
+                                      .clamp(0, surah.verses.length - 1);
+                                  _pageController.animateToPage(
+                                    newIndex,
+                                    duration: const Duration(milliseconds: 300),
+                                    curve: Curves.easeInOut,
+                                  );
+                                }
+                              },
+                            ),
+                            Text(
+                              "${currentVerseIndex + 1} of ${surah.verses.length}",
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: isDark ? Colors.white54 : Colors.black54,
+                              ),
+                            ),
+                            _circleBtn(
+                              Icons.arrow_forward_rounded,
+                              isDark,
+                              () async {
+                                await _player.stop();
+                                if (mounted) {
+                                  final newIndex = (currentVerseIndex + 1)
+                                      .clamp(0, surah.verses.length - 1);
+                                  _pageController.animateToPage(
+                                    newIndex,
+                                    duration: const Duration(milliseconds: 300),
+                                    curve: Curves.easeInOut,
+                                  );
+                                }
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Gap(20),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -357,18 +395,6 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
           size: 20,
           color: isDark ? Colors.white : Colors.black87,
         ),
-      ),
-    );
-  }
-
-  Widget _reciterAvatar(String url) {
-    return Container(
-      width: 32,
-      height: 32,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: const Color(0xFF059669).withOpacity(0.5)),
-        image: DecorationImage(image: NetworkImage(url), fit: BoxFit.cover),
       ),
     );
   }
