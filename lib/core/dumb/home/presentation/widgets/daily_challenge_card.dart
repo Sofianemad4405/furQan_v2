@@ -1,6 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/dumb/home/data/models/daily_challenge_view.dart';
+import 'package:furqan/core/themes/cubit/locale_cubit.dart';
+import 'package:furqan/core/utils/localization_utils.dart';
 
 class DailyChallengeCard extends StatefulWidget {
   const DailyChallengeCard({
@@ -26,6 +29,7 @@ class DailyChallengeCard extends StatefulWidget {
 class _DailyChallengeCardState extends State<DailyChallengeCard> {
   @override
   Widget build(BuildContext context) {
+    final isArabic = context.watch<LocaleCubit>().isArabic;
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(20),
@@ -73,7 +77,7 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      widget.challenge.meta.title,
+                      widget.challenge.meta.localizedTitle(isArabic),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -84,7 +88,7 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
                       ),
                     ),
                     Text(
-                      widget.challenge.meta.description,
+                      widget.challenge.meta.localizedDescription(isArabic),
                       style: TextStyle(
                         fontSize: 12,
                         color: widget.isDark ? Colors.grey : Colors.grey[600],
@@ -112,8 +116,14 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
               Text(
                 'home_challenge_progress_format'.tr(
                   namedArgs: {
-                    'current': widget.challenge.progress.progress.toString(),
-                    'target': widget.challenge.meta.target.toString(),
+                    'current': localizeNumber(
+                      widget.challenge.progress.progress,
+                      context,
+                    ),
+                    'target': localizeNumber(
+                      widget.challenge.meta.target,
+                      context,
+                    ),
                   },
                 ),
                 style: TextStyle(

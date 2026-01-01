@@ -53,7 +53,6 @@ import 'package:furqan/core/dumb/settings/data/repos/profile_settings_repo_impl.
 
 import 'package:furqan/features/reading/data/reading_data_source.dart';
 import 'package:furqan/features/reading/domain/reading_repo.dart';
-import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart';
 import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
 import 'package:furqan/core/user_progress/data/user_progress_repo_impl.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
@@ -171,7 +170,6 @@ Future<void> init() async {
   );
 
   // Cubits (that don't depend on Prefs or SharedPreferences)
-  sl.registerLazySingleton<ReadingCubit>(() => ReadingCubit(sl<ReadingRepo>()));
 
   // New Reading Cubit with clean architecture
   sl.registerFactory<new_reading.ReadingCubit>(

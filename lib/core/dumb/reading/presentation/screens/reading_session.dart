@@ -211,7 +211,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                   const SizedBox(width: 10),
                                   _statChip(
                                     Icons.menu_book_rounded,
-                                    "${currentVerseIndex + 1}/${surah.verses.length}",
+                                    "${currentVerseIndex + 1}/${surah.count}",
                                     "Ayahs",
                                     isDark,
                                   ),
@@ -228,7 +228,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
 
                             const Gap(20),
                             AyahCard(
-                              verseNumber: currentVerseIndex,
+                              verseNumber: currentVerseIndex + 1,
                               player: _player,
                               openSheet: _openSurahSelectionSheet,
                               toggleAyahToLikes: () {
@@ -252,11 +252,11 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                     Icons.arrow_back_rounded,
                                     isDark,
                                     () async {
-                                      // Stop current audio before navigating
-                                      if (_player.playing) {
-                                        await _player.stop();
-                                      }
+                                      // Always stop and reset audio player when navigating
+                                      // This ensures the player is in idle state for the new verse
+                                      await _player.stop();
                                       if (mounted) {
+                                        // ignore: use_build_context_synchronously
                                         context
                                             .read<ReadingCubit>()
                                             .previousVerse();
@@ -276,11 +276,11 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                     Icons.arrow_forward_rounded,
                                     isDark,
                                     () async {
-                                      // Stop current audio before navigating
-                                      if (_player.playing) {
-                                        await _player.stop();
-                                      }
+                                      // Always stop and reset audio player when navigating
+                                      // This ensures the player is in idle state for the new verse
+                                      await _player.stop();
                                       if (mounted) {
+                                        // ignore: use_build_context_synchronously
                                         context
                                             .read<ReadingCubit>()
                                             .nextVerse();

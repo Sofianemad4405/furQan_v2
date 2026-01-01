@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
+import 'package:furqan/core/dumb/reading/presentation/widgets/shareable_verse_card.dart';
 import 'package:furqan/core/dumb/reading/presentation/widgets/verse_audio_highlight.dart';
 import 'package:furqan/core/entities/tafsir_entity.dart';
 import 'package:furqan/core/dumb/reading/presentation/cubit/reading_cubit.dart';
@@ -13,7 +14,6 @@ import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_state.dart';
-import 'package:furqan/core/utils/constants.dart';
 import 'package:furqan/features/reading/domain/entities/tafsir_provider_entity.dart';
 import 'package:gap/gap.dart';
 import 'package:iconsax/iconsax.dart';
@@ -51,6 +51,9 @@ class _AyahCardState extends State<AyahCard> {
   bool _isDownloading = false;
   bool _isDownloaded = false;
 
+  // Share card key for capturing
+  final GlobalKey _shareCardKey = GlobalKey();
+
   @override
   void initState() {
     super.initState();
@@ -80,8 +83,15 @@ class _AyahCardState extends State<AyahCard> {
       final cubit = context.read<ReadingCubit>();
       if (cubit.state.surah == null) return;
 
-      // widget.verseNumber is 0-indexed, audio files are 1-indexed
-      final audioVerseNumber = widget.verseNumber;
+      // Get the verse's canonical verseNumber
+      final verseIndex =
+          widget.verseNumber - 1; // widget.verseNumber is 1-indexed for display
+      if (verseIndex < 0 || verseIndex >= cubit.state.surah!.verses.length)
+        return;
+
+      final verse = cubit.state.surah!.verses[verseIndex];
+      // Use the verse's actual verseNumber for audio file lookup
+      final audioVerseNumber = verse.verseNumber;
 
       final isCached = await cacheDataSource.isVerseCached(
         surahIndex: cubit.state.surah!.index,
@@ -113,10 +123,23 @@ class _AyahCardState extends State<AyahCard> {
       return;
     }
 
-    // widget.verseNumber is 0-indexed, audio files are 1-indexed
-    final audioVerseNumber = widget.verseNumber + 1;
+    // Get the verse's canonical verseNumber for audio file lookup
+    final verseIndex =
+        widget.verseNumber - 1; // widget.verseNumber is 1-indexed for display
+    if (verseIndex < 0 || verseIndex >= cubit.state.surah!.verses.length) {
+      setState(() {
+        _isDownloading = false;
+      });
+      return;
+    }
+
+    final verse = cubit.state.surah!.verses[verseIndex];
+    final audioVerseNumber = verse.verseNumber;
+
     try {
-      log("📥 Downloading audio for verse $audioVerseNumber...");
+      log(
+        "📥 Downloading audio for verse $audioVerseNumber (display: ${widget.verseNumber})...",
+      );
       final audio = await cubit.getVerseAudio(
         cubit.state.surah!.index,
         audioVerseNumber,
@@ -138,6 +161,111 @@ class _AyahCardState extends State<AyahCard> {
         });
       }
     }
+  }
+
+  /// Show share bottom sheet with beautifully designed verse card
+  void _showShareSheet(BuildContext context, dynamic surah, dynamic verse) {
+    final isDark = context.read<ThemeCubit>().isDarkMood();
+    // Determine if this is basmala (verse number 0)
+    final isBasmala = verse.verseNumber == 0;
+    // Display verse number: for basmala show as special, otherwise show canonical number
+    final displayVerseNumber = isBasmala ? 0 : verse.verseNumber;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        return Container(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.85,
+          ),
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF1a1a2e) : Colors.white,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: 16),
+                // Handle bar
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.withOpacity(0.3),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                // Title
+                Text(
+                  'Share Verse',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? Colors.white : Colors.black87,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                // The shareable card
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: ShareableVerseCard(
+                    verse: verse,
+                    surah: surah,
+                    displayVerseNumber: displayVerseNumber,
+                    isBasmala: isBasmala,
+                    repaintBoundaryKey: _shareCardKey,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                // Share button
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: () async {
+                        try {
+                          await VerseShareUtils.shareVerse(
+                            repaintBoundaryKey: _shareCardKey,
+                            surah: surah,
+                            verseNumber: displayVerseNumber,
+                            isBasmala: isBasmala,
+                          );
+                        } catch (e) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Error sharing: $e'),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                          }
+                        }
+                      },
+                      icon: const Icon(Icons.share_rounded),
+                      label: const Text('Share as Image'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF059669),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 32),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   Future<void> setCurrentReciter(String reciter) async {
@@ -598,9 +726,12 @@ class _AyahCardState extends State<AyahCard> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Icon(
-                          Icons.share_outlined,
-                          color: isDark ? Colors.white54 : Colors.black45,
+                        GestureDetector(
+                          onTap: () => _showShareSheet(context, surah, verse),
+                          child: Icon(
+                            Icons.share_outlined,
+                            color: isDark ? Colors.white54 : Colors.black45,
+                          ),
                         ),
                         GestureDetector(
                           onTap: widget.openSheet,
@@ -725,13 +856,14 @@ class _AyahCardState extends State<AyahCard> {
                         GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onTap: () async {
-                            // widget.verseNumber is 0-indexed, audio files are 1-indexed
-                            final audioVerseNumber = widget.verseNumber + 1;
+                            // Use the verse's canonical verseNumber for audio file lookup
+                            // verse.verseNumber is the actual verse number from JSON (verse_0, verse_1, etc.)
+                            final audioVerseNumber = verse.verseNumber;
                             log(
-                              "🎵 Play button tapped! UI verse: ${widget.verseNumber}, audio verse: $audioVerseNumber",
+                              "🎵 Play button tapped! Display verse: ${widget.verseNumber}, audio verse: $audioVerseNumber, verse.verseNumber: ${verse.verseNumber}",
                             );
 
-                            // Get audio from cubit (1-indexed)
+                            // Get audio from cubit using the canonical verseNumber
                             final verseAudio = await context
                                 .read<ReadingCubit>()
                                 .getVerseAudio(surah.index, audioVerseNumber);

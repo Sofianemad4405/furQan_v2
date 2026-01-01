@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/dumb/home/presentation/widgets/user_img.dart';
+import 'package:furqan/core/utils/localization_utils.dart';
 
 class GreetingUser extends StatefulWidget {
   const GreetingUser({
@@ -23,8 +24,19 @@ class _GreetingUserState extends State<GreetingUser> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
-    final firstName =
+    final locale = Localizations.localeOf(context);
+    final isArabic = locale.languageCode == 'ar';
+
+    // Get first name and optionally transliterate for Arabic
+    String firstName =
         widget.userName?.split(' ').first ?? widget.userName ?? '';
+    if (isArabic && firstName.isNotEmpty) {
+      // Only transliterate if the name appears to be in English (has latin chars)
+      final hasLatinChars = RegExp(r'[a-zA-Z]').hasMatch(firstName);
+      if (hasLatinChars) {
+        firstName = transliterateToArabic(firstName.toLowerCase());
+      }
+    }
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -35,7 +47,7 @@ class _GreetingUserState extends State<GreetingUser> {
             ConstrainedBox(
               constraints: BoxConstraints(maxWidth: width * .7),
               child: Text(
-                'home_greeting_with_name'.tr(args: [firstName]),
+                'home_greeting_with_name'.tr(namedArgs: {'name': firstName}),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,

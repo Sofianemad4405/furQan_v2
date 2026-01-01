@@ -44,6 +44,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
   String? userName;
   String? userPhoto;
   String? userEmail;
+  String? nextPrayerDisplay;
   Future<void> getUserData() async {
     final prefs = sl<Prefs>();
     final name = prefs.name;
@@ -152,7 +153,11 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
 
           // Save to SharedPreferences
           await prefs.saveNextPrayer('$prayerName $inStr $remaining');
-          if (mounted) setState(() {});
+          if (mounted) {
+            setState(() {
+              nextPrayerDisplay = '$prayerName $inStr $remaining';
+            });
+          }
           return;
         }
       }
@@ -172,7 +177,11 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
       final inStr = 'prayer_in'.tr();
 
       await prefs.saveNextPrayer('$prayerName $inStr $hours$h $minutes$m');
-      if (mounted) setState(() {});
+      if (mounted) {
+        setState(() {
+          nextPrayerDisplay = '$prayerName $inStr $hours$h $minutes$m';
+        });
+      }
     } catch (e) {
       // If calculation fails, just keep the current value
     }
@@ -304,7 +313,11 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                           mainAxisSpacing: 12,
                           crossAxisSpacing: 12,
                           childAspectRatio: 1.2,
-                          children: quickAccessCards(isDark, context),
+                          children: quickAccessCards(
+                            isDark,
+                            context,
+                            nextPrayer: nextPrayerDisplay ?? prefs.nextPrayer,
+                          ),
                         ),
                       ],
                     ),
