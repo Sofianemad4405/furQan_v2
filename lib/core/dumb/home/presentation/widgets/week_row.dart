@@ -1,4 +1,6 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:furqan/core/utils/localization_utils.dart';
 
 class WeekRow extends StatefulWidget {
   const WeekRow({
@@ -20,13 +22,26 @@ class WeekRow extends StatefulWidget {
 }
 
 class _WeekRowState extends State<WeekRow> {
+  /// Get localized day abbreviation
+  String _getLocalizedDay(int index) {
+    final dayKeys = [
+      'home_day_mon',
+      'home_day_tue',
+      'home_day_wed',
+      'home_day_thu',
+      'home_day_fri',
+      'home_day_sat',
+      'home_day_sun',
+    ];
+    return dayKeys[index].tr();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: widget.days.asMap().entries.map((entry) {
         final index = entry.key;
-        final dayName = entry.value;
         final dayNumber = index + 1; // 1-7 for Mon-Sun
 
         // Calculate the date for this day
@@ -40,7 +55,7 @@ class _WeekRowState extends State<WeekRow> {
         return Column(
           children: [
             Text(
-              dayName,
+              _getLocalizedDay(index),
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.bold,
@@ -70,7 +85,7 @@ class _WeekRowState extends State<WeekRow> {
                     : [],
               ),
               child: Text(
-                "${date.day}",
+                localizeNumber(date.day, context),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,

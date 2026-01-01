@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:furqan/core/utils/localization_utils.dart';
 
 class ProgressCard extends StatefulWidget {
   const ProgressCard({
@@ -65,8 +66,11 @@ class _ProgressCardState extends State<ProgressCard> {
                   Text(
                     'home_challenge_progress_format'.tr(
                       namedArgs: {
-                        'current': widget.completedCount.toString(),
-                        'target': widget.totalCount.toString(),
+                        'current': localizeNumber(
+                          widget.completedCount,
+                          context,
+                        ),
+                        'target': localizeNumber(widget.totalCount, context),
                       },
                     ),
                     style: const TextStyle(

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/dumb/home/data/models/daily_challenge_view.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
+import 'package:furqan/core/utils/localization_utils.dart';
 
 class TodayChallengesList extends StatelessWidget {
   const TodayChallengesList({
@@ -28,6 +29,7 @@ class TodayChallengesList extends StatelessWidget {
         final challenge = challengeProgress;
 
         return _buildHomeChallengeTile(
+          context: context,
           challenge: challenge,
           isArabic: context.watch<LocaleCubit>().isArabic,
           onNavigateToChallenges: onNavigateToChallenges,
@@ -59,6 +61,7 @@ class TodayChallengesList extends StatelessWidget {
   }
 
   Widget _buildHomeChallengeTile({
+    required BuildContext context,
     required DailyChallengeView challenge,
     required bool isArabic,
     required VoidCallback onNavigateToChallenges,
@@ -118,7 +121,7 @@ class TodayChallengesList extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            challenge.meta.title,
+                            challenge.meta.localizedTitle(isArabic),
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 14,
@@ -129,7 +132,7 @@ class TodayChallengesList extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            challenge.meta.description,
+                            challenge.meta.localizedDescription(isArabic),
                             style: TextStyle(
                               fontWeight: FontWeight.normal,
                               fontSize: 12,
@@ -175,7 +178,7 @@ class TodayChallengesList extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        "${challenge.progress.progress}/${challenge.meta.target}",
+                        "${localizeNumber(challenge.progress.progress, context)}/${localizeNumber(challenge.meta.target, context)}",
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.bold,

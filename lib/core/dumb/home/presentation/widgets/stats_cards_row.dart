@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/dumb/home/presentation/widgets/stat_card.dart';
+import 'package:furqan/core/utils/localization_utils.dart';
 
 class StatsCardsRow extends StatelessWidget {
   const StatsCardsRow({
@@ -97,7 +98,7 @@ class StatsCardsRow extends StatelessWidget {
                 curve: Curves.easeOutCubic,
                 builder: (context, animatedValue, child) {
                   return Text(
-                    animatedValue.toString(),
+                    localizeNumber(animatedValue, context),
                     style: TextStyle(
                       fontSize: 48,
                       fontWeight: FontWeight.bold,
