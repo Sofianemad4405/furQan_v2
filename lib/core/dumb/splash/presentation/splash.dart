@@ -22,6 +22,7 @@ class _SplashScreenState extends State<SplashScreen>
   late Animation<double> _pillarSlide;
   late Animation<double> _textOpacity;
   late Animation<double> _textSlide;
+  late Animation<double> _textLetterSpacing;
 
   @override
   void initState() {
@@ -29,38 +30,46 @@ class _SplashScreenState extends State<SplashScreen>
 
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(
-        milliseconds: 3000,
-      ), // Slightly longer for a premium feel
+      duration: const Duration(milliseconds: 3200),
     );
 
     // Initial logo pop/scale
-    _logoScale = Tween<double>(begin: 0.8, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.0, 0.5, curve: Curves.easeOutBack),
+    _logoScale = TweenSequence<double>([
+      TweenSequenceItem(
+        tween: Tween<double>(
+          begin: 0.6,
+          end: 1.05,
+        ).chain(CurveTween(curve: Curves.easeOutBack)),
+        weight: 60,
       ),
-    );
+      TweenSequenceItem(
+        tween: Tween<double>(
+          begin: 1.05,
+          end: 1.0,
+        ).chain(CurveTween(curve: Curves.easeInOut)),
+        weight: 40,
+      ),
+    ]).animate(_controller);
 
     _logoOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.0, 0.3, curve: Curves.easeIn),
+        curve: const Interval(0.0, 0.4, curve: Curves.easeIn),
       ),
     );
 
     // The Beam dropping and shrinking
-    _beamVertical = Tween<double>(begin: -100.0, end: 0.0).animate(
+    _beamVertical = Tween<double>(begin: -150.0, end: 0.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.1, 0.5, curve: Curves.easeOutCubic),
+        curve: const Interval(0.1, 0.6, curve: Curves.easeOutQuart),
       ),
     );
 
-    _beamHeight = Tween<double>(begin: 180.0, end: 80.0).animate(
+    _beamHeight = Tween<double>(begin: 220.0, end: 90.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.4, 0.7, curve: Curves.easeInOut),
+        curve: const Interval(0.5, 0.8, curve: Curves.easeInOutQuart),
       ),
     );
 
@@ -68,7 +77,7 @@ class _SplashScreenState extends State<SplashScreen>
     _pillarSlide = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.5, 0.8, curve: Curves.easeOutExpo),
+        curve: const Interval(0.55, 0.85, curve: Curves.elasticOut),
       ),
     );
 
@@ -76,27 +85,30 @@ class _SplashScreenState extends State<SplashScreen>
     _textOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.7, 1.0, curve: Curves.easeIn),
+        curve: const Interval(0.7, 0.95, curve: Curves.easeIn),
       ),
     );
 
-    _textSlide = Tween<double>(begin: 30.0, end: 0.0).animate(
+    _textSlide = Tween<double>(begin: 40.0, end: 0.0).animate(
       CurvedAnimation(
         parent: _controller,
         curve: const Interval(0.7, 1.0, curve: Curves.easeOutCubic),
       ),
     );
 
+    _textLetterSpacing = Tween<double>(begin: 20.0, end: 10.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.7, 1.0, curve: Curves.easeOutExpo),
+      ),
+    );
+
     // Execute animation
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Future.delayed(const Duration(milliseconds: 300), () {
-        if (mounted) {
-          _controller.forward().then((_) {
-            Future.delayed(const Duration(milliseconds: 1000), () {
-              if (mounted) widget.onComplete();
-            });
-          });
-        }
+      _controller.forward().then((_) {
+        Future.delayed(const Duration(milliseconds: 1200), () {
+          if (mounted) widget.onComplete();
+        });
       });
     });
   }
@@ -109,88 +121,108 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    const colorGold = Color(0xFFCFB53B);
-    const colorWhite = Color(0xFFF2F0E9);
-    const colorSlate = Color(0xFF4A6D6D);
-    const colorBackground = Color(0xFF020617); // Matches bg-slate-950
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    // Theme adapted colors
+    final colorGold = isDark
+        ? const Color(0xFFCFB53B)
+        : const Color(0xFFB8860B);
+    final colorText = isDark
+        ? const Color(0xFFF2F0E9)
+        : const Color(0xFF0F172A);
+    final colorSubText = isDark
+        ? const Color(0xFF4A6D6D)
+        : const Color(0xFF64748B);
+    final colorBackground = isDark
+        ? const Color(0xFF020617)
+        : const Color(0xFFF8FAFC);
 
     return Scaffold(
       backgroundColor: colorBackground,
       body: Stack(
         children: [
-          // Background (Matches AnimatedBackground dark mode)
+          // Background components
           Positioned.fill(child: AnimatedBackground()),
 
-          // Main Animation Container
+          // Center content
           Center(
             child: AnimatedBuilder(
               animation: _controller,
               builder: (context, child) {
-                return Opacity(
-                  opacity: _logoOpacity.value,
-                  child: Transform.scale(
-                    scale: _logoScale.value,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Animated Logo
-                        SizedBox(
-                          width: 200,
-                          height: 200,
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // --- Animated Logo Section ---
+                    Opacity(
+                      opacity: _logoOpacity.value,
+                      child: Transform.scale(
+                        scale: _logoScale.value,
+                        child: SizedBox(
+                          width: 220,
+                          height: 220,
                           child: CustomPaint(
                             painter: PremiumLogoPainter(
                               beamY: _beamVertical.value,
                               beamH: _beamHeight.value,
                               pillarProgress: _pillarSlide.value,
                               goldColor: colorGold,
+                              isDark: isDark,
                             ),
                           ),
                         ),
-                        const SizedBox(height: 50),
-                        // Animated Text
-                        Opacity(
-                          opacity: _textOpacity.value,
-                          child: Transform.translate(
-                            offset: Offset(0, _textSlide.value),
-                            child: Column(
-                              children: [
-                                RichText(
-                                  text: const TextSpan(
-                                    style: TextStyle(
-                                      fontFamily: 'Montserrat',
-                                      fontSize: 42,
-                                      fontWeight: FontWeight.w600,
-                                      letterSpacing: 10.0,
-                                      color: colorWhite,
-                                    ),
-                                    children: [
-                                      TextSpan(text: 'FUR'),
-                                      TextSpan(
-                                        text: 'Q',
-                                        style: TextStyle(color: colorGold),
-                                      ),
-                                      TextSpan(text: 'AN'),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
-                                Text(
-                                  "THE CRITERION",
-                                  style: TextStyle(
-                                    fontFamily: 'Montserrat',
-                                    fontSize: 14,
-                                    letterSpacing: 6.0,
-                                    color: colorSlate.withValues(alpha: 0.8),
-                                    fontWeight: FontWeight.w400,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 60),
+
+                    // --- Animated Text Section ---
+                    Opacity(
+                      opacity: _textOpacity.value,
+                      child: Transform.translate(
+                        offset: Offset(0, _textSlide.value),
+                        child: Column(
+                          children: [
+                            RichText(
+                              text: TextSpan(
+                                style: TextStyle(
+                                  fontFamily: 'Montserrat',
+                                  fontSize: 46,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: _textLetterSpacing.value,
+                                  color: colorText,
+                                ),
+                                children: [
+                                  const TextSpan(text: 'FUR'),
+                                  TextSpan(
+                                    text: 'Q',
+                                    style: TextStyle(color: colorGold),
+                                  ),
+                                  const TextSpan(text: 'AN'),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 40,
+                              ),
+                              child: Text(
+                                "Discover the wisdom and light of the Holy Quran.",
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontFamily: 'Montserrat',
+                                  fontSize: 15,
+                                  letterSpacing: 2.0,
+                                  color: colorSubText,
+                                  fontWeight: FontWeight.w400,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 );
               },
             ),
@@ -206,120 +238,141 @@ class PremiumLogoPainter extends CustomPainter {
   final double beamH;
   final double pillarProgress;
   final Color goldColor;
+  final bool isDark;
 
   PremiumLogoPainter({
     required this.beamY,
     required this.beamH,
     required this.pillarProgress,
     required this.goldColor,
+    required this.isDark,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
+    final double pW = 55.0;
+    final double pH = 90.0;
 
-    // Draw Beam (The Axis)
+    // --- 1. Draw Central Axis (The Light Beam) ---
     final beamPaint = Paint()
-      ..color = pillarProgress > 0.8
+      ..color = pillarProgress > 0.9
           ? goldColor
-          : Colors.white.withValues(alpha: 0.9)
+          : (isDark ? Colors.white : Colors.black).withValues(alpha: 0.9)
       ..style = PaintingStyle.fill
       ..strokeCap = StrokeCap.round;
 
     final beamRect = Rect.fromCenter(
       center: Offset(center.dx, center.dy + beamY),
-      width: 3.0,
+      width: 3.5,
       height: beamH,
     );
 
-    // Beam Glow
-    if (pillarProgress < 0.9) {
+    // Beam Glow (Dynamic based on progress)
+    if (pillarProgress < 0.95) {
       final glowPaint = Paint()
-        ..color = Colors.white.withValues(alpha: 0.2)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
-      canvas.drawRect(beamRect.inflate(4), glowPaint);
+        ..color = (isDark ? Colors.white : goldColor).withValues(alpha: 0.15)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+      canvas.drawRect(beamRect.inflate(6), glowPaint);
     }
 
     canvas.drawRRect(
-      RRect.fromRectAndRadius(beamRect, const Radius.circular(2)),
+      RRect.fromRectAndRadius(beamRect, const Radius.circular(3)),
       beamPaint,
     );
 
-    final double pW = 50.0;
-    final double pH = 80.0;
-
-    // Draw Pillars (emerging from center)
+    // --- 2. Draw Islamic Pillars ---
     if (pillarProgress > 0) {
       final pillarPaint = Paint()
         ..color = goldColor.withValues(alpha: pillarProgress)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.0;
+        ..strokeWidth = 2.5;
 
-      final double spacing = 12.0 + (10 * (1 - pillarProgress));
+      final double spacing = 14.0 + (15 * (1 - pillarProgress));
       final double xOffset = (pW / 2 + spacing) * pillarProgress;
 
-      void _drawOgeePillar(double x, bool left) {
+      void drawArch(double x, bool left) {
         final path = Path();
         final dir = left ? -1 : 1;
 
-        path.moveTo(x, pH / 2); // Bottom inner
-        path.lineTo(x + (dir * pW), pH / 2); // Bottom outer
-        path.lineTo(x + (dir * pW), -pH / 2 + 25); // Top outer side
+        // Base
+        path.moveTo(x, pH / 2);
+        path.lineTo(x + (dir * pW), pH / 2);
 
-        // Ogee curve for the top
-        path.quadraticBezierTo(
-          x + (dir * pW * 0.5),
-          -pH / 2 - 15,
+        // Side
+        path.lineTo(x + (dir * pW), -pH / 2 + 30);
+
+        // Ogee/Islamic Curve Architecture
+        path.cubicTo(
+          x + (dir * pW),
+          -pH / 2,
+          x + (dir * pW * 0.4),
+          -pH / 2 - 20,
           x,
-          -pH / 2 + 10, // Top inner tip
+          -pH / 2 + 15,
         );
         path.lineTo(x, pH / 2);
 
         canvas.drawPath(path, pillarPaint);
 
-        // Inner decorative arch
+        // Decorative Inner Line
         final innerPath = Path();
-        final inset = 8.0;
+        final inset = 10.0;
         innerPath.moveTo(x + (dir * inset), pH / 2 - inset);
         innerPath.lineTo(x + (dir * (pW - inset)), pH / 2 - inset);
-        innerPath.lineTo(x + (dir * (pW - inset)), -pH / 2 + 25 + inset);
-        innerPath.quadraticBezierTo(
-          x + (dir * pW * 0.5),
-          -pH / 2 - 15 + inset,
+        innerPath.lineTo(x + (dir * (pW - inset)), -pH / 2 + 30 + inset);
+        innerPath.cubicTo(
+          x + (dir * (pW - inset)),
+          -pH / 2 + inset,
+          x + (dir * pW * 0.4),
+          -pH / 2 - 20 + inset + 10,
           x + (dir * inset),
-          -pH / 2 + 10 + inset,
+          -pH / 2 + 15 + inset,
         );
         innerPath.close();
 
-        final devPaint = Paint()
-          ..color = goldColor.withValues(alpha: pillarProgress * 0.4)
+        final detailPaint = Paint()
+          ..color = goldColor.withValues(alpha: pillarProgress * 0.5)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.0;
-        canvas.drawPath(innerPath, devPaint);
+        canvas.drawPath(innerPath, detailPaint);
       }
 
       canvas.save();
       canvas.translate(center.dx, center.dy);
-      _drawOgeePillar(-xOffset, true);
-      _drawOgeePillar(xOffset, false);
+      drawArch(-xOffset, true);
+      drawArch(xOffset, false);
       canvas.restore();
     }
 
-    // Draw Dot (Nuqtah) at the top
-    if (pillarProgress > 0.8) {
-      final dotOpacity = (pillarProgress - 0.8) * 5;
+    // --- 3. Draw The Nuqtah (Sacred Dot) ---
+    if (pillarProgress > 0.85) {
+      final dotOpacity = (pillarProgress - 0.85) * 6.6;
       final dotScale = Curves.elasticOut.transform(dotOpacity.clamp(0.0, 1.0));
 
       canvas.save();
-      canvas.translate(center.dx, center.dy - pH / 2 - 20);
+      canvas.translate(center.dx, center.dy - pH / 2 - 25);
       canvas.rotate(math.pi / 4);
       canvas.scale(dotScale);
 
-      final dotPaint = Paint()..color = goldColor;
+      final dotPaint = Paint()
+        ..color = goldColor
+        ..style = PaintingStyle.fill;
+
       canvas.drawRect(
-        Rect.fromCenter(center: Offset.zero, width: 14, height: 14),
+        Rect.fromCenter(center: Offset.zero, width: 16, height: 16),
         dotPaint,
       );
+
+      // Secondary glow for the dot
+      final dotGlow = Paint()
+        ..color = goldColor.withValues(alpha: 0.3)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+      canvas.drawRect(
+        Rect.fromCenter(center: Offset.zero, width: 20, height: 20),
+        dotGlow,
+      );
+
       canvas.restore();
     }
   }

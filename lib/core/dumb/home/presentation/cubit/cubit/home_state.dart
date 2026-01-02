@@ -9,7 +9,7 @@ class HomeState extends Equatable {
   final String? error;
 
   const HomeState({
-    this.isLoading = false,
+    this.isLoading = true,
     this.userDailyProgress,
     this.dailyChallenges = const [],
     this.error,
