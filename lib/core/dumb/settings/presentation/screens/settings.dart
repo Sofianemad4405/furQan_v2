@@ -1,18 +1,18 @@
 import 'dart:developer';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/local/reading_local_data_source.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/remote/liked_ayahs_remote_data_source.dart';
-import 'package:furqan/core/dumb/reading/presentation/cubit/reading_cubit.dart';
 import 'package:furqan/core/dumb/settings/data/models/liked_ayah_display.dart';
-import 'package:furqan/core/dumb/settings/presentation/widgets/islamic_ayah_card.dart';
-import 'package:furqan/features/settings/presentation/cubit/settings_cubit.dart';
-import 'package:furqan/features/settings/presentation/cubit/settings_state.dart';
+import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_cubit.dart';
+import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_state.dart';
 import 'package:furqan/core/dumb/settings/presentation/screens/edit_profile_view.dart';
 import 'package:furqan/core/dumb/settings/presentation/widgets/downloaded_ayah_card.dart';
+import 'package:furqan/core/dumb/settings/presentation/widgets/islamic_ayah_card.dart';
 import 'package:just_audio/just_audio.dart';
 
 import 'package:furqan/core/dumb/settings/presentation/widgets/mini_stat.dart';
@@ -93,7 +93,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await _loadLikedAyahs();
     await _loadDownloadedVerses();
     if (mounted) {
-      context.read<SettingsCubit>().refresh();
+      context.read<SettingsCubit>().loadSettings();
     }
   }
 
@@ -387,7 +387,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               children: [
                 // Title
                 Text(
-                  "Settings",
+                  'settings_title'.tr(),
                   style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
@@ -406,19 +406,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   child: Row(
                     children: [
                       TabButton(
-                        label: "General",
+                        label: 'settings_tabs_general'.tr(),
                         isActive: _activeTab == 'general',
                         isDark: isDark,
                         onTap: () => setState(() => _activeTab = 'general'),
                       ),
                       TabButton(
-                        label: "Liked",
+                        label: 'settings_tabs_liked'.tr(),
                         isActive: _activeTab == 'liked',
                         isDark: isDark,
                         onTap: () => setState(() => _activeTab = 'liked'),
                       ),
                       TabButton(
-                        label: "Downloaded",
+                        label: 'settings_tabs_downloaded'.tr(),
                         isActive: _activeTab == 'downloaded',
                         isDark: isDark,
                         onTap: () => setState(() => _activeTab = 'downloaded'),
@@ -649,7 +649,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SectionTitle(title: "PREFERENCES", color: subTextColor),
+                    SectionTitle(
+                      title: 'settings_preferences'.tr().toUpperCase(),
+                      color: subTextColor,
+                    ),
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
@@ -660,103 +663,41 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       child: Column(
                         children: [
                           SwitchRow(
-                            label: "Dark Mode",
+                            label: 'settings_appearance_dark_mode'.tr(),
                             value: isDark,
-                            onChanged: (v) => widget.toggleTheme(),
-                            isDark: isDark,
-                          ),
-                          SettingsDivider(isDark: isDark),
-                          SwitchRow(
-                            label: "Auto Play Audio",
-                            value: settingsState.autoPlay,
                             onChanged: (v) =>
-                                context.read<SettingsCubit>().toggleAutoPlay(v),
+                                context.read<ThemeCubit>().toggleTheme(),
                             isDark: isDark,
                           ),
                           SettingsDivider(isDark: isDark),
                           SwitchRow(
-                            label: "Show Translation",
-                            value: settingsState.showTranslation,
+                            label: 'settings_audio_language_auto_play_next'
+                                .tr(),
+                            value: settingsState.preferences.autoPlay,
                             onChanged: (v) => context
                                 .read<SettingsCubit>()
-                                .toggleShowTranslation(v),
+                                .updatePreferences(autoPlay: v),
                             isDark: isDark,
                           ),
                           SettingsDivider(isDark: isDark),
-                          // Animations Toggle
                           SwitchRow(
-                            label: "Background Animations",
+                            label: 'settings_audio_language_show_translation'
+                                .tr(),
+                            value: settingsState.preferences.showTranslation,
+                            onChanged: (v) => context
+                                .read<SettingsCubit>()
+                                .updatePreferences(showTranslation: v),
+                            isDark: isDark,
+                          ),
+                          SettingsDivider(isDark: isDark),
+                          SwitchRow(
+                            label: 'settings_background_animations'.tr(),
                             value: sl<Prefs>().animationsEnabled,
                             onChanged: (v) {
                               sl<Prefs>().saveAnimationsEnabled(v);
                               setState(() {}); // Trigger rebuild
                             },
                             isDark: isDark,
-                          ),
-                          SettingsDivider(isDark: isDark),
-                          // Font Size
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8.0),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  "Font Size",
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    color: isDark
-                                        ? Colors.blueGrey[200]
-                                        : Colors.blueGrey[800],
-                                  ),
-                                ),
-                                Row(
-                                  children: ['small', 'medium', 'large'].map((
-                                    s,
-                                  ) {
-                                    bool isSelected =
-                                        settingsState.fontSize == s;
-                                    return GestureDetector(
-                                      onTap: () => context
-                                          .read<SettingsCubit>()
-                                          .updateFontSize(s),
-                                      child: AnimatedContainer(
-                                        duration: const Duration(
-                                          milliseconds: 200,
-                                        ),
-                                        margin: const EdgeInsets.only(left: 8),
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 12,
-                                          vertical: 6,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: isSelected
-                                              ? const Color(0xFF10B981)
-                                              : (isDark
-                                                    ? Colors.white.withOpacity(
-                                                        0.05,
-                                                      )
-                                                    : Colors.grey[200]),
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          s.toUpperCase(),
-                                          style: TextStyle(
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.bold,
-                                            color: isSelected
-                                                ? Colors.white
-                                                : subTextColor,
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                  }).toList(),
-                                ),
-                              ],
-                            ),
                           ),
                         ],
                       ),
@@ -773,7 +714,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SectionTitle(title: "NOTIFICATIONS", color: subTextColor),
+                    SectionTitle(
+                      title: 'settings_notifications'.tr().toUpperCase(),
+                      color: subTextColor,
+                    ),
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
@@ -784,29 +728,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       child: Column(
                         children: [
                           SwitchRow(
-                            label: "Prayer Times",
-                            value: settingsState.notificationsPrayer,
+                            label: 'settings_notifications_prayer_reminders'
+                                .tr(),
+                            value:
+                                settingsState.preferences.prayerNotifications,
                             onChanged: (v) => context
                                 .read<SettingsCubit>()
-                                .updateNotifications(prayer: v),
+                                .updatePreferences(prayerNotifications: v),
                             isDark: isDark,
                           ),
                           SettingsDivider(isDark: isDark),
                           SwitchRow(
-                            label: "Reading Reminders",
-                            value: settingsState.notificationsReading,
+                            label: 'settings_notifications_reading_reminders'
+                                .tr(),
+                            value:
+                                settingsState.preferences.readingNotifications,
                             onChanged: (v) => context
                                 .read<SettingsCubit>()
-                                .updateNotifications(reading: v),
+                                .updatePreferences(readingNotifications: v),
                             isDark: isDark,
                           ),
                           SettingsDivider(isDark: isDark),
                           SwitchRow(
-                            label: "Daily Challenges",
-                            value: settingsState.notificationsChallenges,
-                            onChanged: (v) => context
-                                .read<SettingsCubit>()
-                                .updateNotifications(challenges: v),
+                            label: 'settings_notifications_challenge_updates'
+                                .tr(),
+                            value: settingsState
+                                .preferences
+                                .dailyChallengesNotifications,
+                            onChanged: (v) =>
+                                context.read<SettingsCubit>().updatePreferences(
+                                  dailyChallengesNotifications: v,
+                                ),
                             isDark: isDark,
                           ),
                         ],
@@ -819,7 +771,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 24),
 
             // Quick Actions Grid
-            SectionTitle(title: "QUICK ACTIONS", color: subTextColor),
+            SectionTitle(
+              title: 'settings_quick_actions_title'.tr().toUpperCase(),
+              color: subTextColor,
+            ),
             GridView.count(
               crossAxisCount: 2,
               shrinkWrap: true,
@@ -829,38 +784,38 @@ class _SettingsScreenState extends State<SettingsScreen> {
               childAspectRatio: 2.2,
               children: [
                 QuickActionBtn(
-                  label: "Liked Ayahs",
+                  label: 'settings_quick_actions_liked_ayahs'.tr(),
                   icon: Icons.favorite_rounded,
                   gradient: const [Colors.pinkAccent, Colors.pink],
                   onTap: () => setState(() => _activeTab = 'liked'),
                 ),
                 QuickActionBtn(
-                  label: "Feedback",
+                  label: 'settings_quick_actions_feedback'.tr(),
                   icon: Icons.chat_bubble_rounded,
                   gradient: const [Colors.blue, Colors.lightBlue],
                   onTap: () => showFeedbackDialog(context, isDark),
                 ),
                 QuickActionBtn(
-                  label: "Rate App",
+                  label: 'settings_quick_actions_rate_app'.tr(),
                   icon: Icons.star_rounded,
                   gradient: const [Colors.amber, Colors.orange],
                   onTap: () => showRateDialog(context, isDark),
                 ),
                 QuickActionBtn(
-                  label: "Privacy Policy",
+                  label: 'settings_quick_actions_privacy'.tr(),
                   icon: Icons.shield_rounded,
                   gradient: const [Colors.teal, Colors.tealAccent],
                   onTap: () => showPrivacyDialog(context, isDark),
                 ),
                 QuickActionBtn(
-                  label: "About",
+                  label: 'settings_quick_actions_about'.tr(),
                   icon: Icons.info_rounded,
                   gradient: const [Colors.indigo, Colors.purple],
                   onTap: () =>
                       settings_dialogs.showAboutDialog(context, isDark),
                 ),
                 QuickActionBtn(
-                  label: "Sign Out",
+                  label: 'settings_sign_out'.tr(),
                   icon: Icons.logout_rounded,
                   gradient: const [Colors.blueGrey, Colors.grey],
                   onTap: () => showSignOutDialog(context, isDark),
@@ -868,6 +823,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ],
             ),
+            // Extra spacing for quick actions to breathe
+            const SizedBox(height: 40),
+            // App version footer
+            Center(
+              child: Text(
+                'settings_app_version'.tr(),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: subTextColor.withOpacity(0.6),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Center(
+              child: Text(
+                'settings_made_with_love'.tr(),
+                style: TextStyle(
+                  fontSize: 11,
+                  color: subTextColor.withOpacity(0.5),
+                ),
+              ),
+            ),
+            // Bottom spacing for nav bar
+            const SizedBox(height: 120),
           ],
         ),
       ),
@@ -895,7 +874,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                "Loading liked ayahs...",
+                'settings_loading_liked_ayahs'.tr(),
                 style: TextStyle(fontSize: 12, color: subTextColor),
               ),
             ],
@@ -941,7 +920,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    "No Liked Ayahs",
+                    'settings_liked_ayahs_empty_title'.tr(),
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
@@ -950,12 +929,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    "Ayahs you like will appear here.",
+                    'settings_liked_ayahs_empty_message'.tr(),
                     style: TextStyle(fontSize: 14, color: subTextColor),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    "Tap the ❤️ icon while reading to save ayahs.",
+                    'settings_liked_ayahs_hint'.tr(),
                     style: TextStyle(
                       fontSize: 12,
                       color: subTextColor.withOpacity(0.7),
@@ -1013,7 +992,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                "Loading downloaded verses...",
+                'settings_loading_downloaded'.tr(),
                 style: TextStyle(fontSize: 12, color: subTextColor),
               ),
             ],
@@ -1050,7 +1029,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    "No Downloaded Verses",
+                    'settings_downloaded_empty_title'.tr(),
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
@@ -1059,7 +1038,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    "Cached verses will appear here for offline reading.",
+                    'settings_downloaded_empty_message'.tr(),
                     style: TextStyle(fontSize: 14, color: subTextColor),
                   ),
                 ],

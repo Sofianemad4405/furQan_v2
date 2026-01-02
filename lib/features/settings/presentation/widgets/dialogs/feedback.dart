@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 class FeedbackDialog extends StatefulWidget {
@@ -28,9 +29,9 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
       if (mounted) {
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Thank you for your feedback!'),
-            backgroundColor: Color(0xFF10B981),
+          SnackBar(
+            content: Text('feedback_thank_you'.tr()),
+            backgroundColor: const Color(0xFF10B981),
           ),
         );
       }
@@ -78,10 +79,10 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
                           ),
                         ),
                         const SizedBox(width: 12),
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Send Feedback',
-                            style: TextStyle(
+                            'feedback_title'.tr(),
+                            style: const TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
                             ),
@@ -95,7 +96,7 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
                     ),
                     const SizedBox(height: 20),
                     Text(
-                      'Category',
+                      'feedback_category'.tr(),
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -108,18 +109,26 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
                     Wrap(
                       spacing: 8,
                       children: [
-                        _buildCategoryChip('bug', '🐛 Bug Report', isDark),
                         _buildCategoryChip(
-                          'feature',
-                          '✨ Feature Request',
+                          'bug',
+                          'feedback_bug_report'.tr(),
                           isDark,
                         ),
-                        _buildCategoryChip('other', '💭 Other', isDark),
+                        _buildCategoryChip(
+                          'feature',
+                          'feedback_feature_request'.tr(),
+                          isDark,
+                        ),
+                        _buildCategoryChip(
+                          'other',
+                          'feedback_other'.tr(),
+                          isDark,
+                        ),
                       ],
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Your Feedback',
+                      'feedback_your_feedback'.tr(),
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -134,12 +143,12 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
                       maxLines: 4,
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Please enter your feedback';
+                          return 'feedback_validation_empty'.tr();
                         }
                         return null;
                       },
                       decoration: InputDecoration(
-                        hintText: 'Tell us what you think...',
+                        hintText: 'feedback_hint'.tr(),
                         filled: true,
                         fillColor: isDark
                             ? const Color(0x1A000000)
@@ -192,9 +201,9 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
                                     ),
                                   ),
                                 )
-                              : const Text(
-                                  'Submit Feedback',
-                                  style: TextStyle(
+                              : Text(
+                                  'feedback_submit'.tr(),
+                                  style: const TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.bold,
                                     color: Colors.white,

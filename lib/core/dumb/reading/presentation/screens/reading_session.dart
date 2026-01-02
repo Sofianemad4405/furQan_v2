@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
@@ -190,7 +191,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                             Column(
                               children: [
                                 Text(
-                                  "Reading Mode",
+                                  'reading_reading_mode'.tr(),
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: isDark
@@ -224,21 +225,21 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                             _statChip(
                               Icons.timer_outlined,
                               _formattedTime,
-                              "Time",
+                              'reading_stat_time'.tr(),
                               isDark,
                             ),
                             const SizedBox(width: 10),
                             _statChip(
                               Icons.menu_book_rounded,
                               "${currentVerseIndex + 1}/${surah.count}",
-                              "Ayahs",
+                              'reading_stat_ayahs'.tr(),
                               isDark,
                             ),
                             const SizedBox(width: 10),
                             _statChip(
                               Icons.star_border_rounded,
                               "${(_seconds * 0.5).toInt()}",
-                              "Hasanat",
+                              'reading_stat_hasanat'.tr(),
                               isDark,
                             ),
                           ],
@@ -306,7 +307,12 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                               },
                             ),
                             Text(
-                              "${currentVerseIndex + 1} of ${surah.verses.length}",
+                              'reading_ayah_of'.tr(
+                                namedArgs: {
+                                  'ayah': '${currentVerseIndex + 1}',
+                                  'total': '${surah.verses.length}',
+                                },
+                              ),
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: isDark ? Colors.white54 : Colors.black54,

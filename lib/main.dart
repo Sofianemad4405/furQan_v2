@@ -5,6 +5,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:furqan/app/furqan.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
+import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_cubit.dart';
 import 'package:furqan/core/dumb/stats/presentation/cubit/stats_cubit.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
@@ -15,7 +16,6 @@ import 'package:furqan/features/home/presentation/screens/prayer_times/presentat
 import 'package:furqan/core/dumb/reading/presentation/cubit/reading_cubit.dart'
     as new_reading;
 import 'package:furqan/features/reading/domain/entities/surah_base_entity.dart';
-import 'package:furqan/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 

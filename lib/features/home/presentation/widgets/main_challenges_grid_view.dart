@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/dumb/azkar&duaas/presentation/screens/azkar_navigator.dart';
 import 'package:furqan/core/dumb/duaas_and_azkar.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/features/home/presentation/models/main_challenges.dart';
@@ -28,22 +29,22 @@ class MainChallengesGridView extends StatelessWidget {
           builder: (context, state) {
             return GestureDetector(
               onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => index == 0
-                        ? const DuasScreen()
-                        : index == 1
-                        ? DuaasNavigator(
-                            readDuaas: const {},
-                            onToggleRead: (String id) {
-                              // Handle read toggle in your app state if needed
-                            },
-                          )
-                        : index == 2
-                        ? const AzkarNavigator()
-                        : const PrayerTimesScreen(),
-                  ),
-                );
+                // Navigator.of(context).push(
+                //   MaterialPageRoute(
+                //     builder: (context) => index == 0
+                //         ? const DuasScreen()
+                //         : index == 1
+                //         ? DuaasNavigator(
+                //             readDuaas: const {},
+                //             onToggleRead: (String id) {
+                //               // Handle read toggle in your app state if needed
+                //             },
+                //           )
+                //         : index == 2
+                //         ? const AzkarNavigator()
+                //         : const PrayerTimesScreen(),
+                //   ),
+                // );
               },
               child: CustomContainer(
                 child: Center(

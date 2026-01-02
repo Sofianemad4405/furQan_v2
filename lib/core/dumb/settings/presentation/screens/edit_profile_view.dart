@@ -1,10 +1,14 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-// TODO: Profile update functionality needs to be implemented in the main SettingsCubit
-// import 'package:furqan/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_cubit.dart'
+    as user_settings;
 import 'package:furqan/core/dumb/settings/presentation/widgets/text_field.dart';
 import 'package:furqan/core/dumb/settings/presentation/widgets/edit_stat.dart';
 import 'package:furqan/core/dumb/settings/presentation/widgets/avatar_upload.dart';
+import 'package:furqan/core/services/prefs.dart';
 import 'package:image_picker/image_picker.dart';
 
 class EditProfileView extends StatefulWidget {
@@ -50,7 +54,6 @@ class _EditProfileViewState extends State<EditProfileView>
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _nameController;
   late TextEditingController _emailController;
-  late TextEditingController _bioController;
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
   bool _isLoading = false;
@@ -64,9 +67,6 @@ class _EditProfileViewState extends State<EditProfileView>
     // Initialize text controllers with widget values
     _nameController = TextEditingController(text: widget.userName ?? '');
     _emailController = TextEditingController(text: widget.userEmail ?? '');
-    _bioController = TextEditingController(
-      text: widget.userBio ?? 'Seeking peace.',
-    );
 
     // Store original profile image
     _originalProfileImage = widget.userPhoto;
@@ -89,7 +89,6 @@ class _EditProfileViewState extends State<EditProfileView>
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
-    _bioController.dispose();
     _animationController.dispose();
     super.dispose();
   }
@@ -112,13 +111,34 @@ class _EditProfileViewState extends State<EditProfileView>
     setState(() => _isLoading = true);
 
     try {
-      // TODO: Implement uploadAvatar in SettingsCubit
-      // await context.read<SettingsCubit>().uploadAvatar(
-      //   filePath: _profileImagePath!,
-      // );
+      // Upload avatar using the SettingsCubit
+      await context.read<user_settings.SettingsCubit>().uploadAvatar(
+        filePath: _profileImagePath!,
+      );
+
+      // Also update local prefs for immediate UI refresh
+      final loadedSettings = context.read<user_settings.SettingsCubit>().state;
+      final newPhotoUrl = loadedSettings.profile?.profileImage;
+      if (newPhotoUrl != null) {
+        sl<Prefs>().savePhoto(newPhotoUrl);
+      }
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Profile image updated successfully')),
+          SnackBar(
+            content: const Row(
+              children: [
+                Icon(Icons.check_circle, color: Colors.white),
+                SizedBox(width: 12),
+                Text('Profile image updated!'),
+              ],
+            ),
+            backgroundColor: const Color(0xFF10B981),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
         );
       }
     } catch (e) {
@@ -177,6 +197,7 @@ class _EditProfileViewState extends State<EditProfileView>
         }
       } catch (e) {
         if (mounted) {
+          log(e.toString());
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('Failed to update profile: $e')),
           );
@@ -291,19 +312,8 @@ class _EditProfileViewState extends State<EditProfileView>
                     textColor: widget.textColor,
                     subTextColor: widget.subTextColor,
                     cardColor: widget.cardColor,
-                    onChanged: (value) => _emailController.text = value,
-                  ),
-                  const SizedBox(height: 16),
-                  FTextField(
-                    label: "Bio",
-                    initialValue: _bioController.text,
-                    isDark: widget.isDark,
-                    borderColor: widget.borderColor,
-                    textColor: widget.textColor,
-                    subTextColor: widget.subTextColor,
-                    cardColor: widget.cardColor,
-                    maxLines: 3,
-                    onChanged: (value) => _bioController.text = value,
+                    enabled: false, // Email is disabled
+                    onChanged: (value) {}, // No-op since disabled
                   ),
                   const SizedBox(height: 32),
 

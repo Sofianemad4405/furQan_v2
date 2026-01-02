@@ -302,7 +302,17 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                         const SizedBox(height: 32),
 
                         // --- Streak Card ---
-                        StreakCard(isDark: isDark, streak: streak),
+                        StreakCard(
+                          isDark: isDark,
+                          streak: streak,
+                          maxStreak:
+                              context
+                                  .watch<UserProgressCubit>()
+                                  .state
+                                  .progress
+                                  ?.bestStreak ??
+                              0,
+                        ),
                         const SizedBox(height: 32),
 
                         // --- Quick Access Grid ---

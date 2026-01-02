@@ -19,6 +19,7 @@ import 'package:furqan/core/dumb/reading/domain/repo/use_cases/get_verse_audio_u
 import 'package:furqan/core/dumb/reading/domain/repo/use_cases/toggle_verse_like_usecase.dart';
 import 'package:furqan/core/dumb/reading/presentation/cubit/reading_cubit.dart'
     as new_reading;
+import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_cubit.dart';
 import 'package:furqan/core/dumb/stats/data/repo/stats_repo_impl.dart';
 import 'package:furqan/core/dumb/stats/domain/repo/stats_repo.dart';
 import 'package:furqan/core/dumb/stats/presentation/cubit/stats_cubit.dart';
@@ -45,7 +46,6 @@ import 'package:furqan/features/home/presentation/screens/prayer_times/domain/pr
 import 'package:furqan/features/home/presentation/screens/prayer_times/domain/prayer_times_repo_impl.dart';
 import 'package:furqan/features/home/presentation/screens/prayer_times/presentation/cubit/prayer_times_cubit.dart';
 import 'package:furqan/features/settings/data/repositories/settings_repository.dart';
-import 'package:furqan/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:furqan/core/dumb/settings/data/repos/preferences_settings_repo.dart';
 import 'package:furqan/core/dumb/settings/data/repos/preferences_repo_impl.dart';
 import 'package:furqan/core/dumb/settings/data/repos/profile_settings_repo.dart';
@@ -60,6 +60,18 @@ import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:http/http.dart' as http;
+
+// Azkar feature imports
+import 'package:furqan/core/dumb/azkar&duaas/data/data_sources/azkar_local_data_source.dart';
+import 'package:furqan/core/dumb/azkar&duaas/data/data_sources/azkar_local_data_source_impl.dart';
+import 'package:furqan/core/dumb/azkar&duaas/data/data_sources/azkar_remote_data_source.dart';
+import 'package:furqan/core/dumb/azkar&duaas/data/data_sources/azkar_remote_data_source_impl.dart';
+import 'package:furqan/core/dumb/azkar&duaas/data/data_sources/azkar_cache_data_source.dart';
+import 'package:furqan/core/dumb/azkar&duaas/data/data_sources/azkar_cache_data_source_impl.dart';
+import 'package:furqan/core/dumb/azkar&duaas/domain/repositories/azkar_repository.dart';
+import 'package:furqan/core/dumb/azkar&duaas/data/repositories/azkar_repository_impl.dart';
+import 'package:furqan/core/dumb/azkar&duaas/presentation/cubit/azkar_cubit.dart';
 
 final sl = GetIt.instance;
 
@@ -213,12 +225,40 @@ Future<void> setupLocator() async {
     () => SettingsLocalRepositoryImpl(sl<SharedPreferences>()),
   );
 
-  // Settings cubit (depends on Prefs, SettingsRepository, UserProgressRepository)
+  // Settings cubit (depends on ProfileSettingsRepository, SettingsLocalRepository)
   sl.registerLazySingleton<SettingsCubit>(
     () => SettingsCubit(
-      sl<Prefs>(),
-      sl<SettingsRepository>(),
-      sl<UserProgressRepository>(),
+      sl<ProfileSettingsRepository>(),
+      sl<SettingsLocalRepository>(),
     ),
+  );
+
+  // Azkar feature - Data Sources
+  sl.registerLazySingleton<http.Client>(() => http.Client());
+
+  sl.registerLazySingleton<AzkarLocalDataSource>(
+    () => AzkarLocalDataSourceImpl(),
+  );
+
+  sl.registerLazySingleton<AzkarRemoteDataSource>(
+    () => AzkarRemoteDataSourceImpl(client: sl<http.Client>()),
+  );
+
+  sl.registerLazySingleton<AzkarCacheDataSource>(
+    () => AzkarCacheDataSourceImpl(sharedPreferences: sl<SharedPreferences>()),
+  );
+
+  // Azkar feature - Repository
+  sl.registerLazySingleton<AzkarRepository>(
+    () => AzkarRepositoryImpl(
+      localDataSource: sl<AzkarLocalDataSource>(),
+      remoteDataSource: sl<AzkarRemoteDataSource>(),
+      cacheDataSource: sl<AzkarCacheDataSource>(),
+    ),
+  );
+
+  // Azkar feature - Cubit
+  sl.registerFactory<AzkarCubit>(
+    () => AzkarCubit(repository: sl<AzkarRepository>()),
   );
 }
