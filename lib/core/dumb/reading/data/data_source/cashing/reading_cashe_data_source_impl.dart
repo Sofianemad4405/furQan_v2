@@ -41,6 +41,17 @@ class ReadingCacheDataSourceImpl implements ReadingCacheDataSource {
   }
 
   @override
+  Future<void> removeCachedVerse({
+    required String surahIndex,
+    required int verseNumber,
+  }) async {
+    final file = File(_filePath(surahIndex, verseNumber));
+    if (await file.exists()) {
+      await file.delete();
+    }
+  }
+
+  @override
   Future<List<({String surahIndex, int verseNumber})>>
   listCachedVerses() async {
     if (!await cacheDir.exists()) return [];

@@ -76,4 +76,12 @@ class ReadingRepositoryImpl implements ReadingRepository {
         )
         .toList();
   }
+
+  @override
+  Future<void> removeVerseAudio(String surahIndex, int verseNumber) async {
+    await cacheDataSource.removeCachedVerse(
+      surahIndex: surahIndex,
+      verseNumber: verseNumber,
+    );
+  }
 }

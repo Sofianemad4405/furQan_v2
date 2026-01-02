@@ -17,5 +17,10 @@ abstract class ReadingCacheDataSource {
     required Uint8List bytes,
   });
 
+  Future<void> removeCachedVerse({
+    required String surahIndex,
+    required int verseNumber,
+  });
+
   Future<List<({String surahIndex, int verseNumber})>> listCachedVerses();
 }

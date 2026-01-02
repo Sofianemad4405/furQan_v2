@@ -9,12 +9,14 @@ class DownloadedAyahCard extends StatefulWidget {
   final LikedAyahDisplay ayah;
   final bool isDark;
   final AudioPlayer player;
+  final VoidCallback? onDelete;
 
   const DownloadedAyahCard({
     super.key,
     required this.ayah,
     required this.isDark,
     required this.player,
+    this.onDelete,
   });
 
   @override
@@ -166,29 +168,46 @@ class _DownloadedAyahCardState extends State<DownloadedAyahCard> {
                     ),
                   ),
                 ),
-                GestureDetector(
-                  onTap: _togglePlay,
-                  child: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF10B981),
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF10B981).withOpacity(0.3),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
+                Row(
+                  children: [
+                    if (widget.onDelete != null)
+                      IconButton(
+                        onPressed: widget.onDelete,
+                        icon: const Icon(
+                          Icons.delete_outline_rounded,
+                          color: Colors.redAccent,
+                          size: 20,
                         ),
-                      ],
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                      ),
+                    const SizedBox(width: 12),
+                    GestureDetector(
+                      onTap: _togglePlay,
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF10B981),
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF10B981).withOpacity(0.3),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Icon(
+                          _isPlaying
+                              ? Icons.pause_rounded
+                              : Icons.play_arrow_rounded,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                      ),
                     ),
-                    child: Icon(
-                      _isPlaying
-                          ? Icons.pause_rounded
-                          : Icons.play_arrow_rounded,
-                      color: Colors.white,
-                      size: 20,
-                    ),
-                  ),
+                  ],
                 ),
               ],
             ),

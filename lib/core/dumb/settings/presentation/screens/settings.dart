@@ -7,6 +7,7 @@ import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/local/reading_local_data_source.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/remote/liked_ayahs_remote_data_source.dart';
+import 'package:furqan/core/dumb/reading/domain/repo/reading_repo.dart';
 import 'package:furqan/core/dumb/settings/data/models/liked_ayah_display.dart';
 import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_cubit.dart';
 import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_state.dart';
@@ -267,8 +268,50 @@ class _SettingsScreenState extends State<SettingsScreen> {
           return _buildAnimatedAyahCard(removedAyah, animation);
         }, duration: const Duration(milliseconds: 400));
       }
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('settings_ayah_unliked'.tr()),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: const Color(0xFF6366F1),
+          ),
+        );
+      }
     } catch (e) {
       log('Error unliking ayah: $e');
+    }
+  }
+
+  Future<void> _removeDownloadedVerse(LikedAyahDisplay ayah) async {
+    try {
+      await sl<ReadingRepository>().removeVerseAudio(
+        ayah.surahIndex,
+        ayah.verseNumber,
+      );
+
+      setState(() {
+        _downloadedVerses.removeWhere(
+          (v) =>
+              v.surahIndex == ayah.surahIndex &&
+              v.verseNumber == ayah.verseNumber,
+        );
+      });
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('settings_ayah_removed_download'.tr()),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: const Color(0xFF10B981),
+          ),
+        );
+      }
+
+      // Re-load to ensure list is accurate
+      await _loadDownloadedVerses();
+    } catch (e) {
+      log('Error removing downloaded verse: $e');
     }
   }
 
@@ -1061,6 +1104,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ayah: ayah,
             isDark: isDark,
             player: _audioPlayer,
+            onDelete: () => _removeDownloadedVerse(ayah),
           );
         },
       ),

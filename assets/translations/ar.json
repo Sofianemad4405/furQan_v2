@@ -453,6 +453,8 @@
     "settings_liked_ayahs_empty_message": "الآيات التي تعجبك ستظهر هنا",
     "settings_liked_ayahs_hint": "اضغط على ❤️ أثناء القراءة لحفظ الآيات.",
     "settings_liked_ayahs_start_reading": "ابدأ القراءة",
+    "settings_ayah_unliked": "تمت إزالة الآية من المفضلة",
+    "settings_ayah_removed_download": "تمت إزالة الآية من التحميلات",
     "settings_liked_ayahs_clear_all": "مسح الكل",
     "settings_liked_ayahs_liked": "مفضلة",
     "settings_liked_ayahs_show_more": "عرض المزيد",

@@ -454,6 +454,8 @@
     "settings_liked_ayahs_empty_message": "Ayahs you like will appear here",
     "settings_liked_ayahs_hint": "Tap the ❤️ icon while reading to save ayahs.",
     "settings_liked_ayahs_start_reading": "Start Reading",
+    "settings_ayah_unliked": "Ayah removed from favorites",
+    "settings_ayah_removed_download": "Ayah removed from downloads",
     "settings_liked_ayahs_clear_all": "Clear All",
     "settings_liked_ayahs_liked": "Liked",
     "settings_liked_ayahs_show_more": "Show More",
