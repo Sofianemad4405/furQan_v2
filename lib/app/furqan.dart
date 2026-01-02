@@ -10,6 +10,8 @@ import 'package:furqan/features/auth/data/models/user_data.dart';
 import 'package:furqan/features/auth/presentation/screens/auth_screen.dart';
 import 'package:get/get_navigation/src/root/get_material_app.dart';
 
+import 'package:furqan/core/dumb/splash/presentation/splash.dart';
+
 class Furqan extends StatefulWidget {
   const Furqan({super.key, required this.isLoggedIn});
   final bool isLoggedIn;
@@ -20,6 +22,7 @@ class Furqan extends StatefulWidget {
 
 class _FurqanState extends State<Furqan> {
   late bool _isLoggedIn;
+  bool _showSplash = true;
 
   @override
   void initState() {
@@ -57,7 +60,15 @@ class _FurqanState extends State<Furqan> {
               darkTheme: QuranAppTheme.darkTheme(lang),
               themeMode: themeState,
               home: ConnectivityWrapper(
-                child: _isLoggedIn
+                child: _showSplash
+                    ? SplashScreen(
+                        onComplete: () {
+                          setState(() {
+                            _showSplash = false;
+                          });
+                        },
+                      )
+                    : _isLoggedIn
                     ? RootPage(onLogout: _handleLogout)
                     : AuthScreen(onAuthComplete: _handleAuthComplete),
               ),
