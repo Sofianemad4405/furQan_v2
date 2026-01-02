@@ -52,13 +52,11 @@ class ProfileSettingsRepositoryImpl implements ProfileSettingsRepository {
 
     // Upload to Supabase storage
     await _supabase.storage
-        .from('profile-images')
+        .from('avatars')
         .upload(fileName, file, fileOptions: const FileOptions(upsert: true));
 
     // Get public URL
-    final publicUrl = _supabase.storage
-        .from('profile-images')
-        .getPublicUrl(fileName);
+    final publicUrl = _supabase.storage.from('avatars').getPublicUrl(fileName);
 
     // Update user_progress table with the URL
     await _supabase

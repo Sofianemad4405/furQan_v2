@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/di/get_it_service.dart';
@@ -86,7 +87,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
 
                   // Title
                   Text(
-                    "Start Your Quran\nReading Journey",
+                    'reading_journey_title'.tr(),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 28,
@@ -99,7 +100,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
 
                   // Subtitle
                   Text(
-                    "Select a Surah and begin your spiritual journey. Each ayah you read brings you closer to Allah.",
+                    'reading_journey_desc'.tr(),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 14,
@@ -125,8 +126,8 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
                           borderRadius: BorderRadius.circular(16),
                         ),
                       ),
-                      child: const Text(
-                        "Choose Surah",
+                      child: Text(
+                        'reading_choose_surah_btn'.tr(),
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -162,7 +163,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
     showGeneralDialog(
       context: context,
       barrierDismissible: true,
-      barrierLabel: "Surah Selection",
+      barrierLabel: 'reading_select_surah'.tr(),
       pageBuilder: (_, __, ___) => SurahSelectionDialog(surahs: surahs),
       transitionBuilder: (ctx, a1, a2, child) => Transform.scale(
         scale: Curves.easeOutBack.transform(a1.value),

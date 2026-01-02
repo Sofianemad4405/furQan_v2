@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 class AchievementsGrid extends StatelessWidget {
@@ -21,57 +22,49 @@ class AchievementsGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final achievements = [
       {
-        'title': 'First Steps',
-        'desc': 'Read first surah',
+        'key': 'first_steps',
         'icon': Icons.star,
         'color': Colors.orange,
         'unlocked': true,
       },
       {
-        'title': 'Consistent',
-        'desc': '7 day streak',
+        'key': 'consistent',
         'icon': Icons.local_fire_department,
         'color': Colors.red,
         'unlocked': true,
       },
       {
-        'title': 'Surah Master',
-        'desc': '20 Surahs',
+        'key': 'surah_master',
         'icon': Icons.menu_book,
         'color': Colors.indigo,
         'unlocked': false,
       },
       {
-        'title': 'Night Reader',
-        'desc': 'Read after Isha',
+        'key': 'night_reader',
         'icon': Icons.dark_mode,
         'color': Colors.deepPurple,
         'unlocked': false,
       },
       {
-        'title': 'Champion',
-        'desc': '50 Challenges',
+        'key': 'champion',
         'icon': Icons.emoji_events,
         'color': Colors.amber,
         'unlocked': false,
       },
       {
-        'title': 'Duas Master',
-        'desc': '100 Duas',
+        'key': 'duas_master',
         'icon': Icons.volunteer_activism,
         'color': Colors.teal,
         'unlocked': true,
       },
       {
-        'title': 'Dhikr Champ',
-        'desc': '1000 Dhikr',
+        'key': 'dhikr_champ',
         'icon': Icons.bolt,
         'color': Colors.cyan,
         'unlocked': false,
       },
       {
-        'title': 'Devoted',
-        'desc': '30 day streak',
+        'key': 'devoted',
         'icon': Icons.diamond,
         'color': Colors.pink,
         'unlocked': false,
@@ -90,63 +83,38 @@ class AchievementsGrid extends StatelessWidget {
       itemCount: achievements.length,
       itemBuilder: (context, index) {
         final item = achievements[index];
+        final String key = item['key'] as String;
         final bool unlocked = item['unlocked'] as bool;
         final Color color = item['color'] as Color;
 
         return GestureDetector(
           onTap: () {
             String dialogDescription;
+            final String titleKey = 'achievement_${key}_title';
+            final String descKey = 'achievement_${key}_desc';
+            final String dialogKey = 'achievement_${key}_dialog';
+
             if (unlocked) {
-              // Meaningful descriptions for unlocked achievements
-              switch (item['title']) {
-                case 'First Steps':
-                  dialogDescription =
-                      'Congratulations! You\'ve completed your first surah. This is the beginning of a beautiful journey with the Quran. May Allah bless your efforts.';
-                  break;
-                case 'Consistent':
-                  dialogDescription =
-                      'Amazing! You\'ve maintained a 7-day reading streak. Your dedication is truly inspiring. Keep up the excellent work!';
-                  break;
-                case 'Duas Master':
-                  dialogDescription =
-                      'Masha\'Allah! You\'ve completed 100 Duas. Your commitment to supplication is remarkable. May all your duas be accepted.';
-                  break;
-                default:
-                  dialogDescription =
-                      'Achievement unlocked! ${item['desc']}. Keep up the great work on your spiritual journey.';
+              dialogDescription = dialogKey.tr();
+              // If the translation key is not found, fallback to generic
+              if (dialogDescription == dialogKey) {
+                dialogDescription = 'achievement_generic_unlocked_dialog'.tr(
+                  namedArgs: {'desc': descKey.tr()},
+                );
               }
             } else {
-              // Meaningful descriptions for locked achievements
-              switch (item['title']) {
-                case 'Surah Master':
-                  dialogDescription =
-                      'Complete 20 different Surahs to unlock this achievement. Continue your journey through the Quran to achieve this milestone.';
-                  break;
-                case 'Night Reader':
-                  dialogDescription =
-                      'Read the Quran after Isha prayer to unlock this special achievement. The night hours are blessed for reflection and recitation.';
-                  break;
-                case 'Champion':
-                  dialogDescription =
-                      'Complete 50 daily challenges to earn this prestigious achievement. Keep challenging yourself daily to reach this goal.';
-                  break;
-                case 'Dhikr Champ':
-                  dialogDescription =
-                      'Perform 1000 Dhikr to unlock this achievement. Remember Allah often to reach this spiritual milestone.';
-                  break;
-                case 'Devoted':
-                  dialogDescription =
-                      'Maintain a 30-day reading streak to unlock this achievement. Consistency is the key to spiritual growth. You\'re on the right path!';
-                  break;
-                default:
-                  dialogDescription =
-                      'This achievement is locked. ${item['desc']}. Keep working towards unlocking it!';
+              final String lockedDialogKey = '${dialogKey}_locked';
+              dialogDescription = lockedDialogKey.tr();
+              if (dialogDescription == lockedDialogKey) {
+                dialogDescription = 'achievement_generic_locked_dialog'.tr(
+                  namedArgs: {'desc': descKey.tr()},
+                );
               }
             }
 
             onAchievementTap(
               context,
-              item['title'] as String,
+              titleKey.tr(),
               dialogDescription,
               unlocked ? item['icon'] as IconData : Icons.lock,
               unlocked ? color : Colors.grey,
@@ -222,7 +190,7 @@ class AchievementsGrid extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  item['title'] as String,
+                  'achievement_${key}_title'.tr(),
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurface,
                     fontWeight: FontWeight.bold,
@@ -231,7 +199,7 @@ class AchievementsGrid extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  item['desc'] as String,
+                  'achievement_${key}_desc'.tr(),
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                     fontSize: 10,

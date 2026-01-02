@@ -149,12 +149,27 @@ class _RootPageState extends State<RootPage> {
                           (route) => route.isFirst,
                         );
                       } else if (tab.index == 2) {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) {
-                              return const AiEntranceScreen();
-                            },
+                        // Show coming soon toast for AI feature
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: const Row(
+                              children: [
+                                Icon(Icons.info_outline, color: Colors.white),
+                                SizedBox(width: 12),
+                                Text('Coming Soon! 🚀'),
+                              ],
+                            ),
+                            backgroundColor: const Color(0xFF6366F1),
+                            behavior: SnackBarBehavior.floating,
+                            margin: const EdgeInsets.only(
+                              bottom: 100,
+                              left: 16,
+                              right: 16,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            duration: const Duration(seconds: 2),
                           ),
                         );
                       } else {

@@ -6,80 +6,84 @@ Widget buildBottomSheetContainer(
   String title,
   Widget content,
 ) {
-  return Container(
-    padding: EdgeInsets.fromLTRB(
-      24,
-      24,
-      24,
-      MediaQuery.of(context).viewInsets.bottom + 24,
-    ),
-    decoration: BoxDecoration(
-      color: isDark ? const Color(0xFF0F172A) : Colors.white,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-    ),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : Colors.black,
+  return SingleChildScrollView(
+    child: Container(
+      padding: EdgeInsets.fromLTRB(
+        24,
+        24,
+        24,
+        MediaQuery.of(context).viewInsets.bottom +
+            100, // Extra padding for nav bar
+      ),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF0F172A) : Colors.white,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? Colors.white : Colors.black,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-            ),
-            IconButton(
-              icon: Icon(
-                Icons.close,
-                color: isDark ? Colors.white54 : Colors.black54,
+              IconButton(
+                icon: Icon(
+                  Icons.close,
+                  color: isDark ? Colors.white54 : Colors.black54,
+                ),
+                onPressed: () => Navigator.pop(context),
               ),
-              onPressed: () => Navigator.pop(context),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        content,
-      ],
+            ],
+          ),
+          const SizedBox(height: 16),
+          content,
+        ],
+      ),
     ),
   );
 }
 
 Widget buildChip(String label, IconData icon, bool isActive, bool isDark) {
-  return Expanded(
-    child: Container(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: BoxDecoration(
-        color: isActive
-            ? const Color(0xFF10B981)
-            : (isDark ? Colors.white.withOpacity(0.05) : Colors.grey[100]),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            icon,
-            size: 14,
+  return Container(
+    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+    decoration: BoxDecoration(
+      color: isActive
+          ? const Color(0xFF10B981)
+          : (isDark ? Colors.white.withOpacity(0.05) : Colors.grey[100]),
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          icon,
+          size: 14,
+          color: isActive
+              ? Colors.white
+              : (isDark ? Colors.white70 : Colors.black54),
+        ),
+        const SizedBox(width: 4),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 10,
+            fontWeight: FontWeight.bold,
             color: isActive
                 ? Colors.white
                 : (isDark ? Colors.white70 : Colors.black54),
           ),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.bold,
-              color: isActive
-                  ? Colors.white
-                  : (isDark ? Colors.white70 : Colors.black54),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     ),
   );
 }

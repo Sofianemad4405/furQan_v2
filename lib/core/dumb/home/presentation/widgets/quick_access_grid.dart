@@ -1,8 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
-import 'package:furqan/core/dumb/duaas_and_azkar.dart';
+import 'package:furqan/core/dumb/azkar&duaas/presentation/cubit/azkar_cubit.dart';
+import 'package:furqan/core/dumb/azkar&duaas/presentation/screens/azkar_navigator.dart';
 import 'package:furqan/core/dumb/home/presentation/widgets/quick_access_card.dart';
+import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/features/home/presentation/screens/prayer_times/presentation/screens/prayer_times_screen.dart';
 
 /// Creates quick access cards for the home screen grid
@@ -27,19 +30,17 @@ List<QuickAccessCard> quickAccessCards(
         // Use rootNavigator to push to the root navigator (outside the indexed stack)
         Navigator.of(context, rootNavigator: true).push(
           MaterialPageRoute(
-            builder: (context) => Scaffold(
-              backgroundColor: Colors.transparent,
-              extendBody: true,
-              body: Stack(
-                children: [
-                  const Positioned.fill(child: AnimatedBackground()),
-                  DuaasNavigator(
-                    readDuaas: const {},
-                    onToggleRead: (String id) {
-                      // Handle read toggle in your app state if needed
-                    },
-                  ),
-                ],
+            builder: (context) => BlocProvider(
+              create: (_) => sl<AzkarCubit>(),
+              child: Scaffold(
+                backgroundColor: Colors.transparent,
+                extendBody: true,
+                body: Stack(
+                  children: [
+                    const Positioned.fill(child: AnimatedBackground()),
+                    AzkarNavigator(onBack: () => Navigator.of(context).pop()),
+                  ],
+                ),
               ),
             ),
           ),
@@ -56,14 +57,17 @@ List<QuickAccessCard> quickAccessCards(
         // Use rootNavigator to push to the root navigator (outside the indexed stack)
         Navigator.of(context, rootNavigator: true).push(
           MaterialPageRoute(
-            builder: (context) => const Scaffold(
-              backgroundColor: Colors.transparent,
-              extendBody: true,
-              body: Stack(
-                children: [
-                  Positioned.fill(child: AnimatedBackground()),
-                  AzkarNavigator(),
-                ],
+            builder: (context) => BlocProvider(
+              create: (_) => sl<AzkarCubit>(),
+              child: Scaffold(
+                backgroundColor: Colors.transparent,
+                extendBody: true,
+                body: Stack(
+                  children: [
+                    const Positioned.fill(child: AnimatedBackground()),
+                    AzkarNavigator(onBack: () => Navigator.of(context).pop()),
+                  ],
+                ),
               ),
             ),
           ),

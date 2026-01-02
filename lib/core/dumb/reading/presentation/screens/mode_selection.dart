@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
@@ -82,7 +83,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                       child: Column(
                         children: [
                           Text(
-                            "How do you want to read",
+                            'reading_mode_question'.tr(),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 24,
@@ -117,8 +118,8 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                               _buildModeCard(
                                 context: context,
                                 mode: ModeType.reading,
-                                title: "Reading Mode",
-                                subtitle: "Read ayah by ayah with translation",
+                                title: 'reading_reading_mode'.tr(),
+                                subtitle: 'reading_mode_read_subtitle'.tr(),
                                 icon: Icons.menu_book_rounded,
                                 highlight: false,
                                 isDark: isDark,
@@ -127,8 +128,8 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                               _buildModeCard(
                                 context: context,
                                 mode: ModeType.listening,
-                                title: "Listening Mode",
-                                subtitle: "Listen to beautiful recitations",
+                                title: 'reading_listening_mode'.tr(),
+                                subtitle: 'reading_mode_listen_subtitle'.tr(),
                                 icon: Icons.headphones_rounded,
                                 highlight: false,
                                 isDark: isDark,
@@ -137,8 +138,8 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                               _buildModeCard(
                                 context: context,
                                 mode: ModeType.pages,
-                                title: "Pages Mode",
-                                subtitle: "Read traditional Mushaf pages",
+                                title: 'reading_pages_mode'.tr(),
+                                subtitle: 'reading_mode_pages_subtitle'.tr(),
                                 icon: Icons.auto_stories_rounded,
                                 highlight: false,
                                 isDark: isDark,

@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
@@ -106,7 +107,7 @@ class _StatsView extends StatelessWidget {
             children: [
               // Header
               Text(
-                'Your Progress',
+                'stats_your_progress'.tr(),
                 style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
@@ -114,7 +115,7 @@ class _StatsView extends StatelessWidget {
                 ),
               ),
               Text(
-                'Track your spiritual journey',
+                'stats_track_journey'.tr(),
                 style: TextStyle(
                   fontSize: 14,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -137,7 +138,7 @@ class _StatsView extends StatelessWidget {
                     children: [
                       StatCard(
                         title: '${monthlyStats?.totalHassanat ?? 0}',
-                        subtitle: 'Total Hassanat',
+                        subtitle: 'stats_total_hassanat'.tr(),
                         icon: Icons.star_rounded,
                         gradientColors: const [
                           Color(0xFF059669),
@@ -145,15 +146,15 @@ class _StatsView extends StatelessWidget {
                         ],
                         onTap: () => _showInfoDialog(
                           context,
-                          'Total Hassanat',
-                          'Total estimated rewards collected from Zikr and Quran.',
+                          'stats_total_hassanat'.tr(),
+                          'stats_total_hassanat_desc'.tr(),
                           Icons.star_rounded,
                           Colors.blue,
                         ),
                       ),
                       StatCard(
                         title: monthlyStats?.formattedReadingTime ?? '0h',
-                        subtitle: 'Time Reading',
+                        subtitle: 'stats_time_reading'.tr(),
                         icon: Icons.access_time_rounded,
                         gradientColors: const [
                           Color(0xFF2563EB),
@@ -161,15 +162,15 @@ class _StatsView extends StatelessWidget {
                         ],
                         onTap: () => _showInfoDialog(
                           context,
-                          'Time Reading',
-                          'Total time spent actively reading Quran or performing Zikr.',
+                          'stats_time_reading'.tr(),
+                          'stats_time_reading_desc'.tr(),
                           Icons.access_time_rounded,
                           Colors.blueAccent,
                         ),
                       ),
                       StatCard(
                         title: '${monthlyStats?.surahsCompleted ?? 0}',
-                        subtitle: 'Surahs Read',
+                        subtitle: 'stats_surahs_read'.tr(),
                         icon: Icons.menu_book_rounded,
                         gradientColors: const [
                           Color(0xFF9333EA),
@@ -177,15 +178,15 @@ class _StatsView extends StatelessWidget {
                         ],
                         onTap: () => _showInfoDialog(
                           context,
-                          'Surahs Read',
-                          'Number of unique Surahs completed.',
+                          'stats_surahs_read'.tr(),
+                          'stats_surahs_read_desc'.tr(),
                           Icons.menu_book_rounded,
                           Colors.purpleAccent,
                         ),
                       ),
                       StatCard(
                         title: '${monthlyStats?.currentStreak ?? 0}',
-                        subtitle: 'Day Streak',
+                        subtitle: 'stats_day_streak'.tr(),
                         icon: Icons.local_fire_department_rounded,
                         gradientColors: const [
                           Color(0xFFF97316),
@@ -193,8 +194,8 @@ class _StatsView extends StatelessWidget {
                         ],
                         onTap: () => _showInfoDialog(
                           context,
-                          'Day Streak',
-                          'Consecutive days performing activity.',
+                          'stats_day_streak'.tr(),
+                          'stats_day_streak_desc'.tr(),
                           Icons.local_fire_department_rounded,
                           Colors.orangeAccent,
                         ),
@@ -206,8 +207,8 @@ class _StatsView extends StatelessWidget {
               const SizedBox(height: 32),
 
               // 2. Completion Section
-              const SectionHeader(
-                title: 'Completion',
+              SectionHeader(
+                title: 'stats_completion'.tr(),
                 icon: Icons.check_circle_outline,
                 color: Colors.blue,
               ),
@@ -215,7 +216,7 @@ class _StatsView extends StatelessWidget {
               Column(
                 children: [
                   CompletionItem(
-                    label: 'Quran Completion',
+                    label: 'stats_quran_completion'.tr(),
                     value: '${monthlyStats?.quranProgress ?? 0}%',
                     percent: (monthlyStats?.quranProgress ?? 0) / 100,
                     color: Colors.blue,
@@ -223,7 +224,7 @@ class _StatsView extends StatelessWidget {
                     isDark: isDark,
                   ),
                   CompletionItem(
-                    label: 'Surahs Completed',
+                    label: 'stats_surahs_completed'.tr(),
                     value: '${monthlyStats?.surahsCompleted ?? 0}/114',
                     percent: (monthlyStats?.surahsCompleted ?? 0) / 114,
                     color: Colors.blue,
@@ -231,7 +232,7 @@ class _StatsView extends StatelessWidget {
                     isDark: isDark,
                   ),
                   CompletionItem(
-                    label: 'Daily Challenges',
+                    label: 'stats_daily_challenges'.tr(),
                     value:
                         '${monthlyStats?.dailyChallengesCompleted ?? 0}/${monthlyStats?.totalDailyChallenges ?? 0}',
                     percent: (monthlyStats?.totalDailyChallenges ?? 0) > 0
@@ -251,8 +252,8 @@ class _StatsView extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const SectionHeader(
-                    title: 'Activity',
+                  SectionHeader(
+                    title: 'stats_activity'.tr(),
                     icon: Icons.trending_up_rounded,
                     color: Colors.blue,
                   ),
@@ -268,13 +269,13 @@ class _StatsView extends StatelessWidget {
                       children: [
                         _buildPeriodToggle(
                           context,
-                          'Week',
+                          'stats_week'.tr(),
                           StatsPeriod.last7Days,
                           state.period,
                         ),
                         _buildPeriodToggle(
                           context,
-                          'Month',
+                          'stats_month'.tr(),
                           StatsPeriod.weekly,
                           state.period,
                         ),
@@ -365,7 +366,7 @@ class _StatsView extends StatelessWidget {
                     : chartData.isEmpty
                     ? Center(
                         child: Text(
-                          'No data available',
+                          'stats_no_data'.tr(),
                           style: TextStyle(
                             color: Theme.of(
                               context,
@@ -381,8 +382,13 @@ class _StatsView extends StatelessWidget {
                             child: GestureDetector(
                               onTap: () => _showInfoDialog(
                                 context,
-                                'Activity Data',
-                                'Value for ${data['label']}: ${(data['val'] * 100).toInt()}%',
+                                'stats_activity_data'.tr(),
+                                'stats_activity_value'.tr(
+                                  namedArgs: {
+                                    'label': data['label'],
+                                    'value': '${(data['val'] * 100).toInt()}%',
+                                  },
+                                ),
                                 Icons.bar_chart_rounded,
                                 Colors.blueAccent,
                               ),
@@ -399,8 +405,8 @@ class _StatsView extends StatelessWidget {
               const SizedBox(height: 32),
 
               // 4. Achievements Grid
-              const SectionHeader(
-                title: 'Achievements',
+              SectionHeader(
+                title: 'stats_achievements'.tr(),
                 icon: Icons.emoji_events_outlined,
                 color: Colors.amber,
               ),
@@ -417,14 +423,18 @@ class _StatsView extends StatelessWidget {
                   Expanded(
                     child: SummaryCard(
                       title: '${monthlyStats?.duasRecited ?? 0}',
-                      subtitle: 'Duas Recited',
+                      subtitle: 'stats_duas_recited'.tr(),
                       icon: Icons.volunteer_activism_rounded,
                       color: Colors.indigo,
                       isDark: isDark,
                       onTap: () => _showInfoDialog(
                         context,
-                        'Duas Recited',
-                        'You have completed ${monthlyStats?.duasRecited ?? 0} duas.',
+                        'stats_duas_recited'.tr(),
+                        'stats_duas_recited_desc'.tr(
+                          namedArgs: {
+                            'count': '${monthlyStats?.duasRecited ?? 0}',
+                          },
+                        ),
                         Icons.volunteer_activism_rounded,
                         Colors.indigo,
                       ),
@@ -434,14 +444,18 @@ class _StatsView extends StatelessWidget {
                   Expanded(
                     child: SummaryCard(
                       title: '${monthlyStats?.azkarDone ?? 0}',
-                      subtitle: 'Azkar Done',
+                      subtitle: 'stats_azkar_done'.tr(),
                       icon: Icons.wb_sunny_rounded,
                       color: Colors.teal,
                       isDark: isDark,
                       onTap: () => _showInfoDialog(
                         context,
-                        'Azkar Done',
-                        'You have completed ${monthlyStats?.azkarDone ?? 0} azkar.',
+                        'stats_azkar_done'.tr(),
+                        'stats_azkar_done_desc'.tr(
+                          namedArgs: {
+                            'count': '${monthlyStats?.azkarDone ?? 0}',
+                          },
+                        ),
                         Icons.wb_sunny_rounded,
                         Colors.teal,
                       ),
@@ -485,7 +499,15 @@ class _StatsView extends StatelessWidget {
   }
 
   String _getDayLabel(DateTime date) {
-    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    final days = [
+      'home_day_mon'.tr(),
+      'home_day_tue'.tr(),
+      'home_day_wed'.tr(),
+      'home_day_thu'.tr(),
+      'home_day_fri'.tr(),
+      'home_day_sat'.tr(),
+      'home_day_sun'.tr(),
+    ];
     return days[date.weekday - 1];
   }
 
@@ -511,7 +533,7 @@ class _StatsView extends StatelessWidget {
     if (state.dateStats == null) {
       return Center(
         child: Text(
-          'Loading stats...',
+          'stats_loading'.tr(),
           style: TextStyle(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
@@ -538,7 +560,7 @@ class _StatsView extends StatelessWidget {
             const SizedBox(width: 8),
             Flexible(
               child: Text(
-                'Stats for $formattedDate',
+                'stats_for_date'.tr(namedArgs: {'date': formattedDate}),
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurface,
                   fontSize: 16,
@@ -552,35 +574,35 @@ class _StatsView extends StatelessWidget {
         const SizedBox(height: 16),
         _buildDateStatRow(
           context,
-          'Hassanat Earned',
+          'stats_hassanat_earned'.tr(),
           '${dateStats.hassanat}',
           Icons.star,
           Colors.amber,
         ),
         _buildDateStatRow(
           context,
-          'Reading Time',
-          '${dateStats.readingTimeMinutes.toInt()} min',
+          'stats_reading_time'.tr(),
+          '${dateStats.readingTimeMinutes.toInt()} ${'common_min'.tr()}',
           Icons.access_time,
           Colors.blue,
         ),
         _buildDateStatRow(
           context,
-          'Listening Time',
-          '${dateStats.listeningMinutes} min',
+          'stats_listening_time'.tr(),
+          '${dateStats.listeningMinutes} ${'common_m'.tr()}',
           Icons.headphones,
           Colors.purple,
         ),
         _buildDateStatRow(
           context,
-          'Surahs Completed',
+          'stats_surahs_completed'.tr(),
           '${dateStats.surahsCompleted}',
           Icons.menu_book,
           Colors.green,
         ),
         _buildDateStatRow(
           context,
-          'Challenges Done',
+          'stats_challenges_done'.tr(),
           '${dateStats.dailyChallengesCompleted}',
           Icons.check_circle,
           Colors.orange,
