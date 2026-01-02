@@ -2,11 +2,12 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
-import 'package:furqan/features/home/presentation/widgets/app_bar.dart';
-import 'package:lottie/lottie.dart';
+import 'package:gap/gap.dart';
 
 class ConnectivityWrapper extends StatefulWidget {
   final Widget child;
@@ -27,11 +28,15 @@ class _ConnectivityWrapperState extends State<ConnectivityWrapper> {
   }
 
   Future<void> _checkConnection() async {
+    if (!mounted) return;
     setState(() {
       _isLoading = true;
     });
+
     try {
-      final result = await InternetAddress.lookup('google.com');
+      final result = await InternetAddress.lookup(
+        'google.com',
+      ).timeout(const Duration(seconds: 5));
       if (result.isNotEmpty && result[0].rawAddress.isNotEmpty) {
         if (mounted) {
           setState(() {
@@ -39,91 +44,146 @@ class _ConnectivityWrapperState extends State<ConnectivityWrapper> {
             _isLoading = false;
           });
         }
+      } else {
+        _setDisconnected();
       }
-    } on SocketException catch (_) {
-      if (mounted) {
-        setState(() {
-          _hasInternet = false;
-          _isLoading = false;
-        });
-      }
+    } catch (_) {
+      _setDisconnected();
+    }
+  }
+
+  void _setDisconnected() {
+    if (mounted) {
+      setState(() {
+        _hasInternet = false;
+        _isLoading = false;
+      });
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.watch<ThemeCubit>().isDarkMood();
     if (_isLoading) {
-      // You might want to show a splash screen or loading indicator here
-      // For now, we just show the child (optimistic) or a loader
+      // Optimistically show child to avoid flickers if connection is fast
+      // But we could show a loader if it takes too long
       return widget.child;
-      // Or return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     if (!_hasInternet) {
-      return Stack(
+      return _buildNoInternetUI();
+    }
+
+    return widget.child;
+  }
+
+  Widget _buildNoInternetUI() {
+    final isDark = context.watch<ThemeCubit>().isDarkMood();
+    final textColor = isDark ? Colors.white : Colors.blueGrey.shade900;
+
+    return Scaffold(
+      body: Stack(
         children: [
-          Positioned.fill(
-            child: Stack(
-              children: [
-                // Lottie animation
-                Positioned.fill(
-                  child: Lottie.asset(
-                    isDark
-                        ? 'assets/lottie/Background_shooting_star.json'
-                        : 'assets/lottie/Clouds.json',
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                // Blur overlay
-                Positioned.fill(
-                  child: ClipRect(
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                      child: Container(color: Colors.transparent),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Scaffold(
-            appBar: const ModernAppBar(),
-            body: Center(
+          const Positioned.fill(child: AnimatedBackground()),
+          SafeArea(
+            child: Center(
               child: Padding(
-                padding: const EdgeInsets.all(24.0),
+                padding: const EdgeInsets.symmetric(horizontal: 40),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.wifi_off, size: 64, color: Colors.grey),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'No Internet Connection',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
+                    Container(
+                      padding: const EdgeInsets.all(32),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.05)
+                            : Colors.black.withValues(alpha: 0.03),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.1)
+                              : Colors.black12,
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.wifi_off_rounded,
+                        size: 80,
+                        color: isDark
+                            ? const Color(0xFFCFB53B)
+                            : const Color(0xFF059669),
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Please check your internet connection and try again.',
+                    const Gap(40),
+                    Text(
+                      'no_internet_title'.tr(),
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        color: textColor,
+                        letterSpacing: -0.5,
+                      ),
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.grey),
                     ),
-                    const SizedBox(height: 24),
-                    ElevatedButton(
-                      onPressed: _checkConnection,
-                      child: const Text('Retry'),
+                    const Gap(16),
+                    Text(
+                      'no_internet_desc'.tr(),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: textColor.withValues(alpha: 0.6),
+                        height: 1.5,
+                      ),
                     ),
+                    const Gap(48),
+                    _buildRetryButton(isDark),
                   ],
                 ),
               ),
             ),
           ),
         ],
-      );
-    }
+      ),
+    );
+  }
 
-    return widget.child;
+  Widget _buildRetryButton(bool isDark) {
+    final primaryColor = isDark
+        ? const Color(0xFFCFB53B)
+        : const Color(0xFF059669);
+
+    return GestureDetector(
+      onTap: _checkConnection,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 16),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [primaryColor, primaryColor.withValues(alpha: 0.8)],
+          ),
+          borderRadius: BorderRadius.circular(30),
+          boxShadow: [
+            BoxShadow(
+              color: primaryColor.withValues(alpha: 0.3),
+              blurRadius: 20,
+              offset: const Offset(0, 10),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.refresh_rounded, color: Colors.white),
+            const Gap(12),
+            Text(
+              'retry'.tr(),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
