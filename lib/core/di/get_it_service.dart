@@ -17,6 +17,10 @@ import 'package:furqan/core/dumb/reading/domain/repo/use_cases/get_all_surah_met
 import 'package:furqan/core/dumb/reading/domain/repo/use_cases/get_surah_use_case.dart';
 import 'package:furqan/core/dumb/reading/domain/repo/use_cases/get_verse_audio_usecase.dart';
 import 'package:furqan/core/dumb/reading/domain/repo/use_cases/toggle_verse_like_usecase.dart';
+import 'package:furqan/features/tafsir/data/datasources/tafsir_local_data_source.dart';
+import 'package:furqan/features/tafsir/data/repositories/tafsir_repository_impl.dart';
+import 'package:furqan/features/tafsir/domain/repositories/tafsir_repository.dart';
+import 'package:furqan/features/tafsir/presentation/cubit/tafsir_cubit.dart';
 import 'package:furqan/core/dumb/reading/presentation/cubit/reading_cubit.dart'
     as new_reading;
 import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_cubit.dart';
@@ -203,6 +207,20 @@ Future<void> init() async {
   sl.registerLazySingleton<PrayerTimesCubit>(() => PrayerTimesCubit());
   sl.registerLazySingleton<StatsCubit>(() => StatsCubit(sl<StatsRepository>()));
   sl.registerFactory<HomeCubit>(() => HomeCubit(sl<HomeRepository>()));
+
+  // Tafsir Feature
+  sl.registerLazySingleton<TafsirLocalDataSource>(
+    () => TafsirLocalDataSourceImpl(),
+  );
+  sl.registerLazySingleton<TafsirRepository>(
+    () => TafsirRepositoryImpl(
+      localDataSource: sl<TafsirLocalDataSource>(),
+      readingLocalDataSource: sl<ReadingLocalDataSource>(),
+    ),
+  );
+  sl.registerFactory<TafsirCubit>(
+    () => TafsirCubit(repository: sl<TafsirRepository>()),
+  );
 }
 
 Future<void> setupLocator() async {
