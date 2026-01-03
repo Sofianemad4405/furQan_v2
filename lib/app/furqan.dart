@@ -5,7 +5,6 @@ import 'package:furqan/app/root_page.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/themes/theme_system.dart';
-import 'package:furqan/core/widgets/connectivity_wrapper.dart';
 import 'package:furqan/features/auth/data/models/user_data.dart';
 import 'package:furqan/features/auth/presentation/screens/auth_screen.dart';
 import 'package:get/get_navigation/src/root/get_material_app.dart';
@@ -59,19 +58,17 @@ class _FurqanState extends State<Furqan> {
               theme: QuranAppTheme.lightTheme(lang),
               darkTheme: QuranAppTheme.darkTheme(lang),
               themeMode: themeState,
-              home: ConnectivityWrapper(
-                child: _showSplash
-                    ? SplashScreen(
-                        onComplete: () {
-                          setState(() {
-                            _showSplash = false;
-                          });
-                        },
-                      )
-                    : _isLoggedIn
-                    ? RootPage(onLogout: _handleLogout)
-                    : AuthScreen(onAuthComplete: _handleAuthComplete),
-              ),
+              home: _showSplash
+                  ? SplashScreen(
+                      onComplete: () {
+                        setState(() {
+                          _showSplash = false;
+                        });
+                      },
+                    )
+                  : _isLoggedIn
+                  ? RootPage(onLogout: _handleLogout)
+                  : AuthScreen(onAuthComplete: _handleAuthComplete),
             );
           },
         );

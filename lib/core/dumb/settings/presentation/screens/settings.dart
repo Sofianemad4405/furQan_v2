@@ -307,9 +307,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         );
       }
-
-      // Re-load to ensure list is accurate
-      await _loadDownloadedVerses();
     } catch (e) {
       log('Error removing downloaded verse: $e');
     }

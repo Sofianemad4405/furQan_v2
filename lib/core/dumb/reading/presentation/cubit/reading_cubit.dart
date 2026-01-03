@@ -61,8 +61,13 @@ class ReadingCubit extends Cubit<ReadingState> {
       );
     } catch (e) {
       dev.log('🔴 Error loading surah: $e');
+      String errorMessage = 'errors_general';
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('network_error')) {
+        errorMessage = 'errors_network';
+      }
       emit(
-        state.copyWith(status: ReadingStatus.error, errorMessage: e.toString()),
+        state.copyWith(status: ReadingStatus.error, errorMessage: errorMessage),
       );
     }
   }

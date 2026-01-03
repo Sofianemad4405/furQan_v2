@@ -26,11 +26,13 @@ class ChatCubit extends Cubit<ChatState> {
 
       emit(ChatCreated(chatId!));
     } catch (e) {
-      emit(
-        ChatError(
-          'chat.errors.createFailed'.tr(namedArgs: {'error': e.toString()}),
-        ),
-      );
+      log('🔴 Error creating chat: $e');
+      String errorMessage = 'chat.errors.createFailed';
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('network_error')) {
+        errorMessage = 'errors_network';
+      }
+      emit(ChatError(errorMessage.tr()));
     }
   }
 
@@ -52,12 +54,13 @@ class ChatCubit extends Cubit<ChatState> {
 
       emit(ChatMessagesLoaded(messages));
     } catch (e) {
-      emit(
-        ChatError(
-          'chat.errors.loadFailed'.tr(namedArgs: {'error': e.toString()}),
-        ),
-      );
-      throw Exception(e.toString());
+      log('🔴 Error loading messages: $e');
+      String errorMessage = 'chat.errors.loadFailed';
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('network_error')) {
+        errorMessage = 'errors_network';
+      }
+      emit(ChatError(errorMessage.tr()));
     }
   }
 
@@ -105,12 +108,13 @@ class ChatCubit extends Cubit<ChatState> {
 
       emit(ChatMessageSentSuccess(updatedMessages));
     } catch (e) {
-      log(e.toString());
-      emit(
-        ChatError(
-          'chat.errors.sendFailed'.tr(namedArgs: {'error': e.toString()}),
-        ),
-      );
+      log('🔴 Error sending message: $e');
+      String errorMessage = 'chat.errors.sendFailed';
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('network_error')) {
+        errorMessage = 'errors_network';
+      }
+      emit(ChatError(errorMessage.tr()));
     }
   }
 

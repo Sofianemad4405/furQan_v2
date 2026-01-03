@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gap/gap.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
@@ -224,9 +225,62 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
             }
             if (state.error != null) {
               return Center(
-                child: Text(
-                  state.error!,
-                  style: const TextStyle(color: Colors.red),
+                child: Padding(
+                  padding: const EdgeInsets.all(32.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(24),
+                        decoration: BoxDecoration(
+                          color: Colors.red.withOpacity(0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.error_outline_rounded,
+                          size: 64,
+                          color: Colors.redAccent,
+                        ),
+                      ),
+                      const Gap(24),
+                      Text(
+                        state.error!.tr(),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          color: textColor.withOpacity(0.9),
+                        ),
+                      ),
+                      const Gap(12),
+                      Text(
+                        'errors_try_again'.tr(),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 14, color: subTextColor),
+                      ),
+                      const Gap(32),
+                      ElevatedButton.icon(
+                        onPressed: () {
+                          context.read<HomeCubit>().loadHome();
+                          _fetchPrayerTimes();
+                        },
+                        icon: const Icon(Icons.refresh_rounded),
+                        label: Text('common_retry'.tr()),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF059669),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 32,
+                            vertical: 16,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          elevation: 0,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               );
             }

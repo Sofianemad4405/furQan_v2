@@ -27,7 +27,13 @@ class HomeCubit extends Cubit<HomeState> {
         ),
       );
     } catch (e) {
-      emit(state.copyWith(isLoading: false, error: e.toString()));
+      log('🔴 Error loading home: $e');
+      String errorMessage = 'errors_general';
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('network_error')) {
+        errorMessage = 'errors_network';
+      }
+      emit(state.copyWith(isLoading: false, error: errorMessage));
     }
   }
 
@@ -39,7 +45,13 @@ class HomeCubit extends Cubit<HomeState> {
       await _repo.applyUserActivity(type: type, amount: amount);
       await loadHome(); // refresh from source of truth
     } catch (e) {
-      emit(state.copyWith(error: e.toString()));
+      log('🔴 Error applying activity: $e');
+      String errorMessage = 'errors_general';
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('network_error')) {
+        errorMessage = 'errors_network';
+      }
+      emit(state.copyWith(error: errorMessage));
     }
   }
 

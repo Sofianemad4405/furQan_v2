@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/local/reading_local_data_source_impl.dart';
 import 'package:furqan/core/dumb/reading/domain/entities/surah_meta.dart';
 import 'package:furqan/core/dumb/reading/presentation/widgets/sheets/surah_selection_sheet.dart';
+import 'package:furqan/core/widgets/offline_action_dialog.dart';
 
 class ListeningSessionScreen extends StatefulWidget {
   /// Surah number (1-114)
@@ -291,9 +292,16 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Failed to load audio: $e')));
+        OfflineActionDialog.show(
+          onRetry: () => _loadAudio(),
+          onGoToDownloads: () {
+            // Navigate to Settings - Downloaded tab
+            // This usually depends on how your app structure is
+            // For now, let's assume we can navigate to settings via a specific route or popping back
+            // But better: use Get.to or similar if available
+            // Navigator.of(context).pushNamed('/settings'); // Example
+          },
+        );
       }
     }
   }

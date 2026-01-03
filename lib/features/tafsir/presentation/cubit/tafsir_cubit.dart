@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/models/tafsir_models.dart';
 import '../../domain/repositories/tafsir_repository.dart';
@@ -14,7 +15,13 @@ class TafsirCubit extends Cubit<TafsirState> {
       final collections = await repository.getTafsirCollections();
       emit(TafsirCollectionsLoaded(collections));
     } catch (e) {
-      emit(TafsirError(e.toString()));
+      log('🔴 Error loading tafsir collections: $e');
+      String errorMessage = 'errors_general';
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('network_error')) {
+        errorMessage = 'errors_network';
+      }
+      emit(TafsirError(errorMessage));
     }
   }
 
@@ -24,7 +31,13 @@ class TafsirCubit extends Cubit<TafsirState> {
       final groupedSurahs = await repository.getGroupedSurahs(collection);
       emit(TafsirSurahsLoaded(collection, groupedSurahs));
     } catch (e) {
-      emit(TafsirError(e.toString()));
+      log('🔴 Error selecting tafsir collection: $e');
+      String errorMessage = 'errors_general';
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('network_error')) {
+        errorMessage = 'errors_network';
+      }
+      emit(TafsirError(errorMessage));
     }
   }
 

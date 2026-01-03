@@ -86,11 +86,12 @@ class AuthCubit extends Cubit<AuthState> {
       emit(GoogleAuthSuccess(authResponse: authResponse));
     } catch (e, stackTrace) {
       log('Google Sign In Failed', error: e, stackTrace: stackTrace);
-      emit(
-        GoogleAuthError(
-          'Sign in failed: ${e.toString().replaceAll('Exception:', '')}',
-        ),
-      );
+      String errorMessage = 'auth_try_again';
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('network_error')) {
+        errorMessage = 'errors_network';
+      }
+      emit(GoogleAuthError(errorMessage));
     }
   }
 
@@ -150,9 +151,13 @@ class AuthCubit extends Cubit<AuthState> {
       log(e.toString());
       emit(SignUpError(e.message));
     } catch (e) {
-      final message = "error while signing up ${e.toString()}";
-      log(message);
-      emit(SignUpError(message));
+      log('🔴 Error signing up: $e');
+      String errorMessage = 'errors_general';
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('network_error')) {
+        errorMessage = 'errors_network';
+      }
+      emit(SignUpError(errorMessage));
     }
   }
 
@@ -178,6 +183,14 @@ class AuthCubit extends Cubit<AuthState> {
     } on AuthApiException catch (e) {
       log(e.toString());
       emit(SignInError(e.message));
+    } catch (e) {
+      log('🔴 Error signing in: $e');
+      String errorMessage = 'auth_try_again';
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('network_error')) {
+        errorMessage = 'errors_network';
+      }
+      emit(SignInError(errorMessage));
     }
   }
 
@@ -187,7 +200,13 @@ class AuthCubit extends Cubit<AuthState> {
       await supabase.auth.signInWithOtp(email: email);
       emit(SignInOtpSuccess());
     } on Exception catch (e) {
-      emit(SignInOtpError(e.toString()));
+      log('🔴 Error signing in with OTP: $e');
+      String errorMessage = 'auth_try_again';
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('network_error')) {
+        errorMessage = 'errors_network';
+      }
+      emit(SignInOtpError(errorMessage));
     }
   }
 

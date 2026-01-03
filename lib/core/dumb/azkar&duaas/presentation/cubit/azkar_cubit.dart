@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/dumb/azkar&duaas/domain/entities/azkar_category_entity.dart';
@@ -20,7 +21,13 @@ class AzkarCubit extends Cubit<AzkarState> {
       final categories = await repository.getCategories(locale: locale);
       emit(AzkarCategoriesLoaded(categories: categories));
     } catch (e) {
-      emit(AzkarError(message: e.toString()));
+      log('🔴 Error loading azkar categories: $e');
+      String errorMessage = 'errors_general';
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('network_error')) {
+        errorMessage = 'errors_network';
+      }
+      emit(AzkarError(message: errorMessage));
     }
   }
 
@@ -40,9 +47,15 @@ class AzkarCubit extends Cubit<AzkarState> {
       );
       emit(AzkarItemsLoaded(category: category, items: items));
     } catch (e) {
+      log('🔴 Error loading azkar items: $e');
+      String errorMessage = 'errors_general';
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('network_error')) {
+        errorMessage = 'errors_network';
+      }
       emit(
         AzkarError(
-          message: e.toString(),
+          message: errorMessage,
           previousState: AzkarCategoriesLoaded(
             categories: await repository.getCategories(locale: locale),
           ),
