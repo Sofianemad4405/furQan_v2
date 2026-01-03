@@ -24,8 +24,13 @@ class UserProgressCubit extends Cubit<UserProgressState> {
       emit(UserProgressState(progress: progress));
       _initRealtime(progress.userId);
     } catch (e) {
-      log("koko ${e.toString()}");
-      emit(UserProgressState(error: e.toString()));
+      log('🔴 Error loading user progress: $e');
+      String errorMessage = 'errors_general';
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('network_error')) {
+        errorMessage = 'errors_network';
+      }
+      emit(UserProgressState(error: errorMessage));
     }
   }
 

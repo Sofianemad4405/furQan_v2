@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/dumb/settings/data/repos/preferences_settings_repo.dart';
@@ -24,20 +25,46 @@ class SettingsCubit extends Cubit<SettingsState> {
         state.copyWith(isLoading: false, profile: profile, preferences: prefs),
       );
     } catch (e) {
-      emit(state.copyWith(isLoading: false, error: e.toString()));
+      log('🔴 Error loading settings: $e');
+      String errorMessage = 'errors_general';
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('network_error')) {
+        errorMessage = 'errors_network';
+      }
+      emit(state.copyWith(isLoading: false, error: errorMessage));
     }
   }
 
   // -------- Profile (Server) --------
   Future<void> updateProfile({String? name, String? email}) async {
-    await _profileRepo.updateProfile(name: name, email: email);
-    await loadSettings();
+    try {
+      await _profileRepo.updateProfile(name: name, email: email);
+      await loadSettings();
+    } catch (e) {
+      log('🔴 Error updating profile: $e');
+      String errorMessage = 'errors_general';
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('network_error')) {
+        errorMessage = 'errors_network';
+      }
+      emit(state.copyWith(error: errorMessage));
+    }
   }
 
   Future<void> uploadAvatar({required String filePath}) async {
-    final userId = supabase.auth.currentUser!.id;
-    await _profileRepo.uploadProfileImage(userId: userId, filePath: filePath);
-    await loadSettings();
+    try {
+      final userId = supabase.auth.currentUser!.id;
+      await _profileRepo.uploadProfileImage(userId: userId, filePath: filePath);
+      await loadSettings();
+    } catch (e) {
+      log('🔴 Error uploading avatar: $e');
+      String errorMessage = 'errors_general';
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('network_error')) {
+        errorMessage = 'errors_network';
+      }
+      emit(state.copyWith(error: errorMessage));
+    }
   }
 
   // -------- Preferences (Local) --------

@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:furqan/core/di/get_it_service.dart';
@@ -28,7 +29,13 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
       );
       emit(PrayerTimesLoaded(prayerResponseEntity: response));
     } catch (e) {
-      emit(PrayerTimesError(error: e.toString()));
+      log('🔴 Error getting prayer timings: $e');
+      String errorMessage = 'errors_general';
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('network_error')) {
+        errorMessage = 'errors_network';
+      }
+      emit(PrayerTimesError(error: errorMessage));
     }
   }
 
@@ -47,8 +54,14 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
       emit(PrayerTimesLoaded(prayerResponseEntity: response));
       return response;
     } catch (e) {
-      emit(PrayerTimesError(error: e.toString()));
-      throw Exception(e.toString());
+      log('🔴 Error getting prayer response entity: $e');
+      String errorMessage = 'errors_general';
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('network_error')) {
+        errorMessage = 'errors_network';
+      }
+      emit(PrayerTimesError(error: errorMessage));
+      throw Exception(errorMessage);
     }
   }
 }

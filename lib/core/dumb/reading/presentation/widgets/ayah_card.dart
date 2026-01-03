@@ -17,6 +17,7 @@ import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_state.dart';
 import 'package:furqan/features/reading/domain/entities/tafsir_provider_entity.dart';
 import 'package:furqan/features/reading/domain/reading_repo.dart';
+import 'package:furqan/core/widgets/offline_action_dialog.dart';
 import 'package:gap/gap.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:just_audio/just_audio.dart';
@@ -161,6 +162,12 @@ class _AyahCardState extends State<AyahCard> {
           _isDownloading = false;
           _isDownloaded = false;
         });
+        OfflineActionDialog.show(
+          onRetry: () => _downloadAudio(),
+          onGoToDownloads: () {
+            // Navigate to Settings - Downloaded tab
+          },
+        );
       }
     }
   }
