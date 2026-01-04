@@ -92,10 +92,10 @@ class ChatCubit extends Cubit<ChatState> {
       emit(ChatSendingMessage(messagesWithUserMsg));
 
       // Send message to backend and get assistant's reply
-      final String reply = await repo.sendMessage(
-        chatId: chatId!,
-        userMessage: messageText,
-      );
+      // final String reply = await repo.sendMessage(
+      //   chatId: chatId!,
+      //   userMessage: messageText,
+      // );
 
       // If this is the first message, generate and set the chat title
       // Do this in parallel with loading messages for better UX
