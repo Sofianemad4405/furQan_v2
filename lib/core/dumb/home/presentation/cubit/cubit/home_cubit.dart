@@ -28,12 +28,21 @@ class HomeCubit extends Cubit<HomeState> {
       );
     } catch (e) {
       log('🔴 Error loading home: $e');
-      String errorMessage = 'errors_general';
+      String? errorMessage;
       if (e.toString().contains('SocketException') ||
           e.toString().contains('network_error')) {
         errorMessage = 'errors_network';
+      } else {
+        errorMessage = 'errors_general';
       }
-      emit(state.copyWith(isLoading: false, error: errorMessage));
+      // Don't emit error if we already have data (keep old data)
+      // Only emit error if it's the first load and it failed
+      emit(
+        state.copyWith(
+          isLoading: false,
+          error: state.userDailyProgress == null ? errorMessage : null,
+        ),
+      );
     }
   }
 

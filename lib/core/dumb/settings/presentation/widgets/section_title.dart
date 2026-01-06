@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 class SectionTitle extends StatelessWidget {
@@ -8,14 +9,18 @@ class SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isArabic = context.locale.languageCode == 'ar';
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12, left: 4),
+      padding: isArabic
+          ? const EdgeInsets.only(bottom: 12, right: 4)
+          : const EdgeInsets.only(bottom: 12, left: 4),
       child: Text(
         title,
         style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.bold,
           letterSpacing: 1.5,
+          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
           color: color,
         ),
       ),

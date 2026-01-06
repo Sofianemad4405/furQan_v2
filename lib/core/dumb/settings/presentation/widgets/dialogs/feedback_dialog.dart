@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/dumb/settings/presentation/widgets/dialogs/dialog_helpers.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -14,7 +15,7 @@ void showFeedbackDialog(BuildContext context, bool isDark) {
       builder: (context, setState) => buildBottomSheetContainer(
         ctx,
         isDark,
-        "Send Feedback",
+        "settings_feedback_title".tr(),
         Column(
           children: [
             Wrap(
@@ -24,28 +25,31 @@ void showFeedbackDialog(BuildContext context, bool isDark) {
                 GestureDetector(
                   onTap: () => setState(() => selectedType = 'Bug Report'),
                   child: buildChip(
-                    "Bug Report",
+                    "settings_feedback_bug".tr(),
                     Icons.bug_report_rounded,
                     selectedType == 'Bug Report',
                     isDark,
+                    context,
                   ),
                 ),
                 GestureDetector(
                   onTap: () => setState(() => selectedType = 'Feature'),
                   child: buildChip(
-                    "Feature",
+                    "settings_feedback_feature".tr(),
                     Icons.lightbulb_outline,
                     selectedType == 'Feature',
                     isDark,
+                    context,
                   ),
                 ),
                 GestureDetector(
                   onTap: () => setState(() => selectedType = 'Other'),
                   child: buildChip(
-                    "Other",
+                    "settings_feedback_other".tr(),
                     Icons.chat_bubble_outline,
                     selectedType == 'Other',
                     isDark,
+                    context,
                   ),
                 ),
               ],
@@ -54,11 +58,19 @@ void showFeedbackDialog(BuildContext context, bool isDark) {
             TextField(
               controller: messageController,
               maxLines: 4,
-              style: TextStyle(color: isDark ? Colors.white : Colors.black87),
+              style: TextStyle(
+                color: isDark ? Colors.white : Colors.black87,
+                fontFamily: context.locale.languageCode == 'ar'
+                    ? 'IBM Plex Sans Arabic'
+                    : null,
+              ),
               decoration: InputDecoration(
-                hintText: "Tell us more...",
+                hintText: "settings_feedback_hint".tr(),
                 hintStyle: TextStyle(
                   color: isDark ? Colors.white30 : Colors.black38,
+                  fontFamily: context.locale.languageCode == 'ar'
+                      ? 'IBM Plex Sans Arabic'
+                      : null,
                 ),
                 filled: true,
                 fillColor: isDark
@@ -76,7 +88,9 @@ void showFeedbackDialog(BuildContext context, bool isDark) {
               child: ElevatedButton(
                 onPressed: () async {
                   final subject = Uri.encodeComponent(
-                    '[$selectedType] FurQan App Feedback',
+                    'settings_feedback_email_subject'.tr(
+                      namedArgs: {'type': selectedType},
+                    ),
                   );
                   final body = Uri.encodeComponent(messageController.text);
                   final emailUri = Uri.parse(
@@ -92,7 +106,14 @@ void showFeedbackDialog(BuildContext context, bool isDark) {
                   if (ctx.mounted) Navigator.pop(ctx);
                 },
                 style: getButtonStyle(),
-                child: const Text("Submit Feedback"),
+                child: Text(
+                  "settings_feedback_submit".tr(),
+                  style: TextStyle(
+                    fontFamily: context.locale.languageCode == 'ar'
+                        ? 'IBM Plex Sans Arabic'
+                        : null,
+                  ),
+                ),
               ),
             ),
           ],

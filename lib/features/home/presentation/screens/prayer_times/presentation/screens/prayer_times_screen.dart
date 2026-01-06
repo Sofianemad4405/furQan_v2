@@ -277,7 +277,68 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               return const Center(child: CircularProgressIndicator());
             }
             if (state is PrayerTimesError) {
-              return Center(child: Text(state.error));
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(32.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(24),
+                        decoration: BoxDecoration(
+                          color: Colors.red.withOpacity(0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.wifi_off_rounded,
+                          size: 64,
+                          color: Colors.redAccent,
+                        ),
+                      ),
+                      const Gap(24),
+                      Text(
+                        'errors_network'.tr(),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          color: isDark ? Colors.white : Colors.black87,
+                        ),
+                      ),
+                      const Gap(12),
+                      Text(
+                        'errors_try_again'.tr(),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: isDark ? Colors.white60 : Colors.black54,
+                        ),
+                      ),
+                      const Gap(32),
+                      ElevatedButton.icon(
+                        onPressed: () {
+                          _loadCoordinates();
+                          _loadAddress();
+                          _loadPrayerTimes();
+                        },
+                        icon: const Icon(Icons.refresh_rounded),
+                        label: Text('common_retry'.tr()),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF059669),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 32,
+                            vertical: 16,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
             }
             if (state is PrayerTimesLoaded) {
               // If location is not available, show only the location card centered

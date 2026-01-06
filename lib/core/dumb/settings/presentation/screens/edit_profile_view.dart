@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/di/get_it_service.dart';
@@ -9,6 +10,7 @@ import 'package:furqan/core/dumb/settings/presentation/widgets/text_field.dart';
 import 'package:furqan/core/dumb/settings/presentation/widgets/edit_stat.dart';
 import 'package:furqan/core/dumb/settings/presentation/widgets/avatar_upload.dart';
 import 'package:furqan/core/services/prefs.dart';
+import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:image_picker/image_picker.dart';
 
 class EditProfileView extends StatefulWidget {
@@ -126,11 +128,18 @@ class _EditProfileViewState extends State<EditProfileView>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Row(
+            content: Row(
               children: [
-                Icon(Icons.check_circle, color: Colors.white),
-                SizedBox(width: 12),
-                Text('Profile image updated!'),
+                const Icon(Icons.check_circle, color: Colors.white),
+                const SizedBox(width: 12),
+                Text(
+                  'success_updated'.tr(),
+                  style: TextStyle(
+                    fontFamily: context.locale.languageCode == 'ar'
+                        ? 'IBM Plex Sans Arabic'
+                        : null,
+                  ),
+                ),
               ],
             ),
             backgroundColor: const Color(0xFF10B981),
@@ -145,7 +154,7 @@ class _EditProfileViewState extends State<EditProfileView>
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Failed to upload image: $e')));
+        ).showSnackBar(SnackBar(content: Text('common_error'.tr() + ': $e')));
       }
     } finally {
       if (mounted) {
@@ -177,11 +186,18 @@ class _EditProfileViewState extends State<EditProfileView>
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: const Row(
+              content: Row(
                 children: [
-                  Icon(Icons.check_circle, color: Colors.white),
-                  SizedBox(width: 12),
-                  Text('Profile updated successfully!'),
+                  const Icon(Icons.check_circle, color: Colors.white),
+                  const SizedBox(width: 12),
+                  Text(
+                    'success_updated'.tr(),
+                    style: TextStyle(
+                      fontFamily: context.locale.languageCode == 'ar'
+                          ? 'IBM Plex Sans Arabic'
+                          : null,
+                    ),
+                  ),
                 ],
               ),
               backgroundColor: const Color(0xFF10B981),
@@ -198,9 +214,9 @@ class _EditProfileViewState extends State<EditProfileView>
       } catch (e) {
         if (mounted) {
           log(e.toString());
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Failed to update profile: $e')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('common_error'.tr() + ': $e')));
         }
       } finally {
         if (mounted) {
@@ -223,6 +239,7 @@ class _EditProfileViewState extends State<EditProfileView>
 
   @override
   Widget build(BuildContext context) {
+    final isArabic = context.locale.languageCode == 'ar';
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
@@ -252,10 +269,11 @@ class _EditProfileViewState extends State<EditProfileView>
                       ),
                       const SizedBox(width: 16),
                       Text(
-                        "Edit Profile",
+                        "profile_edit_profile".tr(),
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
+                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                           color: widget.textColor,
                         ),
                       ),
@@ -278,7 +296,7 @@ class _EditProfileViewState extends State<EditProfileView>
                           height: 100,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: Colors.black.withOpacity(0.5),
+                            color: Colors.black.withValues(alpha: 0.5),
                           ),
                           child: const Center(
                             child: CircularProgressIndicator(
@@ -294,7 +312,7 @@ class _EditProfileViewState extends State<EditProfileView>
 
                   // Fields with controllers
                   FTextField(
-                    label: "Name",
+                    label: "profile_name".tr(),
                     initialValue: _nameController.text,
                     isDark: widget.isDark,
                     borderColor: widget.borderColor,
@@ -305,7 +323,7 @@ class _EditProfileViewState extends State<EditProfileView>
                   ),
                   const SizedBox(height: 16),
                   FTextField(
-                    label: "Email",
+                    label: "profile_email".tr(),
                     initialValue: _emailController.text,
                     isDark: widget.isDark,
                     borderColor: widget.borderColor,
@@ -323,8 +341,8 @@ class _EditProfileViewState extends State<EditProfileView>
                       Expanded(
                         child: EditStat(
                           icon: Icons.star_rounded,
-                          value: widget.hasanat.toString(),
-                          label: "Hasanat",
+                          value: localizeNumber(widget.hasanat, context),
+                          label: "stats_hasanat".tr(),
                           color: Colors.amber,
                           isDark: widget.isDark,
                           bgColor: widget.cardColor,
@@ -334,8 +352,8 @@ class _EditProfileViewState extends State<EditProfileView>
                       Expanded(
                         child: EditStat(
                           icon: Icons.local_fire_department_rounded,
-                          value: widget.streak.toString(),
-                          label: "Streak",
+                          value: localizeNumber(widget.streak, context),
+                          label: "home_your_streak".tr(),
                           color: Colors.orange,
                           isDark: widget.isDark,
                           bgColor: widget.cardColor,
@@ -345,8 +363,8 @@ class _EditProfileViewState extends State<EditProfileView>
                       Expanded(
                         child: EditStat(
                           icon: Icons.menu_book_rounded,
-                          value: widget.surahs.toString(),
-                          label: "Surahs",
+                          value: localizeNumber(widget.surahs, context),
+                          label: "stats_surahs".tr(),
                           color: Colors.blue,
                           isDark: widget.isDark,
                           bgColor: widget.cardColor,
@@ -370,8 +388,13 @@ class _EditProfileViewState extends State<EditProfileView>
                             ),
                           ),
                           child: Text(
-                            "Cancel",
-                            style: TextStyle(color: widget.subTextColor),
+                            "common_cancel".tr(),
+                            style: TextStyle(
+                              color: widget.subTextColor,
+                              fontFamily: isArabic
+                                  ? 'IBM Plex Sans Arabic'
+                                  : null,
+                            ),
                           ),
                         ),
                       ),
@@ -397,11 +420,14 @@ class _EditProfileViewState extends State<EditProfileView>
                                     ),
                                   ),
                                 )
-                              : const Text(
-                                  "Save",
+                              : Text(
+                                  "common_save".tr(),
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     color: Colors.white,
+                                    fontFamily: isArabic
+                                        ? 'IBM Plex Sans Arabic'
+                                        : null,
                                   ),
                                 ),
                         ),

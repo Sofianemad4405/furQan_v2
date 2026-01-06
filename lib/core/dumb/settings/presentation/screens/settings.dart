@@ -15,6 +15,7 @@ import 'package:furqan/core/dumb/settings/presentation/screens/edit_profile_view
 import 'package:furqan/core/dumb/settings/presentation/widgets/downloaded_ayah_card.dart';
 import 'package:furqan/core/dumb/settings/presentation/widgets/islamic_ayah_card.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:furqan/core/utils/localization_utils.dart';
 
 import 'package:furqan/core/dumb/settings/presentation/widgets/mini_stat.dart';
 import 'package:furqan/core/dumb/settings/presentation/widgets/tab_button.dart';
@@ -405,13 +406,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     // Determine colors based on theme passed from parent
     final isDark = context.watch<ThemeCubit>().isDarkMood();
     final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
-    final subTextColor = isDark ? Colors.blueGrey[400] : Colors.blueGrey[500];
+    final subTextColor =
+        (isDark ? Colors.blueGrey[400] : Colors.blueGrey[500]) ??
+        Colors.blueGrey;
     final cardColor = isDark
-        ? const Color(0xFF0F172A).withOpacity(0.5)
+        ? const Color(0xFF0F172A).withValues(alpha: 0.5)
         : Colors.white;
     final borderColor = isDark
-        ? Colors.white.withOpacity(0.05)
-        : Colors.black.withOpacity(0.05);
+        ? Colors.white.withValues(alpha: 0.05)
+        : Colors.black.withValues(alpha: 0.05);
+
+    final isArabic = context.locale.languageCode == 'ar';
 
     return Scaffold(
       extendBody: true,
@@ -431,6 +436,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
+                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                     color: textColor,
                   ),
                 ),
@@ -479,7 +485,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ? _buildGeneralTab(
                       isDark,
                       textColor,
-                      subTextColor!,
+                      subTextColor,
                       cardColor,
                       borderColor,
                     )
@@ -487,14 +493,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ? _buildLikedTab(
                       isDark,
                       textColor,
-                      subTextColor!,
+                      subTextColor,
                       cardColor,
                       borderColor,
                     )
                   : _buildDownloadedTab(
                       isDark,
                       textColor,
-                      subTextColor!,
+                      subTextColor,
                       cardColor,
                       borderColor,
                     ),
@@ -514,6 +520,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Color cardColor,
     Color borderColor,
   ) {
+    final isArabic = context.locale.languageCode == 'ar';
     return RefreshIndicator(
       onRefresh: _refreshData,
       child: SingleChildScrollView(
@@ -528,30 +535,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 String? name = userName;
                 int streak = 0;
                 int hasanat = 0;
-                String readingSince = 'Member since 2024';
+                String readingSince = '';
+
                 streak = userState.progress?.currentStreak ?? 0;
                 hasanat = userState.progress?.totalHassanat ?? 0;
-                // Format createdAt if available
-                // Format as "Member since Month Year" (e.g., "Member since January 2024")
-                final months = [
-                  'January',
-                  'February',
-                  'March',
-                  'April',
-                  'May',
-                  'June',
-                  'July',
-                  'August',
-                  'September',
-                  'October',
-                  'November',
-                  'December',
+
+                final monthKeys = [
+                  'month_jan',
+                  'month_feb',
+                  'month_mar',
+                  'month_apr',
+                  'month_may',
+                  'month_jun',
+                  'month_jul',
+                  'month_aug',
+                  'month_sep',
+                  'month_oct',
+                  'month_nov',
+                  'month_dec',
                 ];
                 final monthIndex =
                     (userState.progress?.createdAt.month ?? 1) - 1;
-                final month = months[monthIndex];
-                readingSince =
-                    'Member since $month ${userState.progress?.createdAt.year}';
+                final monthName = monthKeys[monthIndex].tr();
+                final year = localizeNumber(
+                  userState.progress?.createdAt.year ?? 2024,
+                  context,
+                );
+
+                readingSince = 'settings_reading_since'.tr(
+                  namedArgs: {'date': '$monthName $year'},
+                );
 
                 return GestureDetector(
                   onTap: () => _navigateToProfileEdit(
@@ -580,7 +593,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       border: Border.all(color: borderColor),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
+                          color: Colors.black.withValues(alpha: 0.05),
                           blurRadius: 10,
                         ),
                       ],
@@ -614,9 +627,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                         (name != null && name.isNotEmpty)
                                             ? name.substring(0, 1).toUpperCase()
                                             : 'U',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 24,
                                           fontWeight: FontWeight.bold,
+                                          fontFamily: isArabic
+                                              ? 'IBM Plex Sans Arabic'
+                                              : null,
                                           color: Colors.white,
                                         ),
                                       ),
@@ -629,10 +645,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    name ?? 'User',
+                                    name ?? 'common_user'.tr(),
                                     style: TextStyle(
                                       fontSize: 18,
                                       fontWeight: FontWeight.bold,
+                                      fontFamily: isArabic
+                                          ? 'IBM Plex Sans Arabic'
+                                          : null,
                                       color: textColor,
                                     ),
                                   ),
@@ -640,6 +659,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     readingSince,
                                     style: TextStyle(
                                       fontSize: 12,
+                                      fontFamily: isArabic
+                                          ? 'IBM Plex Sans Arabic'
+                                          : null,
                                       color: subTextColor,
                                     ),
                                   ),
@@ -659,7 +681,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             Expanded(
                               child: MiniStat(
                                 icon: Icons.local_fire_department_rounded,
-                                label: "$streak Days Streak",
+                                label: 'settings_streak_days'.tr(
+                                  namedArgs: {
+                                    'count': localizeNumber(streak, context),
+                                  },
+                                ),
                                 color: Colors.orange,
                                 isDark: isDark,
                               ),
@@ -668,7 +694,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             Expanded(
                               child: MiniStat(
                                 icon: Icons.star_rounded,
-                                label: "$hasanat Hasanat",
+                                label: 'settings_hasanat_count'.tr(
+                                  namedArgs: {
+                                    'count': localizeNumber(hasanat, context),
+                                  },
+                                ),
                                 color: Colors.amber,
                                 isDark: isDark,
                               ),
@@ -871,7 +901,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 'settings_app_version'.tr(),
                 style: TextStyle(
                   fontSize: 12,
-                  color: subTextColor.withOpacity(0.6),
+                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                  color: subTextColor.withValues(alpha: 0.6),
                 ),
               ),
             ),
@@ -881,7 +912,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 'settings_made_with_love'.tr(),
                 style: TextStyle(
                   fontSize: 11,
-                  color: subTextColor.withOpacity(0.5),
+                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                  color: subTextColor.withValues(alpha: 0.5),
                 ),
               ),
             ),
@@ -900,6 +932,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Color cardColor,
     Color borderColor,
   ) {
+    final isArabic = context.locale.languageCode == 'ar';
     // Show loading state
     if (_isLoadingLikedAyahs) {
       return Center(
@@ -964,20 +997,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
+                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                       color: textColor,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'settings_liked_ayahs_empty_message'.tr(),
-                    style: TextStyle(fontSize: 14, color: subTextColor),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                      color: subTextColor,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'settings_liked_ayahs_hint'.tr(),
                     style: TextStyle(
                       fontSize: 12,
-                      color: subTextColor.withOpacity(0.7),
+                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                      color: subTextColor.withValues(alpha: 0.7),
                     ),
                   ),
                 ],
@@ -1019,6 +1058,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Color cardColor,
     Color borderColor,
   ) {
+    final isArabic = context.locale.languageCode == 'ar';
     if (_isLoadingDownloaded) {
       return Center(
         child: Padding(
@@ -1073,13 +1113,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
+                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                       color: textColor,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'settings_downloaded_empty_message'.tr(),
-                    style: TextStyle(fontSize: 14, color: subTextColor),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                      color: subTextColor,
+                    ),
                   ),
                 ],
               ),

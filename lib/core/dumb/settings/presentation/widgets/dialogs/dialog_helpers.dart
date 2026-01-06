@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 Widget buildBottomSheetContainer(
@@ -31,6 +32,9 @@ Widget buildBottomSheetContainer(
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
+                    fontFamily: context.locale.languageCode == 'ar'
+                        ? 'IBM Plex Sans Arabic'
+                        : null,
                     color: isDark ? Colors.white : Colors.black,
                   ),
                   overflow: TextOverflow.ellipsis,
@@ -53,13 +57,19 @@ Widget buildBottomSheetContainer(
   );
 }
 
-Widget buildChip(String label, IconData icon, bool isActive, bool isDark) {
+Widget buildChip(
+  String label,
+  IconData icon,
+  bool isActive,
+  bool isDark,
+  BuildContext context,
+) {
   return Container(
     padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
     decoration: BoxDecoration(
       color: isActive
           ? const Color(0xFF10B981)
-          : (isDark ? Colors.white.withOpacity(0.05) : Colors.grey[100]),
+          : (isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey[100]),
       borderRadius: BorderRadius.circular(10),
     ),
     child: Row(
@@ -78,6 +88,9 @@ Widget buildChip(String label, IconData icon, bool isActive, bool isDark) {
           style: TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.bold,
+            fontFamily: context.locale.languageCode == 'ar'
+                ? 'IBM Plex Sans Arabic'
+                : null,
             color: isActive
                 ? Colors.white
                 : (isDark ? Colors.white70 : Colors.black54),

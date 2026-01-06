@@ -1,4 +1,6 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:furqan/core/utils/localization_utils.dart';
 
 class LikedTab extends StatefulWidget {
   const LikedTab({
@@ -29,6 +31,7 @@ class LikedTab extends StatefulWidget {
 class _LikedTabState extends State<LikedTab> {
   @override
   Widget build(BuildContext context) {
+    final isArabic = context.locale.languageCode == 'ar';
     if (widget.likedAyahs.isEmpty) {
       return Center(
         child: Padding(
@@ -42,16 +45,21 @@ class _LikedTabState extends State<LikedTab> {
               ),
               const SizedBox(height: 16),
               Text(
-                "No Liked Ayahs",
+                "settings_liked_ayahs_empty_title".tr(),
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
+                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                   color: widget.textColor,
                 ),
               ),
               Text(
-                "Ayahs you like will appear here.",
-                style: TextStyle(fontSize: 12, color: widget.subTextColor),
+                "settings_liked_ayahs_empty_message".tr(),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                  color: widget.subTextColor,
+                ),
               ),
             ],
           ),
@@ -71,7 +79,6 @@ class _LikedTabState extends State<LikedTab> {
             border: Border.all(color: widget.borderColor),
           ),
           child: Column(
-            // crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -82,15 +89,16 @@ class _LikedTabState extends State<LikedTab> {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF10B981).withOpacity(0.1),
+                      color: const Color(0xFF10B981).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      "${ayah['surah']} • ${ayah['ayah']}",
-                      style: const TextStyle(
+                      "${ayah['surah']} • ${localizeNumber(ayah['ayah'], context)}",
+                      style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF10B981),
+                        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                        color: const Color(0xFF10B981),
                       ),
                     ),
                   ),
@@ -123,6 +131,7 @@ class _LikedTabState extends State<LikedTab> {
                   ayah['trans'],
                   style: TextStyle(
                     fontSize: 14,
+                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                     color: widget.subTextColor,
                     height: 1.5,
                   ),
@@ -137,11 +146,12 @@ class _LikedTabState extends State<LikedTab> {
                     children: [
                       Text(
                         ayah['expanded']
-                            ? "Hide Translation"
-                            : "Show Translation",
+                            ? "settings_hide_translation".tr()
+                            : "settings_show_translation".tr(),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
+                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                           color: widget.subTextColor,
                         ),
                       ),

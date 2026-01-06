@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:ui' as ui;
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/dumb/settings/data/models/liked_ayah_display.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
+import 'package:furqan/core/utils/localization_utils.dart';
 
 class DownloadedAyahCard extends StatefulWidget {
   final LikedAyahDisplay ayah;
@@ -121,21 +124,22 @@ class _DownloadedAyahCardState extends State<DownloadedAyahCard> {
 
   @override
   Widget build(BuildContext context) {
+    final isArabic = context.locale.languageCode == 'ar';
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
         color: widget.isDark
-            ? const Color(0xFF1E293B).withOpacity(0.5)
+            ? const Color(0xFF1E293B).withValues(alpha: 0.5)
             : Colors.white,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: widget.isDark
-              ? Colors.white.withOpacity(0.05)
-              : Colors.black.withOpacity(0.05),
+              ? Colors.white.withValues(alpha: 0.05)
+              : Colors.black.withValues(alpha: 0.05),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -155,16 +159,18 @@ class _DownloadedAyahCardState extends State<DownloadedAyahCard> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF10B981).withOpacity(0.1),
+                    color: const Color(0xFF10B981).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    "${widget.ayah.surahNameAr} • ${widget.ayah.verseNumber}",
-                    style: const TextStyle(
+                    isArabic
+                        ? "${widget.ayah.surahNameAr} • ${localizeNumber(widget.ayah.verseNumber, context)}"
+                        : "${widget.ayah.surahName} • ${widget.ayah.verseNumber}",
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF10B981),
-                      fontFamily: 'Amiri',
+                      color: const Color(0xFF10B981),
+                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : 'Amiri',
                     ),
                   ),
                 ),
@@ -192,7 +198,9 @@ class _DownloadedAyahCardState extends State<DownloadedAyahCard> {
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF10B981).withOpacity(0.3),
+                              color: const Color(
+                                0xFF10B981,
+                              ).withValues(alpha: 0.3),
                               blurRadius: 8,
                               offset: const Offset(0, 2),
                             ),
@@ -228,7 +236,7 @@ class _DownloadedAyahCardState extends State<DownloadedAyahCard> {
             Text(
               widget.ayah.text,
               textAlign: TextAlign.right,
-              textDirection: TextDirection.rtl,
+              textDirection: ui.TextDirection.rtl,
               style: TextStyle(
                 fontFamily: 'Amiri',
                 fontSize: 20,

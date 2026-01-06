@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/features/settings/presentation/widgets/profile_badge.dart';
+import 'package:furqan/core/utils/localization_utils.dart';
 
 class ProfileCard extends StatelessWidget {
   const ProfileCard({
@@ -23,6 +24,8 @@ class ProfileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isArabic = context.locale.languageCode == 'ar';
+
     return Container(
       decoration: BoxDecoration(
         gradient: const LinearGradient(
@@ -34,7 +37,7 @@ class ProfileCard extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha: 0.1),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -53,10 +56,10 @@ class ProfileCard extends StatelessWidget {
                   width: 64,
                   height: 64,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white.withValues(alpha: 0.2),
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: Colors.white.withOpacity(0.3),
+                      color: Colors.white.withValues(alpha: 0.3),
                       width: 3,
                     ),
                     image: (userPhoto != null && userPhoto!.isNotEmpty)
@@ -81,9 +84,12 @@ class ProfileCard extends StatelessWidget {
                             userName?.isNotEmpty == true
                                 ? userName![0].toUpperCase()
                                 : 'U',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 28,
                               fontWeight: FontWeight.bold,
+                              fontFamily: isArabic
+                                  ? 'IBM Plex Sans Arabic'
+                                  : null,
                               color: Colors.white,
                             ),
                           ),
@@ -98,18 +104,22 @@ class ProfileCard extends StatelessWidget {
                       if (userName != null)
                         Text(
                           userName!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
+                            fontFamily: isArabic
+                                ? 'IBM Plex Sans Arabic'
+                                : null,
                             color: Colors.white,
                           ),
                         ),
                       const SizedBox(height: 4),
                       Text(
                         readingSince,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: Color(0xFFD1FAE5),
+                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                          color: const Color(0xFFD1FAE5),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -117,13 +127,17 @@ class ProfileCard extends StatelessWidget {
                         spacing: 8,
                         children: [
                           ProfileBadge(
-                            text: 'profile_streak'.tr(
-                              namedArgs: {'count': currentStreak.toString()},
+                            text: 'settings_streak_days'.tr(
+                              namedArgs: {
+                                'count': localizeNumber(currentStreak, context),
+                              },
                             ),
                           ),
                           ProfileBadge(
-                            text: 'profile_hasanat'.tr(
-                              namedArgs: {'count': totalHasanat.toString()},
+                            text: 'settings_hasanat_count'.tr(
+                              namedArgs: {
+                                'count': localizeNumber(totalHasanat, context),
+                              },
                             ),
                           ),
                         ],

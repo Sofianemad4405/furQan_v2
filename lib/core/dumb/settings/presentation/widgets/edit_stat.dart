@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 class EditStat extends StatelessWidget {
@@ -20,19 +21,24 @@ class EditStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isArabic = context.locale.languageCode == 'ar';
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isDark ? Colors.white10 : Colors.black12),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.1)
+              : Colors.black.withValues(alpha: 0.1),
+        ),
       ),
       child: Column(
         children: [
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
+              color: color.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: Icon(icon, size: 16, color: color),
@@ -42,6 +48,7 @@ class EditStat extends StatelessWidget {
             value,
             style: TextStyle(
               fontWeight: FontWeight.bold,
+              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
               color: isDark ? Colors.white : Colors.black,
             ),
           ),
@@ -49,6 +56,7 @@ class EditStat extends StatelessWidget {
             label,
             style: TextStyle(
               fontSize: 10,
+              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
               color: isDark ? Colors.white54 : Colors.black54,
             ),
           ),

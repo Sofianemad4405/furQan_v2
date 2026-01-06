@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 class TabButton extends StatelessWidget {
@@ -16,6 +17,7 @@ class TabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isArabic = context.locale.languageCode == 'ar';
     return Expanded(
       child: GestureDetector(
         onTap: onTap,
@@ -31,7 +33,7 @@ class TabButton extends StatelessWidget {
             boxShadow: isActive
                 ? [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
+                      color: Colors.black.withValues(alpha: 0.1),
                       blurRadius: 4,
                     ),
                   ]
@@ -42,6 +44,7 @@ class TabButton extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,
+              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
               color: isActive
                   ? (isDark ? Colors.white : const Color(0xFF10B981))
                   : (isDark ? Colors.blueGrey[400] : Colors.blueGrey[600]),

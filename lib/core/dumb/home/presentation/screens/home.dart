@@ -218,12 +218,25 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
       child: Scaffold(
         extendBody: true,
         body: BlocConsumer<HomeCubit, HomeState>(
-          listener: (context, state) {},
+          listener: (context, state) {
+            if (state.error != null && state.userDailyProgress != null) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(state.error!.tr()),
+                  backgroundColor: Colors.redAccent,
+                  behavior: SnackBarBehavior.floating,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              );
+            }
+          },
           builder: (context, state) {
             if (state.isLoading) {
               return const Center(child: HomeShimmer());
             }
-            if (state.error != null) {
+            if (state.error != null && state.userDailyProgress == null) {
               return Center(
                 child: Padding(
                   padding: const EdgeInsets.all(32.0),
@@ -349,10 +362,33 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                         const SizedBox(height: 16),
 
                         // --- Today's Challenges List ---
-                        TodayChallengesList(
-                          onNavigateToChallenges: widget.onNavigateToChallenges,
-                          dailyChallenges: challenges,
-                        ),
+                        if (challenges.isEmpty)
+                          Center(
+                            child: Column(
+                              children: [
+                                Text(
+                                  'errors_network'.tr(),
+                                  style: TextStyle(color: subTextColor),
+                                ),
+                                const Gap(8),
+                                TextButton.icon(
+                                  onPressed: () =>
+                                      context.read<HomeCubit>().loadHome(),
+                                  icon: const Icon(Icons.refresh_rounded),
+                                  label: Text('common_retry'.tr()),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: const Color(0xFF059669),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        else
+                          TodayChallengesList(
+                            onNavigateToChallenges:
+                                widget.onNavigateToChallenges,
+                            dailyChallenges: challenges,
+                          ),
                         const SizedBox(height: 32),
 
                         // --- Streak Card ---

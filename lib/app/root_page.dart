@@ -9,8 +9,9 @@ import 'package:furqan/core/dumb/home/presentation/screens/home.dart';
 import 'package:furqan/core/dumb/reading/presentation/screens/reading_landing.dart';
 import 'package:furqan/core/dumb/settings/presentation/screens/settings.dart';
 import 'package:furqan/core/dumb/stats/presentation/screens/stats.dart';
+import 'package:furqan/core/dumb/search/presentation/screens/search_screen.dart';
+import 'package:furqan/core/dumb/search/presentation/cubit/search_cubit.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
-import 'package:furqan/features/ai_mode/presentation/screens/ai_entrance_screen.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/widgets/custom_nav_bar.dart';
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
@@ -122,7 +123,13 @@ class _RootPageState extends State<RootPage> {
                     ),
                   ),
                   _buildOffstageNavigator(1, const ReadingLandingScreen()),
-                  _buildOffstageNavigator(2, const AiEntranceScreen()),
+                  _buildOffstageNavigator(
+                    2,
+                    BlocProvider(
+                      create: (_) => sl<SearchCubit>(),
+                      child: const SearchScreen(),
+                    ),
+                  ),
                   _buildOffstageNavigator(3, const StatsPage()),
                   _buildOffstageNavigator(
                     4,
@@ -147,30 +154,6 @@ class _RootPageState extends State<RootPage> {
                         // لو دوست على نفس التاب رجع للرووت
                         _navKeys[tab.index].currentState!.popUntil(
                           (route) => route.isFirst,
-                        );
-                      } else if (tab.index == 2) {
-                        // Show coming soon toast for AI feature
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: const Row(
-                              children: [
-                                Icon(Icons.info_outline, color: Colors.white),
-                                SizedBox(width: 12),
-                                Text('Coming Soon! 🚀'),
-                              ],
-                            ),
-                            backgroundColor: const Color(0xFF6366F1),
-                            behavior: SnackBarBehavior.floating,
-                            margin: const EdgeInsets.only(
-                              bottom: 100,
-                              left: 16,
-                              right: 16,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            duration: const Duration(seconds: 2),
-                          ),
                         );
                       } else {
                         setState(() {
