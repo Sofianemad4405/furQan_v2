@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 class QuickActionBtn extends StatelessWidget {
@@ -19,6 +20,7 @@ class QuickActionBtn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isArabic = context.locale.languageCode == 'ar';
 
     return GestureDetector(
       onTap: onTap,
@@ -27,16 +29,21 @@ class QuickActionBtn extends StatelessWidget {
         decoration: BoxDecoration(
           color: isDestructive
               ? null
-              : (isDark ? Colors.white.withOpacity(0.05) : Colors.white),
+              : (isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white),
           gradient: isDestructive
               ? const LinearGradient(colors: [Colors.black54, Colors.black87])
               : null,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isDark ? Colors.white10 : Colors.grey.shade200,
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.1)
+                : Colors.grey.shade200,
           ),
           boxShadow: [
-            BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 4),
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.03),
+              blurRadius: 4,
+            ),
           ],
         ),
         child: Row(
@@ -64,6 +71,7 @@ class QuickActionBtn extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
+                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                   color: isDestructive
                       ? Colors.redAccent
                       : (isDark ? Colors.white : Colors.black87),

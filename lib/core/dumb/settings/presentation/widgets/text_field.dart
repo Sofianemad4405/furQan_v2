@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 class FTextField extends StatelessWidget {
@@ -28,6 +29,7 @@ class FTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isArabic = context.locale.languageCode == 'ar';
     return Opacity(
       opacity: enabled ? 1.0 : 0.6,
       child: Column(
@@ -40,16 +42,19 @@ class FTextField extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
+                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                   color: subTextColor,
                 ),
               ),
               if (!enabled)
                 Padding(
-                  padding: const EdgeInsets.only(left: 8),
+                  padding: isArabic
+                      ? const EdgeInsets.only(right: 8)
+                      : const EdgeInsets.only(left: 8),
                   child: Icon(
                     Icons.lock_outline,
                     size: 14,
-                    color: subTextColor.withOpacity(0.5),
+                    color: subTextColor.withValues(alpha: 0.5),
                   ),
                 ),
             ],
@@ -61,10 +66,13 @@ class FTextField extends StatelessWidget {
             onChanged: enabled ? onChanged : null,
             enabled: enabled,
             readOnly: !enabled,
-            style: TextStyle(color: textColor),
+            style: TextStyle(
+              color: textColor,
+              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+            ),
             decoration: InputDecoration(
               filled: true,
-              fillColor: enabled ? cardColor : cardColor.withOpacity(0.5),
+              fillColor: enabled ? cardColor : cardColor.withValues(alpha: 0.5),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide(color: borderColor),
@@ -75,7 +83,9 @@ class FTextField extends StatelessWidget {
               ),
               disabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: borderColor.withOpacity(0.5)),
+                borderSide: BorderSide(
+                  color: borderColor.withValues(alpha: 0.5),
+                ),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),

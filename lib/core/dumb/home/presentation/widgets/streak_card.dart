@@ -57,11 +57,14 @@ class _StreakCardState extends State<StreakCard> {
             ),
             const SizedBox(height: 16),
             Text(
-              'Your Streak Journey 🔥',
+              'home_streak_journey'.tr(),
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
                 color: widget.isDark ? Colors.white : Colors.black87,
+                fontFamily: context.locale.languageCode == 'ar'
+                    ? 'IBM Plex Sans Arabic'
+                    : null,
               ),
             ),
             const SizedBox(height: 24),
@@ -70,9 +73,9 @@ class _StreakCardState extends State<StreakCard> {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 _buildStatItem(
-                  'Current Streak',
-                  '${widget.streak}',
-                  'days',
+                  'home_current_streak'.tr(),
+                  localizeNumber(widget.streak, context),
+                  'home_days_unit'.tr(),
                   Colors.orange,
                 ),
                 Container(
@@ -81,9 +84,9 @@ class _StreakCardState extends State<StreakCard> {
                   color: widget.isDark ? Colors.white12 : Colors.black12,
                 ),
                 _buildStatItem(
-                  'Best Streak',
-                  '${widget.maxStreak}',
-                  'days',
+                  'home_best_streak'.tr(),
+                  localizeNumber(widget.maxStreak, context),
+                  'home_days_unit'.tr(),
                   const Color(0xFF10B981),
                 ),
               ],
@@ -110,27 +113,36 @@ class _StreakCardState extends State<StreakCard> {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        'How Streaks Work',
+                        'home_how_streaks_work'.tr(),
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
                           color: widget.isDark ? Colors.white : Colors.black87,
+                          fontFamily: context.locale.languageCode == 'ar'
+                              ? 'IBM Plex Sans Arabic'
+                              : null,
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 12),
-                  _buildExplanationItem('📖', 'Read at least one ayah'),
-                  _buildExplanationItem('🎧', 'Listen to a surah'),
-                  _buildExplanationItem('📿', 'Complete any daily challenge'),
-                  _buildExplanationItem('🤲', 'Recite adhkar or duas'),
+                  _buildExplanationItem('📖', 'home_streak_read_ayah'.tr()),
+                  _buildExplanationItem('🎧', 'home_streak_listen_surah'.tr()),
+                  _buildExplanationItem(
+                    '📿',
+                    'home_streak_complete_challenge'.tr(),
+                  ),
+                  _buildExplanationItem('🤲', 'home_streak_recite_adhkar'.tr()),
                   const SizedBox(height: 12),
                   Text(
-                    'Complete any activity daily to maintain your streak. Missing a day resets your current streak but your best streak is preserved!',
+                    'home_streak_explanation'.tr(),
                     style: TextStyle(
                       fontSize: 12,
                       height: 1.5,
                       color: widget.isDark ? Colors.white54 : Colors.black45,
+                      fontFamily: context.locale.languageCode == 'ar'
+                          ? 'IBM Plex Sans Arabic'
+                          : null,
                     ),
                   ),
                 ],
@@ -148,11 +160,14 @@ class _StreakCardState extends State<StreakCard> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: const Text(
-                  'Keep the Fire Burning! 🔥',
+                child: Text(
+                  'home_keep_fire_burning'.tr(),
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
+                    fontFamily: context.locale.languageCode == 'ar'
+                        ? 'IBM Plex Sans Arabic'
+                        : null,
                   ),
                 ),
               ),
@@ -172,6 +187,9 @@ class _StreakCardState extends State<StreakCard> {
           style: TextStyle(
             fontSize: 12,
             color: widget.isDark ? Colors.white54 : Colors.black45,
+            fontFamily: context.locale.languageCode == 'ar'
+                ? 'IBM Plex Sans Arabic'
+                : null,
           ),
         ),
         const SizedBox(height: 4),
@@ -188,6 +206,9 @@ class _StreakCardState extends State<StreakCard> {
           style: TextStyle(
             fontSize: 12,
             color: widget.isDark ? Colors.white54 : Colors.black45,
+            fontFamily: context.locale.languageCode == 'ar'
+                ? 'IBM Plex Sans Arabic'
+                : null,
           ),
         ),
       ],
@@ -207,6 +228,9 @@ class _StreakCardState extends State<StreakCard> {
               style: TextStyle(
                 fontSize: 13,
                 color: widget.isDark ? Colors.white70 : Colors.black54,
+                fontFamily: context.locale.languageCode == 'ar'
+                    ? 'IBM Plex Sans Arabic'
+                    : null,
               ),
             ),
           ),
@@ -263,10 +287,13 @@ class _StreakCardState extends State<StreakCard> {
                           const SizedBox(width: 4),
                           Text(
                             'home_your_streak'.tr(),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                               color: Colors.orange,
+                              fontFamily: context.locale.languageCode == 'ar'
+                                  ? 'IBM Plex Sans Arabic'
+                                  : null,
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -300,6 +327,9 @@ class _StreakCardState extends State<StreakCard> {
                           color: widget.isDark
                               ? Colors.orange[100]
                               : Colors.orange[800],
+                          fontFamily: context.locale.languageCode == 'ar'
+                              ? 'IBM Plex Sans Arabic'
+                              : null,
                         ),
                       ),
                     ],
@@ -318,9 +348,12 @@ class _StreakCardState extends State<StreakCard> {
                     'home_streak_bonus'.tr(
                       namedArgs: {'count': localizeNumber(50, context)},
                     ),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: Colors.orange,
+                      fontFamily: context.locale.languageCode == 'ar'
+                          ? 'IBM Plex Sans Arabic'
+                          : null,
                     ),
                   ),
                 ),

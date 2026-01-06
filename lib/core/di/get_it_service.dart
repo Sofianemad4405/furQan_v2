@@ -77,6 +77,11 @@ import 'package:furqan/core/dumb/azkar&duaas/domain/repositories/azkar_repositor
 import 'package:furqan/core/dumb/azkar&duaas/data/repositories/azkar_repository_impl.dart';
 import 'package:furqan/core/dumb/azkar&duaas/presentation/cubit/azkar_cubit.dart';
 
+// Search feature imports
+import 'package:furqan/core/dumb/search/data/data_source/search_data_source.dart';
+import 'package:furqan/core/dumb/search/data/repositories/search_repository.dart';
+import 'package:furqan/core/dumb/search/presentation/cubit/search_cubit.dart';
+
 final sl = GetIt.instance;
 
 Future<void> init() async {
@@ -97,6 +102,9 @@ Future<void> init() async {
   );
   sl.registerLazySingleton<PrayerTimesClient>(
     () => PrayerTimesClient(sl<DioFactory>().getDio()),
+  );
+  sl.registerLazySingleton<SearchClient>(
+    () => SearchClient(sl<DioFactory>().getDio()),
   );
 
   // Data Sources
@@ -125,6 +133,9 @@ Future<void> init() async {
   );
   sl.registerLazySingleton<StatsRepository>(
     () => StatsRepositoryImpl(sl<SupabaseClient>()),
+  );
+  sl.registerLazySingleton<SearchRepository>(
+    () => SearchRepository(sl<SearchClient>()),
   );
   sl.registerLazySingleton<Box<bool>>(() => sl<Box<bool>>());
   sl.registerLazySingleton<ReadingLocalDataSource>(
@@ -206,6 +217,7 @@ Future<void> init() async {
   );
   sl.registerLazySingleton<PrayerTimesCubit>(() => PrayerTimesCubit());
   sl.registerLazySingleton<StatsCubit>(() => StatsCubit(sl<StatsRepository>()));
+  sl.registerFactory<SearchCubit>(() => SearchCubit(sl<SearchRepository>()));
   sl.registerFactory<HomeCubit>(() => HomeCubit(sl<HomeRepository>()));
 
   // Tafsir Feature

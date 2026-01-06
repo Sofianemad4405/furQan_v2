@@ -10,6 +10,7 @@ import 'package:furqan/core/dumb/stats/presentation/widgets/achievements_grid.da
 import 'package:furqan/core/dumb/stats/presentation/widgets/summary_card.dart';
 import 'package:furqan/core/dumb/stats/presentation/widgets/info_dialog.dart';
 import 'package:furqan/core/dumb/stats/presentation/cubit/stats_cubit.dart';
+import 'package:furqan/core/utils/localization_utils.dart';
 
 class StatsPage extends StatefulWidget {
   const StatsPage({super.key});
@@ -61,6 +62,7 @@ class _StatsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = context.watch<ThemeCubit>().isDarkMood();
+    final isArabic = context.locale.languageCode == 'ar';
 
     return BlocBuilder<StatsCubit, StatsState>(
       builder: (context, state) {
@@ -80,7 +82,7 @@ class _StatsView extends StatelessWidget {
               .toDouble();
           chartData = state.last7Days.map((point) {
             return {
-              'label': _getDayLabel(point.date),
+              'label': _getDayLabel(context, point.date),
               'val': maxValue > 0 ? point.hassanat / maxValue : 0.0,
               'active': _isToday(point.date),
             };
@@ -111,6 +113,7 @@ class _StatsView extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
+                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
@@ -118,6 +121,7 @@ class _StatsView extends StatelessWidget {
                 'stats_track_journey'.tr(),
                 style: TextStyle(
                   fontSize: 14,
+                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
@@ -137,7 +141,10 @@ class _StatsView extends StatelessWidget {
                     childAspectRatio: 1.4,
                     children: [
                       StatCard(
-                        title: '${monthlyStats?.totalHassanat ?? 0}',
+                        title: localizeNumber(
+                          monthlyStats?.totalHassanat ?? 0,
+                          context,
+                        ),
                         subtitle: 'stats_total_hassanat'.tr(),
                         icon: Icons.star_rounded,
                         gradientColors: const [
@@ -153,7 +160,12 @@ class _StatsView extends StatelessWidget {
                         ),
                       ),
                       StatCard(
-                        title: monthlyStats?.formattedReadingTime ?? '0h',
+                        title: isArabic
+                            ? _formatArabicReadingTime(
+                                monthlyStats?.formattedReadingTime ?? '0h',
+                                context,
+                              )
+                            : (monthlyStats?.formattedReadingTime ?? '0h'),
                         subtitle: 'stats_time_reading'.tr(),
                         icon: Icons.access_time_rounded,
                         gradientColors: const [
@@ -169,7 +181,10 @@ class _StatsView extends StatelessWidget {
                         ),
                       ),
                       StatCard(
-                        title: '${monthlyStats?.surahsCompleted ?? 0}',
+                        title: localizeNumber(
+                          monthlyStats?.surahsCompleted ?? 0,
+                          context,
+                        ),
                         subtitle: 'stats_surahs_read'.tr(),
                         icon: Icons.menu_book_rounded,
                         gradientColors: const [
@@ -185,7 +200,10 @@ class _StatsView extends StatelessWidget {
                         ),
                       ),
                       StatCard(
-                        title: '${monthlyStats?.currentStreak ?? 0}',
+                        title: localizeNumber(
+                          monthlyStats?.currentStreak ?? 0,
+                          context,
+                        ),
                         subtitle: 'stats_day_streak'.tr(),
                         icon: Icons.local_fire_department_rounded,
                         gradientColors: const [
@@ -217,31 +235,35 @@ class _StatsView extends StatelessWidget {
                 children: [
                   CompletionItem(
                     label: 'stats_quran_completion'.tr(),
-                    value: '${monthlyStats?.quranProgress ?? 0}%',
+                    value:
+                        '${localizeNumber(monthlyStats?.quranProgress ?? 0, context)}%',
                     percent: (monthlyStats?.quranProgress ?? 0) / 100,
                     color: Colors.blue,
-                    displayValue: '${monthlyStats?.quranProgress ?? 0}%',
+                    displayValue:
+                        '${localizeNumber(monthlyStats?.quranProgress ?? 0, context)}%',
                     isDark: isDark,
                   ),
                   CompletionItem(
                     label: 'stats_surahs_completed'.tr(),
-                    value: '${monthlyStats?.surahsCompleted ?? 0}/114',
+                    value:
+                        '${localizeNumber(monthlyStats?.surahsCompleted ?? 0, context)}/${localizeNumber(114, context)}',
                     percent: (monthlyStats?.surahsCompleted ?? 0) / 114,
                     color: Colors.blue,
-                    displayValue: '${monthlyStats?.surahsCompleted ?? 0}/114',
+                    displayValue:
+                        '${localizeNumber(monthlyStats?.surahsCompleted ?? 0, context)}/${localizeNumber(114, context)}',
                     isDark: isDark,
                   ),
                   CompletionItem(
                     label: 'stats_daily_challenges'.tr(),
                     value:
-                        '${monthlyStats?.dailyChallengesCompleted ?? 0}/${monthlyStats?.totalDailyChallenges ?? 0}',
+                        '${localizeNumber(monthlyStats?.dailyChallengesCompleted ?? 0, context)}/${localizeNumber(monthlyStats?.totalDailyChallenges ?? 0, context)}',
                     percent: (monthlyStats?.totalDailyChallenges ?? 0) > 0
                         ? (monthlyStats!.dailyChallengesCompleted /
                               monthlyStats.totalDailyChallenges)
                         : 0.0,
                     color: Colors.orange,
                     displayValue:
-                        '${monthlyStats?.dailyChallengesCompleted ?? 0}/${monthlyStats?.totalDailyChallenges ?? 0}',
+                        '${localizeNumber(monthlyStats?.dailyChallengesCompleted ?? 0, context)}/${localizeNumber(monthlyStats?.totalDailyChallenges ?? 0, context)}',
                     isDark: isDark,
                   ),
                 ],
@@ -289,10 +311,10 @@ class _StatsView extends StatelessWidget {
                               builder: (context, child) {
                                 return Theme(
                                   data: Theme.of(context).copyWith(
-                                    colorScheme: ColorScheme.dark(
-                                      primary: const Color(0xFF059669),
+                                    colorScheme: const ColorScheme.dark(
+                                      primary: Color(0xFF059669),
                                       onPrimary: Colors.white,
-                                      surface: const Color(0xFF1E293B),
+                                      surface: Color(0xFF1E293B),
                                       onSurface: Colors.white,
                                     ),
                                   ),
@@ -368,6 +390,9 @@ class _StatsView extends StatelessWidget {
                         child: Text(
                           'stats_no_data'.tr(),
                           style: TextStyle(
+                            fontFamily: isArabic
+                                ? 'IBM Plex Sans Arabic'
+                                : null,
                             color: Theme.of(
                               context,
                             ).colorScheme.onSurfaceVariant,
@@ -386,7 +411,8 @@ class _StatsView extends StatelessWidget {
                                 'stats_activity_value'.tr(
                                   namedArgs: {
                                     'label': data['label'],
-                                    'value': '${(data['val'] * 100).toInt()}%',
+                                    'value':
+                                        '${localizeNumber((data['val'] * 100).toInt(), context)}%',
                                   },
                                 ),
                                 Icons.bar_chart_rounded,
@@ -422,7 +448,10 @@ class _StatsView extends StatelessWidget {
                 children: [
                   Expanded(
                     child: SummaryCard(
-                      title: '${monthlyStats?.duasRecited ?? 0}',
+                      title: localizeNumber(
+                        monthlyStats?.duasRecited ?? 0,
+                        context,
+                      ),
                       subtitle: 'stats_duas_recited'.tr(),
                       icon: Icons.volunteer_activism_rounded,
                       color: Colors.indigo,
@@ -432,7 +461,10 @@ class _StatsView extends StatelessWidget {
                         'stats_duas_recited'.tr(),
                         'stats_duas_recited_desc'.tr(
                           namedArgs: {
-                            'count': '${monthlyStats?.duasRecited ?? 0}',
+                            'count': localizeNumber(
+                              monthlyStats?.duasRecited ?? 0,
+                              context,
+                            ),
                           },
                         ),
                         Icons.volunteer_activism_rounded,
@@ -443,7 +475,10 @@ class _StatsView extends StatelessWidget {
                   const SizedBox(width: 16),
                   Expanded(
                     child: SummaryCard(
-                      title: '${monthlyStats?.azkarDone ?? 0}',
+                      title: localizeNumber(
+                        monthlyStats?.azkarDone ?? 0,
+                        context,
+                      ),
                       subtitle: 'stats_azkar_done'.tr(),
                       icon: Icons.wb_sunny_rounded,
                       color: Colors.teal,
@@ -453,7 +488,10 @@ class _StatsView extends StatelessWidget {
                         'stats_azkar_done'.tr(),
                         'stats_azkar_done_desc'.tr(
                           namedArgs: {
-                            'count': '${monthlyStats?.azkarDone ?? 0}',
+                            'count': localizeNumber(
+                              monthlyStats?.azkarDone ?? 0,
+                              context,
+                            ),
                           },
                         ),
                         Icons.wb_sunny_rounded,
@@ -477,6 +515,7 @@ class _StatsView extends StatelessWidget {
     StatsPeriod currentPeriod,
   ) {
     final isActive = currentPeriod == period;
+    final isArabic = context.locale.languageCode == 'ar';
     return GestureDetector(
       onTap: () => context.read<StatsCubit>().changePeriod(period),
       child: AnimatedContainer(
@@ -491,6 +530,7 @@ class _StatsView extends StatelessWidget {
           style: TextStyle(
             color: isActive ? Colors.white : Colors.grey,
             fontSize: 10,
+            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -498,7 +538,7 @@ class _StatsView extends StatelessWidget {
     );
   }
 
-  String _getDayLabel(DateTime date) {
+  String _getDayLabel(BuildContext context, DateTime date) {
     final days = [
       'home_day_mon'.tr(),
       'home_day_tue'.tr(),
@@ -530,11 +570,13 @@ class _StatsView extends StatelessWidget {
     StatsState state,
     bool isDark,
   ) {
+    final isArabic = context.locale.languageCode == 'ar';
     if (state.dateStats == null) {
       return Center(
         child: Text(
           'stats_loading'.tr(),
           style: TextStyle(
+            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
@@ -544,7 +586,7 @@ class _StatsView extends StatelessWidget {
     final dateStats = state.dateStats!;
     final selectedDate = state.selectedDate ?? DateTime.now();
     final formattedDate =
-        '${selectedDate.day}/${selectedDate.month}/${selectedDate.year}';
+        '${localizeNumber(selectedDate.day, context)}/${localizeNumber(selectedDate.month, context)}/${localizeNumber(selectedDate.year, context)}';
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -564,6 +606,7 @@ class _StatsView extends StatelessWidget {
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurface,
                   fontSize: 16,
+                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                   fontWeight: FontWeight.bold,
                 ),
                 overflow: TextOverflow.ellipsis,
@@ -575,35 +618,35 @@ class _StatsView extends StatelessWidget {
         _buildDateStatRow(
           context,
           'stats_hassanat_earned'.tr(),
-          '${dateStats.hassanat}',
+          localizeNumber(dateStats.hassanat, context),
           Icons.star,
           Colors.amber,
         ),
         _buildDateStatRow(
           context,
           'stats_reading_time'.tr(),
-          '${dateStats.readingTimeMinutes.toInt()} ${'common_min'.tr()}',
+          '${localizeNumber(dateStats.readingTimeMinutes.toInt(), context)} ${'common_min'.tr()}',
           Icons.access_time,
           Colors.blue,
         ),
         _buildDateStatRow(
           context,
           'stats_listening_time'.tr(),
-          '${dateStats.listeningMinutes} ${'common_m'.tr()}',
+          '${localizeNumber(dateStats.listeningMinutes, context)} ${'common_m'.tr()}',
           Icons.headphones,
           Colors.purple,
         ),
         _buildDateStatRow(
           context,
           'stats_surahs_completed'.tr(),
-          '${dateStats.surahsCompleted}',
+          localizeNumber(dateStats.surahsCompleted, context),
           Icons.menu_book,
           Colors.green,
         ),
         _buildDateStatRow(
           context,
           'stats_challenges_done'.tr(),
-          '${dateStats.dailyChallengesCompleted}',
+          localizeNumber(dateStats.dailyChallengesCompleted, context),
           Icons.check_circle,
           Colors.orange,
         ),
@@ -618,6 +661,7 @@ class _StatsView extends StatelessWidget {
     IconData icon,
     Color color,
   ) {
+    final isArabic = context.locale.languageCode == 'ar';
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
@@ -625,7 +669,7 @@ class _StatsView extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.2),
+              color: color.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(icon, size: 16, color: color),
@@ -636,6 +680,7 @@ class _StatsView extends StatelessWidget {
               label,
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                 fontSize: 13,
               ),
             ),
@@ -644,6 +689,7 @@ class _StatsView extends StatelessWidget {
             value,
             style: TextStyle(
               color: Theme.of(context).colorScheme.onSurface,
+              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
               fontSize: 14,
               fontWeight: FontWeight.bold,
             ),
@@ -651,5 +697,29 @@ class _StatsView extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  String _formatArabicReadingTime(String time, BuildContext context) {
+    // time is usually "2h 30m" or "45m" or "1.5h"
+    if (time.contains('h')) {
+      final parts = time.split(' ');
+      String result = "";
+      for (final part in parts) {
+        if (part.contains('h')) {
+          final val = double.tryParse(part.replaceAll('h', '')) ?? 0.0;
+          final displayedVal = val == val.toInt() ? val.toInt() : val;
+          result += "${localizeNumber(displayedVal, context)} س ";
+        } else if (part.contains('m')) {
+          final val = double.tryParse(part.replaceAll('m', '')) ?? 0.0;
+          final displayedVal = val == val.toInt() ? val.toInt() : val;
+          result += "${localizeNumber(displayedVal, context)} د";
+        }
+      }
+      return result.trim();
+    } else {
+      final val = double.tryParse(time.replaceAll('m', '')) ?? 0.0;
+      final displayedVal = val == val.toInt() ? val.toInt() : val;
+      return "${localizeNumber(displayedVal, context)} د";
+    }
   }
 }

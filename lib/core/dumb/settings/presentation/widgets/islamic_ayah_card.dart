@@ -1,5 +1,8 @@
+import 'dart:ui' as ui;
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/dumb/settings/data/models/liked_ayah_display.dart';
+import 'package:furqan/core/utils/localization_utils.dart';
 
 class IslamicAyahCard extends StatelessWidget {
   final LikedAyahDisplay ayah;
@@ -17,6 +20,7 @@ class IslamicAyahCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isArabic = context.locale.languageCode == 'ar';
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
@@ -25,8 +29,8 @@ class IslamicAyahCard extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  const Color(0xFF1E3A5F).withOpacity(0.8),
-                  const Color(0xFF0D2137).withOpacity(0.9),
+                  const Color(0xFF1E3A5F).withValues(alpha: 0.8),
+                  const Color(0xFF0D2137).withValues(alpha: 0.9),
                 ],
               )
             : const LinearGradient(
@@ -37,15 +41,15 @@ class IslamicAyahCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isDark
-              ? const Color(0xFF10B981).withOpacity(0.3)
-              : const Color(0xFF10B981).withOpacity(0.2),
+              ? const Color(0xFF10B981).withValues(alpha: 0.3)
+              : const Color(0xFF10B981).withValues(alpha: 0.2),
           width: 1.5,
         ),
         boxShadow: [
           BoxShadow(
             color: isDark
-                ? Colors.black.withOpacity(0.3)
-                : const Color(0xFF10B981).withOpacity(0.1),
+                ? Colors.black.withValues(alpha: 0.3)
+                : const Color(0xFF10B981).withValues(alpha: 0.1),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
@@ -61,10 +65,10 @@ class IslamicAyahCard extends StatelessWidget {
               right: -20,
               child: Opacity(
                 opacity: isDark ? 0.05 : 0.08,
-                child: Icon(
+                child: const Icon(
                   Icons.brightness_1,
                   size: 100,
-                  color: const Color(0xFF10B981),
+                  color: Color(0xFF10B981),
                 ),
               ),
             ),
@@ -73,10 +77,10 @@ class IslamicAyahCard extends StatelessWidget {
               left: -30,
               child: Opacity(
                 opacity: isDark ? 0.03 : 0.05,
-                child: Icon(
+                child: const Icon(
                   Icons.auto_awesome,
                   size: 80,
-                  color: const Color(0xFFD4AF37),
+                  color: Color(0xFFD4AF37),
                 ),
               ),
             ),
@@ -104,7 +108,9 @@ class IslamicAyahCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(20),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF10B981).withOpacity(0.3),
+                              color: const Color(
+                                0xFF10B981,
+                              ).withValues(alpha: 0.3),
                               blurRadius: 8,
                               offset: const Offset(0, 2),
                             ),
@@ -120,12 +126,16 @@ class IslamicAyahCard extends StatelessWidget {
                             ),
                             const SizedBox(width: 6),
                             Text(
-                              "${ayah.surahNameAr} • ${ayah.verseNumber}",
-                              style: const TextStyle(
+                              isArabic
+                                  ? "${ayah.surahNameAr} • ${localizeNumber(ayah.verseNumber, context)}"
+                                  : "${ayah.surahName} • ${ayah.verseNumber}",
+                              style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
                                 color: Colors.white,
-                                fontFamily: 'IBM Plex Sans Arabic',
+                                fontFamily: isArabic
+                                    ? 'IBM Plex Sans Arabic'
+                                    : null,
                               ),
                             ),
                           ],
@@ -143,17 +153,22 @@ class IslamicAyahCard extends StatelessWidget {
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: isDark
-                                    ? const Color(0xFFD4AF37).withOpacity(0.6)
+                                    ? const Color(
+                                        0xFFD4AF37,
+                                      ).withValues(alpha: 0.6)
                                     : const Color(0xFFD4AF37),
                                 width: 2,
                               ),
                             ),
                             child: Center(
                               child: Text(
-                                "${ayah.verseNumber}",
+                                localizeNumber(ayah.verseNumber, context),
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
+                                  fontFamily: isArabic
+                                      ? 'IBM Plex Sans Arabic'
+                                      : null,
                                   color: isDark
                                       ? const Color(0xFFD4AF37)
                                       : const Color(0xFFB8860B),
@@ -168,10 +183,10 @@ class IslamicAyahCard extends StatelessWidget {
                             child: Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: Colors.red.withOpacity(0.15),
+                                color: Colors.red.withValues(alpha: 0.15),
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: Colors.red.withOpacity(0.3),
+                                  color: Colors.red.withValues(alpha: 0.3),
                                   width: 1,
                                 ),
                               ),
@@ -197,13 +212,13 @@ class IslamicAyahCard extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: isDark
-                          ? Colors.black.withOpacity(0.2)
-                          : Colors.white.withOpacity(0.7),
+                          ? Colors.black.withValues(alpha: 0.2)
+                          : Colors.white.withValues(alpha: 0.7),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                         color: isDark
-                            ? const Color(0xFFD4AF37).withOpacity(0.2)
-                            : const Color(0xFFD4AF37).withOpacity(0.3),
+                            ? const Color(0xFFD4AF37).withValues(alpha: 0.2)
+                            : const Color(0xFFD4AF37).withValues(alpha: 0.3),
                       ),
                     ),
                     child: Column(
@@ -218,7 +233,9 @@ class IslamicAyahCard extends StatelessWidget {
                               Icons.star,
                               size: 8,
                               color: isDark
-                                  ? const Color(0xFFD4AF37).withOpacity(0.6)
+                                  ? const Color(
+                                      0xFFD4AF37,
+                                    ).withValues(alpha: 0.6)
                                   : const Color(0xFFD4AF37),
                             ),
                             const SizedBox(width: 12),
@@ -229,7 +246,7 @@ class IslamicAyahCard extends StatelessWidget {
                         Text(
                           ayah.text,
                           textAlign: TextAlign.center,
-                          textDirection: TextDirection.rtl,
+                          textDirection: ui.TextDirection.rtl,
                           style: TextStyle(
                             fontFamily: 'Amiri',
                             fontSize: 24,
@@ -238,7 +255,9 @@ class IslamicAyahCard extends StatelessWidget {
                             shadows: isDark
                                 ? [
                                     Shadow(
-                                      color: Colors.black.withOpacity(0.3),
+                                      color: Colors.black.withValues(
+                                        alpha: 0.3,
+                                      ),
                                       blurRadius: 4,
                                     ),
                                   ]
@@ -256,7 +275,9 @@ class IslamicAyahCard extends StatelessWidget {
                               Icons.star,
                               size: 8,
                               color: isDark
-                                  ? const Color(0xFFD4AF37).withOpacity(0.6)
+                                  ? const Color(
+                                      0xFFD4AF37,
+                                    ).withValues(alpha: 0.6)
                                   : const Color(0xFFD4AF37),
                             ),
                             const SizedBox(width: 12),
@@ -274,11 +295,11 @@ class IslamicAyahCard extends StatelessWidget {
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: isDark
-                            ? const Color(0xFF10B981).withOpacity(0.1)
-                            : const Color(0xFF10B981).withOpacity(0.05),
+                            ? const Color(0xFF10B981).withValues(alpha: 0.1)
+                            : const Color(0xFF10B981).withValues(alpha: 0.05),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: const Color(0xFF10B981).withOpacity(0.2),
+                          color: const Color(0xFF10B981).withValues(alpha: 0.2),
                         ),
                       ),
                       child: Column(
@@ -295,10 +316,13 @@ class IslamicAyahCard extends StatelessWidget {
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                "Translation",
+                                "quran_translation".tr(),
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
+                                  fontFamily: isArabic
+                                      ? 'IBM Plex Sans Arabic'
+                                      : null,
                                   color: isDark
                                       ? const Color(0xFF10B981)
                                       : const Color(0xFF059669),
@@ -332,8 +356,8 @@ class IslamicAyahCard extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: isDark
-                            ? Colors.white.withOpacity(0.05)
-                            : Colors.grey.withOpacity(0.1),
+                            ? Colors.white.withValues(alpha: 0.05)
+                            : Colors.grey.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Row(
@@ -342,11 +366,14 @@ class IslamicAyahCard extends StatelessWidget {
                         children: [
                           Text(
                             ayah.isExpanded
-                                ? "Hide Translation"
-                                : "Show Translation",
+                                ? "settings_hide_translation".tr()
+                                : "settings_show_translation".tr(),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
+                              fontFamily: isArabic
+                                  ? 'IBM Plex Sans Arabic'
+                                  : null,
                               color: isDark ? Colors.white60 : Colors.black45,
                             ),
                           ),

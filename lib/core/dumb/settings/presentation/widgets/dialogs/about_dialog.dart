@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/dumb/settings/presentation/widgets/dialogs/dialog_helpers.dart';
 
@@ -25,28 +26,37 @@ void showAboutDialog(BuildContext context, bool isDark) {
             ),
             const SizedBox(height: 16),
             Text(
-              "Ahmed Ali",
+              "settings_about_developer".tr(),
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
+                fontFamily: context.locale.languageCode == 'ar'
+                    ? 'IBM Plex Sans Arabic'
+                    : null,
                 color: isDark ? Colors.white : Colors.black,
               ),
             ),
-            const Text(
-              "LEAD DEVELOPER",
+            Text(
+              "settings_about_role".tr(),
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 1.5,
-                color: Color(0xFF10B981),
+                fontFamily: context.locale.languageCode == 'ar'
+                    ? 'IBM Plex Sans Arabic'
+                    : null,
+                color: const Color(0xFF10B981),
               ),
             ),
             const SizedBox(height: 16),
             Text(
-              "Passionate about building digital experiences that connect hearts to the Quran.",
+              "settings_about_bio".tr(),
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: isDark ? Colors.blueGrey[200] : Colors.blueGrey[600],
+                fontFamily: context.locale.languageCode == 'ar'
+                    ? 'IBM Plex Sans Arabic'
+                    : null,
               ),
             ),
             const SizedBox(height: 24),
@@ -62,9 +72,12 @@ void showAboutDialog(BuildContext context, bool isDark) {
             ),
             const SizedBox(height: 24),
             Text(
-              "v1.0.0 • Made with ❤️",
+              "settings_about_version".tr(namedArgs: {'version': '1.0.0'}),
               style: TextStyle(
                 fontSize: 10,
+                fontFamily: context.locale.languageCode == 'ar'
+                    ? 'IBM Plex Sans Arabic'
+                    : null,
                 color: isDark ? Colors.white38 : Colors.black38,
               ),
             ),

@@ -131,6 +131,9 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
+                          fontFamily: context.locale.languageCode == 'ar'
+                              ? 'IBM Plex Sans Arabic'
+                              : null,
                         ),
                       ),
                     ),

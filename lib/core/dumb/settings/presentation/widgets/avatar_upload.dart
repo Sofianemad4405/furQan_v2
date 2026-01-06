@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 class AvatarUpload extends StatelessWidget {
@@ -20,6 +21,7 @@ class AvatarUpload extends StatelessWidget {
     final bool isLocalFile =
         hasImage &&
         (imageUrl!.startsWith('/') || imageUrl!.startsWith('file://'));
+    final isArabic = context.locale.languageCode == 'ar';
 
     return GestureDetector(
       onTap: onImageSelected,
@@ -50,9 +52,10 @@ class AvatarUpload extends StatelessWidget {
                       (userName != null && userName!.isNotEmpty)
                           ? userName!.substring(0, 1).toUpperCase()
                           : 'U',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 40,
                         fontWeight: FontWeight.bold,
+                        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                         color: Colors.white,
                       ),
                     ),

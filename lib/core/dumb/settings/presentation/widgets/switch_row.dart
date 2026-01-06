@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 class SwitchRow extends StatelessWidget {
@@ -16,6 +17,7 @@ class SwitchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isArabic = context.locale.languageCode == 'ar';
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -25,6 +27,7 @@ class SwitchRow extends StatelessWidget {
             label,
             style: TextStyle(
               fontWeight: FontWeight.w600,
+              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
               color: isDark ? Colors.blueGrey[200] : Colors.blueGrey[800],
             ),
           ),

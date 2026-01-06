@@ -2,14 +2,13 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:avatar_glow/avatar_glow.dart';
 import 'package:furqan/core/design/app_design_system.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/utils/constants_imgs.dart';
 import 'package:furqan/features/home/presentation/widgets/custom_container.dart';
 
-enum TabType { home, reading, noorAi, stats, settings }
+enum TabType { home, reading, search, stats, settings }
 
 class GlassBottomNavigation extends StatelessWidget {
   final TabType activeTab;
@@ -39,18 +38,16 @@ class GlassBottomNavigation extends StatelessWidget {
         'iconPath': ConstantsImgs.readingIcon,
         'label': 'quran_reading'.tr(),
       },
-
       {
-        'id': TabType.noorAi,
+        'id': TabType.search,
         'iconPath': ConstantsImgs.searchIcon,
-        'label': 'Noor AI',
+        'label': 'common_search'.tr(),
       },
       {
         'id': TabType.stats,
         'iconPath': ConstantsImgs.statsIcon,
         'label': 'navigation_stats'.tr(),
       },
-
       {
         'id': TabType.settings,
         'iconPath': ConstantsImgs.settingsIcon,
@@ -68,50 +65,6 @@ class GlassBottomNavigation extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: tabs.map((tab) {
               final isActive = activeTab == tab['id'];
-              final isNoorAi = tab['id'] == TabType.noorAi;
-
-              // Special rendering for Noor AI tab
-              if (isNoorAi) {
-                return Expanded(
-                  child: GestureDetector(
-                    onTap: () => onTabChange(TabType.noorAi),
-                    child: Center(
-                      child: AvatarGlow(
-                        glowColor: const Color(0xFF3B82F6),
-                        glowCount: 9,
-                        glowRadiusFactor: 0.3,
-                        animate: isActive,
-                        child: Container(
-                          width: 56,
-                          height: 56,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: const LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [Color(0xFF3B82F6), Color(0xFF2563EB)],
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(
-                                  0xFF3B82F6,
-                                ).withValues(alpha: 0.4),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: const Icon(
-                            Icons.auto_awesome,
-                            color: Colors.white,
-                            size: 26,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              }
 
               // Regular tabs
               return Expanded(

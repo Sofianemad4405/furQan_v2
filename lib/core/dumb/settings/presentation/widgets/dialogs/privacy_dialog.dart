@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 void showPrivacyDialog(BuildContext context, bool isDark) {
@@ -45,10 +46,13 @@ void showPrivacyDialog(BuildContext context, bool isDark) {
                 ),
                 const SizedBox(width: 16),
                 Text(
-                  "Privacy Policy",
+                  "settings_privacy_title".tr(),
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
+                    fontFamily: context.locale.languageCode == 'ar'
+                        ? 'IBM Plex Sans Arabic'
+                        : null,
                     color: isDark ? Colors.white : Colors.black87,
                   ),
                 ),
@@ -63,31 +67,41 @@ void showPrivacyDialog(BuildContext context, bool isDark) {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildSection(
+                    context,
                     isDark,
-                    "📱 Data Collection",
-                    "FurQan is designed with your privacy as a priority. We collect minimal data necessary to provide you with a personalized Quran reading experience:\n\n• Reading progress and bookmarks\n• Liked ayahs and preferences\n• App settings (theme, font size, etc.)\n• Authentication information (if signed in)",
+                    "settings_privacy_section1_title".tr(),
+                    "settings_privacy_section1_content".tr(),
                   ),
                   _buildSection(
+                    context,
                     isDark,
-                    "🔒 Data Storage",
-                    "Your data is stored securely:\n\n• Local data is stored on your device\n• Cloud data (if signed in) is stored securely using Supabase with industry-standard encryption\n• We do not share your personal information with third parties",
+                    "settings_privacy_section2_title".tr(),
+                    "settings_privacy_section2_content".tr(),
                   ),
                   _buildSection(
+                    context,
                     isDark,
-                    "🌐 Analytics",
-                    "We may collect anonymous usage analytics to improve the app. This data:\n\n• Does not identify you personally\n• Helps us understand which features are most used\n• Allows us to fix bugs and improve performance",
+                    "settings_privacy_section3_title".tr(),
+                    "settings_privacy_section3_content".tr(),
                   ),
                   _buildSection(
+                    context,
                     isDark,
-                    "📍 Location",
-                    "We request location access only for:\n\n• Calculating accurate prayer times for your area\n• This data is not stored or transmitted to our servers",
+                    "settings_privacy_section4_title".tr(),
+                    "settings_privacy_section4_content".tr(),
                   ),
                   _buildSection(
+                    context,
                     isDark,
-                    "👤 Your Rights",
-                    "You have the right to:\n\n• Access your personal data\n• Delete your account and associated data\n• Export your reading progress\n• Opt out of analytics collection\n\nContact us at sofianemad4405@gmail.com for any privacy-related requests.",
+                    "settings_privacy_section5_title".tr(),
+                    "settings_privacy_section5_content".tr(),
                   ),
-                  _buildSection(isDark, "📅 Last Updated", "January 2, 2026"),
+                  _buildSection(
+                    context,
+                    isDark,
+                    "settings_privacy_section6_title".tr(),
+                    "settings_privacy_section6_content".tr(),
+                  ),
                   const SizedBox(height: 20),
                 ],
               ),
@@ -107,10 +121,13 @@ void showPrivacyDialog(BuildContext context, bool isDark) {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: const Text(
-                  "I Understand",
+                child: Text(
+                  "settings_privacy_understand".tr(),
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
+                    fontFamily: context.locale.languageCode == 'ar'
+                        ? 'IBM Plex Sans Arabic'
+                        : null,
                     color: Colors.white,
                   ),
                 ),
@@ -123,7 +140,12 @@ void showPrivacyDialog(BuildContext context, bool isDark) {
   );
 }
 
-Widget _buildSection(bool isDark, String title, String content) {
+Widget _buildSection(
+  BuildContext context,
+  bool isDark,
+  String title,
+  String content,
+) {
   return Padding(
     padding: const EdgeInsets.only(bottom: 20),
     child: Column(
@@ -134,6 +156,9 @@ Widget _buildSection(bool isDark, String title, String content) {
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
+            fontFamily: context.locale.languageCode == 'ar'
+                ? 'IBM Plex Sans Arabic'
+                : null,
             color: isDark ? Colors.white : Colors.black87,
           ),
         ),
@@ -143,6 +168,9 @@ Widget _buildSection(bool isDark, String title, String content) {
           style: TextStyle(
             fontSize: 14,
             height: 1.5,
+            fontFamily: context.locale.languageCode == 'ar'
+                ? 'IBM Plex Sans Arabic'
+                : null,
             color: isDark ? Colors.blueGrey[300] : Colors.black54,
           ),
         ),

@@ -26,33 +26,20 @@ class StatsCardsRow extends StatelessWidget {
     showDialog(
       context: context,
       builder: (context) => Dialog(
-        backgroundColor: Colors.transparent,
+        backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         child: Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            gradient: isDark
-                ? LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      const Color(0xFF1E293B),
-                      color.withOpacity(0.2),
-                      const Color(0xFF0F172A),
-                    ],
-                  )
-                : LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Colors.white, color.withOpacity(0.1)],
-                  ),
+            color: isDark ? const Color(0xFF1E293B) : Colors.white,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
               color: isDark ? color.withOpacity(0.3) : color.withOpacity(0.2),
-              width: 2,
+              width: 1.5,
             ),
             boxShadow: [
               BoxShadow(
-                color: color.withOpacity(0.3),
+                color: color.withOpacity(0.1),
                 blurRadius: 20,
                 spreadRadius: 2,
               ),
@@ -153,9 +140,11 @@ class StatsCardsRow extends StatelessWidget {
               GestureDetector(
                 onTap: () => Navigator.of(context).pop(),
                 child: Container(
+                  width: double.infinity,
+                  alignment: Alignment.center,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 32,
-                    vertical: 12,
+                    vertical: 16,
                   ),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
@@ -175,11 +164,12 @@ class StatsCardsRow extends StatelessWidget {
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
-                      fontSize: 14,
+                      fontSize: 16,
                     ),
                   ),
                 ),
               ),
+              const SizedBox(height: 8),
             ],
           ),
         ),
