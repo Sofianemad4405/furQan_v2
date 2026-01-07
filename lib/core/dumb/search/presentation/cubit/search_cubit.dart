@@ -65,12 +65,12 @@ class SearchCubit extends Cubit<SearchState> {
 
   String? _lastKeyword;
   int _currentOffset = 0;
-  static const int _limit = 10;
   List<SearchAyah> _allResults = [];
+  static const int _limit = 20; // API maximum
 
   SearchCubit(this.repository) : super(SearchInitial());
 
-  Future<void> search(String keyword, {bool exactSearch = true}) async {
+  Future<void> search(String keyword, {bool exactSearch = false}) async {
     if (keyword.trim().isEmpty) {
       emit(SearchInitial());
       return;
@@ -84,6 +84,12 @@ class SearchCubit extends Cubit<SearchState> {
     emit(SearchLoading());
 
     try {
+      logger.log('🔍 SEARCH REQUEST:');
+      logger.log('  Keyword: "$keyword"');
+      logger.log('  ExactSearch: $exactSearch');
+      logger.log('  Limit: $_limit');
+      logger.log('  Offset: $_currentOffset');
+
       final response = await repository.search(
         keyword: keyword,
         exactSearch: exactSearch,
@@ -91,11 +97,15 @@ class SearchCubit extends Cubit<SearchState> {
         offset: _currentOffset,
       );
 
+      logger.log(
+        '✅ Search successful! Found ${response.data.ayahs.length} results out of ${response.data.count} total',
+      );
+
       if (response.data.ayahs.isEmpty) {
         emit(SearchEmpty(keyword));
       } else {
         _allResults = response.data.ayahs;
-        _currentOffset = _limit;
+        _currentOffset = _limit; // Move to next page
 
         emit(
           SearchSuccess(
@@ -107,7 +117,7 @@ class SearchCubit extends Cubit<SearchState> {
         );
       }
     } catch (e) {
-      logger.log('Search error: $e');
+      logger.log('❌ SEARCH ERROR: $e');
       final isNetworkError =
           e.toString().contains('SocketException') ||
           e.toString().contains('Failed host lookup');
@@ -129,12 +139,19 @@ class SearchCubit extends Cubit<SearchState> {
     emit(SearchLoadingMore(_allResults));
 
     try {
+      logger.log('📄 LOAD MORE:');
+      logger.log('  Keyword: "$_lastKeyword"');
+      logger.log('  Limit: $_limit');
+      logger.log('  Offset: $_currentOffset');
+
       final response = await repository.search(
         keyword: _lastKeyword!,
-        exactSearch: true,
+        exactSearch: false,
         limit: _limit,
         offset: _currentOffset,
       );
+
+      logger.log('✅ Loaded ${response.data.ayahs.length} more results');
 
       _allResults.addAll(response.data.ayahs);
       _currentOffset += _limit;
@@ -148,7 +165,7 @@ class SearchCubit extends Cubit<SearchState> {
         ),
       );
     } catch (e) {
-      logger.log('Load more error: $e');
+      logger.log('❌ Load more error: $e');
       // On error, return to previous success state
       emit(currentState);
     }

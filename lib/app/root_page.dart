@@ -35,15 +35,12 @@ class _RootPageState extends State<RootPage> {
   void _refresh() => setState(() {});
 
   Widget _buildOffstageNavigator(int index, Widget child) {
-    return Offstage(
-      offstage: _currentIndex != index,
-      child: Navigator(
-        key: _navKeys[index],
-        observers: [_RouteObserver(() => _refresh())],
-        onGenerateRoute: (settings) {
-          return MaterialPageRoute(builder: (_) => child);
-        },
-      ),
+    return Navigator(
+      key: _navKeys[index],
+      observers: [_RouteObserver(() => _refresh())],
+      onGenerateRoute: (settings) {
+        return MaterialPageRoute(builder: (_) => child);
+      },
     );
   }
 
@@ -78,19 +75,14 @@ class _RootPageState extends State<RootPage> {
             // Scaffold on top
             Scaffold(
               backgroundColor: Colors.transparent,
-              appBar: _currentIndex == 2
-                  ? null
-                  : ModernAppBar(
-                      title: "FurQan",
-                      currentLanguage: localeState.languageCode,
-                      onLanguageChanged: (value) {
-                        log(value);
-                        context.read<LocaleCubit>().changeLocale(
-                          context,
-                          value,
-                        );
-                      },
-                    ),
+              appBar: ModernAppBar(
+                title: "FurQan",
+                currentLanguage: localeState.languageCode,
+                onLanguageChanged: (value) {
+                  log(value);
+                  context.read<LocaleCubit>().changeLocale(context, value);
+                },
+              ),
               extendBody: true,
               body: IndexedStack(
                 index: _currentIndex,
@@ -143,34 +135,29 @@ class _RootPageState extends State<RootPage> {
               ),
               floatingActionButtonLocation:
                   FloatingActionButtonLocation.centerFloat,
-              floatingActionButton: SizedBox(
-                height: 80,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: GlassBottomNavigation(
-                    activeTab: TabType.values[_currentIndex],
-                    onTabChange: (TabType tab) {
-                      if (_currentIndex == tab.index) {
-                        // لو دوست على نفس التاب رجع للرووت
-                        _navKeys[tab.index].currentState!.popUntil(
-                          (route) => route.isFirst,
-                        );
-                      } else {
-                        setState(() {
-                          _currentIndex = tab.index;
-                        });
-                      }
-                    },
-                    currentIndex: _currentIndex,
+              floatingActionButton: Transform.translate(
+                offset: const Offset(0, 10),
+                child: SizedBox(
+                  height: 80,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: GlassBottomNavigation(
+                      activeTab: TabType.values[_currentIndex],
+                      onTabChange: (TabType tab) {
+                        if (_currentIndex == tab.index) {
+                          // لو دوست على نفس التاب رجع للرووت
+                          _navKeys[tab.index].currentState!.popUntil(
+                            (route) => route.isFirst,
+                          );
+                        } else {
+                          setState(() {
+                            _currentIndex = tab.index;
+                          });
+                        }
+                      },
+                      currentIndex: _currentIndex,
+                    ),
                   ),
-                  // child: CustomBottomNavBar(
-                  //   activeTab: TabType.home,
-                  //   onTabChange: (TabType p1) {
-                  //     setState(() {
-                  //       _currentIndex = TabType.values.indexOf(p1);
-                  //     });
-                  //   },
-                  // ),
                 ),
               ),
             ),

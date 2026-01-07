@@ -3,6 +3,8 @@ import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'dart:math' as math;
 
+enum BgMode { dark, light }
+
 class AnimatedBackground extends StatelessWidget {
   const AnimatedBackground({super.key});
 
@@ -11,25 +13,19 @@ class AnimatedBackground extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final prefs = sl<Prefs>();
     final animationsEnabled = prefs.animationsEnabled;
-
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 800),
+      key: ValueKey(isDark),
+      duration: const Duration(milliseconds: 300),
       child: isDark
-          ? _ShootingStars(
-              key: const ValueKey('stars'),
-              animate: animationsEnabled,
-            )
-          : _FloatingParticles(
-              key: const ValueKey('particles'),
-              animate: animationsEnabled,
-            ),
+          ? _ShootingStars(animate: animationsEnabled)
+          : _FloatingParticles(animate: animationsEnabled),
     );
   }
 }
 
 // --- Dark Mode: Shooting Stars ---
 class _ShootingStars extends StatefulWidget {
-  const _ShootingStars({super.key, required this.animate});
+  const _ShootingStars({required this.animate});
   final bool animate;
 
   @override

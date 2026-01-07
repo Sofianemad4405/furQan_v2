@@ -1,9 +1,11 @@
-import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:furqan/core/dumb/search/data/models/search_response.dart';
-import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:furqan/core/dumb/search/data/models/search_response.dart';
+import 'dart:ui' as ui;
+import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/dumb/reading/domain/repo/reading_repo.dart';
+import 'dart:developer' as logger;
 
 class SearchResultCard extends StatefulWidget {
   final SearchAyah ayah;
@@ -22,9 +24,16 @@ class SearchResultCard extends StatefulWidget {
 }
 
 class _SearchResultCardState extends State<SearchResultCard> {
-  final AudioPlayer _player = AudioPlayer();
+  late final AudioPlayer _player;
   bool _isPlaying = false;
   bool _isLoading = false;
+  bool _showMore = false; // Toggle for showing more info
+
+  @override
+  void initState() {
+    super.initState();
+    _player = AudioPlayer();
+  }
 
   @override
   void dispose() {
@@ -34,30 +43,44 @@ class _SearchResultCardState extends State<SearchResultCard> {
 
   Future<void> _togglePlayPause() async {
     if (_isPlaying) {
-      await _player.stop();
+      await _player.pause();
       setState(() => _isPlaying = false);
     } else {
       setState(() => _isLoading = true);
       try {
-        // Construct audio URL based on surah and ayah number
-        final surahNum = widget.ayah.surah.number.toString().padLeft(3, '0');
-        final ayahNum = widget.ayah.numberInSurah.toString().padLeft(3, '0');
-        final audioUrl =
-            'https://cdn.islamic.network/quran/audio/128/ar.alafasy/$surahNum$ayahNum.mp3';
+        logger.log(
+          '🎵 Fetching audio for surah ${widget.ayah.surah.number}, ayah ${widget.ayah.numberInSurah}',
+        );
 
-        await _player.setUrl(audioUrl);
-        await _player.play();
+        // Use the repository to get audio (same as ayah_card)
+        final repository = sl<ReadingRepository>();
+        final surahIndex = widget.ayah.surah.number.toString().padLeft(3, '0');
+        final verseAudio = await repository.getVerseAudio(
+          surahIndex,
+          widget.ayah.numberInSurah,
+        );
+
+        logger.log('✅ Audio path: ${verseAudio.path}');
+        logger.log('🎵 Setting file path and playing...');
+
+        await _player.setFilePath(verseAudio.path);
+        _player.play();
+
         setState(() {
           _isPlaying = true;
           _isLoading = false;
         });
 
+        // Listen for completion
         _player.playerStateStream.listen((state) {
           if (state.processingState == ProcessingState.completed) {
-            setState(() => _isPlaying = false);
+            if (mounted) {
+              setState(() => _isPlaying = false);
+            }
           }
         });
       } catch (e) {
+        logger.log('❌ Audio error: $e');
         setState(() {
           _isLoading = false;
           _isPlaying = false;
@@ -65,8 +88,11 @@ class _SearchResultCardState extends State<SearchResultCard> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('errors_general'.tr()),
+              content: Text(
+                'Unable to play audio. Try downloading the ayah first.'.tr(),
+              ),
               backgroundColor: Colors.red,
+              duration: const Duration(seconds: 3),
             ),
           );
         }
@@ -87,24 +113,21 @@ class _SearchResultCardState extends State<SearchResultCard> {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: widget.isDark
-                ? [
-                    const Color(0xFF1E293B).withValues(alpha: 0.6),
-                    const Color(0xFF0F172A).withValues(alpha: 0.8),
-                  ]
+                ? [const Color(0xFF1E293B), const Color(0xFF0F172A)]
                 : [Colors.white, const Color(0xFFF8FAFC)],
           ),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: widget.isDark
-                ? const Color(0xFF10B981).withValues(alpha: 0.1)
+                ? Colors.white.withValues(alpha: 0.1)
                 : const Color(0xFF10B981).withValues(alpha: 0.2),
-            width: 1,
+            width: 1.5,
           ),
           boxShadow: [
             BoxShadow(
               color: const Color(0xFF10B981).withValues(alpha: 0.1),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
             ),
           ],
         ),
@@ -113,133 +136,261 @@ class _SearchResultCardState extends State<SearchResultCard> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header with surah info and play button
+              // Header with Surah info and play button
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Surah badge
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF10B981), Color(0xFF059669)],
-                      ),
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF10B981).withValues(alpha: 0.3),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        // Decorative circle with surah number
+                        Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFF10B981), Color(0xFF059669)],
+                            ),
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(
+                                  0xFF10B981,
+                                ).withValues(alpha: 0.3),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Center(
+                            child: Text(
+                              widget.ayah.surah.number.toString(),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 18,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        // Surah name and ayah number
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                isArabic
+                                    ? widget.ayah.surah.name
+                                    : widget.ayah.surah.englishName,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  fontFamily: isArabic
+                                      ? 'IBM Plex Sans Arabic'
+                                      : null,
+                                  color: widget.isDark
+                                      ? Colors.white
+                                      : Colors.black87,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              Text(
+                                'search_ayah_number'.tr(
+                                  namedArgs: {
+                                    'number': widget.ayah.numberInSurah
+                                        .toString(),
+                                  },
+                                ),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontFamily: isArabic
+                                      ? 'IBM Plex Sans Arabic'
+                                      : null,
+                                  color: widget.isDark
+                                      ? Colors.white60
+                                      : Colors.black54,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
-                    child: Text(
-                      isArabic
-                          ? widget.ayah.surah.name
-                          : widget.ayah.surah.englishName,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        fontFamily: 'IBM Plex Sans Arabic',
-                      ),
-                    ),
                   ),
-                  const SizedBox(width: 8),
-                  // Ayah number
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: widget.isDark
-                          ? Colors.white.withValues(alpha: 0.1)
-                          : Colors.black.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      localizeNumber(widget.ayah.numberInSurah, context),
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                        color: widget.isDark ? Colors.white70 : Colors.black87,
-                      ),
-                    ),
-                  ),
-                  const Spacer(),
                   // Play button
                   GestureDetector(
                     onTap: _togglePlayPause,
                     child: Container(
-                      padding: const EdgeInsets.all(10),
+                      width: 44,
+                      height: 44,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF10B981).withValues(alpha: 0.1),
+                        gradient: LinearGradient(
+                          colors: _isPlaying
+                              ? [
+                                  const Color(0xFFEF4444),
+                                  const Color(0xFFDC2626),
+                                ]
+                              : [
+                                  const Color(0xFF10B981),
+                                  const Color(0xFF059669),
+                                ],
+                        ),
                         shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color:
+                                (_isPlaying
+                                        ? const Color(0xFFEF4444)
+                                        : const Color(0xFF10B981))
+                                    .withValues(alpha: 0.4),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
                       ),
-                      child: _isLoading
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation<Color>(
-                                  Color(0xFF10B981),
+                      child: Center(
+                        child: _isLoading
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    Colors.white,
+                                  ),
                                 ),
+                              )
+                            : Icon(
+                                _isPlaying ? Icons.pause : Icons.play_arrow,
+                                color: Colors.white,
+                                size: 24,
                               ),
-                            )
-                          : Icon(
-                              _isPlaying ? Icons.pause : Icons.play_arrow,
-                              color: const Color(0xFF10B981),
-                              size: 20,
-                            ),
+                      ),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 16),
 
-              // Ayah text (Arabic)
-              Text(
-                widget.ayah.text,
-                textAlign: TextAlign.right,
-                textDirection: ui.TextDirection.rtl,
-                style: TextStyle(
-                  fontFamily: 'Amiri',
-                  fontSize: 22,
-                  height: 2.0,
-                  color: widget.isDark ? Colors.white : Colors.black87,
+              // Ayah text
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: widget.isDark
+                      ? Colors.white.withValues(alpha: 0.05)
+                      : const Color(0xFF10B981).withValues(alpha: 0.05),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: widget.isDark
+                        ? Colors.white.withValues(alpha: 0.1)
+                        : const Color(0xFF10B981).withValues(alpha: 0.1),
+                  ),
+                ),
+                child: Text(
+                  widget.ayah.text,
+                  textAlign: TextAlign.right,
+                  textDirection: ui.TextDirection.rtl,
+                  style: TextStyle(
+                    fontFamily: 'Amiri',
+                    fontSize: 22,
+                    height: 2.0,
+                    color: widget.isDark ? Colors.white : Colors.black87,
+                  ),
                 ),
               ),
-
               const SizedBox(height: 12),
 
-              // Metadata row
+              // Metadata row (always visible)
               Wrap(
-                spacing: 12,
+                spacing: 8,
                 runSpacing: 8,
                 children: [
                   _buildMetadataChip(
-                    Icons.menu_book,
-                    'quran_juz'.tr(),
-                    localizeNumber(widget.ayah.juz, context),
+                    'search_juz'.tr(
+                      namedArgs: {'juz': widget.ayah.juz.toString()},
+                    ),
+                    Icons.bookmark_outline,
                   ),
                   _buildMetadataChip(
-                    Icons.article,
-                    'quran_page'.tr(),
-                    localizeNumber(widget.ayah.page, context),
+                    'search_page'.tr(
+                      namedArgs: {'page': widget.ayah.page.toString()},
+                    ),
+                    Icons.library_books_outlined,
                   ),
                   _buildMetadataChip(
-                    Icons.info_outline,
-                    'reading_type'.tr(),
                     widget.ayah.surah.revelationType == 'Meccan'
-                        ? (isArabic ? 'مكية' : 'Meccan')
-                        : (isArabic ? 'مدنية' : 'Medinan'),
+                        ? 'search_meccan'.tr()
+                        : 'search_medinan'.tr(),
+                    Icons.location_on_outlined,
                   ),
                 ],
+              ),
+
+              // Show more section
+              if (_showMore) ...[
+                const SizedBox(height: 12),
+                // Additional metadata
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _buildMetadataChip(
+                      'search_manzil'.tr(
+                        namedArgs: {'manzil': widget.ayah.manzil.toString()},
+                      ),
+                      Icons.spa_outlined,
+                    ),
+                    _buildMetadataChip(
+                      'search_ruku'.tr(
+                        namedArgs: {'ruku': widget.ayah.ruku.toString()},
+                      ),
+                      Icons.format_list_numbered,
+                    ),
+                    _buildMetadataChip(
+                      'search_hizb'.tr(
+                        namedArgs: {'hizb': widget.ayah.hizbQuarter.toString()},
+                      ),
+                      Icons.segment,
+                    ),
+                    if (widget.ayah.sajda)
+                      _buildMetadataChip(
+                        'search_sajda'.tr(),
+                        Icons.self_improvement,
+                      ),
+                  ],
+                ),
+              ],
+
+              // Show more/less button
+              const SizedBox(height: 8),
+              GestureDetector(
+                onTap: () => setState(() => _showMore = !_showMore),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      _showMore
+                          ? 'search_show_less'.tr()
+                          : 'search_show_more'.tr(),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                        color: const Color(0xFF10B981),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(
+                      _showMore
+                          ? Icons.keyboard_arrow_up
+                          : Icons.keyboard_arrow_down,
+                      size: 18,
+                      color: const Color(0xFF10B981),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -248,15 +399,20 @@ class _SearchResultCardState extends State<SearchResultCard> {
     );
   }
 
-  Widget _buildMetadataChip(IconData icon, String label, String value) {
+  Widget _buildMetadataChip(String label, IconData icon) {
     final isArabic = context.locale.languageCode == 'ar';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: widget.isDark
-            ? Colors.white.withValues(alpha: 0.05)
-            : Colors.black.withValues(alpha: 0.03),
+            ? Colors.white.withValues(alpha: 0.1)
+            : const Color(0xFF10B981).withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: widget.isDark
+              ? Colors.white.withValues(alpha: 0.2)
+              : const Color(0xFF10B981).withValues(alpha: 0.2),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -264,24 +420,18 @@ class _SearchResultCardState extends State<SearchResultCard> {
           Icon(
             icon,
             size: 14,
-            color: widget.isDark ? Colors.white60 : Colors.black54,
+            color: widget.isDark
+                ? const Color(0xFF10B981)
+                : const Color(0xFF059669),
           ),
           const SizedBox(width: 4),
           Text(
-            '$label: ',
+            label,
             style: TextStyle(
               fontSize: 11,
+              fontWeight: FontWeight.w500,
               fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-              color: widget.isDark ? Colors.white60 : Colors.black54,
-            ),
-          ),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-              color: widget.isDark ? Colors.white : Colors.black87,
+              color: widget.isDark ? Colors.white70 : Colors.black87,
             ),
           ),
         ],

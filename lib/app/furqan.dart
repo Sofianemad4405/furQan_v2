@@ -50,25 +50,32 @@ class _FurqanState extends State<Furqan> {
           builder: (context, themeState) {
             final lang = localeState.languageCode;
 
-            return GetMaterialApp(
-              localizationsDelegates: context.localizationDelegates,
-              supportedLocales: context.supportedLocales,
-              locale: localeState,
-              debugShowCheckedModeBanner: false,
-              theme: QuranAppTheme.lightTheme(lang),
-              darkTheme: QuranAppTheme.darkTheme(lang),
-              themeMode: themeState,
-              home: _showSplash
-                  ? SplashScreen(
-                      onComplete: () {
-                        setState(() {
-                          _showSplash = false;
-                        });
-                      },
-                    )
-                  : _isLoggedIn
-                  ? RootPage(onLogout: _handleLogout)
-                  : AuthScreen(onAuthComplete: _handleAuthComplete),
+            return AnimatedTheme(
+              data: themeState == ThemeMode.dark
+                  ? QuranAppTheme.darkTheme(lang)
+                  : QuranAppTheme.lightTheme(lang),
+              duration: const Duration(milliseconds: 400),
+              curve: Curves.easeInOut,
+              child: GetMaterialApp(
+                localizationsDelegates: context.localizationDelegates,
+                supportedLocales: context.supportedLocales,
+                locale: localeState,
+                debugShowCheckedModeBanner: false,
+                theme: QuranAppTheme.lightTheme(lang),
+                darkTheme: QuranAppTheme.darkTheme(lang),
+                themeMode: themeState,
+                home: _showSplash
+                    ? SplashScreen(
+                        onComplete: () {
+                          setState(() {
+                            _showSplash = false;
+                          });
+                        },
+                      )
+                    : _isLoggedIn
+                    ? RootPage(onLogout: _handleLogout)
+                    : AuthScreen(onAuthComplete: _handleAuthComplete),
+              ),
             );
           },
         );

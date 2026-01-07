@@ -12,7 +12,6 @@ import 'package:furqan/core/entities/tafsir_entity.dart';
 import 'package:furqan/core/dumb/reading/presentation/cubit/reading_cubit.dart';
 import 'package:furqan/core/dumb/reading/presentation/cubit/reading_state.dart';
 import 'package:furqan/core/services/prefs.dart';
-import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_state.dart';
 import 'package:furqan/features/reading/domain/entities/tafsir_provider_entity.dart';
@@ -174,7 +173,7 @@ class _AyahCardState extends State<AyahCard> {
 
   /// Show share bottom sheet with beautifully designed verse card
   void _showShareSheet(BuildContext context, dynamic surah, dynamic verse) {
-    final isDark = context.read<ThemeCubit>().isDarkMood();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     // Determine if this is basmala (verse number 0)
     final isBasmala = verse.verseNumber == 0;
     // Display verse number: for basmala show as special, otherwise show canonical number
@@ -279,7 +278,7 @@ class _AyahCardState extends State<AyahCard> {
 
   /// Show Islamic-styled Tafsir dialog
   void _showTafsirDialog(BuildContext context, dynamic surah, dynamic verse) {
-    final isDark = context.read<ThemeCubit>().isDarkMood();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final readingRepo = sl<ReadingRepo>();
 
     showDialog(
@@ -901,7 +900,7 @@ class _AyahCardState extends State<AyahCard> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.watch<ThemeCubit>().isDarkMood();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return BlocBuilder<ReadingCubit, ReadingState>(
       builder: (context, state) {

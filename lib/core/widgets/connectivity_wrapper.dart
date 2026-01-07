@@ -77,7 +77,7 @@ class _ConnectivityWrapperState extends State<ConnectivityWrapper> {
   }
 
   Widget _buildNoInternetUI() {
-    final isDark = context.watch<ThemeCubit>().isDarkMood();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final textColor = isDark ? Colors.white : Colors.blueGrey.shade900;
 
     return Scaffold(

@@ -354,13 +354,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     int hasanat = 0;
     int surahs = 0;
 
-    // name = state.userProgress.userName ?? name;
-    // email = state.userProgress.email ?? email;
-    // bio = state.userProgress.bio;
-    // photo = state.userProgress.profileImage ?? photo;
-    streak = userState.progress!.bestStreak;
-    hasanat = userState.progress!.totalHassanat;
-    surahs = userState.progress!.surahsRead;
+    // Use stored values or progress values if available
+    if (userState.progress != null) {
+      streak = userState.progress!.bestStreak;
+      hasanat = userState.progress!.totalHassanat;
+      surahs = userState.progress!.surahsRead;
+    }
 
     await Navigator.of(context).push(
       GetPageRoute(
@@ -404,7 +403,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     // Determine colors based on theme passed from parent
-    final isDark = context.watch<ThemeCubit>().isDarkMood();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
     final subTextColor =
         (isDark ? Colors.blueGrey[400] : Colors.blueGrey[500]) ??

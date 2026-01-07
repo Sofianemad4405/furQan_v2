@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:furqan/core/dumb/listening/domain/entities/reciter.dart';
 import 'package:furqan/core/dumb/listening/presentation/screens/listening_session.dart';
 import 'package:furqan/core/dumb/listening/presentation/screens/reciter_selection.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class RecitationSelectionPage extends StatelessWidget {
   final Reciter reciter;
@@ -52,10 +51,7 @@ class RecitationSelectionPage extends StatelessWidget {
         ),
         title: Text(
           isArabic ? "اختر القراءة" : "Select Recitation",
-          style: GoogleFonts.inter(
-            color: textColor,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: textColor, fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
       ),
@@ -86,7 +82,7 @@ class RecitationSelectionPage extends StatelessWidget {
                     ),
                     child: Text(
                       reciter.letter,
-                      style: GoogleFonts.amiri(
+                      style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
@@ -100,7 +96,7 @@ class RecitationSelectionPage extends StatelessWidget {
                       children: [
                         Text(
                           displayName,
-                          style: GoogleFonts.inter(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                             color: textColor,
@@ -124,10 +120,10 @@ class RecitationSelectionPage extends StatelessWidget {
                           },
                           child: Text(
                             isArabic ? "تغيير القارئ" : "Change Reciter",
-                            style: GoogleFonts.inter(
+                            style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: const Color(0xFF10B981),
+                              color: Color(0xFF10B981),
                             ),
                           ),
                         ),
@@ -141,7 +137,7 @@ class RecitationSelectionPage extends StatelessWidget {
             const SizedBox(height: 32),
             Text(
               isArabic ? "القراءات المتاحة" : "AVAILABLE RECITATIONS",
-              style: GoogleFonts.inter(
+              style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 1.5,
@@ -210,7 +206,7 @@ class RecitationSelectionPage extends StatelessWidget {
                                 children: [
                                   Text(
                                     moshaf.name,
-                                    style: GoogleFonts.inter(
+                                    style: TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.bold,
                                       color: isAvailable
@@ -227,7 +223,7 @@ class RecitationSelectionPage extends StatelessWidget {
                                         : (isArabic
                                               ? "غير متاح لهذه السورة"
                                               : "Not available for this Surah"),
-                                    style: GoogleFonts.inter(
+                                    style: TextStyle(
                                       fontSize: 10,
                                       color: isAvailable
                                           ? subTextColor

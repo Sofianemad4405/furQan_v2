@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/di/get_it_service.dart';
-import 'package:furqan/core/dumb/reading/data/enums/enums.dart';
 import 'package:furqan/core/dumb/reading/domain/entities/surah_meta.dart';
 import 'package:furqan/core/dumb/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
 import 'package:furqan/core/dumb/reading/presentation/cubit/reading_cubit.dart';
@@ -16,8 +15,13 @@ import 'package:gap/gap.dart';
 import 'package:just_audio/just_audio.dart';
 
 class ReadingSessionScreen extends StatefulWidget {
-  const ReadingSessionScreen({super.key, required this.surahIndex});
+  const ReadingSessionScreen({
+    super.key,
+    required this.surahIndex,
+    this.initialAyahIndex,
+  });
   final int surahIndex;
+  final int? initialAyahIndex;
 
   @override
   State<ReadingSessionScreen> createState() => _ReadingSessionScreenState();
@@ -113,6 +117,17 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     return "$m:$s";
   }
 
+  String _localizeNumber(String input, BuildContext context) {
+    if (context.locale.languageCode != 'ar') return input;
+    const english = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    const arabic = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
+    for (int i = 0; i < english.length; i++) {
+      input = input.replaceAll(english[i], arabic[i]);
+    }
+    return input;
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -137,8 +152,8 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
             const Positioned.fill(child: AnimatedBackground()),
             BlocBuilder<ReadingCubit, ReadingState>(
               builder: (context, state) {
-                if (state.status != ReadingStatus.loaded ||
-                    state.surah == null) {
+                // Since data is local, show immediately if surah exists
+                if (state.surah == null) {
                   return const Center(
                     child: CircularProgressIndicator(color: Color(0xFF059669)),
                   );
@@ -146,20 +161,29 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
 
                 final surah = state.surah!;
                 // Safety: Clamp index to valid range
-                print(
-                  '🟢 ReadingSession RAW index: ${state.currentVerseIndex}, verses: ${surah.verses.length}',
-                );
                 final currentVerseIndex = state.currentVerseIndex.clamp(
                   0,
                   surah.verses.length - 1,
                 );
-                print('🟢 ReadingSession CLAMPED index: $currentVerseIndex');
 
                 // Sync PageController with cubit state
                 WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (_pageController.hasClients &&
-                      _pageController.page?.round() != currentVerseIndex) {
-                    _pageController.jumpToPage(currentVerseIndex);
+                  if (_pageController.hasClients) {
+                    // If we have an initialAyahIndex and haven't scrolled yet, use it
+                    if (widget.initialAyahIndex != null &&
+                        _pageController.page == 0 &&
+                        currentVerseIndex == 0) {
+                      // Jump to the specific ayah (index is 1-based, so subtract 1)
+                      final targetIndex = (widget.initialAyahIndex! - 1).clamp(
+                        0,
+                        surah.verses.length - 1,
+                      );
+                      _pageController.jumpToPage(targetIndex);
+                      context.read<ReadingCubit>().goToVerse(targetIndex);
+                    } else if (_pageController.page?.round() !=
+                        currentVerseIndex) {
+                      _pageController.jumpToPage(currentVerseIndex);
+                    }
                   }
                 });
 
@@ -224,21 +248,27 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                           children: [
                             _statChip(
                               Icons.timer_outlined,
-                              _formattedTime,
+                              _localizeNumber(_formattedTime, context),
                               'reading_stat_time'.tr(),
                               isDark,
                             ),
                             const SizedBox(width: 10),
                             _statChip(
                               Icons.menu_book_rounded,
-                              "${currentVerseIndex + 1}/${surah.count}",
+                              _localizeNumber(
+                                "${currentVerseIndex + 1}/${surah.count}",
+                                context,
+                              ),
                               'reading_stat_ayahs'.tr(),
                               isDark,
                             ),
                             const SizedBox(width: 10),
                             _statChip(
                               Icons.star_border_rounded,
-                              "${(_seconds * 0.5).toInt()}",
+                              _localizeNumber(
+                                "${(_seconds * 0.5).toInt()}",
+                                context,
+                              ),
                               'reading_stat_hasanat'.tr(),
                               isDark,
                             ),
@@ -309,8 +339,14 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                             Text(
                               'reading_ayah_of'.tr(
                                 namedArgs: {
-                                  'ayah': '${currentVerseIndex + 1}',
-                                  'total': '${surah.verses.length}',
+                                  'ayah': _localizeNumber(
+                                    '${currentVerseIndex + 1}',
+                                    context,
+                                  ),
+                                  'total': _localizeNumber(
+                                    '${surah.verses.length}',
+                                    context,
+                                  ),
                                 },
                               ),
                               style: TextStyle(

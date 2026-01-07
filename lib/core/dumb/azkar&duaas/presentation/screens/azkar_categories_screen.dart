@@ -259,7 +259,7 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
                       _searchController.clear();
                       setState(() => _searchQuery = '');
                     },
-                    child: Icon(
+                    child: const Icon(
                       Icons.close,
                       color: AzkarTheme.textSec,
                       size: 18,
@@ -389,7 +389,6 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
   }
 }
 
-/// Individual category card widget
 class _CategoryCard extends StatelessWidget {
   final AzkarCategoryEntity category;
   final List<Color> gradient;
@@ -427,14 +426,14 @@ class _CategoryCard extends StatelessWidget {
         ),
         child: Stack(
           children: [
-            // Large background icon with low opacity
+            // Background Icon
             Positioned(
-              top: -20,
               right: -20,
+              bottom: -20,
               child: Icon(
                 icon,
                 size: 100,
-                color: Colors.white.withValues(alpha: 0.15),
+                color: Colors.white.withValues(alpha: 0.1),
               ),
             ),
 
@@ -444,7 +443,7 @@ class _CategoryCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Top row: emoji and play button
+                  // Top row: icon and play button
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -456,10 +455,7 @@ class _CategoryCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Center(
-                          child: Text(
-                            emoji,
-                            style: const TextStyle(fontSize: 20),
-                          ),
+                          child: Icon(icon, size: 20, color: Colors.white),
                         ),
                       ),
                       GestureDetector(
