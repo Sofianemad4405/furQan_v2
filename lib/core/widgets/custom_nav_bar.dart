@@ -26,7 +26,7 @@ class GlassBottomNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     // Listen to locale changes to rebuild when language is changed
     context.watch<LocaleCubit>();
-    final isDark = context.watch<ThemeCubit>().isDarkMood();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final tabs = [
       {
         'id': TabType.home,

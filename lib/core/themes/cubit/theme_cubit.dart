@@ -14,14 +14,9 @@ class ThemeCubit extends Cubit<ThemeMode> {
     emit(themeMode == "dark" ? ThemeMode.dark : ThemeMode.light);
   }
 
-  // String language = 'en';
   void toggleTheme() {
     emit(state == ThemeMode.light ? ThemeMode.dark : ThemeMode.light);
     prefs.saveThemeMode(state == ThemeMode.dark ? "dark" : "light");
-  }
-
-  bool isDarkMood() {
-    return state == ThemeMode.dark;
   }
 
   void changeTheme(String themeMode) {
@@ -34,16 +29,4 @@ class ThemeCubit extends Cubit<ThemeMode> {
     );
     prefs.saveThemeMode(themeMode);
   }
-
-  String getThemeText() {
-    return state == ThemeMode.dark ? "Dark Mode" : "Light Mode";
-  }
-
-  IconData getThemeIcon() {
-    return state == ThemeMode.dark ? Icons.dark_mode : Icons.light_mode;
-  }
-
-  // void setLanguage(String languageCode) {
-  //   emit(languageCode);
-  // }
 }

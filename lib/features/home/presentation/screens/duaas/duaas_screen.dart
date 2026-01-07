@@ -274,7 +274,7 @@ class _DuasScreenState extends State<DuasScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.watch<ThemeCubit>().isDarkMood();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return SafeArea(
       child: Column(

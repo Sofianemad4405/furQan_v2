@@ -8,8 +8,8 @@ class SearchRepository {
 
   Future<SearchResponse> search({
     required String keyword,
-    bool exactSearch = true,
-    int limit = 10,
+    bool exactSearch = false,
+    int limit = 20, // API maximum
     int offset = 0,
   }) async {
     return await searchClient.search(keyword, exactSearch, limit, offset);

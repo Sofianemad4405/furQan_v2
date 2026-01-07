@@ -15,10 +15,13 @@ enum ModeType { reading, listening, pages }
 class ModeSelectionScreen extends StatefulWidget {
   final int surahNumber;
   final String surahName;
+  final int? initialAyahIndex;
+
   const ModeSelectionScreen({
     super.key,
     required this.surahNumber,
     required this.surahName,
+    this.initialAyahIndex,
   });
 
   @override
@@ -176,7 +179,9 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                   ),
                 ),
                 child: Icon(
-                  Icons.arrow_back_ios_new_rounded,
+                  context.locale.languageCode == 'ar'
+                      ? Icons.arrow_forward_ios_rounded
+                      : Icons.arrow_back_ios_new_rounded,
                   size: 20,
                   color: isDark ? Colors.white : Colors.black,
                 ),
@@ -206,8 +211,10 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) =>
-                  ReadingSessionScreen(surahIndex: widget.surahNumber),
+              builder: (_) => ReadingSessionScreen(
+                surahIndex: widget.surahNumber,
+                initialAyahIndex: widget.initialAyahIndex,
+              ),
             ),
           );
         } else if (mode == ModeType.listening) {

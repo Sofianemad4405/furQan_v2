@@ -14,7 +14,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/local/reading_local_data_source_impl.dart';
 import 'package:furqan/core/dumb/reading/domain/entities/surah_meta.dart';
 import 'package:furqan/core/dumb/reading/presentation/widgets/sheets/surah_selection_sheet.dart';
-import 'package:furqan/core/widgets/offline_action_dialog.dart';
 
 class ListeningSessionScreen extends StatefulWidget {
   /// Surah number (1-114)
@@ -73,7 +72,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
   // Reciter state
   Reciter? _selectedReciter;
   Moshaf? _selectedMoshaf;
-  bool _isLoading = true;
+  bool _isLoading = false; // Changed to false - no loading state on init
   bool _isDefaultReciter = false;
   List<SurahMeta> _surahs = [];
 
@@ -97,8 +96,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     if (widget.initialReciter != null && widget.initialMoshaf != null) {
       _selectedReciter = widget.initialReciter;
       _selectedMoshaf = widget.initialMoshaf;
-      _isLoading = false;
-      // Load audio after frame is built
+      // Load audio after frame is built (will handle connection errors there)
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _loadAudio();
         _checkIfDefault();
@@ -291,16 +289,31 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         await _player.seek(Duration(seconds: savedPosition));
       }
     } catch (e) {
+      debugPrint('❌ Failed to load audio: $e');
       if (mounted) {
-        OfflineActionDialog.show(
-          onRetry: () => _loadAudio(),
-          onGoToDownloads: () {
-            // Navigate to Settings - Downloaded tab
-            // This usually depends on how your app structure is
-            // For now, let's assume we can navigate to settings via a specific route or popping back
-            // But better: use Get.to or similar if available
-            // Navigator.of(context).pushNamed('/settings'); // Example
-          },
+        // Show toast for network errors
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.locale.languageCode == 'ar'
+                  ? 'لا يوجد اتصال بالإنترنت. يرجى التحقق من الاتصال والمحاولة مرة أخرى.'
+                  : 'No internet connection. Please check your connection and try again.',
+              style: const TextStyle(color: Colors.white),
+            ),
+            backgroundColor: Colors.redAccent,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            margin: const EdgeInsets.all(16),
+            action: SnackBarAction(
+              label: context.locale.languageCode == 'ar'
+                  ? 'إعادة المحاولة'
+                  : 'Retry',
+              textColor: Colors.white,
+              onPressed: () => _loadAudio(),
+            ),
+          ),
         );
       }
     }

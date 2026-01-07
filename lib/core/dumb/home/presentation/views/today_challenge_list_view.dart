@@ -16,7 +16,7 @@ class TodayChallengesList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.watch<ThemeCubit>().isDarkMood();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     if (dailyChallenges.isEmpty) {
       return const SizedBox.shrink();
     }

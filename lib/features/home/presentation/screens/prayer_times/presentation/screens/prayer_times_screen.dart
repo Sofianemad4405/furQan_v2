@@ -257,7 +257,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.watch<ThemeCubit>().isDarkMood();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     log(_userAddress.toString());
 
     // Check if location is available

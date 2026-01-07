@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 
@@ -206,7 +207,7 @@ class _SplashScreenState extends State<SplashScreen>
                                 horizontal: 40,
                               ),
                               child: Text(
-                                "Discover the wisdom and light of the Holy Quran.",
+                                'splash_subtitle'.tr(),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontFamily: 'Montserrat',

@@ -47,6 +47,7 @@ class _StatsView extends StatelessWidget {
     String subtitle,
     IconData icon,
     Color color,
+    List<Color>? gradientColors,
   ) {
     showDialog(
       context: context,
@@ -55,13 +56,14 @@ class _StatsView extends StatelessWidget {
         subtitle: subtitle,
         icon: icon,
         iconColor: color,
+        gradientColors: gradientColors,
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.watch<ThemeCubit>().isDarkMood();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isArabic = context.locale.languageCode == 'ar';
 
     return BlocBuilder<StatsCubit, StatsState>(
@@ -157,6 +159,7 @@ class _StatsView extends StatelessWidget {
                           'stats_total_hassanat_desc'.tr(),
                           Icons.star_rounded,
                           Colors.blue,
+                          const [Color(0xFF059669), Color(0xFF115E59)],
                         ),
                       ),
                       StatCard(
@@ -166,7 +169,7 @@ class _StatsView extends StatelessWidget {
                                 context,
                               )
                             : (monthlyStats?.formattedReadingTime ?? '0h'),
-                        subtitle: 'stats_time_reading'.tr(),
+                        subtitle: 'stats_reading_time'.tr(),
                         icon: Icons.access_time_rounded,
                         gradientColors: const [
                           Color(0xFF2563EB),
@@ -174,10 +177,11 @@ class _StatsView extends StatelessWidget {
                         ],
                         onTap: () => _showInfoDialog(
                           context,
-                          'stats_time_reading'.tr(),
+                          'stats_reading_time'.tr(),
                           'stats_time_reading_desc'.tr(),
                           Icons.access_time_rounded,
                           Colors.blueAccent,
+                          const [Color(0xFF2563EB), Color(0xFF3730A3)],
                         ),
                       ),
                       StatCard(
@@ -197,6 +201,7 @@ class _StatsView extends StatelessWidget {
                           'stats_surahs_read_desc'.tr(),
                           Icons.menu_book_rounded,
                           Colors.purpleAccent,
+                          const [Color(0xFF9333EA), Color(0xFF86198F)],
                         ),
                       ),
                       StatCard(
@@ -216,6 +221,7 @@ class _StatsView extends StatelessWidget {
                           'stats_day_streak_desc'.tr(),
                           Icons.local_fire_department_rounded,
                           Colors.orangeAccent,
+                          const [Color(0xFFF97316), Color(0xFFB91C1C)],
                         ),
                       ),
                     ],
@@ -282,9 +288,15 @@ class _StatsView extends StatelessWidget {
                   // Chart Toggles + Date Picker
                   Container(
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E293B),
+                      color: isDark
+                          ? const Color(0xFF1E293B)
+                          : Colors.grey.shade200,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: Colors.white.withOpacity(0.05)),
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.05)
+                            : Colors.grey.shade300,
+                      ),
                     ),
                     padding: const EdgeInsets.all(4),
                     child: Row(
@@ -417,6 +429,10 @@ class _StatsView extends StatelessWidget {
                                 ),
                                 Icons.bar_chart_rounded,
                                 Colors.blueAccent,
+                                [
+                                  Colors.blueAccent.withValues(alpha: 0.8),
+                                  Colors.blue.shade900,
+                                ],
                               ),
                               child: ChartBar(
                                 heightFactor: data['val'],
@@ -439,7 +455,8 @@ class _StatsView extends StatelessWidget {
               const SizedBox(height: 16),
               AchievementsGrid(
                 isDark: isDark,
-                onAchievementTap: _showInfoDialog,
+                onAchievementTap: (ctx, title, sub, icon, col) =>
+                    _showInfoDialog(ctx, title, sub, icon, col, null),
               ),
               const SizedBox(height: 32),
 
@@ -469,6 +486,7 @@ class _StatsView extends StatelessWidget {
                         ),
                         Icons.volunteer_activism_rounded,
                         Colors.indigo,
+                        [Colors.indigo.shade400, Colors.indigo.shade900],
                       ),
                     ),
                   ),
@@ -496,6 +514,7 @@ class _StatsView extends StatelessWidget {
                         ),
                         Icons.wb_sunny_rounded,
                         Colors.teal,
+                        [Colors.teal.shade400, Colors.teal.shade900],
                       ),
                     ),
                   ),
@@ -708,18 +727,20 @@ class _StatsView extends StatelessWidget {
         if (part.contains('h')) {
           final val = double.tryParse(part.replaceAll('h', '')) ?? 0.0;
           final displayedVal = val == val.toInt() ? val.toInt() : val;
-          result += "${localizeNumber(displayedVal, context)} س ";
+          result +=
+              "${localizeNumber(displayedVal, context)} ${'prayer_h'.tr()} ";
         } else if (part.contains('m')) {
           final val = double.tryParse(part.replaceAll('m', '')) ?? 0.0;
           final displayedVal = val == val.toInt() ? val.toInt() : val;
-          result += "${localizeNumber(displayedVal, context)} د";
+          result +=
+              "${localizeNumber(displayedVal, context)} ${'common_m'.tr()}";
         }
       }
       return result.trim();
     } else {
       final val = double.tryParse(time.replaceAll('m', '')) ?? 0.0;
       final displayedVal = val == val.toInt() ? val.toInt() : val;
-      return "${localizeNumber(displayedVal, context)} د";
+      return "${localizeNumber(displayedVal, context)} ${'common_m'.tr()}";
     }
   }
 }

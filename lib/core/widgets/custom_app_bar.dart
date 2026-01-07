@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 
-PreferredSizeWidget buildAppBar(ThemeCubit themeProvider) {
+PreferredSizeWidget buildAppBar(BuildContext context) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  final themeProvider = context.read<ThemeCubit>();
+
   return AppBar(
     title: Row(
       children: [
@@ -33,10 +37,8 @@ PreferredSizeWidget buildAppBar(ThemeCubit themeProvider) {
       // Theme Toggle
       IconButton(
         onPressed: () => themeProvider.toggleTheme(),
-        icon: Icon(
-          themeProvider.isDarkMood() ? Icons.dark_mode : Icons.light_mode,
-        ),
-        tooltip: themeProvider.isDarkMood() ? 'Dark Mode' : 'Light Mode',
+        icon: Icon(isDark ? Icons.dark_mode : Icons.light_mode),
+        tooltip: isDark ? 'Dark Mode' : 'Light Mode',
       ),
 
       // Language Toggle

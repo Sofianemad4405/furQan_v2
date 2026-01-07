@@ -1,12 +1,11 @@
-import 'dart:developer';
 import 'dart:math' as math;
 import 'dart:ui';
 import 'package:easy_localization/easy_localization.dart';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:furqan/app/root_page.dart';
+import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/features/auth/data/models/user_data.dart';
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:furqan/features/auth/presentation/screens/reset_password_screen.dart';
@@ -25,7 +24,6 @@ class AuthScreen extends StatefulWidget {
 class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
   bool _isLogin = true;
   bool _showPassword = false;
-  bool _isDarkMode = false;
 
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
@@ -33,10 +31,9 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
   final _nameController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
-  late AnimationController _circle1Controller;
-  late AnimationController _circle2Controller;
-  late AnimationController _circle3Controller;
-  late AnimationController _fadeController;
+  late AnimationController _sparkleController;
+  late AnimationController _floatController;
+  late AnimationController _modeTransitionController;
 
   @override
   void initState() {
@@ -45,44 +42,32 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
   }
 
   void _initAnimations() {
-    _circle1Controller = AnimationController(
-      duration: const Duration(seconds: 8),
+    _sparkleController = AnimationController(
+      duration: const Duration(seconds: 3),
       vsync: this,
     )..repeat();
 
-    _circle2Controller = AnimationController(
-      duration: const Duration(seconds: 6),
-      vsync: this,
-    )..repeat();
-
-    _circle3Controller = AnimationController(
+    _floatController = AnimationController(
       duration: const Duration(seconds: 4),
       vsync: this,
     )..repeat();
 
-    _fadeController = AnimationController(
-      duration: const Duration(milliseconds: 600),
+    _modeTransitionController = AnimationController(
+      duration: const Duration(milliseconds: 400),
       vsync: this,
-    )..forward();
+    );
   }
 
   @override
   void dispose() {
-    _circle1Controller.dispose();
-    _circle2Controller.dispose();
-    _circle3Controller.dispose();
-    _fadeController.dispose();
+    _sparkleController.dispose();
+    _floatController.dispose();
+    _modeTransitionController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     _nameController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
-  }
-
-  void _toggleTheme() {
-    setState(() {
-      _isDarkMode = !_isDarkMode;
-    });
   }
 
   Future<void> _handleSubmit() async {
@@ -99,691 +84,548 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
         password: _passwordController.text,
         name: _nameController.text,
       );
-      // setState(() {
-      //   _isLogin = true;
-      // });
     }
   }
 
-  // Future<void> _handleSocialAuth(String provider) async {
-  //   setState(() {
-  //     _socialLoading = provider;
-  //   });
-
-  //   await Future.delayed(const Duration(milliseconds: 2000));
-
-  //   final mockUsers = {
-  //     'google': UserData(email: 'user@gmail.com', name: 'Google User'),
-  //     'facebook': UserData(email: 'user@facebook.com', name: 'Facebook User'),
-  //     'github': UserData(email: 'user@github.com', name: 'GitHub User'),
-  //   };
-
-  //   widget.onAuthComplete(mockUsers[provider]!);
-
-  //   setState(() {
-  //     _socialLoading = null;
-  //   });
-  // }
+  void _toggleMode() {
+    setState(() {
+      _isLogin = !_isLogin;
+    });
+    _modeTransitionController.forward(from: 0.0);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final colors = _isDarkMode ? _DarkColors() : _LightColors();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       body: Stack(
         children: [
-          // Animated Background
-          _buildAnimatedBackground(colors),
+          // Cosmic Background
+          _buildCosmicBackground(isDark),
 
           // Main Content
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16.0),
-                child: FadeTransition(
-                  opacity: _fadeController,
-                  child: SlideTransition(
-                    position:
-                        Tween<Offset>(
-                          begin: const Offset(0, 0.1),
-                          end: Offset.zero,
-                        ).animate(
-                          CurvedAnimation(
-                            parent: _fadeController,
-                            curve: Curves.easeOut,
-                          ),
-                        ),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 448),
-                      child: _buildGlassContainer(colors),
-                    ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 40,
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                  child: Column(
+                    children: [
+                      _buildHeader(isDark),
+                      const Gap(40),
+                      _buildGlassCard(isDark),
+                    ],
                   ),
                 ),
               ),
             ),
           ),
-
-          // Theme Toggle Button
-          Positioned(top: 48, right: 16, child: _buildThemeToggle(colors)),
         ],
       ),
     );
   }
 
-  Widget _buildAnimatedBackground(ColorScheme colors) {
+  Widget _buildCosmicBackground(bool isDark) {
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: colors.backgroundGradient,
+          colors: isDark
+              ? [
+                  const Color(0xFF0F172A),
+                  const Color(0xFF1E293B),
+                  const Color(0xFF0F172A),
+                ]
+              : [
+                  const Color(0xFFECFDF5),
+                  const Color(0xFFD1FAE5),
+                  const Color(0xFFA7F3D0),
+                ],
         ),
       ),
       child: Stack(
         children: [
-          // Circle 1
-          AnimatedBuilder(
-            animation: _circle1Controller,
-            builder: (context, child) {
-              return Positioned(
-                top: 40,
-                left: 40,
-                child: Transform.rotate(
-                  angle: _circle1Controller.value * 2 * math.pi,
-                  child: Transform.scale(
-                    scale:
-                        1.0 +
-                        0.2 * math.sin(_circle1Controller.value * 2 * math.pi),
-                    child: Container(
-                      width: 128,
-                      height: 128,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: LinearGradient(
-                          colors: [
-                            colors.circleGradient1Start,
-                            colors.circleGradient1End,
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-
-          // Circle 2
-          AnimatedBuilder(
-            animation: _circle2Controller,
-            builder: (context, child) {
-              return Positioned(
-                top: 160,
-                right: 64,
-                child: Transform.rotate(
-                  angle: -_circle2Controller.value * 2 * math.pi,
-                  child: Transform.scale(
-                    scale:
-                        1.2 -
-                        0.2 * math.sin(_circle2Controller.value * 2 * math.pi),
-                    child: Container(
-                      width: 96,
-                      height: 96,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: LinearGradient(
-                          colors: [
-                            colors.circleGradient2Start,
-                            colors.circleGradient2End,
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-
-          // Circle 3
-          AnimatedBuilder(
-            animation: _circle3Controller,
-            builder: (context, child) {
-              return Positioned(
-                bottom: 128,
-                left: MediaQuery.of(context).size.width * 0.25,
-                child: Transform.translate(
-                  offset: Offset(
-                    0,
-                    -20 * math.sin(_circle3Controller.value * 2 * math.pi),
-                  ),
-                  child: Transform.scale(
-                    scale:
-                        1.0 +
-                        0.3 * math.sin(_circle3Controller.value * 2 * math.pi),
-                    child: Container(
-                      width: 80,
-                      height: 80,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: LinearGradient(
-                          colors: [
-                            colors.circleGradient3Start,
-                            colors.circleGradient3End,
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
+          // Floating orbs
+          ..._buildFloatingOrbs(isDark),
+          // Sparkles
+          ..._buildSparkles(),
         ],
       ),
     );
   }
 
-  Widget _buildThemeToggle(ColorScheme colors) {
-    return TweenAnimationBuilder<double>(
-      duration: const Duration(milliseconds: 200),
-      tween: Tween(begin: 0.0, end: 1.0),
-      builder: (context, value, child) {
-        return GestureDetector(
-          onTap: _toggleTheme,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+  List<Widget> _buildFloatingOrbs(bool isDark) {
+    return [
+      Positioned(
+        top: 100,
+        left: -50,
+        child: AnimatedBuilder(
+          animation: _floatController,
+          builder: (context, child) {
+            return Transform.translate(
+              offset: Offset(
+                0,
+                20 * math.sin(_floatController.value * 2 * math.pi),
+              ),
               child: Container(
-                width: 56,
-                height: 56,
+                width: 200,
+                height: 200,
                 decoration: BoxDecoration(
-                  color: colors.glassBackground,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: colors.glassBorder, width: 1),
-                  boxShadow: [
-                    BoxShadow(
-                      color: colors.buttonShadow,
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
-                  transitionBuilder: (child, animation) {
-                    return RotationTransition(
-                      turns: animation,
-                      child: FadeTransition(opacity: animation, child: child),
-                    );
-                  },
-                  child: Icon(
-                    _isDarkMode
-                        ? Icons.nightlight_round
-                        : Icons.wb_sunny_rounded,
-                    key: ValueKey(_isDarkMode),
-                    color: _isDarkMode
-                        ? const Color(0xFF60A5FA)
-                        : const Color(0xFFF59E0B),
-                    size: 24,
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      (isDark
+                              ? const Color(0xFF10B981)
+                              : const Color(0xFF10B981))
+                          .withValues(alpha: 0.2),
+                      Colors.transparent,
+                    ],
                   ),
                 ),
               ),
-            ),
-          ),
-        );
-      },
-    );
+            );
+          },
+        ),
+      ),
+      Positioned(
+        bottom: 100,
+        right: -50,
+        child: AnimatedBuilder(
+          animation: _floatController,
+          builder: (context, child) {
+            return Transform.translate(
+              offset: Offset(
+                0,
+                -20 * math.sin(_floatController.value * 2 * math.pi + math.pi),
+              ),
+              child: Container(
+                width: 250,
+                height: 250,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      (isDark
+                              ? const Color(0xFF0EA5E9)
+                              : const Color(0xFF0EA5E9))
+                          .withValues(alpha: 0.15),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    ];
   }
 
-  Widget _buildGlassContainer(ColorScheme colors) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
+  List<Widget> _buildSparkles() {
+    return List.generate(12, (index) {
+      return Positioned(
+        top: (index * 67.0) % 600 + 50,
+        left: (index * 111.0) % 350 + 20,
+        child: AnimatedBuilder(
+          animation: _sparkleController,
+          builder: (context, child) {
+            final offset = (index * 0.3) % 1.0;
+            final opacity =
+                (0.3 +
+                        0.7 *
+                            math.sin(
+                              (_sparkleController.value + offset) * 2 * math.pi,
+                            ))
+                    .clamp(0.0, 1.0);
+            return Opacity(
+              opacity: opacity,
+              child: Container(
+                width: 2 + (index % 3),
+                height: 2 + (index % 3),
+                decoration: const BoxDecoration(
+                  color: Color(0xFF10B981),
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(color: Color(0xFF10B981), blurRadius: 4),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      );
+    });
+  }
+
+  Widget _buildHeader(bool isDark) {
+    return Column(
+      children: [
+        // Logo
+        Container(
+          width: 80,
+          height: 80,
           decoration: BoxDecoration(
-            color: colors.glassBackground,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: colors.glassBorder, width: 1),
+            borderRadius: BorderRadius.circular(20),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF10B981), Color(0xFF0EA5E9)],
+            ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withAlpha(25),
-                blurRadius: 40,
-                offset: const Offset(0, 20),
+                color: const Color(0xFF10B981).withValues(alpha: 0.4),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
               ),
             ],
           ),
-          child: Column(children: [_buildHeader(colors), _buildForm(colors)]),
+          child: const Center(
+            child: Text(
+              'ق',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 36,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ),
+        const Gap(20),
+        // Title
+        ShaderMask(
+          shaderCallback: (bounds) => const LinearGradient(
+            colors: [Color(0xFF10B981), Color(0xFF0EA5E9)],
+          ).createShader(bounds),
+          child: const Text(
+            'FurQan',
+            style: TextStyle(
+              fontSize: 32,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+              letterSpacing: 1.2,
+            ),
+          ),
+        ),
+        const Gap(8),
+        Text(
+          'app_subtitle'.tr(),
+          style: TextStyle(
+            fontSize: 14,
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.6)
+                : Colors.black.withValues(alpha: 0.5),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildGlassCard(bool isDark) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(28),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+        child: Container(
+          decoration: BoxDecoration(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.05)
+                : Colors.white.withValues(alpha: 0.7),
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.1)
+                  : Colors.white.withValues(alpha: 0.3),
+              width: 1.5,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.1),
+                blurRadius: 30,
+                offset: const Offset(0, 15),
+              ),
+            ],
+          ),
+          child: Column(
+            children: [_buildModeTabs(isDark), _buildFormContent(isDark)],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildHeader(ColorScheme colors) {
+  Widget _buildModeTabs(bool isDark) {
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(32),
+      margin: const EdgeInsets.all(8),
+      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: colors.headerGradient,
-        ),
+        color: isDark
+            ? Colors.black.withValues(alpha: 0.2)
+            : Colors.black.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(20),
       ),
-      child: Column(
+      child: Row(
         children: [
-          // Logo
-          TweenAnimationBuilder<double>(
-            duration: const Duration(milliseconds: 600),
-            tween: Tween(begin: 0.0, end: 1.0),
-            curve: Curves.elasticOut,
-            builder: (context, value, child) {
-              return Transform.scale(
-                scale: value,
-                child: Container(
-                  width: 64,
-                  height: 64,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Color(0xFF10B981), // emerald-500
-                        Color(0xFF0D9488), // teal-600
-                      ],
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF10B981).withAlpha(77),
-                        blurRadius: 16,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: const Center(
-                    child: Text(
-                      'ق',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: 16),
-
-          // Title
-          ShaderMask(
-            shaderCallback: (bounds) => const LinearGradient(
-              colors: [
-                Color(0xFF059669), // emerald-600
-                Color(0xFF0D9488), // teal-600
-              ],
-            ).createShader(bounds),
-            child: const Text(
-              'FurQan',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
+          Expanded(
+            child: _buildModeTab(
+              label: 'auth_sign_in'.tr(),
+              isActive: _isLogin,
+              onTap: () {
+                if (!_isLogin) _toggleMode();
+              },
+              isDark: isDark,
             ),
           ),
-          const SizedBox(height: 8),
-
-          // Subtitle
-          Text(
-            _isLogin
-                ? 'auth_welcome_back_subtitle'.tr()
-                : 'auth_begin_journey'.tr(),
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 14, color: colors.subtitleColor),
+          Expanded(
+            child: _buildModeTab(
+              label: 'auth_sign_up'.tr(),
+              isActive: !_isLogin,
+              onTap: () {
+                if (_isLogin) _toggleMode();
+              },
+              isDark: isDark,
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildForm(ColorScheme colors) {
+  Widget _buildModeTab({
+    required String label,
+    required bool isActive,
+    required VoidCallback onTap,
+    required bool isDark,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOutCubic,
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          gradient: isActive
+              ? const LinearGradient(
+                  colors: [Color(0xFF10B981), Color(0xFF0EA5E9)],
+                )
+              : null,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: isActive
+              ? [
+                  BoxShadow(
+                    color: const Color(0xFF10B981).withValues(alpha: 0.3),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : null,
+        ),
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: isActive
+                ? Colors.white
+                : (isDark
+                      ? Colors.white.withValues(alpha: 0.5)
+                      : Colors.black.withValues(alpha: 0.5)),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFormContent(bool isDark) {
     return Padding(
-      padding: const EdgeInsets.all(32),
+      padding: const EdgeInsets.all(24),
       child: Form(
         key: _formKey,
         child: Column(
           children: [
-            // Social Login Buttons
-            BlocConsumer<AuthCubit, AuthState>(
-              listener: (context, state) {
-                // if (state is GoogleAuthSuccess) {
-                //   Navigator.pushReplacement(
-                //     context,
-                //     MaterialPageRoute(builder: (_) => const RootPage()),
-                //   );
-                // } else if (state is GoogleAuthError) {
-                //   ScaffoldMessenger.of(context).showSnackBar(
-                //     SnackBar(
-                //       content: Text(
-                //         state.error,
-                //         style: Theme.of(context).textTheme.bodyMedium,
-                //       ),
-                //     ),
-                //   );
-                // }
-                switch (state) {
-                  case GoogleAuthSuccess():
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(builder: (_) => const RootPage()),
-                    );
-                  case GoogleAuthError(:final error):
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          error,
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                      ),
-                    );
-
-                  default:
-                }
-              },
-              builder: (context, state) {
-                return _buildSocialButton(
-                  colors: colors,
-                  provider: 'google',
-                  label: 'auth_continue_with'.tr(
-                    namedArgs: {'provider': 'Google'},
-                  ),
-                  icon: _GoogleIcon(),
-                  buttonColor: colors.googleButtonColor,
-                  textColor: colors.socialButtonText,
-                  onTap: () {
-                    context.read<AuthCubit>().googleSignIn();
-                  },
-                  isLoading: state is GoogleAuthLoading,
-                );
-              },
-            ),
-            const SizedBox(height: 12),
-            BlocConsumer<AuthCubit, AuthState>(
-              listener: (context, state) {
-                if (state is FacebookAuthSuccess) {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (_) => const RootPage()),
-                  );
-                } else if (state is FacebookAuthError) {
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(SnackBar(content: Text(state.error)));
-                }
-              },
-              builder: (context, state) {
-                return _buildSocialButton(
-                  colors: colors,
-                  provider: 'facebook',
-                  label: 'auth_continue_with'.tr(
-                    namedArgs: {'provider': 'Facebook'},
-                  ),
-                  icon: const Icon(
-                    Icons.facebook,
-                    color: Color(0xFF1877F2),
-                    size: 20,
-                  ),
-                  buttonColor: colors.facebookButtonColor,
-                  textColor: colors.facebookButtonText,
-                  onTap: () {
-                    context.read<AuthCubit>().signInWithFacebook();
-                  },
-                  isLoading: state is FacebookAuthLoading,
-                );
-              },
-            ),
-            const SizedBox(height: 12),
-            _buildSocialButton(
-              colors: colors,
-              provider: 'github',
-              label: 'auth_continue_with'.tr(namedArgs: {'provider': 'GitHub'}),
-              icon: SvgPicture.asset("assets/svgs/github-svgrepo-com.svg"),
-              buttonColor: colors.githubButtonColor,
-              textColor: colors.githubButtonText,
-              onTap: () {
-                context.read<AuthCubit>().signInWithGithub();
-              },
-              isLoading: false,
-            ),
-            const SizedBox(height: 24),
+            // Social Buttons
+            _buildSocialButtons(isDark),
+            const Gap(24),
 
             // Divider
             Row(
               children: [
                 Expanded(
-                  child: Container(height: 1, color: colors.dividerColor),
+                  child: Container(
+                    height: 1,
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.1)
+                        : Colors.black.withValues(alpha: 0.1),
+                  ),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Text(
                     'auth_or'.tr(),
                     style: TextStyle(
-                      fontSize: 14,
-                      color: colors.dividerTextColor,
+                      fontSize: 13,
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.4)
+                          : Colors.black.withValues(alpha: 0.4),
                     ),
                   ),
                 ),
                 Expanded(
-                  child: Container(height: 1, color: colors.dividerColor),
+                  child: Container(
+                    height: 1,
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.1)
+                        : Colors.black.withValues(alpha: 0.1),
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 24),
+            const Gap(24),
 
-            // Name Field (only for signup)
+            // Form Fields
             AnimatedSize(
               duration: const Duration(milliseconds: 300),
-              curve: Curves.easeInOut,
-              child: !_isLogin
-                  ? Column(
-                      children: [
-                        _buildTextField(
-                          colors: colors,
-                          controller: _nameController,
-                          hint: 'auth_full_name'.tr(),
-                          icon: Iconsax.user,
-                          validator: (value) {
-                            if (!_isLogin && (value == null || value.isEmpty)) {
-                              return 'auth_enter_name'.tr();
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 16),
-                      ],
-                    )
-                  : const SizedBox.shrink(),
-            ),
-
-            // Email Field
-            _buildTextField(
-              colors: colors,
-              controller: _emailController,
-              hint: 'auth_email'.tr(),
-              icon: Iconsax.sms,
-              keyboardType: TextInputType.emailAddress,
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'auth_enter_email'.tr();
-                }
-                if (!value.contains('@')) {
-                  return 'auth_valid_email'.tr();
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 16),
-
-            // Password Field
-            _buildTextField(
-              colors: colors,
-              controller: _passwordController,
-              hint: 'auth_password'.tr(),
-              icon: Iconsax.lock,
-              obscureText: !_showPassword,
-              suffixIcon: IconButton(
-                icon: Icon(
-                  _showPassword ? Iconsax.eye : Iconsax.eye_slash,
-                  color: colors.iconColor,
-                ),
-                onPressed: () {
-                  setState(() {
-                    _showPassword = !_showPassword;
-                  });
-                },
-              ),
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'auth_enter_password'.tr();
-                }
-                if (value.length < 6) {
-                  return 'auth_password_length'.tr();
-                }
-                return null;
-              },
-            ),
-
-            // Confirm Password Field (only for signup)
-            AnimatedSize(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeInOut,
-              child: !_isLogin
-                  ? Column(
-                      children: [
-                        const SizedBox(height: 16),
-                        _buildTextField(
-                          colors: colors,
-                          controller: _confirmPasswordController,
-                          hint: 'auth_confirm_password'.tr(),
-                          icon: Iconsax.lock,
-                          obscureText: !_showPassword,
-                          validator: (value) {
-                            if (!_isLogin &&
-                                value != _passwordController.text) {
-                              return 'auth_passwords_do_not_match'.tr();
-                            }
-                            return null;
-                          },
-                        ),
-                      ],
-                    )
-                  : const SizedBox.shrink(),
-            ),
-            const Gap(10),
-            if (_isLogin)
-              GestureDetector(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) {
-                        return ResetPasswordScreen(
-                          onBackToLogin: () {
-                            Navigator.pop(context);
-                          },
-                        );
+              child: Column(
+                children: [
+                  if (!_isLogin) ...[
+                    _buildGlassInput(
+                      controller: _nameController,
+                      hint: 'auth_full_name'.tr(),
+                      icon: Iconsax.user,
+                      isDark: isDark,
+                      validator: (value) {
+                        if (!_isLogin && (value == null || value.isEmpty)) {
+                          return 'auth_enter_name'.tr();
+                        }
+                        return null;
                       },
                     ),
-                  );
-                },
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Text(
-                      'auth_forgot_password'.tr(),
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: Color(0xff009A86),
-                        fontWeight: FontWeight.bold,
+                    const Gap(16),
+                  ],
+                  _buildGlassInput(
+                    controller: _emailController,
+                    hint: 'auth_email'.tr(),
+                    icon: Iconsax.sms,
+                    isDark: isDark,
+                    keyboardType: TextInputType.emailAddress,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'auth_enter_email'.tr();
+                      }
+                      if (!value.contains('@')) {
+                        return 'auth_valid_email'.tr();
+                      }
+                      return null;
+                    },
+                  ),
+                  const Gap(16),
+                  _buildGlassInput(
+                    controller: _passwordController,
+                    hint: 'auth_password'.tr(),
+                    icon: Iconsax.lock,
+                    isDark: isDark,
+                    obscureText: !_showPassword,
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _showPassword ? Iconsax.eye : Iconsax.eye_slash,
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.5)
+                            : Colors.black.withValues(alpha: 0.5),
+                        size: 20,
                       ),
+                      onPressed: () =>
+                          setState(() => _showPassword = !_showPassword),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'auth_enter_password'.tr();
+                      }
+                      if (value.length < 6) {
+                        return 'auth_password_length'.tr();
+                      }
+                      return null;
+                    },
+                  ),
+                  if (!_isLogin) ...[
+                    const Gap(16),
+                    _buildGlassInput(
+                      controller: _confirmPasswordController,
+                      hint: 'auth_confirm_password'.tr(),
+                      icon: Iconsax.lock,
+                      isDark: isDark,
+                      obscureText: !_showPassword,
+                      validator: (value) {
+                        if (!_isLogin && value != _passwordController.text) {
+                          return 'auth_passwords_do_not_match'.tr();
+                        }
+                        return null;
+                      },
                     ),
                   ],
-                ),
-              ),
-            const SizedBox(height: 24),
-            // Submit Button
-            _buildSubmitButton(colors),
-            const SizedBox(height: 24),
-
-            // Toggle Auth Mode
-            GestureDetector(
-              onTap: () {
-                setState(() {
-                  _isLogin = !_isLogin;
-                });
-              },
-              child: RichText(
-                text: TextSpan(
-                  style: TextStyle(fontSize: 14, color: colors.subtitleColor),
-                  children: [
-                    TextSpan(
-                      text: _isLogin
-                          ? "${'auth_no_account'.tr()} "
-                          : "${'auth_have_account'.tr()} ",
-                    ),
-                    const TextSpan(
-                      text: ' ',
-                      style: TextStyle(
-                        color: Color(0xFF059669),
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    TextSpan(
-                      text: _isLogin
-                          ? 'auth_sign_up'.tr()
-                          : 'auth_sign_in'.tr(),
-                      style: const TextStyle(
-                        color: Color(0xFF059669),
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 32),
-
-            // Features
-            Container(
-              padding: const EdgeInsets.only(top: 24),
-              decoration: BoxDecoration(
-                border: Border(
-                  top: BorderSide(color: colors.dividerColor, width: 1),
-                ),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.auto_awesome,
-                    color: Color(0xFF10B981),
-                    size: 16,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'auth_sync_progress'.tr(),
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: colors.dividerTextColor,
-                    ),
-                  ),
                 ],
               ),
+            ),
+
+            if (_isLogin) ...[
+              const Gap(12),
+              Align(
+                alignment: Alignment.centerRight,
+                child: GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ResetPasswordScreen(
+                          onBackToLogin: () => Navigator.pop(context),
+                        ),
+                      ),
+                    );
+                  },
+                  child: Text(
+                    'auth_forgot_password'.tr(),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Color(0xFF10B981),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+
+            const Gap(24),
+
+            // Submit Button
+            _buildSubmitButton(isDark),
+
+            const Gap(16),
+
+            // Feature text
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.auto_awesome,
+                  color: Color(0xFF10B981),
+                  size: 14,
+                ),
+                const Gap(6),
+                Text(
+                  'auth_sync_progress'.tr(),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.4)
+                        : Colors.black.withValues(alpha: 0.4),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -791,234 +633,257 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
     );
   }
 
+  Widget _buildSocialButtons(bool isDark) {
+    return Column(
+      children: [
+        BlocConsumer<AuthCubit, AuthState>(
+          listener: (context, state) {
+            if (state is GoogleAuthSuccess) {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => const RootPage()),
+              );
+            } else if (state is GoogleAuthError) {
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(state.error)));
+            }
+          },
+          builder: (context, state) {
+            return _buildSocialButton(
+              label: 'Google',
+              icon: SvgPicture.asset(
+                "assets/svgs/google-svgrepo-com.svg",
+                width: 20,
+                height: 20,
+              ),
+              onTap: () => context.read<AuthCubit>().googleSignIn(),
+              isLoading: state is GoogleAuthLoading,
+              isDark: isDark,
+            );
+          },
+        ),
+        const Gap(12),
+        BlocConsumer<AuthCubit, AuthState>(
+          listener: (context, state) {
+            if (state is FacebookAuthSuccess) {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => const RootPage()),
+              );
+            } else if (state is FacebookAuthError) {
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(state.error)));
+            }
+          },
+          builder: (context, state) {
+            return _buildSocialButton(
+              label: 'Facebook',
+              icon: const Icon(
+                Icons.facebook,
+                color: Color(0xFF1877F2),
+                size: 20,
+              ),
+              onTap: () => context.read<AuthCubit>().signInWithFacebook(),
+              isLoading: state is FacebookAuthLoading,
+              isDark: isDark,
+            );
+          },
+        ),
+      ],
+    );
+  }
+
   Widget _buildSocialButton({
-    required ColorScheme colors,
-    required String provider,
     required String label,
     required Widget icon,
-    required Color buttonColor,
-    required Color textColor,
-    required Function onTap,
+    required VoidCallback onTap,
     required bool isLoading,
+    required bool isDark,
   }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () => onTap(),
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          height: 48,
-          decoration: BoxDecoration(
-            color: buttonColor,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: colors.glassBorder, width: 1),
+    return InkWell(
+      onTap: isLoading ? null : onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        height: 52,
+        decoration: BoxDecoration(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.05)
+              : Colors.white.withValues(alpha: 0.5),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.1)
+                : Colors.black.withValues(alpha: 0.1),
           ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-              child: Center(
-                child: isLoading
-                    ? SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(textColor),
-                        ),
-                      )
-                    : Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          icon,
-                          const Gap(12),
-                          Text(
-                            isLoading ? 'Connecting...' : label,
-                            style: TextStyle(
-                              color: textColor,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
+        ),
+        child: Center(
+          child: isLoading
+              ? SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: isDark ? Colors.white : Colors.black,
+                  ),
+                )
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    icon,
+                    const Gap(12),
+                    Text(
+                      'auth_continue_with'.tr(namedArgs: {'provider': label}),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: isDark ? Colors.white : Colors.black87,
                       ),
-              ),
-            ),
-          ),
+                    ),
+                  ],
+                ),
         ),
       ),
     );
   }
 
-  Widget _buildTextField({
-    required ColorScheme colors,
+  Widget _buildGlassInput({
     required TextEditingController controller,
     required String hint,
     required IconData icon,
+    required bool isDark,
     bool obscureText = false,
     TextInputType? keyboardType,
     Widget? suffixIcon,
     String? Function(String?)? validator,
   }) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-        child: Container(
-          decoration: BoxDecoration(
-            color: colors.inputBackground,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: colors.glassBorder, width: 1),
+    return Container(
+      decoration: BoxDecoration(
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.05)
+            : Colors.white.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.1)
+              : Colors.black.withValues(alpha: 0.08),
+        ),
+      ),
+      child: TextFormField(
+        controller: controller,
+        obscureText: obscureText,
+        keyboardType: keyboardType,
+        validator: validator,
+        style: TextStyle(
+          color: isDark ? Colors.white : Colors.black,
+          fontSize: 14,
+        ),
+        decoration: InputDecoration(
+          hintText: hint,
+          hintStyle: TextStyle(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.4)
+                : Colors.black.withValues(alpha: 0.4),
+            fontSize: 14,
           ),
-          child: TextFormField(
-            controller: controller,
-            obscureText: obscureText,
-            keyboardType: keyboardType,
-            validator: validator,
-            style: TextStyle(color: colors.textColor),
-            decoration: InputDecoration(
-              fillColor: colors.inputBackground,
-              hintText: hint,
-              hintStyle: TextStyle(color: colors.hintColor),
-              prefixIcon: Icon(icon, color: colors.iconColor, size: 20),
-              suffixIcon: suffixIcon,
-              border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 14,
-              ),
-            ),
+          prefixIcon: Icon(
+            icon,
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.5)
+                : Colors.black.withValues(alpha: 0.5),
+            size: 20,
+          ),
+          suffixIcon: suffixIcon,
+          border: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 16,
           ),
         ),
       ),
     );
   }
 
-  Widget _buildSubmitButton(ColorScheme colors) {
+  Widget _buildSubmitButton(bool isDark) {
     return BlocConsumer<AuthCubit, AuthState>(
       listener: (context, state) {
-        if (state is SignInError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                state.error,
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
-              ),
-            ),
-          );
-        }
-        if (state is SignUpError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                state.error,
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
-              ),
-            ),
-          );
-        }
         if (state is SignInSuccess) {
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(builder: (_) => const RootPage()),
           );
-        }
-        if (state is SignUpSuccess) {
-          log("Navigating to Email Verification Screen");
-          // Navigator.pushReplacement(
-          //   context,
-          //   MaterialPageRoute(
-          //     builder: (_) => EmailVerificationScreen(
-          //       email: _emailController.text,
-          //       onVerified: () {},
-          //       onBack: () {},
-          //     ),
-          //   ),
-          // );
+        } else if (state is SignUpSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
+            const SnackBar(
               content: Text(
-                "Account created successfully! Please Check your Email and verify it.",
-                style: Theme.of(context).textTheme.bodyMedium,
+                "Account created! Please check your email to verify.",
               ),
             ),
           );
-          setState(() {
-            _isLogin = true;
-          });
+          setState(() => _isLogin = true);
+        } else if (state is SignInError) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(state.error)));
+        } else if (state is SignUpError) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(state.error)));
         }
       },
       builder: (context, state) {
-        return SizedBox(
-          width: double.infinity,
-          height: 48,
-          child: ElevatedButton(
-            onPressed: _handleSubmit,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.transparent,
-              shadowColor: Colors.transparent,
-              padding: EdgeInsets.zero,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+        final isLoading = state is SignInLoading || state is SignUpLoading;
+        return InkWell(
+          onTap: isLoading ? null : _handleSubmit,
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
+            height: 56,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF10B981), Color(0xFF0EA5E9)],
               ),
-            ),
-            child: Ink(
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [
-                    Color(0xFF10B981), // emerald-500
-                    Color(0xFF0D9488), // teal-600
-                  ],
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF10B981).withValues(alpha: 0.4),
+                  blurRadius: 12,
+                  offset: const Offset(0, 6),
                 ),
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF10B981).withOpacity(0.3),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Container(
-                alignment: Alignment.center,
-                child:
-                    (state is SignInLoading ||
-                        state is SignUpLoading ||
-                        state is SignInOtpLoading)
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            Colors.white,
+              ],
+            ),
+            child: Center(
+              child: isLoading
+                  ? const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          _isLogin
+                              ? 'auth_sign_in'.tr()
+                              : 'auth_create_account'.tr(),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.5,
                           ),
                         ),
-                      )
-                    : Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            _isLogin ? 'Sign In' : 'Create Account',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          const Icon(
-                            Icons.arrow_forward,
-                            color: Colors.white,
-                            size: 20,
-                          ),
-                        ],
-                      ),
-              ),
+                        const Gap(8),
+                        const Icon(
+                          Icons.arrow_forward,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                      ],
+                    ),
             ),
           ),
         );
@@ -1026,216 +891,3 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
     );
   }
 }
-
-// Google Icon SVG
-class _GoogleIcon extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 20,
-      height: 20,
-      child: SvgPicture.asset("assets/svgs/google-svgrepo-com.svg"),
-    );
-  }
-}
-
-// Color Schemes
-abstract class ColorScheme {
-  List<Color> get backgroundGradient;
-  List<Color> get headerGradient;
-  Color get glassBackground;
-  Color get glassBorder;
-  Color get buttonShadow;
-  Color get textColor;
-  Color get subtitleColor;
-  Color get hintColor;
-  Color get iconColor;
-  Color get inputBackground;
-  Color get dividerColor;
-  Color get dividerTextColor;
-  Color get googleButtonColor;
-  Color get facebookButtonColor;
-  Color get githubButtonColor;
-  Color get socialButtonText;
-  Color get facebookButtonText;
-  Color get githubButtonText;
-  Color get githubIconColor;
-  Color get circleGradient1Start;
-  Color get circleGradient1End;
-  Color get circleGradient2Start;
-  Color get circleGradient2End;
-  Color get circleGradient3Start;
-  Color get circleGradient3End;
-}
-
-class _LightColors implements ColorScheme {
-  @override
-  List<Color> get backgroundGradient => [
-    const Color(0xFFECFDF5), // emerald-50
-    const Color(0xFFCCFBF1), // teal-50
-    const Color(0xFFECFEFF), // cyan-50
-  ];
-
-  @override
-  List<Color> get headerGradient => [
-    const Color(0x1A10B981), // emerald-500/10
-    const Color(0x1A14B8A6), // teal-500/10
-    const Color(0x1A06B6D4), // cyan-500/10
-  ];
-
-  @override
-  Color get glassBackground => const Color(0x1AFFFFFF); // white/10
-
-  @override
-  Color get glassBorder => const Color(0x33FFFFFF); // white/20
-
-  @override
-  Color get buttonShadow => const Color(0x14000000);
-
-  @override
-  Color get textColor => const Color(0xFF111827); // gray-900
-
-  @override
-  Color get subtitleColor => const Color(0xFF4B5563); // gray-600
-
-  @override
-  Color get hintColor => const Color(0xFF9CA3AF); // gray-400
-
-  @override
-  Color get iconColor => const Color(0xFF9CA3AF); // gray-400
-
-  @override
-  Color get inputBackground => const Color(0x0DFFFFFF); // white/5
-
-  @override
-  Color get dividerColor => const Color(0x33FFFFFF); // white/20
-
-  @override
-  Color get dividerTextColor => const Color(0xFF6B7280); // gray-500
-
-  @override
-  Color get googleButtonColor => const Color(0x0DFFFFFF); // white/5
-
-  @override
-  Color get facebookButtonColor => const Color(0x1A3B82F6); // blue-500/10
-
-  @override
-  Color get githubButtonColor => const Color(0x1A1F2937); // gray-800/10
-
-  @override
-  Color get socialButtonText => const Color(0xFF374151); // gray-700
-
-  @override
-  Color get facebookButtonText => const Color(0xFF2563EB); // blue-600
-
-  @override
-  Color get githubButtonText => const Color(0xFF1F2937); // gray-800
-
-  @override
-  Color get githubIconColor => const Color(0xFF1F2937); // gray-800
-
-  @override
-  Color get circleGradient1Start => const Color(0x3310B981); // emerald-400/20
-
-  @override
-  Color get circleGradient1End => const Color(0x3314B8A6); // teal-400/20
-
-  @override
-  Color get circleGradient2Start => const Color(0x3306B6D4); // cyan-400/20
-
-  @override
-  Color get circleGradient2End => const Color(0x333B82F6); // blue-400/20
-
-  @override
-  Color get circleGradient3Start => const Color(0x3314B8A6); // teal-400/20
-
-  @override
-  Color get circleGradient3End => const Color(0x3310B981); // emerald-400/20
-}
-
-class _DarkColors implements ColorScheme {
-  @override
-  List<Color> get backgroundGradient => [
-    const Color(0xFF022C22), // emerald-950
-    const Color(0xFF042F2E), // teal-950
-    const Color(0xFF083344), // cyan-950
-  ];
-
-  @override
-  List<Color> get headerGradient => [
-    const Color(0x0D10B981), // emerald-400/5
-    const Color(0x0D14B8A6), // teal-400/5
-    const Color(0x0D06B6D4), // cyan-400/5
-  ];
-
-  @override
-  Color get glassBackground => const Color(0x33000000); // black/20
-
-  @override
-  Color get glassBorder => const Color(0x1AFFFFFF); // white/10
-
-  @override
-  Color get buttonShadow => const Color(0x33000000);
-
-  @override
-  Color get textColor => const Color(0xFFF9FAFB); // gray-50
-
-  @override
-  Color get subtitleColor => const Color(0xFFD1D5DB); // gray-300
-
-  @override
-  Color get hintColor => const Color(0xFF9CA3AF); // gray-400
-
-  @override
-  Color get iconColor => const Color(0xFF9CA3AF); // gray-400
-
-  @override
-  Color get inputBackground => const Color(0x1A000000); // black/10
-
-  @override
-  Color get dividerColor => const Color(0x1AFFFFFF); // white/10
-
-  @override
-  Color get dividerTextColor => const Color(0xFF9CA3AF); // gray-400
-
-  @override
-  Color get googleButtonColor => const Color(0x1A000000); // black/10
-
-  @override
-  Color get facebookButtonColor => const Color(0x333B82F6); // blue-500/20
-
-  @override
-  Color get githubButtonColor => const Color(0x1AE5E7EB); // gray-200/10
-
-  @override
-  Color get socialButtonText => const Color(0xFFE5E7EB); // gray-200
-
-  @override
-  Color get facebookButtonText => const Color(0xFF60A5FA); // blue-400
-
-  @override
-  Color get githubButtonText => const Color(0xFFE5E7EB); // gray-200
-
-  @override
-  Color get githubIconColor => const Color(0xFFE5E7EB); // gray-200
-
-  @override
-  Color get circleGradient1Start => const Color(0x3310B981); // emerald-400/20
-
-  @override
-  Color get circleGradient1End => const Color(0x3314B8A6); // teal-400/20
-
-  @override
-  Color get circleGradient2Start => const Color(0x3306B6D4); // cyan-400/20
-
-  @override
-  Color get circleGradient2End => const Color(0x333B82F6); // blue-400/20
-
-  @override
-  Color get circleGradient3Start => const Color(0x3314B8A6); // teal-400/20
-
-  @override
-  Color get circleGradient3End => const Color(0x3310B981); // emerald-400/20
-}
-
-// User Data Model

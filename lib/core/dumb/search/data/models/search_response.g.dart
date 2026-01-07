@@ -24,7 +24,7 @@ SearchData _$SearchDataFromJson(Map<String, dynamic> json) => SearchData(
       keyword: json['keyword'] as String,
       normalizedKeyword: json['normalizedKeyword'] as String,
       isArabic: json['isArabic'] as bool,
-      exactSearch: json['exactSearch'] as bool,
+      exactSearch: SearchData._boolFromJson(json['exactSearch']),
       searchType: json['searchType'] as String,
       count: (json['count'] as num).toInt(),
       ayahs: (json['ayahs'] as List<dynamic>)

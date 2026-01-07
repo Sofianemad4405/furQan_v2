@@ -25,12 +25,20 @@ class SearchData {
   final String keyword;
   final String normalizedKeyword;
   final bool isArabic;
+  @JsonKey(fromJson: _boolFromJson)
   final bool exactSearch;
   final String searchType;
   final int count;
   final List<SearchAyah> ayahs;
   final List<SearchSurah> surahs;
   final SearchEdition edition;
+
+  static bool _boolFromJson(dynamic value) {
+    if (value is bool) return value;
+    if (value is int) return value != 0;
+    if (value is String) return value.toLowerCase() == 'true' || value == '1';
+    return false;
+  }
 
   SearchData({
     required this.keyword,
