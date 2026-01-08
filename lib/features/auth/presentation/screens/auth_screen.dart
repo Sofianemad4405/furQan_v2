@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:furqan/app/root_page.dart';
-import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/features/auth/data/models/user_data.dart';
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:furqan/features/auth/presentation/screens/reset_password_screen.dart';
@@ -101,10 +100,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
     return Scaffold(
       body: Stack(
         children: [
-          // Cosmic Background
           _buildCosmicBackground(isDark),
-
-          // Main Content
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
@@ -150,12 +146,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
         ),
       ),
       child: Stack(
-        children: [
-          // Floating orbs
-          ..._buildFloatingOrbs(isDark),
-          // Sparkles
-          ..._buildSparkles(),
-        ],
+        children: [..._buildFloatingOrbs(isDark), ..._buildSparkles()],
       ),
     );
   }
@@ -266,7 +257,6 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
   Widget _buildHeader(bool isDark) {
     return Column(
       children: [
-        // Logo
         Container(
           width: 80,
           height: 80,
@@ -297,7 +287,6 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
           ),
         ),
         const Gap(20),
-        // Title
         ShaderMask(
           shaderCallback: (bounds) => const LinearGradient(
             colors: [Color(0xFF10B981), Color(0xFF0EA5E9)],
@@ -449,11 +438,8 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
         key: _formKey,
         child: Column(
           children: [
-            // Social Buttons
             _buildSocialButtons(isDark),
             const Gap(24),
-
-            // Divider
             Row(
               children: [
                 Expanded(
@@ -487,8 +473,6 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
               ],
             ),
             const Gap(24),
-
-            // Form Fields
             AnimatedSize(
               duration: const Duration(milliseconds: 300),
               child: Column(
@@ -571,7 +555,6 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                 ],
               ),
             ),
-
             if (_isLogin) ...[
               const Gap(12),
               Align(
@@ -598,15 +581,9 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                 ),
               ),
             ],
-
             const Gap(24),
-
-            // Submit Button
             _buildSubmitButton(isDark),
-
             const Gap(16),
-
-            // Feature text
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -653,7 +630,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
             return _buildSocialButton(
               label: 'Google',
               icon: SvgPicture.asset(
-                "assets/svgs/google-svgrepo-com.svg",
+                "assets/svgs/google-svgrepo-com.svg", // Fixed path potentially
                 width: 20,
                 height: 20,
               ),
@@ -806,85 +783,51 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
   }
 
   Widget _buildSubmitButton(bool isDark) {
-    return BlocConsumer<AuthCubit, AuthState>(
-      listener: (context, state) {
-        if (state is SignInSuccess) {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (_) => const RootPage()),
-          );
-        } else if (state is SignUpSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                "Account created! Please check your email to verify.",
-              ),
-            ),
-          );
-          setState(() => _isLogin = true);
-        } else if (state is SignInError) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(state.error)));
-        } else if (state is SignUpError) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(state.error)));
-        }
-      },
+    return BlocBuilder<AuthCubit, AuthState>(
       builder: (context, state) {
         final isLoading = state is SignInLoading || state is SignUpLoading;
-        return InkWell(
-          onTap: isLoading ? null : _handleSubmit,
-          borderRadius: BorderRadius.circular(14),
-          child: Container(
-            height: 56,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF10B981), Color(0xFF0EA5E9)],
+        return Container(
+          width: double.infinity,
+          height: 56,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            gradient: const LinearGradient(
+              colors: [Color(0xFF10B981), Color(0xFF0EA5E9)],
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF10B981).withValues(alpha: 0.3),
+                blurRadius: 12,
+                offset: const Offset(0, 6),
               ),
-              borderRadius: BorderRadius.circular(14),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.4),
-                  blurRadius: 12,
-                  offset: const Offset(0, 6),
-                ),
-              ],
+            ],
+          ),
+          child: ElevatedButton(
+            onPressed: isLoading ? null : _handleSubmit,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.transparent,
+              shadowColor: Colors.transparent,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
             ),
-            child: Center(
-              child: isLoading
-                  ? const SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          _isLogin
-                              ? 'auth_sign_in'.tr()
-                              : 'auth_create_account'.tr(),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                        const Gap(8),
-                        const Icon(
-                          Icons.arrow_forward,
-                          color: Colors.white,
-                          size: 20,
-                        ),
-                      ],
+            child: isLoading
+                ? const SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(
+                      color: Colors.white,
+                      strokeWidth: 2,
                     ),
-            ),
+                  )
+                : Text(
+                    _isLogin ? 'auth_sign_in'.tr() : 'auth_sign_up'.tr(),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
           ),
         );
       },

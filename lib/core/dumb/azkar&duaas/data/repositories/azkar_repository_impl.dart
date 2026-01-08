@@ -34,51 +34,22 @@ class AzkarRepositoryImpl implements AzkarRepository {
     required String locale,
     bool forceRefresh = false,
   }) async {
-    // Check if we should use cache
-    if (!forceRefresh) {
-      final isCached = await cacheDataSource.isCategoryCached(
+    try {
+      // Always try local first as requested by user
+      final localItems = await localDataSource.getAzkarItems(
         categoryId: categoryId,
         locale: locale,
       );
-
-      if (isCached) {
-        // Check if cache is still valid
-        final timestamp = await cacheDataSource.getCacheTimestamp(
-          categoryId: categoryId,
-          locale: locale,
-        );
-
-        if (timestamp != null) {
-          final isValid = DateTime.now().difference(timestamp) < cacheValidity;
-
-          if (isValid) {
-            final cachedItems = await cacheDataSource.getCachedAzkarItems(
-              categoryId: categoryId,
-              locale: locale,
-            );
-            return cachedItems.map((model) => model.toEntity()).toList();
-          }
-        }
+      if (localItems.isNotEmpty) {
+        return localItems.map((model) => model.toEntity()).toList();
       }
+    } catch (e) {
+      // Log error or handle it
+      print('Local azkar fetch failed for category $categoryId: $e');
     }
 
-    // Fetch from remote and cache
-    try {
-      final remoteItems = await remoteDataSource.getAzkarItems(
-        categoryId: categoryId,
-        locale: locale,
-      );
-
-      // Cache the fetched items
-      await cacheDataSource.cacheAzkarItems(
-        categoryId: categoryId,
-        locale: locale,
-        items: remoteItems,
-      );
-
-      return remoteItems.map((model) => model.toEntity()).toList();
-    } catch (e) {
-      // If remote fails, try to use cache even if expired
+    // Fallback to cache or remote if local fails (optional, but keeps app robust)
+    if (!forceRefresh) {
       final isCached = await cacheDataSource.isCategoryCached(
         categoryId: categoryId,
         locale: locale,
@@ -91,10 +62,22 @@ class AzkarRepositoryImpl implements AzkarRepository {
         );
         return cachedItems.map((model) => model.toEntity()).toList();
       }
-
-      // Re-throw if no cache available
-      rethrow;
     }
+
+    // Fetch from remote as a last resort
+    final remoteItems = await remoteDataSource.getAzkarItems(
+      categoryId: categoryId,
+      locale: locale,
+    );
+
+    // Cache the fetched items
+    await cacheDataSource.cacheAzkarItems(
+      categoryId: categoryId,
+      locale: locale,
+      items: remoteItems,
+    );
+
+    return remoteItems.map((model) => model.toEntity()).toList();
   }
 
   @override

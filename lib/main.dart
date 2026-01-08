@@ -7,11 +7,9 @@ import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_cubit.dart';
 import 'package:furqan/core/dumb/stats/presentation/cubit/stats_cubit.dart';
-import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
-import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:furqan/features/home/presentation/screens/prayer_times/presentation/cubit/prayer_times_cubit.dart';
 import 'package:furqan/core/dumb/reading/presentation/cubit/reading_cubit.dart'
     as new_reading;
@@ -36,10 +34,6 @@ Future<void> main() async {
 
   await init();
   await setupLocator();
-  final prefs = sl<Prefs>();
-  final supabase = sl<SupabaseClient>();
-  final isLoggedIn =
-      (await prefs.isLoggedIn()) && (supabase.auth.currentSession != null);
 
   runApp(
     EasyLocalization(
@@ -52,8 +46,7 @@ Future<void> main() async {
           BlocProvider(create: (context) => sl<ThemeCubit>()..init()),
           BlocProvider(create: (context) => sl<LocaleCubit>()..init(context)),
 
-          // Auth cubit
-          BlocProvider(create: (context) => sl<AuthCubit>()),
+          // BlocProvider(create: (context) => sl<AuthCubit>()),
           BlocProvider<new_reading.ReadingCubit>(
             create: (context) => sl<new_reading.ReadingCubit>(),
           ),
@@ -63,7 +56,7 @@ Future<void> main() async {
           BlocProvider(create: (context) => sl<SettingsCubit>()),
           BlocProvider(create: (context) => sl<UserProgressCubit>()..load()),
         ],
-        child: Furqan(isLoggedIn: isLoggedIn),
+        child: const Furqan(isLoggedIn: false),
       ),
     ),
   );

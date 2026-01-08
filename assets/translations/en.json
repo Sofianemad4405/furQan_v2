@@ -654,5 +654,22 @@
     "success_saved": "Saved successfully",
     "success_updated": "Updated successfully",
     "success_deleted": "Deleted successfully",
-    "success_completed": "Completed successfully"
+    "success_completed": "Completed successfully",
+    "// ---- Landing ----": "",
+    "landing_header": "Customize Experience",
+    "landing_subheader": "Tailor the app to your reading comfort",
+    "landing_app_language": "APP LANGUAGE",
+    "landing_dark_mode": "Dark Mode",
+    "landing_quran_font": "QURAN FONT",
+    "landing_name_en": "English Name",
+    "landing_name_ar": "Arabic Name",
+    "landing_optional": "Optional",
+    "landing_default_reciter": "DEFAULT RECITER",
+    "landing_search_reciter": "Search Reciter...",
+    "landing_finish": "Finish & Explore",
+    "landing_step_preferences": "Preferences",
+    "landing_step_names": "Your Name",
+    "landing_step_reciter": "Reciter",
+    "landing_welcome": "Welcome to FurQan",
+    "landing_welcome_sub": "Let's set up your profile"
 }

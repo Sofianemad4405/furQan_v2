@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:furqan/core/dumb/azkar&duaas/data/data_sources/azkar_local_data_source.dart';
 import 'package:furqan/core/dumb/azkar&duaas/data/models/azkar_category_model.dart';
+import 'package:furqan/core/dumb/azkar&duaas/data/models/zikr_item_model.dart';
 
 /// Implementation of local data source for azkar
 class AzkarLocalDataSourceImpl implements AzkarLocalDataSource {
@@ -25,6 +26,35 @@ class AzkarLocalDataSourceImpl implements AzkarLocalDataSource {
     return categoriesList
         .map(
           (json) => AzkarCategoryModel.fromJson(json as Map<String, dynamic>),
+        )
+        .toList();
+  }
+
+  @override
+  Future<List<ZikrItemModel>> getAzkarItems({
+    required int categoryId,
+    required String locale,
+  }) async {
+    final categories = await getAzkarCategories(locale: locale);
+    final category = categories.firstWhere(
+      (c) => c.id == categoryId,
+      orElse: () => throw Exception('Category $categoryId not found locally'),
+    );
+
+    if (category.azkar == null) {
+      throw Exception('Azkar items for category $categoryId not found locally');
+    }
+
+    return category.azkar!
+        .map(
+          (e) => ZikrItemModel(
+            id: e.id,
+            arabicText: e.arabicText,
+            translatedText: e.translatedText,
+            languageArabicTranslatedText: e.languageArabicTranslatedText,
+            repeatCount: e.repeatCount,
+            audioUrl: e.audioUrl,
+          ),
         )
         .toList();
   }

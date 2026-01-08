@@ -15,6 +15,9 @@ class Prefs {
   static const _keyThemeMode = 'theme_mode';
   static const _keyLocale = 'locale';
   static const _keyReadingModeDefaultReciter = 'reading_mode_default_reciter';
+  static const _keyIsLandingShown = 'is_landing_shown';
+  static const _keyNameAr = 'user_name_ar';
+  static const _keyNameEn = 'user_name_en';
 
   Future<void> saveUser({
     required String name,
@@ -60,6 +63,9 @@ class Prefs {
   String get themeMode => _prefs.getString(_keyThemeMode) ?? "dark";
   String? get locale => _prefs.getString(_keyLocale);
   String get nextPrayer => _prefs.getString(_keyNextPrayer) ?? "";
+  bool get isLandingShown => _prefs.getBool(_keyIsLandingShown) ?? false;
+  String? get nameAr => _prefs.getString(_keyNameAr);
+  String? get nameEn => _prefs.getString(_keyNameEn);
 
   Future<bool> isLoggedIn() async {
     return _prefs.getBool(_keyIsLoggedIn) ?? false;
@@ -139,4 +145,16 @@ class Prefs {
   }
 
   bool get animationsEnabled => _prefs.getBool('animations_enabled') ?? true;
+
+  Future<void> saveLandingShown(bool value) async {
+    await _prefs.setBool(_keyIsLandingShown, value);
+  }
+
+  Future<void> saveUserNameAr(String name) async {
+    await _prefs.setString(_keyNameAr, name);
+  }
+
+  Future<void> saveUserNameEn(String name) async {
+    await _prefs.setString(_keyNameEn, name);
+  }
 }
