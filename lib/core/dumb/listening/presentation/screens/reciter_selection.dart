@@ -91,9 +91,9 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
         ),
         title: Text(
           isArabic ? "اختر القارئ" : "Select Reciter",
-          style: GoogleFonts.inter(
+          style: TextStyle(
             color: textColor,
-            fontWeight: FontWeight.bold,
+            fontFamily: "IBM Plex Sans Arabic",
           ),
         ),
         centerTitle: true,
@@ -119,7 +119,10 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
                       ),
                     ),
                     child: TextField(
-                      style: TextStyle(color: textColor),
+                      style: TextStyle(
+                        color: textColor,
+                        fontFamily: "IBM Plex Sans Arabic",
+                      ),
                       decoration: InputDecoration(
                         focusedBorder: InputBorder.none,
                         filled: false,
@@ -147,9 +150,10 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
                         isArabic
                             ? "${_filteredReciters.length} قارئ"
                             : "${_filteredReciters.length} Reciters",
-                        style: GoogleFonts.inter(
+                        style: TextStyle(
                           color: subTextColor,
                           fontSize: 12,
+                          fontFamily: "IBM Plex Sans Arabic",
                         ),
                       ),
                     ],
@@ -235,10 +239,11 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
                                 ),
                                 child: Text(
                                   reciter.letter,
-                                  style: GoogleFonts.amiri(
+                                  style: const TextStyle(
+                                    color: Colors.white,
                                     fontSize: 28,
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.white,
+                                    fontFamily: "IBM Plex Sans Arabic",
                                   ),
                                 ),
                               ),
@@ -252,20 +257,22 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
                                   textAlign: TextAlign.center,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.inter(
+                                  style: TextStyle(
+                                    color: textColor,
                                     fontSize: 14,
                                     fontWeight: FontWeight.bold,
-                                    color: textColor,
+                                    fontFamily: "IBM Plex Sans Arabic",
                                   ),
                                 ),
                               ),
                               const SizedBox(height: 4),
                               Text(
                                 "${reciter.recitationsCount} ${isArabic ? 'قراءات' : 'recitations'}",
-                                style: GoogleFonts.inter(
+                                style: TextStyle(
                                   fontSize: 10,
                                   color: subTextColor,
                                   letterSpacing: 1.0,
+                                  fontFamily: "IBM Plex Sans Arabic",
                                 ),
                               ),
                               if (!hasSurah) ...[
@@ -281,9 +288,10 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
                                   ),
                                   child: Text(
                                     isArabic ? "غير متاح" : "N/A",
-                                    style: GoogleFonts.inter(
+                                    style: const TextStyle(
                                       fontSize: 8,
                                       color: Colors.red,
+                                      fontFamily: "IBM Plex Sans Arabic",
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),

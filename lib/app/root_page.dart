@@ -106,10 +106,7 @@ class _RootPageState extends State<RootPage> {
                                 );
                               },
                             ),
-                          ).then((_) {
-                            // Reload home data when returning from daily challenges
-                            context.read<HomeCubit>().loadHome();
-                          });
+                          );
                         }
                       },
                     ),

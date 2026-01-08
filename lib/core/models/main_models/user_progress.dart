@@ -1,95 +1,156 @@
+/// Represents the user's cumulative progress across all time.
+/// Maps to the `user_progress` table in Supabase.
 class UserProgress {
   final String userId;
 
+  /// Total hassanat earned across all time
   final int totalHassanat;
-  final int surahsRead;
-  final int readingMinutes;
-  final int duasRecited;
-  final int zikrCount;
-  final int ayahsRead;
-  final int listeningMinutes;
 
-  final int currentStreak;
-  final int bestStreak;
+  /// Map of surah_id -> list of ayah_ids that have been read
+  /// Example: {"1": [1, 2, 3], "2": [1, 2]}
+  final Map<String, List<int>> ayahsRead;
 
+  /// List of surah IDs that have been fully read
   final List<int> surahsReadIds;
 
+  /// List of surah IDs that have been listened to
+  final List<int> surahsListenedIds;
+
+  /// Total azkar recited
+  final int azkarRecited;
+
+  /// Total duas recited
+  final int duasRecited;
+
+  /// Total reading time in minutes
+  final double readingTime;
+
+  /// Total listening time in minutes
+  final double listeningMinutes;
+
+  /// Current consecutive day streak
+  final int currentStreak;
+
+  /// Best streak ever achieved
+  final int bestStreak;
+
+  /// Map of liked ayahs (surah_id -> [ayah_ids])
   final Map<String, dynamic> likedAyahs;
 
   final DateTime createdAt;
   final DateTime updatedAt;
 
-  factory UserProgress.mock() => UserProgress(
-    userId: '1',
-    totalHassanat: 0,
-    surahsRead: 0,
-    readingMinutes: 0,
-    duasRecited: 0,
-    zikrCount: 0,
-    ayahsRead: 0,
-    currentStreak: 0,
-    bestStreak: 0,
-    surahsReadIds: [],
-    likedAyahs: {},
-    createdAt: DateTime.now(),
-    updatedAt: DateTime.now(),
-    listeningMinutes: 0,
-  );
-
   UserProgress({
     required this.userId,
     required this.totalHassanat,
-    required this.surahsRead,
-    required this.readingMinutes,
-    required this.duasRecited,
-    required this.zikrCount,
     required this.ayahsRead,
+    required this.surahsReadIds,
+    required this.surahsListenedIds,
+    required this.azkarRecited,
+    required this.duasRecited,
+    required this.readingTime,
+    required this.listeningMinutes,
     required this.currentStreak,
     required this.bestStreak,
-    required this.surahsReadIds,
     required this.likedAyahs,
     required this.createdAt,
     required this.updatedAt,
-    required this.listeningMinutes,
   });
+
+  factory UserProgress.empty(String userId) => UserProgress(
+    userId: userId,
+    totalHassanat: 0,
+    ayahsRead: {},
+    surahsReadIds: [],
+    surahsListenedIds: [],
+    azkarRecited: 0,
+    duasRecited: 0,
+    readingTime: 0,
+    listeningMinutes: 0,
+    currentStreak: 0,
+    bestStreak: 0,
+    likedAyahs: {},
+    createdAt: DateTime.now(),
+    updatedAt: DateTime.now(),
+  );
+
+  factory UserProgress.mock() => UserProgress.empty('mock-user-id');
 
   factory UserProgress.fromJson(Map<String, dynamic> json) => UserProgress(
     userId: json['user_id'] as String,
-    totalHassanat: json['total_hassanat'] as int,
-    surahsRead: json['surahs_read'] as int,
-    readingMinutes: json['reading_minutes'] as int,
-    duasRecited: json['duas_recited'] as int,
-    zikrCount: json['zikr_count'] as int,
-    ayahsRead: json['ayahs_read'] as int,
-    currentStreak: json['current_streak'] as int,
-    bestStreak: json['best_streak'] as int,
-
-    surahsReadIds: json['surahs_read_ids'] == null
-        ? []
-        : List<int>.from(json['surahs_read_ids']),
-
+    totalHassanat: (json['total_hassanat'] as num?)?.toInt() ?? 0,
+    ayahsRead: _parseAyahsRead(json['ayahs_read']),
+    surahsReadIds: _parseIntList(json['surahs_read_ids']),
+    surahsListenedIds: _parseIntList(json['surahs_listened_ids']),
+    azkarRecited: (json['azkar_recited'] as num?)?.toInt() ?? 0,
+    duasRecited: (json['duas_recited'] as num?)?.toInt() ?? 0,
+    readingTime: (json['reading_time'] as num?)?.toDouble() ?? 0,
+    listeningMinutes: (json['listening_minutes'] as num?)?.toDouble() ?? 0,
+    currentStreak: (json['current_streak'] as num?)?.toInt() ?? 0,
+    bestStreak: (json['best_streak'] as num?)?.toInt() ?? 0,
     likedAyahs: (json['liked_ayahs'] as Map?)?.cast<String, dynamic>() ?? {},
-
     createdAt: DateTime.parse(json['created_at'] as String),
     updatedAt: DateTime.parse(json['updated_at'] as String),
-
-    listeningMinutes: json['listening_minutes'] ?? 0,
   );
 
   Map<String, dynamic> toJson() => {
     'user_id': userId,
     'total_hassanat': totalHassanat,
-    'surahs_read': surahsRead,
-    'reading_minutes': readingMinutes,
-    'duas_recited': duasRecited,
-    'zikr_count': zikrCount,
     'ayahs_read': ayahsRead,
+    'surahs_read_ids': surahsReadIds,
+    'surahs_listened_ids': surahsListenedIds,
+    'azkar_recited': azkarRecited,
+    'duas_recited': duasRecited,
+    'reading_time': readingTime,
+    'listening_minutes': listeningMinutes,
     'current_streak': currentStreak,
     'best_streak': bestStreak,
-    'surahs_read_ids': surahsReadIds,
     'liked_ayahs': likedAyahs,
     'created_at': createdAt.toIso8601String(),
     'updated_at': updatedAt.toIso8601String(),
-    'listening_minutes': listeningMinutes,
   };
+
+  /// Helper: Returns total count of unique ayahs read across all surahs
+  int get totalAyahsRead {
+    int count = 0;
+    for (final ayahList in ayahsRead.values) {
+      count += ayahList.toSet().length; // Use Set to count unique ayahs
+    }
+    return count;
+  }
+
+  /// Helper: Returns total count of unique surahs read
+  int get totalSurahsRead => surahsReadIds.toSet().length;
+
+  /// Helper: Returns total count of unique surahs listened
+  int get totalSurahsListened => surahsListenedIds.toSet().length;
+
+  /// Helper: Returns reading time in minutes (rounded)
+  int get readingMinutes => readingTime.round();
+}
+
+/// Parse ayahs_read JSONB field which is a map of surah_id -> [ayah_ids]
+Map<String, List<int>> _parseAyahsRead(dynamic value) {
+  if (value == null) return {};
+  if (value is Map) {
+    final result = <String, List<int>>{};
+    value.forEach((key, val) {
+      if (val is List) {
+        result[key.toString()] = List<int>.from(
+          val.map((e) => (e as num).toInt()),
+        );
+      }
+    });
+    return result;
+  }
+  return {};
+}
+
+/// Parse integer arrays from Supabase (which can be null, empty, or actual arrays)
+List<int> _parseIntList(dynamic value) {
+  if (value == null) return [];
+  if (value is List) {
+    return List<int>.from(value.map((e) => (e as num).toInt()));
+  }
+  return [];
 }

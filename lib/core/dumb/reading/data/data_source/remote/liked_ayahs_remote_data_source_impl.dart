@@ -15,7 +15,9 @@ class LikedAyahsRemoteDataSourceImpl implements LikedAyahsRemoteDataSource {
         .from('user_progress')
         .select('liked_ayahs')
         .eq('user_id', user.id)
-        .single();
+        .maybeSingle();
+
+    if (response == null) return {};
 
     return _normalizeMap(response['liked_ayahs']);
   }
@@ -32,10 +34,10 @@ class LikedAyahsRemoteDataSourceImpl implements LikedAyahsRemoteDataSource {
         .from('user_progress')
         .select('liked_ayahs')
         .eq('user_id', user.id)
-        .single();
+        .maybeSingle();
 
     final Map<String, List<int>> likedMap = _normalizeMap(
-      response['liked_ayahs'],
+      response?['liked_ayahs'],
     );
 
     final ayahs = likedMap[surahIndex] ?? [];
@@ -48,10 +50,10 @@ class LikedAyahsRemoteDataSourceImpl implements LikedAyahsRemoteDataSource {
 
     likedMap[surahIndex] = ayahs;
 
-    await supabase
-        .from('user_progress')
-        .update({'liked_ayahs': likedMap})
-        .eq('user_id', user.id);
+    await supabase.from('user_progress').upsert({
+      'user_id': user.id,
+      'liked_ayahs': likedMap,
+    }, onConflict: 'user_id');
 
     return likedMap;
   }

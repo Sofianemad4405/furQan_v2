@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_state.dart';
 import 'package:furqan/core/dumb/home/presentation/widgets/daily_challenge_card.dart';
@@ -37,7 +36,7 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
       begin: 1.0,
       end: 1.2,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
-    context.read<HomeCubit>().loadHome();
+    context.read<HomeCubit>().loadHome(silent: true);
   }
 
   @override
@@ -68,9 +67,6 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
       extendBody: true,
       body: Stack(
         children: [
-          // Background is always visible
-          const Positioned.fill(child: AnimatedBackground()),
-
           // Content - Header and ScrollView are always visible
           SafeArea(
             child: SingleChildScrollView(

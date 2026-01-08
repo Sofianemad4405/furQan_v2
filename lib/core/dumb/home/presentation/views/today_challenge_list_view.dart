@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/dumb/home/data/models/daily_challenge_view.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
-import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 
 class TodayChallengesList extends StatelessWidget {
@@ -25,8 +24,7 @@ class TodayChallengesList extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemBuilder: (context, index) {
-        final challengeProgress = dailyChallenges[index];
-        final challenge = challengeProgress;
+        final challenge = dailyChallenges[index];
 
         return _buildHomeChallengeTile(
           context: context,
@@ -40,22 +38,24 @@ class TodayChallengesList extends StatelessWidget {
   }
 
   LinearGradient _getChallengeGradient(int index) {
-    switch (index) {
+    // Stable gradient based on challenge ID
+    final stableIndex = index % 3;
+    switch (stableIndex) {
       case 0:
         return const LinearGradient(
-          colors: [Color(0xFF667eea), Color(0xFF764ba2)], // Purple
+          colors: [Color(0xFF667eea), Color(0xFF764ba2)],
         );
       case 1:
         return const LinearGradient(
-          colors: [Color(0xFF11998e), Color(0xFF38ef7d)], // Green
+          colors: [Color(0xFF11998e), Color(0xFF38ef7d)],
         );
       case 2:
         return const LinearGradient(
-          colors: [Color(0xFFf093fb), Color(0xFFf5576c)], // Pink
+          colors: [Color(0xFFf093fb), Color(0xFFf5576c)],
         );
       default:
         return const LinearGradient(
-          colors: [Color(0xFF4facfe), Color(0xFF00f2fe)], // Blue
+          colors: [Color(0xFF4facfe), Color(0xFF00f2fe)],
         );
     }
   }
@@ -80,14 +80,6 @@ class TodayChallengesList extends StatelessWidget {
                 ? Colors.white.withOpacity(0.05)
                 : Colors.grey.shade200,
           ),
-          boxShadow: isDark
-              ? []
-              : [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.02),
-                    blurRadius: 5,
-                  ),
-                ],
         ),
         child: Row(
           children: [
@@ -101,11 +93,7 @@ class TodayChallengesList extends StatelessWidget {
               child: Center(
                 child: Text(
                   challenge.meta.icon,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: const TextStyle(color: Colors.white, fontSize: 20),
                 ),
               ),
             ),
@@ -115,45 +103,52 @@ class TodayChallengesList extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            challenge.meta.localizedTitle(isArabic),
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                              color: isDark ? Colors.white : Colors.black,
-                              decoration: challenge.progress.isCompleted
-                                  ? TextDecoration.lineThrough
-                                  : null,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              challenge.meta.localizedTitle(isArabic),
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                                color: isDark ? Colors.white : Colors.black,
+                                decoration: challenge.progress.isCompleted
+                                    ? TextDecoration.lineThrough
+                                    : null,
+                              ),
                             ),
-                          ),
-                          Text(
-                            challenge.meta.localizedDescription(isArabic),
-                            style: TextStyle(
-                              fontWeight: FontWeight.normal,
-                              fontSize: 12,
-                              color: isDark ? Colors.grey : Colors.black,
-                              decoration: challenge.progress.isCompleted
-                                  ? TextDecoration.lineThrough
-                                  : null,
+                            const SizedBox(height: 2),
+                            Text(
+                              challenge.meta.localizedDescription(isArabic),
+                              style: TextStyle(
+                                fontWeight: FontWeight.normal,
+                                fontSize: 11,
+                                color: isDark
+                                    ? Colors.grey[400]
+                                    : Colors.grey[600],
+                                height: 1.2,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                       if (challenge.progress.isCompleted)
-                        const Icon(
-                          Icons.check_circle,
-                          color: Color(0xFF10B981),
-                          size: 14,
+                        const Padding(
+                          padding: EdgeInsets.only(left: 8.0),
+                          child: Icon(
+                            Icons.check_circle,
+                            color: Color(0xFF10B981),
+                            size: 16,
+                          ),
                         ),
                     ],
                   ),
-                  const SizedBox(height: 6),
-                  // Small Progress Bar in Tile
+                  const SizedBox(height: 8),
+                  // Progress Bar
                   Row(
                     children: [
                       Expanded(

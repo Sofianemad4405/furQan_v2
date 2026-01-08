@@ -909,8 +909,8 @@ class _AyahCardState extends State<AyahCard> {
         );
 
         if (state.surah == null ||
-            widget.verseNumber < 0 || // Check for negative index
-            widget.verseNumber >= state.surah!.verses.length) {
+            widget.verseNumber < 1 || // verseNumber is 1-indexed
+            widget.verseNumber > state.surah!.verses.length) {
           log(
             '🔴 AyahCard: Invalid index! verseNumber=${widget.verseNumber}, length=${state.surah?.verses.length}',
           );
@@ -918,7 +918,8 @@ class _AyahCardState extends State<AyahCard> {
         }
 
         final surah = state.surah!;
-        final verse = surah.verses[widget.verseNumber];
+        // Use 0-based index since verseNumber is 1-indexed (for display)
+        final verse = surah.verses[widget.verseNumber - 1];
 
         return Container(
           margin: const EdgeInsets.symmetric(horizontal: 24),

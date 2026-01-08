@@ -1,0 +1,193 @@
+import 'dart:developer';
+import 'dart:math' as math;
+import 'package:drift/drift.dart';
+import 'package:furqan/core/constants/challenges.dart';
+import 'package:furqan/core/dumb/home/data/models/daily_challenge_view.dart';
+import 'package:furqan/core/dumb/home/data/models/user_daily_progress.dart';
+import 'package:furqan/core/dumb/home/data/repo/home_repo_abstract.dart';
+import '../databases/app_data_base.dart';
+import '../databases/daos/user_daily_progress_dao.dart';
+import '../databases/daos/user_daily_challenges_dao.dart';
+
+class LocalHomeRepository implements HomeRepository {
+  final UserDailyProgressDao _dailyProgressDao;
+  final UserDailyChallengesDao _challengesDao;
+  final String _userId;
+
+  LocalHomeRepository(
+    this._dailyProgressDao,
+    this._challengesDao,
+    this._userId,
+  );
+
+  @override
+  Future<UserDailyProgress> getTodayDailyProgress() async {
+    try {
+      final entry = await _dailyProgressDao.getOrCreateTodayProgress(_userId);
+      return _mapEntryToUserDailyProgress(entry);
+    } catch (e) {
+      log('🔴 Error getting local daily progress: $e');
+      return UserDailyProgress.empty();
+    }
+  }
+
+  @override
+  Future<List<DailyChallengeView>> getTodayDailyChallenges() async {
+    try {
+      await _ensureTodayChallenges();
+      final entries = await _challengesDao.getTodayChallenges(_userId);
+      return entries.map(_mapEntryToDailyChallengeView).toList();
+    } catch (e) {
+      log('🔴 Error getting local daily challenges: $e');
+      return [];
+    }
+  }
+
+  @override
+  Future<List<DailyChallengeView>> refreshDailyChallenges() async {
+    return getTodayDailyChallenges();
+  }
+
+  @override
+  Future<void> updateDailyChallengeProgress({
+    required int challengeId,
+    required int newProgress,
+  }) async {
+    try {
+      await _challengesDao.updateChallengeProgress(
+        _userId,
+        challengeId,
+        newProgress,
+      );
+    } catch (e) {
+      log('🔴 Error updating local challenge progress: $e');
+    }
+  }
+
+  @override
+  Future<void> applyUserActivity({
+    required String activityType,
+    required Map<String, dynamic> payload,
+  }) async {
+    log('🟡 LocalHomeRepo.applyUserActivity called for $activityType');
+    // Activities are primarily handled in LocalUserProgressRepository now.
+  }
+
+  Future<void> _ensureTodayChallenges() async {
+    final existing = await _challengesDao.getTodayChallenges(_userId);
+
+    // Check if we have old placeholder challenges (IDs 1, 2, or 3)
+    // these don't have descriptions and need to be cleared/regenerated.
+    final hasOldIds = existing.any((e) => e.challengeId <= 3);
+    if (hasOldIds) {
+      log('🧹 Clearing old placeholder challenges for user $_userId');
+      await _challengesDao.deleteTodayChallenges(_userId);
+    } else if (existing.isNotEmpty) {
+      return;
+    }
+
+    final today = DateTime(
+      DateTime.now().year,
+      DateTime.now().month,
+      DateTime.now().day,
+    );
+
+    // Pick 3 random challenges from templates
+    final random = math.Random();
+    final templates = List<Map<String, dynamic>>.from(
+      kDailyChallengesTemplates,
+    );
+    templates.shuffle(random);
+
+    final selectedTemplates = templates.take(3).toList();
+
+    final List<UserDailyChallengesTableCompanion> companions = selectedTemplates
+        .map((t) {
+          return UserDailyChallengesTableCompanion.insert(
+            userId: _userId,
+            day: today,
+            challengeId: t['id'],
+            titleEn: t['title'] ?? t['title_en'] ?? 'Challenge',
+            titleAr: t['title_ar'] ?? '',
+            descriptionEn: Value(t['description'] ?? t['description_en'] ?? ''),
+            descriptionAr: Value(t['description_ar'] ?? ''),
+            icon: Value(t['icon'] ?? '📖'),
+            type: t['type'] ?? 'generic',
+            target: t['target'] ?? 1,
+            reward: Value(t['reward'] ?? 50),
+          );
+        })
+        .toList();
+
+    await _challengesDao.createChallenges(companions);
+  }
+
+  UserDailyProgress _mapEntryToUserDailyProgress(UserDailyProgressEntry entry) {
+    return UserDailyProgress(
+      totalHassanat: entry.totalHassanat,
+      dailyChallengesCompleted: entry.dailyChallengesCompleted,
+      completedChallengesIds: entry.completedChallengesIds,
+      ayahsRead: entry.ayahsRead,
+      surahsReadIds: entry.surahsReadIds,
+      surahsListenedIds: entry.surahsListenedIds,
+      azkarRecited: entry.azkarRecited,
+      duasRecited: entry.duasRecited,
+      readingTime: entry.readingTime,
+      listeningMinutes: entry.listeningMinutes,
+    );
+  }
+
+  DailyChallengeView _mapEntryToDailyChallengeView(
+    UserDailyChallengeEntry entry,
+  ) {
+    // Find template to fallback if description is empty (e.g. from old data)
+    final template = kDailyChallengesTemplates.firstWhere(
+      (t) => t['id'] == entry.challengeId,
+      orElse: () => {},
+    );
+
+    // Prioritize template values if entry values are missing (for old data)
+    final title = entry.titleEn.isEmpty
+        ? (template['title'] ?? template['title_en'] ?? '')
+        : entry.titleEn;
+    final titleAr = entry.titleAr.isEmpty
+        ? (template['title_ar'] ?? '')
+        : entry.titleAr;
+    final desc = entry.descriptionEn.isEmpty
+        ? (template['description'] ?? template['description_en'] ?? '')
+        : entry.descriptionEn;
+    final descAr = entry.descriptionAr.isEmpty
+        ? (template['description_ar'] ?? '')
+        : entry.descriptionAr;
+
+    return DailyChallengeView.fromJson({
+      'challenge_id': entry.challengeId,
+      'title': title,
+      'title_ar': titleAr,
+      'description': desc,
+      'description_ar': descAr,
+      'icon': entry.icon.isEmpty ? (template['icon'] ?? '📖') : entry.icon,
+      'type': entry.type,
+      'target': entry.target,
+      'completed': entry.progress,
+      'reward': entry.reward,
+    });
+  }
+
+  @override
+  Stream<UserDailyProgress> watchTodayProgress() {
+    return _dailyProgressDao.watchTodayProgress(_userId).map((entry) {
+      if (entry != null) {
+        return _mapEntryToUserDailyProgress(entry);
+      }
+      return UserDailyProgress.empty();
+    });
+  }
+
+  @override
+  Stream<List<DailyChallengeView>> watchTodayChallenges() {
+    return _challengesDao.watchTodayChallenges(_userId).map((entries) {
+      return entries.map(_mapEntryToDailyChallengeView).toList();
+    });
+  }
+}

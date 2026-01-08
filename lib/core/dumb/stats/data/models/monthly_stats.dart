@@ -77,11 +77,13 @@ class DailyStatPoint {
   });
 
   factory DailyStatPoint.fromJson(Map<String, dynamic> json) {
+    // Support both 'hassanat' and 'total_hassanat'
+    final hassanatValue = json['total_hassanat'] ?? json['hassanat'] ?? 0;
     return DailyStatPoint(
-      date: DateTime.parse(json['date']),
-      value: (json['hassanat'] ?? 0).toDouble(),
+      date: DateTime.parse(json['date'] ?? json['day']),
+      value: hassanatValue.toDouble(),
       label: json['label'] ?? '',
-      hassanat: json['hassanat'] ?? 0,
+      hassanat: hassanatValue,
     );
   }
 }

@@ -5,12 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/core/dumb/reading/domain/entities/surah_meta.dart';
 import 'package:furqan/core/dumb/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
 import 'package:furqan/core/dumb/reading/presentation/cubit/reading_cubit.dart';
 import 'package:furqan/core/dumb/reading/presentation/cubit/reading_state.dart';
 import 'package:furqan/core/dumb/reading/presentation/widgets/ayah_card.dart';
 import 'package:furqan/core/dumb/reading/presentation/widgets/sheets/surah_selection_sheet.dart';
+import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
+import 'package:furqan/core/utils/arabic_letter_counter.dart';
 import 'package:gap/gap.dart';
 import 'package:just_audio/just_audio.dart';
 
@@ -35,6 +38,11 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
   List<SurahMeta> _surahs = [];
   late PageController _pageController;
   bool _surahWasChanged = false; // Track if surah was changed
+  final Set<int> _readVerseIndices = {};
+  int _lastReportedSeconds = 0;
+  int _sessionHassanat = 0;
+  int _sessionAyahs = 0;
+  bool _surahCompleted = false;
 
   @override
   void initState() {
@@ -70,9 +78,69 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
   void _resetSession() {
     setState(() {
       _seconds = 0;
+      _lastReportedSeconds = 0;
+      _sessionHassanat = 0;
+      _sessionAyahs = 0;
+      _surahCompleted = false;
+      _readVerseIndices.clear();
     });
     // Stop and reset audio player
     _player.stop();
+  }
+
+  void _reportActivity(int verseIndex) {
+    if (!mounted) return;
+    final cubit = context.read<ReadingCubit>();
+    final surah = cubit.state.surah;
+    if (surah == null) return;
+
+    final userProgressCubit = context.read<UserProgressCubit>();
+    final homeCubit = context.read<HomeCubit>();
+
+    // Report reading time if any seconds have passed
+    final currentTotalSeconds = _seconds;
+    final secondsSpent = currentTotalSeconds - _lastReportedSeconds;
+
+    if (secondsSpent >= 60) {
+      // Only report if at least 1 minute passed
+      _lastReportedSeconds = currentTotalSeconds;
+      final minutesSpent = secondsSpent / 60.0;
+      userProgressCubit.recordReadingTime(minutes: minutesSpent);
+    }
+
+    // Report verse completion stats (only once per verse)
+    if (!_readVerseIndices.contains(verseIndex)) {
+      _readVerseIndices.add(verseIndex);
+      final verse = surah.verses[verseIndex];
+
+      // Calculate hassanat based on Arabic letters only
+      // The RPC will calculate: letters_count * 10
+      final lettersCount = countArabicLetters(verse.text);
+      final hassanat = lettersCount * 10;
+
+      _sessionHassanat += hassanat;
+      _sessionAyahs += 1;
+
+      // Report ayah read - RPC will update BOTH tables with hassanat
+      userProgressCubit.readAyah(
+        surahId: _currentSurahIndex,
+        ayahId: verseIndex + 1, // ayah numbers are 1-indexed
+        lettersCount: lettersCount,
+      );
+
+      // Check if user completed the entire surah
+      final isLastVerse = verseIndex == surah.verses.length - 1;
+      final hasReadAllVerses = _readVerseIndices.length == surah.verses.length;
+
+      if (isLastVerse && hasReadAllVerses && !_surahCompleted) {
+        _surahCompleted = true;
+        // Report surah completion - updates BOTH tables
+        userProgressCubit.finishSurah(surahId: _currentSurahIndex);
+      }
+
+      // Refresh home screen data to reflect new stats
+      homeCubit.loadHome();
+    }
   }
 
   Future<void> _openSurahSelectionSheet() async {
@@ -136,6 +204,14 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
+
+        // Report the current verse before leaving
+        final currentIndex = context
+            .read<ReadingCubit>()
+            .state
+            .currentVerseIndex;
+        _reportActivity(currentIndex);
+
         if (_surahWasChanged) {
           // Pop both ReadingSession and ModeSelection to avoid stale UI
           Navigator.of(context).pop();
@@ -173,8 +249,12 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                     if (widget.initialAyahIndex != null &&
                         _pageController.page == 0 &&
                         currentVerseIndex == 0) {
-                      // Jump to the specific ayah (index is 1-based, so subtract 1)
-                      final targetIndex = (widget.initialAyahIndex! - 1).clamp(
+                      // The verses array has verse_0 (Bismillah) at index 0,
+                      // so the array index directly matches the verse number.
+                      // numberInSurah from the API is 1-indexed (verse 1, 2, 3...),
+                      // and our array is [verse_0, verse_1, verse_2, ...],
+                      // meaning verse N is at array index N.
+                      final targetIndex = widget.initialAyahIndex!.clamp(
                         0,
                         surah.verses.length - 1,
                       );
@@ -255,20 +335,14 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                             const SizedBox(width: 10),
                             _statChip(
                               Icons.menu_book_rounded,
-                              _localizeNumber(
-                                "${currentVerseIndex + 1}/${surah.count}",
-                                context,
-                              ),
+                              _localizeNumber("$_sessionAyahs", context),
                               'reading_stat_ayahs'.tr(),
                               isDark,
                             ),
                             const SizedBox(width: 10),
                             _statChip(
                               Icons.star_border_rounded,
-                              _localizeNumber(
-                                "${(_seconds * 0.5).toInt()}",
-                                context,
-                              ),
+                              _localizeNumber("$_sessionHassanat", context),
                               'reading_stat_hasanat'.tr(),
                               isDark,
                             ),
@@ -284,6 +358,15 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                           controller: _pageController,
                           itemCount: surah.verses.length,
                           onPageChanged: (index) async {
+                            // Report previous verse as completed
+                            final prevIndex = context
+                                .read<ReadingCubit>()
+                                .state
+                                .currentVerseIndex;
+                            if (index != prevIndex) {
+                              _reportActivity(prevIndex);
+                            }
+
                             // Stop audio when swiping
                             await _player.stop();
                             if (mounted) {

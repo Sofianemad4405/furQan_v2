@@ -28,13 +28,14 @@ Future<void> main() async {
   Hive.registerAdapter(SurahBaseEntityAdapter());
   await Hive.openBox<SurahBaseEntity>('surahs');
 
-  init();
-  await setupLocator();
   await dotenv.load();
   await Supabase.initialize(
     url: dotenv.env['SUPABASE_URL']!,
     anonKey: dotenv.env['SUPABASE_ANON_KEY']!,
   );
+
+  await init();
+  await setupLocator();
   final prefs = sl<Prefs>();
   final supabase = sl<SupabaseClient>();
   final isLoggedIn =

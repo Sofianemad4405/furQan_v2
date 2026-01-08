@@ -61,7 +61,7 @@ class MainStatsGrid extends StatelessWidget {
         StatsCard(
           icon: '📖',
           value:
-              '${localizeNumber(userProgress.surahsRead, context)}/${localizeNumber(114, context)}',
+              '${localizeNumber(userProgress.totalSurahsRead, context)}/${localizeNumber(114, context)}',
           label: 'stats_surahs'.tr(),
           gradientColors: isDark
               ? [const Color(0xFF064E3B), const Color(0xFF115E59)]
