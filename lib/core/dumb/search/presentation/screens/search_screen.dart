@@ -503,6 +503,7 @@ class _SearchScreenState extends State<SearchScreen> {
             const SizedBox(height: 24),
             Text(
               message.tr(),
+              textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,

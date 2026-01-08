@@ -1,10 +1,8 @@
 import 'dart:developer';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/dumb/settings/data/repos/preferences_settings_repo.dart';
 import 'package:furqan/core/dumb/settings/data/repos/profile_settings_repo.dart';
 import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_state.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SettingsCubit extends Cubit<SettingsState> {
   SettingsCubit(this._profileRepo, this._localRepo)
@@ -12,7 +10,6 @@ class SettingsCubit extends Cubit<SettingsState> {
 
   final ProfileSettingsRepository _profileRepo;
   final SettingsLocalRepository _localRepo;
-  final supabase = sl<SupabaseClient>();
 
   Future<void> loadSettings() async {
     emit(state.copyWith(isLoading: true, error: null));
@@ -53,8 +50,10 @@ class SettingsCubit extends Cubit<SettingsState> {
 
   Future<void> uploadAvatar({required String filePath}) async {
     try {
-      final userId = supabase.auth.currentUser!.id;
-      await _profileRepo.uploadProfileImage(userId: userId, filePath: filePath);
+      await _profileRepo.uploadProfileImage(
+        userId: 'local_user',
+        filePath: filePath,
+      );
       await loadSettings();
     } catch (e) {
       log('🔴 Error uploading avatar: $e');

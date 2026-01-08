@@ -28,7 +28,6 @@ import 'package:furqan/core/dumb/settings/presentation/widgets/dialogs/rate_dial
 import 'package:furqan/core/dumb/settings/presentation/widgets/dialogs/about_dialog.dart'
     as settings_dialogs;
 import 'package:furqan/core/dumb/settings/presentation/widgets/dialogs/privacy_dialog.dart';
-import 'package:furqan/core/dumb/settings/presentation/widgets/dialogs/signout_dialog.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
@@ -40,14 +39,11 @@ class SettingsScreen extends StatefulWidget {
   final String fontSize;
   final Function(String) onFontSizeChanged;
 
-  final VoidCallback? onLogout;
-
   const SettingsScreen({
     super.key,
     required this.toggleTheme,
     required this.fontSize,
     required this.onFontSizeChanged,
-    this.onLogout,
   });
 
   @override
@@ -882,13 +878,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   gradient: const [Colors.indigo, Colors.purple],
                   onTap: () =>
                       settings_dialogs.showAboutDialog(context, isDark),
-                ),
-                QuickActionBtn(
-                  label: 'settings_sign_out'.tr(),
-                  icon: Icons.logout_rounded,
-                  gradient: const [Colors.blueGrey, Colors.grey],
-                  onTap: () => showSignOutDialog(context, isDark),
-                  isDestructive: true,
                 ),
               ],
             ),

@@ -23,9 +23,6 @@ import 'package:furqan/features/tafsir/domain/repositories/tafsir_repository.dar
 import 'package:furqan/features/tafsir/presentation/cubit/tafsir_cubit.dart';
 import 'package:furqan/core/dumb/reading/presentation/cubit/reading_cubit.dart'
     as new_reading;
-import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_cubit.dart';
-import 'package:furqan/core/dumb/stats/domain/repo/stats_repo.dart';
-import 'package:furqan/core/dumb/stats/presentation/cubit/stats_cubit.dart';
 import 'package:furqan/core/network/adhkar_client.dart';
 import 'package:furqan/core/network/dio_factory.dart';
 import 'package:furqan/core/network/prayer_times_client.dart';
@@ -33,8 +30,6 @@ import 'package:furqan/core/network/retrofit_client.dart';
 import 'package:furqan/core/network/tafsir_client.dart';
 import 'package:furqan/core/services/location_service.dart';
 import 'package:furqan/core/services/prefs.dart';
-import 'package:furqan/core/themes/cubit/locale_cubit.dart';
-import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:furqan/features/chat/data/repo/data_chat_repo_abstract.dart';
 import 'package:furqan/features/chat/data/repo/data_chat_repo_impl.dart';
@@ -49,10 +44,15 @@ import 'package:furqan/features/home/presentation/screens/prayer_times/domain/pr
 import 'package:furqan/features/home/presentation/screens/prayer_times/domain/prayer_times_repo_impl.dart';
 import 'package:furqan/features/home/presentation/screens/prayer_times/presentation/cubit/prayer_times_cubit.dart';
 import 'package:furqan/features/settings/data/repositories/settings_repository.dart';
-import 'package:furqan/core/dumb/settings/data/repos/preferences_settings_repo.dart';
 import 'package:furqan/core/dumb/settings/data/repos/preferences_repo_impl.dart';
+import 'package:furqan/core/dumb/settings/data/repos/preferences_settings_repo.dart';
 import 'package:furqan/core/dumb/settings/data/repos/profile_settings_repo.dart';
-import 'package:furqan/core/dumb/settings/data/repos/profile_settings_repo_impl.dart';
+import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_cubit.dart';
+import 'package:furqan/core/dumb/settings/data/repos/local_profile_settings_repo_impl.dart';
+import 'package:furqan/core/dumb/stats/domain/repo/stats_repo.dart';
+import 'package:furqan/core/dumb/stats/presentation/cubit/stats_cubit.dart';
+import 'package:furqan/core/themes/cubit/locale_cubit.dart';
+import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 
 import 'package:furqan/features/reading/data/reading_data_source.dart';
 import 'package:furqan/features/reading/domain/reading_repo.dart';
@@ -195,9 +195,9 @@ Future<void> init() async {
     () => SettingsRepository(sl<SupabaseClient>()),
   );
 
-  // Settings profile repository
+  // Settings profile repository (LOCAL for fully local app)
   sl.registerLazySingleton<ProfileSettingsRepository>(
-    () => ProfileSettingsRepositoryImpl(sl<SupabaseClient>()),
+    () => LocalProfileSettingsRepositoryImpl(sl<SharedPreferences>()),
   );
 
   // Cubits (that don't depend on Prefs or SharedPreferences)
@@ -360,9 +360,6 @@ Future<void> setupLocator() async {
     () => AzkarCubit(repository: sl<AzkarRepository>()),
   );
 
-  // Setup user dependencies if user is already logged in
-  final userId = Supabase.instance.client.auth.currentUser?.id;
-  if (userId != null) {
-    await setupUserDependencies(userId);
-  }
+  // Setup user dependencies for fully local mode
+  await setupUserDependencies('local_user');
 }

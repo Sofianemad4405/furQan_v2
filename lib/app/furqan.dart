@@ -2,11 +2,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/app/root_page.dart';
+import 'package:furqan/core/dumb/landing/presentation/landing.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/themes/theme_system.dart';
-import 'package:furqan/features/auth/data/models/user_data.dart';
-import 'package:furqan/features/auth/presentation/screens/auth_screen.dart';
 import 'package:get/get_navigation/src/root/get_material_app.dart';
 
 import 'package:furqan/core/dumb/splash/presentation/splash.dart';
@@ -20,25 +19,25 @@ class Furqan extends StatefulWidget {
 }
 
 class _FurqanState extends State<Furqan> {
-  late bool _isLoggedIn;
   bool _showSplash = true;
+  bool _showLanding = false;
 
   @override
   void initState() {
     super.initState();
-    _isLoggedIn = widget.isLoggedIn;
+    _checkLanding();
     context.read<ThemeCubit>().init();
   }
 
-  void _handleLogout() {
-    setState(() {
-      _isLoggedIn = false;
-    });
+  void _checkLanding() {
+    _showLanding = true; // Force for testing
   }
 
-  void _handleAuthComplete(UserData userData) {
+  void _handleLandingComplete() {
     setState(() {
-      _isLoggedIn = true;
+      _showLanding = false;
+      _showSplash =
+          true; // Show splash again as requested? "navigate him to the splash and then the app"
     });
   }
 
@@ -72,9 +71,16 @@ class _FurqanState extends State<Furqan> {
                           });
                         },
                       )
-                    : _isLoggedIn
-                    ? RootPage(onLogout: _handleLogout)
-                    : AuthScreen(onAuthComplete: _handleAuthComplete),
+                    : _showLanding
+                    ? LandingPage(
+                        onNext: _handleLandingComplete,
+                        onThemeChanged: (isDark) {
+                          context.read<ThemeCubit>().changeTheme(
+                            isDark ? "dark" : "light",
+                          );
+                        },
+                      )
+                    : const RootPage(),
               ),
             );
           },

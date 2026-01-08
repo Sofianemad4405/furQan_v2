@@ -653,5 +653,22 @@
     "success_saved": "تم الحفظ بنجاح",
     "success_updated": "تم التحديث بنجاح",
     "success_deleted": "تم الحذف بنجاح",
-    "success_completed": "تم الإكمال بنجاح"
+    "success_completed": "تم الإكمال بنجاح",
+    "// ---- Landing ----": "",
+    "landing_header": "تخصيص التجربة",
+    "landing_subheader": "قم بتهيئة التطبيق ليناسب راحتك",
+    "landing_app_language": "لغة التطبيق",
+    "landing_dark_mode": "الوضع الليلي",
+    "landing_quran_font": "خط القرآن",
+    "landing_name_en": "الاسم بالإنجليزية",
+    "landing_name_ar": "الاسم بالعربية",
+    "landing_optional": "اختياري",
+    "landing_default_reciter": "القارئ الافتراضي",
+    "landing_search_reciter": "البحث عن قارئ...",
+    "landing_finish": "إنهاء واستكشاف",
+    "landing_step_preferences": "التفضيلات",
+    "landing_step_names": "اسمك",
+    "landing_step_reciter": "القارئ",
+    "landing_welcome": "مرحباً بك في الفُرقان",
+    "landing_welcome_sub": "لنقم بإعداد ملفك الشخصي"
 }

@@ -1,3 +1,5 @@
+import 'package:furqan/core/dumb/azkar&duaas/domain/entities/zikr_item_entity.dart';
+
 /// Entity representing an Azkar category
 class AzkarCategoryEntity {
   final int id;
@@ -5,6 +7,7 @@ class AzkarCategoryEntity {
   final String audioUrl;
   final String textUrl;
   final int itemCount;
+  final List<ZikrItemEntity>? azkar;
 
   const AzkarCategoryEntity({
     required this.id,
@@ -12,6 +15,7 @@ class AzkarCategoryEntity {
     required this.audioUrl,
     required this.textUrl,
     this.itemCount = 0,
+    this.azkar,
   });
 
   @override

@@ -14,14 +14,11 @@ import 'package:furqan/core/dumb/search/presentation/cubit/search_cubit.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/widgets/custom_nav_bar.dart';
-import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:furqan/features/home/presentation/widgets/app_bar.dart';
 import '../core/dumb/home/presentation/screens/daily_challenges.dart';
 
 class RootPage extends StatefulWidget {
-  final VoidCallback? onLogout;
-
-  const RootPage({super.key, this.onLogout});
+  const RootPage({super.key});
 
   @override
   State<RootPage> createState() => _RootPageState();
@@ -54,14 +51,6 @@ class _RootPageState extends State<RootPage> {
     final homeCubit = sl<HomeCubit>();
 
     await homeCubit.loadHome();
-  }
-
-  Future<void> _handleLogout() async {
-    // Call AuthCubit logout
-    await context.read<AuthCubit>().logout();
-
-    // Call the parent callback to update UI
-    widget.onLogout?.call();
   }
 
   @override

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_state.dart';
 import 'package:furqan/core/dumb/home/presentation/widgets/daily_challenge_card.dart';
@@ -67,6 +68,7 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
       extendBody: true,
       body: Stack(
         children: [
+          const AnimatedBackground(),
           // Content - Header and ScrollView are always visible
           SafeArea(
             child: SingleChildScrollView(
