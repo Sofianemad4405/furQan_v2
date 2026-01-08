@@ -14,6 +14,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/local/reading_local_data_source_impl.dart';
 import 'package:furqan/core/dumb/reading/domain/entities/surah_meta.dart';
 import 'package:furqan/core/dumb/reading/presentation/widgets/sheets/surah_selection_sheet.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 
 class ListeningSessionScreen extends StatefulWidget {
   /// Surah number (1-114)
@@ -76,6 +78,11 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
   bool _isDefaultReciter = false;
   List<SurahMeta> _surahs = [];
 
+  // Tracking listening time
+  Timer? _trackingTimer;
+  int _secondsListened = 0;
+  int _lastReportedSeconds = 0;
+
   // Animation for surahNo
   late AnimationController _surahNoAnimationController;
   late Animation<double> _surahNoSlideAnimation;
@@ -103,6 +110,36 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       });
     } else {
       _loadSavedReciter();
+    }
+    _startTrackingTimer();
+  }
+
+  void _startTrackingTimer() {
+    _trackingTimer?.cancel();
+    _trackingTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_player.playing) {
+        setState(() {
+          _secondsListened++;
+        });
+        if (_secondsListened - _lastReportedSeconds >= 10) {
+          _reportListeningActivity();
+        }
+      }
+    });
+  }
+
+  void _reportListeningActivity() {
+    final diff = _secondsListened - _lastReportedSeconds;
+    if (diff <= 0) return;
+
+    _lastReportedSeconds = _secondsListened;
+    final minutesToAdd = diff / 60.0;
+
+    if (mounted) {
+      context.read<UserProgressCubit>().recordListeningTime(
+        minutes: minutesToAdd,
+        surahId: _currentSurahNumber,
+      );
     }
   }
 
@@ -654,6 +691,8 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
 
   @override
   void dispose() {
+    _reportListeningActivity();
+    _trackingTimer?.cancel();
     _saveProgress();
     _player.dispose();
     _surahNoAnimationController.dispose();

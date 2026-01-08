@@ -75,4 +75,19 @@ class UserDailyProgressDao extends DatabaseAccessor<AppDatabase>
           ..orderBy([(t) => OrderingTerm.asc(t.day)]))
         .get();
   }
+
+  Future<List<UserDailyProgressEntry>> getMonthlyStats(
+    String userId,
+    DateTime month,
+  ) {
+    final start = DateTime(month.year, month.month, 1);
+    final end = DateTime(month.year, month.month + 1, 0);
+    return (select(userDailyProgressTable)..where(
+          (t) =>
+              t.userId.equals(userId) &
+              t.day.isBiggerOrEqualValue(start) &
+              t.day.isSmallerOrEqualValue(end),
+        ))
+        .get();
+  }
 }

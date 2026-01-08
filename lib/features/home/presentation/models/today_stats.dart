@@ -6,12 +6,17 @@ class TodayStats {
   final int listeningMinutes;
   final int dailyChallengesCompleted;
 
+  final List<int> surahsCompletedIds;
+  final List<int> challengesCompletedIds;
+
   TodayStats({
     required this.hassanat,
     required this.readingTimeMinutes,
     required this.ayahsCompleted,
     required this.listeningMinutes,
     required this.dailyChallengesCompleted,
+    this.surahsCompletedIds = const [],
+    this.challengesCompletedIds = const [],
   });
 
   factory TodayStats.fromJson(Map<String, dynamic> json) {
@@ -23,6 +28,10 @@ class TodayStats {
       ayahsCompleted: _countAyahsFromJson(json['ayahs_read']),
       dailyChallengesCompleted: json['daily_challenges_completed'] ?? 0,
       listeningMinutes: (json['listening_minutes'] ?? 0).toInt(),
+      surahsCompletedIds: List<int>.from(json['surahs_completed_ids'] ?? []),
+      challengesCompletedIds: List<int>.from(
+        json['challenges_completed_ids'] ?? [],
+      ),
     );
   }
 
@@ -33,6 +42,8 @@ class TodayStats {
       'ayahs_read': ayahsCompleted,
       'daily_challenges_completed': dailyChallengesCompleted,
       'listening_minutes': listeningMinutes,
+      'surahs_completed_ids': surahsCompletedIds,
+      'challenges_completed_ids': challengesCompletedIds,
     };
   }
 }

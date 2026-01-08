@@ -97,15 +97,14 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     final userProgressCubit = context.read<UserProgressCubit>();
     final homeCubit = context.read<HomeCubit>();
 
-    // Report reading time if any seconds have passed
+    // Report reading time intermittently (every 10 seconds)
     final currentTotalSeconds = _seconds;
-    final secondsSpent = currentTotalSeconds - _lastReportedSeconds;
+    final secondsSinceLastReport = currentTotalSeconds - _lastReportedSeconds;
 
-    if (secondsSpent >= 60) {
-      // Only report if at least 1 minute passed
+    if (secondsSinceLastReport >= 10) {
       _lastReportedSeconds = currentTotalSeconds;
-      final minutesSpent = secondsSpent / 60.0;
-      userProgressCubit.recordReadingTime(minutes: minutesSpent);
+      final minutesToAdd = secondsSinceLastReport / 60.0;
+      userProgressCubit.recordReadingTime(minutes: minutesToAdd);
     }
 
     // Report verse completion stats (only once per verse)
