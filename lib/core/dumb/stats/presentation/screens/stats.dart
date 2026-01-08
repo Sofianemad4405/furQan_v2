@@ -2,6 +2,11 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
+import 'dart:developer';
+import 'package:furqan/core/dumb/reading/domain/entities/surah_meta.dart';
+import 'package:furqan/core/dumb/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
+import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/constants/challenges.dart';
 import 'package:furqan/core/dumb/stats/presentation/widgets/section_header.dart';
 import 'package:furqan/core/dumb/stats/presentation/widgets/stat_card.dart';
 import 'package:furqan/core/dumb/stats/presentation/widgets/completion_item.dart';
@@ -21,6 +26,27 @@ class StatsPage extends StatefulWidget {
 
 class _StatsPageState extends State<StatsPage> {
   bool _hasLoadedStats = false;
+  List<SurahMeta> _surahs = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSurahs();
+  }
+
+  Future<void> _loadSurahs() async {
+    try {
+      final getAllSurahMetaUseCase = sl<GetAllSurahMetaUseCase>();
+      final surahs = await getAllSurahMetaUseCase();
+      if (mounted) {
+        setState(() {
+          _surahs = surahs;
+        });
+      }
+    } catch (e) {
+      log('🔴 Error loading surahs in stats: $e');
+    }
+  }
 
   @override
   void didChangeDependencies() {
@@ -34,12 +60,170 @@ class _StatsPageState extends State<StatsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return const _StatsView();
+    return _StatsView(surahs: _surahs);
   }
 }
 
 class _StatsView extends StatelessWidget {
-  const _StatsView();
+  final List<SurahMeta> surahs;
+  const _StatsView({super.key, required this.surahs});
+
+  void _showSurahDetails(BuildContext context, List<int> surahIds) {
+    if (surahIds.isEmpty) return;
+    final isArabic = context.locale.languageCode == 'ar';
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return Container(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'stats_surahs_read'.tr(),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 20,
+                  color: isDark ? Colors.white : Colors.black,
+                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: surahIds.length,
+                  itemBuilder: (context, index) {
+                    final id = surahIds[index];
+                    final meta = surahs.where((s) => s.index == id).firstOrNull;
+                    return ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF059669).withOpacity(0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Center(
+                          child: Text(
+                            localizeNumber(id, context),
+                            style: const TextStyle(
+                              color: Color(0xFF059669),
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                      title: Text(
+                        meta != null
+                            ? (isArabic ? meta.titleAr : meta.title)
+                            : "Surah $id",
+                        style: TextStyle(
+                          color: isDark ? Colors.white : Colors.black,
+                          fontWeight: FontWeight.w600,
+                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                        ),
+                      ),
+                      trailing: Icon(
+                        Icons.check_circle,
+                        color: Colors.green.shade400,
+                        size: 20,
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _showChallengeDetails(BuildContext context, List<int> challengeIds) {
+    if (challengeIds.isEmpty) return;
+    final isArabic = context.locale.languageCode == 'ar';
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return Container(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'stats_challenges_done'.tr(),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 20,
+                  color: isDark ? Colors.white : Colors.black,
+                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: challengeIds.length,
+                  itemBuilder: (context, index) {
+                    final id = challengeIds[index];
+                    final template = kDailyChallengesTemplates
+                        .where((t) => t['id'] == id)
+                        .firstOrNull;
+                    return ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: Colors.orange.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Center(
+                          child: template != null
+                              ? Text(
+                                  template['icon'],
+                                  style: const TextStyle(fontSize: 20),
+                                )
+                              : const Icon(Icons.star, color: Colors.orange),
+                        ),
+                      ),
+                      title: Text(
+                        (template != null
+                                ? (isArabic
+                                      ? template['title_ar']
+                                      : template['title'])
+                                : "Challenge #$id") ??
+                            "",
+                        style: TextStyle(
+                          color: isDark ? Colors.white : Colors.black,
+                          fontWeight: FontWeight.w600,
+                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   void _showInfoDialog(
     BuildContext context,
@@ -264,6 +448,10 @@ class _StatsView extends StatelessWidget {
                       displayValue:
                           '${localizeNumber(monthlyStats?.surahsCompleted ?? 0, context)}/${localizeNumber(114, context)}',
                       isDark: isDark,
+                      onTap: () => _showSurahDetails(
+                        context,
+                        state.monthlyStats?.surahsCompletedIds ?? [],
+                      ),
                     ),
                     CompletionItem(
                       label: 'stats_daily_challenges'.tr(),
@@ -277,6 +465,10 @@ class _StatsView extends StatelessWidget {
                       displayValue:
                           '${localizeNumber(monthlyStats?.dailyChallengesCompleted ?? 0, context)}/${localizeNumber(monthlyStats?.totalDailyChallenges ?? 0, context)}',
                       isDark: isDark,
+                      onTap: () => _showChallengeDetails(
+                        context,
+                        state.monthlyStats?.challengesCompletedIds ?? [],
+                      ),
                     ),
                   ],
                 ),
@@ -669,6 +861,7 @@ class _StatsView extends StatelessWidget {
           localizeNumber(dateStats.ayahsCompleted, context),
           Icons.menu_book,
           Colors.green,
+          onTap: () => _showSurahDetails(context, dateStats.surahsCompletedIds),
         ),
         _buildDateStatRow(
           context,
@@ -676,6 +869,8 @@ class _StatsView extends StatelessWidget {
           localizeNumber(dateStats.dailyChallengesCompleted, context),
           Icons.check_circle,
           Colors.orange,
+          onTap: () =>
+              _showChallengeDetails(context, dateStats.challengesCompletedIds),
         ),
       ],
     );
@@ -686,42 +881,55 @@ class _StatsView extends StatelessWidget {
     String label,
     String value,
     IconData icon,
-    Color color,
-  ) {
+    Color color, {
+    VoidCallback? onTap,
+  }) {
     final isArabic = context.locale.languageCode == 'ar';
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(8),
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(icon, size: 16, color: color),
             ),
-            child: Icon(icon, size: 16, color: color),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              label,
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                fontSize: 13,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                  fontSize: 13,
+                ),
               ),
             ),
-          ),
-          Text(
-            value,
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
+            Text(
+              value,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurface,
+                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+              ),
             ),
-          ),
-        ],
+            if (onTap != null) ...[
+              const SizedBox(width: 8),
+              Icon(
+                isArabic ? Icons.chevron_left : Icons.chevron_right,
+                size: 16,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

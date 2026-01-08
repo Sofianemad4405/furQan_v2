@@ -27,18 +27,34 @@ class LocalStatsRepository implements StatsRepository {
         totalAyahsRead += list.length;
       });
 
+      final dailyEntries = await _dailyProgressDao.getMonthlyStats(
+        _userId,
+        DateTime.now(),
+      );
+      int monthlyChallengesCompleted = 0;
+      final Set<int> monthlySurahsIds = {};
+      final Set<int> monthlyChallengesIds = {};
+
+      for (final e in dailyEntries) {
+        monthlyChallengesCompleted += e.dailyChallengesCompleted;
+        monthlyChallengesIds.addAll(e.completedChallengesIds);
+        monthlySurahsIds.addAll(e.surahsReadIds);
+      }
+
       return MonthlyStats(
         totalHassanat: progress.totalHassanat,
         totalAyahsRead: totalAyahsRead,
         totalReadingMinutes: progress.readingTime.toInt(),
-        surahsCompleted: progress.surahsReadIds.length,
+        surahsCompleted: monthlySurahsIds.length,
         currentStreak: progress.currentStreak,
         longestStreak: progress.bestStreak,
         quranProgress: ((progress.surahsReadIds.length / 114) * 100).toInt(),
-        dailyChallengesCompleted: 0,
-        totalDailyChallenges: 30,
+        dailyChallengesCompleted: monthlyChallengesCompleted,
+        totalDailyChallenges: dailyEntries.length * 3,
         duasRecited: progress.duasRecited,
         azkarDone: progress.azkarRecited,
+        surahsCompletedIds: monthlySurahsIds.toList(),
+        challengesCompletedIds: monthlyChallengesIds.toList(),
       );
     } catch (e) {
       log('🔴 Error getting monthly stats: $e');
@@ -107,6 +123,8 @@ class LocalStatsRepository implements StatsRepository {
         ayahsCompleted: ayahsCompleted,
         listeningMinutes: (entry?.listeningMinutes ?? 0.0).toInt(),
         dailyChallengesCompleted: entry?.dailyChallengesCompleted ?? 0,
+        surahsCompletedIds: entry?.surahsReadIds ?? [],
+        challengesCompletedIds: entry?.completedChallengesIds ?? [],
       );
     } catch (e) {
       log('🔴 Error getting stats by date: $e');

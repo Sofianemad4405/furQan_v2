@@ -10,6 +10,8 @@ class MonthlyStats {
   final int totalDailyChallenges;
   final int duasRecited;
   final int azkarDone;
+  final List<int> surahsCompletedIds;
+  final List<int> challengesCompletedIds;
 
   MonthlyStats({
     required this.totalHassanat,
@@ -23,6 +25,8 @@ class MonthlyStats {
     required this.totalDailyChallenges,
     required this.duasRecited,
     required this.azkarDone,
+    this.surahsCompletedIds = const [],
+    this.challengesCompletedIds = const [],
   });
 
   factory MonthlyStats.fromJson(Map<String, dynamic> json) {
@@ -38,6 +42,10 @@ class MonthlyStats {
       totalDailyChallenges: json['total_daily_challenges'] ?? 0,
       duasRecited: json['duas_recited'] ?? 0,
       azkarDone: json['azkar_done'] ?? 0,
+      surahsCompletedIds: List<int>.from(json['surahs_completed_ids'] ?? []),
+      challengesCompletedIds: List<int>.from(
+        json['challenges_completed_ids'] ?? [],
+      ),
     );
   }
 
@@ -51,9 +59,11 @@ class MonthlyStats {
       longestStreak: 0,
       quranProgress: 0,
       dailyChallengesCompleted: 0,
-      totalDailyChallenges: 0,
+      totalDailyChallenges: 30, // Default target
       duasRecited: 0,
       azkarDone: 0,
+      surahsCompletedIds: const [],
+      challengesCompletedIds: const [],
     );
   }
 

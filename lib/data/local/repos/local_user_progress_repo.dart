@@ -282,7 +282,7 @@ class LocalUserProgressRepository implements UserProgressRepository {
           // If just completed, maybe add reward to hassanat
           if (newProgress == challenge.target &&
               challenge.progress < challenge.target) {
-            await _rewardUser(challenge.reward);
+            await _rewardUser(challenge.challengeId, challenge.reward);
           }
         }
       }
@@ -291,7 +291,7 @@ class LocalUserProgressRepository implements UserProgressRepository {
     }
   }
 
-  Future<void> _rewardUser(int reward) async {
+  Future<void> _rewardUser(int challengeId, int reward) async {
     final progress = await _userProgressDao.getOrCreateProgress(_userId);
     await _userProgressDao.updateProgress(
       _userId,
@@ -301,11 +301,17 @@ class LocalUserProgressRepository implements UserProgressRepository {
     );
 
     final daily = await _dailyProgressDao.getOrCreateTodayProgress(_userId);
+    final completedChallenges = List<int>.from(daily.completedChallengesIds);
+    if (!completedChallenges.contains(challengeId)) {
+      completedChallenges.add(challengeId);
+    }
+
     await _dailyProgressDao.updateTodayProgress(
       _userId,
       UserDailyProgressTableCompanion(
         totalHassanat: Value(daily.totalHassanat + reward),
         dailyChallengesCompleted: Value(daily.dailyChallengesCompleted + 1),
+        completedChallengesIds: Value(completedChallenges),
       ),
     );
   }
