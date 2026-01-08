@@ -47,7 +47,11 @@ class ReadingLocalDataSourceImpl implements ReadingLocalDataSource {
         .from('user_progress')
         .select('liked_ayahs')
         .eq('user_id', user.id)
-        .single();
+        .maybeSingle();
+
+    if (response == null) {
+      return [];
+    }
 
     final Map<String, dynamic> likedMap = Map<String, dynamic>.from(
       response['liked_ayahs'] ?? {},

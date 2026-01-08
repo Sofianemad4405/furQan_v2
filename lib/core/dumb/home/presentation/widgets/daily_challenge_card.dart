@@ -79,6 +79,7 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
                     Text(
                       widget.challenge.meta.localizedTitle(isArabic),
                       style: TextStyle(
+                        fontFamily: "IBM Plex Sans Arabic",
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: widget.isDark ? Colors.white : Colors.black,
@@ -90,6 +91,7 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
                     Text(
                       widget.challenge.meta.localizedDescription(isArabic),
                       style: TextStyle(
+                        fontFamily: "IBM Plex Sans Arabic",
                         fontSize: 12,
                         color: widget.isDark ? Colors.grey : Colors.grey[600],
                       ),
@@ -108,6 +110,7 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
               Text(
                 'home_challenge_progress'.tr(),
                 style: TextStyle(
+                  fontFamily: "IBM Plex Sans Arabic",
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   color: widget.isDark ? Colors.grey : Colors.grey[600],
@@ -127,6 +130,7 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
                   },
                 ),
                 style: TextStyle(
+                  fontFamily: "IBM Plex Sans Arabic",
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   color: widget.isDark ? Colors.white : Colors.black,
@@ -136,15 +140,16 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
           ),
           const SizedBox(height: 8),
           TweenAnimationBuilder<double>(
-            duration: const Duration(milliseconds: 500),
-            curve: Curves.easeInOut,
+            duration: const Duration(milliseconds: 600),
+            curve: Curves.easeOutCubic,
             tween: Tween<double>(
-              begin:
-                  widget.challenge.progress.progress /
-                  widget.challenge.progress.target,
+              begin: 0.0,
               end:
-                  widget.challenge.progress.progress /
-                  widget.challenge.progress.target,
+                  (widget.challenge.progress.target > 0
+                          ? widget.challenge.progress.progress /
+                                widget.challenge.progress.target
+                          : 0.0)
+                      .clamp(0.0, 1.0),
             ),
             builder: (context, value, _) {
               return ClipRRect(
@@ -170,7 +175,12 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
                   child: ElevatedButton.icon(
                     onPressed: widget.onAddOne,
                     icon: const Icon(Icons.add, size: 16),
-                    label: Text('home_challenge_add_one'.tr()),
+                    label: Text(
+                      'home_challenge_add_one'.tr(),
+                      style: const TextStyle(
+                        fontFamily: "IBM Plex Sans Arabic",
+                      ),
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: widget.isDark
                           ? Colors.white.withOpacity(0.1)
@@ -196,7 +206,10 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: Text('home_challenge_complete'.tr()),
+                  child: Text(
+                    'home_challenge_complete'.tr(),
+                    style: const TextStyle(fontFamily: "IBM Plex Sans Arabic"),
+                  ),
                 ),
               ],
             ),
@@ -222,6 +235,7 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
                   Text(
                     'home_challenge_completed'.tr(),
                     style: const TextStyle(
+                      fontFamily: "IBM Plex Sans Arabic",
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                       color: Color(0xFF10B981),

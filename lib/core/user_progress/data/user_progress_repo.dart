@@ -1,5 +1,75 @@
 import 'package:furqan/core/models/main_models/user_progress.dart';
 
+/// Activity payloads for the new RPC function
+abstract class ActivityPayload {
+  Map<String, dynamic> toJson();
+}
+
+class ReadAyahPayload implements ActivityPayload {
+  final int surahId;
+  final int ayahId;
+  final int lettersCount;
+
+  ReadAyahPayload({
+    required this.surahId,
+    required this.ayahId,
+    required this.lettersCount,
+  });
+
+  @override
+  Map<String, dynamic> toJson() => {
+    'surah_id': surahId,
+    'ayah_id': ayahId,
+    'letters_count': lettersCount,
+  };
+}
+
+class FinishSurahPayload implements ActivityPayload {
+  final int surahId;
+
+  FinishSurahPayload({required this.surahId});
+
+  @override
+  Map<String, dynamic> toJson() => {'surah_id': surahId};
+}
+
+class CountPayload implements ActivityPayload {
+  final int count;
+
+  CountPayload({required this.count});
+
+  @override
+  Map<String, dynamic> toJson() => {'count': count};
+}
+
+class ReadingTimePayload implements ActivityPayload {
+  final double minutes;
+
+  ReadingTimePayload({required this.minutes});
+
+  @override
+  Map<String, dynamic> toJson() => {'minutes': minutes};
+}
+
+class ListeningTimePayload implements ActivityPayload {
+  final double minutes;
+  final int surahId;
+
+  ListeningTimePayload({required this.minutes, required this.surahId});
+
+  @override
+  Map<String, dynamic> toJson() => {'minutes': minutes, 'surah_id': surahId};
+}
+
 abstract class UserProgressRepository {
   Future<UserProgress> getUserProgress();
+
+  /// Apply user activity using the new RPC function
+  /// Activity types: 'read_ayah', 'finish_surah', 'zikr', 'dua', 'reading_time', 'listening_time'
+  Future<void> applyUserActivity({
+    required String activityType,
+    required ActivityPayload payload,
+  });
+
+  Stream<UserProgress> watchUserProgress();
 }

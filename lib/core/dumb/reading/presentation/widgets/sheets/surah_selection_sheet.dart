@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/dumb/reading/domain/entities/surah_meta.dart';
 
@@ -46,6 +47,17 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
           surah.titleAr.contains(_searchQuery) ||
           surah.titleEn.toLowerCase().contains(_searchQuery.toLowerCase());
     }).toList();
+  }
+
+  String _localizeNumber(String input, BuildContext context) {
+    if (context.locale.languageCode != 'ar') return input;
+    const english = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    const arabic = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
+    for (int i = 0; i < english.length; i++) {
+      input = input.replaceAll(english[i], arabic[i]);
+    }
+    return input;
   }
 
   @override
@@ -135,7 +147,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "Change Surah",
+                            'reading_surah_selection_title'.tr(),
                             style: TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
@@ -145,7 +157,14 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                             ),
                           ),
                           Text(
-                            "${widget.surahs.length} Surahs Available",
+                            'reading_surah_selection_count'.tr(
+                              namedArgs: {
+                                'count': _localizeNumber(
+                                  '${widget.surahs.length}',
+                                  context,
+                                ),
+                              },
+                            ),
                             style: TextStyle(
                               fontSize: 13,
                               color: isDark
@@ -199,7 +218,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                       color: isDark ? Colors.white : const Color(0xFF0F172A),
                     ),
                     decoration: InputDecoration(
-                      hintText: 'Search by name or number...',
+                      hintText: 'reading_surah_selection_search_hint'.tr(),
                       hintStyle: TextStyle(
                         color: isDark
                             ? Colors.grey.shade500
@@ -262,7 +281,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                             ),
                             const SizedBox(height: 16),
                             Text(
-                              'No Surahs Found',
+                              'reading_surah_selection_no_results'.tr(),
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
@@ -385,7 +404,10 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                                       ),
                                       child: Center(
                                         child: Text(
-                                          "$surahNumber",
+                                          _localizeNumber(
+                                            '$surahNumber',
+                                            context,
+                                          ),
                                           style: TextStyle(
                                             fontWeight: FontWeight.bold,
                                             fontSize: 14,
@@ -433,9 +455,10 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                                                           4,
                                                         ),
                                                   ),
-                                                  child: const Text(
-                                                    "Current",
-                                                    style: TextStyle(
+                                                  child: Text(
+                                                    'reading_surah_selection_current'
+                                                        .tr(),
+                                                    style: const TextStyle(
                                                       fontSize: 9,
                                                       fontWeight:
                                                           FontWeight.bold,
@@ -472,7 +495,16 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                                               ),
                                               const SizedBox(width: 6),
                                               Text(
-                                                "${surah.count} Ayahs",
+                                                'reading_surah_selection_ayahs'
+                                                    .tr(
+                                                      namedArgs: {
+                                                        'count':
+                                                            _localizeNumber(
+                                                              '${surah.count}',
+                                                              context,
+                                                            ),
+                                                      },
+                                                    ),
                                                 style: TextStyle(
                                                   fontSize: 11,
                                                   color: isDark

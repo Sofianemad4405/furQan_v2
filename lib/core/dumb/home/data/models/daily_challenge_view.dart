@@ -13,4 +13,8 @@ class DailyChallengeView {
       progress: DailyChallengeProgress.fromJson(json),
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {...meta.toJson(), ...progress.toJson()};
+  }
 }

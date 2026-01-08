@@ -1,28 +1,36 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:bloc/bloc.dart';
-import 'package:furqan/core/models/main_models/user_progress.dart';
 import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'user_progress_state.dart';
 
 class UserProgressCubit extends Cubit<UserProgressState> {
-  UserProgressCubit(this._repo, this._supabase)
-    : super(const UserProgressState());
+  UserProgressCubit(this._repo) : super(const UserProgressState()) {
+    _watchProgress();
+  }
 
   final UserProgressRepository _repo;
-  final SupabaseClient _supabase;
+  StreamSubscription? _progressSubscription;
 
-  RealtimeChannel? _channel;
+  void _watchProgress() {
+    _progressSubscription?.cancel();
+    _progressSubscription = _repo.watchUserProgress().listen(
+      (progress) {
+        emit(state.copyWith(progress: progress, isLoading: false));
+      },
+      onError: (e) {
+        log('🔴 Error watching user progress: $e');
+      },
+    );
+  }
 
   /// Initial load
   Future<void> load() async {
-    emit(const UserProgressState(isLoading: true));
-
+    emit(state.copyWith(isLoading: true));
     try {
       final progress = await _repo.getUserProgress();
-      emit(UserProgressState(progress: progress));
-      _initRealtime(progress.userId);
+      emit(state.copyWith(progress: progress, isLoading: false));
     } catch (e) {
       log('🔴 Error loading user progress: $e');
       String errorMessage = 'errors_general';
@@ -30,42 +38,108 @@ class UserProgressCubit extends Cubit<UserProgressState> {
           e.toString().contains('network_error')) {
         errorMessage = 'errors_network';
       }
-      emit(UserProgressState(error: errorMessage));
+      emit(state.copyWith(error: errorMessage, isLoading: false));
     }
   }
 
-  /// Manual refresh (after activities)
-  Future<void> refresh() async {
-    final progress = await _repo.getUserProgress();
-    emit(UserProgressState(progress: progress));
+  /// Record reading an ayah
+  Future<void> readAyah({
+    required int surahId,
+    required int ayahId,
+    required int lettersCount,
+  }) async {
+    try {
+      log(
+        '🟡 [UserProgressCubit.readAyah] surah: $surahId, ayah: $ayahId, letters: $lettersCount',
+      );
+      await _repo.applyUserActivity(
+        activityType: 'read_ayah',
+        payload: ReadAyahPayload(
+          surahId: surahId,
+          ayahId: ayahId,
+          lettersCount: lettersCount,
+        ),
+      );
+    } catch (e) {
+      log('🔴 Error recording ayah read: $e');
+    }
   }
 
-  // --------------------
-  // Realtime subscription
-  // --------------------
-  void _initRealtime(String userId) {
-    _channel = _supabase
-        .channel('user_progress_$userId')
-        .onPostgresChanges(
-          event: PostgresChangeEvent.update,
-          schema: 'public',
-          table: 'user_progress',
-          filter: PostgresChangeFilter(
-            type: PostgresChangeFilterType.eq,
-            column: 'user_id',
-            value: userId,
-          ),
-          callback: (payload) {
-            final newData = payload.newRecord;
-            emit(UserProgressState(progress: UserProgress.fromJson(newData)));
-          },
-        )
-        .subscribe();
+  /// Record finishing a surah
+  Future<void> finishSurah({required int surahId}) async {
+    try {
+      log('🟡 [UserProgressCubit.finishSurah] surah: $surahId');
+      await _repo.applyUserActivity(
+        activityType: 'finish_surah',
+        payload: FinishSurahPayload(surahId: surahId),
+      );
+    } catch (e) {
+      log('🔴 Error recording surah completion: $e');
+    }
+  }
+
+  /// Record zikr/azkar completion
+  Future<void> recordZikr({required int count}) async {
+    try {
+      log('🟡 [UserProgressCubit.recordZikr] count: $count');
+      await _repo.applyUserActivity(
+        activityType: 'zikr',
+        payload: CountPayload(count: count),
+      );
+    } catch (e) {
+      log('🔴 Error recording zikr: $e');
+    }
+  }
+
+  /// Record dua recitation
+  Future<void> recordDua({required int count}) async {
+    try {
+      log('🟡 [UserProgressCubit.recordDua] count: $count');
+      await _repo.applyUserActivity(
+        activityType: 'dua',
+        payload: CountPayload(count: count),
+      );
+    } catch (e) {
+      log('🔴 Error recording dua: $e');
+    }
+  }
+
+  /// Record reading time
+  Future<void> recordReadingTime({required double minutes}) async {
+    if (minutes <= 0) return;
+    try {
+      log('🟡 [UserProgressCubit.recordReadingTime] minutes: $minutes');
+      await _repo.applyUserActivity(
+        activityType: 'reading_time',
+        payload: ReadingTimePayload(minutes: minutes),
+      );
+    } catch (e) {
+      log('🔴 Error recording reading time: $e');
+    }
+  }
+
+  /// Record listening time
+  Future<void> recordListeningTime({
+    required double minutes,
+    required int surahId,
+  }) async {
+    if (minutes <= 0) return;
+    try {
+      log(
+        '🟡 [UserProgressCubit.recordListeningTime] minutes: $minutes, surah: $surahId',
+      );
+      await _repo.applyUserActivity(
+        activityType: 'listening_time',
+        payload: ListeningTimePayload(minutes: minutes, surahId: surahId),
+      );
+    } catch (e) {
+      log('🔴 Error recording listening time: $e');
+    }
   }
 
   @override
   Future<void> close() {
-    _channel?.unsubscribe();
+    _progressSubscription?.cancel();
     return super.close();
   }
 }

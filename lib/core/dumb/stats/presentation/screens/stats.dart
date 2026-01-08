@@ -104,423 +104,431 @@ class _StatsView extends StatelessWidget {
           }).toList();
         }
 
-        return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 120),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header
-              Text(
-                'stats_your_progress'.tr(),
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                  color: Theme.of(context).colorScheme.onSurface,
+        return RefreshIndicator(
+          onRefresh: () async {
+            await context.read<StatsCubit>().loadStats();
+          },
+          color: const Color(0xFF059669),
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 120),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header
+                Text(
+                  'stats_your_progress'.tr(),
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
                 ),
-              ),
-              Text(
-                'stats_track_journey'.tr(),
-                style: TextStyle(
-                  fontSize: 14,
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                Text(
+                  'stats_track_journey'.tr(),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 32),
+                const SizedBox(height: 32),
 
-              // 1. Overview Grid
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final crossAxisCount = constraints.maxWidth > 400 ? 3 : 2;
+                // 1. Overview Grid
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final crossAxisCount = constraints.maxWidth > 400 ? 3 : 2;
 
-                  return GridView.count(
-                    crossAxisCount: crossAxisCount,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 1.4,
-                    children: [
-                      StatCard(
-                        title: localizeNumber(
-                          monthlyStats?.totalHassanat ?? 0,
-                          context,
-                        ),
-                        subtitle: 'stats_total_hassanat'.tr(),
-                        icon: Icons.star_rounded,
-                        gradientColors: const [
-                          Color(0xFF059669),
-                          Color(0xFF115E59),
-                        ],
-                        onTap: () => _showInfoDialog(
-                          context,
-                          'stats_total_hassanat'.tr(),
-                          'stats_total_hassanat_desc'.tr(),
-                          Icons.star_rounded,
-                          Colors.blue,
-                          const [Color(0xFF059669), Color(0xFF115E59)],
-                        ),
-                      ),
-                      StatCard(
-                        title: isArabic
-                            ? _formatArabicReadingTime(
-                                monthlyStats?.formattedReadingTime ?? '0h',
-                                context,
-                              )
-                            : (monthlyStats?.formattedReadingTime ?? '0h'),
-                        subtitle: 'stats_reading_time'.tr(),
-                        icon: Icons.access_time_rounded,
-                        gradientColors: const [
-                          Color(0xFF2563EB),
-                          Color(0xFF3730A3),
-                        ],
-                        onTap: () => _showInfoDialog(
-                          context,
-                          'stats_reading_time'.tr(),
-                          'stats_time_reading_desc'.tr(),
-                          Icons.access_time_rounded,
-                          Colors.blueAccent,
-                          const [Color(0xFF2563EB), Color(0xFF3730A3)],
-                        ),
-                      ),
-                      StatCard(
-                        title: localizeNumber(
-                          monthlyStats?.surahsCompleted ?? 0,
-                          context,
-                        ),
-                        subtitle: 'stats_surahs_read'.tr(),
-                        icon: Icons.menu_book_rounded,
-                        gradientColors: const [
-                          Color(0xFF9333EA),
-                          Color(0xFF86198F),
-                        ],
-                        onTap: () => _showInfoDialog(
-                          context,
-                          'stats_surahs_read'.tr(),
-                          'stats_surahs_read_desc'.tr(),
-                          Icons.menu_book_rounded,
-                          Colors.purpleAccent,
-                          const [Color(0xFF9333EA), Color(0xFF86198F)],
-                        ),
-                      ),
-                      StatCard(
-                        title: localizeNumber(
-                          monthlyStats?.currentStreak ?? 0,
-                          context,
-                        ),
-                        subtitle: 'stats_day_streak'.tr(),
-                        icon: Icons.local_fire_department_rounded,
-                        gradientColors: const [
-                          Color(0xFFF97316),
-                          Color(0xFFB91C1C),
-                        ],
-                        onTap: () => _showInfoDialog(
-                          context,
-                          'stats_day_streak'.tr(),
-                          'stats_day_streak_desc'.tr(),
-                          Icons.local_fire_department_rounded,
-                          Colors.orangeAccent,
-                          const [Color(0xFFF97316), Color(0xFFB91C1C)],
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-              const SizedBox(height: 32),
-
-              // 2. Completion Section
-              SectionHeader(
-                title: 'stats_completion'.tr(),
-                icon: Icons.check_circle_outline,
-                color: Colors.blue,
-              ),
-              const SizedBox(height: 16),
-              Column(
-                children: [
-                  CompletionItem(
-                    label: 'stats_quran_completion'.tr(),
-                    value:
-                        '${localizeNumber(monthlyStats?.quranProgress ?? 0, context)}%',
-                    percent: (monthlyStats?.quranProgress ?? 0) / 100,
-                    color: Colors.blue,
-                    displayValue:
-                        '${localizeNumber(monthlyStats?.quranProgress ?? 0, context)}%',
-                    isDark: isDark,
-                  ),
-                  CompletionItem(
-                    label: 'stats_surahs_completed'.tr(),
-                    value:
-                        '${localizeNumber(monthlyStats?.surahsCompleted ?? 0, context)}/${localizeNumber(114, context)}',
-                    percent: (monthlyStats?.surahsCompleted ?? 0) / 114,
-                    color: Colors.blue,
-                    displayValue:
-                        '${localizeNumber(monthlyStats?.surahsCompleted ?? 0, context)}/${localizeNumber(114, context)}',
-                    isDark: isDark,
-                  ),
-                  CompletionItem(
-                    label: 'stats_daily_challenges'.tr(),
-                    value:
-                        '${localizeNumber(monthlyStats?.dailyChallengesCompleted ?? 0, context)}/${localizeNumber(monthlyStats?.totalDailyChallenges ?? 0, context)}',
-                    percent: (monthlyStats?.totalDailyChallenges ?? 0) > 0
-                        ? (monthlyStats!.dailyChallengesCompleted /
-                              monthlyStats.totalDailyChallenges)
-                        : 0.0,
-                    color: Colors.orange,
-                    displayValue:
-                        '${localizeNumber(monthlyStats?.dailyChallengesCompleted ?? 0, context)}/${localizeNumber(monthlyStats?.totalDailyChallenges ?? 0, context)}',
-                    isDark: isDark,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 32),
-
-              // 3. Activity Chart
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  SectionHeader(
-                    title: 'stats_activity'.tr(),
-                    icon: Icons.trending_up_rounded,
-                    color: Colors.blue,
-                  ),
-                  // Chart Toggles + Date Picker
-                  Container(
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? const Color(0xFF1E293B)
-                          : Colors.grey.shade200,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.05)
-                            : Colors.grey.shade300,
-                      ),
-                    ),
-                    padding: const EdgeInsets.all(4),
-                    child: Row(
+                    return GridView.count(
+                      crossAxisCount: crossAxisCount,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      mainAxisSpacing: 12,
+                      crossAxisSpacing: 12,
+                      childAspectRatio: 1.4,
                       children: [
-                        _buildPeriodToggle(
-                          context,
-                          'stats_week'.tr(),
-                          StatsPeriod.last7Days,
-                          state.period,
+                        StatCard(
+                          title: localizeNumber(
+                            monthlyStats?.totalHassanat ?? 0,
+                            context,
+                          ),
+                          subtitle: 'stats_total_hassanat'.tr(),
+                          icon: Icons.star_rounded,
+                          gradientColors: const [
+                            Color(0xFF059669),
+                            Color(0xFF115E59),
+                          ],
+                          onTap: () => _showInfoDialog(
+                            context,
+                            'stats_total_hassanat'.tr(),
+                            'stats_total_hassanat_desc'.tr(),
+                            Icons.star_rounded,
+                            Colors.blue,
+                            const [Color(0xFF059669), Color(0xFF115E59)],
+                          ),
                         ),
-                        _buildPeriodToggle(
-                          context,
-                          'stats_month'.tr(),
-                          StatsPeriod.weekly,
-                          state.period,
+                        StatCard(
+                          title: isArabic
+                              ? _formatArabicReadingTime(
+                                  monthlyStats?.formattedReadingTime ?? '0h',
+                                  context,
+                                )
+                              : (monthlyStats?.formattedReadingTime ?? '0h'),
+                          subtitle: 'stats_reading_time'.tr(),
+                          icon: Icons.access_time_rounded,
+                          gradientColors: const [
+                            Color(0xFF2563EB),
+                            Color(0xFF3730A3),
+                          ],
+                          onTap: () => _showInfoDialog(
+                            context,
+                            'stats_reading_time'.tr(),
+                            'stats_time_reading_desc'.tr(),
+                            Icons.access_time_rounded,
+                            Colors.blueAccent,
+                            const [Color(0xFF2563EB), Color(0xFF3730A3)],
+                          ),
                         ),
-                        GestureDetector(
-                          onTap: () async {
-                            final DateTime? picked = await showDatePicker(
-                              context: context,
-                              initialDate: state.selectedDate ?? DateTime.now(),
-                              firstDate: DateTime(2020),
-                              lastDate: DateTime.now(),
-                              builder: (context, child) {
-                                return Theme(
-                                  data: Theme.of(context).copyWith(
-                                    colorScheme: const ColorScheme.dark(
-                                      primary: Color(0xFF059669),
-                                      onPrimary: Colors.white,
-                                      surface: Color(0xFF1E293B),
-                                      onSurface: Colors.white,
-                                    ),
-                                  ),
-                                  child: child!,
-                                );
-                              },
-                            );
-                            if (picked != null) {
-                              context.read<StatsCubit>().loadStatsByDate(
-                                picked,
-                              );
-                            }
-                          },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: state.period == StatsPeriod.specificDate
-                                  ? const Color(0xFF475569)
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Icon(
-                              Icons.calendar_today,
-                              size: 14,
-                              color: state.period == StatsPeriod.specificDate
-                                  ? Colors.white
-                                  : Colors.grey,
-                            ),
+                        StatCard(
+                          title: localizeNumber(
+                            monthlyStats?.surahsCompleted ?? 0,
+                            context,
+                          ),
+                          subtitle: 'stats_surahs_read'.tr(),
+                          icon: Icons.menu_book_rounded,
+                          gradientColors: const [
+                            Color(0xFF9333EA),
+                            Color(0xFF86198F),
+                          ],
+                          onTap: () => _showInfoDialog(
+                            context,
+                            'stats_surahs_read'.tr(),
+                            'stats_surahs_read_desc'.tr(),
+                            Icons.menu_book_rounded,
+                            Colors.purpleAccent,
+                            const [Color(0xFF9333EA), Color(0xFF86198F)],
+                          ),
+                        ),
+                        StatCard(
+                          title: localizeNumber(
+                            monthlyStats?.currentStreak ?? 0,
+                            context,
+                          ),
+                          subtitle: 'stats_day_streak'.tr(),
+                          icon: Icons.local_fire_department_rounded,
+                          gradientColors: const [
+                            Color(0xFFF97316),
+                            Color(0xFFB91C1C),
+                          ],
+                          onTap: () => _showInfoDialog(
+                            context,
+                            'stats_day_streak'.tr(),
+                            'stats_day_streak_desc'.tr(),
+                            Icons.local_fire_department_rounded,
+                            Colors.orangeAccent,
+                            const [Color(0xFFF97316), Color(0xFFB91C1C)],
                           ),
                         ),
                       ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Container(
-                height: state.period == StatsPeriod.specificDate ? null : 200,
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  gradient: isDark
-                      ? LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            const Color(0xFF1E293B).withOpacity(0.6),
-                            const Color(0xFF0F172A).withOpacity(0.4),
-                          ],
-                        )
-                      : LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            Colors.white.withOpacity(0.8),
-                            Colors.grey.shade100.withOpacity(0.6),
-                          ],
-                        ),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: isDark
-                        ? Colors.white.withOpacity(0.05)
-                        : Colors.grey.shade300,
-                  ),
+                    );
+                  },
                 ),
-                child: state.period == StatsPeriod.specificDate
-                    ? _buildDateStatsView(context, state, isDark)
-                    : chartData.isEmpty
-                    ? Center(
-                        child: Text(
-                          'stats_no_data'.tr(),
-                          style: TextStyle(
-                            fontFamily: isArabic
-                                ? 'IBM Plex Sans Arabic'
-                                : null,
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
+                const SizedBox(height: 32),
+
+                // 2. Completion Section
+                SectionHeader(
+                  title: 'stats_completion'.tr(),
+                  icon: Icons.check_circle_outline,
+                  color: Colors.blue,
+                ),
+                const SizedBox(height: 16),
+                Column(
+                  children: [
+                    CompletionItem(
+                      label: 'stats_quran_completion'.tr(),
+                      value:
+                          '${localizeNumber(monthlyStats?.quranProgress ?? 0, context)}%',
+                      percent: (monthlyStats?.quranProgress ?? 0) / 100,
+                      color: Colors.blue,
+                      displayValue:
+                          '${localizeNumber(monthlyStats?.quranProgress ?? 0, context)}%',
+                      isDark: isDark,
+                    ),
+                    CompletionItem(
+                      label: 'stats_surahs_completed'.tr(),
+                      value:
+                          '${localizeNumber(monthlyStats?.surahsCompleted ?? 0, context)}/${localizeNumber(114, context)}',
+                      percent: (monthlyStats?.surahsCompleted ?? 0) / 114,
+                      color: Colors.blue,
+                      displayValue:
+                          '${localizeNumber(monthlyStats?.surahsCompleted ?? 0, context)}/${localizeNumber(114, context)}',
+                      isDark: isDark,
+                    ),
+                    CompletionItem(
+                      label: 'stats_daily_challenges'.tr(),
+                      value:
+                          '${localizeNumber(monthlyStats?.dailyChallengesCompleted ?? 0, context)}/${localizeNumber(monthlyStats?.totalDailyChallenges ?? 0, context)}',
+                      percent: (monthlyStats?.totalDailyChallenges ?? 0) > 0
+                          ? (monthlyStats!.dailyChallengesCompleted /
+                                monthlyStats.totalDailyChallenges)
+                          : 0.0,
+                      color: Colors.orange,
+                      displayValue:
+                          '${localizeNumber(monthlyStats?.dailyChallengesCompleted ?? 0, context)}/${localizeNumber(monthlyStats?.totalDailyChallenges ?? 0, context)}',
+                      isDark: isDark,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 32),
+
+                // 3. Activity Chart
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    SectionHeader(
+                      title: 'stats_activity'.tr(),
+                      icon: Icons.trending_up_rounded,
+                      color: Colors.blue,
+                    ),
+                    // Chart Toggles + Date Picker
+                    Container(
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xFF1E293B)
+                            : Colors.grey.shade200,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.05)
+                              : Colors.grey.shade300,
+                        ),
+                      ),
+                      padding: const EdgeInsets.all(4),
+                      child: Row(
+                        children: [
+                          _buildPeriodToggle(
+                            context,
+                            'stats_week'.tr(),
+                            StatsPeriod.last7Days,
+                            state.period,
                           ),
-                        ),
-                      )
-                    : Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: chartData.map((data) {
-                          return Expanded(
-                            child: GestureDetector(
-                              onTap: () => _showInfoDialog(
+                          _buildPeriodToggle(
+                            context,
+                            'stats_month'.tr(),
+                            StatsPeriod.weekly,
+                            state.period,
+                          ),
+                          GestureDetector(
+                            onTap: () async {
+                              final DateTime? picked = await showDatePicker(
+                                context: context,
+                                initialDate:
+                                    state.selectedDate ?? DateTime.now(),
+                                firstDate: DateTime(2020),
+                                lastDate: DateTime.now(),
+                                builder: (context, child) {
+                                  return Theme(
+                                    data: Theme.of(context).copyWith(
+                                      colorScheme: const ColorScheme.dark(
+                                        primary: Color(0xFF059669),
+                                        onPrimary: Colors.white,
+                                        surface: Color(0xFF1E293B),
+                                        onSurface: Colors.white,
+                                      ),
+                                    ),
+                                    child: child!,
+                                  );
+                                },
+                              );
+                              if (picked != null) {
+                                context.read<StatsCubit>().loadStatsByDate(
+                                  picked,
+                                );
+                              }
+                            },
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: state.period == StatsPeriod.specificDate
+                                    ? const Color(0xFF475569)
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Icon(
+                                Icons.calendar_today,
+                                size: 14,
+                                color: state.period == StatsPeriod.specificDate
+                                    ? Colors.white
+                                    : Colors.grey,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  height: state.period == StatsPeriod.specificDate ? null : 200,
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    gradient: isDark
+                        ? LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              const Color(0xFF1E293B).withOpacity(0.6),
+                              const Color(0xFF0F172A).withOpacity(0.4),
+                            ],
+                          )
+                        : LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              Colors.white.withOpacity(0.8),
+                              Colors.grey.shade100.withOpacity(0.6),
+                            ],
+                          ),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color: isDark
+                          ? Colors.white.withOpacity(0.05)
+                          : Colors.grey.shade300,
+                    ),
+                  ),
+                  child: state.period == StatsPeriod.specificDate
+                      ? _buildDateStatsView(context, state, isDark)
+                      : chartData.isEmpty
+                      ? Center(
+                          child: Text(
+                            'stats_no_data'.tr(),
+                            style: TextStyle(
+                              fontFamily: isArabic
+                                  ? 'IBM Plex Sans Arabic'
+                                  : null,
+                              color: Theme.of(
                                 context,
-                                'stats_activity_data'.tr(),
-                                'stats_activity_value'.tr(
-                                  namedArgs: {
-                                    'label': data['label'],
-                                    'value':
-                                        '${localizeNumber((data['val'] * 100).toInt(), context)}%',
-                                  },
+                              ).colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        )
+                      : Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: chartData.map((data) {
+                            return Expanded(
+                              child: GestureDetector(
+                                onTap: () => _showInfoDialog(
+                                  context,
+                                  'stats_activity_data'.tr(),
+                                  'stats_activity_value'.tr(
+                                    namedArgs: {
+                                      'label': data['label'],
+                                      'value':
+                                          '${localizeNumber((data['val'] * 100).toInt(), context)}%',
+                                    },
+                                  ),
+                                  Icons.bar_chart_rounded,
+                                  Colors.blueAccent,
+                                  [
+                                    Colors.blueAccent.withValues(alpha: 0.8),
+                                    Colors.blue.shade900,
+                                  ],
                                 ),
-                                Icons.bar_chart_rounded,
-                                Colors.blueAccent,
-                                [
-                                  Colors.blueAccent.withValues(alpha: 0.8),
-                                  Colors.blue.shade900,
-                                ],
+                                child: ChartBar(
+                                  heightFactor: data['val'],
+                                  label: data['label'],
+                                  isActive: data['active'] ?? false,
+                                ),
                               ),
-                              child: ChartBar(
-                                heightFactor: data['val'],
-                                label: data['label'],
-                                isActive: data['active'] ?? false,
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-              ),
-              const SizedBox(height: 32),
-
-              // 4. Achievements Grid
-              SectionHeader(
-                title: 'stats_achievements'.tr(),
-                icon: Icons.emoji_events_outlined,
-                color: Colors.amber,
-              ),
-              const SizedBox(height: 16),
-              AchievementsGrid(
-                isDark: isDark,
-                onAchievementTap: (ctx, title, sub, icon, col) =>
-                    _showInfoDialog(ctx, title, sub, icon, col, null),
-              ),
-              const SizedBox(height: 32),
-
-              // 5. Summary Cards
-              Row(
-                children: [
-                  Expanded(
-                    child: SummaryCard(
-                      title: localizeNumber(
-                        monthlyStats?.duasRecited ?? 0,
-                        context,
-                      ),
-                      subtitle: 'stats_duas_recited'.tr(),
-                      icon: Icons.volunteer_activism_rounded,
-                      color: Colors.indigo,
-                      isDark: isDark,
-                      onTap: () => _showInfoDialog(
-                        context,
-                        'stats_duas_recited'.tr(),
-                        'stats_duas_recited_desc'.tr(
-                          namedArgs: {
-                            'count': localizeNumber(
-                              monthlyStats?.duasRecited ?? 0,
-                              context,
-                            ),
-                          },
+                            );
+                          }).toList(),
                         ),
-                        Icons.volunteer_activism_rounded,
-                        Colors.indigo,
-                        [Colors.indigo.shade400, Colors.indigo.shade900],
+                ),
+                const SizedBox(height: 32),
+
+                // 4. Achievements Grid
+                SectionHeader(
+                  title: 'stats_achievements'.tr(),
+                  icon: Icons.emoji_events_outlined,
+                  color: Colors.amber,
+                ),
+                const SizedBox(height: 16),
+                AchievementsGrid(
+                  isDark: isDark,
+                  onAchievementTap: (ctx, title, sub, icon, col) =>
+                      _showInfoDialog(ctx, title, sub, icon, col, null),
+                ),
+                const SizedBox(height: 32),
+
+                // 5. Summary Cards
+                Row(
+                  children: [
+                    Expanded(
+                      child: SummaryCard(
+                        title: localizeNumber(
+                          monthlyStats?.duasRecited ?? 0,
+                          context,
+                        ),
+                        subtitle: 'stats_duas_recited'.tr(),
+                        icon: Icons.volunteer_activism_rounded,
+                        color: Colors.indigo,
+                        isDark: isDark,
+                        onTap: () => _showInfoDialog(
+                          context,
+                          'stats_duas_recited'.tr(),
+                          'stats_duas_recited_desc'.tr(
+                            namedArgs: {
+                              'count': localizeNumber(
+                                monthlyStats?.duasRecited ?? 0,
+                                context,
+                              ),
+                            },
+                          ),
+                          Icons.volunteer_activism_rounded,
+                          Colors.indigo,
+                          [Colors.indigo.shade400, Colors.indigo.shade900],
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: SummaryCard(
-                      title: localizeNumber(
-                        monthlyStats?.azkarDone ?? 0,
-                        context,
-                      ),
-                      subtitle: 'stats_azkar_done'.tr(),
-                      icon: Icons.wb_sunny_rounded,
-                      color: Colors.teal,
-                      isDark: isDark,
-                      onTap: () => _showInfoDialog(
-                        context,
-                        'stats_azkar_done'.tr(),
-                        'stats_azkar_done_desc'.tr(
-                          namedArgs: {
-                            'count': localizeNumber(
-                              monthlyStats?.azkarDone ?? 0,
-                              context,
-                            ),
-                          },
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: SummaryCard(
+                        title: localizeNumber(
+                          monthlyStats?.azkarDone ?? 0,
+                          context,
                         ),
-                        Icons.wb_sunny_rounded,
-                        Colors.teal,
-                        [Colors.teal.shade400, Colors.teal.shade900],
+                        subtitle: 'stats_azkar_done'.tr(),
+                        icon: Icons.wb_sunny_rounded,
+                        color: Colors.teal,
+                        isDark: isDark,
+                        onTap: () => _showInfoDialog(
+                          context,
+                          'stats_azkar_done'.tr(),
+                          'stats_azkar_done_desc'.tr(
+                            namedArgs: {
+                              'count': localizeNumber(
+                                monthlyStats?.azkarDone ?? 0,
+                                context,
+                              ),
+                            },
+                          ),
+                          Icons.wb_sunny_rounded,
+                          Colors.teal,
+                          [Colors.teal.shade400, Colors.teal.shade900],
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -657,8 +665,8 @@ class _StatsView extends StatelessWidget {
         ),
         _buildDateStatRow(
           context,
-          'stats_surahs_completed'.tr(),
-          localizeNumber(dateStats.surahsCompleted, context),
+          'stats_ayahs_read'.tr(),
+          localizeNumber(dateStats.ayahsCompleted, context),
           Icons.menu_book,
           Colors.green,
         ),

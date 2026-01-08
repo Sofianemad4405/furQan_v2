@@ -13,9 +13,17 @@ class DailyChallengeProgress {
 
   factory DailyChallengeProgress.fromJson(Map<String, dynamic> json) {
     return DailyChallengeProgress(
-      challengeId: json['challenge_id'],
-      progress: json['completed'] ?? 0,
+      challengeId: json['challenge_id'] ?? json['id'] ?? 0,
+      progress: json['completed'] ?? json['progress'] ?? 0,
       target: json['target'] ?? 0,
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'challenge_id': challengeId,
+      'completed': progress,
+      'target': target,
+    };
   }
 }

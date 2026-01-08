@@ -29,7 +29,7 @@ class AdditionalStats extends StatelessWidget {
         Expanded(
           child: AdditionalStatsCard(
             icon: '✨',
-            value: userProgress.zikrCount.toString(),
+            value: userProgress.azkarRecited.toString(),
             label: 'stats_dhikr_count'.tr(),
             isDark: isDark,
           ),

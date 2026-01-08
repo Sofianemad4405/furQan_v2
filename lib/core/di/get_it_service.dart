@@ -1,7 +1,7 @@
 import 'dart:io';
 
+import 'package:furqan/core/dumb/home/data/data_sources/daily_challenges_cache.dart';
 import 'package:furqan/core/dumb/home/data/repo/home_repo_abstract.dart';
-import 'package:furqan/core/dumb/home/domain/repo/home_repo_impl.dart';
 import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/cashing/reading_cashe_data_source_impl.dart';
@@ -24,7 +24,6 @@ import 'package:furqan/features/tafsir/presentation/cubit/tafsir_cubit.dart';
 import 'package:furqan/core/dumb/reading/presentation/cubit/reading_cubit.dart'
     as new_reading;
 import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_cubit.dart';
-import 'package:furqan/core/dumb/stats/data/repo/stats_repo_impl.dart';
 import 'package:furqan/core/dumb/stats/domain/repo/stats_repo.dart';
 import 'package:furqan/core/dumb/stats/presentation/cubit/stats_cubit.dart';
 import 'package:furqan/core/network/adhkar_client.dart';
@@ -58,13 +57,21 @@ import 'package:furqan/core/dumb/settings/data/repos/profile_settings_repo_impl.
 import 'package:furqan/features/reading/data/reading_data_source.dart';
 import 'package:furqan/features/reading/domain/reading_repo.dart';
 import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
-import 'package:furqan/core/user_progress/data/user_progress_repo_impl.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:http/http.dart' as http;
+
+// Local Database imports
+import 'package:furqan/data/local/databases/app_data_base.dart';
+import 'package:furqan/data/local/databases/daos/user_progress_dao.dart';
+import 'package:furqan/data/local/databases/daos/user_daily_progress_dao.dart';
+import 'package:furqan/data/local/databases/daos/user_daily_challenges_dao.dart';
+import 'package:furqan/data/local/repos/local_user_progress_repo.dart';
+import 'package:furqan/data/local/repos/local_home_repo.dart';
+import 'package:furqan/data/local/repos/local_stats_repo.dart';
 
 // Azkar feature imports
 import 'package:furqan/core/dumb/azkar&duaas/data/data_sources/azkar_local_data_source.dart';
@@ -89,6 +96,11 @@ Future<void> init() async {
   sl.registerLazySingleton<DioFactory>(() => DioFactory());
   sl.registerLazySingleton(() => sl<DioFactory>().getDio());
   sl.registerLazySingleton<SupabaseClient>(() => Supabase.instance.client);
+
+  // ========================================
+  // LOCAL DATABASE (SQLite with Drift)
+  // ========================================
+  sl.registerLazySingleton<AppDatabase>(() => AppDatabase());
 
   // API Clients
   sl.registerLazySingleton<ApiService>(
@@ -118,22 +130,14 @@ Future<void> init() async {
     () => PrayerTimesImpl(sl<PrayerTimesClient>()),
   );
 
-  // Repositories
+  // Repositories (non-user-specific)
   sl.registerLazySingleton<ReadingRepo>(
     () => ReadingRepoImpl(sl<ReadingDataSource>()),
   );
   sl.registerLazySingleton<PrayerTimesRepoAbstract>(
     () => PrayerTimesRepoImpl(sl<PrayerTimesDataAbstract>()),
   );
-  sl.registerLazySingleton<HomeRepository>(
-    () => HomeRepositoryImpl(sl<SupabaseClient>()),
-  );
-  sl.registerLazySingleton<UserProgressRepository>(
-    () => UserProgressRepositoryImpl(sl<SupabaseClient>()),
-  );
-  sl.registerLazySingleton<StatsRepository>(
-    () => StatsRepositoryImpl(sl<SupabaseClient>()),
-  );
+
   sl.registerLazySingleton<SearchRepository>(
     () => SearchRepository(sl<SearchClient>()),
   );
@@ -191,7 +195,7 @@ Future<void> init() async {
     () => SettingsRepository(sl<SupabaseClient>()),
   );
 
-  // Settings profile repository (doesn't depend on SharedPreferences)
+  // Settings profile repository
   sl.registerLazySingleton<ProfileSettingsRepository>(
     () => ProfileSettingsRepositoryImpl(sl<SupabaseClient>()),
   );
@@ -211,14 +215,8 @@ Future<void> init() async {
   // Chat cubit - factory to get fresh instances
   sl.registerFactory<ChatCubit>(() => ChatCubit(sl<DomainChatRepoAbstract>()));
 
-  // User-specific cubits should be factories to ensure fresh instances per user
-  sl.registerFactory<UserProgressCubit>(
-    () => UserProgressCubit(sl<UserProgressRepository>(), sl<SupabaseClient>()),
-  );
   sl.registerLazySingleton<PrayerTimesCubit>(() => PrayerTimesCubit());
-  sl.registerLazySingleton<StatsCubit>(() => StatsCubit(sl<StatsRepository>()));
   sl.registerFactory<SearchCubit>(() => SearchCubit(sl<SearchRepository>()));
-  sl.registerFactory<HomeCubit>(() => HomeCubit(sl<HomeRepository>()));
 
   // Tafsir Feature
   sl.registerLazySingleton<TafsirLocalDataSource>(
@@ -235,6 +233,71 @@ Future<void> init() async {
   );
 }
 
+/// Setup user-specific dependencies after login
+/// This should be called after the user logs in to set up user-specific repositories
+Future<void> setupUserDependencies(String userId) async {
+  // Unregister previous user-specific dependencies if they exist
+  if (sl.isRegistered<UserProgressRepository>()) {
+    sl.unregister<UserProgressRepository>();
+  }
+  if (sl.isRegistered<HomeRepository>()) {
+    sl.unregister<HomeRepository>();
+  }
+  if (sl.isRegistered<StatsRepository>()) {
+    sl.unregister<StatsRepository>();
+  }
+  if (sl.isRegistered<UserProgressCubit>()) {
+    sl.unregister<UserProgressCubit>();
+  }
+  if (sl.isRegistered<HomeCubit>()) {
+    sl.unregister<HomeCubit>();
+  }
+  if (sl.isRegistered<StatsCubit>()) {
+    sl.unregister<StatsCubit>();
+  }
+
+  // ========================================
+  // LOCAL REPOSITORIES (using SQLite)
+  // ========================================
+  final db = sl<AppDatabase>();
+
+  // Register DAOs (or just pass them)
+  final userProgressDao = UserProgressDao(db);
+  final dailyProgressDao = UserDailyProgressDao(db);
+  final challengesDao = UserDailyChallengesDao(db);
+
+  // User Progress Repository (LOCAL)
+  sl.registerLazySingleton<UserProgressRepository>(
+    () => LocalUserProgressRepository(
+      userProgressDao,
+      dailyProgressDao,
+      challengesDao,
+      userId,
+    ),
+  );
+
+  // Home Repository (LOCAL)
+  sl.registerLazySingleton<HomeRepository>(
+    () => LocalHomeRepository(dailyProgressDao, challengesDao, userId),
+  );
+
+  // Stats Repository (LOCAL)
+  sl.registerLazySingleton<StatsRepository>(
+    () => LocalStatsRepository(userProgressDao, dailyProgressDao, userId),
+  );
+
+  // User-specific Cubits
+  sl.registerFactory<UserProgressCubit>(
+    () => UserProgressCubit(sl<UserProgressRepository>()),
+  );
+
+  sl.registerFactory<HomeCubit>(
+    () => HomeCubit(sl<HomeRepository>(), sl<UserProgressRepository>()),
+  );
+
+  sl.registerLazySingleton<StatsCubit>(() => StatsCubit(sl<StatsRepository>()));
+}
+
 Future<void> setupLocator() async {
   final prefs = await SharedPreferences.getInstance();
 
@@ -242,6 +305,11 @@ Future<void> setupLocator() async {
 
   sl.registerLazySingleton<LocationService>(
     () => LocationService(sl<SharedPreferences>()),
+  );
+
+  // Daily Challenges Cache (still useful for caching)
+  sl.registerLazySingleton<DailyChallengesCache>(
+    () => DailyChallengesCacheImpl(sl<SharedPreferences>()),
   );
 
   sl.registerLazySingleton(() => Prefs(prefs));
@@ -291,4 +359,10 @@ Future<void> setupLocator() async {
   sl.registerFactory<AzkarCubit>(
     () => AzkarCubit(repository: sl<AzkarRepository>()),
   );
+
+  // Setup user dependencies if user is already logged in
+  final userId = Supabase.instance.client.auth.currentUser?.id;
+  if (userId != null) {
+    await setupUserDependencies(userId);
+  }
 }

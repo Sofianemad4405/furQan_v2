@@ -37,14 +37,27 @@ class DailyChallengeMeta {
 
   factory DailyChallengeMeta.fromJson(Map<String, dynamic> json) {
     return DailyChallengeMeta(
-      id: json['challenge_id'] ?? json['id'],
-      title: json['title'] ?? '',
+      id: json['challenge_id'] ?? json['id'] ?? 0,
+      title: json['title'] ?? json['title_en'] ?? '',
       titleAr: json['title_ar'] ?? '',
-      description: json['description'] ?? '',
+      description: json['description'] ?? json['description_en'] ?? '',
       descriptionAr: json['description_ar'] ?? '',
-      icon: json['icon'] ?? '',
+      icon: json['icon'] ?? '📖',
       target: json['target'] ?? 0,
       type: json['type'] ?? 'generic',
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'challenge_id': id,
+      'title': title,
+      'title_ar': titleAr,
+      'description': description,
+      'description_ar': descriptionAr,
+      'icon': icon,
+      'target': target,
+      'type': type,
+    };
   }
 }

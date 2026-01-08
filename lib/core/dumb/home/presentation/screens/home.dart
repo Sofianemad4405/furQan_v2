@@ -4,7 +4,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
-import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_state.dart';
@@ -64,7 +63,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
   void initState() {
     super.initState();
     getUserData();
-    context.read<HomeCubit>().loadHome();
+    context.read<HomeCubit>().loadHome(silent: true);
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 800),
@@ -216,6 +215,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
         await _fetchPrayerTimes();
       },
       child: Scaffold(
+        backgroundColor: Colors.transparent,
         extendBody: true,
         body: BlocConsumer<HomeCubit, HomeState>(
           listener: (context, state) {
@@ -313,9 +313,6 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
 
             return Stack(
               children: [
-                // 1. Background
-                const Positioned.fill(child: AnimatedBackground()),
-
                 // 2. Content
                 SafeArea(
                   child: SingleChildScrollView(
@@ -348,7 +345,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                           context: context,
                           values: [
                             progress.hassanat.toString(),
-                            progress.surahsRead.toString(),
+                            progress.totalSurahsRead.toString(),
                             progress.readingMinutes.toString(),
                           ],
                         ),

@@ -15,12 +15,22 @@ class ProfileSettingsRepositoryImpl implements ProfileSettingsRepository {
 
     final response = await _supabase
         .from('user_progress')
-        .select('id, name, email, profile_image, created_at')
-        .eq('id', userId)
-        .single();
+        .select('user_id, name, email, profile_image, created_at')
+        .eq('user_id', userId)
+        .maybeSingle();
+
+    if (response == null) {
+      return UserProfile(
+        id: userId,
+        name: '',
+        email: _supabase.auth.currentUser?.email ?? '',
+        profileImage: null,
+        createdAt: DateTime.now(),
+      );
+    }
 
     return UserProfile(
-      id: response['id'] as String,
+      id: response['user_id'] as String,
       name: response['name'] as String? ?? '',
       email: response['email'] as String? ?? '',
       profileImage: response['profile_image'] as String?,
@@ -38,7 +48,10 @@ class ProfileSettingsRepositoryImpl implements ProfileSettingsRepository {
     if (email != null) updates['email'] = email;
 
     if (updates.isNotEmpty) {
-      await _supabase.from('user_progress').update(updates).eq('id', userId);
+      await _supabase.from('user_progress').upsert({
+        'user_id': userId,
+        ...updates,
+      }, onConflict: 'user_id');
     }
   }
 
@@ -59,9 +72,9 @@ class ProfileSettingsRepositoryImpl implements ProfileSettingsRepository {
     final publicUrl = _supabase.storage.from('avatars').getPublicUrl(fileName);
 
     // Update user_progress table with the URL
-    await _supabase
-        .from('user_progress')
-        .update({'profile_image': publicUrl})
-        .eq('id', userId);
+    await _supabase.from('user_progress').upsert({
+      'user_id': userId,
+      'profile_image': publicUrl,
+    }, onConflict: 'user_id');
   }
 }

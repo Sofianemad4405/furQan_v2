@@ -358,7 +358,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (userState.progress != null) {
       streak = userState.progress!.bestStreak;
       hasanat = userState.progress!.totalHassanat;
-      surahs = userState.progress!.surahsRead;
+      surahs = userState.progress!.totalSurahsRead;
     }
 
     await Navigator.of(context).push(

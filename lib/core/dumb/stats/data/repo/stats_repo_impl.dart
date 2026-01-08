@@ -14,21 +14,24 @@ class StatsRepositoryImpl implements StatsRepository {
   @override
   Future<MonthlyStats> getMonthlyStats() async {
     try {
+      log("🔵 [getMonthlyStats] Calling RPC...");
       final res = await _supabase.rpc('get_monthly_stats');
       final list = res as List;
 
-      log("de el data last month $list");
+      log("🔵 [getMonthlyStats] Response: $list");
 
-      // Return mock data if empty
+      // Return empty stats if no data (don't use mock data)
       if (list.isEmpty) {
-        return _getMockMonthlyStats();
+        log("🟠 [getMonthlyStats] No data returned, using empty stats");
+        return MonthlyStats.empty();
       }
 
       final data = list.first as Map<String, dynamic>;
+      log("🟢 [getMonthlyStats] Parsed data: $data");
       return MonthlyStats.fromJson(data);
     } on Exception catch (e) {
-      log(e.toString());
-      return _getMockMonthlyStats();
+      log("🔴 [getMonthlyStats] Error: $e");
+      rethrow; // Don't hide the error
     }
   }
 
@@ -117,7 +120,7 @@ class StatsRepositoryImpl implements StatsRepository {
         weekStart: weekStart,
         hassanat: hassanat,
         readingMinutes: hassanat ~/ 2,
-        surahsRead: 2 + index,
+        ayahsRead: 20 + (index * 10),
       );
     });
   }
@@ -130,21 +133,33 @@ class StatsRepositoryImpl implements StatsRepository {
         params: {'p_day': day.toIso8601String().substring(0, 10)},
       );
 
-      final data = (res as List).first as Map<String, dynamic>;
+      final list = res as List;
+
+      // Return empty stats if no data for this date
+      if (list.isEmpty) {
+        log(
+          '🟠 [getStatsByDate] No data for date ${day.toIso8601String().substring(0, 10)}',
+        );
+        return TodayStats(
+          hassanat: 0,
+          readingTimeMinutes: 0,
+          ayahsCompleted: 0,
+          listeningMinutes: 0,
+          dailyChallengesCompleted: 0,
+        );
+      }
+
+      final data = list.first as Map<String, dynamic>;
       return TodayStats.fromJson(data);
     } on Exception catch (e) {
-      log(e.toString());
-      return _getMockTodayStats();
+      log('🔴 [getStatsByDate] Error: $e');
+      return TodayStats(
+        hassanat: 0,
+        readingTimeMinutes: 0,
+        ayahsCompleted: 0,
+        listeningMinutes: 0,
+        dailyChallengesCompleted: 0,
+      );
     }
-  }
-
-  TodayStats _getMockTodayStats() {
-    return TodayStats(
-      hassanat: 1240,
-      listeningMinutes: 12,
-      readingTimeMinutes: 252,
-      surahsCompleted: 12,
-      dailyChallengesCompleted: 18,
-    );
   }
 }
