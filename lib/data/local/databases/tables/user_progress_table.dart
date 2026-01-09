@@ -15,6 +15,23 @@ class UserProgressTable extends Table {
   IntColumn get currentStreak => integer().withDefault(const Constant(0))();
   IntColumn get bestStreak => integer().withDefault(const Constant(0))();
   TextColumn get likedAyahs => text().map(const JsonConverter())();
+
+  // Achievement-related fields
+  IntColumn get totalSurahsRead => integer().withDefault(const Constant(0))();
+  IntColumn get uniqueSurahsRead => integer().withDefault(const Constant(0))();
+  IntColumn get totalAyahsRead => integer().withDefault(const Constant(0))();
+  IntColumn get totalReadingMinutes =>
+      integer().withDefault(const Constant(0))();
+  IntColumn get totalDhikr => integer().withDefault(const Constant(0))();
+  IntColumn get totalDuas => integer().withDefault(const Constant(0))();
+  IntColumn get challengesCompleted =>
+      integer().withDefault(const Constant(0))();
+  IntColumn get longestStreak => integer().withDefault(const Constant(0))();
+  IntColumn get lastActivityDate => integer().nullable()(); // Unix timestamp
+  TextColumn get timeBasedActions => text().withDefault(
+    const Constant('{}'),
+  )(); // JSON for time-based tracking
+
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 

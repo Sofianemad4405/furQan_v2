@@ -2,6 +2,7 @@ import 'package:furqan/core/dumb/stats/data/enums/stats_enums.dart';
 import 'package:furqan/core/dumb/stats/data/models/monthly_stats.dart';
 import 'package:furqan/core/dumb/stats/data/models/weekly_stats.dart';
 import 'package:furqan/features/home/presentation/models/today_stats.dart';
+import 'package:furqan/data/local/databases/app_data_base.dart';
 
 class StatsState {
   final bool isLoading;
@@ -11,6 +12,7 @@ class StatsState {
   final List<WeeklyStatPoint> weeklyStats;
   final DateTime? selectedDate;
   final TodayStats? dateStats;
+  final List<AchievementEntry> newAchievements;
   final String? error;
 
   const StatsState({
@@ -21,6 +23,7 @@ class StatsState {
     this.weeklyStats = const [],
     this.selectedDate,
     this.dateStats,
+    this.newAchievements = const [],
     this.error,
   });
 
@@ -36,6 +39,7 @@ class StatsState {
     List<WeeklyStatPoint>? weeklyStats,
     DateTime? selectedDate,
     TodayStats? dateStats,
+    List<AchievementEntry>? newAchievements,
     String? error,
   }) {
     return StatsState(
@@ -46,6 +50,7 @@ class StatsState {
       weeklyStats: weeklyStats ?? this.weeklyStats,
       selectedDate: selectedDate ?? this.selectedDate,
       dateStats: dateStats ?? this.dateStats,
+      newAchievements: newAchievements ?? this.newAchievements,
       error: error,
     );
   }

@@ -2,10 +2,9 @@ import 'dart:developer';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+
 import 'package:furqan/core/di/get_it_service.dart';
-import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_cubit.dart'
-    as user_settings;
+
 import 'package:furqan/core/dumb/settings/presentation/widgets/text_field.dart';
 import 'package:furqan/core/dumb/settings/presentation/widgets/edit_stat.dart';
 import 'package:furqan/core/dumb/settings/presentation/widgets/avatar_upload.dart';
@@ -54,7 +53,8 @@ class EditProfileView extends StatefulWidget {
 class _EditProfileViewState extends State<EditProfileView>
     with SingleTickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
-  late TextEditingController _nameController;
+  late TextEditingController _nameEnController;
+  late TextEditingController _nameArController;
   late TextEditingController _emailController;
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
@@ -66,8 +66,14 @@ class _EditProfileViewState extends State<EditProfileView>
   void initState() {
     super.initState();
 
-    // Initialize text controllers with widget values
-    _nameController = TextEditingController(text: widget.userName ?? '');
+    // Get both names from SharedPreferences
+    final prefs = sl<Prefs>();
+    final nameEn = prefs.nameEn ?? '';
+    final nameAr = prefs.nameAr ?? '';
+
+    // Initialize text controllers with both names
+    _nameEnController = TextEditingController(text: nameEn);
+    _nameArController = TextEditingController(text: nameAr);
     _emailController = TextEditingController(text: widget.userEmail ?? '');
 
     // Store original profile image
@@ -89,7 +95,8 @@ class _EditProfileViewState extends State<EditProfileView>
 
   @override
   void dispose() {
-    _nameController.dispose();
+    _nameEnController.dispose();
+    _nameArController.dispose();
     _emailController.dispose();
     _animationController.dispose();
     super.dispose();
@@ -113,17 +120,9 @@ class _EditProfileViewState extends State<EditProfileView>
     setState(() => _isLoading = true);
 
     try {
-      // Upload avatar using the SettingsCubit
-      await context.read<user_settings.SettingsCubit>().uploadAvatar(
-        filePath: _profileImagePath!,
-      );
-
-      // Also update local prefs for immediate UI refresh
-      final loadedSettings = context.read<user_settings.SettingsCubit>().state;
-      final newPhotoUrl = loadedSettings.profile?.profileImage;
-      if (newPhotoUrl != null) {
-        sl<Prefs>().savePhoto(newPhotoUrl);
-      }
+      // Save avatar path locally instead of uploading to Supabase
+      final prefs = sl<Prefs>();
+      await prefs.savePhoto(_profileImagePath!);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -168,20 +167,15 @@ class _EditProfileViewState extends State<EditProfileView>
       setState(() => _isLoading = true);
 
       try {
-        // Upload profile image first if changed
+        // Save both names to SharedPreferences
+        final prefs = sl<Prefs>();
+        await prefs.saveUserNameEn(_nameEnController.text);
+        await prefs.saveUserNameAr(_nameArController.text);
+
+        // Upload profile image if changed
         if (_profileImagePath != null) {
           await _uploadProfileImage();
         }
-
-        // TODO: Implement updateProfile in SettingsCubit
-        // Then update profile info
-        // await context.read<SettingsCubit>().updateProfile(
-        //   name: _nameController.text,
-        //   email: _emailController.text,
-        // );
-
-        // Refresh user progress to get updated data
-        // await context.read<SettingsCubit>().refresh();
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -312,26 +306,25 @@ class _EditProfileViewState extends State<EditProfileView>
 
                   // Fields with controllers
                   FTextField(
-                    label: "profile_name".tr(),
-                    initialValue: _nameController.text,
+                    label: "profile_name_english".tr(),
+                    initialValue: _nameEnController.text,
                     isDark: widget.isDark,
                     borderColor: widget.borderColor,
                     textColor: widget.textColor,
                     subTextColor: widget.subTextColor,
                     cardColor: widget.cardColor,
-                    onChanged: (value) => _nameController.text = value,
+                    onChanged: (value) => _nameEnController.text = value,
                   ),
                   const SizedBox(height: 16),
                   FTextField(
-                    label: "profile_email".tr(),
-                    initialValue: _emailController.text,
+                    label: "profile_name_arabic".tr(),
+                    initialValue: _nameArController.text,
                     isDark: widget.isDark,
                     borderColor: widget.borderColor,
                     textColor: widget.textColor,
                     subTextColor: widget.subTextColor,
                     cardColor: widget.cardColor,
-                    enabled: false, // Email is disabled
-                    onChanged: (value) {}, // No-op since disabled
+                    onChanged: (value) => _nameArController.text = value,
                   ),
                   const SizedBox(height: 32),
 

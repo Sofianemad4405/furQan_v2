@@ -629,6 +629,8 @@
     "auth_no_account": "ليس لديك حساب؟",
     "// ---- Profile ----": "",
     "profile_name": "الاسم",
+    "profile_name_english": "الاسم بالإنجليزية",
+    "profile_name_arabic": "الاسم بالعربية",
     "profile_email": "البريد الإلكتروني",
     "profile_bio": "نبذة",
     "profile_edit_profile": "تعديل الملف الشخصي",
@@ -670,5 +672,7 @@
     "landing_step_names": "اسمك",
     "landing_step_reciter": "القارئ",
     "landing_welcome": "مرحباً بك في الفُرقان",
-    "landing_welcome_sub": "لنقم بإعداد ملفك الشخصي"
+    "landing_welcome_sub": "لنقم بإعداد ملفك الشخصي",
+    "landing_english_name_required": "الرجاء إدخال الاسم بالإنجليزية للمتابعة",
+    "landing_english_name_validation": "الرجاء استخدام أحرف إنجليزية فقط (A-Z) للاسم الإنجليزي"
 }

@@ -1,6 +1,8 @@
 import 'dart:io';
+import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'converters/json_converter.dart';
@@ -8,27 +10,122 @@ import 'converters/json_converter.dart';
 import 'tables/user_progress_table.dart';
 import 'tables/user_daily_progress_table.dart';
 import 'tables/user_daily_challenges_table.dart';
+import 'tables/achievements_table.dart';
+import 'tables/unlocked_achievements_table.dart';
+import 'tables/achievement_state_table.dart';
 
 part 'app_data_base.g.dart';
 
 @DriftDatabase(
-  tables: [UserProgressTable, UserDailyProgressTable, UserDailyChallengesTable],
+  tables: [
+    UserProgressTable,
+    UserDailyProgressTable,
+    UserDailyChallengesTable,
+    AchievementsTable,
+    UnlockedAchievementsTable,
+    AchievementStateTable,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2; // Incremented for new tables
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
+
+      // Initialize achievement state
+      await into(
+        achievementStateTable,
+      ).insert(AchievementStateTableCompanion.insert());
+
+      // Load achievements from JSON
+      await loadAchievementsFromJson();
     },
     onUpgrade: (m, from, to) async {
-      // Handle future migrations here
+      if (from == 1 && to == 2) {
+        // Create new achievement tables
+        await m.createTable(achievementsTable);
+        await m.createTable(unlockedAchievementsTable);
+        await m.createTable(achievementStateTable);
+
+        // Initialize achievement state
+        await into(
+          achievementStateTable,
+        ).insert(AchievementStateTableCompanion.insert());
+
+        // Load achievements from JSON
+        await loadAchievementsFromJson();
+
+        // Add new columns to user_progress_table
+        await m.addColumn(userProgressTable, userProgressTable.totalSurahsRead);
+        await m.addColumn(
+          userProgressTable,
+          userProgressTable.uniqueSurahsRead,
+        );
+        await m.addColumn(userProgressTable, userProgressTable.totalAyahsRead);
+        await m.addColumn(
+          userProgressTable,
+          userProgressTable.totalReadingMinutes,
+        );
+        await m.addColumn(userProgressTable, userProgressTable.totalDhikr);
+        await m.addColumn(userProgressTable, userProgressTable.totalDuas);
+        await m.addColumn(
+          userProgressTable,
+          userProgressTable.challengesCompleted,
+        );
+        await m.addColumn(userProgressTable, userProgressTable.longestStreak);
+        await m.addColumn(
+          userProgressTable,
+          userProgressTable.lastActivityDate,
+        );
+        await m.addColumn(
+          userProgressTable,
+          userProgressTable.timeBasedActions,
+        );
+      }
     },
   );
+
+  /// Load achievements from JSON file
+  Future<void> loadAchievementsFromJson() async {
+    try {
+      final jsonString = await rootBundle.loadString(
+        'assets/data/achievements.json',
+      );
+      final data = jsonDecode(jsonString) as Map<String, dynamic>;
+
+      final achievementsList = (data['achievements'] as List)
+          .map(
+            (json) => AchievementsTableCompanion.insert(
+              id: json['id'] as String,
+              monthNumber: json['month_number'] as int,
+              difficultyRank: json['difficulty_rank'] as int,
+              titleEn: json['title_en'] as String,
+              titleAr: json['title_ar'] as String,
+              descriptionEn: json['description_en'] as String,
+              descriptionAr: json['description_ar'] as String,
+              icon: json['icon'] as String,
+              unlockRules: jsonEncode(json['unlock_rules']),
+              rewardHasanat: Value(json['reward_hasanat'] as int? ?? 0),
+            ),
+          )
+          .toList();
+
+      await batch((batch) {
+        batch.insertAll(
+          achievementsTable,
+          achievementsList,
+          mode: InsertMode.insertOrReplace,
+        );
+      });
+    } catch (e) {
+      print('Error loading achievements: $e');
+    }
+  }
 }
 
 LazyDatabase _openConnection() {

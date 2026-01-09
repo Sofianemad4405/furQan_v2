@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -73,17 +74,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _getUserData() async {
     final prefs = sl<Prefs>();
-    final name = prefs.name;
+    final nameEn = prefs.nameEn;
+    final nameAr = prefs.nameAr;
     final photo = prefs.photo;
     final email = prefs.email;
     final bio = prefs.bio;
 
-    setState(() {
-      userName = name;
-      userPhoto = photo;
-      userEmail = email;
-      userBio = bio;
-    });
+    // Determine which name to use based on locale
+    final locale = Intl.getCurrentLocale();
+    final isArabic = locale.startsWith('ar');
+
+    // Use Arabic name if in Arabic locale and it exists, otherwise use English name
+    String? displayName;
+    if (isArabic && nameAr != null && nameAr.isNotEmpty) {
+      displayName = nameAr;
+    } else if (nameEn != null && nameEn.isNotEmpty) {
+      displayName = nameEn;
+    } else if (nameAr != null && nameAr.isNotEmpty) {
+      displayName = nameAr;
+    } else {
+      displayName = prefs.name; // Fallback to old name if exists
+    }
+
+    if (mounted) {
+      setState(() {
+        userName = displayName;
+        userPhoto = photo;
+        userEmail = email;
+        userBio = bio;
+      });
+    }
   }
 
   Future<void> _refreshData() async {
@@ -611,7 +631,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     : null,
                                 image: (photo != null && photo.isNotEmpty)
                                     ? DecorationImage(
-                                        image: NetworkImage(photo),
+                                        image:
+                                            (photo.startsWith('/') ||
+                                                photo.startsWith('file://'))
+                                            ? FileImage(
+                                                    File(
+                                                      photo.replaceFirst(
+                                                        'file://',
+                                                        '',
+                                                      ),
+                                                    ),
+                                                  )
+                                                  as ImageProvider
+                                            : NetworkImage(photo),
                                         fit: BoxFit.cover,
                                       )
                                     : null,

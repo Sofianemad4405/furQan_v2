@@ -76,44 +76,47 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
               // final surah = state.surah!; // No longer needed directly here
 
               return SafeArea(
-                child: Column(
-                  children: [
-                    const SizedBox(height: 90),
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24.0),
+                    child: Column(
+                      children: [
+                        const SizedBox(height: 60),
 
-                    // Question prompt
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
-                      child: Column(
-                        children: [
-                          Text(
-                            'reading_mode_question'.tr(),
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w500,
-                              color: isDark
-                                  ? Colors.grey[400]
-                                  : Colors.grey[700],
-                            ),
+                        // Question prompt
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: Column(
+                            children: [
+                              Text(
+                                'reading_mode_question'.tr(),
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w500,
+                                  color: isDark
+                                      ? Colors.grey[400]
+                                      : Colors.grey[700],
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                widget.surahName,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 32,
+                                  fontWeight: FontWeight.bold,
+                                  color: isDark ? Colors.white : Colors.black,
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            widget.surahName,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 32,
-                              fontWeight: FontWeight.bold,
-                              color: isDark ? Colors.white : Colors.black,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                        ),
 
-                    // Centered mode cards
-                    Expanded(
-                      child: Center(
-                        child: Padding(
+                        const SizedBox(height: 48),
+
+                        // Centered mode cards
+                        Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 24),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
@@ -150,10 +153,10 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                             ],
                           ),
                         ),
-                      ),
+                        const SizedBox(height: 40),
+                      ],
                     ),
-                    const SizedBox(height: 100), // Space for bottom nav
-                  ],
+                  ),
                 ),
               );
             },

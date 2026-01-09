@@ -118,11 +118,13 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     _trackingTimer?.cancel();
     _trackingTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (_player.playing) {
-        setState(() {
-          _secondsListened++;
-        });
-        if (_secondsListened - _lastReportedSeconds >= 10) {
-          _reportListeningActivity();
+        if (mounted) {
+          setState(() {
+            _secondsListened++;
+          });
+          if (_secondsListened - _lastReportedSeconds >= 1) {
+            _reportListeningActivity();
+          }
         }
       }
     });

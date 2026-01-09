@@ -48,6 +48,7 @@ class StatsRepositoryImpl implements StatsRepository {
       totalDailyChallenges: 30,
       duasRecited: 45,
       azkarDone: 1200,
+      listeningMinutes: 0,
     );
   }
 

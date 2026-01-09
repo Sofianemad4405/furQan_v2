@@ -1,13 +1,16 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/services/achievement_engine.dart';
+import 'package:furqan/data/local/databases/app_data_base.dart';
 
-class AchievementsGrid extends StatelessWidget {
+class AchievementsGrid extends StatefulWidget {
   final bool isDark;
   final Function(
     BuildContext context,
     String title,
     String description,
-    IconData icon,
+    String icon,
     Color color,
   )
   onAchievementTap;
@@ -19,195 +22,212 @@ class AchievementsGrid extends StatelessWidget {
   });
 
   @override
+  State<AchievementsGrid> createState() => _AchievementsGridState();
+}
+
+class _AchievementsGridState extends State<AchievementsGrid> {
+  late AchievementEngine _achievementEngine;
+
+  @override
+  void initState() {
+    super.initState();
+    _achievementEngine = sl<AchievementEngine>();
+  }
+
+  Color _getColorForDifficulty(int difficulty) {
+    switch (difficulty) {
+      case 1:
+        return Colors.green;
+      case 2:
+        return Colors.lightGreen;
+      case 3:
+        return Colors.cyan;
+      case 4:
+        return Colors.blue;
+      case 5:
+        return Colors.indigo;
+      case 6:
+        return Colors.deepPurple;
+      case 7:
+        return Colors.orange;
+      case 8:
+        return Colors.amber;
+      default:
+        return Colors.grey;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final achievements = [
-      {
-        'key': 'first_steps',
-        'icon': Icons.star,
-        'color': Colors.orange,
-        'unlocked': true,
-      },
-      {
-        'key': 'consistent',
-        'icon': Icons.local_fire_department,
-        'color': Colors.red,
-        'unlocked': true,
-      },
-      {
-        'key': 'surah_master',
-        'icon': Icons.menu_book,
-        'color': Colors.indigo,
-        'unlocked': false,
-      },
-      {
-        'key': 'night_reader',
-        'icon': Icons.dark_mode,
-        'color': Colors.deepPurple,
-        'unlocked': false,
-      },
-      {
-        'key': 'champion',
-        'icon': Icons.emoji_events,
-        'color': Colors.amber,
-        'unlocked': false,
-      },
-      {
-        'key': 'duas_master',
-        'icon': Icons.volunteer_activism,
-        'color': Colors.teal,
-        'unlocked': true,
-      },
-      {
-        'key': 'dhikr_champ',
-        'icon': Icons.bolt,
-        'color': Colors.cyan,
-        'unlocked': false,
-      },
-      {
-        'key': 'devoted',
-        'icon': Icons.diamond,
-        'color': Colors.pink,
-        'unlocked': false,
-      },
-    ];
+    return StreamBuilder<List<Map<String, dynamic>>>(
+      stream: _achievementEngine.watchCurrentMonthAchievements(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(
+            child: Padding(
+              padding: EdgeInsets.all(32.0),
+              child: CircularProgressIndicator(),
+            ),
+          );
+        }
 
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 1.3,
-      ),
-      itemCount: achievements.length,
-      itemBuilder: (context, index) {
-        final item = achievements[index];
-        final String key = item['key'] as String;
-        final bool unlocked = item['unlocked'] as bool;
-        final Color color = item['color'] as Color;
+        final achievements = snapshot.data ?? [];
 
-        return GestureDetector(
-          onTap: () {
-            String dialogDescription;
-            final String titleKey = 'achievement_${key}_title';
-            final String descKey = 'achievement_${key}_desc';
-            final String dialogKey = 'achievement_${key}_dialog';
-
-            if (unlocked) {
-              dialogDescription = dialogKey.tr();
-              // If the translation key is not found, fallback to generic
-              if (dialogDescription == dialogKey) {
-                dialogDescription = 'achievement_generic_unlocked_dialog'.tr(
-                  namedArgs: {'desc': descKey.tr()},
-                );
-              }
-            } else {
-              final String lockedDialogKey = '${dialogKey}_locked';
-              dialogDescription = lockedDialogKey.tr();
-              if (dialogDescription == lockedDialogKey) {
-                dialogDescription = 'achievement_generic_locked_dialog'.tr(
-                  namedArgs: {'desc': descKey.tr()},
-                );
-              }
-            }
-
-            onAchievementTap(
-              context,
-              titleKey.tr(),
-              dialogDescription,
-              unlocked ? item['icon'] as IconData : Icons.lock,
-              unlocked ? color : Colors.grey,
-            );
-          },
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: unlocked
-                  ? LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: isDark
-                          ? [
-                              color.withOpacity(0.3),
-                              color.withOpacity(0.15),
-                              const Color(0xFF1E293B).withOpacity(0.8),
-                            ]
-                          : [
-                              color.withOpacity(0.2),
-                              color.withOpacity(0.1),
-                              Colors.white.withOpacity(0.9),
-                            ],
-                    )
-                  : null,
-              color: unlocked
-                  ? null
-                  : isDark
-                  ? const Color(0xFF1E293B).withOpacity(0.3)
-                  : Colors.grey.shade100.withOpacity(0.5),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: unlocked
-                    ? isDark
-                          ? color.withOpacity(0.3)
-                          : color.withOpacity(0.5)
-                    : isDark
-                    ? Colors.white.withOpacity(0.05)
-                    : Colors.grey.shade300,
+        if (achievements.isEmpty) {
+          return Center(
+            child: Text(
+              'No achievements available',
+              style: TextStyle(
+                color: widget.isDark ? Colors.white70 : Colors.black54,
               ),
             ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: unlocked
-                        ? isDark
-                              ? color.withOpacity(0.2)
-                              : color.withOpacity(0.15)
-                        : isDark
-                        ? Colors.white.withOpacity(0.05)
-                        : Colors.grey.shade200,
-                    boxShadow: unlocked
-                        ? [
-                            BoxShadow(
-                              color: color.withOpacity(0.4),
-                              blurRadius: 12,
-                            ),
-                          ]
-                        : [],
-                  ),
-                  child: Icon(
-                    unlocked ? item['icon'] as IconData : Icons.lock_outline,
-                    color: unlocked
-                        ? color
-                        : isDark
-                        ? Colors.blueGrey[600]
-                        : Colors.grey[500],
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'achievement_${key}_title'.tr(),
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'achievement_${key}_desc'.tr(),
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    fontSize: 10,
-                  ),
-                ),
-              ],
-            ),
+          );
+        }
+
+        return GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            childAspectRatio: 1.15, // Increased to give more height
           ),
+          itemCount: achievements.length,
+          itemBuilder: (context, index) {
+            final item = achievements[index];
+            final AchievementEntry achievement =
+                item['achievement'] as AchievementEntry;
+            final bool unlocked = item['unlocked'] as bool;
+            final Color color = _getColorForDifficulty(
+              achievement.difficultyRank,
+            );
+
+            // Use locale to get correct title/description
+            final isArabic = context.locale.languageCode == 'ar';
+            final title = isArabic ? achievement.titleAr : achievement.titleEn;
+            final description = isArabic
+                ? achievement.descriptionAr
+                : achievement.descriptionEn;
+
+            return GestureDetector(
+              onTap: () {
+                widget.onAchievementTap(
+                  context,
+                  title,
+                  description,
+                  achievement.icon, // Pass emoji string
+                  unlocked ? color : Colors.grey,
+                );
+              },
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                decoration: BoxDecoration(
+                  gradient: unlocked
+                      ? LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: widget.isDark
+                              ? [
+                                  color.withValues(alpha: 0.4),
+                                  color.withValues(alpha: 0.2),
+                                  const Color(
+                                    0xFF1E293B,
+                                  ).withValues(alpha: 0.9),
+                                ]
+                              : [
+                                  color.withValues(alpha: 0.3),
+                                  color.withValues(alpha: 0.15),
+                                  Colors.white,
+                                ],
+                        )
+                      : null,
+                  color: unlocked
+                      ? null
+                      : widget.isDark
+                      ? const Color(0xFF1E293B).withValues(alpha: 0.2)
+                      : Colors.grey.shade100.withValues(alpha: 0.4),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: unlocked
+                        ? color.withValues(alpha: 0.5)
+                        : widget.isDark
+                        ? Colors.white.withValues(alpha: 0.05)
+                        : Colors.grey.shade200,
+                    width: unlocked ? 1.5 : 1,
+                  ),
+                  boxShadow: unlocked
+                      ? [
+                          BoxShadow(
+                            color: color.withValues(alpha: 0.2),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ]
+                      : [],
+                ),
+                child: Opacity(
+                  opacity: unlocked ? 1.0 : 0.6,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: unlocked
+                              ? widget.isDark
+                                    ? color.withValues(alpha: 0.2)
+                                    : color.withValues(alpha: 0.15)
+                              : widget.isDark
+                              ? Colors.white.withValues(alpha: 0.05)
+                              : Colors.grey.shade200,
+                        ),
+                        child: Text(
+                          unlocked ? achievement.icon : '🔒',
+                          style: const TextStyle(fontSize: 24),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: Text(
+                          title,
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.onSurface,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                            fontFamily: 'IBM Plex Sans Arabic',
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: Text(
+                          description,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant
+                                .withValues(alpha: 0.8),
+                            fontSize: 10,
+                            fontFamily: 'IBM Plex Sans Arabic',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
         );
       },
     );

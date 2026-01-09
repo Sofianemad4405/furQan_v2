@@ -14,6 +14,7 @@ import 'package:furqan/core/dumb/reading/presentation/widgets/ayah_card.dart';
 import 'package:furqan/core/dumb/reading/presentation/widgets/sheets/surah_selection_sheet.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/utils/arabic_letter_counter.dart';
+import 'package:furqan/core/services/prefs.dart';
 import 'package:gap/gap.dart';
 import 'package:just_audio/just_audio.dart';
 
@@ -69,10 +70,17 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
   }
 
   void _startTimer() {
-    _timer = Timer.periodic(
-      const Duration(seconds: 1),
-      (timer) => setState(() => _seconds++),
-    );
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (mounted) {
+        setState(() => _seconds++);
+        // Report time every second to DB
+        final currentIndex = context
+            .read<ReadingCubit>()
+            .state
+            .currentVerseIndex;
+        _reportActivity(currentIndex);
+      }
+    });
   }
 
   void _resetSession() {
@@ -97,11 +105,11 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     final userProgressCubit = context.read<UserProgressCubit>();
     final homeCubit = context.read<HomeCubit>();
 
-    // Report reading time intermittently (every 10 seconds)
+    // Report reading time every second for real-time updates
     final currentTotalSeconds = _seconds;
     final secondsSinceLastReport = currentTotalSeconds - _lastReportedSeconds;
 
-    if (secondsSinceLastReport >= 10) {
+    if (secondsSinceLastReport >= 1) {
       _lastReportedSeconds = currentTotalSeconds;
       final minutesToAdd = secondsSinceLastReport / 60.0;
       userProgressCubit.recordReadingTime(minutes: minutesToAdd);
@@ -115,7 +123,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
       // Calculate hassanat based on Arabic letters only
       // The RPC will calculate: letters_count * 10
       final lettersCount = countArabicLetters(verse.text);
-      final hassanat = lettersCount * 10;
+      final hassanat = lettersCount;
 
       _sessionHassanat += hassanat;
       _sessionAyahs += 1;
@@ -129,15 +137,17 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
 
       // Check if user completed the entire surah
       final isLastVerse = verseIndex == surah.verses.length - 1;
-      final hasReadAllVerses = _readVerseIndices.length == surah.verses.length;
 
-      if (isLastVerse && hasReadAllVerses && !_surahCompleted) {
+      // The user wants to mark surah as completed when reaching the last ayah.
+      // We'll also allow for a small margin (e.g. if they previously read almost everything)
+      // but for simplicity, hitting the last verse marks it done.
+      if (isLastVerse && !_surahCompleted) {
         _surahCompleted = true;
         // Report surah completion - updates BOTH tables
         userProgressCubit.finishSurah(surahId: _currentSurahIndex);
       }
 
-      // Refresh home screen data to reflect new stats
+      // Refresh home screen and stats data to reflect new progress
       homeCubit.loadHome();
     }
   }
@@ -312,7 +322,11 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                 ),
                               ],
                             ),
-                            _circleBtn(Icons.more_horiz_rounded, isDark, () {}),
+                            _circleBtn(
+                              Icons.more_horiz_rounded,
+                              isDark,
+                              () => _showPreferencesSheet(context, isDark),
+                            ),
                           ],
                         ),
                       ),
@@ -519,6 +533,102 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
           size: 20,
           color: isDark ? Colors.white : Colors.black87,
         ),
+      ),
+    );
+  }
+
+  void _showPreferencesSheet(BuildContext context, bool isDark) {
+    final prefs = sl<Prefs>();
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setSheetState) {
+            return Container(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'common_settings'.tr(),
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? Colors.white : Colors.black,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  _buildPreferenceSwitch(
+                    icon: Icons.translate_rounded,
+                    title: 'settings_show_translation'.tr(),
+                    value: prefs.showTranslation,
+                    isDark: isDark,
+                    onChanged: (val) {
+                      setSheetState(() {
+                        prefs.saveShowTranslation(val);
+                      });
+                      setState(() {}); // Rebuild screen to update AyahCards
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  _buildPreferenceSwitch(
+                    icon: Icons.skip_next_rounded,
+                    title: 'settings_auto_play'.tr(),
+                    value: prefs.autoPlay,
+                    isDark: isDark,
+                    onChanged: (val) {
+                      setSheetState(() {
+                        prefs.saveAutoPlay(val);
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 24),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildPreferenceSwitch({
+    required IconData icon,
+    required String title,
+    required bool value,
+    required bool isDark,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.shade100,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: const Color(0xFF059669)),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Text(
+              title,
+              style: TextStyle(
+                color: isDark ? Colors.white : Colors.black,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          Switch(
+            value: value,
+            onChanged: onChanged,
+            activeColor: const Color(0xFF059669),
+          ),
+        ],
       ),
     );
   }

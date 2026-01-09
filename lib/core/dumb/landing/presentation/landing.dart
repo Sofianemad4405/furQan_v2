@@ -3,10 +3,11 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:google_fonts/google_fonts.dart';
+
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
+import 'package:gap/gap.dart';
 import 'package:provider/provider.dart';
 import 'dart:ui' as ui;
 
@@ -85,23 +86,75 @@ class _LandingPageState extends State<LandingPage> {
 
   Future<void> _saveAndNext() async {
     if (_currentStep < _totalSteps - 1) {
+      // Check if on names step (step 1) and English name is empty
+      if (_currentStep == 1) {
+        // Validate English name is not empty
+        if (_nameEnController.text.trim().isEmpty) {
+          // Show error message
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'landing_english_name_required'.tr(),
+                style: const TextStyle(
+                  fontFamily: 'IBM Plex Sans Arabic',
+                  color: Colors.white,
+                ),
+              ),
+              backgroundColor: _isDark
+                  ? const Color(0xFF1E293B)
+                  : const Color(0xFF334155),
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          );
+          return; // Don't proceed
+        }
+
+        // Validate English name contains only English characters
+        final englishOnly = RegExp(r'^[a-zA-Z\s]+$');
+        if (!englishOnly.hasMatch(_nameEnController.text)) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'landing_english_name_validation'.tr(),
+                style: const TextStyle(
+                  fontFamily: 'IBM Plex Sans Arabic',
+                  color: Colors.white,
+                ),
+              ),
+              backgroundColor: _isDark
+                  ? const Color(0xFF1E293B)
+                  : const Color(0xFF334155),
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          );
+          return; // Don't proceed
+        }
+      }
+
       _pageController.nextPage(
-        duration: const Duration(milliseconds: 400),
-        curve: Curves.easeInOut,
+        duration: const Duration(milliseconds: 600),
+        curve: Curves.easeInOutCubic,
       );
     } else {
       final prefs = sl<Prefs>();
-      await prefs.saveLandingShown(true);
+
+      // Clear all previous data for integrity
+      await prefs.clear(); // This will clear all SharedPreferences data
+
+      // Now save the new user data
       await prefs.saveUserNameEn(_nameEnController.text);
       await prefs.saveUserNameAr(_nameArController.text);
       await prefs.saveReadingModeDefaultReciter(_selectedReciterId);
       await prefs.saveLocale(_selectedLang);
       await prefs.saveLanguage(_selectedLang == 'en' ? 'english' : 'arabic');
       await prefs.saveArabicFont('amiri'); // Force default
-
-      // Since we are fully local now, we may need to update the local progress entry
-      // although we don't have a name column yet.
-      // For now, names are in Prefs and displayed in Home/Settings.
+      await prefs.saveLandingShown(true); // Save landing shown flag LAST
 
       widget.onNext();
     }
@@ -148,8 +201,8 @@ class _LandingPageState extends State<LandingPage> {
                         padding: const EdgeInsets.only(right: 12),
                         child: OutlinedButton(
                           onPressed: () => _pageController.previousPage(
-                            duration: const Duration(milliseconds: 400),
-                            curve: Curves.easeInOut,
+                            duration: const Duration(milliseconds: 600),
+                            curve: Curves.easeInOutCubic,
                           ),
                           style: OutlinedButton.styleFrom(
                             side: BorderSide(color: _emerald500),
@@ -159,10 +212,18 @@ class _LandingPageState extends State<LandingPage> {
                               borderRadius: BorderRadius.circular(16),
                             ),
                           ),
-                          child: Text("common_previous".tr()),
+                          child: Text(
+                            "common_previous".tr(),
+                            style: const TextStyle(
+                              fontFamily: 'IBM Plex Sans Arabic',
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
                         ),
                       ),
                     ),
+                  const Gap(8),
                   Expanded(
                     flex: 2,
                     child: ElevatedButton(
@@ -181,7 +242,8 @@ class _LandingPageState extends State<LandingPage> {
                         _currentStep == _totalSteps - 1
                             ? "landing_finish".tr()
                             : "common_next".tr(),
-                        style: GoogleFonts.inter(
+                        style: const TextStyle(
+                          fontFamily: 'IBM Plex Sans Arabic',
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                         ),
@@ -221,7 +283,8 @@ class _LandingPageState extends State<LandingPage> {
           Text(
             "landing_header".tr(),
             textAlign: TextAlign.center,
-            style: GoogleFonts.inter(
+            style: TextStyle(
+              fontFamily: 'IBM Plex Sans Arabic',
               fontSize: 28,
               fontWeight: FontWeight.bold,
               color: _isDark ? Colors.white : Colors.black,
@@ -230,7 +293,11 @@ class _LandingPageState extends State<LandingPage> {
           Text(
             "landing_subheader".tr(),
             textAlign: TextAlign.center,
-            style: GoogleFonts.inter(fontSize: 14, color: subTextColor),
+            style: TextStyle(
+              fontFamily: 'IBM Plex Sans Arabic',
+              fontSize: 14,
+              color: subTextColor,
+            ),
           ).animate().fadeIn(delay: 400.ms),
           const SizedBox(height: 40),
 
@@ -278,7 +345,8 @@ class _LandingPageState extends State<LandingPage> {
               children: [
                 Text(
                   "landing_dark_mode".tr(),
-                  style: GoogleFonts.inter(
+                  style: TextStyle(
+                    fontFamily: 'IBM Plex Sans Arabic',
                     fontWeight: FontWeight.bold,
                     color: _isDark ? Colors.white : Colors.black,
                   ),
@@ -318,7 +386,8 @@ class _LandingPageState extends State<LandingPage> {
           Text(
             "landing_welcome".tr(),
             textAlign: TextAlign.center,
-            style: GoogleFonts.inter(
+            style: TextStyle(
+              fontFamily: 'IBM Plex Sans Arabic',
               fontSize: 28,
               fontWeight: FontWeight.bold,
               color: _isDark ? Colors.white : Colors.black,
@@ -327,13 +396,18 @@ class _LandingPageState extends State<LandingPage> {
           Text(
             "landing_welcome_sub".tr(),
             textAlign: TextAlign.center,
-            style: GoogleFonts.inter(fontSize: 14, color: subTextColor),
+            style: TextStyle(
+              fontFamily: 'IBM Plex Sans Arabic',
+              fontSize: 14,
+              color: subTextColor,
+            ),
           ),
           const SizedBox(height: 40),
           _buildTextField(
             _nameEnController,
             "landing_name_en".tr(),
             Icons.language,
+            hint: "John Doe",
           ),
           const SizedBox(height: 20),
           _buildTextField(
@@ -341,6 +415,7 @@ class _LandingPageState extends State<LandingPage> {
             "landing_name_ar".tr(),
             Icons.edit_note,
             isAr: true,
+            hint: "landing_optional".tr(),
           ),
         ],
       ),
@@ -356,7 +431,8 @@ class _LandingPageState extends State<LandingPage> {
             children: [
               Text(
                 "landing_default_reciter".tr(),
-                style: GoogleFonts.inter(
+                style: TextStyle(
+                  fontFamily: 'IBM Plex Sans Arabic',
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
                   color: _isDark ? Colors.white : Colors.black,
@@ -418,7 +494,8 @@ class _LandingPageState extends State<LandingPage> {
                       Expanded(
                         child: Text(
                           r['name'],
-                          style: GoogleFonts.inter(
+                          style: TextStyle(
+                            fontFamily: 'IBM Plex Sans Arabic',
                             fontWeight: isSelected
                                 ? FontWeight.bold
                                 : FontWeight.normal,
@@ -452,7 +529,8 @@ class _LandingPageState extends State<LandingPage> {
             padding: const EdgeInsets.only(bottom: 8, left: 4),
             child: Text(
               title,
-              style: GoogleFonts.inter(
+              style: TextStyle(
+                fontFamily: 'IBM Plex Sans Arabic',
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 1.5,
@@ -501,7 +579,8 @@ class _LandingPageState extends State<LandingPage> {
           ),
           child: Text(
             text,
-            style: GoogleFonts.inter(
+            style: TextStyle(
+              fontFamily: 'IBM Plex Sans Arabic',
               fontWeight: FontWeight.bold,
               color: isSelected
                   ? (_isDark ? Colors.white : Colors.black)
@@ -518,6 +597,7 @@ class _LandingPageState extends State<LandingPage> {
     String label,
     IconData icon, {
     bool isAr = false,
+    String? hint,
   }) {
     return TextField(
       controller: controller,
@@ -527,7 +607,7 @@ class _LandingPageState extends State<LandingPage> {
       decoration: InputDecoration(
         labelText: label,
         labelStyle: TextStyle(color: _slate500),
-        hintText: "landing_optional".tr(),
+        hintText: hint ?? "",
         prefixIcon: Icon(icon, color: _emerald500),
         filled: true,
         fillColor: _isDark ? Colors.white.withOpacity(0.05) : Colors.white,

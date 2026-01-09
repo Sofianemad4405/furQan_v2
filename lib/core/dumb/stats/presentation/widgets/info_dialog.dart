@@ -7,7 +7,7 @@ import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 class InfoDialog extends StatelessWidget {
   final String title;
   final String subtitle;
-  final IconData icon;
+  final dynamic icon; // Can be IconData or String (for emoji)
   final Color iconColor;
   final List<Color>? gradientColors;
 
@@ -102,11 +102,18 @@ class InfoDialog extends StatelessWidget {
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: iconBorderColor),
                   ),
-                  child: Icon(
-                    icon,
-                    color: isCustomGradient ? Colors.white : iconColor,
-                    size: 32,
-                  ),
+                  child: icon is IconData
+                      ? Icon(
+                          icon as IconData,
+                          color: isCustomGradient ? Colors.white : iconColor,
+                          size: 32,
+                        )
+                      : Center(
+                          child: Text(
+                            icon.toString(),
+                            style: const TextStyle(fontSize: 32),
+                          ),
+                        ),
                 ),
                 const SizedBox(height: 24),
                 Text(
