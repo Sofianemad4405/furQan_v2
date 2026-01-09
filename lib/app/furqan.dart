@@ -7,6 +7,8 @@ import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/themes/theme_system.dart';
 import 'package:get/get_navigation/src/root/get_material_app.dart';
+import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/services/prefs.dart';
 
 import 'package:furqan/core/dumb/splash/presentation/splash.dart';
 
@@ -30,14 +32,16 @@ class _FurqanState extends State<Furqan> {
   }
 
   void _checkLanding() {
-    _showLanding = true; // Force for testing
+    final prefs = sl<Prefs>();
+    _showLanding = !prefs.isLandingShown;
   }
 
   void _handleLandingComplete() {
+    final prefs = sl<Prefs>();
+    prefs.saveLandingShown(true);
     setState(() {
       _showLanding = false;
-      _showSplash =
-          true; // Show splash again as requested? "navigate him to the splash and then the app"
+      _showSplash = true;
     });
   }
 

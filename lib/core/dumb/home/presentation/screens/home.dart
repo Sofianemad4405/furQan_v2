@@ -47,13 +47,31 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
   String? nextPrayerDisplay;
   Future<void> getUserData() async {
     final prefs = sl<Prefs>();
-    final name = prefs.name;
+    final nameEn = prefs.nameEn;
+    final nameAr = prefs.nameAr;
     final photo = prefs.photo;
     final email = prefs.email;
-    log("my name $name");
+
+    // Determine which name to use based on locale
+    final locale = Intl.getCurrentLocale();
+    final isArabic = locale.startsWith('ar');
+
+    // Use Arabic name if in Arabic locale and it exists, otherwise use English name
+    String? displayName;
+    if (isArabic && nameAr != null && nameAr.isNotEmpty) {
+      displayName = nameAr;
+    } else if (nameEn != null && nameEn.isNotEmpty) {
+      displayName = nameEn;
+    } else if (nameAr != null && nameAr.isNotEmpty) {
+      displayName = nameAr;
+    } else {
+      displayName = prefs.name; // Fallback to old name if exists
+    }
+
+    log("my name $displayName");
 
     setState(() {
-      userName = name;
+      userName = displayName;
       userPhoto = photo;
       userEmail = email;
     });
@@ -190,6 +208,10 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+
+    // Refresh user data when locale changes
+    getUserData();
+
     final state = context.read<PrayerTimesCubit>().state;
     if (state is PrayerTimesLoaded) {
       _calculateAndSaveNextPrayer(state.prayerResponseEntity);

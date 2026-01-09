@@ -630,6 +630,8 @@
     "auth_no_account": "Don't have an account?",
     "// ---- Profile ----": "",
     "profile_name": "Name",
+    "profile_name_english": "English Name",
+    "profile_name_arabic": "Arabic Name",
     "profile_email": "Email",
     "profile_bio": "Bio",
     "profile_edit_profile": "Edit Profile",
@@ -671,5 +673,7 @@
     "landing_step_names": "Your Name",
     "landing_step_reciter": "Reciter",
     "landing_welcome": "Welcome to FurQan",
-    "landing_welcome_sub": "Let's set up your profile"
+    "landing_welcome_sub": "Let's set up your profile",
+    "landing_english_name_required": "Please enter your English name to continue",
+    "landing_english_name_validation": "Please use only English characters (A-Z) for English name"
 }

@@ -64,6 +64,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:http/http.dart' as http;
 
+// Achievement Engine import
+import 'package:furqan/core/services/achievement_engine.dart';
+
 // Local Database imports
 import 'package:furqan/data/local/databases/app_data_base.dart';
 import 'package:furqan/data/local/databases/daos/user_progress_dao.dart';
@@ -101,6 +104,11 @@ Future<void> init() async {
   // LOCAL DATABASE (SQLite with Drift)
   // ========================================
   sl.registerLazySingleton<AppDatabase>(() => AppDatabase());
+
+  // Achievement Engine
+  sl.registerLazySingleton<AchievementEngine>(
+    () => AchievementEngine(sl<AppDatabase>()),
+  );
 
   // API Clients
   sl.registerLazySingleton<ApiService>(
@@ -272,6 +280,7 @@ Future<void> setupUserDependencies(String userId) async {
       userProgressDao,
       dailyProgressDao,
       challengesDao,
+      sl<AchievementEngine>(),
       userId,
     ),
   );
@@ -295,7 +304,9 @@ Future<void> setupUserDependencies(String userId) async {
     () => HomeCubit(sl<HomeRepository>(), sl<UserProgressRepository>()),
   );
 
-  sl.registerLazySingleton<StatsCubit>(() => StatsCubit(sl<StatsRepository>()));
+  sl.registerLazySingleton<StatsCubit>(
+    () => StatsCubit(sl<StatsRepository>(), sl<AchievementEngine>()),
+  );
 }
 
 Future<void> setupLocator() async {

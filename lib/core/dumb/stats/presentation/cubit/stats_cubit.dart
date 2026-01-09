@@ -7,10 +7,13 @@ import 'stats_state.dart';
 export 'stats_state.dart';
 export 'package:furqan/core/dumb/stats/data/enums/stats_enums.dart';
 
+import 'package:furqan/core/services/achievement_engine.dart';
+
 class StatsCubit extends Cubit<StatsState> {
   final StatsRepository _repo;
+  final AchievementEngine _achievementEngine;
 
-  StatsCubit(this._repo) : super(StatsState.initial());
+  StatsCubit(this._repo, this._achievementEngine) : super(StatsState.initial());
 
   Future<void> loadStats() async {
     emit(state.copyWith(isLoading: true, error: null));
@@ -18,7 +21,17 @@ class StatsCubit extends Cubit<StatsState> {
     try {
       final monthly = await _repo.getMonthlyStats();
 
-      emit(state.copyWith(isLoading: false, monthlyStats: monthly));
+      // Check for newly unlocked achievements to celebrate
+      final newAchievements = await _achievementEngine
+          .getNewlyUnlockedAchievements();
+
+      emit(
+        state.copyWith(
+          isLoading: false,
+          monthlyStats: monthly,
+          newAchievements: newAchievements,
+        ),
+      );
     } catch (e) {
       log('🔴 Error loading stats: $e');
       String errorMessage = 'errors_general';
@@ -28,6 +41,11 @@ class StatsCubit extends Cubit<StatsState> {
       }
       emit(state.copyWith(isLoading: false, error: errorMessage));
     }
+  }
+
+  Future<void> acknowledgeCelebrations() async {
+    await _achievementEngine.acknowledgeCelebrations();
+    emit(state.copyWith(newAchievements: []));
   }
 
   Future<void> changePeriod(StatsPeriod period) async {

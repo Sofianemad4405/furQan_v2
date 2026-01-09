@@ -10,6 +10,7 @@ class MonthlyStats {
   final int totalDailyChallenges;
   final int duasRecited;
   final int azkarDone;
+  final int listeningMinutes;
   final List<int> surahsCompletedIds;
   final List<int> challengesCompletedIds;
 
@@ -25,6 +26,7 @@ class MonthlyStats {
     required this.totalDailyChallenges,
     required this.duasRecited,
     required this.azkarDone,
+    required this.listeningMinutes,
     this.surahsCompletedIds = const [],
     this.challengesCompletedIds = const [],
   });
@@ -42,6 +44,7 @@ class MonthlyStats {
       totalDailyChallenges: json['total_daily_challenges'] ?? 0,
       duasRecited: json['duas_recited'] ?? 0,
       azkarDone: json['azkar_done'] ?? 0,
+      listeningMinutes: json['listening_minutes'] ?? 0,
       surahsCompletedIds: List<int>.from(json['surahs_completed_ids'] ?? []),
       challengesCompletedIds: List<int>.from(
         json['challenges_completed_ids'] ?? [],
@@ -62,6 +65,7 @@ class MonthlyStats {
       totalDailyChallenges: 30, // Default target
       duasRecited: 0,
       azkarDone: 0,
+      listeningMinutes: 0,
       surahsCompletedIds: const [],
       challengesCompletedIds: const [],
     );
@@ -69,6 +73,12 @@ class MonthlyStats {
 
   String get formattedReadingTime {
     final hours = totalReadingMinutes / 60;
+    return '${hours.toStringAsFixed(1)}h';
+  }
+
+  String get formattedTotalTime {
+    final total = totalReadingMinutes + listeningMinutes;
+    final hours = total / 60;
     return '${hours.toStringAsFixed(1)}h';
   }
 }

@@ -1,0 +1,152 @@
+{
+  "achievements": [
+    {
+      "id": "month_1_achievement_1",
+      "month_number": 1,
+      "difficulty_rank": 1,
+      "title_en": "First Steps",
+      "title_ar": "الخطوات الأولى",
+      "description_en": "Read your first surah",
+      "description_ar": "اقرأ سورتك الأولى",
+      "icon": "📖",
+      "reward_hasanat": 100,
+      "unlock_rules": {
+        "type": "count",
+        "metric": "totalSurahsRead",
+        "comparison": ">=",
+        "value": 1
+      }
+    },
+    {
+      "id": "month_1_achievement_2",
+      "month_number": 1,
+      "difficulty_rank": 2,
+      "title_en": "3 Day Streak",
+      "title_ar": "سلسلة 3 أيام",
+      "description_en": "Maintain a 3-day reading streak",
+      "description_ar": "حافظ على سلسلة قراءة لمدة 3 أيام",
+      "icon": "🔥",
+      "reward_hasanat": 150,
+      "unlock_rules": {
+        "type": "streak",
+        "metric": "currentStreak",
+        "comparison": ">=",
+        "value": 3
+      }
+    },
+    {
+      "id": "month_1_achievement_3",
+      "month_number": 1,
+      "difficulty_rank": 3,
+      "title_en": "50 Dhikr",
+      "title_ar": "50 ذكر",
+      "description_en": "Complete 50 dhikr in total",
+      "description_ar": "أكمل 50 ذكرًا في المجموع",
+      "icon": "✨",
+      "reward_hasanat": 100,
+      "unlock_rules": {
+        "type": "cumulative",
+        "metric": "totalDhikr",
+        "comparison": ">=",
+        "value": 50
+      }
+    },
+    {
+      "id": "month_1_achievement_4",
+      "month_number": 1,
+      "difficulty_rank": 4,
+      "title_en": "5 Unique Surahs",
+      "title_ar": "5 سور مختلفة",
+      "description_en": "Read 5 different surahs",
+      "description_ar": "اقرأ 5 سور مختلفة",
+      "icon": "📚",
+      "reward_hasanat": 200,
+      "unlock_rules": {
+        "type": "count",
+        "metric": "uniqueSurahsRead",
+        "comparison": ">=",
+        "value": 5
+      }
+    },
+    {
+      "id": "month_1_achievement_5",
+      "month_number": 1,
+      "difficulty_rank": 5,
+      "title_en": "5 Duas",
+      "title_ar": "5 أدعية",
+      "description_en": "Recite 5 duas",
+      "description_ar": "اتل 5 أدعية",
+      "icon": "🤲",
+      "reward_hasanat": 150,
+      "unlock_rules": {
+        "type": "count",
+        "metric": "totalDuas",
+        "comparison": ">=",
+        "value": 5
+      }
+    },
+    {
+      "id": "month_1_achievement_6",
+      "month_number": 1,
+      "difficulty_rank": 6,
+      "title_en": "Challenge Starter",
+      "title_ar": "بداية التحديات",
+      "description_en": "Complete 3 daily challenges",
+      "description_ar": "أكمل 3 تحديات يومية",
+      "icon": "🏆",
+      "reward_hasanat": 200,
+      "unlock_rules": {
+        "type": "count",
+        "metric": "challengesCompleted",
+        "comparison": ">=",
+        "value": 3
+      }
+    },
+    {
+      "id": "month_1_achievement_7",
+      "month_number": 1,
+      "difficulty_rank": 7,
+      "title_en": "15 Minutes Scholar",
+      "title_ar": "عالم 15 دقيقة",
+      "description_en": "Spend 15 minutes reading",
+      "description_ar": "اقض 15 دقيقة في القراءة",
+      "icon": "⏱️",
+      "reward_hasanat": 250,
+      "unlock_rules": {
+        "type": "cumulative",
+        "metric": "totalReadingMinutes",
+        "comparison": ">=",
+        "value": 15
+      }
+    },
+    {
+      "id": "month_1_achievement_8",
+      "month_number": 1,
+      "difficulty_rank": 8,
+      "title_en": "Month 1 Master",
+      "title_ar": "سيد الشهر الأول",
+      "description_en": "Complete all Month 1 achievements",
+      "description_ar": "أكمل جميع إنجازات الشهر الأول",
+      "icon": "👑",
+      "reward_hasanat": 500,
+      "unlock_rules": {
+        "type": "composite",
+        "operator": "AND",
+        "conditions": [
+          {
+            "type": "count",
+            "metric": "totalSurahsRead",
+            "comparison": ">=",
+            "value": 10
+          },
+          {
+            "type": "streak",
+            "metric": "currentStreak",
+            "comparison": ">=",
+            "value": 5
+          }
+        ]
+      }
+    }
+  ]
+}

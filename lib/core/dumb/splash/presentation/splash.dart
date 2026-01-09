@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/bgs/bgs.dart';
@@ -18,12 +17,11 @@ class _SplashScreenState extends State<SplashScreen>
   // Animation values
   late Animation<double> _logoScale;
   late Animation<double> _logoOpacity;
-  late Animation<double> _beamVertical;
-  late Animation<double> _beamHeight;
-  late Animation<double> _pillarSlide;
+  late Animation<double> _bookOpening;
   late Animation<double> _textOpacity;
   late Animation<double> _textSlide;
   late Animation<double> _textLetterSpacing;
+  late Animation<double> _contentFadeIn;
 
   @override
   void initState() {
@@ -31,73 +29,69 @@ class _SplashScreenState extends State<SplashScreen>
 
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 3200),
+      duration: const Duration(milliseconds: 4000),
     );
 
-    // Initial logo pop/scale
-    _logoScale = TweenSequence<double>([
-      TweenSequenceItem(
-        tween: Tween<double>(
-          begin: 0.6,
-          end: 1.05,
-        ).chain(CurveTween(curve: Curves.easeOutBack)),
-        weight: 60,
-      ),
-      TweenSequenceItem(
-        tween: Tween<double>(
-          begin: 1.05,
-          end: 1.0,
-        ).chain(CurveTween(curve: Curves.easeInOut)),
-        weight: 40,
-      ),
-    ]).animate(_controller);
+    // 1. Initial Logo Fade and Scale
+    _logoScale =
+        TweenSequence<double>([
+          TweenSequenceItem(
+            tween: Tween<double>(
+              begin: 0.5,
+              end: 1.1,
+            ).chain(CurveTween(curve: Curves.easeOutBack)),
+            weight: 30,
+          ),
+          TweenSequenceItem(
+            tween: Tween<double>(
+              begin: 1.1,
+              end: 1.0,
+            ).chain(CurveTween(curve: Curves.easeInOut)),
+            weight: 20,
+          ),
+        ]).animate(
+          CurvedAnimation(parent: _controller, curve: const Interval(0.0, 0.4)),
+        );
 
     _logoOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.0, 0.4, curve: Curves.easeIn),
+        curve: const Interval(0.0, 0.3, curve: Curves.easeIn),
       ),
     );
 
-    // The Beam dropping and shrinking
-    _beamVertical = Tween<double>(begin: -150.0, end: 0.0).animate(
+    // 2. Quran Book Opening Animation
+    _bookOpening = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.1, 0.6, curve: Curves.easeOutQuart),
+        curve: const Interval(0.3, 0.7, curve: Curves.easeInOutQuart),
       ),
     );
 
-    _beamHeight = Tween<double>(begin: 220.0, end: 90.0).animate(
+    // 3. Content Fade In (background elements, etc)
+    _contentFadeIn = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.5, 0.8, curve: Curves.easeInOutQuart),
+        curve: const Interval(0.5, 0.8, curve: Curves.easeIn),
       ),
     );
 
-    // Pillars emerging
-    _pillarSlide = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.55, 0.85, curve: Curves.elasticOut),
-      ),
-    );
-
-    // Text appearance
+    // 4. Text appearance
     _textOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.7, 0.95, curve: Curves.easeIn),
+        curve: const Interval(0.65, 0.9, curve: Curves.easeIn),
       ),
     );
 
-    _textSlide = Tween<double>(begin: 40.0, end: 0.0).animate(
+    _textSlide = Tween<double>(begin: 30.0, end: 0.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.7, 1.0, curve: Curves.easeOutCubic),
+        curve: const Interval(0.65, 0.95, curve: Curves.easeOutCubic),
       ),
     );
 
-    _textLetterSpacing = Tween<double>(begin: 20.0, end: 10.0).animate(
+    _textLetterSpacing = Tween<double>(begin: 15.0, end: 8.0).animate(
       CurvedAnimation(
         parent: _controller,
         curve: const Interval(0.7, 1.0, curve: Curves.easeOutExpo),
@@ -107,7 +101,7 @@ class _SplashScreenState extends State<SplashScreen>
     // Execute animation
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _controller.forward().then((_) {
-        Future.delayed(const Duration(milliseconds: 1200), () {
+        Future.delayed(const Duration(milliseconds: 1000), () {
           if (mounted) widget.onComplete();
         });
       });
@@ -124,7 +118,6 @@ class _SplashScreenState extends State<SplashScreen>
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    // Theme adapted colors
     final colorGold = isDark
         ? const Color(0xFFCFB53B)
         : const Color(0xFFB8860B);
@@ -143,7 +136,10 @@ class _SplashScreenState extends State<SplashScreen>
       body: Stack(
         children: [
           // Background components
-          Positioned.fill(child: AnimatedBackground()),
+          Opacity(
+            opacity: _contentFadeIn.value,
+            child: Positioned.fill(child: AnimatedBackground()),
+          ),
 
           // Center content
           Center(
@@ -153,27 +149,78 @@ class _SplashScreenState extends State<SplashScreen>
                 return Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // --- Animated Logo Section ---
-                    Opacity(
-                      opacity: _logoOpacity.value,
-                      child: Transform.scale(
-                        scale: _logoScale.value,
-                        child: SizedBox(
-                          width: 220,
-                          height: 220,
-                          child: CustomPaint(
-                            painter: PremiumLogoPainter(
-                              beamY: _beamVertical.value,
-                              beamH: _beamHeight.value,
-                              pillarProgress: _pillarSlide.value,
-                              goldColor: colorGold,
-                              isDark: isDark,
+                    // --- Opening Quran Sculpture/Logo ---
+                    SizedBox(
+                      height: 300,
+                      width: 300,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          // 1. Decorative Glow
+                          Opacity(
+                            opacity: _bookOpening.value * 0.4,
+                            child: Container(
+                              width: 150,
+                              height: 150,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: colorGold.withOpacity(0.3),
+                                    blurRadius: 100,
+                                    spreadRadius: 20,
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
+
+                          // 2. Quran Opening Pages Animation
+                          Transform.translate(
+                            offset: Offset(0, -20 * (1 - _bookOpening.value)),
+                            child: CustomPaint(
+                              size: const Size(200, 160),
+                              painter: QuranOpeningPainter(
+                                progress: _bookOpening.value,
+                                color: colorGold,
+                                isDark: isDark,
+                              ),
+                            ),
+                          ),
+
+                          // 3. Floating Central Logo (The Seal)
+                          Opacity(
+                            opacity: _logoOpacity.value,
+                            child: Transform.scale(
+                              scale: _logoScale.value,
+                              child: Transform.translate(
+                                offset: Offset(0, -10 * _bookOpening.value),
+                                child: Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.2),
+                                        blurRadius: 20,
+                                        offset: const Offset(0, 10),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Image.asset(
+                                    'assets/images/logoo-removebg-preview.png',
+                                    height: 100,
+                                    width: 100,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 60),
+
+                    const SizedBox(height: 40),
 
                     // --- Animated Text Section ---
                     Opacity(
@@ -186,7 +233,7 @@ class _SplashScreenState extends State<SplashScreen>
                               text: TextSpan(
                                 style: TextStyle(
                                   fontFamily: 'Montserrat',
-                                  fontSize: 46,
+                                  fontSize: 42,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: _textLetterSpacing.value,
                                   color: colorText,
@@ -204,18 +251,18 @@ class _SplashScreenState extends State<SplashScreen>
                             const SizedBox(height: 16),
                             Padding(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 40,
+                                horizontal: 60,
                               ),
                               child: Text(
-                                'splash_subtitle'.tr(),
+                                'splash_subtitle'.tr().toUpperCase(),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontFamily: 'Montserrat',
-                                  fontSize: 15,
-                                  letterSpacing: 2.0,
+                                  fontSize: 12,
+                                  letterSpacing: 3.5,
                                   color: colorSubText,
-                                  fontWeight: FontWeight.w400,
-                                  height: 1.4,
+                                  fontWeight: FontWeight.w500,
+                                  height: 1.6,
                                 ),
                               ),
                             ),
@@ -234,150 +281,138 @@ class _SplashScreenState extends State<SplashScreen>
   }
 }
 
-class PremiumLogoPainter extends CustomPainter {
-  final double beamY;
-  final double beamH;
-  final double pillarProgress;
-  final Color goldColor;
+class QuranOpeningPainter extends CustomPainter {
+  final double progress;
+  final Color color;
   final bool isDark;
 
-  PremiumLogoPainter({
-    required this.beamY,
-    required this.beamH,
-    required this.pillarProgress,
-    required this.goldColor,
+  QuranOpeningPainter({
+    required this.progress,
+    required this.color,
     required this.isDark,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final double pW = 55.0;
-    final double pH = 90.0;
 
-    // --- 1. Draw Central Axis (The Light Beam) ---
-    final beamPaint = Paint()
-      ..color = pillarProgress > 0.9
-          ? goldColor
-          : (isDark ? Colors.white : Colors.black).withValues(alpha: 0.9)
-      ..style = PaintingStyle.fill
+    final double bookWidth = 140.0;
+    final double bookHeight = 100.0;
+    final double midX = center.dx;
+
+    // 1. Draw Book Spine/Base
+    final spinePaint = Paint()
+      ..color = color.withOpacity(0.3)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4.0
       ..strokeCap = StrokeCap.round;
 
-    final beamRect = Rect.fromCenter(
-      center: Offset(center.dx, center.dy + beamY),
-      width: 3.5,
-      height: beamH,
+    final spinePath = Path();
+    spinePath.moveTo(midX - 10, center.dy + 40);
+    spinePath.cubicTo(
+      midX - 5,
+      center.dy + 42,
+      midX + 5,
+      center.dy + 42,
+      midX + 10,
+      center.dy + 40,
     );
+    canvas.drawPath(spinePath, spinePaint);
 
-    // Beam Glow (Dynamic based on progress)
-    if (pillarProgress < 0.95) {
-      final glowPaint = Paint()
-        ..color = (isDark ? Colors.white : goldColor).withValues(alpha: 0.15)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
-      canvas.drawRect(beamRect.inflate(6), glowPaint);
-    }
-
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(beamRect, const Radius.circular(3)),
-      beamPaint,
+    // 2. Draw Left Page
+    final leftPagePath = Path();
+    final leftX = midX - (bookWidth / 2 * progress);
+    leftPagePath.moveTo(midX, center.dy + 35);
+    leftPagePath.lineTo(leftX, center.dy + 30);
+    leftPagePath.cubicTo(
+      leftX - 5,
+      center.dy - bookHeight / 4,
+      leftX - 10,
+      center.dy - bookHeight / 2,
+      leftX,
+      center.dy - bookHeight + 10,
     );
+    leftPagePath.cubicTo(
+      midX - 30,
+      center.dy - bookHeight - 10,
+      midX - 10,
+      center.dy - bookHeight - 5,
+      midX,
+      center.dy - bookHeight + 15,
+    );
+    leftPagePath.close();
 
-    // --- 2. Draw Islamic Pillars ---
-    if (pillarProgress > 0) {
-      final pillarPaint = Paint()
-        ..color = goldColor.withValues(alpha: pillarProgress)
+    // 3. Draw Right Page
+    final rightPagePath = Path();
+    final rightX = midX + (bookWidth / 2 * progress);
+    rightPagePath.moveTo(midX, center.dy + 35);
+    rightPagePath.lineTo(rightX, center.dy + 30);
+    rightPagePath.cubicTo(
+      rightX + 5,
+      center.dy - bookHeight / 4,
+      rightX + 10,
+      center.dy - bookHeight / 2,
+      rightX,
+      center.dy - bookHeight + 10,
+    );
+    rightPagePath.cubicTo(
+      midX + 30,
+      center.dy - bookHeight - 10,
+      midX + 10,
+      center.dy - bookHeight - 5,
+      midX,
+      center.dy - bookHeight + 15,
+    );
+    rightPagePath.close();
+
+    // Fill pages with gradient
+    final pageGradient = LinearGradient(
+      colors: [
+        color.withOpacity(0.1 + (0.3 * progress)),
+        color.withOpacity(0.05),
+      ],
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+    ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
+
+    final fillPaint = Paint()..shader = pageGradient;
+    canvas.drawPath(leftPagePath, fillPaint);
+    canvas.drawPath(rightPagePath, fillPaint);
+
+    // Outline pages
+    final outlinePaint = Paint()
+      ..color = color.withOpacity(0.4 * progress)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    canvas.drawPath(leftPagePath, outlinePaint);
+    canvas.drawPath(rightPagePath, outlinePaint);
+
+    // Draw "Lines" (representing text on pages)
+    if (progress > 0.5) {
+      final linePaint = Paint()
+        ..color = (isDark ? Colors.white10 : Colors.black.withOpacity(0.05))
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.5;
+        ..strokeWidth = 2.0;
 
-      final double spacing = 14.0 + (15 * (1 - pillarProgress));
-      final double xOffset = (pW / 2 + spacing) * pillarProgress;
-
-      void drawArch(double x, bool left) {
-        final path = Path();
-        final dir = left ? -1 : 1;
-
-        // Base
-        path.moveTo(x, pH / 2);
-        path.lineTo(x + (dir * pW), pH / 2);
-
-        // Side
-        path.lineTo(x + (dir * pW), -pH / 2 + 30);
-
-        // Ogee/Islamic Curve Architecture
-        path.cubicTo(
-          x + (dir * pW),
-          -pH / 2,
-          x + (dir * pW * 0.4),
-          -pH / 2 - 20,
-          x,
-          -pH / 2 + 15,
+      final innerProgress = (progress - 0.5) * 2;
+      for (int i = 0; i < 5; i++) {
+        final y = center.dy - 60 + (i * 12);
+        // Left lines
+        canvas.drawLine(
+          Offset(midX - 15, y),
+          Offset(midX - 15 - (30 * innerProgress), y),
+          linePaint,
         );
-        path.lineTo(x, pH / 2);
-
-        canvas.drawPath(path, pillarPaint);
-
-        // Decorative Inner Line
-        final innerPath = Path();
-        final inset = 10.0;
-        innerPath.moveTo(x + (dir * inset), pH / 2 - inset);
-        innerPath.lineTo(x + (dir * (pW - inset)), pH / 2 - inset);
-        innerPath.lineTo(x + (dir * (pW - inset)), -pH / 2 + 30 + inset);
-        innerPath.cubicTo(
-          x + (dir * (pW - inset)),
-          -pH / 2 + inset,
-          x + (dir * pW * 0.4),
-          -pH / 2 - 20 + inset + 10,
-          x + (dir * inset),
-          -pH / 2 + 15 + inset,
+        // Right lines
+        canvas.drawLine(
+          Offset(midX + 15, y),
+          Offset(midX + 15 + (30 * innerProgress), y),
+          linePaint,
         );
-        innerPath.close();
-
-        final detailPaint = Paint()
-          ..color = goldColor.withValues(alpha: pillarProgress * 0.5)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.0;
-        canvas.drawPath(innerPath, detailPaint);
       }
-
-      canvas.save();
-      canvas.translate(center.dx, center.dy);
-      drawArch(-xOffset, true);
-      drawArch(xOffset, false);
-      canvas.restore();
-    }
-
-    // --- 3. Draw The Nuqtah (Sacred Dot) ---
-    if (pillarProgress > 0.85) {
-      final dotOpacity = (pillarProgress - 0.85) * 6.6;
-      final dotScale = Curves.elasticOut.transform(dotOpacity.clamp(0.0, 1.0));
-
-      canvas.save();
-      canvas.translate(center.dx, center.dy - pH / 2 - 25);
-      canvas.rotate(math.pi / 4);
-      canvas.scale(dotScale);
-
-      final dotPaint = Paint()
-        ..color = goldColor
-        ..style = PaintingStyle.fill;
-
-      canvas.drawRect(
-        Rect.fromCenter(center: Offset.zero, width: 16, height: 16),
-        dotPaint,
-      );
-
-      // Secondary glow for the dot
-      final dotGlow = Paint()
-        ..color = goldColor.withValues(alpha: 0.3)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
-      canvas.drawRect(
-        Rect.fromCenter(center: Offset.zero, width: 20, height: 20),
-        dotGlow,
-      );
-
-      canvas.restore();
     }
   }
 
   @override
-  bool shouldRepaint(covariant PremiumLogoPainter oldDelegate) => true;
+  bool shouldRepaint(covariant QuranOpeningPainter oldDelegate) => true;
 }

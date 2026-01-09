@@ -27,7 +27,10 @@ class _TafsirMainPageState extends State<TafsirMainPage> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: Text('tafsir_title'.tr()),
+        title: Text(
+          'tafsir_title'.tr(),
+          style: const TextStyle(fontFamily: "IBM Plex Sans Arabic"),
+        ),
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,

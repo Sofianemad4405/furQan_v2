@@ -53,6 +53,7 @@ class LocalStatsRepository implements StatsRepository {
         totalDailyChallenges: dailyEntries.length * 3,
         duasRecited: progress.duasRecited,
         azkarDone: progress.azkarRecited,
+        listeningMinutes: progress.listeningMinutes.toInt(),
         surahsCompletedIds: monthlySurahsIds.toList(),
         challengesCompletedIds: monthlyChallengesIds.toList(),
       );

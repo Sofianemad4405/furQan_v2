@@ -297,9 +297,9 @@ class _ModernAppBarState extends State<ModernAppBar>
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
         child: Image.asset(
-          'assets/images/logo.png',
-          width: 44,
-          height: 44,
+          'assets/images/logoo-removebg-preview.png',
+          width: 60,
+          height: 60,
           fit: BoxFit.cover,
         ),
       ),
