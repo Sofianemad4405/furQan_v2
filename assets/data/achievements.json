@@ -1,152 +1,111 @@
 {
   "achievements": [
-    {
-      "id": "month_1_achievement_1",
-      "month_number": 1,
-      "difficulty_rank": 1,
-      "title_en": "First Steps",
-      "title_ar": "الخطوات الأولى",
-      "description_en": "Read your first surah",
-      "description_ar": "اقرأ سورتك الأولى",
-      "icon": "📖",
-      "reward_hasanat": 100,
-      "unlock_rules": {
-        "type": "count",
-        "metric": "totalSurahsRead",
-        "comparison": ">=",
-        "value": 1
-      }
-    },
-    {
-      "id": "month_1_achievement_2",
-      "month_number": 1,
-      "difficulty_rank": 2,
-      "title_en": "3 Day Streak",
-      "title_ar": "سلسلة 3 أيام",
-      "description_en": "Maintain a 3-day reading streak",
-      "description_ar": "حافظ على سلسلة قراءة لمدة 3 أيام",
-      "icon": "🔥",
-      "reward_hasanat": 150,
-      "unlock_rules": {
-        "type": "streak",
-        "metric": "currentStreak",
-        "comparison": ">=",
-        "value": 3
-      }
-    },
-    {
-      "id": "month_1_achievement_3",
-      "month_number": 1,
-      "difficulty_rank": 3,
-      "title_en": "50 Dhikr",
-      "title_ar": "50 ذكر",
-      "description_en": "Complete 50 dhikr in total",
-      "description_ar": "أكمل 50 ذكرًا في المجموع",
-      "icon": "✨",
-      "reward_hasanat": 100,
-      "unlock_rules": {
-        "type": "cumulative",
-        "metric": "totalDhikr",
-        "comparison": ">=",
-        "value": 50
-      }
-    },
-    {
-      "id": "month_1_achievement_4",
-      "month_number": 1,
-      "difficulty_rank": 4,
-      "title_en": "5 Unique Surahs",
-      "title_ar": "5 سور مختلفة",
-      "description_en": "Read 5 different surahs",
-      "description_ar": "اقرأ 5 سور مختلفة",
-      "icon": "📚",
-      "reward_hasanat": 200,
-      "unlock_rules": {
-        "type": "count",
-        "metric": "uniqueSurahsRead",
-        "comparison": ">=",
-        "value": 5
-      }
-    },
-    {
-      "id": "month_1_achievement_5",
-      "month_number": 1,
-      "difficulty_rank": 5,
-      "title_en": "5 Duas",
-      "title_ar": "5 أدعية",
-      "description_en": "Recite 5 duas",
-      "description_ar": "اتل 5 أدعية",
-      "icon": "🤲",
-      "reward_hasanat": 150,
-      "unlock_rules": {
-        "type": "count",
-        "metric": "totalDuas",
-        "comparison": ">=",
-        "value": 5
-      }
-    },
-    {
-      "id": "month_1_achievement_6",
-      "month_number": 1,
-      "difficulty_rank": 6,
-      "title_en": "Challenge Starter",
-      "title_ar": "بداية التحديات",
-      "description_en": "Complete 3 daily challenges",
-      "description_ar": "أكمل 3 تحديات يومية",
-      "icon": "🏆",
-      "reward_hasanat": 200,
-      "unlock_rules": {
-        "type": "count",
-        "metric": "challengesCompleted",
-        "comparison": ">=",
-        "value": 3
-      }
-    },
-    {
-      "id": "month_1_achievement_7",
-      "month_number": 1,
-      "difficulty_rank": 7,
-      "title_en": "15 Minutes Scholar",
-      "title_ar": "عالم 15 دقيقة",
-      "description_en": "Spend 15 minutes reading",
-      "description_ar": "اقض 15 دقيقة في القراءة",
-      "icon": "⏱️",
-      "reward_hasanat": 250,
-      "unlock_rules": {
-        "type": "cumulative",
-        "metric": "totalReadingMinutes",
-        "comparison": ">=",
-        "value": 15
-      }
-    },
-    {
-      "id": "month_1_achievement_8",
-      "month_number": 1,
-      "difficulty_rank": 8,
-      "title_en": "Month 1 Master",
-      "title_ar": "سيد الشهر الأول",
-      "description_en": "Complete all Month 1 achievements",
-      "description_ar": "أكمل جميع إنجازات الشهر الأول",
-      "icon": "👑",
-      "reward_hasanat": 500,
-      "unlock_rules": {
-        "type": "composite",
-        "operator": "AND",
-        "conditions": [
-          {
-            "type": "count",
-            "metric": "totalSurahsRead",
-            "comparison": ">=",
-            "value": 10
-          },
-          {
-            "type": "streak",
-            "metric": "currentStreak",
-            "comparison": ">=",
-            "value": 5
-          }
-        ]
-      }
-    }
+    {"id": "month_1_achievement_1", "month_number": 1, "difficulty_rank": 1, "title_en": "First Steps", "title_ar": "الخطوات الأولى", "description_en": "Read your first surah", "description_ar": "اقرأ سورتك الأولى", "icon": "📖", "reward_hasanat": 100, "unlock_rules": {"type": "count", "metric": "totalSurahsRead", "comparison": ">=", "value": 1}},
+    {"id": "month_1_achievement_2", "month_number": 1, "difficulty_rank": 2, "title_en": "3 Day Streak", "title_ar": "سلسلة ٣ أيام", "description_en": "Maintain a 3-day reading streak", "description_ar": "حافظ على سلسلة قراءة لمدة ٣ أيام", "icon": "🔥", "reward_hasanat": 150, "unlock_rules": {"type": "streak", "metric": "currentStreak", "comparison": ">=", "value": 3}},
+    {"id": "month_1_achievement_3", "month_number": 1, "difficulty_rank": 3, "title_en": "50 Dhikr", "title_ar": "٥٠ ذكر", "description_en": "Complete 50 dhikr", "description_ar": "أكمل ٥٠ ذكرًا", "icon": "✨", "reward_hasanat": 100, "unlock_rules": {"type": "cumulative", "metric": "totalDhikr", "comparison": ">=", "value": 50}},
+    {"id": "month_1_achievement_4", "month_number": 1, "difficulty_rank": 4, "title_en": "5 Unique Surahs", "title_ar": "٥ سور مختلفة", "description_en": "Read 5 different surahs", "description_ar": "اقرأ ٥ سور مختلفة", "icon": "📚", "reward_hasanat": 200, "unlock_rules": {"type": "count", "metric": "uniqueSurahsRead", "comparison": ">=", "value": 5}},
+    {"id": "month_1_achievement_5", "month_number": 1, "difficulty_rank": 5, "title_en": "5 Duas", "title_ar": "٥ أدعية", "description_en": "Recite 5 duas", "description_ar": "اتل ٥ أدعية", "icon": "🤲", "reward_hasanat": 150, "unlock_rules": {"type": "count", "metric": "totalDuas", "comparison": ">=", "value": 5}},
+    {"id": "month_1_achievement_6", "month_number": 1, "difficulty_rank": 6, "title_en": "Challenge Starter", "title_ar": "بداية التحديات", "description_en": "Complete 3 daily challenges", "description_ar": "أكمل ٣ تحديات يومية", "icon": "🏆", "reward_hasanat": 200, "unlock_rules": {"type": "count", "metric": "challengesCompleted", "comparison": ">=", "value": 3}},
+    {"id": "month_1_achievement_7", "month_number": 1, "difficulty_rank": 7, "title_en": "15 Minutes Reader", "title_ar": "قارئ ١٥ دقيقة", "description_en": "Spend 15 minutes reading", "description_ar": "اقض ١٥ دقيقة في القراءة", "icon": "⏱️", "reward_hasanat": 250, "unlock_rules": {"type": "cumulative", "metric": "totalReadingMinutes", "comparison": ">=", "value": 15}},
+    {"id": "month_1_achievement_8", "month_number": 1, "difficulty_rank": 8, "title_en": "Month 1 Master", "title_ar": "سيد الشهر الأول", "description_en": "Complete all Month 1 goals", "description_ar": "أكمل جميع أهداف الشهر الأول", "icon": "👑", "reward_hasanat": 500, "unlock_rules": {"type": "composite", "operator": "AND", "conditions": [{"type": "count", "metric": "totalSurahsRead", "comparison": ">=", "value": 5}, {"type": "streak", "metric": "currentStreak", "comparison": ">=", "value": 5}]}},
+
+    {"id": "month_2_achievement_1", "month_number": 2, "difficulty_rank": 1, "title_en": "5 Surahs", "title_ar": "٥ سور", "description_en": "Read 5 surahs", "description_ar": "اقرأ ٥ سور", "icon": "📖", "reward_hasanat": 150, "unlock_rules": {"type": "count", "metric": "totalSurahsRead", "comparison": ">=", "value": 5}},
+    {"id": "month_2_achievement_2", "month_number": 2, "difficulty_rank": 2, "title_en": "5 Day Streak", "title_ar": "سلسلة ٥ أيام", "description_en": "Maintain a 5-day reading streak", "description_ar": "حافظ على سلسلة قراءة لمدة ٥ أيام", "icon": "🔥", "reward_hasanat": 200, "unlock_rules": {"type": "streak", "metric": "currentStreak", "comparison": ">=", "value": 5}},
+    {"id": "month_2_achievement_3", "month_number": 2, "difficulty_rank": 3, "title_en": "100 Dhikr", "title_ar": "١٠٠ ذكر", "description_en": "Complete 100 dhikr", "description_ar": "أكمل ١٠٠ ذكر", "icon": "✨", "reward_hasanat": 150, "unlock_rules": {"type": "cumulative", "metric": "totalDhikr", "comparison": ">=", "value": 100}},
+    {"id": "month_2_achievement_4", "month_number": 2, "difficulty_rank": 4, "title_en": "10 Unique Surahs", "title_ar": "١٠ سور مختلفة", "description_en": "Read 10 different surahs", "description_ar": "اقرأ ١٠ سور مختلفة", "icon": "📚", "reward_hasanat": 300, "unlock_rules": {"type": "count", "metric": "uniqueSurahsRead", "comparison": ">=", "value": 10}},
+    {"id": "month_2_achievement_5", "month_number": 2, "difficulty_rank": 5, "title_en": "15 Duas", "title_ar": "١٥ دعاء", "description_en": "Recite 15 duas", "description_ar": "اتل ١٥ دعاء", "icon": "🤲", "reward_hasanat": 200, "unlock_rules": {"type": "count", "metric": "totalDuas", "comparison": ">=", "value": 15}},
+    {"id": "month_2_achievement_6", "month_number": 2, "difficulty_rank": 6, "title_en": "7 Challenges", "title_ar": "٧ تحديات", "description_en": "Complete 7 daily challenges", "description_ar": "أكمل ٧ تحديات يومية", "icon": "🏆", "reward_hasanat": 300, "unlock_rules": {"type": "count", "metric": "challengesCompleted", "comparison": ">=", "value": 7}},
+    {"id": "month_2_achievement_7", "month_number": 2, "difficulty_rank": 7, "title_en": "30 Minutes Reader", "title_ar": "قارئ ٣٠ دقيقة", "description_en": "Spend 30 minutes reading", "description_ar": "اقض ٣٠ دقيقة في القراءة", "icon": "⏱️", "reward_hasanat": 350, "unlock_rules": {"type": "cumulative", "metric": "totalReadingMinutes", "comparison": ">=", "value": 30}},
+    {"id": "month_2_achievement_8", "month_number": 2, "difficulty_rank": 8, "title_en": "Month 2 Master", "title_ar": "سيد الشهر الثاني", "description_en": "Complete all Month 2 goals", "description_ar": "أكمل جميع أهداف الشهر الثاني", "icon": "👑", "reward_hasanat": 600, "unlock_rules": {"type": "composite", "operator": "AND", "conditions": [{"type": "count", "metric": "totalSurahsRead", "comparison": ">=", "value": 10}, {"type": "streak", "metric": "currentStreak", "comparison": ">=", "value": 7}]}},
+
+    {"id": "month_3_achievement_1", "month_number": 3, "difficulty_rank": 1, "title_en": "10 Surahs", "title_ar": "١٠ سور", "description_en": "Read 10 surahs", "description_ar": "اقرأ ١٠ سور", "icon": "📖", "reward_hasanat": 200, "unlock_rules": {"type": "count", "metric": "totalSurahsRead", "comparison": ">=", "value": 10}},
+    {"id": "month_3_achievement_2", "month_number": 3, "difficulty_rank": 2, "title_en": "7 Day Streak", "title_ar": "سلسلة ٧ أيام", "description_en": "Maintain a 7-day reading streak", "description_ar": "حافظ على سلسلة قراءة أسبوعية", "icon": "🔥", "reward_hasanat": 250, "unlock_rules": {"type": "streak", "metric": "currentStreak", "comparison": ">=", "value": 7}},
+    {"id": "month_3_achievement_3", "month_number": 3, "difficulty_rank": 3, "title_en": "200 Dhikr", "title_ar": "٢٠٠ ذكر", "description_en": "Complete 200 dhikr", "description_ar": "أكمل ٢٠٠ ذكر", "icon": "✨", "reward_hasanat": 200, "unlock_rules": {"type": "cumulative", "metric": "totalDhikr", "comparison": ">=", "value": 200}},
+    {"id": "month_3_achievement_4", "month_number": 3, "difficulty_rank": 4, "title_en": "15 Unique Surahs", "title_ar": "١٥ سورة مختلفة", "description_en": "Read 15 different surahs", "description_ar": "اقرأ ١٥ سورة مختلفة", "icon": "📚", "reward_hasanat": 400, "unlock_rules": {"type": "count", "metric": "uniqueSurahsRead", "comparison": ">=", "value": 15}},
+    {"id": "month_3_achievement_5", "month_number": 3, "difficulty_rank": 5, "title_en": "30 Duas", "title_ar": "٣٠ دعاء", "description_en": "Recite 30 duas", "description_ar": "اتل ٣٠ دعاء", "icon": "🤲", "reward_hasanat": 300, "unlock_rules": {"type": "count", "metric": "totalDuas", "comparison": ">=", "value": 30}},
+    {"id": "month_3_achievement_6", "month_number": 3, "difficulty_rank": 6, "title_en": "15 Challenges", "title_ar": "١٥ تحديًا", "description_en": "Complete 15 daily challenges", "description_ar": "أكمل ١٥ تحديًا يوميًا", "icon": "🏆", "reward_hasanat": 400, "unlock_rules": {"type": "count", "metric": "challengesCompleted", "comparison": ">=", "value": 15}},
+    {"id": "month_3_achievement_7", "month_number": 3, "difficulty_rank": 7, "title_en": "60 Minutes Reader", "title_ar": "قارئ ساعة", "description_en": "Spend 60 minutes reading", "description_ar": "اقض ساعة في القراءة", "icon": "⏱️", "reward_hasanat": 450, "unlock_rules": {"type": "cumulative", "metric": "totalReadingMinutes", "comparison": ">=", "value": 60}},
+    {"id": "month_3_achievement_8", "month_number": 3, "difficulty_rank": 8, "title_en": "Month 3 Master", "title_ar": "سيد الشهر الثالث", "description_en": "Complete all Month 3 goals", "description_ar": "أكمل جميع أهداف الشهر الثالث", "icon": "👑", "reward_hasanat": 700, "unlock_rules": {"type": "composite", "operator": "AND", "conditions": [{"type": "count", "metric": "totalSurahsRead", "comparison": ">=", "value": 15}, {"type": "streak", "metric": "currentStreak", "comparison": ">=", "value": 10}]}},
+
+    {"id": "month_4_achievement_1", "month_number": 4, "difficulty_rank": 1, "title_en": "20 Surahs", "title_ar": "٢٠ سورة", "description_en": "Read 20 surahs", "description_ar": "اقرأ ٢٠ سورة", "icon": "📖", "reward_hasanat": 300, "unlock_rules": {"type": "count", "metric": "totalSurahsRead", "comparison": ">=", "value": 20}},
+    {"id": "month_4_achievement_2", "month_number": 4, "difficulty_rank": 2, "title_en": "10 Day Streak", "title_ar": "سلسلة ١٠ أيام", "description_en": "Maintain a 10-day reading streak", "description_ar": "حافظ على سلسلة قراءة ١٠ أيام", "icon": "🔥", "reward_hasanat": 350, "unlock_rules": {"type": "streak", "metric": "currentStreak", "comparison": ">=", "value": 10}},
+    {"id": "month_4_achievement_3", "month_number": 4, "difficulty_rank": 3, "title_en": "400 Dhikr", "title_ar": "٤٠٠ ذكر", "description_en": "Complete 400 dhikr", "description_ar": "أكمل ٤٠٠ ذكر", "icon": "✨", "reward_hasanat": 300, "unlock_rules": {"type": "cumulative", "metric": "totalDhikr", "comparison": ">=", "value": 400}},
+    {"id": "month_4_achievement_4", "month_number": 4, "difficulty_rank": 4, "title_en": "25 Unique Surahs", "title_ar": "٢٥ سورة مختلفة", "description_en": "Read 25 different surahs", "description_ar": "اقرأ ٢٥ سورة مختلفة", "icon": "📚", "reward_hasanat": 500, "unlock_rules": {"type": "count", "metric": "uniqueSurahsRead", "comparison": ">=", "value": 25}},
+    {"id": "month_4_achievement_5", "month_number": 4, "difficulty_rank": 5, "title_en": "50 Duas", "title_ar": "٥٠ دعاء", "description_en": "Recite 50 duas", "description_ar": "اتل ٥٠ دعاء", "icon": "🤲", "reward_hasanat": 400, "unlock_rules": {"type": "count", "metric": "totalDuas", "comparison": ">=", "value": 50}},
+    {"id": "month_4_achievement_6", "month_number": 4, "difficulty_rank": 6, "title_en": "25 Challenges", "title_ar": "٢٥ تحديًا", "description_en": "Complete 25 daily challenges", "description_ar": "أكمل ٢٥ تحديًا يوميًا", "icon": "🏆", "reward_hasanat": 500, "unlock_rules": {"type": "count", "metric": "challengesCompleted", "comparison": ">=", "value": 25}},
+    {"id": "month_4_achievement_7", "month_number": 4, "difficulty_rank": 7, "title_en": "2 Hour Reader", "title_ar": "قارئ ساعتين", "description_en": "Spend 120 minutes reading", "description_ar": "اقض ساعتين في القراءة", "icon": "⏱️", "reward_hasanat": 550, "unlock_rules": {"type": "cumulative", "metric": "totalReadingMinutes", "comparison": ">=", "value": 120}},
+    {"id": "month_4_achievement_8", "month_number": 4, "difficulty_rank": 8, "title_en": "Month 4 Master", "title_ar": "سيد الشهر الرابع", "description_en": "Complete all Month 4 goals", "description_ar": "أكمل جميع أهداف الشهر الرابع", "icon": "👑", "reward_hasanat": 800, "unlock_rules": {"type": "composite", "operator": "AND", "conditions": [{"type": "count", "metric": "totalSurahsRead", "comparison": ">=", "value": 25}, {"type": "cumulative", "metric": "totalDhikr", "comparison": ">=", "value": 500}]}},
+
+    {"id": "month_5_achievement_1", "month_number": 5, "difficulty_rank": 1, "title_en": "30 Surahs", "title_ar": "٣٠ سورة", "description_en": "Read 30 surahs", "description_ar": "اقرأ ٣٠ سورة", "icon": "📖", "reward_hasanat": 400, "unlock_rules": {"type": "count", "metric": "totalSurahsRead", "comparison": ">=", "value": 30}},
+    {"id": "month_5_achievement_2", "month_number": 5, "difficulty_rank": 2, "title_en": "14 Day Streak", "title_ar": "سلسلة أسبوعين", "description_en": "Maintain a 14-day reading streak", "description_ar": "حافظ على سلسلة قراءة أسبوعين", "icon": "🔥", "reward_hasanat": 450, "unlock_rules": {"type": "streak", "metric": "currentStreak", "comparison": ">=", "value": 14}},
+    {"id": "month_5_achievement_3", "month_number": 5, "difficulty_rank": 3, "title_en": "700 Dhikr", "title_ar": "٧٠٠ ذكر", "description_en": "Complete 700 dhikr", "description_ar": "أكمل ٧٠٠ ذكر", "icon": "✨", "reward_hasanat": 400, "unlock_rules": {"type": "cumulative", "metric": "totalDhikr", "comparison": ">=", "value": 700}},
+    {"id": "month_5_achievement_4", "month_number": 5, "difficulty_rank": 4, "title_en": "40 Unique Surahs", "title_ar": "٤٠ سورة مختلفة", "description_en": "Read 40 different surahs", "description_ar": "اقرأ ٤٠ سورة مختلفة", "icon": "📚", "reward_hasanat": 600, "unlock_rules": {"type": "count", "metric": "uniqueSurahsRead", "comparison": ">=", "value": 40}},
+    {"id": "month_5_achievement_5", "month_number": 5, "difficulty_rank": 5, "title_en": "80 Duas", "title_ar": "٨٠ دعاء", "description_en": "Recite 80 duas", "description_ar": "اتل ٨٠ دعاء", "icon": "🤲", "reward_hasanat": 500, "unlock_rules": {"type": "count", "metric": "totalDuas", "comparison": ">=", "value": 80}},
+    {"id": "month_5_achievement_6", "month_number": 5, "difficulty_rank": 6, "title_en": "35 Challenges", "title_ar": "٣٥ تحديًا", "description_en": "Complete 35 daily challenges", "description_ar": "أكمل ٣٥ تحديًا يوميًا", "icon": "🏆", "reward_hasanat": 600, "unlock_rules": {"type": "count", "metric": "challengesCompleted", "comparison": ">=", "value": 35}},
+    {"id": "month_5_achievement_7", "month_number": 5, "difficulty_rank": 7, "title_en": "3 Hour Reader", "title_ar": "قارئ ٣ ساعات", "description_en": "Spend 180 minutes reading", "description_ar": "اقض ٣ ساعات في القراءة", "icon": "⏱️", "reward_hasanat": 650, "unlock_rules": {"type": "cumulative", "metric": "totalReadingMinutes", "comparison": ">=", "value": 180}},
+    {"id": "month_5_achievement_8", "month_number": 5, "difficulty_rank": 8, "title_en": "Month 5 Master", "title_ar": "سيد الشهر الخامس", "description_en": "Complete all Month 5 goals", "description_ar": "أكمل جميع أهداف الشهر الخامس", "icon": "👑", "reward_hasanat": 900, "unlock_rules": {"type": "composite", "operator": "AND", "conditions": [{"type": "count", "metric": "totalSurahsRead", "comparison": ">=", "value": 40}, {"type": "count", "metric": "totalDuas", "comparison": ">=", "value": 100}]}},
+
+    {"id": "month_6_achievement_1", "month_number": 6, "difficulty_rank": 1, "title_en": "50 Surahs", "title_ar": "٥٠ سورة", "description_en": "Read 50 surahs", "description_ar": "اقرأ ٥٠ سورة", "icon": "📖", "reward_hasanat": 500, "unlock_rules": {"type": "count", "metric": "totalSurahsRead", "comparison": ">=", "value": 50}},
+    {"id": "month_6_achievement_2", "month_number": 6, "difficulty_rank": 2, "title_en": "21 Day Streak", "title_ar": "سلسلة ٣ أسابيع", "description_en": "Maintain a 21-day reading streak", "description_ar": "حافظ على سلسلة قراءة ٣ أسابيع", "icon": "🔥", "reward_hasanat": 550, "unlock_rules": {"type": "streak", "metric": "currentStreak", "comparison": ">=", "value": 21}},
+    {"id": "month_6_achievement_3", "month_number": 6, "difficulty_rank": 3, "title_en": "1000 Dhikr", "title_ar": "١٠٠٠ ذكر", "description_en": "Complete 1000 dhikr", "description_ar": "أكمل ١٠٠٠ ذكر", "icon": "✨", "reward_hasanat": 500, "unlock_rules": {"type": "cumulative", "metric": "totalDhikr", "comparison": ">=", "value": 1000}},
+    {"id": "month_6_achievement_4", "month_number": 6, "difficulty_rank": 4, "title_en": "57 Unique Surahs", "title_ar": "٥٧ سورة مختلفة", "description_en": "Read half of the Quran surahs", "description_ar": "اقرأ نصف سور القرآن", "icon": "📚", "reward_hasanat": 700, "unlock_rules": {"type": "count", "metric": "uniqueSurahsRead", "comparison": ">=", "value": 57}},
+    {"id": "month_6_achievement_5", "month_number": 6, "difficulty_rank": 5, "title_en": "120 Duas", "title_ar": "١٢٠ دعاء", "description_en": "Recite 120 duas", "description_ar": "اتل ١٢٠ دعاء", "icon": "🤲", "reward_hasanat": 600, "unlock_rules": {"type": "count", "metric": "totalDuas", "comparison": ">=", "value": 120}},
+    {"id": "month_6_achievement_6", "month_number": 6, "difficulty_rank": 6, "title_en": "45 Challenges", "title_ar": "٤٥ تحديًا", "description_en": "Complete 45 daily challenges", "description_ar": "أكمل ٤٥ تحديًا يوميًا", "icon": "🏆", "reward_hasanat": 700, "unlock_rules": {"type": "count", "metric": "challengesCompleted", "comparison": ">=", "value": 45}},
+    {"id": "month_6_achievement_7", "month_number": 6, "difficulty_rank": 7, "title_en": "5 Hour Reader", "title_ar": "قارئ ٥ ساعات", "description_en": "Spend 300 minutes reading", "description_ar": "اقض ٥ ساعات في القراءة", "icon": "⏱️", "reward_hasanat": 750, "unlock_rules": {"type": "cumulative", "metric": "totalReadingMinutes", "comparison": ">=", "value": 300}},
+    {"id": "month_6_achievement_8", "month_number": 6, "difficulty_rank": 8, "title_en": "Month 6 Master", "title_ar": "سيد الشهر السادس", "description_en": "Complete all Month 6 goals", "description_ar": "أكمل جميع أهداف الشهر السادس", "icon": "👑", "reward_hasanat": 1000, "unlock_rules": {"type": "composite", "operator": "AND", "conditions": [{"type": "count", "metric": "uniqueSurahsRead", "comparison": ">=", "value": 60}, {"type": "streak", "metric": "currentStreak", "comparison": ">=", "value": 21}]}},
+
+    {"id": "month_7_achievement_1", "month_number": 7, "difficulty_rank": 1, "title_en": "70 Surahs", "title_ar": "٧٠ سورة", "description_en": "Read 70 surahs", "description_ar": "اقرأ ٧٠ سورة", "icon": "📖", "reward_hasanat": 600, "unlock_rules": {"type": "count", "metric": "totalSurahsRead", "comparison": ">=", "value": 70}},
+    {"id": "month_7_achievement_2", "month_number": 7, "difficulty_rank": 2, "title_en": "25 Day Streak", "title_ar": "سلسلة ٢٥ يومًا", "description_en": "Maintain a 25-day reading streak", "description_ar": "حافظ على سلسلة قراءة ٢٥ يومًا", "icon": "🔥", "reward_hasanat": 650, "unlock_rules": {"type": "streak", "metric": "currentStreak", "comparison": ">=", "value": 25}},
+    {"id": "month_7_achievement_3", "month_number": 7, "difficulty_rank": 3, "title_en": "1500 Dhikr", "title_ar": "١٥٠٠ ذكر", "description_en": "Complete 1500 dhikr", "description_ar": "أكمل ١٥٠٠ ذكر", "icon": "✨", "reward_hasanat": 600, "unlock_rules": {"type": "cumulative", "metric": "totalDhikr", "comparison": ">=", "value": 1500}},
+    {"id": "month_7_achievement_4", "month_number": 7, "difficulty_rank": 4, "title_en": "75 Unique Surahs", "title_ar": "٧٥ سورة مختلفة", "description_en": "Read 75 different surahs", "description_ar": "اقرأ ٧٥ سورة مختلفة", "icon": "📚", "reward_hasanat": 800, "unlock_rules": {"type": "count", "metric": "uniqueSurahsRead", "comparison": ">=", "value": 75}},
+    {"id": "month_7_achievement_5", "month_number": 7, "difficulty_rank": 5, "title_en": "170 Duas", "title_ar": "١٧٠ دعاء", "description_en": "Recite 170 duas", "description_ar": "اتل ١٧٠ دعاء", "icon": "🤲", "reward_hasanat": 700, "unlock_rules": {"type": "count", "metric": "totalDuas", "comparison": ">=", "value": 170}},
+    {"id": "month_7_achievement_6", "month_number": 7, "difficulty_rank": 6, "title_en": "55 Challenges", "title_ar": "٥٥ تحديًا", "description_en": "Complete 55 daily challenges", "description_ar": "أكمل ٥٥ تحديًا يوميًا", "icon": "🏆", "reward_hasanat": 800, "unlock_rules": {"type": "count", "metric": "challengesCompleted", "comparison": ">=", "value": 55}},
+    {"id": "month_7_achievement_7", "month_number": 7, "difficulty_rank": 7, "title_en": "7 Hour Reader", "title_ar": "قارئ ٧ ساعات", "description_en": "Spend 420 minutes reading", "description_ar": "اقض ٧ ساعات في القراءة", "icon": "⏱️", "reward_hasanat": 850, "unlock_rules": {"type": "cumulative", "metric": "totalReadingMinutes", "comparison": ">=", "value": 420}},
+    {"id": "month_7_achievement_8", "month_number": 7, "difficulty_rank": 8, "title_en": "Month 7 Master", "title_ar": "سيد الشهر السابع", "description_en": "Complete all Month 7 goals", "description_ar": "أكمل جميع أهداف الشهر السابع", "icon": "👑", "reward_hasanat": 1100, "unlock_rules": {"type": "composite", "operator": "AND", "conditions": [{"type": "count", "metric": "totalSurahsRead", "comparison": ">=", "value": 80}, {"type": "cumulative", "metric": "totalDhikr", "comparison": ">=", "value": 2000}]}},
+
+    {"id": "month_8_achievement_1", "month_number": 8, "difficulty_rank": 1, "title_en": "90 Surahs", "title_ar": "٩٠ سورة", "description_en": "Read 90 surahs", "description_ar": "اقرأ ٩٠ سورة", "icon": "📖", "reward_hasanat": 700, "unlock_rules": {"type": "count", "metric": "totalSurahsRead", "comparison": ">=", "value": 90}},
+    {"id": "month_8_achievement_2", "month_number": 8, "difficulty_rank": 2, "title_en": "Month Streak", "title_ar": "سلسلة شهر", "description_en": "Maintain a 30-day reading streak", "description_ar": "حافظ على سلسلة قراءة شهر كامل", "icon": "🔥", "reward_hasanat": 750, "unlock_rules": {"type": "streak", "metric": "currentStreak", "comparison": ">=", "value": 30}},
+    {"id": "month_8_achievement_3", "month_number": 8, "difficulty_rank": 3, "title_en": "2000 Dhikr", "title_ar": "٢٠٠٠ ذكر", "description_en": "Complete 2000 dhikr", "description_ar": "أكمل ٢٠٠٠ ذكر", "icon": "✨", "reward_hasanat": 700, "unlock_rules": {"type": "cumulative", "metric": "totalDhikr", "comparison": ">=", "value": 2000}},
+    {"id": "month_8_achievement_4", "month_number": 8, "difficulty_rank": 4, "title_en": "90 Unique Surahs", "title_ar": "٩٠ سورة مختلفة", "description_en": "Read 90 different surahs", "description_ar": "اقرأ ٩٠ سورة مختلفة", "icon": "📚", "reward_hasanat": 900, "unlock_rules": {"type": "count", "metric": "uniqueSurahsRead", "comparison": ">=", "value": 90}},
+    {"id": "month_8_achievement_5", "month_number": 8, "difficulty_rank": 5, "title_en": "230 Duas", "title_ar": "٢٣٠ دعاء", "description_en": "Recite 230 duas", "description_ar": "اتل ٢٣٠ دعاء", "icon": "🤲", "reward_hasanat": 800, "unlock_rules": {"type": "count", "metric": "totalDuas", "comparison": ">=", "value": 230}},
+    {"id": "month_8_achievement_6", "month_number": 8, "difficulty_rank": 6, "title_en": "65 Challenges", "title_ar": "٦٥ تحديًا", "description_en": "Complete 65 daily challenges", "description_ar": "أكمل ٦٥ تحديًا يوميًا", "icon": "🏆", "reward_hasanat": 900, "unlock_rules": {"type": "count", "metric": "challengesCompleted", "comparison": ">=", "value": 65}},
+    {"id": "month_8_achievement_7", "month_number": 8, "difficulty_rank": 7, "title_en": "10 Hour Reader", "title_ar": "قارئ ١٠ ساعات", "description_en": "Spend 600 minutes reading", "description_ar": "اقض ١٠ ساعات في القراءة", "icon": "⏱️", "reward_hasanat": 950, "unlock_rules": {"type": "cumulative", "metric": "totalReadingMinutes", "comparison": ">=", "value": 600}},
+    {"id": "month_8_achievement_8", "month_number": 8, "difficulty_rank": 8, "title_en": "Month 8 Master", "title_ar": "سيد الشهر الثامن", "description_en": "Complete all Month 8 goals", "description_ar": "أكمل جميع أهداف الشهر الثامن", "icon": "👑", "reward_hasanat": 1200, "unlock_rules": {"type": "composite", "operator": "AND", "conditions": [{"type": "count", "metric": "uniqueSurahsRead", "comparison": ">=", "value": 95}, {"type": "count", "metric": "totalDuas", "comparison": ">=", "value": 250}]}},
+
+    {"id": "month_9_achievement_1", "month_number": 9, "difficulty_rank": 1, "title_en": "114 Surahs", "title_ar": "١١٤ سورة", "description_en": "Read all 114 surahs at least once", "description_ar": "اقرأ جميع سور القرآن", "icon": "📖", "reward_hasanat": 800, "unlock_rules": {"type": "count", "metric": "totalSurahsRead", "comparison": ">=", "value": 114}},
+    {"id": "month_9_achievement_2", "month_number": 9, "difficulty_rank": 2, "title_en": "40 Day Streak", "title_ar": "سلسلة ٤٠ يومًا", "description_en": "Maintain a 40-day reading streak", "description_ar": "حافظ على سلسلة قراءة ٤٠ يومًا", "icon": "🔥", "reward_hasanat": 850, "unlock_rules": {"type": "streak", "metric": "currentStreak", "comparison": ">=", "value": 40}},
+    {"id": "month_9_achievement_3", "month_number": 9, "difficulty_rank": 3, "title_en": "3000 Dhikr", "title_ar": "٣٠٠٠ ذكر", "description_en": "Complete 3000 dhikr", "description_ar": "أكمل ٣٠٠٠ ذكر", "icon": "✨", "reward_hasanat": 800, "unlock_rules": {"type": "cumulative", "metric": "totalDhikr", "comparison": ">=", "value": 3000}},
+    {"id": "month_9_achievement_4", "month_number": 9, "difficulty_rank": 4, "title_en": "All Surahs", "title_ar": "جميع السور", "description_en": "Read all 114 unique surahs", "description_ar": "اقرأ جميع السور المختلفة", "icon": "📚", "reward_hasanat": 1000, "unlock_rules": {"type": "count", "metric": "uniqueSurahsRead", "comparison": ">=", "value": 114}},
+    {"id": "month_9_achievement_5", "month_number": 9, "difficulty_rank": 5, "title_en": "300 Duas", "title_ar": "٣٠٠ دعاء", "description_en": "Recite 300 duas", "description_ar": "اتل ٣٠٠ دعاء", "icon": "🤲", "reward_hasanat": 900, "unlock_rules": {"type": "count", "metric": "totalDuas", "comparison": ">=", "value": 300}},
+    {"id": "month_9_achievement_6", "month_number": 9, "difficulty_rank": 6, "title_en": "75 Challenges", "title_ar": "٧٥ تحديًا", "description_en": "Complete 75 daily challenges", "description_ar": "أكمل ٧٥ تحديًا يوميًا", "icon": "🏆", "reward_hasanat": 1000, "unlock_rules": {"type": "count", "metric": "challengesCompleted", "comparison": ">=", "value": 75}},
+    {"id": "month_9_achievement_7", "month_number": 9, "difficulty_rank": 7, "title_en": "15 Hour Reader", "title_ar": "قارئ ١٥ ساعة", "description_en": "Spend 900 minutes reading", "description_ar": "اقض ١٥ ساعة في القراءة", "icon": "⏱️", "reward_hasanat": 1050, "unlock_rules": {"type": "cumulative", "metric": "totalReadingMinutes", "comparison": ">=", "value": 900}},
+    {"id": "month_9_achievement_8", "month_number": 9, "difficulty_rank": 8, "title_en": "Month 9 Master", "title_ar": "سيد الشهر التاسع", "description_en": "Complete all Month 9 goals", "description_ar": "أكمل جميع أهداف الشهر التاسع", "icon": "👑", "reward_hasanat": 1300, "unlock_rules": {"type": "composite", "operator": "AND", "conditions": [{"type": "count", "metric": "uniqueSurahsRead", "comparison": ">=", "value": 114}, {"type": "streak", "metric": "currentStreak", "comparison": ">=", "value": 45}]}},
+
+    {"id": "month_10_achievement_1", "month_number": 10, "difficulty_rank": 1, "title_en": "150 Surahs", "title_ar": "١٥٠ سورة", "description_en": "Read 150 surahs total", "description_ar": "اقرأ ١٥٠ سورة إجمالاً", "icon": "📖", "reward_hasanat": 900, "unlock_rules": {"type": "count", "metric": "totalSurahsRead", "comparison": ">=", "value": 150}},
+    {"id": "month_10_achievement_2", "month_number": 10, "difficulty_rank": 2, "title_en": "50 Day Streak", "title_ar": "سلسلة ٥٠ يومًا", "description_en": "Maintain a 50-day reading streak", "description_ar": "حافظ على سلسلة قراءة ٥٠ يومًا", "icon": "🔥", "reward_hasanat": 950, "unlock_rules": {"type": "streak", "metric": "currentStreak", "comparison": ">=", "value": 50}},
+    {"id": "month_10_achievement_3", "month_number": 10, "difficulty_rank": 3, "title_en": "4000 Dhikr", "title_ar": "٤٠٠٠ ذكر", "description_en": "Complete 4000 dhikr", "description_ar": "أكمل ٤٠٠٠ ذكر", "icon": "✨", "reward_hasanat": 900, "unlock_rules": {"type": "cumulative", "metric": "totalDhikr", "comparison": ">=", "value": 4000}},
+    {"id": "month_10_achievement_4", "month_number": 10, "difficulty_rank": 4, "title_en": "500 Ayahs", "title_ar": "٥٠٠ آية", "description_en": "Read 500 ayahs", "description_ar": "اقرأ ٥٠٠ آية", "icon": "📚", "reward_hasanat": 1100, "unlock_rules": {"type": "count", "metric": "totalAyahsRead", "comparison": ">=", "value": 500}},
+    {"id": "month_10_achievement_5", "month_number": 10, "difficulty_rank": 5, "title_en": "400 Duas", "title_ar": "٤٠٠ دعاء", "description_en": "Recite 400 duas", "description_ar": "اتل ٤٠٠ دعاء", "icon": "🤲", "reward_hasanat": 1000, "unlock_rules": {"type": "count", "metric": "totalDuas", "comparison": ">=", "value": 400}},
+    {"id": "month_10_achievement_6", "month_number": 10, "difficulty_rank": 6, "title_en": "85 Challenges", "title_ar": "٨٥ تحديًا", "description_en": "Complete 85 daily challenges", "description_ar": "أكمل ٨٥ تحديًا يوميًا", "icon": "🏆", "reward_hasanat": 1100, "unlock_rules": {"type": "count", "metric": "challengesCompleted", "comparison": ">=", "value": 85}},
+    {"id": "month_10_achievement_7", "month_number": 10, "difficulty_rank": 7, "title_en": "20 Hour Reader", "title_ar": "قارئ ٢٠ ساعة", "description_en": "Spend 1200 minutes reading", "description_ar": "اقض ٢٠ ساعة في القراءة", "icon": "⏱️", "reward_hasanat": 1150, "unlock_rules": {"type": "cumulative", "metric": "totalReadingMinutes", "comparison": ">=", "value": 1200}},
+    {"id": "month_10_achievement_8", "month_number": 10, "difficulty_rank": 8, "title_en": "Month 10 Master", "title_ar": "سيد الشهر العاشر", "description_en": "Complete all Month 10 goals", "description_ar": "أكمل جميع أهداف الشهر العاشر", "icon": "👑", "reward_hasanat": 1400, "unlock_rules": {"type": "composite", "operator": "AND", "conditions": [{"type": "count", "metric": "totalSurahsRead", "comparison": ">=", "value": 200}, {"type": "cumulative", "metric": "totalDhikr", "comparison": ">=", "value": 5000}]}},
+
+    {"id": "month_11_achievement_1", "month_number": 11, "difficulty_rank": 1, "title_en": "200 Surahs", "title_ar": "٢٠٠ سورة", "description_en": "Read 200 surahs total", "description_ar": "اقرأ ٢٠٠ سورة إجمالاً", "icon": "📖", "reward_hasanat": 1000, "unlock_rules": {"type": "count", "metric": "totalSurahsRead", "comparison": ">=", "value": 200}},
+    {"id": "month_11_achievement_2", "month_number": 11, "difficulty_rank": 2, "title_en": "60 Day Streak", "title_ar": "سلسلة شهرين", "description_en": "Maintain a 60-day reading streak", "description_ar": "حافظ على سلسلة قراءة شهرين", "icon": "🔥", "reward_hasanat": 1050, "unlock_rules": {"type": "streak", "metric": "currentStreak", "comparison": ">=", "value": 60}},
+    {"id": "month_11_achievement_3", "month_number": 11, "difficulty_rank": 3, "title_en": "5000 Dhikr", "title_ar": "٥٠٠٠ ذكر", "description_en": "Complete 5000 dhikr", "description_ar": "أكمل ٥٠٠٠ ذكر", "icon": "✨", "reward_hasanat": 1000, "unlock_rules": {"type": "cumulative", "metric": "totalDhikr", "comparison": ">=", "value": 5000}},
+    {"id": "month_11_achievement_4", "month_number": 11, "difficulty_rank": 4, "title_en": "1000 Ayahs", "title_ar": "١٠٠٠ آية", "description_en": "Read 1000 ayahs", "description_ar": "اقرأ ١٠٠٠ آية", "icon": "📚", "reward_hasanat": 1200, "unlock_rules": {"type": "count", "metric": "totalAyahsRead", "comparison": ">=", "value": 1000}},
+    {"id": "month_11_achievement_5", "month_number": 11, "difficulty_rank": 5, "title_en": "500 Duas", "title_ar": "٥٠٠ دعاء", "description_en": "Recite 500 duas", "description_ar": "اتل ٥٠٠ دعاء", "icon": "🤲", "reward_hasanat": 1100, "unlock_rules": {"type": "count", "metric": "totalDuas", "comparison": ">=", "value": 500}},
+    {"id": "month_11_achievement_6", "month_number": 11, "difficulty_rank": 6, "title_en": "90 Challenges", "title_ar": "٩٠ تحديًا", "description_en": "Complete 90 daily challenges", "description_ar": "أكمل جميع التحديات اليومية", "icon": "🏆", "reward_hasanat": 1200, "unlock_rules": {"type": "count", "metric": "challengesCompleted", "comparison": ">=", "value": 90}},
+    {"id": "month_11_achievement_7", "month_number": 11, "difficulty_rank": 7, "title_en": "30 Hour Reader", "title_ar": "قارئ ٣٠ ساعة", "description_en": "Spend 1800 minutes reading", "description_ar": "اقض ٣٠ ساعة في القراءة", "icon": "⏱️", "reward_hasanat": 1250, "unlock_rules": {"type": "cumulative", "metric": "totalReadingMinutes", "comparison": ">=", "value": 1800}},
+    {"id": "month_11_achievement_8", "month_number": 11, "difficulty_rank": 8, "title_en": "Month 11 Master", "title_ar": "سيد الشهر الحادي عشر", "description_en": "Complete all Month 11 goals", "description_ar": "أكمل جميع أهداف الشهر الحادي عشر", "icon": "👑", "reward_hasanat": 1500, "unlock_rules": {"type": "composite", "operator": "AND", "conditions": [{"type": "count", "metric": "totalAyahsRead", "comparison": ">=", "value": 1500}, {"type": "streak", "metric": "currentStreak", "comparison": ">=", "value": 70}]}},
+
+    {"id": "month_12_achievement_1", "month_number": 12, "difficulty_rank": 1, "title_en": "300 Surahs", "title_ar": "٣٠٠ سورة", "description_en": "Read 300 surahs total", "description_ar": "اقرأ ٣٠٠ سورة إجمالاً", "icon": "📖", "reward_hasanat": 1200, "unlock_rules": {"type": "count", "metric": "totalSurahsRead", "comparison": ">=", "value": 300}},
+    {"id": "month_12_achievement_2", "month_number": 12, "difficulty_rank": 2, "title_en": "90 Day Streak", "title_ar": "سلسلة ٣ أشهر", "description_en": "Maintain a 90-day reading streak", "description_ar": "حافظ على سلسلة قراءة ٣ أشهر متتالية", "icon": "🔥", "reward_hasanat": 1500, "unlock_rules": {"type": "streak", "metric": "currentStreak", "comparison": ">=", "value": 90}},
+    {"id": "month_12_achievement_3", "month_number": 12, "difficulty_rank": 3, "title_en": "10000 Dhikr", "title_ar": "١٠٠٠٠ ذكر", "description_en": "Complete 10000 dhikr", "description_ar": "أكمل ١٠٠٠٠ ذكر", "icon": "✨", "reward_hasanat": 1300, "unlock_rules": {"type": "cumulative", "metric": "totalDhikr", "comparison": ">=", "value": 10000}},
+    {"id": "month_12_achievement_4", "month_number": 12, "difficulty_rank": 4, "title_en": "2000 Ayahs", "title_ar": "٢٠٠٠ آية", "description_en": "Read 2000 ayahs", "description_ar": "اقرأ ٢٠٠٠ آية", "icon": "📚", "reward_hasanat": 1400, "unlock_rules": {"type": "count", "metric": "totalAyahsRead", "comparison": ">=", "value": 2000}},
+    {"id": "month_12_achievement_5", "month_number": 12, "difficulty_rank": 5, "title_en": "1000 Duas", "title_ar": "١٠٠٠ دعاء", "description_en": "Recite 1000 duas", "description_ar": "اتل ١٠٠٠ دعاء", "icon": "🤲", "reward_hasanat": 1300, "unlock_rules": {"type": "count", "metric": "totalDuas", "comparison": ">=", "value": 1000}},
+    {"id": "month_12_achievement_6", "month_number": 12, "difficulty_rank": 6, "title_en": "100 Challenges", "title_ar": "١٠٠ تحديّ", "description_en": "Complete 100 daily challenges", "description_ar": "أكمل ١٠٠ تحديّ يومي", "icon": "🏆", "reward_hasanat": 1400, "unlock_rules": {"type": "count", "metric": "challengesCompleted", "comparison": ">=", "value": 100}},
+    {"id": "month_12_achievement_7", "month_number": 12, "difficulty_rank": 7, "title_en": "50 Hour Reader", "title_ar": "قارئ ٥٠ ساعة", "description_en": "Spend 3000 minutes reading", "description_ar": "اقض ٥٠ ساعة في القراءة", "icon": "⏱️", "reward_hasanat": 1500, "unlock_rules": {"type": "cumulative", "metric": "totalReadingMinutes", "comparison": ">=", "value": 3000}},
+    {"id": "month_12_achievement_8", "month_number": 12, "difficulty_rank": 8, "title_en": "Quran Champion", "title_ar": "بطل القرآن", "description_en": "Complete all achievements - You are a true Quran champion!", "description_ar": "أكمل جميع الإنجازات - أنت بطل القرآن الحقيقي!", "icon": "🏅", "reward_hasanat": 5000, "unlock_rules": {"type": "composite", "operator": "AND", "conditions": [{"type": "count", "metric": "totalSurahsRead", "comparison": ">=", "value": 500}, {"type": "cumulative", "metric": "totalDhikr", "comparison": ">=", "value": 15000}, {"type": "streak", "metric": "currentStreak", "comparison": ">=", "value": 100}]}}
   ]
 }

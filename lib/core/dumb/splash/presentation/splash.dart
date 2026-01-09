@@ -189,38 +189,38 @@ class _SplashScreenState extends State<SplashScreen>
                           ),
 
                           // 3. Floating Central Logo (The Seal)
-                          Opacity(
-                            opacity: _logoOpacity.value,
-                            child: Transform.scale(
-                              scale: _logoScale.value,
-                              child: Transform.translate(
-                                offset: Offset(0, -10 * _bookOpening.value),
-                                child: Container(
-                                  padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.2),
-                                        blurRadius: 20,
-                                        offset: const Offset(0, 10),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Image.asset(
-                                    'assets/images/logoo-removebg-preview.png',
-                                    height: 100,
-                                    width: 100,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
+                          // Opacity(
+                          //   opacity: _logoOpacity.value,
+                          //   child: Transform.scale(
+                          //     scale: _logoScale.value,
+                          //     child: Transform.translate(
+                          //       offset: Offset(0, -10 * _bookOpening.value),
+                          //       child: Container(
+                          //         padding: const EdgeInsets.all(12),
+                          //         decoration: BoxDecoration(
+                          //           shape: BoxShape.circle,
+                          //           boxShadow: [
+                          //             BoxShadow(
+                          //               color: Colors.black.withOpacity(0.2),
+                          //               blurRadius: 20,
+                          //               offset: const Offset(0, 10),
+                          //             ),
+                          //           ],
+                          //         ),
+                          //         child: Image.asset(
+                          //           'assets/images/logoo-removebg-preview.png',
+                          //           height: 100,
+                          //           width: 100,
+                          //         ),
+                          //       ),
+                          //     ),
+                          //   ),
+                          // ),
                         ],
                       ),
                     ),
 
-                    const SizedBox(height: 40),
+                    // const SizedBox(height: 40),
 
                     // --- Animated Text Section ---
                     Opacity(
