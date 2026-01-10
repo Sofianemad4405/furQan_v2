@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class Prefs {
@@ -139,12 +140,22 @@ class Prefs {
 
   String get arabicFont => _prefs.getString('arabic_font') ?? 'amiri';
 
-  // Animation settings
+  // Animation settings with live updates
+  static final ValueNotifier<bool> animationsNotifier = ValueNotifier<bool>(
+    true,
+  );
+
   Future<void> saveAnimationsEnabled(bool value) async {
     await _prefs.setBool('animations_enabled', value);
+    animationsNotifier.value = value; // Notify listeners immediately
   }
 
   bool get animationsEnabled => _prefs.getBool('animations_enabled') ?? true;
+
+  /// Initialize the animations notifier with the stored value
+  void initAnimationsNotifier() {
+    animationsNotifier.value = animationsEnabled;
+  }
 
   Future<void> saveLandingShown(bool value) async {
     await _prefs.setBool(_keyIsLandingShown, value);
