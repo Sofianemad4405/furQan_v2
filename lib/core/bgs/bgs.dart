@@ -1,31 +1,63 @@
 import 'package:flutter/material.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'dart:math' as math;
 
 enum BgMode { dark, light }
 
-class AnimatedBackground extends StatelessWidget {
+/// Animated background that responds to animation toggle in real-time
+class AnimatedBackground extends StatefulWidget {
   const AnimatedBackground({super.key});
+
+  @override
+  State<AnimatedBackground> createState() => _AnimatedBackgroundState();
+}
+
+class _AnimatedBackgroundState extends State<AnimatedBackground> {
+  late bool _animationsEnabled;
+
+  @override
+  void initState() {
+    super.initState();
+    _animationsEnabled = Prefs.animationsNotifier.value;
+    Prefs.animationsNotifier.addListener(_onAnimationToggle);
+  }
+
+  @override
+  void dispose() {
+    Prefs.animationsNotifier.removeListener(_onAnimationToggle);
+    super.dispose();
+  }
+
+  void _onAnimationToggle() {
+    if (mounted) {
+      setState(() {
+        _animationsEnabled = Prefs.animationsNotifier.value;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final prefs = sl<Prefs>();
-    final animationsEnabled = prefs.animationsEnabled;
     return AnimatedSwitcher(
-      key: ValueKey(isDark),
+      key: ValueKey('$isDark-$_animationsEnabled'),
       duration: const Duration(milliseconds: 300),
       child: isDark
-          ? _ShootingStars(animate: animationsEnabled)
-          : _FloatingParticles(animate: animationsEnabled),
+          ? _ShootingStars(
+              key: ValueKey(_animationsEnabled),
+              animate: _animationsEnabled,
+            )
+          : _FloatingParticles(
+              key: ValueKey(_animationsEnabled),
+              animate: _animationsEnabled,
+            ),
     );
   }
 }
 
 // --- Dark Mode: Shooting Stars ---
 class _ShootingStars extends StatefulWidget {
-  const _ShootingStars({required this.animate});
+  const _ShootingStars({super.key, required this.animate});
   final bool animate;
 
   @override
@@ -47,19 +79,34 @@ class _ShootingStarsState extends State<_ShootingStars>
     }
 
     if (widget.animate) {
-      _controller =
-          AnimationController(
-              vsync: this,
-              duration: const Duration(seconds: 10),
-            )
-            ..addListener(() {
-              setState(() {
-                for (var star in _stars) {
-                  star.update();
-                }
-              });
-            })
-            ..repeat();
+      _startAnimation();
+    }
+  }
+
+  void _startAnimation() {
+    _controller =
+        AnimationController(vsync: this, duration: const Duration(seconds: 10))
+          ..addListener(() {
+            setState(() {
+              for (var star in _stars) {
+                star.update();
+              }
+            });
+          })
+          ..repeat();
+  }
+
+  @override
+  void didUpdateWidget(_ShootingStars oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.animate != oldWidget.animate) {
+      if (widget.animate) {
+        _startAnimation();
+      } else {
+        _controller?.stop();
+        _controller?.dispose();
+        _controller = null;
+      }
     }
   }
 
@@ -173,19 +220,34 @@ class _FloatingParticlesState extends State<_FloatingParticles>
     }
 
     if (widget.animate) {
-      _controller =
-          AnimationController(
-              vsync: this,
-              duration: const Duration(seconds: 20),
-            )
-            ..addListener(() {
-              setState(() {
-                for (var p in _particles) {
-                  p.update();
-                }
-              });
-            })
-            ..repeat();
+      _startAnimation();
+    }
+  }
+
+  void _startAnimation() {
+    _controller =
+        AnimationController(vsync: this, duration: const Duration(seconds: 20))
+          ..addListener(() {
+            setState(() {
+              for (var p in _particles) {
+                p.update();
+              }
+            });
+          })
+          ..repeat();
+  }
+
+  @override
+  void didUpdateWidget(_FloatingParticles oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.animate != oldWidget.animate) {
+      if (widget.animate) {
+        _startAnimation();
+      } else {
+        _controller?.stop();
+        _controller?.dispose();
+        _controller = null;
+      }
     }
   }
 

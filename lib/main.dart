@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:furqan/app/furqan.dart';
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_cubit.dart';
 import 'package:furqan/core/dumb/stats/presentation/cubit/stats_cubit.dart';
@@ -34,6 +35,9 @@ Future<void> main() async {
 
   await init();
   await setupLocator();
+
+  // Initialize animation notifier with stored preference value
+  sl<Prefs>().initAnimationsNotifier();
 
   // Initialize Hadith database (runs only on first launch)
   // This will import all hadith JSON files into SQLite

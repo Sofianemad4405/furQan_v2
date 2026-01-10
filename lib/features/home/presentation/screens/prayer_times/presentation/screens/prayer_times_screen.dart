@@ -689,6 +689,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       label: Text(
                         'prayer_enable_location_button'.tr(),
                         style: const TextStyle(
+                          fontFamily: "IBM Plex Sans Arabic",
                           fontWeight: FontWeight.w600,
                           fontSize: 14,
                         ),

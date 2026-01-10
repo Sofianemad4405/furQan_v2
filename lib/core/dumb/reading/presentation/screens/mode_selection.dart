@@ -45,121 +45,126 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       extendBody: true,
+      extendBodyBehindAppBar: true,
       body: Stack(
         children: [
           const Positioned.fill(child: AnimatedBackground()),
-          BlocBuilder<ReadingCubit, ReadingState>(
-            builder: (context, state) {
-              if (state.status == ReadingStatus.loading) {
-                return const Center(
-                  child: CircularProgressIndicator(color: Color(0xFF059669)),
-                );
-              }
+          Positioned.fill(
+            child: BlocBuilder<ReadingCubit, ReadingState>(
+              builder: (context, state) {
+                if (state.status == ReadingStatus.loading) {
+                  return const Center(
+                    child: CircularProgressIndicator(color: Color(0xFF059669)),
+                  );
+                }
 
-              if (state.status == ReadingStatus.error) {
-                log("error ${state.errorMessage}");
-                return Center(
-                  child: Text(
-                    'Error: ${state.errorMessage}',
-                    style: TextStyle(
-                      color: isDark ? Colors.white : Colors.black,
+                if (state.status == ReadingStatus.error) {
+                  log("error ${state.errorMessage}");
+                  return Center(
+                    child: Text(
+                      'Error: ${state.errorMessage}',
+                      style: TextStyle(
+                        color: isDark ? Colors.white : Colors.black,
+                      ),
+                    ),
+                  );
+                }
+
+                if (state.status != ReadingStatus.loaded ||
+                    state.surah == null) {
+                  return const SizedBox.expand();
+                }
+
+                // final surah = state.surah!; // No longer needed directly here
+
+                return SafeArea(
+                  child: SingleChildScrollView(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 24.0),
+                      child: Column(
+                        children: [
+                          const SizedBox(height: 60),
+
+                          // Question prompt
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 24),
+                            child: Column(
+                              children: [
+                                Text(
+                                  'reading_mode_question'.tr(),
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w500,
+                                    color: isDark
+                                        ? Colors.grey[400]
+                                        : Colors.grey[700],
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  widget.surahName,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 32,
+                                    fontWeight: FontWeight.bold,
+                                    color: isDark ? Colors.white : Colors.black,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          const SizedBox(height: 48),
+
+                          // Centered mode cards
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 24),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                _buildModeCard(
+                                  context: context,
+                                  mode: ModeType.reading,
+                                  title: 'reading_reading_mode'.tr(),
+                                  subtitle: 'reading_mode_read_subtitle'.tr(),
+                                  icon: Icons.menu_book_rounded,
+                                  highlight: false,
+                                  isDark: isDark,
+                                ),
+                                const SizedBox(height: 16),
+                                _buildModeCard(
+                                  context: context,
+                                  mode: ModeType.listening,
+                                  title: 'reading_listening_mode'.tr(),
+                                  subtitle: 'reading_mode_listen_subtitle'.tr(),
+                                  icon: Icons.headphones_rounded,
+                                  highlight: false,
+                                  isDark: isDark,
+                                ),
+                                const SizedBox(height: 16),
+                                _buildModeCard(
+                                  context: context,
+                                  mode: ModeType.pages,
+                                  title: 'reading_pages_mode'.tr(),
+                                  subtitle: 'reading_mode_pages_subtitle'.tr(),
+                                  icon: Icons.auto_stories_rounded,
+                                  highlight: false,
+                                  isDark: isDark,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 40),
+                        ],
+                      ),
                     ),
                   ),
                 );
-              }
-
-              if (state.status != ReadingStatus.loaded || state.surah == null) {
-                return const SizedBox.shrink();
-              }
-
-              // final surah = state.surah!; // No longer needed directly here
-
-              return SafeArea(
-                child: SingleChildScrollView(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 24.0),
-                    child: Column(
-                      children: [
-                        const SizedBox(height: 60),
-
-                        // Question prompt
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 24),
-                          child: Column(
-                            children: [
-                              Text(
-                                'reading_mode_question'.tr(),
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.w500,
-                                  color: isDark
-                                      ? Colors.grey[400]
-                                      : Colors.grey[700],
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                widget.surahName,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 32,
-                                  fontWeight: FontWeight.bold,
-                                  color: isDark ? Colors.white : Colors.black,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        const SizedBox(height: 48),
-
-                        // Centered mode cards
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 24),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              _buildModeCard(
-                                context: context,
-                                mode: ModeType.reading,
-                                title: 'reading_reading_mode'.tr(),
-                                subtitle: 'reading_mode_read_subtitle'.tr(),
-                                icon: Icons.menu_book_rounded,
-                                highlight: false,
-                                isDark: isDark,
-                              ),
-                              const SizedBox(height: 16),
-                              _buildModeCard(
-                                context: context,
-                                mode: ModeType.listening,
-                                title: 'reading_listening_mode'.tr(),
-                                subtitle: 'reading_mode_listen_subtitle'.tr(),
-                                icon: Icons.headphones_rounded,
-                                highlight: false,
-                                isDark: isDark,
-                              ),
-                              const SizedBox(height: 16),
-                              _buildModeCard(
-                                context: context,
-                                mode: ModeType.pages,
-                                title: 'reading_pages_mode'.tr(),
-                                subtitle: 'reading_mode_pages_subtitle'.tr(),
-                                icon: Icons.auto_stories_rounded,
-                                highlight: false,
-                                isDark: isDark,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 40),
-                      ],
-                    ),
-                  ),
-                ),
-              );
-            },
+              },
+            ),
           ),
 
           // Floating back button
