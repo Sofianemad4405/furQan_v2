@@ -10,87 +10,137 @@ import 'package:furqan/core/dumb/reading/domain/entities/verse.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-/// Islamic geometric pattern painter for background decoration
+import 'package:easy_localization/easy_localization.dart';
+
+/// Enhanced Islamic geometric pattern painter with crescent moon and stars
 class IslamicPatternPainter extends CustomPainter {
-  final Color color;
+  final Color primaryColor;
+  final Color secondaryColor;
   final double opacity;
+  final bool isArabic;
 
   IslamicPatternPainter({
-    this.color = const Color(0xFFD4AF37),
-    this.opacity = 0.08,
+    this.primaryColor = const Color(0xFFD4AF37),
+    this.secondaryColor = const Color(0xFFFFE4B5),
+    this.opacity = 0.1,
+    this.isArabic = true,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = color.withOpacity(opacity)
+      ..color = primaryColor.withValues(alpha: opacity)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.0;
 
     final fillPaint = Paint()
-      ..color = color.withOpacity(opacity * 0.3)
+      ..color = primaryColor.withValues(alpha: opacity * 0.4)
       ..style = PaintingStyle.fill;
 
-    // Draw 8-pointed stars (Islamic pattern)
+    // Draw a decorative border frame
+    _drawDecorativeFrame(canvas, size, paint);
+
+    // Draw ornate corner decorations
+    _drawCornerOrnaments(canvas, size, paint, fillPaint);
+
+    // Draw 8-pointed Islamic stars at strategic positions
     _drawEightPointedStar(
       canvas,
-      Offset(size.width * 0.1, size.height * 0.15),
-      25,
+      Offset(size.width * 0.08, size.height * 0.12),
+      18,
       paint,
       fillPaint,
     );
     _drawEightPointedStar(
       canvas,
-      Offset(size.width * 0.9, size.height * 0.1),
-      30,
+      Offset(size.width * 0.92, size.height * 0.08),
+      22,
       paint,
       fillPaint,
     );
     _drawEightPointedStar(
       canvas,
-      Offset(size.width * 0.85, size.height * 0.85),
-      35,
-      paint,
-      fillPaint,
-    );
-    _drawEightPointedStar(
-      canvas,
-      Offset(size.width * 0.15, size.height * 0.9),
-      28,
-      paint,
-      fillPaint,
-    );
-    _drawEightPointedStar(
-      canvas,
-      Offset(size.width * 0.5, size.height * 0.05),
+      Offset(size.width * 0.88, size.height * 0.92),
       20,
       paint,
       fillPaint,
     );
     _drawEightPointedStar(
       canvas,
-      Offset(size.width * 0.5, size.height * 0.95),
-      22,
+      Offset(size.width * 0.12, size.height * 0.88),
+      24,
       paint,
       fillPaint,
     );
 
-    // Draw circular geometric patterns
-    _drawGeometricCircle(
+    // Draw crescent moons in corners for Arabic mode
+    if (isArabic) {
+      _drawCrescentMoon(
+        canvas,
+        Offset(size.width * 0.15, size.height * 0.18),
+        12,
+        paint,
+      );
+      _drawCrescentMoon(
+        canvas,
+        Offset(size.width * 0.85, size.height * 0.82),
+        14,
+        paint,
+      );
+    }
+
+    // Draw geometric circles (Rosettes)
+    _drawGeometricRosette(
       canvas,
-      Offset(size.width * 0.05, size.height * 0.5),
-      40,
+      Offset(size.width * 0.5, size.height * 0.06),
+      15,
       paint,
     );
-    _drawGeometricCircle(
+    _drawGeometricRosette(
       canvas,
-      Offset(size.width * 0.95, size.height * 0.5),
-      45,
+      Offset(size.width * 0.5, size.height * 0.94),
+      15,
       paint,
     );
 
-    // Draw corner arabesque curves
-    _drawCornerArabesque(canvas, size, paint);
+    // Side decorations (Lotus petals)
+    _drawSideFloral(
+      canvas,
+      Offset(0, size.height * 0.5),
+      size,
+      paint,
+      fillPaint,
+      isLeft: true,
+    );
+    _drawSideFloral(
+      canvas,
+      Offset(size.width, size.height * 0.5),
+      size,
+      paint,
+      fillPaint,
+      isLeft: false,
+    );
+  }
+
+  void _drawDecorativeFrame(Canvas canvas, Size size, Paint paint) {
+    const margin = 8.0;
+    final rect = Rect.fromLTWH(
+      margin,
+      margin,
+      size.width - margin * 2,
+      size.height - margin * 2,
+    );
+
+    // Outer double line frame
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, const Radius.circular(16)),
+      paint,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect.deflate(4), const Radius.circular(14)),
+      paint..strokeWidth = 0.5,
+    );
+    paint.strokeWidth = 1.0; // Reset
   }
 
   void _drawEightPointedStar(
@@ -102,7 +152,7 @@ class IslamicPatternPainter extends CustomPainter {
   ) {
     final path = Path();
     const points = 8;
-    const innerRatio = 0.5;
+    const innerRatio = 0.45;
 
     for (int i = 0; i < points * 2; i++) {
       final angle = (i * math.pi / points) - math.pi / 2;
@@ -120,73 +170,235 @@ class IslamicPatternPainter extends CustomPainter {
 
     canvas.drawPath(path, fillPaint);
     canvas.drawPath(path, strokePaint);
+
+    // Inner star detail
+    final innerPath = Path();
+    for (int i = 0; i < points * 2; i++) {
+      final angle = (i * math.pi / points) - math.pi / 2 + math.pi / 8;
+      final r = i.isEven ? radius * 0.5 : radius * 0.25;
+      final x = center.dx + r * math.cos(angle);
+      final y = center.dy + r * math.sin(angle);
+
+      if (i == 0) {
+        innerPath.moveTo(x, y);
+      } else {
+        innerPath.lineTo(x, y);
+      }
+    }
+    innerPath.close();
+    canvas.drawPath(innerPath, strokePaint);
   }
 
-  void _drawGeometricCircle(
+  void _drawCrescentMoon(
     Canvas canvas,
     Offset center,
     double radius,
     Paint paint,
   ) {
-    // Outer circle
-    canvas.drawCircle(center, radius, paint);
-    // Inner decorative circles
-    canvas.drawCircle(center, radius * 0.7, paint);
-    canvas.drawCircle(center, radius * 0.4, paint);
+    final rect = Rect.fromCircle(center: center, radius: radius);
+    canvas.drawArc(rect, -math.pi / 4, math.pi * 1.5, false, paint);
 
-    // Cross lines
-    for (int i = 0; i < 8; i++) {
-      final angle = i * math.pi / 4;
-      final startX = center.dx + radius * 0.3 * math.cos(angle);
-      final startY = center.dy + radius * 0.3 * math.sin(angle);
-      final endX = center.dx + radius * math.cos(angle);
-      final endY = center.dy + radius * math.sin(angle);
-      canvas.drawLine(Offset(startX, startY), Offset(endX, endY), paint);
+    final innerRect = Rect.fromCircle(
+      center: Offset(center.dx + radius * 0.4, center.dy - radius * 0.1),
+      radius: radius * 0.8,
+    );
+
+    // Simple line-based crescent
+    canvas.drawArc(innerRect, -math.pi / 4, math.pi * 1.5, false, paint);
+  }
+
+  void _drawGeometricRosette(
+    Canvas canvas,
+    Offset center,
+    double radius,
+    Paint paint,
+  ) {
+    canvas.drawCircle(center, radius, paint);
+    canvas.drawCircle(center, radius * 0.6, paint);
+
+    for (int i = 0; i < 6; i++) {
+      final angle = i * math.pi / 3;
+      final x = center.dx + radius * 0.8 * math.cos(angle);
+      final y = center.dy + radius * 0.8 * math.sin(angle);
+      canvas.drawCircle(Offset(x, y), radius * 0.2, paint);
     }
   }
 
-  void _drawCornerArabesque(Canvas canvas, Size size, Paint paint) {
-    // Top-left corner curve
-    final topLeftPath = Path()
-      ..moveTo(0, 40)
-      ..quadraticBezierTo(20, 20, 40, 0);
-    canvas.drawPath(topLeftPath, paint);
+  void _drawCornerOrnaments(
+    Canvas canvas,
+    Size size,
+    Paint paint,
+    Paint fillPaint,
+  ) {
+    final cornerSize = size.width * 0.18;
 
-    // Top-right corner curve
-    final topRightPath = Path()
-      ..moveTo(size.width - 40, 0)
-      ..quadraticBezierTo(size.width - 20, 20, size.width, 40);
-    canvas.drawPath(topRightPath, paint);
+    // Top-left
+    _drawArabesqueCorner(canvas, Offset.zero, cornerSize, paint, topLeft: true);
+    // Top-right
+    _drawArabesqueCorner(
+      canvas,
+      Offset(size.width, 0),
+      cornerSize,
+      paint,
+      topRight: true,
+    );
+    // Bottom-left
+    _drawArabesqueCorner(
+      canvas,
+      Offset(0, size.height),
+      cornerSize,
+      paint,
+      bottomLeft: true,
+    );
+    // Bottom-right
+    _drawArabesqueCorner(
+      canvas,
+      Offset(size.width, size.height),
+      cornerSize,
+      paint,
+      bottomRight: true,
+    );
+  }
 
-    // Bottom-left corner curve
-    final bottomLeftPath = Path()
-      ..moveTo(0, size.height - 40)
-      ..quadraticBezierTo(20, size.height - 20, 40, size.height);
-    canvas.drawPath(bottomLeftPath, paint);
+  void _drawArabesqueCorner(
+    Canvas canvas,
+    Offset corner,
+    double size,
+    Paint paint, {
+    bool topLeft = false,
+    bool topRight = false,
+    bool bottomLeft = false,
+    bool bottomRight = false,
+  }) {
+    final path = Path();
 
-    // Bottom-right corner curve
-    final bottomRightPath = Path()
-      ..moveTo(size.width - 40, size.height)
-      ..quadraticBezierTo(
-        size.width - 20,
-        size.height - 20,
-        size.width,
-        size.height - 40,
+    if (topLeft) {
+      path.moveTo(0, size);
+      path.cubicTo(size * 0.2, size * 0.8, size * 0.8, size * 0.2, size, 0);
+      path.moveTo(0, size * 0.6);
+      path.cubicTo(
+        size * 0.1,
+        size * 0.5,
+        size * 0.5,
+        size * 0.1,
+        size * 0.6,
+        0,
       );
-    canvas.drawPath(bottomRightPath, paint);
+      canvas.drawCircle(Offset(size * 0.3, size * 0.3), 1.5, paint);
+    } else if (topRight) {
+      path.moveTo(corner.dx - size, 0);
+      path.cubicTo(
+        corner.dx - size * 0.8,
+        size * 0.2,
+        corner.dx - size * 0.2,
+        size * 0.8,
+        corner.dx,
+        size,
+      );
+      path.moveTo(corner.dx - size * 0.6, 0);
+      path.cubicTo(
+        corner.dx - size * 0.5,
+        size * 0.1,
+        corner.dx - size * 0.1,
+        size * 0.5,
+        corner.dx,
+        size * 0.6,
+      );
+      canvas.drawCircle(Offset(corner.dx - size * 0.3, size * 0.3), 1.5, paint);
+    } else if (bottomLeft) {
+      path.moveTo(size, corner.dy);
+      path.cubicTo(
+        size * 0.8,
+        corner.dy - size * 0.2,
+        size * 0.2,
+        corner.dy - size * 0.8,
+        0,
+        corner.dy - size,
+      );
+      path.moveTo(size * 0.6, corner.dy);
+      path.cubicTo(
+        size * 0.5,
+        corner.dy - size * 0.1,
+        size * 0.1,
+        corner.dy - size * 0.5,
+        0,
+        corner.dy - size * 0.6,
+      );
+      canvas.drawCircle(Offset(size * 0.3, corner.dy - size * 0.3), 1.5, paint);
+    } else if (bottomRight) {
+      path.moveTo(corner.dx, corner.dy - size);
+      path.cubicTo(
+        corner.dx - size * 0.2,
+        corner.dy - size * 0.8,
+        corner.dx - size * 0.8,
+        corner.dy - size * 0.2,
+        corner.dx - size,
+        corner.dy,
+      );
+      path.moveTo(corner.dx, corner.dy - size * 0.6);
+      path.cubicTo(
+        corner.dx - size * 0.1,
+        corner.dy - size * 0.5,
+        corner.dx - size * 0.5,
+        corner.dy - size * 0.1,
+        corner.dx - size * 0.6,
+        corner.dy,
+      );
+      canvas.drawCircle(
+        Offset(corner.dx - size * 0.3, corner.dy - size * 0.3),
+        1.5,
+        paint,
+      );
+    }
+
+    canvas.drawPath(path, paint);
+  }
+
+  void _drawSideFloral(
+    Canvas canvas,
+    Offset center,
+    Size size,
+    Paint paint,
+    Paint fillPaint, {
+    required bool isLeft,
+  }) {
+    final radius = size.width * 0.08;
+    final xOffset = isLeft ? radius * 0.5 : -radius * 0.5;
+
+    // Draw lotus-like petals
+    for (int i = 0; i < 5; i++) {
+      final angle = (i - 2) * math.pi / 8;
+      final petalPath = Path();
+      final petalX =
+          center.dx +
+          xOffset +
+          (isLeft ? 1 : -1) * radius * 0.3 * math.cos(angle);
+      final petalY = center.dy + radius * 0.8 * math.sin(angle);
+
+      petalPath.moveTo(center.dx + xOffset, center.dy);
+      petalPath.quadraticBezierTo(
+        center.dx + xOffset + (isLeft ? 1 : -1) * radius * 0.5,
+        petalY,
+        petalX,
+        petalY,
+      );
+
+      canvas.drawPath(petalPath, paint);
+    }
   }
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// A beautifully designed Islamic verse card that can be shared as an image
+/// A beautifully designed Islamic verse card with locale-aware styling
 class ShareableVerseCard extends StatelessWidget {
   final Verse verse;
   final Surah surah;
   final int displayVerseNumber;
   final bool isBasmala;
   final GlobalKey repaintBoundaryKey;
+  final bool isArabic;
 
   const ShareableVerseCard({
     super.key,
@@ -195,198 +407,321 @@ class ShareableVerseCard extends StatelessWidget {
     required this.displayVerseNumber,
     required this.repaintBoundaryKey,
     this.isBasmala = false,
+    this.isArabic = true,
   });
 
   @override
   Widget build(BuildContext context) {
     return RepaintBoundary(
       key: repaintBoundaryKey,
-      child: Container(
-        width: 340,
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF0A2E2E), // Dark teal
-              Color(0xFF0F3D3E), // Deep teal
-              Color(0xFF134E4E), // Medium teal
-            ],
-          ),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: const Color(0xFFD4AF37).withOpacity(0.4),
-            width: 1.5,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.4),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-            ),
-          ],
+      child: isArabic ? _buildArabicCard() : _buildEnglishCard(),
+    );
+  }
+
+  /// Arabic-style card with rich Islamic decorations
+  Widget _buildArabicCard() {
+    return Container(
+      width: 320,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF0D2818), Color(0xFF1A4D2E), Color(0xFF0D2818)],
+          stops: [0.0, 0.5, 1.0],
         ),
-        child: Stack(
-          children: [
-            // Islamic pattern background
-            Positioned.fill(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(18),
-                child: CustomPaint(
-                  painter: IslamicPatternPainter(
-                    color: const Color(0xFFD4AF37),
-                    opacity: 0.06,
-                  ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFD4AF37), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFFD4AF37).withValues(alpha: 0.2),
+            blurRadius: 15,
+            spreadRadius: 1,
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: CustomPaint(
+                painter: IslamicPatternPainter(
+                  primaryColor: const Color(0xFFD4AF37),
+                  opacity: 0.1,
+                  isArabic: true,
                 ),
               ),
             ),
-            // Main content
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Top ornament
-                _buildOrnament(),
-                const SizedBox(height: 12),
-
-                // Unified content block
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 20,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.03),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: const Color(0xFFD4AF37).withOpacity(0.2),
-                      width: 1,
-                    ),
-                  ),
-                  child: Column(
-                    children: [
-                      // Surah name with verse number - compact header
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          // Gold star
-                          const Icon(
-                            Icons.auto_awesome,
-                            color: Color(0xFFD4AF37),
-                            size: 12,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            isBasmala
-                                ? 'بِسْمِ اللَّهِ'
-                                : 'سورة ${surah.name} • آية ${_toArabicNumber(displayVerseNumber)}',
-                            style: const TextStyle(
-                              color: Color(0xFFD4AF37),
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              fontFamily: 'Amiri',
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          const Icon(
-                            Icons.auto_awesome,
-                            color: Color(0xFFD4AF37),
-                            size: 12,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Arabic verse text
-                      Text(
-                        verse.text,
-                        textAlign: TextAlign.center,
-                        textDirection: TextDirection.rtl,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontFamily: 'Amiri',
-                          height: 1.7,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-
-                      // Translation (if available)
-                      if (verse.translation.isNotEmpty) ...[
-                        const SizedBox(height: 14),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 10,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withOpacity(0.15),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            verse.translation,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Colors.white.withOpacity(0.85),
-                              fontSize: 12,
-                              height: 1.5,
-                              fontStyle: FontStyle.italic,
-                            ),
-                          ),
-                        ),
-                      ],
+          ),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildArabicHeader(),
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.white.withValues(alpha: 0.06),
+                      Colors.white.withValues(alpha: 0.02),
+                      Colors.white.withValues(alpha: 0.06),
                     ],
                   ),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: const Color(0xFFD4AF37).withValues(alpha: 0.3),
+                    width: 1,
+                  ),
                 ),
-
-                const SizedBox(height: 12),
-                // Bottom ornament
-                _buildOrnament(),
-
-                const SizedBox(height: 10),
-                // App branding - subtle
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                child: Column(
                   children: [
-                    Container(
-                      width: 4,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.white.withOpacity(0.3),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
+                    _buildSurahInfoArabic(),
+                    const SizedBox(height: 12),
+                    _buildGoldenDivider(),
+                    const SizedBox(height: 12),
                     Text(
-                      'FurQan',
-                      style: TextStyle(
-                        color: Colors.white.withOpacity(0.4),
-                        fontSize: 10,
+                      verse.text,
+                      textAlign: TextAlign.center,
+                      textDirection: ui.TextDirection.rtl,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontFamily: 'Amiri',
+                        height: 1.8,
                         fontWeight: FontWeight.w500,
-                        letterSpacing: 2,
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Container(
-                      width: 4,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.white.withOpacity(0.3),
+                    if (verse.translation.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      _buildGoldenDivider(),
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: const Color(
+                              0xFFD4AF37,
+                            ).withValues(alpha: 0.15),
+                          ),
+                        ),
+                        child: Text(
+                          verse.translation,
+                          textAlign: TextAlign.center,
+                          textDirection: ui.TextDirection.rtl,
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.8),
+                            fontSize: 12,
+                            height: 1.6,
+                            fontFamily: 'Amiri',
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
-              ],
-            ),
-          ],
-        ),
+              ),
+              const SizedBox(height: 12),
+              _buildBottomOrnament(),
+              const SizedBox(height: 10),
+              _buildBranding(),
+            ],
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildOrnament() {
+  /// English-style card with elegant touches
+  Widget _buildEnglishCard() {
+    return Container(
+      width: 320,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF1A1A2E), Color(0xFF16213E), Color(0xFF0F0F1A)],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: const Color(0xFFE8D5B7).withValues(alpha: 0.4),
+          width: 1.2,
+        ),
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: CustomPaint(
+                painter: IslamicPatternPainter(
+                  primaryColor: const Color(0xFFE8D5B7),
+                  opacity: 0.05,
+                  isArabic: false,
+                ),
+              ),
+            ),
+          ),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildEnglishHeader(),
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.04),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: const Color(0xFFE8D5B7).withValues(alpha: 0.2),
+                    width: 1,
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    _buildSurahInfoEnglish(),
+                    const SizedBox(height: 12),
+                    _buildElegantDivider(),
+                    const SizedBox(height: 12),
+                    Text(
+                      verse.text,
+                      textAlign: TextAlign.center,
+                      textDirection: ui.TextDirection.rtl,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontFamily: 'Amiri',
+                        height: 1.8,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    if (verse.translation.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      _buildElegantDivider(),
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: const Color(
+                            0xFF4A90A4,
+                          ).withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          verse.translation,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.85),
+                            fontSize: 13,
+                            height: 1.6,
+                            fontStyle: FontStyle.italic,
+                            fontFamily: 'Georgia',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              _buildElegantBottomOrnament(),
+              const SizedBox(height: 10),
+              _buildBranding(),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ============ Arabic Card Components ============
+
+  Widget _buildArabicHeader() {
+    return Column(
+      children: [
+        // Crescent and star decoration
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _buildMiniStar(),
+            const SizedBox(width: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: const Color(0xFFD4AF37).withValues(alpha: 0.6),
+                  width: 1,
+                ),
+                borderRadius: BorderRadius.circular(30),
+              ),
+              child: Text(
+                isBasmala
+                    ? 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ'
+                    : '﴿ القرآن الكريم ﴾',
+                style: const TextStyle(
+                  color: Color(0xFFD4AF37),
+                  fontSize: 14,
+                  fontFamily: 'Amiri',
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            _buildMiniStar(),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSurahInfoArabic() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      decoration: BoxDecoration(
+        color: const Color(0xFFD4AF37).withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: const Color(0xFFD4AF37).withValues(alpha: 0.3),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.star_border, color: Color(0xFFD4AF37), size: 12),
+          const SizedBox(width: 8),
+          Text(
+            isBasmala
+                ? 'card_basmala_text'.tr()
+                : 'card_surah_info'.tr(
+                    namedArgs: {
+                      'name': surah.name,
+                      'number': _toArabicNumber(displayVerseNumber),
+                    },
+                  ),
+            style: const TextStyle(
+              color: Color(0xFFD4AF37),
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              fontFamily: 'Amiri',
+            ),
+          ),
+          const SizedBox(width: 8),
+          const Icon(Icons.star_border, color: Color(0xFFD4AF37), size: 12),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGoldenDivider() {
     return Row(
       children: [
         Expanded(
@@ -396,34 +731,177 @@ class ShareableVerseCard extends StatelessWidget {
               gradient: LinearGradient(
                 colors: [
                   Colors.transparent,
-                  const Color(0xFFD4AF37).withOpacity(0.6),
+                  const Color(0xFFD4AF37).withValues(alpha: 0.6),
                 ],
               ),
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 8),
+          child: const Icon(Icons.circle, color: Color(0xFFD4AF37), size: 4),
+        ),
+        Expanded(
           child: Container(
-            width: 8,
-            height: 8,
+            height: 1,
             decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: const Color(0xFFD4AF37).withOpacity(0.6),
-                width: 1,
+              gradient: LinearGradient(
+                colors: [
+                  const Color(0xFFD4AF37).withValues(alpha: 0.6),
+                  Colors.transparent,
+                ],
               ),
             ),
-            child: Center(
-              child: Container(
-                width: 3,
-                height: 3,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Color(0xFFD4AF37),
-                ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBottomOrnament() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Expanded(child: _buildHorizontalOrnateLine(isLeft: true)),
+        const SizedBox(width: 10),
+        _buildMiniStar(),
+        const SizedBox(width: 10),
+        Expanded(child: _buildHorizontalOrnateLine(isLeft: false)),
+      ],
+    );
+  }
+
+  Widget _buildHorizontalOrnateLine({required bool isLeft}) {
+    return Container(
+      height: 1,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: isLeft
+              ? [
+                  Colors.transparent,
+                  const Color(0xFFD4AF37).withValues(alpha: 0.6),
+                ]
+              : [
+                  const Color(0xFFD4AF37).withValues(alpha: 0.6),
+                  Colors.transparent,
+                ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMiniStar() {
+    return const Icon(Icons.auto_awesome, color: Color(0xFFD4AF37), size: 10);
+  }
+
+  // ============ English Card Components ============
+
+  Widget _buildEnglishHeader() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Expanded(
+          child: Container(
+            height: 1,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Colors.transparent,
+                  const Color(0xFFE8D5B7).withValues(alpha: 0.4),
+                ],
               ),
             ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: const Color(0xFFE8D5B7).withValues(alpha: 0.3),
+            ),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Text(
+            isBasmala ? 'card_basmala_text'.tr() : 'card_noble_quran'.tr(),
+            style: TextStyle(
+              color: const Color(0xFFE8D5B7).withValues(alpha: 0.8),
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+              letterSpacing: 1,
+              fontFamily: 'Georgia',
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Container(
+            height: 1,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  const Color(0xFFE8D5B7).withValues(alpha: 0.4),
+                  Colors.transparent,
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSurahInfoEnglish() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      decoration: BoxDecoration(
+        color: const Color(0xFF4A90A4).withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: const Color(0xFF4A90A4).withValues(alpha: 0.2),
+        ),
+      ),
+      child: Text(
+        isBasmala
+            ? 'card_basmala_text'.tr()
+            : 'card_surah_info'.tr(
+                namedArgs: {
+                  'name': surah.name,
+                  'number': displayVerseNumber.toString(),
+                },
+              ),
+        style: TextStyle(
+          color: const Color(0xFFE8D5B7).withValues(alpha: 0.9),
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildElegantDivider() {
+    return Row(
+      children: [
+        Expanded(
+          child: Container(
+            height: 1,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Colors.transparent,
+                  const Color(0xFFE8D5B7).withValues(alpha: 0.3),
+                ],
+              ),
+            ),
+          ),
+        ),
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 12),
+          width: 4,
+          height: 4,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: const Color(0xFFE8D5B7).withValues(alpha: 0.4),
           ),
         ),
         Expanded(
@@ -432,7 +910,7 @@ class ShareableVerseCard extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  const Color(0xFFD4AF37).withOpacity(0.6),
+                  const Color(0xFFE8D5B7).withValues(alpha: 0.3),
                   Colors.transparent,
                 ],
               ),
@@ -440,6 +918,55 @@ class ShareableVerseCard extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildElegantBottomOrnament() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+          width: 40,
+          height: 1,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                Colors.transparent,
+                const Color(0xFFE8D5B7).withValues(alpha: 0.4),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        const Icon(Icons.star, color: Color(0xFFE8D5B7), size: 10),
+        const SizedBox(width: 8),
+        Container(
+          width: 40,
+          height: 1,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                const Color(0xFFE8D5B7).withValues(alpha: 0.4),
+                Colors.transparent,
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ============ Shared Components ============
+
+  Widget _buildBranding() {
+    return Text(
+      'card_branding_text'.tr(),
+      style: TextStyle(
+        color: Colors.white.withValues(alpha: 0.3),
+        fontSize: 10,
+        fontWeight: FontWeight.w500,
+        letterSpacing: 2,
+      ),
     );
   }
 

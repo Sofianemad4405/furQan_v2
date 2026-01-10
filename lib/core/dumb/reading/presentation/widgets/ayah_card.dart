@@ -226,6 +226,7 @@ class _AyahCardState extends State<AyahCard> {
                     displayVerseNumber: displayVerseNumber,
                     isBasmala: isBasmala,
                     repaintBoundaryKey: _shareCardKey,
+                    isArabic: context.locale.languageCode == 'ar',
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -255,7 +256,12 @@ class _AyahCardState extends State<AyahCard> {
                         }
                       },
                       icon: const Icon(Icons.share_rounded),
-                      label: Text('reading_share_as_image'.tr()),
+                      label: Text(
+                        'reading_share_as_image'.tr(),
+                        style: const TextStyle(
+                          fontFamily: "IBM Plex Sans Arabic",
+                        ),
+                      ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF059669),
                         foregroundColor: Colors.white,

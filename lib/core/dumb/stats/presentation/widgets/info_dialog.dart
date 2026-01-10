@@ -55,111 +55,122 @@ class InfoDialog extends StatelessWidget {
         ? Colors.white.withValues(alpha: 0.2)
         : (isDark ? Colors.white.withOpacity(0.05) : Colors.grey.shade300);
 
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.all(20),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: gradientColors != null
-                    ? gradientColors!
-                          .map((c) => c.withValues(alpha: 0.9))
-                          .toList()
-                    : (isDark
-                          ? [
-                              const Color(0xFF1E293B).withValues(alpha: 0.95),
-                              const Color(0xFF0F172A).withValues(alpha: 0.98),
-                            ]
-                          : [
-                              Colors.white.withValues(alpha: 0.95),
-                              Colors.grey.shade50.withValues(alpha: 0.98),
-                            ]),
-              ),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(
-                color: isCustomGradient
-                    ? Colors.white.withValues(alpha: 0.2)
-                    : (isDark
-                          ? Colors.white.withOpacity(0.1)
-                          : Colors.grey.shade300),
-              ),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 64,
-                  height: 64,
-                  decoration: BoxDecoration(
-                    color: iconBgColor,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: iconBorderColor),
+    return Center(
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 24),
+        width: MediaQuery.of(context).size.width * 0.9,
+        child: Material(
+          color: Colors.transparent,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+              child: Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: gradientColors != null
+                        ? gradientColors!
+                              .map((c) => c.withValues(alpha: 0.9))
+                              .toList()
+                        : (isDark
+                              ? [
+                                  const Color(
+                                    0xFF1E293B,
+                                  ).withValues(alpha: 0.95),
+                                  const Color(
+                                    0xFF0F172A,
+                                  ).withValues(alpha: 0.98),
+                                ]
+                              : [
+                                  Colors.white.withValues(alpha: 0.95),
+                                  Colors.grey.shade50.withValues(alpha: 0.98),
+                                ]),
                   ),
-                  child: icon is IconData
-                      ? Icon(
-                          icon as IconData,
-                          color: isCustomGradient ? Colors.white : iconColor,
-                          size: 32,
-                        )
-                      : Center(
-                          child: Text(
-                            icon.toString(),
-                            style: const TextStyle(fontSize: 32),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(
+                    color: isCustomGradient
+                        ? Colors.white.withValues(alpha: 0.2)
+                        : (isDark
+                              ? Colors.white.withOpacity(0.1)
+                              : Colors.grey.shade300),
+                  ),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 64,
+                      height: 64,
+                      decoration: BoxDecoration(
+                        color: iconBgColor,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: iconBorderColor),
+                      ),
+                      child: icon is IconData
+                          ? Icon(
+                              icon as IconData,
+                              color: isCustomGradient
+                                  ? Colors.white
+                                  : iconColor,
+                              size: 32,
+                            )
+                          : Center(
+                              child: Text(
+                                icon.toString(),
+                                style: const TextStyle(fontSize: 32),
+                              ),
+                            ),
+                    ),
+                    const SizedBox(height: 24),
+                    Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: textColor,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      subtitle,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: subTextColor,
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () => Navigator.pop(context),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: btnBgColor,
+                          foregroundColor: btnTextColor,
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            side: BorderSide(color: btnBorderColor),
+                          ),
+                          elevation: 0,
+                        ),
+                        child: Text(
+                          'common_close'.tr(),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontFamily: "IBM Plex Sans Arabic",
                           ),
                         ),
-                ),
-                const SizedBox(height: 24),
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: textColor,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  subtitle,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: subTextColor,
-                    height: 1.5,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () => Navigator.pop(context),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: btnBgColor,
-                      foregroundColor: btnTextColor,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        side: BorderSide(color: btnBorderColor),
-                      ),
-                      elevation: 0,
-                    ),
-                    child: Text(
-                      'common_close'.tr(),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontFamily: "IBM Plex Sans Arabic",
                       ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
