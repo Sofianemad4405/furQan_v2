@@ -12,7 +12,7 @@ void showPrivacyDialog(BuildContext context, bool isDark) {
       ),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF0F172A) : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.zero,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -24,7 +24,7 @@ void showPrivacyDialog(BuildContext context, bool isDark) {
             height: 4,
             decoration: BoxDecoration(
               color: isDark ? Colors.white24 : Colors.black12,
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.zero,
             ),
           ),
           // Title
@@ -36,7 +36,7 @@ void showPrivacyDialog(BuildContext context, bool isDark) {
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: const Color(0xFF10B981).withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.zero,
                   ),
                   child: const Icon(
                     Icons.shield_rounded,

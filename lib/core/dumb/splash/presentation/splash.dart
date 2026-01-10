@@ -136,9 +136,11 @@ class _SplashScreenState extends State<SplashScreen>
       body: Stack(
         children: [
           // Background components
-          Opacity(
-            opacity: _contentFadeIn.value,
-            child: Positioned.fill(child: AnimatedBackground()),
+          Positioned.fill(
+            child: Opacity(
+              opacity: _contentFadeIn.value,
+              child: const AnimatedBackground(),
+            ),
           ),
 
           // Center content

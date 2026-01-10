@@ -42,7 +42,7 @@ void showRateDialog(BuildContext context, bool isDark) {
                   ? Colors.white.withOpacity(0.05)
                   : Colors.grey[100],
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.zero,
                 borderSide: BorderSide.none,
               ),
             ),
