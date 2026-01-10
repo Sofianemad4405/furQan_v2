@@ -9,6 +9,9 @@ class TodayStats {
   final List<int> surahsCompletedIds;
   final List<int> challengesCompletedIds;
 
+  final List<Map<String, int>>
+  ayahsReadDetails; // [{"surah": 1, "verse": 5}, ...]
+
   TodayStats({
     required this.hassanat,
     required this.readingTimeMinutes,
@@ -17,21 +20,25 @@ class TodayStats {
     required this.dailyChallengesCompleted,
     this.surahsCompletedIds = const [],
     this.challengesCompletedIds = const [],
+    this.ayahsReadDetails = const [],
   });
 
   factory TodayStats.fromJson(Map<String, dynamic> json) {
+    final ayahsReadRaw = json['ayahs_read'];
+    final details = _getAyahDetails(ayahsReadRaw);
+
     return TodayStats(
-      // Support both 'hassanat' and 'total_hassanat' for backward compatibility
       hassanat: json['total_hassanat'] ?? json['hassanat'] ?? 0,
       readingTimeMinutes: (json['reading_time'] ?? json['reading_minutes'] ?? 0)
           .toDouble(),
-      ayahsCompleted: _countAyahsFromJson(json['ayahs_read']),
+      ayahsCompleted: _countAyahsFromJson(ayahsReadRaw),
       dailyChallengesCompleted: json['daily_challenges_completed'] ?? 0,
       listeningMinutes: (json['listening_minutes'] ?? 0).toInt(),
       surahsCompletedIds: List<int>.from(json['surahs_completed_ids'] ?? []),
       challengesCompletedIds: List<int>.from(
         json['challenges_completed_ids'] ?? [],
       ),
+      ayahsReadDetails: details,
     );
   }
 
@@ -62,4 +69,31 @@ int _countAyahsFromJson(dynamic ayahsRead) {
     return count;
   }
   return 0;
+}
+
+List<Map<String, int>> _getAyahDetails(dynamic ayahsRead) {
+  final List<Map<String, int>> details = [];
+  if (ayahsRead is Map) {
+    try {
+      final surahIndices =
+          ayahsRead.keys
+              .map((k) => int.tryParse(k.toString()))
+              .whereType<int>()
+              .toList()
+            ..sort();
+
+      for (final surahIdx in surahIndices) {
+        final verseList = ayahsRead[surahIdx.toString()];
+        if (verseList is List) {
+          final sortedVerses = List<int>.from(verseList)..sort();
+          for (final verseIdx in sortedVerses) {
+            details.add({'surah': surahIdx, 'verse': verseIdx});
+          }
+        }
+      }
+    } catch (e) {
+      // Silently fail
+    }
+  }
+  return details;
 }

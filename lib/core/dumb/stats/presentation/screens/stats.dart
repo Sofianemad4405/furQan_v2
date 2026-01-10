@@ -128,95 +128,198 @@ class _StatsView extends StatelessWidget {
   final List<SurahMeta> surahs;
   const _StatsView({super.key, required this.surahs});
 
-  void _showSurahDetails(BuildContext context, List<int> surahIds) {
-    if (surahIds.isEmpty) return;
+  void _showSurahDetails(
+    BuildContext context,
+    List<int> surahIds, {
+    List<Map<String, int>>? ayahsRead,
+  }) {
+    if (surahIds.isEmpty && (ayahsRead == null || ayahsRead.isEmpty)) return;
     final isArabic = context.locale.languageCode == 'ar';
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     showDialog(
       context: context,
       builder: (context) {
-        return Dialog(
-          backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'stats_surahs_read'.tr(),
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 20,
-                    color: isDark ? Colors.white : Colors.black,
-                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxHeight: MediaQuery.of(context).size.height * 0.6,
-                  ),
-                  child: ListView.builder(
-                    shrinkWrap: true,
-                    itemCount: surahIds.length,
-                    itemBuilder: (context, index) {
-                      final id = surahIds[index];
-                      final meta = surahs
-                          .where((s) => s.index == id)
-                          .firstOrNull;
-                      return ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: Container(
-                          width: 40,
-                          height: 40,
+        return Center(
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 24),
+            width: MediaQuery.of(context).size.width * 0.9,
+            child: Material(
+              color: isDark ? const Color(0xFF0F172A) : Colors.white,
+              borderRadius: BorderRadius.circular(28),
+              elevation: 24,
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF059669).withOpacity(0.1),
-                            shape: BoxShape.circle,
+                            color: const Color(
+                              0xFF059669,
+                            ).withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                          child: Center(
-                            child: Text(
-                              localizeNumber(id, context),
-                              style: const TextStyle(
-                                color: Color(0xFF059669),
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
+                          child: const Icon(
+                            Icons.menu_book_rounded,
+                            color: Color(0xFF059669),
+                            size: 20,
                           ),
                         ),
-                        title: Text(
-                          meta != null
-                              ? (isArabic ? meta.titleAr : meta.title)
-                              : "${'common_surah'.tr()} ${localizeNumber(id, context)}",
+                        const SizedBox(width: 12),
+                        Text(
+                          ayahsRead != null
+                              ? 'stats_ayahs_read'.tr()
+                              : 'stats_surahs_read'.tr(),
                           style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 18,
                             color: isDark ? Colors.white : Colors.black,
-                            fontWeight: FontWeight.w600,
                             fontFamily: isArabic
                                 ? 'IBM Plex Sans Arabic'
                                 : null,
                           ),
                         ),
-                        trailing: Icon(
-                          Icons.check_circle,
-                          color: Colors.green.shade400,
-                          size: 20,
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: MediaQuery.of(context).size.height * 0.4,
+                      ),
+                      child: ListView.separated(
+                        shrinkWrap: true,
+                        itemCount: ayahsRead != null
+                            ? ayahsRead.length
+                            : surahIds.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 8),
+                        itemBuilder: (context, index) {
+                          if (ayahsRead != null) {
+                            final entry = ayahsRead[index];
+                            final surahIdx = entry['surah'] ?? 0;
+                            final verseIdx = entry['verse'] ?? 0;
+                            final meta = surahs
+                                .where((s) => s.index == surahIdx)
+                                .firstOrNull;
+                            final surahName = meta != null
+                                ? (isArabic ? meta.titleAr : meta.title)
+                                : 'common_surah'.tr();
+
+                            return Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? Colors.white.withValues(alpha: 0.03)
+                                    : Colors.grey.shade50,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: isDark
+                                      ? Colors.white.withValues(alpha: 0.05)
+                                      : Colors.grey.shade200,
+                                ),
+                              ),
+                              child: Text(
+                                'quran_verse_from_surah'.tr(
+                                  namedArgs: {
+                                    'verse': localizeNumber(verseIdx, context),
+                                    'surah': surahName,
+                                  },
+                                ),
+                                style: TextStyle(
+                                  color: isDark
+                                      ? Colors.white70
+                                      : Colors.black87,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  fontFamily: isArabic
+                                      ? 'IBM Plex Sans Arabic'
+                                      : null,
+                                ),
+                              ),
+                            );
+                          }
+
+                          final id = surahIds[index];
+                          final meta = surahs
+                              .where((s) => s.index == id)
+                              .firstOrNull;
+                          return Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? Colors.white.withValues(alpha: 0.03)
+                                  : Colors.grey.shade50,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: isDark
+                                    ? Colors.white.withValues(alpha: 0.05)
+                                    : Colors.grey.shade200,
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Text(
+                                  localizeNumber(id, context),
+                                  style: const TextStyle(
+                                    color: Color(0xFF059669),
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    meta != null
+                                        ? (isArabic ? meta.titleAr : meta.title)
+                                        : "${'common_surah'.tr()} ${localizeNumber(id, context)}",
+                                    style: TextStyle(
+                                      color: isDark
+                                          ? Colors.white
+                                          : Colors.black,
+                                      fontWeight: FontWeight.w600,
+                                      fontFamily: isArabic
+                                          ? 'IBM Plex Sans Arabic'
+                                          : null,
+                                    ),
+                                  ),
+                                ),
+                                const Icon(
+                                  Icons.check_circle,
+                                  color: Colors.green,
+                                  size: 16,
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    SizedBox(
+                      width: double.infinity,
+                      child: TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
-                      );
-                    },
-                  ),
+                        child: Text(
+                          'common_close'.tr(),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 16),
-                Center(
-                  child: TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: Text('common_close'.tr()),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         );
@@ -232,84 +335,129 @@ class _StatsView extends StatelessWidget {
     showDialog(
       context: context,
       builder: (context) {
-        return Dialog(
-          backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'stats_challenges_done'.tr(),
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 20,
-                    color: isDark ? Colors.white : Colors.black,
-                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxHeight: MediaQuery.of(context).size.height * 0.6,
-                  ),
-                  child: ListView.builder(
-                    shrinkWrap: true,
-                    itemCount: challengeIds.length,
-                    itemBuilder: (context, index) {
-                      final id = challengeIds[index];
-                      final template = kDailyChallengesTemplates
-                          .where((t) => t['id'] == id)
-                          .firstOrNull;
-                      return ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: Container(
-                          width: 40,
-                          height: 40,
+        return Center(
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 24),
+            width: MediaQuery.of(context).size.width * 0.9,
+            child: Material(
+              color: isDark ? const Color(0xFF0F172A) : Colors.white,
+              borderRadius: BorderRadius.circular(28),
+              elevation: 24,
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: Colors.orange.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(10),
+                            color: Colors.orange.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                          child: Center(
-                            child: template != null
-                                ? Text(
-                                    template['icon'],
-                                    style: const TextStyle(fontSize: 20),
-                                  )
-                                : const Icon(Icons.star, color: Colors.orange),
+                          child: const Icon(
+                            Icons.star_rounded,
+                            color: Colors.orange,
+                            size: 20,
                           ),
                         ),
-                        title: Text(
-                          (template != null
-                                  ? (isArabic
-                                        ? template['title_ar']
-                                        : template['title'])
-                                  : "${'stats_challenges_done'.tr()} #$id") ??
-                              "",
+                        const SizedBox(width: 12),
+                        Text(
+                          'stats_challenges_done'.tr(),
                           style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 18,
                             color: isDark ? Colors.white : Colors.black,
-                            fontWeight: FontWeight.w600,
                             fontFamily: isArabic
                                 ? 'IBM Plex Sans Arabic'
                                 : null,
                           ),
                         ),
-                      );
-                    },
-                  ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: MediaQuery.of(context).size.height * 0.4,
+                      ),
+                      child: ListView.separated(
+                        shrinkWrap: true,
+                        itemCount: challengeIds.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 8),
+                        itemBuilder: (context, index) {
+                          final id = challengeIds[index];
+                          final template = kDailyChallengesTemplates
+                              .where((t) => t['id'] == id)
+                              .firstOrNull;
+                          return Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? Colors.white.withValues(alpha: 0.03)
+                                  : Colors.grey.shade50,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: isDark
+                                    ? Colors.white.withValues(alpha: 0.05)
+                                    : Colors.grey.shade200,
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 32,
+                                  height: 32,
+                                  alignment: Alignment.center,
+                                  child: template != null
+                                      ? Text(
+                                          template['icon'],
+                                          style: const TextStyle(fontSize: 18),
+                                        )
+                                      : const Icon(
+                                          Icons.star,
+                                          color: Colors.orange,
+                                          size: 18,
+                                        ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    (template != null
+                                            ? (isArabic
+                                                  ? template['title_ar']
+                                                  : template['title'])
+                                            : "${'stats_challenges_done'.tr()} #$id") ??
+                                        "",
+                                    style: TextStyle(
+                                      color: isDark
+                                          ? Colors.white
+                                          : Colors.black,
+                                      fontWeight: FontWeight.w600,
+                                      fontFamily: isArabic
+                                          ? 'IBM Plex Sans Arabic'
+                                          : null,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    SizedBox(
+                      width: double.infinity,
+                      child: TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: Text('common_close'.tr()),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 16),
-                Center(
-                  child: TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: Text('common_close'.tr()),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         );
@@ -952,7 +1100,11 @@ class _StatsView extends StatelessWidget {
           localizeNumber(dateStats.ayahsCompleted, context),
           Icons.menu_book,
           Colors.green,
-          onTap: () => _showSurahDetails(context, dateStats.surahsCompletedIds),
+          onTap: () => _showSurahDetails(
+            context,
+            [],
+            ayahsRead: dateStats.ayahsReadDetails,
+          ),
         ),
         _buildDateStatRow(
           context,
