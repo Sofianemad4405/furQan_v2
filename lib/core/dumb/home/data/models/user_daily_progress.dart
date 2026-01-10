@@ -19,11 +19,11 @@ class UserDailyProgress {
   /// List of surah IDs listened to today
   final List<int> surahsListenedIds;
 
-  /// Azkar recited today
-  final int azkarRecited;
+  /// Duas and Azkar recited today (merged count)
+  final int duasAndAzkar;
 
-  /// Duas recited today
-  final int duasRecited;
+  /// Ahadith read today
+  final int ahadithRead;
 
   /// Reading time in minutes today
   final double readingTime;
@@ -38,8 +38,8 @@ class UserDailyProgress {
     required this.ayahsRead,
     required this.surahsReadIds,
     required this.surahsListenedIds,
-    required this.azkarRecited,
-    required this.duasRecited,
+    required this.duasAndAzkar,
+    required this.ahadithRead,
     required this.readingTime,
     required this.listeningMinutes,
   });
@@ -52,8 +52,8 @@ class UserDailyProgress {
       ayahsRead: {},
       surahsReadIds: [],
       surahsListenedIds: [],
-      azkarRecited: 0,
-      duasRecited: 0,
+      duasAndAzkar: 0,
+      ahadithRead: 0,
       readingTime: 0,
       listeningMinutes: 0,
     );
@@ -68,8 +68,8 @@ class UserDailyProgress {
       ayahsRead: _parseAyahsRead(json['ayahs_read']),
       surahsReadIds: _parseIntList(json['surahs_read_ids']),
       surahsListenedIds: _parseIntList(json['surahs_listened_ids']),
-      azkarRecited: (json['azkar_recited'] as num?)?.toInt() ?? 0,
-      duasRecited: (json['duas_recited'] as num?)?.toInt() ?? 0,
+      duasAndAzkar: (json['duas_and_azkar'] as num?)?.toInt() ?? 0,
+      ahadithRead: (json['ahadith_read'] as num?)?.toInt() ?? 0,
       readingTime: (json['reading_time'] as num?)?.toDouble() ?? 0,
       listeningMinutes: (json['listening_minutes'] as num?)?.toDouble() ?? 0,
     );
@@ -94,7 +94,7 @@ class UserDailyProgress {
   int get hassanat => totalHassanat;
 
   /// For backward compatibility - zikrCount getter
-  int get zikrCount => azkarRecited;
+  int get zikrCount => duasAndAzkar;
 }
 
 /// Parse ayahs_read JSONB field which is a map of surah_id -> [ayah_ids]

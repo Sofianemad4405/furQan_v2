@@ -30,7 +30,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 2; // Incremented for new tables
+  int get schemaVersion => 3; // Incremented for merged columns
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -46,7 +46,7 @@ class AppDatabase extends _$AppDatabase {
       await loadAchievementsFromJson();
     },
     onUpgrade: (m, from, to) async {
-      if (from == 1 && to == 2) {
+      if (from == 1 && to >= 2) {
         // Create new achievement tables
         await m.createTable(achievementsTable);
         await m.createTable(unlockedAchievementsTable);
@@ -86,6 +86,32 @@ class AppDatabase extends _$AppDatabase {
           userProgressTable,
           userProgressTable.timeBasedActions,
         );
+      }
+      if (from < 3 && to >= 3) {
+        // Migration v3: Merge azkarRecited and duasRecited into duasAndAzkar,
+        // and add ahadithRead column
+
+        // Add new columns to both tables
+        await m.addColumn(userProgressTable, userProgressTable.duasAndAzkar);
+        await m.addColumn(userProgressTable, userProgressTable.ahadithRead);
+        await m.addColumn(
+          userDailyProgressTable,
+          userDailyProgressTable.duasAndAzkar,
+        );
+        await m.addColumn(
+          userDailyProgressTable,
+          userDailyProgressTable.ahadithRead,
+        );
+
+        // Migrate data: sum old columns into new merged column
+        await customStatement('''
+          UPDATE user_progress_table
+          SET duas_and_azkar = COALESCE(azkar_recited, 0) + COALESCE(duas_recited, 0)
+        ''');
+        await customStatement('''
+          UPDATE user_daily_progress_table
+          SET duas_and_azkar = COALESCE(azkar_recited, 0) + COALESCE(duas_recited, 0)
+        ''');
       }
     },
   );

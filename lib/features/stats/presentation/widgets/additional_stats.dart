@@ -20,17 +20,17 @@ class AdditionalStats extends StatelessWidget {
         Expanded(
           child: AdditionalStatsCard(
             icon: '🤲',
-            value: userProgress.duasRecited.toString(),
-            label: 'stats_duas_recited'.tr(),
+            value: userProgress.duasAndAzkar.toString(),
+            label: 'stats_duas_azkar'.tr(),
             isDark: isDark,
           ),
         ),
         const Gap(16),
         Expanded(
           child: AdditionalStatsCard(
-            icon: '✨',
-            value: userProgress.azkarRecited.toString(),
-            label: 'stats_dhikr_count'.tr(),
+            icon: '📖',
+            value: userProgress.ahadithRead.toString(),
+            label: 'stats_ahadith_read'.tr(),
             isDark: isDark,
           ),
         ),

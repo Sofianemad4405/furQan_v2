@@ -47,6 +47,7 @@ class _QuickAccessCardState extends State<QuickAccessCard> {
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               padding: const EdgeInsets.all(8),
@@ -56,22 +57,25 @@ class _QuickAccessCardState extends State<QuickAccessCard> {
               ),
               child: Icon(widget.icon, color: widget.color, size: 20),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text(
               widget.label,
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                fontSize: 14,
+                fontSize: 13,
                 color: widget.isDark ? Colors.white : Colors.black,
               ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
+            const SizedBox(height: 2),
             Text(
               widget.subtitle,
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 10,
+                fontSize: 9,
                 color: widget.isDark ? Colors.grey : Colors.grey.shade600,
               ),
             ),

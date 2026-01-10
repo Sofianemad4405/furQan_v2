@@ -52,10 +52,8 @@ class LocalUserProgressRepository implements UserProgressRepository {
           break;
         case 'zikr':
         case 'dhikr':
-          await _handleZikr(payload as CountPayload);
-          break;
         case 'dua':
-          await _handleDua(payload as CountPayload);
+          await _handleDuasAndAzkar(payload as CountPayload);
           break;
         case 'reading_time':
           await _handleReadingTime(payload as ReadingTimePayload);
@@ -189,36 +187,13 @@ class LocalUserProgressRepository implements UserProgressRepository {
     await _updateChallengeProgressByType('read_quran', 1);
   }
 
-  Future<void> _handleZikr(CountPayload p) async {
+  Future<void> _handleDuasAndAzkar(CountPayload p) async {
     final progress = await _userProgressDao.getOrCreateProgress(_userId);
     await _userProgressDao.updateProgress(
       _userId,
       UserProgressTableCompanion(
-        azkarRecited: Value(progress.azkarRecited + p.count),
+        duasAndAzkar: Value(progress.duasAndAzkar + p.count),
         totalDhikr: Value(progress.totalDhikr + p.count),
-        updatedAt: Value(DateTime.now()),
-      ),
-    );
-
-    final daily = await _dailyProgressDao.getOrCreateTodayProgress(_userId);
-    await _dailyProgressDao.updateTodayProgress(
-      _userId,
-      UserDailyProgressTableCompanion(
-        azkarRecited: Value(daily.azkarRecited + p.count),
-        updatedAt: Value(DateTime.now()),
-      ),
-    );
-
-    // Update 'dhikr' challenges
-    await _updateChallengeProgressByType('dhikr', p.count);
-  }
-
-  Future<void> _handleDua(CountPayload p) async {
-    final progress = await _userProgressDao.getOrCreateProgress(_userId);
-    await _userProgressDao.updateProgress(
-      _userId,
-      UserProgressTableCompanion(
-        duasRecited: Value(progress.duasRecited + p.count),
         totalDuas: Value(progress.totalDuas + p.count),
         updatedAt: Value(DateTime.now()),
       ),
@@ -228,12 +203,13 @@ class LocalUserProgressRepository implements UserProgressRepository {
     await _dailyProgressDao.updateTodayProgress(
       _userId,
       UserDailyProgressTableCompanion(
-        duasRecited: Value(daily.duasRecited + p.count),
+        duasAndAzkar: Value(daily.duasAndAzkar + p.count),
         updatedAt: Value(DateTime.now()),
       ),
     );
 
-    // Update 'dua' challenges
+    // Update 'dhikr' and 'dua' challenges
+    await _updateChallengeProgressByType('dhikr', p.count);
     await _updateChallengeProgressByType('dua', p.count);
   }
 
@@ -361,8 +337,8 @@ class LocalUserProgressRepository implements UserProgressRepository {
       ayahsRead: entry.ayahsRead,
       surahsReadIds: entry.surahsReadIds,
       surahsListenedIds: entry.surahsListenedIds,
-      azkarRecited: entry.azkarRecited,
-      duasRecited: entry.duasRecited,
+      duasAndAzkar: entry.duasAndAzkar,
+      ahadithRead: entry.ahadithRead,
       readingTime: entry.readingTime,
       listeningMinutes: entry.listeningMinutes,
       currentStreak: entry.currentStreak,

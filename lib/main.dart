@@ -10,6 +10,7 @@ import 'package:furqan/core/dumb/stats/presentation/cubit/stats_cubit.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
+import 'package:furqan/features/hadith/data/services/hadith_init_service.dart';
 import 'package:furqan/features/home/presentation/screens/prayer_times/presentation/cubit/prayer_times_cubit.dart';
 import 'package:furqan/core/dumb/reading/presentation/cubit/reading_cubit.dart'
     as new_reading;
@@ -20,7 +21,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
-
   // Initialize Hive
   await Hive.initFlutter();
   Hive.registerAdapter(SurahBaseEntityAdapter());
@@ -34,6 +34,10 @@ Future<void> main() async {
 
   await init();
   await setupLocator();
+
+  // Initialize Hadith database (runs only on first launch)
+  // This will import all hadith JSON files into SQLite
+  await HadithInitService.instance.initialize();
 
   runApp(
     EasyLocalization(
