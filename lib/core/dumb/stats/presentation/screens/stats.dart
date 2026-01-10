@@ -116,7 +116,7 @@ class _StatsPageState extends State<StatsPage> {
         ),
         backgroundColor: const Color(0xFF059669),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         margin: const EdgeInsets.all(16),
         duration: const Duration(seconds: 4),
       ),
@@ -126,7 +126,7 @@ class _StatsPageState extends State<StatsPage> {
 
 class _StatsView extends StatelessWidget {
   final List<SurahMeta> surahs;
-  const _StatsView({super.key, required this.surahs});
+  const _StatsView({required this.surahs});
 
   void _showSurahDetails(
     BuildContext context,
@@ -146,7 +146,7 @@ class _StatsView extends StatelessWidget {
             width: MediaQuery.of(context).size.width * 0.9,
             child: Material(
               color: isDark ? const Color(0xFF0F172A) : Colors.white,
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.zero,
               elevation: 24,
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -203,7 +203,7 @@ class _StatsView extends StatelessWidget {
                             final surahIdx = entry['surah'] ?? 0;
                             final verseIdx = entry['verse'] ?? 0;
                             final meta = surahs
-                                .where((s) => s.index == surahIdx)
+                                .where((s) => int.tryParse(s.index) == surahIdx)
                                 .firstOrNull;
                             final surahName = meta != null
                                 ? (isArabic ? meta.titleAr : meta.title)
@@ -215,7 +215,7 @@ class _StatsView extends StatelessWidget {
                                 color: isDark
                                     ? Colors.white.withValues(alpha: 0.03)
                                     : Colors.grey.shade50,
-                                borderRadius: BorderRadius.circular(16),
+                                borderRadius: BorderRadius.zero,
                                 border: Border.all(
                                   color: isDark
                                       ? Colors.white.withValues(alpha: 0.05)
@@ -245,7 +245,7 @@ class _StatsView extends StatelessWidget {
 
                           final id = surahIds[index];
                           final meta = surahs
-                              .where((s) => s.index == id)
+                              .where((s) => int.tryParse(s.index) == id)
                               .firstOrNull;
                           return Container(
                             padding: const EdgeInsets.all(12),
@@ -253,7 +253,7 @@ class _StatsView extends StatelessWidget {
                               color: isDark
                                   ? Colors.white.withValues(alpha: 0.03)
                                   : Colors.grey.shade50,
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.zero,
                               border: Border.all(
                                 color: isDark
                                     ? Colors.white.withValues(alpha: 0.05)
@@ -305,7 +305,7 @@ class _StatsView extends StatelessWidget {
                         style: TextButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.zero,
                           ),
                         ),
                         child: Text(
@@ -341,7 +341,7 @@ class _StatsView extends StatelessWidget {
             width: MediaQuery.of(context).size.width * 0.9,
             child: Material(
               color: isDark ? const Color(0xFF0F172A) : Colors.white,
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.zero,
               elevation: 24,
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -397,7 +397,7 @@ class _StatsView extends StatelessWidget {
                               color: isDark
                                   ? Colors.white.withValues(alpha: 0.03)
                                   : Colors.grey.shade50,
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.zero,
                               border: Border.all(
                                 color: isDark
                                     ? Colors.white.withValues(alpha: 0.05)
@@ -728,7 +728,7 @@ class _StatsView extends StatelessWidget {
                         color: isDark
                             ? const Color(0xFF1E293B)
                             : Colors.grey.shade200,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.zero,
                         border: Border.all(
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.05)
@@ -788,7 +788,7 @@ class _StatsView extends StatelessWidget {
                                 color: state.period == StatsPeriod.specificDate
                                     ? const Color(0xFF475569)
                                     : Colors.transparent,
-                                borderRadius: BorderRadius.circular(6),
+                                borderRadius: BorderRadius.zero,
                               ),
                               child: Icon(
                                 Icons.calendar_today,
@@ -826,7 +826,7 @@ class _StatsView extends StatelessWidget {
                               Colors.grey.shade100.withOpacity(0.6),
                             ],
                           ),
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.zero,
                     border: Border.all(
                       color: isDark
                           ? Colors.white.withOpacity(0.05)
@@ -981,7 +981,7 @@ class _StatsView extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         decoration: BoxDecoration(
           color: isActive ? const Color(0xFF475569) : Colors.transparent,
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.zero,
         ),
         child: Text(
           label,
@@ -1130,7 +1130,7 @@ class _StatsView extends StatelessWidget {
     final isArabic = context.locale.languageCode == 'ar';
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(12),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(

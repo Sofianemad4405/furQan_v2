@@ -39,9 +39,7 @@ Future<void> main() async {
   // Initialize animation notifier with stored preference value
   sl<Prefs>().initAnimationsNotifier();
 
-  // Initialize Hadith database (runs only on first launch)
-  // This will import all hadith JSON files into SQLite
-  await HadithInitService.instance.initialize();
+  // Background initialization for Hadith database (will be handled by wrapper)
 
   runApp(
     EasyLocalization(
@@ -64,7 +62,9 @@ Future<void> main() async {
           BlocProvider(create: (context) => sl<SettingsCubit>()),
           BlocProvider(create: (context) => sl<UserProgressCubit>()..load()),
         ],
-        child: const Furqan(isLoggedIn: false),
+        child: HadithDatabaseInitializer(
+          child: const Furqan(isLoggedIn: false),
+        ),
       ),
     ),
   );

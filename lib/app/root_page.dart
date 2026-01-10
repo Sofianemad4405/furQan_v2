@@ -15,6 +15,7 @@ import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/widgets/custom_nav_bar.dart';
 import 'package:furqan/features/home/presentation/widgets/app_bar.dart';
+import 'package:furqan/core/services/widget_sync_manager.dart';
 import '../core/dumb/home/presentation/screens/daily_challenges.dart';
 
 class RootPage extends StatefulWidget {
@@ -45,6 +46,11 @@ class _RootPageState extends State<RootPage> {
   void initState() {
     super.initState();
     _loadUserProgress();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        WidgetSyncManager.initialize(context);
+      }
+    });
   }
 
   Future<void> _loadUserProgress() async {

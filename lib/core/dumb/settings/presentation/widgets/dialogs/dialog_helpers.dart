@@ -18,7 +18,7 @@ Widget buildBottomSheetContainer(
       ),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF0F172A) : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.zero,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -70,7 +70,7 @@ Widget buildChip(
       color: isActive
           ? const Color(0xFF10B981)
           : (isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey[100]),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.zero,
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,

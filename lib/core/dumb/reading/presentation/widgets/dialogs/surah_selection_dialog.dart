@@ -76,7 +76,7 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
                         gradient: const LinearGradient(
                           colors: [Color(0xFF059669), Color(0xFF10B981)],
                         ),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.zero,
                         boxShadow: [
                           BoxShadow(
                             color: const Color(0xFF059669).withOpacity(0.3),
@@ -125,7 +125,7 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
                         color: isDark
                             ? Colors.white.withOpacity(0.05)
                             : Colors.grey.shade200,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.zero,
                       ),
                       child: IconButton(
                         onPressed: () => Navigator.pop(context),
@@ -293,7 +293,7 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
                                             Colors.grey.shade50,
                                           ],
                                         ),
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.zero,
                                   border: Border.all(
                                     color: isDark
                                         ? Colors.white.withOpacity(0.08)

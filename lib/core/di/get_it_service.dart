@@ -13,6 +13,7 @@ import 'package:furqan/core/dumb/reading/data/data_source/remote/reading_remote_
 import 'package:furqan/core/dumb/reading/data/data_source/remote/reading_remote_data_sourcec_impl.dart';
 import 'package:furqan/core/dumb/reading/data/repos/reading_repo_impl.dart';
 import 'package:furqan/core/dumb/reading/domain/repo/reading_repo.dart';
+import 'package:furqan/core/dumb/reading/data/data_source/local/liked_ayahs_local_data_source_impl.dart';
 import 'package:furqan/core/dumb/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
 import 'package:furqan/core/dumb/reading/domain/repo/use_cases/get_surah_use_case.dart';
 import 'package:furqan/core/dumb/reading/domain/repo/use_cases/get_verse_audio_usecase.dart';
@@ -263,6 +264,12 @@ Future<void> setupUserDependencies(String userId) async {
   if (sl.isRegistered<StatsCubit>()) {
     sl.unregister<StatsCubit>();
   }
+  if (sl.isRegistered<LikedAyahsRemoteDataSource>()) {
+    sl.unregister<LikedAyahsRemoteDataSource>();
+  }
+  if (sl.isRegistered<ToggleVerseLikeUseCase>()) {
+    sl.unregister<ToggleVerseLikeUseCase>();
+  }
 
   // ========================================
   // LOCAL REPOSITORIES (using SQLite)
@@ -306,6 +313,15 @@ Future<void> setupUserDependencies(String userId) async {
 
   sl.registerLazySingleton<StatsCubit>(
     () => StatsCubit(sl<StatsRepository>(), sl<AchievementEngine>()),
+  );
+
+  // Liked Ayahs Local Data Source
+  sl.registerLazySingleton<LikedAyahsRemoteDataSource>(
+    () => LikedAyahsLocalDataSourceImpl(userProgressDao, userId),
+  );
+
+  sl.registerLazySingleton<ToggleVerseLikeUseCase>(
+    () => ToggleVerseLikeUseCase(sl<LikedAyahsRemoteDataSource>()),
   );
 }
 
