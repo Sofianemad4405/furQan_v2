@@ -16,11 +16,11 @@ class UserProgress {
   /// List of surah IDs that have been listened to
   final List<int> surahsListenedIds;
 
-  /// Total azkar recited
-  final int azkarRecited;
+  /// Total duas and azkar recited (merged count)
+  final int duasAndAzkar;
 
-  /// Total duas recited
-  final int duasRecited;
+  /// Total ahadith read
+  final int ahadithRead;
 
   /// Total reading time in minutes
   final double readingTime;
@@ -46,8 +46,8 @@ class UserProgress {
     required this.ayahsRead,
     required this.surahsReadIds,
     required this.surahsListenedIds,
-    required this.azkarRecited,
-    required this.duasRecited,
+    required this.duasAndAzkar,
+    required this.ahadithRead,
     required this.readingTime,
     required this.listeningMinutes,
     required this.currentStreak,
@@ -63,8 +63,8 @@ class UserProgress {
     ayahsRead: {},
     surahsReadIds: [],
     surahsListenedIds: [],
-    azkarRecited: 0,
-    duasRecited: 0,
+    duasAndAzkar: 0,
+    ahadithRead: 0,
     readingTime: 0,
     listeningMinutes: 0,
     currentStreak: 0,
@@ -82,8 +82,8 @@ class UserProgress {
     ayahsRead: _parseAyahsRead(json['ayahs_read']),
     surahsReadIds: _parseIntList(json['surahs_read_ids']),
     surahsListenedIds: _parseIntList(json['surahs_listened_ids']),
-    azkarRecited: (json['azkar_recited'] as num?)?.toInt() ?? 0,
-    duasRecited: (json['duas_recited'] as num?)?.toInt() ?? 0,
+    duasAndAzkar: (json['duas_and_azkar'] as num?)?.toInt() ?? 0,
+    ahadithRead: (json['ahadith_read'] as num?)?.toInt() ?? 0,
     readingTime: (json['reading_time'] as num?)?.toDouble() ?? 0,
     listeningMinutes: (json['listening_minutes'] as num?)?.toDouble() ?? 0,
     currentStreak: (json['current_streak'] as num?)?.toInt() ?? 0,
@@ -99,8 +99,8 @@ class UserProgress {
     'ayahs_read': ayahsRead,
     'surahs_read_ids': surahsReadIds,
     'surahs_listened_ids': surahsListenedIds,
-    'azkar_recited': azkarRecited,
-    'duas_recited': duasRecited,
+    'duas_and_azkar': duasAndAzkar,
+    'ahadith_read': ahadithRead,
     'reading_time': readingTime,
     'listening_minutes': listeningMinutes,
     'current_streak': currentStreak,

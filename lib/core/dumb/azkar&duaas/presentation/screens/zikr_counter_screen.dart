@@ -5,10 +5,12 @@ import 'package:confetti/confetti.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:furqan/core/dumb/azkar&duaas/domain/entities/azkar_category_entity.dart';
 import 'package:furqan/core/dumb/azkar&duaas/domain/entities/zikr_item_entity.dart';
 import 'package:furqan/core/dumb/azkar&duaas/presentation/widgets/azkar_theme.dart';
+import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 
 /// Screen for counting zikr repetitions with audio playback
 class ZikrCounterScreen extends StatefulWidget {
@@ -108,6 +110,9 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
   void _increment() {
     setState(() => count++);
     HapticFeedback.lightImpact();
+
+    // Record progress to database
+    context.read<UserProgressCubit>().recordDuasAndAzkar(count: 1);
 
     // Trigger scale animation
     _scaleController.forward().then((_) => _scaleController.reverse());

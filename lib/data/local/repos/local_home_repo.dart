@@ -130,8 +130,8 @@ class LocalHomeRepository implements HomeRepository {
       ayahsRead: entry.ayahsRead,
       surahsReadIds: entry.surahsReadIds,
       surahsListenedIds: entry.surahsListenedIds,
-      azkarRecited: entry.azkarRecited,
-      duasRecited: entry.duasRecited,
+      duasAndAzkar: entry.duasAndAzkar,
+      ahadithRead: entry.ahadithRead,
       readingTime: entry.readingTime,
       listeningMinutes: entry.listeningMinutes,
     );

@@ -151,12 +151,12 @@ class AchievementEngine {
       case 'totalDhikr':
         currentValue = progress.totalDhikr != 0
             ? progress.totalDhikr
-            : progress.azkarRecited;
+            : progress.duasAndAzkar;
         break;
       case 'totalDuas':
         currentValue = progress.totalDuas != 0
             ? progress.totalDuas
-            : progress.duasRecited;
+            : progress.duasAndAzkar;
         break;
       case 'challengesCompleted':
         currentValue = progress.challengesCompleted;

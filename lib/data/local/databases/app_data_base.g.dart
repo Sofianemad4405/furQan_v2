@@ -47,19 +47,19 @@ class $UserProgressTableTable extends UserProgressTable
               type: DriftSqlType.string, requiredDuringInsert: true)
           .withConverter<List<int>>(
               $UserProgressTableTable.$convertersurahsListenedIds);
-  static const VerificationMeta _azkarRecitedMeta =
-      const VerificationMeta('azkarRecited');
+  static const VerificationMeta _duasAndAzkarMeta =
+      const VerificationMeta('duasAndAzkar');
   @override
-  late final GeneratedColumn<int> azkarRecited = GeneratedColumn<int>(
-      'azkar_recited', aliasedName, false,
+  late final GeneratedColumn<int> duasAndAzkar = GeneratedColumn<int>(
+      'duas_and_azkar', aliasedName, false,
       type: DriftSqlType.int,
       requiredDuringInsert: false,
       defaultValue: const Constant(0));
-  static const VerificationMeta _duasRecitedMeta =
-      const VerificationMeta('duasRecited');
+  static const VerificationMeta _ahadithReadMeta =
+      const VerificationMeta('ahadithRead');
   @override
-  late final GeneratedColumn<int> duasRecited = GeneratedColumn<int>(
-      'duas_recited', aliasedName, false,
+  late final GeneratedColumn<int> ahadithRead = GeneratedColumn<int>(
+      'ahadith_read', aliasedName, false,
       type: DriftSqlType.int,
       requiredDuringInsert: false,
       defaultValue: const Constant(0));
@@ -204,8 +204,8 @@ class $UserProgressTableTable extends UserProgressTable
         ayahsRead,
         surahsReadIds,
         surahsListenedIds,
-        azkarRecited,
-        duasRecited,
+        duasAndAzkar,
+        ahadithRead,
         readingTime,
         listeningMinutes,
         currentStreak,
@@ -249,17 +249,17 @@ class $UserProgressTableTable extends UserProgressTable
     context.handle(_ayahsReadMeta, const VerificationResult.success());
     context.handle(_surahsReadIdsMeta, const VerificationResult.success());
     context.handle(_surahsListenedIdsMeta, const VerificationResult.success());
-    if (data.containsKey('azkar_recited')) {
+    if (data.containsKey('duas_and_azkar')) {
       context.handle(
-          _azkarRecitedMeta,
-          azkarRecited.isAcceptableOrUnknown(
-              data['azkar_recited']!, _azkarRecitedMeta));
+          _duasAndAzkarMeta,
+          duasAndAzkar.isAcceptableOrUnknown(
+              data['duas_and_azkar']!, _duasAndAzkarMeta));
     }
-    if (data.containsKey('duas_recited')) {
+    if (data.containsKey('ahadith_read')) {
       context.handle(
-          _duasRecitedMeta,
-          duasRecited.isAcceptableOrUnknown(
-              data['duas_recited']!, _duasRecitedMeta));
+          _ahadithReadMeta,
+          ahadithRead.isAcceptableOrUnknown(
+              data['ahadith_read']!, _ahadithReadMeta));
     }
     if (data.containsKey('reading_time')) {
       context.handle(
@@ -374,10 +374,10 @@ class $UserProgressTableTable extends UserProgressTable
       surahsListenedIds: $UserProgressTableTable.$convertersurahsListenedIds
           .fromSql(attachedDatabase.typeMapping.read(DriftSqlType.string,
               data['${effectivePrefix}surahs_listened_ids'])!),
-      azkarRecited: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}azkar_recited'])!,
-      duasRecited: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}duas_recited'])!,
+      duasAndAzkar: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}duas_and_azkar'])!,
+      ahadithRead: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}ahadith_read'])!,
       readingTime: attachedDatabase.typeMapping
           .read(DriftSqlType.double, data['${effectivePrefix}reading_time'])!,
       listeningMinutes: attachedDatabase.typeMapping.read(
@@ -438,8 +438,8 @@ class UserProgressEntry extends DataClass
   final Map<String, List<int>> ayahsRead;
   final List<int> surahsReadIds;
   final List<int> surahsListenedIds;
-  final int azkarRecited;
-  final int duasRecited;
+  final int duasAndAzkar;
+  final int ahadithRead;
   final double readingTime;
   final double listeningMinutes;
   final int currentStreak;
@@ -463,8 +463,8 @@ class UserProgressEntry extends DataClass
       required this.ayahsRead,
       required this.surahsReadIds,
       required this.surahsListenedIds,
-      required this.azkarRecited,
-      required this.duasRecited,
+      required this.duasAndAzkar,
+      required this.ahadithRead,
       required this.readingTime,
       required this.listeningMinutes,
       required this.currentStreak,
@@ -500,8 +500,8 @@ class UserProgressEntry extends DataClass
           .$convertersurahsListenedIds
           .toSql(surahsListenedIds));
     }
-    map['azkar_recited'] = Variable<int>(azkarRecited);
-    map['duas_recited'] = Variable<int>(duasRecited);
+    map['duas_and_azkar'] = Variable<int>(duasAndAzkar);
+    map['ahadith_read'] = Variable<int>(ahadithRead);
     map['reading_time'] = Variable<double>(readingTime);
     map['listening_minutes'] = Variable<double>(listeningMinutes);
     map['current_streak'] = Variable<int>(currentStreak);
@@ -534,8 +534,8 @@ class UserProgressEntry extends DataClass
       ayahsRead: Value(ayahsRead),
       surahsReadIds: Value(surahsReadIds),
       surahsListenedIds: Value(surahsListenedIds),
-      azkarRecited: Value(azkarRecited),
-      duasRecited: Value(duasRecited),
+      duasAndAzkar: Value(duasAndAzkar),
+      ahadithRead: Value(ahadithRead),
       readingTime: Value(readingTime),
       listeningMinutes: Value(listeningMinutes),
       currentStreak: Value(currentStreak),
@@ -568,8 +568,8 @@ class UserProgressEntry extends DataClass
       surahsReadIds: serializer.fromJson<List<int>>(json['surahsReadIds']),
       surahsListenedIds:
           serializer.fromJson<List<int>>(json['surahsListenedIds']),
-      azkarRecited: serializer.fromJson<int>(json['azkarRecited']),
-      duasRecited: serializer.fromJson<int>(json['duasRecited']),
+      duasAndAzkar: serializer.fromJson<int>(json['duasAndAzkar']),
+      ahadithRead: serializer.fromJson<int>(json['ahadithRead']),
       readingTime: serializer.fromJson<double>(json['readingTime']),
       listeningMinutes: serializer.fromJson<double>(json['listeningMinutes']),
       currentStreak: serializer.fromJson<int>(json['currentStreak']),
@@ -600,8 +600,8 @@ class UserProgressEntry extends DataClass
       'ayahsRead': serializer.toJson<Map<String, List<int>>>(ayahsRead),
       'surahsReadIds': serializer.toJson<List<int>>(surahsReadIds),
       'surahsListenedIds': serializer.toJson<List<int>>(surahsListenedIds),
-      'azkarRecited': serializer.toJson<int>(azkarRecited),
-      'duasRecited': serializer.toJson<int>(duasRecited),
+      'duasAndAzkar': serializer.toJson<int>(duasAndAzkar),
+      'ahadithRead': serializer.toJson<int>(ahadithRead),
       'readingTime': serializer.toJson<double>(readingTime),
       'listeningMinutes': serializer.toJson<double>(listeningMinutes),
       'currentStreak': serializer.toJson<int>(currentStreak),
@@ -628,8 +628,8 @@ class UserProgressEntry extends DataClass
           Map<String, List<int>>? ayahsRead,
           List<int>? surahsReadIds,
           List<int>? surahsListenedIds,
-          int? azkarRecited,
-          int? duasRecited,
+          int? duasAndAzkar,
+          int? ahadithRead,
           double? readingTime,
           double? listeningMinutes,
           int? currentStreak,
@@ -653,8 +653,8 @@ class UserProgressEntry extends DataClass
         ayahsRead: ayahsRead ?? this.ayahsRead,
         surahsReadIds: surahsReadIds ?? this.surahsReadIds,
         surahsListenedIds: surahsListenedIds ?? this.surahsListenedIds,
-        azkarRecited: azkarRecited ?? this.azkarRecited,
-        duasRecited: duasRecited ?? this.duasRecited,
+        duasAndAzkar: duasAndAzkar ?? this.duasAndAzkar,
+        ahadithRead: ahadithRead ?? this.ahadithRead,
         readingTime: readingTime ?? this.readingTime,
         listeningMinutes: listeningMinutes ?? this.listeningMinutes,
         currentStreak: currentStreak ?? this.currentStreak,
@@ -688,11 +688,11 @@ class UserProgressEntry extends DataClass
       surahsListenedIds: data.surahsListenedIds.present
           ? data.surahsListenedIds.value
           : this.surahsListenedIds,
-      azkarRecited: data.azkarRecited.present
-          ? data.azkarRecited.value
-          : this.azkarRecited,
-      duasRecited:
-          data.duasRecited.present ? data.duasRecited.value : this.duasRecited,
+      duasAndAzkar: data.duasAndAzkar.present
+          ? data.duasAndAzkar.value
+          : this.duasAndAzkar,
+      ahadithRead:
+          data.ahadithRead.present ? data.ahadithRead.value : this.ahadithRead,
       readingTime:
           data.readingTime.present ? data.readingTime.value : this.readingTime,
       listeningMinutes: data.listeningMinutes.present
@@ -745,8 +745,8 @@ class UserProgressEntry extends DataClass
           ..write('ayahsRead: $ayahsRead, ')
           ..write('surahsReadIds: $surahsReadIds, ')
           ..write('surahsListenedIds: $surahsListenedIds, ')
-          ..write('azkarRecited: $azkarRecited, ')
-          ..write('duasRecited: $duasRecited, ')
+          ..write('duasAndAzkar: $duasAndAzkar, ')
+          ..write('ahadithRead: $ahadithRead, ')
           ..write('readingTime: $readingTime, ')
           ..write('listeningMinutes: $listeningMinutes, ')
           ..write('currentStreak: $currentStreak, ')
@@ -775,8 +775,8 @@ class UserProgressEntry extends DataClass
         ayahsRead,
         surahsReadIds,
         surahsListenedIds,
-        azkarRecited,
-        duasRecited,
+        duasAndAzkar,
+        ahadithRead,
         readingTime,
         listeningMinutes,
         currentStreak,
@@ -804,8 +804,8 @@ class UserProgressEntry extends DataClass
           other.ayahsRead == this.ayahsRead &&
           other.surahsReadIds == this.surahsReadIds &&
           other.surahsListenedIds == this.surahsListenedIds &&
-          other.azkarRecited == this.azkarRecited &&
-          other.duasRecited == this.duasRecited &&
+          other.duasAndAzkar == this.duasAndAzkar &&
+          other.ahadithRead == this.ahadithRead &&
           other.readingTime == this.readingTime &&
           other.listeningMinutes == this.listeningMinutes &&
           other.currentStreak == this.currentStreak &&
@@ -831,8 +831,8 @@ class UserProgressTableCompanion extends UpdateCompanion<UserProgressEntry> {
   final Value<Map<String, List<int>>> ayahsRead;
   final Value<List<int>> surahsReadIds;
   final Value<List<int>> surahsListenedIds;
-  final Value<int> azkarRecited;
-  final Value<int> duasRecited;
+  final Value<int> duasAndAzkar;
+  final Value<int> ahadithRead;
   final Value<double> readingTime;
   final Value<double> listeningMinutes;
   final Value<int> currentStreak;
@@ -857,8 +857,8 @@ class UserProgressTableCompanion extends UpdateCompanion<UserProgressEntry> {
     this.ayahsRead = const Value.absent(),
     this.surahsReadIds = const Value.absent(),
     this.surahsListenedIds = const Value.absent(),
-    this.azkarRecited = const Value.absent(),
-    this.duasRecited = const Value.absent(),
+    this.duasAndAzkar = const Value.absent(),
+    this.ahadithRead = const Value.absent(),
     this.readingTime = const Value.absent(),
     this.listeningMinutes = const Value.absent(),
     this.currentStreak = const Value.absent(),
@@ -884,8 +884,8 @@ class UserProgressTableCompanion extends UpdateCompanion<UserProgressEntry> {
     required Map<String, List<int>> ayahsRead,
     required List<int> surahsReadIds,
     required List<int> surahsListenedIds,
-    this.azkarRecited = const Value.absent(),
-    this.duasRecited = const Value.absent(),
+    this.duasAndAzkar = const Value.absent(),
+    this.ahadithRead = const Value.absent(),
     this.readingTime = const Value.absent(),
     this.listeningMinutes = const Value.absent(),
     this.currentStreak = const Value.absent(),
@@ -915,8 +915,8 @@ class UserProgressTableCompanion extends UpdateCompanion<UserProgressEntry> {
     Expression<String>? ayahsRead,
     Expression<String>? surahsReadIds,
     Expression<String>? surahsListenedIds,
-    Expression<int>? azkarRecited,
-    Expression<int>? duasRecited,
+    Expression<int>? duasAndAzkar,
+    Expression<int>? ahadithRead,
     Expression<double>? readingTime,
     Expression<double>? listeningMinutes,
     Expression<int>? currentStreak,
@@ -942,8 +942,8 @@ class UserProgressTableCompanion extends UpdateCompanion<UserProgressEntry> {
       if (ayahsRead != null) 'ayahs_read': ayahsRead,
       if (surahsReadIds != null) 'surahs_read_ids': surahsReadIds,
       if (surahsListenedIds != null) 'surahs_listened_ids': surahsListenedIds,
-      if (azkarRecited != null) 'azkar_recited': azkarRecited,
-      if (duasRecited != null) 'duas_recited': duasRecited,
+      if (duasAndAzkar != null) 'duas_and_azkar': duasAndAzkar,
+      if (ahadithRead != null) 'ahadith_read': ahadithRead,
       if (readingTime != null) 'reading_time': readingTime,
       if (listeningMinutes != null) 'listening_minutes': listeningMinutes,
       if (currentStreak != null) 'current_streak': currentStreak,
@@ -973,8 +973,8 @@ class UserProgressTableCompanion extends UpdateCompanion<UserProgressEntry> {
       Value<Map<String, List<int>>>? ayahsRead,
       Value<List<int>>? surahsReadIds,
       Value<List<int>>? surahsListenedIds,
-      Value<int>? azkarRecited,
-      Value<int>? duasRecited,
+      Value<int>? duasAndAzkar,
+      Value<int>? ahadithRead,
       Value<double>? readingTime,
       Value<double>? listeningMinutes,
       Value<int>? currentStreak,
@@ -999,8 +999,8 @@ class UserProgressTableCompanion extends UpdateCompanion<UserProgressEntry> {
       ayahsRead: ayahsRead ?? this.ayahsRead,
       surahsReadIds: surahsReadIds ?? this.surahsReadIds,
       surahsListenedIds: surahsListenedIds ?? this.surahsListenedIds,
-      azkarRecited: azkarRecited ?? this.azkarRecited,
-      duasRecited: duasRecited ?? this.duasRecited,
+      duasAndAzkar: duasAndAzkar ?? this.duasAndAzkar,
+      ahadithRead: ahadithRead ?? this.ahadithRead,
       readingTime: readingTime ?? this.readingTime,
       listeningMinutes: listeningMinutes ?? this.listeningMinutes,
       currentStreak: currentStreak ?? this.currentStreak,
@@ -1045,11 +1045,11 @@ class UserProgressTableCompanion extends UpdateCompanion<UserProgressEntry> {
           .$convertersurahsListenedIds
           .toSql(surahsListenedIds.value));
     }
-    if (azkarRecited.present) {
-      map['azkar_recited'] = Variable<int>(azkarRecited.value);
+    if (duasAndAzkar.present) {
+      map['duas_and_azkar'] = Variable<int>(duasAndAzkar.value);
     }
-    if (duasRecited.present) {
-      map['duas_recited'] = Variable<int>(duasRecited.value);
+    if (ahadithRead.present) {
+      map['ahadith_read'] = Variable<int>(ahadithRead.value);
     }
     if (readingTime.present) {
       map['reading_time'] = Variable<double>(readingTime.value);
@@ -1117,8 +1117,8 @@ class UserProgressTableCompanion extends UpdateCompanion<UserProgressEntry> {
           ..write('ayahsRead: $ayahsRead, ')
           ..write('surahsReadIds: $surahsReadIds, ')
           ..write('surahsListenedIds: $surahsListenedIds, ')
-          ..write('azkarRecited: $azkarRecited, ')
-          ..write('duasRecited: $duasRecited, ')
+          ..write('duasAndAzkar: $duasAndAzkar, ')
+          ..write('ahadithRead: $ahadithRead, ')
           ..write('readingTime: $readingTime, ')
           ..write('listeningMinutes: $listeningMinutes, ')
           ..write('currentStreak: $currentStreak, ')
@@ -1217,19 +1217,19 @@ class $UserDailyProgressTableTable extends UserDailyProgressTable
               type: DriftSqlType.string, requiredDuringInsert: true)
           .withConverter<List<int>>(
               $UserDailyProgressTableTable.$convertersurahsListenedIds);
-  static const VerificationMeta _azkarRecitedMeta =
-      const VerificationMeta('azkarRecited');
+  static const VerificationMeta _duasAndAzkarMeta =
+      const VerificationMeta('duasAndAzkar');
   @override
-  late final GeneratedColumn<int> azkarRecited = GeneratedColumn<int>(
-      'azkar_recited', aliasedName, false,
+  late final GeneratedColumn<int> duasAndAzkar = GeneratedColumn<int>(
+      'duas_and_azkar', aliasedName, false,
       type: DriftSqlType.int,
       requiredDuringInsert: false,
       defaultValue: const Constant(0));
-  static const VerificationMeta _duasRecitedMeta =
-      const VerificationMeta('duasRecited');
+  static const VerificationMeta _ahadithReadMeta =
+      const VerificationMeta('ahadithRead');
   @override
-  late final GeneratedColumn<int> duasRecited = GeneratedColumn<int>(
-      'duas_recited', aliasedName, false,
+  late final GeneratedColumn<int> ahadithRead = GeneratedColumn<int>(
+      'ahadith_read', aliasedName, false,
       type: DriftSqlType.int,
       requiredDuringInsert: false,
       defaultValue: const Constant(0));
@@ -1276,8 +1276,8 @@ class $UserDailyProgressTableTable extends UserDailyProgressTable
         ayahsRead,
         surahsReadIds,
         surahsListenedIds,
-        azkarRecited,
-        duasRecited,
+        duasAndAzkar,
+        ahadithRead,
         readingTime,
         listeningMinutes,
         createdAt,
@@ -1327,17 +1327,17 @@ class $UserDailyProgressTableTable extends UserDailyProgressTable
     context.handle(_ayahsReadMeta, const VerificationResult.success());
     context.handle(_surahsReadIdsMeta, const VerificationResult.success());
     context.handle(_surahsListenedIdsMeta, const VerificationResult.success());
-    if (data.containsKey('azkar_recited')) {
+    if (data.containsKey('duas_and_azkar')) {
       context.handle(
-          _azkarRecitedMeta,
-          azkarRecited.isAcceptableOrUnknown(
-              data['azkar_recited']!, _azkarRecitedMeta));
+          _duasAndAzkarMeta,
+          duasAndAzkar.isAcceptableOrUnknown(
+              data['duas_and_azkar']!, _duasAndAzkarMeta));
     }
-    if (data.containsKey('duas_recited')) {
+    if (data.containsKey('ahadith_read')) {
       context.handle(
-          _duasRecitedMeta,
-          duasRecited.isAcceptableOrUnknown(
-              data['duas_recited']!, _duasRecitedMeta));
+          _ahadithReadMeta,
+          ahadithRead.isAcceptableOrUnknown(
+              data['ahadith_read']!, _ahadithReadMeta));
     }
     if (data.containsKey('reading_time')) {
       context.handle(
@@ -1397,10 +1397,10 @@ class $UserDailyProgressTableTable extends UserDailyProgressTable
           .$convertersurahsListenedIds
           .fromSql(attachedDatabase.typeMapping.read(DriftSqlType.string,
               data['${effectivePrefix}surahs_listened_ids'])!),
-      azkarRecited: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}azkar_recited'])!,
-      duasRecited: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}duas_recited'])!,
+      duasAndAzkar: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}duas_and_azkar'])!,
+      ahadithRead: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}ahadith_read'])!,
       readingTime: attachedDatabase.typeMapping
           .read(DriftSqlType.double, data['${effectivePrefix}reading_time'])!,
       listeningMinutes: attachedDatabase.typeMapping.read(
@@ -1438,8 +1438,8 @@ class UserDailyProgressEntry extends DataClass
   final Map<String, List<int>> ayahsRead;
   final List<int> surahsReadIds;
   final List<int> surahsListenedIds;
-  final int azkarRecited;
-  final int duasRecited;
+  final int duasAndAzkar;
+  final int ahadithRead;
   final double readingTime;
   final double listeningMinutes;
   final DateTime createdAt;
@@ -1454,8 +1454,8 @@ class UserDailyProgressEntry extends DataClass
       required this.ayahsRead,
       required this.surahsReadIds,
       required this.surahsListenedIds,
-      required this.azkarRecited,
-      required this.duasRecited,
+      required this.duasAndAzkar,
+      required this.ahadithRead,
       required this.readingTime,
       required this.listeningMinutes,
       required this.createdAt,
@@ -1487,8 +1487,8 @@ class UserDailyProgressEntry extends DataClass
           .$convertersurahsListenedIds
           .toSql(surahsListenedIds));
     }
-    map['azkar_recited'] = Variable<int>(azkarRecited);
-    map['duas_recited'] = Variable<int>(duasRecited);
+    map['duas_and_azkar'] = Variable<int>(duasAndAzkar);
+    map['ahadith_read'] = Variable<int>(ahadithRead);
     map['reading_time'] = Variable<double>(readingTime);
     map['listening_minutes'] = Variable<double>(listeningMinutes);
     map['created_at'] = Variable<DateTime>(createdAt);
@@ -1507,8 +1507,8 @@ class UserDailyProgressEntry extends DataClass
       ayahsRead: Value(ayahsRead),
       surahsReadIds: Value(surahsReadIds),
       surahsListenedIds: Value(surahsListenedIds),
-      azkarRecited: Value(azkarRecited),
-      duasRecited: Value(duasRecited),
+      duasAndAzkar: Value(duasAndAzkar),
+      ahadithRead: Value(ahadithRead),
       readingTime: Value(readingTime),
       listeningMinutes: Value(listeningMinutes),
       createdAt: Value(createdAt),
@@ -1532,8 +1532,8 @@ class UserDailyProgressEntry extends DataClass
       surahsReadIds: serializer.fromJson<List<int>>(json['surahsReadIds']),
       surahsListenedIds:
           serializer.fromJson<List<int>>(json['surahsListenedIds']),
-      azkarRecited: serializer.fromJson<int>(json['azkarRecited']),
-      duasRecited: serializer.fromJson<int>(json['duasRecited']),
+      duasAndAzkar: serializer.fromJson<int>(json['duasAndAzkar']),
+      ahadithRead: serializer.fromJson<int>(json['ahadithRead']),
       readingTime: serializer.fromJson<double>(json['readingTime']),
       listeningMinutes: serializer.fromJson<double>(json['listeningMinutes']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
@@ -1555,8 +1555,8 @@ class UserDailyProgressEntry extends DataClass
       'ayahsRead': serializer.toJson<Map<String, List<int>>>(ayahsRead),
       'surahsReadIds': serializer.toJson<List<int>>(surahsReadIds),
       'surahsListenedIds': serializer.toJson<List<int>>(surahsListenedIds),
-      'azkarRecited': serializer.toJson<int>(azkarRecited),
-      'duasRecited': serializer.toJson<int>(duasRecited),
+      'duasAndAzkar': serializer.toJson<int>(duasAndAzkar),
+      'ahadithRead': serializer.toJson<int>(ahadithRead),
       'readingTime': serializer.toJson<double>(readingTime),
       'listeningMinutes': serializer.toJson<double>(listeningMinutes),
       'createdAt': serializer.toJson<DateTime>(createdAt),
@@ -1574,8 +1574,8 @@ class UserDailyProgressEntry extends DataClass
           Map<String, List<int>>? ayahsRead,
           List<int>? surahsReadIds,
           List<int>? surahsListenedIds,
-          int? azkarRecited,
-          int? duasRecited,
+          int? duasAndAzkar,
+          int? ahadithRead,
           double? readingTime,
           double? listeningMinutes,
           DateTime? createdAt,
@@ -1592,8 +1592,8 @@ class UserDailyProgressEntry extends DataClass
         ayahsRead: ayahsRead ?? this.ayahsRead,
         surahsReadIds: surahsReadIds ?? this.surahsReadIds,
         surahsListenedIds: surahsListenedIds ?? this.surahsListenedIds,
-        azkarRecited: azkarRecited ?? this.azkarRecited,
-        duasRecited: duasRecited ?? this.duasRecited,
+        duasAndAzkar: duasAndAzkar ?? this.duasAndAzkar,
+        ahadithRead: ahadithRead ?? this.ahadithRead,
         readingTime: readingTime ?? this.readingTime,
         listeningMinutes: listeningMinutes ?? this.listeningMinutes,
         createdAt: createdAt ?? this.createdAt,
@@ -1621,11 +1621,11 @@ class UserDailyProgressEntry extends DataClass
       surahsListenedIds: data.surahsListenedIds.present
           ? data.surahsListenedIds.value
           : this.surahsListenedIds,
-      azkarRecited: data.azkarRecited.present
-          ? data.azkarRecited.value
-          : this.azkarRecited,
-      duasRecited:
-          data.duasRecited.present ? data.duasRecited.value : this.duasRecited,
+      duasAndAzkar: data.duasAndAzkar.present
+          ? data.duasAndAzkar.value
+          : this.duasAndAzkar,
+      ahadithRead:
+          data.ahadithRead.present ? data.ahadithRead.value : this.ahadithRead,
       readingTime:
           data.readingTime.present ? data.readingTime.value : this.readingTime,
       listeningMinutes: data.listeningMinutes.present
@@ -1648,8 +1648,8 @@ class UserDailyProgressEntry extends DataClass
           ..write('ayahsRead: $ayahsRead, ')
           ..write('surahsReadIds: $surahsReadIds, ')
           ..write('surahsListenedIds: $surahsListenedIds, ')
-          ..write('azkarRecited: $azkarRecited, ')
-          ..write('duasRecited: $duasRecited, ')
+          ..write('duasAndAzkar: $duasAndAzkar, ')
+          ..write('ahadithRead: $ahadithRead, ')
           ..write('readingTime: $readingTime, ')
           ..write('listeningMinutes: $listeningMinutes, ')
           ..write('createdAt: $createdAt, ')
@@ -1669,8 +1669,8 @@ class UserDailyProgressEntry extends DataClass
       ayahsRead,
       surahsReadIds,
       surahsListenedIds,
-      azkarRecited,
-      duasRecited,
+      duasAndAzkar,
+      ahadithRead,
       readingTime,
       listeningMinutes,
       createdAt,
@@ -1688,8 +1688,8 @@ class UserDailyProgressEntry extends DataClass
           other.ayahsRead == this.ayahsRead &&
           other.surahsReadIds == this.surahsReadIds &&
           other.surahsListenedIds == this.surahsListenedIds &&
-          other.azkarRecited == this.azkarRecited &&
-          other.duasRecited == this.duasRecited &&
+          other.duasAndAzkar == this.duasAndAzkar &&
+          other.ahadithRead == this.ahadithRead &&
           other.readingTime == this.readingTime &&
           other.listeningMinutes == this.listeningMinutes &&
           other.createdAt == this.createdAt &&
@@ -1707,8 +1707,8 @@ class UserDailyProgressTableCompanion
   final Value<Map<String, List<int>>> ayahsRead;
   final Value<List<int>> surahsReadIds;
   final Value<List<int>> surahsListenedIds;
-  final Value<int> azkarRecited;
-  final Value<int> duasRecited;
+  final Value<int> duasAndAzkar;
+  final Value<int> ahadithRead;
   final Value<double> readingTime;
   final Value<double> listeningMinutes;
   final Value<DateTime> createdAt;
@@ -1723,8 +1723,8 @@ class UserDailyProgressTableCompanion
     this.ayahsRead = const Value.absent(),
     this.surahsReadIds = const Value.absent(),
     this.surahsListenedIds = const Value.absent(),
-    this.azkarRecited = const Value.absent(),
-    this.duasRecited = const Value.absent(),
+    this.duasAndAzkar = const Value.absent(),
+    this.ahadithRead = const Value.absent(),
     this.readingTime = const Value.absent(),
     this.listeningMinutes = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -1740,8 +1740,8 @@ class UserDailyProgressTableCompanion
     required Map<String, List<int>> ayahsRead,
     required List<int> surahsReadIds,
     required List<int> surahsListenedIds,
-    this.azkarRecited = const Value.absent(),
-    this.duasRecited = const Value.absent(),
+    this.duasAndAzkar = const Value.absent(),
+    this.ahadithRead = const Value.absent(),
     this.readingTime = const Value.absent(),
     this.listeningMinutes = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -1762,8 +1762,8 @@ class UserDailyProgressTableCompanion
     Expression<String>? ayahsRead,
     Expression<String>? surahsReadIds,
     Expression<String>? surahsListenedIds,
-    Expression<int>? azkarRecited,
-    Expression<int>? duasRecited,
+    Expression<int>? duasAndAzkar,
+    Expression<int>? ahadithRead,
     Expression<double>? readingTime,
     Expression<double>? listeningMinutes,
     Expression<DateTime>? createdAt,
@@ -1781,8 +1781,8 @@ class UserDailyProgressTableCompanion
       if (ayahsRead != null) 'ayahs_read': ayahsRead,
       if (surahsReadIds != null) 'surahs_read_ids': surahsReadIds,
       if (surahsListenedIds != null) 'surahs_listened_ids': surahsListenedIds,
-      if (azkarRecited != null) 'azkar_recited': azkarRecited,
-      if (duasRecited != null) 'duas_recited': duasRecited,
+      if (duasAndAzkar != null) 'duas_and_azkar': duasAndAzkar,
+      if (ahadithRead != null) 'ahadith_read': ahadithRead,
       if (readingTime != null) 'reading_time': readingTime,
       if (listeningMinutes != null) 'listening_minutes': listeningMinutes,
       if (createdAt != null) 'created_at': createdAt,
@@ -1800,8 +1800,8 @@ class UserDailyProgressTableCompanion
       Value<Map<String, List<int>>>? ayahsRead,
       Value<List<int>>? surahsReadIds,
       Value<List<int>>? surahsListenedIds,
-      Value<int>? azkarRecited,
-      Value<int>? duasRecited,
+      Value<int>? duasAndAzkar,
+      Value<int>? ahadithRead,
       Value<double>? readingTime,
       Value<double>? listeningMinutes,
       Value<DateTime>? createdAt,
@@ -1818,8 +1818,8 @@ class UserDailyProgressTableCompanion
       ayahsRead: ayahsRead ?? this.ayahsRead,
       surahsReadIds: surahsReadIds ?? this.surahsReadIds,
       surahsListenedIds: surahsListenedIds ?? this.surahsListenedIds,
-      azkarRecited: azkarRecited ?? this.azkarRecited,
-      duasRecited: duasRecited ?? this.duasRecited,
+      duasAndAzkar: duasAndAzkar ?? this.duasAndAzkar,
+      ahadithRead: ahadithRead ?? this.ahadithRead,
       readingTime: readingTime ?? this.readingTime,
       listeningMinutes: listeningMinutes ?? this.listeningMinutes,
       createdAt: createdAt ?? this.createdAt,
@@ -1866,11 +1866,11 @@ class UserDailyProgressTableCompanion
           .$convertersurahsListenedIds
           .toSql(surahsListenedIds.value));
     }
-    if (azkarRecited.present) {
-      map['azkar_recited'] = Variable<int>(azkarRecited.value);
+    if (duasAndAzkar.present) {
+      map['duas_and_azkar'] = Variable<int>(duasAndAzkar.value);
     }
-    if (duasRecited.present) {
-      map['duas_recited'] = Variable<int>(duasRecited.value);
+    if (ahadithRead.present) {
+      map['ahadith_read'] = Variable<int>(ahadithRead.value);
     }
     if (readingTime.present) {
       map['reading_time'] = Variable<double>(readingTime.value);
@@ -1899,8 +1899,8 @@ class UserDailyProgressTableCompanion
           ..write('ayahsRead: $ayahsRead, ')
           ..write('surahsReadIds: $surahsReadIds, ')
           ..write('surahsListenedIds: $surahsListenedIds, ')
-          ..write('azkarRecited: $azkarRecited, ')
-          ..write('duasRecited: $duasRecited, ')
+          ..write('duasAndAzkar: $duasAndAzkar, ')
+          ..write('ahadithRead: $ahadithRead, ')
           ..write('readingTime: $readingTime, ')
           ..write('listeningMinutes: $listeningMinutes, ')
           ..write('createdAt: $createdAt, ')
@@ -3826,8 +3826,8 @@ typedef $$UserProgressTableTableCreateCompanionBuilder
   required Map<String, List<int>> ayahsRead,
   required List<int> surahsReadIds,
   required List<int> surahsListenedIds,
-  Value<int> azkarRecited,
-  Value<int> duasRecited,
+  Value<int> duasAndAzkar,
+  Value<int> ahadithRead,
   Value<double> readingTime,
   Value<double> listeningMinutes,
   Value<int> currentStreak,
@@ -3854,8 +3854,8 @@ typedef $$UserProgressTableTableUpdateCompanionBuilder
   Value<Map<String, List<int>>> ayahsRead,
   Value<List<int>> surahsReadIds,
   Value<List<int>> surahsListenedIds,
-  Value<int> azkarRecited,
-  Value<int> duasRecited,
+  Value<int> duasAndAzkar,
+  Value<int> ahadithRead,
   Value<double> readingTime,
   Value<double> listeningMinutes,
   Value<int> currentStreak,
@@ -3907,11 +3907,11 @@ class $$UserProgressTableTableFilterComposer
           column: $table.surahsListenedIds,
           builder: (column) => ColumnWithTypeConverterFilters(column));
 
-  ColumnFilters<int> get azkarRecited => $composableBuilder(
-      column: $table.azkarRecited, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get duasAndAzkar => $composableBuilder(
+      column: $table.duasAndAzkar, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get duasRecited => $composableBuilder(
-      column: $table.duasRecited, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get ahadithRead => $composableBuilder(
+      column: $table.ahadithRead, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<double> get readingTime => $composableBuilder(
       column: $table.readingTime, builder: (column) => ColumnFilters(column));
@@ -4003,12 +4003,12 @@ class $$UserProgressTableTableOrderingComposer
       column: $table.surahsListenedIds,
       builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get azkarRecited => $composableBuilder(
-      column: $table.azkarRecited,
+  ColumnOrderings<int> get duasAndAzkar => $composableBuilder(
+      column: $table.duasAndAzkar,
       builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get duasRecited => $composableBuilder(
-      column: $table.duasRecited, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get ahadithRead => $composableBuilder(
+      column: $table.ahadithRead, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<double> get readingTime => $composableBuilder(
       column: $table.readingTime, builder: (column) => ColumnOrderings(column));
@@ -4099,11 +4099,11 @@ class $$UserProgressTableTableAnnotationComposer
       $composableBuilder(
           column: $table.surahsListenedIds, builder: (column) => column);
 
-  GeneratedColumn<int> get azkarRecited => $composableBuilder(
-      column: $table.azkarRecited, builder: (column) => column);
+  GeneratedColumn<int> get duasAndAzkar => $composableBuilder(
+      column: $table.duasAndAzkar, builder: (column) => column);
 
-  GeneratedColumn<int> get duasRecited => $composableBuilder(
-      column: $table.duasRecited, builder: (column) => column);
+  GeneratedColumn<int> get ahadithRead => $composableBuilder(
+      column: $table.ahadithRead, builder: (column) => column);
 
   GeneratedColumn<double> get readingTime => $composableBuilder(
       column: $table.readingTime, builder: (column) => column);
@@ -4191,8 +4191,8 @@ class $$UserProgressTableTableTableManager extends RootTableManager<
             Value<Map<String, List<int>>> ayahsRead = const Value.absent(),
             Value<List<int>> surahsReadIds = const Value.absent(),
             Value<List<int>> surahsListenedIds = const Value.absent(),
-            Value<int> azkarRecited = const Value.absent(),
-            Value<int> duasRecited = const Value.absent(),
+            Value<int> duasAndAzkar = const Value.absent(),
+            Value<int> ahadithRead = const Value.absent(),
             Value<double> readingTime = const Value.absent(),
             Value<double> listeningMinutes = const Value.absent(),
             Value<int> currentStreak = const Value.absent(),
@@ -4218,8 +4218,8 @@ class $$UserProgressTableTableTableManager extends RootTableManager<
             ayahsRead: ayahsRead,
             surahsReadIds: surahsReadIds,
             surahsListenedIds: surahsListenedIds,
-            azkarRecited: azkarRecited,
-            duasRecited: duasRecited,
+            duasAndAzkar: duasAndAzkar,
+            ahadithRead: ahadithRead,
             readingTime: readingTime,
             listeningMinutes: listeningMinutes,
             currentStreak: currentStreak,
@@ -4245,8 +4245,8 @@ class $$UserProgressTableTableTableManager extends RootTableManager<
             required Map<String, List<int>> ayahsRead,
             required List<int> surahsReadIds,
             required List<int> surahsListenedIds,
-            Value<int> azkarRecited = const Value.absent(),
-            Value<int> duasRecited = const Value.absent(),
+            Value<int> duasAndAzkar = const Value.absent(),
+            Value<int> ahadithRead = const Value.absent(),
             Value<double> readingTime = const Value.absent(),
             Value<double> listeningMinutes = const Value.absent(),
             Value<int> currentStreak = const Value.absent(),
@@ -4272,8 +4272,8 @@ class $$UserProgressTableTableTableManager extends RootTableManager<
             ayahsRead: ayahsRead,
             surahsReadIds: surahsReadIds,
             surahsListenedIds: surahsListenedIds,
-            azkarRecited: azkarRecited,
-            duasRecited: duasRecited,
+            duasAndAzkar: duasAndAzkar,
+            ahadithRead: ahadithRead,
             readingTime: readingTime,
             listeningMinutes: listeningMinutes,
             currentStreak: currentStreak,
@@ -4326,8 +4326,8 @@ typedef $$UserDailyProgressTableTableCreateCompanionBuilder
   required Map<String, List<int>> ayahsRead,
   required List<int> surahsReadIds,
   required List<int> surahsListenedIds,
-  Value<int> azkarRecited,
-  Value<int> duasRecited,
+  Value<int> duasAndAzkar,
+  Value<int> ahadithRead,
   Value<double> readingTime,
   Value<double> listeningMinutes,
   Value<DateTime> createdAt,
@@ -4344,8 +4344,8 @@ typedef $$UserDailyProgressTableTableUpdateCompanionBuilder
   Value<Map<String, List<int>>> ayahsRead,
   Value<List<int>> surahsReadIds,
   Value<List<int>> surahsListenedIds,
-  Value<int> azkarRecited,
-  Value<int> duasRecited,
+  Value<int> duasAndAzkar,
+  Value<int> ahadithRead,
   Value<double> readingTime,
   Value<double> listeningMinutes,
   Value<DateTime> createdAt,
@@ -4398,11 +4398,11 @@ class $$UserDailyProgressTableTableFilterComposer
           column: $table.surahsListenedIds,
           builder: (column) => ColumnWithTypeConverterFilters(column));
 
-  ColumnFilters<int> get azkarRecited => $composableBuilder(
-      column: $table.azkarRecited, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get duasAndAzkar => $composableBuilder(
+      column: $table.duasAndAzkar, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get duasRecited => $composableBuilder(
-      column: $table.duasRecited, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get ahadithRead => $composableBuilder(
+      column: $table.ahadithRead, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<double> get readingTime => $composableBuilder(
       column: $table.readingTime, builder: (column) => ColumnFilters(column));
@@ -4459,12 +4459,12 @@ class $$UserDailyProgressTableTableOrderingComposer
       column: $table.surahsListenedIds,
       builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get azkarRecited => $composableBuilder(
-      column: $table.azkarRecited,
+  ColumnOrderings<int> get duasAndAzkar => $composableBuilder(
+      column: $table.duasAndAzkar,
       builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get duasRecited => $composableBuilder(
-      column: $table.duasRecited, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get ahadithRead => $composableBuilder(
+      column: $table.ahadithRead, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<double> get readingTime => $composableBuilder(
       column: $table.readingTime, builder: (column) => ColumnOrderings(column));
@@ -4520,11 +4520,11 @@ class $$UserDailyProgressTableTableAnnotationComposer
       $composableBuilder(
           column: $table.surahsListenedIds, builder: (column) => column);
 
-  GeneratedColumn<int> get azkarRecited => $composableBuilder(
-      column: $table.azkarRecited, builder: (column) => column);
+  GeneratedColumn<int> get duasAndAzkar => $composableBuilder(
+      column: $table.duasAndAzkar, builder: (column) => column);
 
-  GeneratedColumn<int> get duasRecited => $composableBuilder(
-      column: $table.duasRecited, builder: (column) => column);
+  GeneratedColumn<int> get ahadithRead => $composableBuilder(
+      column: $table.ahadithRead, builder: (column) => column);
 
   GeneratedColumn<double> get readingTime => $composableBuilder(
       column: $table.readingTime, builder: (column) => column);
@@ -4579,8 +4579,8 @@ class $$UserDailyProgressTableTableTableManager extends RootTableManager<
             Value<Map<String, List<int>>> ayahsRead = const Value.absent(),
             Value<List<int>> surahsReadIds = const Value.absent(),
             Value<List<int>> surahsListenedIds = const Value.absent(),
-            Value<int> azkarRecited = const Value.absent(),
-            Value<int> duasRecited = const Value.absent(),
+            Value<int> duasAndAzkar = const Value.absent(),
+            Value<int> ahadithRead = const Value.absent(),
             Value<double> readingTime = const Value.absent(),
             Value<double> listeningMinutes = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
@@ -4596,8 +4596,8 @@ class $$UserDailyProgressTableTableTableManager extends RootTableManager<
             ayahsRead: ayahsRead,
             surahsReadIds: surahsReadIds,
             surahsListenedIds: surahsListenedIds,
-            azkarRecited: azkarRecited,
-            duasRecited: duasRecited,
+            duasAndAzkar: duasAndAzkar,
+            ahadithRead: ahadithRead,
             readingTime: readingTime,
             listeningMinutes: listeningMinutes,
             createdAt: createdAt,
@@ -4613,8 +4613,8 @@ class $$UserDailyProgressTableTableTableManager extends RootTableManager<
             required Map<String, List<int>> ayahsRead,
             required List<int> surahsReadIds,
             required List<int> surahsListenedIds,
-            Value<int> azkarRecited = const Value.absent(),
-            Value<int> duasRecited = const Value.absent(),
+            Value<int> duasAndAzkar = const Value.absent(),
+            Value<int> ahadithRead = const Value.absent(),
             Value<double> readingTime = const Value.absent(),
             Value<double> listeningMinutes = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
@@ -4630,8 +4630,8 @@ class $$UserDailyProgressTableTableTableManager extends RootTableManager<
             ayahsRead: ayahsRead,
             surahsReadIds: surahsReadIds,
             surahsListenedIds: surahsListenedIds,
-            azkarRecited: azkarRecited,
-            duasRecited: duasRecited,
+            duasAndAzkar: duasAndAzkar,
+            ahadithRead: ahadithRead,
             readingTime: readingTime,
             listeningMinutes: listeningMinutes,
             createdAt: createdAt,

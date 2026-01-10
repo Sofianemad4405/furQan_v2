@@ -6,6 +6,8 @@ import 'package:furqan/core/dumb/azkar&duaas/presentation/cubit/azkar_cubit.dart
 import 'package:furqan/core/dumb/azkar&duaas/presentation/screens/azkar_navigator.dart';
 import 'package:furqan/core/dumb/home/presentation/widgets/quick_access_card.dart';
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/features/hadith/presentation/cubit/ahadith_cubit.dart';
+import 'package:furqan/features/hadith/presentation/screens/ahadith_navigator.dart';
 import 'package:furqan/features/home/presentation/screens/prayer_times/presentation/screens/prayer_times_screen.dart';
 import 'package:furqan/features/tafsir/presentation/cubit/tafsir_cubit.dart';
 import 'package:furqan/features/tafsir/presentation/screens/tafsir_main_page.dart';
@@ -50,8 +52,8 @@ List<QuickAccessCard> quickAccessCards(
       },
     ),
     QuickAccessCard(
-      label: 'home_quick_adhkar'.tr(),
-      subtitle: 'home_quick_adhkar_subtitle'.tr(),
+      label: 'home_quick_adhkar_and_duaas'.tr(),
+      subtitle: 'home_quick_adhkar_and_duaas_subtitle'.tr(),
       icon: Icons.wb_sunny_rounded,
       color: Colors.amber,
       isDark: isDark,
@@ -101,26 +103,29 @@ List<QuickAccessCard> quickAccessCards(
       },
     ),
     QuickAccessCard(
-      label: 'home_quick_continue'.tr(),
-      subtitle: 'home_quick_continue_subtitle'.tr(),
-      icon: Icons.menu_book_rounded,
-      color: const Color(0xFF10B981),
+      label: 'home_quick_ahadith'.tr(),
+      subtitle: 'home_quick_ahadith_subtitle'.tr(),
+      icon: Icons.auto_stories_rounded,
+      color: const Color(0xFF6366F1),
       isDark: isDark,
       onTap: () {
-        // Navigator.of(context, rootNavigator: true).push(
-        //   MaterialPageRoute(
-        //     builder: (context) => const Scaffold(
-        //       backgroundColor: Colors.transparent,
-        //       extendBody: true,
-        //       body: Stack(
-        //         children: [
-        //           Positioned.fill(child: AnimatedBackground()),
-        //           ContinueScreen(),
-        //         ],
-        //       ),
-        //     ),
-        //   ),
-        // );
+        Navigator.of(context, rootNavigator: true).push(
+          MaterialPageRoute(
+            builder: (context) => BlocProvider(
+              create: (_) => AhadithCubit()..init(),
+              child: Scaffold(
+                backgroundColor: Colors.transparent,
+                extendBody: true,
+                body: Stack(
+                  children: [
+                    const Positioned.fill(child: AnimatedBackground()),
+                    AhadithNavigator(onBack: () => Navigator.of(context).pop()),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
       },
     ),
   ];

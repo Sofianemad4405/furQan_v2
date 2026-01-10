@@ -78,29 +78,16 @@ class UserProgressCubit extends Cubit<UserProgressState> {
     }
   }
 
-  /// Record zikr/azkar completion
-  Future<void> recordZikr({required int count}) async {
+  /// Record zikr/azkar/dua completion (merged tracking)
+  Future<void> recordDuasAndAzkar({required int count}) async {
     try {
-      log('🟡 [UserProgressCubit.recordZikr] count: $count');
+      log('🟡 [UserProgressCubit.recordDuasAndAzkar] count: $count');
       await _repo.applyUserActivity(
-        activityType: 'zikr',
+        activityType: 'zikr', // Will trigger _handleDuasAndAzkar
         payload: CountPayload(count: count),
       );
     } catch (e) {
-      log('🔴 Error recording zikr: $e');
-    }
-  }
-
-  /// Record dua recitation
-  Future<void> recordDua({required int count}) async {
-    try {
-      log('🟡 [UserProgressCubit.recordDua] count: $count');
-      await _repo.applyUserActivity(
-        activityType: 'dua',
-        payload: CountPayload(count: count),
-      );
-    } catch (e) {
-      log('🔴 Error recording dua: $e');
+      log('🔴 Error recording duas/azkar: $e');
     }
   }
 
