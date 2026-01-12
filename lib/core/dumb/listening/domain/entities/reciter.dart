@@ -6,6 +6,7 @@ class Reciter {
   final String name;
   final String nameAr;
   final String letter;
+  final String letterAr;
   final DateTime date;
   final List<Moshaf> moshafList;
 
@@ -14,6 +15,7 @@ class Reciter {
     required this.name,
     required this.nameAr,
     required this.letter,
+    required this.letterAr,
     required this.date,
     required this.moshafList,
   });
@@ -24,6 +26,11 @@ class Reciter {
   /// Get the localized name based on language code
   String getLocalizedName(String languageCode) {
     return languageCode == 'ar' ? nameAr : name;
+  }
+
+  /// Get the localized letter based on language code
+  String getLocalizedLetter(String languageCode) {
+    return languageCode == 'ar' ? letterAr : letter;
   }
 
   /// Get all moshafs that have a specific surah available

@@ -2,6 +2,7 @@
 class Moshaf {
   final int id;
   final String name;
+  final String nameAr;
   final String server;
   final int surahTotal;
   final int moshafType;
@@ -12,11 +13,17 @@ class Moshaf {
   const Moshaf({
     required this.id,
     required this.name,
+    required this.nameAr,
     required this.server,
     required this.surahTotal,
     required this.moshafType,
     required this.availableSurahs,
   });
+
+  /// Get the localized name based on language code
+  String getLocalizedName(String languageCode) {
+    return languageCode == 'ar' ? nameAr : name;
+  }
 
   /// Check if a specific surah is available in this moshaf
   bool isSurahAvailable(int surahNumber) {

@@ -229,11 +229,51 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       null,
       onError: (Object e, StackTrace st) {
         if (mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text('An error occurred: $e')));
+          _showErrorSnackbar('listening_playback_error'.tr());
         }
       },
+    );
+  }
+
+  /// Show an error snackbar with proper styling
+  void _showErrorSnackbar(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          message,
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        backgroundColor: Colors.redAccent,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        margin: const EdgeInsets.all(16),
+        duration: const Duration(seconds: 3),
+      ),
+    );
+  }
+
+  /// Show a success snackbar with proper styling
+  void _showSuccessSnackbar(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          message,
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        backgroundColor: const Color(0xFF059669),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        margin: const EdgeInsets.all(16),
+        duration: const Duration(seconds: 3),
+      ),
     );
   }
 
@@ -308,11 +348,11 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     }
   }
 
-  Future<void> _loadAudio() async {
-    if (_selectedMoshaf == null) return;
+  Future<bool> _loadAudio() async {
+    if (_selectedMoshaf == null) return false;
 
     final audioUrl = _selectedMoshaf!.getSurahAudioUrl(_currentSurahNumber);
-    if (audioUrl == null) return;
+    if (audioUrl == null) return false;
 
     debugPrint('Playing: $audioUrl');
 
@@ -327,16 +367,15 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       if (savedPosition != null) {
         await _player.seek(Duration(seconds: savedPosition));
       }
+      return true;
     } catch (e) {
       debugPrint('❌ Failed to load audio: $e');
       if (mounted) {
-        // Show toast for network errors
+        // Show error snackbar with retry action
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              context.locale.languageCode == 'ar'
-                  ? 'لا يوجد اتصال بالإنترنت. يرجى التحقق من الاتصال والمحاولة مرة أخرى.'
-                  : 'No internet connection. Please check your connection and try again.',
+              'listening_no_connection'.tr(),
               style: const TextStyle(color: Colors.white),
             ),
             backgroundColor: Colors.redAccent,
@@ -346,15 +385,14 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
             ),
             margin: const EdgeInsets.all(16),
             action: SnackBarAction(
-              label: context.locale.languageCode == 'ar'
-                  ? 'إعادة المحاولة'
-                  : 'Retry',
+              label: 'listening_retry'.tr(),
               textColor: Colors.white,
               onPressed: () => _loadAudio(),
             ),
           ),
         );
       }
+      return false;
     }
   }
 
@@ -386,16 +424,19 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         await _player.pause();
       } else {
         if (_player.audioSource == null) {
-          await _loadAudio();
+          final loaded = await _loadAudio();
+          if (!loaded) {
+            // _loadAudio already showed the error snackbar
+            return;
+          }
         }
         await _player.play();
       }
       if (mounted) setState(() {});
     } catch (e) {
+      debugPrint('❌ Playback error: $e');
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Failed to play audio: $e')));
+        _showErrorSnackbar('listening_playback_error'.tr());
       }
     }
   }
@@ -447,15 +488,8 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       // Not available, show snackbar and try previous
       if (mounted) {
         final meta = _surahs[targetSurah - 1];
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              '${meta.title} is not available for this recitation',
-              style: const TextStyle(color: Colors.white),
-            ),
-            backgroundColor: Colors.redAccent,
-            duration: const Duration(seconds: 1),
-          ),
+        _showErrorSnackbar(
+          'listening_surah_not_available'.tr(namedArgs: {'surah': meta.title}),
         );
       }
       targetSurah--;
@@ -467,9 +501,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       await _player.play();
     } else {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No previous surah found')),
-        );
+        _showErrorSnackbar('listening_no_previous_surah'.tr());
       }
     }
     if (mounted) setState(() {});
@@ -505,15 +537,8 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       // Not available, show snackbar and try next
       if (mounted) {
         final meta = _surahs[targetSurah - 1];
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              '${meta.title} is not available for this recitation',
-              style: const TextStyle(color: Colors.white),
-            ),
-            backgroundColor: Colors.redAccent,
-            duration: const Duration(seconds: 1),
-          ),
+        _showErrorSnackbar(
+          'listening_surah_not_available'.tr(namedArgs: {'surah': meta.title}),
         );
       }
       targetSurah++;
@@ -525,9 +550,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       await _player.play();
     } else {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('No next surah found')));
+        _showErrorSnackbar('listening_no_next_surah'.tr());
       }
     }
     if (mounted) setState(() {});
@@ -565,18 +588,9 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
           // Show snackbar that surah is not available for this reciter
           if (mounted) {
             final meta = _surahs[selectedSurah - 1];
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  '${meta.title} is not available for this reciter',
-                  style: const TextStyle(color: Colors.white),
-                ),
-                backgroundColor: Colors.redAccent,
-                behavior: SnackBarBehavior.floating,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                margin: const EdgeInsets.all(16),
+            _showErrorSnackbar(
+              'listening_surah_not_available_reciter'.tr(
+                namedArgs: {'surah': meta.title},
               ),
             );
           }
@@ -670,21 +684,13 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       await _saveProgress();
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Set ${_selectedReciter!.getLocalizedName(Localizations.localeOf(context).languageCode)} as default reciter',
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w500,
+        _showSuccessSnackbar(
+          'listening_set_default'.tr(
+            namedArgs: {
+              'reciter': _selectedReciter!.getLocalizedName(
+                Localizations.localeOf(context).languageCode,
               ),
-            ),
-            backgroundColor: const Color(0xFF059669),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            margin: const EdgeInsets.all(16),
+            },
           ),
         );
       }
@@ -703,9 +709,45 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
   }
 
   String _formatTime(Duration d) {
+    final isArabic = context.locale.languageCode == 'ar';
     final m = d.inMinutes.toString().padLeft(2, '0');
     final s = (d.inSeconds % 60).toString().padLeft(2, '0');
-    return "$m:$s";
+    final time = "$m:$s";
+    return isArabic ? _toArabicNumerals(time) : time;
+  }
+
+  /// Convert English numerals to Arabic numerals
+  String _toArabicNumerals(String input) {
+    const englishToArabic = {
+      '0': '٠',
+      '1': '١',
+      '2': '٢',
+      '3': '٣',
+      '4': '٤',
+      '5': '٥',
+      '6': '٦',
+      '7': '٧',
+      '8': '٨',
+      '9': '٩',
+    };
+    return input.split('').map((c) => englishToArabic[c] ?? c).join();
+  }
+
+  /// Get localized revelation place
+  String _getLocalizedRevelationPlace(String place, bool isArabic) {
+    if (!isArabic) return place;
+    switch (place.toLowerCase()) {
+      case 'meccan':
+      case 'makkah':
+      case 'mecca':
+        return 'مكية';
+      case 'medinan':
+      case 'madinah':
+      case 'medina':
+        return 'مدنية';
+      default:
+        return place;
+    }
   }
 
   @override
@@ -847,7 +889,10 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                   ),
                   child: Center(
                     child: Text(
-                      _selectedReciter?.letter ?? "?",
+                      _selectedReciter?.getLocalizedLetter(
+                            context.locale.languageCode,
+                          ) ??
+                          "?",
                       style: const TextStyle(
                         fontFamily: 'Amiri',
                         fontSize: 48,
@@ -911,12 +956,14 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
             ),
           ),
           Text(
-            _currentSurahTitleEn.isNotEmpty
+            isArabic
+                ? _currentSurahNameArabic
+                : _currentSurahTitleEn.isNotEmpty
                 ? _currentSurahTitleEn
-                : (isArabic ? _currentSurahName : _currentSurahNameArabic),
+                : _currentSurahName,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontFamily: isArabic ? null : 'Amiri',
+              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : 'Amiri',
               fontSize: 18,
               color: const Color(0xFF059669),
             ),
@@ -943,12 +990,17 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                             : Colors.blueGrey[600],
                       ),
                       children: [
-                        TextSpan(text: "${isArabic ? 'بصوت' : 'Recited by'} "),
+                        TextSpan(
+                          text: "${isArabic ? 'بصوت' : 'Recited by'} ",
+                          style: const TextStyle(
+                            fontFamily: "IBM Plex Sans Arabic",
+                          ),
+                        ),
                         TextSpan(
                           text: reciterName,
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            fontFamily: 'Amiri',
+                            fontFamily: 'IBM Plex Sans Arabic',
                             fontSize: 17,
                             color: isDark ? Colors.white : Colors.black87,
                           ),
@@ -969,7 +1021,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
           if (_selectedMoshaf != null) ...[
             const SizedBox(height: 4),
             Text(
-              _selectedMoshaf!.name,
+              _selectedMoshaf!.getLocalizedName(context.locale.languageCode),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 12,
@@ -1201,28 +1253,31 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
   }
 
   Widget _buildMetadataChips(bool isDark) {
+    final isArabic = context.locale.languageCode == 'ar';
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       child: Row(
         children: [
           _metaChip(
             Icons.access_time_rounded,
-            "Duration",
+            isArabic ? "المدة" : "Duration",
             _formatTime(_currentSurahDuration ?? Duration.zero),
             isDark,
           ),
           const SizedBox(width: 12),
           _metaChip(
             Icons.place_outlined,
-            "Type",
-            _currentRevelationPlace,
+            isArabic ? "النوع" : "Type",
+            _getLocalizedRevelationPlace(_currentRevelationPlace, isArabic),
             isDark,
           ),
           const SizedBox(width: 12),
           _metaChip(
             Icons.format_list_numbered_rounded,
-            "Ayahs",
-            "$_currentTotalAyahs",
+            isArabic ? "الآيات" : "Ayahs",
+            isArabic
+                ? _toArabicNumerals("$_currentTotalAyahs")
+                : "$_currentTotalAyahs",
             isDark,
           ),
         ],

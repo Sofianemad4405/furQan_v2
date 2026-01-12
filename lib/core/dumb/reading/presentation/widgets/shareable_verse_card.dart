@@ -960,7 +960,7 @@ class ShareableVerseCard extends StatelessWidget {
 
   Widget _buildBranding() {
     return Text(
-      'card_branding_text'.tr(),
+      "FurQan",
       style: TextStyle(
         color: Colors.white.withValues(alpha: 0.3),
         fontSize: 10,

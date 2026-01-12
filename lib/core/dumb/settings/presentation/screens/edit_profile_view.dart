@@ -134,6 +134,7 @@ class _EditProfileViewState extends State<EditProfileView>
                 Text(
                   'success_updated'.tr(),
                   style: TextStyle(
+                    color: Colors.white,
                     fontFamily: context.locale.languageCode == 'ar'
                         ? 'IBM Plex Sans Arabic'
                         : null,

@@ -5,6 +5,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:furqan/app/furqan.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
+import 'package:furqan/core/services/notification_service.dart';
 import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_cubit.dart';
 import 'package:furqan/core/dumb/stats/presentation/cubit/stats_cubit.dart';
@@ -38,6 +39,14 @@ Future<void> main() async {
 
   // Initialize animation notifier with stored preference value
   sl<Prefs>().initAnimationsNotifier();
+
+  // Initialize Notification Service
+  final notificationService = NotificationService();
+  await notificationService.initialize();
+  await notificationService.requestPermissions();
+
+  // Schedule daily challenge reminders (9am, 3pm, 9pm, 3am)
+  await notificationService.scheduleDailyChallengeReminders();
 
   // Background initialization for Hadith database (will be handled by wrapper)
 

@@ -21,9 +21,9 @@ class SettingsLocalRepositoryImpl implements SettingsLocalRepository {
   @override
   Future<UserPreferences> getPreferences() async {
     return UserPreferences(
-      notificationsEnabled: _prefs.getBool(_notificationsEnabled) ?? false,
-      prayerNotifications: _prefs.getBool(_prayerNotifications) ?? false,
-      readingNotifications: _prefs.getBool(_readingNotifications) ?? false,
+      notificationsEnabled: _prefs.getBool(_notificationsEnabled) ?? true,
+      prayerNotifications: _prefs.getBool(_prayerNotifications) ?? true,
+      readingNotifications: _prefs.getBool(_readingNotifications) ?? true,
       language: _prefs.getString(_language) ?? 'ar',
       themeMode: _prefs.getString(_themeMode) ?? 'system',
       autoPlay: _prefs.getBool(_autoPlay) ?? false,
@@ -31,7 +31,7 @@ class SettingsLocalRepositoryImpl implements SettingsLocalRepository {
       fontSize: _prefs.getString(_fontSize) ?? 'medium',
       defaultReciterId: _prefs.getString(_defaultReciterId) ?? '1',
       dailyChallengesNotifications:
-          _prefs.getBool(_dailyChallengesNotifications) ?? false,
+          _prefs.getBool(_dailyChallengesNotifications) ?? true,
     );
   }
 

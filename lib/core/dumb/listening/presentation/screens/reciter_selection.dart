@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:furqan/core/dumb/listening/data/datasources/reciters_data_source.dart';
 import 'package:furqan/core/dumb/listening/domain/entities/reciter.dart';
 import 'package:furqan/core/dumb/listening/presentation/screens/recitation_selection.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class ReciterSelectionPage extends StatefulWidget {
   final int currentSurahNumber;
@@ -238,7 +237,9 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
                                   shape: BoxShape.circle,
                                 ),
                                 child: Text(
-                                  reciter.letter,
+                                  reciter.getLocalizedLetter(
+                                    context.locale.languageCode,
+                                  ),
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 28,
