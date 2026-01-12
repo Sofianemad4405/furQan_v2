@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:furqan/core/entities/prayer_response_entity.dart';
 import 'package:furqan/core/services/location_service.dart';
+import 'package:furqan/core/services/notification_service.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/features/home/presentation/screens/prayer_times/data/models/next_prayer_info.dart';
@@ -161,6 +162,17 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         Icons.nightlight,
       ),
     ];
+
+    // Schedule prayer notifications
+    final isArabic = context.locale.languageCode == 'ar';
+    await NotificationService().schedulePrayerNotifications(
+      fajr: _prayerTimes!.timings.fajr,
+      dhuhr: _prayerTimes!.timings.dhuhr,
+      asr: _prayerTimes!.timings.asr,
+      maghrib: _prayerTimes!.timings.maghrib,
+      isha: _prayerTimes!.timings.isha,
+      isArabic: isArabic,
+    );
 
     _updateNextPrayer();
   }

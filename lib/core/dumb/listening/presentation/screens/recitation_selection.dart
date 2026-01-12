@@ -26,8 +26,6 @@ class RecitationSelectionPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isArabic = context.locale.languageCode == 'ar';
-
     final bgColor = isDark ? const Color(0xFF020617) : const Color(0xFFF8FAFC);
     final cardColor = isDark
         ? Colors.white.withValues(alpha: 0.05)
@@ -50,7 +48,7 @@ class RecitationSelectionPage extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          isArabic ? "اختر القراءة" : "Select Recitation",
+          "listening_select_recitation".tr(),
           style: TextStyle(color: textColor, fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
@@ -119,7 +117,7 @@ class RecitationSelectionPage extends StatelessWidget {
                             );
                           },
                           child: Text(
-                            isArabic ? "تغيير القارئ" : "Change Reciter",
+                            "listening_change_reciter".tr(),
                             style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -136,7 +134,7 @@ class RecitationSelectionPage extends StatelessWidget {
 
             const SizedBox(height: 32),
             Text(
-              isArabic ? "القراءات المتاحة" : "AVAILABLE RECITATIONS",
+              "listening_available_recitations".tr().toUpperCase(),
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.bold,
@@ -205,7 +203,9 @@ class RecitationSelectionPage extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    moshaf.name,
+                                    moshaf.getLocalizedName(
+                                      context.locale.languageCode,
+                                    ),
                                     style: TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.bold,
@@ -217,12 +217,13 @@ class RecitationSelectionPage extends StatelessWidget {
                                   const SizedBox(height: 4),
                                   Text(
                                     isAvailable
-                                        ? (isArabic
-                                              ? "${moshaf.surahTotal} سورة متاحة"
-                                              : "${moshaf.surahTotal} Surahs Available")
-                                        : (isArabic
-                                              ? "غير متاح لهذه السورة"
-                                              : "Not available for this Surah"),
+                                        ? "listening_surahs_available".tr(
+                                            namedArgs: {
+                                              'count': moshaf.surahTotal
+                                                  .toString(),
+                                            },
+                                          )
+                                        : "listening_not_available_surah".tr(),
                                     style: TextStyle(
                                       fontSize: 10,
                                       color: isAvailable

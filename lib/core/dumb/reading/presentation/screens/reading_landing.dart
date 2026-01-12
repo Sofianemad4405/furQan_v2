@@ -164,6 +164,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
     if (!mounted) return;
 
     showGeneralDialog(
+      // ignore: use_build_context_synchronously
       context: context,
       barrierDismissible: true,
       barrierLabel: 'reading_select_surah'.tr(),

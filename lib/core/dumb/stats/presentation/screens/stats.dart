@@ -93,7 +93,7 @@ class _StatsView extends StatelessWidget {
             width: MediaQuery.of(context).size.width * 0.9,
             child: Material(
               color: isDark ? const Color(0xFF0F172A) : Colors.white,
-              borderRadius: BorderRadius.zero,
+              borderRadius: BorderRadius.circular(12),
               elevation: 24,
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -162,7 +162,7 @@ class _StatsView extends StatelessWidget {
                                 color: isDark
                                     ? Colors.white.withValues(alpha: 0.03)
                                     : Colors.grey.shade50,
-                                borderRadius: BorderRadius.zero,
+                                borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
                                   color: isDark
                                       ? Colors.white.withValues(alpha: 0.05)
@@ -200,7 +200,8 @@ class _StatsView extends StatelessWidget {
                               color: isDark
                                   ? Colors.white.withValues(alpha: 0.03)
                                   : Colors.grey.shade50,
-                              borderRadius: BorderRadius.zero,
+                              borderRadius: BorderRadius.circular(12),
+
                               border: Border.all(
                                 color: isDark
                                     ? Colors.white.withValues(alpha: 0.05)
@@ -252,7 +253,7 @@ class _StatsView extends StatelessWidget {
                         style: TextButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.zero,
+                            borderRadius: BorderRadius.circular(12),
                           ),
                         ),
                         child: Text(
@@ -279,133 +280,216 @@ class _StatsView extends StatelessWidget {
     final isArabic = context.locale.languageCode == 'ar';
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    showDialog(
+    showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
       builder: (context) {
-        return Center(
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 24),
-            width: MediaQuery.of(context).size.width * 0.9,
-            child: Material(
-              color: isDark ? const Color(0xFF0F172A) : Colors.white,
-              borderRadius: BorderRadius.zero,
-              elevation: 24,
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+        return Container(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.7,
+          ),
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF0F172A) : Colors.white,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Handle bar
+              Container(
+                margin: const EdgeInsets.only(top: 12),
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: isDark ? Colors.white24 : Colors.black12,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              // Header with gradient
+              Container(
+                margin: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Colors.orange.withOpacity(0.2),
+                      Colors.amber.withOpacity(0.1),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.orange.withOpacity(0.3)),
+                ),
+                child: Row(
                   children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: Colors.orange.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Icon(
-                            Icons.star_rounded,
-                            color: Colors.orange,
-                            size: 20,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Text(
-                          'stats_challenges_done'.tr(),
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
-                            color: isDark ? Colors.white : Colors.black,
-                            fontFamily: isArabic
-                                ? 'IBM Plex Sans Arabic'
-                                : null,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxHeight: MediaQuery.of(context).size.height * 0.4,
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.orange.withOpacity(0.2),
+                        shape: BoxShape.circle,
                       ),
-                      child: ListView.separated(
-                        shrinkWrap: true,
-                        itemCount: challengeIds.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 8),
-                        itemBuilder: (context, index) {
-                          final id = challengeIds[index];
-                          final template = kDailyChallengesTemplates
-                              .where((t) => t['id'] == id)
-                              .firstOrNull;
-                          return Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? Colors.white.withValues(alpha: 0.03)
-                                  : Colors.grey.shade50,
-                              borderRadius: BorderRadius.zero,
-                              border: Border.all(
-                                color: isDark
-                                    ? Colors.white.withValues(alpha: 0.05)
-                                    : Colors.grey.shade200,
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 32,
-                                  height: 32,
-                                  alignment: Alignment.center,
-                                  child: template != null
-                                      ? Text(
-                                          template['icon'],
-                                          style: const TextStyle(fontSize: 18),
-                                        )
-                                      : const Icon(
-                                          Icons.star,
-                                          color: Colors.orange,
-                                          size: 18,
-                                        ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    (template != null
-                                            ? (isArabic
-                                                  ? template['title_ar']
-                                                  : template['title'])
-                                            : "${'stats_challenges_done'.tr()} #$id") ??
-                                        "",
-                                    style: TextStyle(
-                                      color: isDark
-                                          ? Colors.white
-                                          : Colors.black,
-                                      fontWeight: FontWeight.w600,
-                                      fontFamily: isArabic
-                                          ? 'IBM Plex Sans Arabic'
-                                          : null,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
+                      child: const Icon(
+                        Icons.emoji_events_rounded,
+                        color: Colors.orange,
+                        size: 28,
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    SizedBox(
-                      width: double.infinity,
-                      child: TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: Text('common_close'.tr()),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'stats_challenges_done'.tr(),
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 18,
+                              color: isDark ? Colors.white : Colors.black87,
+                              fontFamily: isArabic
+                                  ? 'IBM Plex Sans Arabic'
+                                  : null,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            isArabic
+                                ? '${challengeIds.length} تحديات مكتملة'
+                                : '${challengeIds.length} challenges completed',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: isDark ? Colors.white60 : Colors.black54,
+                              fontFamily: isArabic
+                                  ? 'IBM Plex Sans Arabic'
+                                  : null,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
+              // Challenge list
+              Flexible(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: challengeIds.length,
+                  itemBuilder: (context, index) {
+                    final id = challengeIds[index];
+                    final template = kDailyChallengesTemplates
+                        .where((t) => t['id'] == id)
+                        .firstOrNull;
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? Colors.white.withOpacity(0.05)
+                            : Colors.grey.shade50,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: isDark
+                              ? Colors.white.withOpacity(0.08)
+                              : Colors.grey.shade200,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          // Icon with background
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: Colors.orange.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            alignment: Alignment.center,
+                            child: template != null
+                                ? Text(
+                                    template['icon'],
+                                    style: const TextStyle(fontSize: 22),
+                                  )
+                                : const Icon(
+                                    Icons.star_rounded,
+                                    color: Colors.orange,
+                                    size: 22,
+                                  ),
+                          ),
+                          const SizedBox(width: 14),
+                          // Title
+                          Expanded(
+                            child: Text(
+                              (template != null
+                                      ? (isArabic
+                                            ? template['title_ar']
+                                            : template['title'])
+                                      : "${'stats_challenges_done'.tr()} #$id") ??
+                                  "",
+                              style: TextStyle(
+                                color: isDark ? Colors.white : Colors.black87,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 14,
+                                fontFamily: isArabic
+                                    ? 'IBM Plex Sans Arabic'
+                                    : null,
+                              ),
+                            ),
+                          ),
+                          // Checkmark
+                          Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF10B981).withOpacity(0.15),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.check_rounded,
+                              color: Color(0xFF10B981),
+                              size: 16,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+              // Bottom button with safe area
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  8,
+                  16,
+                  16 + MediaQuery.of(context).padding.bottom,
+                ),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.pop(context),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.orange,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    child: Text(
+                      'common_close'.tr(),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         );
       },
@@ -735,7 +819,7 @@ class _StatsView extends StatelessWidget {
                                 color: state.period == StatsPeriod.specificDate
                                     ? const Color(0xFF475569)
                                     : Colors.transparent,
-                                borderRadius: BorderRadius.zero,
+                                borderRadius: BorderRadius.circular(12),
                               ),
                               child: Icon(
                                 Icons.calendar_today,
@@ -928,7 +1012,7 @@ class _StatsView extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         decoration: BoxDecoration(
           color: isActive ? const Color(0xFF475569) : Colors.transparent,
-          borderRadius: BorderRadius.zero,
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Text(
           label,

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/dumb/settings/data/repos/preferences_settings_repo.dart';
 import 'package:furqan/core/dumb/settings/data/repos/profile_settings_repo.dart';
 import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_state.dart';
+import 'package:furqan/core/services/notification_service.dart';
 
 class SettingsCubit extends Cubit<SettingsState> {
   SettingsCubit(this._profileRepo, this._localRepo)
@@ -10,6 +11,7 @@ class SettingsCubit extends Cubit<SettingsState> {
 
   final ProfileSettingsRepository _profileRepo;
   final SettingsLocalRepository _localRepo;
+  final NotificationService _notificationService = NotificationService();
 
   Future<void> loadSettings() async {
     emit(state.copyWith(isLoading: true, error: null));
@@ -17,6 +19,14 @@ class SettingsCubit extends Cubit<SettingsState> {
     try {
       final profile = await _profileRepo.getProfile();
       final prefs = await _localRepo.getPreferences();
+
+      // Sync notification service state with preferences
+      await _notificationService.setPrayerNotificationsEnabled(
+        prefs.prayerNotifications,
+      );
+      await _notificationService.setChallengeRemindersEnabled(
+        prefs.dailyChallengesNotifications,
+      );
 
       emit(
         state.copyWith(isLoading: false, profile: profile, preferences: prefs),
@@ -93,6 +103,29 @@ class SettingsCubit extends Cubit<SettingsState> {
     );
 
     await _localRepo.savePreferences(updated);
+
+    // Sync with NotificationService when notification preferences change
+    if (prayerNotifications != null) {
+      await _notificationService.setPrayerNotificationsEnabled(
+        prayerNotifications,
+      );
+      log(
+        '🔔 Prayer notifications ${prayerNotifications ? "enabled" : "disabled"}',
+      );
+    }
+
+    if (dailyChallengesNotifications != null) {
+      await _notificationService.setChallengeRemindersEnabled(
+        dailyChallengesNotifications,
+      );
+      if (dailyChallengesNotifications) {
+        // Re-schedule challenge reminders when enabled
+        await _notificationService.scheduleDailyChallengeReminders();
+      }
+      log(
+        '🔔 Challenge reminders ${dailyChallengesNotifications ? "enabled" : "disabled"}',
+      );
+    }
 
     emit(state.copyWith(preferences: updated));
   }

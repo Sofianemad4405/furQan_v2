@@ -267,7 +267,7 @@ class _AyahCardState extends State<AyahCard> {
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.zero,
+                          borderRadius: BorderRadius.circular(12),
                         ),
                       ),
                     ),

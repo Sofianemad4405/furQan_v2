@@ -45,7 +45,7 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
     return Dialog(
       backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
       insetPadding: const EdgeInsets.all(20),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       child: Container(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.of(context).size.height * 0.7,
@@ -53,7 +53,7 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
         ),
         decoration: BoxDecoration(
           color: isDark ? const Color(0xFF1E293B) : Colors.white,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.zero,
           border: Border.all(
             color: isDark
                 ? Colors.white.withOpacity(0.1)
@@ -76,7 +76,8 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
                         gradient: const LinearGradient(
                           colors: [Color(0xFF059669), Color(0xFF10B981)],
                         ),
-                        borderRadius: BorderRadius.zero,
+                        borderRadius: BorderRadius.circular(12),
+
                         boxShadow: [
                           BoxShadow(
                             color: const Color(0xFF059669).withOpacity(0.3),
@@ -125,7 +126,7 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
                         color: isDark
                             ? Colors.white.withOpacity(0.05)
                             : Colors.grey.shade200,
-                        borderRadius: BorderRadius.zero,
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: IconButton(
                         onPressed: () => Navigator.pop(context),
@@ -293,7 +294,8 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
                                             Colors.grey.shade50,
                                           ],
                                         ),
-                                  borderRadius: BorderRadius.zero,
+                                  borderRadius: BorderRadius.circular(12),
+
                                   border: Border.all(
                                     color: isDark
                                         ? Colors.white.withOpacity(0.08)

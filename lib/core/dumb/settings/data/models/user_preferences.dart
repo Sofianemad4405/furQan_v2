@@ -33,16 +33,16 @@ class UserPreferences {
 
   factory UserPreferences.initial() {
     return const UserPreferences(
-      notificationsEnabled: false,
-      prayerNotifications: false,
-      readingNotifications: false,
+      notificationsEnabled: true,
+      prayerNotifications: true,
+      readingNotifications: true,
       language: 'ar',
       themeMode: 'system',
       autoPlay: false,
       showTranslation: false,
       fontSize: 'medium',
       defaultReciterId: '1',
-      dailyChallengesNotifications: false,
+      dailyChallengesNotifications: true,
     );
   }
 

@@ -436,11 +436,11 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                               'reading_ayah_of'.tr(
                                 namedArgs: {
                                   'ayah': _localizeNumber(
-                                    '${currentVerseIndex + 1}',
+                                    '$currentVerseIndex',
                                     context,
                                   ),
                                   'total': _localizeNumber(
-                                    '${surah.verses.length}',
+                                    '${surah.verses.length - 1}',
                                     context,
                                   ),
                                 },
@@ -606,7 +606,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
         color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.shade100,
-        borderRadius: BorderRadius.zero,
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [

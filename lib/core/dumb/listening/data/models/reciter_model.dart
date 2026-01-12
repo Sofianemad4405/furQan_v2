@@ -7,6 +7,7 @@ class ReciterModel extends Reciter {
     required super.name,
     required super.nameAr,
     required super.letter,
+    required super.letterAr,
     required super.date,
     required super.moshafList,
   });
@@ -18,6 +19,7 @@ class ReciterModel extends Reciter {
       name: json['name'],
       nameAr: '', // Will be filled from Arabic JSON
       letter: json['letter'],
+      letterAr: '', // Will be filled from Arabic JSON
       date: DateTime.parse(json['date']),
       moshafList: (json['moshaf'] as List)
           .map((e) => MoshafModel.fromJson(e))
@@ -31,7 +33,8 @@ class ReciterModel extends Reciter {
       id: json['id'],
       name: '', // Will be filled from English JSON
       nameAr: json['name'],
-      letter: json['letter'],
+      letter: '', // Will be filled from English JSON
+      letterAr: json['letter'],
       date: DateTime.parse(json['date']),
       moshafList: (json['moshaf'] as List)
           .map((e) => MoshafModel.fromJson(e))
@@ -44,15 +47,40 @@ class ReciterModel extends Reciter {
     required Map<String, dynamic> enJson,
     required Map<String, dynamic> arJson,
   }) {
+    // Build combined moshaf list with localized names
+    final enMoshafList = (enJson['moshaf'] as List)
+        .cast<Map<String, dynamic>>();
+    final arMoshafList = (arJson['moshaf'] as List)
+        .cast<Map<String, dynamic>>();
+
+    // Create a map of Arabic moshaf by ID for quick lookup
+    final arMoshafMap = <int, Map<String, dynamic>>{};
+    for (final ar in arMoshafList) {
+      arMoshafMap[ar['id']] = ar;
+    }
+
+    // Combine moshaf data
+    final combinedMoshafList = <MoshafModel>[];
+    for (final en in enMoshafList) {
+      final id = en['id'];
+      final ar = arMoshafMap[id];
+      if (ar != null) {
+        combinedMoshafList.add(
+          MoshafModel.fromCombinedJson(enJson: en, arJson: ar),
+        );
+      } else {
+        combinedMoshafList.add(MoshafModel.fromJson(en));
+      }
+    }
+
     return ReciterModel(
       id: enJson['id'],
       name: enJson['name'],
       nameAr: arJson['name'],
       letter: enJson['letter'],
+      letterAr: arJson['letter'],
       date: DateTime.parse(enJson['date']),
-      moshafList: (enJson['moshaf'] as List)
-          .map((e) => MoshafModel.fromJson(e))
-          .toList(),
+      moshafList: combinedMoshafList,
     );
   }
 
@@ -63,6 +91,7 @@ class ReciterModel extends Reciter {
       name: json['name'],
       nameAr: json['name'], // Fallback to English name
       letter: json['letter'],
+      letterAr: json['letter'], // Fallback to English letter
       date: DateTime.parse(json['date']),
       moshafList: (json['moshaf'] as List)
           .map((e) => MoshafModel.fromJson(e))
@@ -76,6 +105,7 @@ class ReciterModel extends Reciter {
       'name': name,
       'nameAr': nameAr,
       'letter': letter,
+      'letterAr': letterAr,
       'date': date.toIso8601String(),
       'moshaf': moshafList.map((e) => (e as MoshafModel).toJson()).toList(),
     };
@@ -88,6 +118,7 @@ class ReciterModel extends Reciter {
       name: name,
       nameAr: arabicName,
       letter: letter,
+      letterAr: letterAr,
       date: date,
       moshafList: moshafList,
     );
@@ -100,6 +131,7 @@ class ReciterModel extends Reciter {
       name: name,
       nameAr: nameAr,
       letter: letter,
+      letterAr: letterAr,
       date: date,
       moshafList: moshafList,
     );

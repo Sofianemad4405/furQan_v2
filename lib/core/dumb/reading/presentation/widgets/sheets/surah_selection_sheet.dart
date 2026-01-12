@@ -111,7 +111,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                 height: 4,
                 decoration: BoxDecoration(
                   color: isDark ? Colors.white24 : Colors.grey.shade400,
-                  borderRadius: BorderRadius.zero,
+                  borderRadius: BorderRadius.circular(12),
                 ),
               ),
 
@@ -306,7 +306,8 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                           return Material(
                             color: Colors.transparent,
                             child: InkWell(
-                              borderRadius: BorderRadius.zero,
+                              borderRadius: BorderRadius.circular(12),
+
                               onTap: () {
                                 Navigator.pop(context, surahNumber);
                               },
@@ -352,7 +353,8 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                                             Colors.grey.shade50,
                                           ],
                                         ),
-                                  borderRadius: BorderRadius.zero,
+                                  borderRadius: BorderRadius.circular(12),
+
                                   border: Border.all(
                                     color: isCurrentSurah
                                         ? const Color(0xFF10B981)
@@ -395,7 +397,8 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                                                   ).withOpacity(0.08),
                                                 ],
                                         ),
-                                        borderRadius: BorderRadius.zero,
+                                        borderRadius: BorderRadius.circular(12),
+
                                         border: Border.all(
                                           color: const Color(
                                             0xFF10B981,
@@ -451,7 +454,9 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                                                       0xFF059669,
                                                     ),
                                                     borderRadius:
-                                                        BorderRadius.zero,
+                                                        BorderRadius.circular(
+                                                          12,
+                                                        ),
                                                   ),
                                                   child: Text(
                                                     'reading_surah_selection_current'
