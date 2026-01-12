@@ -78,9 +78,6 @@ class HadithDatabaseInitializer extends StatefulWidget {
 
 class _HadithDatabaseInitializerState extends State<HadithDatabaseInitializer> {
   bool _isLoading = true;
-  String _currentCollection = '';
-  int _current = 0;
-  int _total = 9;
 
   @override
   void initState() {
@@ -90,17 +87,7 @@ class _HadithDatabaseInitializerState extends State<HadithDatabaseInitializer> {
 
   Future<void> _initDatabase() async {
     try {
-      await HadithInitService.instance.initialize(
-        onProgress: (collection, current, total) {
-          if (mounted) {
-            setState(() {
-              _currentCollection = collection;
-              _current = current;
-              _total = total;
-            });
-          }
-        },
-      );
+      await HadithInitService.instance.initialize();
     } catch (e) {
       log('❌ [HadithDatabaseInitializer] Error: $e');
     } finally {
@@ -113,36 +100,10 @@ class _HadithDatabaseInitializerState extends State<HadithDatabaseInitializer> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return widget.loadingWidget ??
-          Scaffold(
-            body: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const CircularProgressIndicator(),
-                  const SizedBox(height: 24),
-                  Text(
-                    'Initializing Hadith Database...',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Loading $_currentCollection ($_current/$_total)',
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.copyWith(color: Colors.grey),
-                  ),
-                  const SizedBox(height: 16),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 48),
-                    child: LinearProgressIndicator(
-                      value: _total > 0 ? _current / _total : 0,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
+      // Return the child directly - the database will initialize in background
+      // The child (Furqan/MaterialApp) will handle its own loading states
+      // This avoids needing Directionality before MaterialApp is built
+      return widget.child;
     }
 
     return widget.child;

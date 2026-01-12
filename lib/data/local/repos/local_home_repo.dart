@@ -74,32 +74,50 @@ class LocalHomeRepository implements HomeRepository {
   }
 
   Future<void> _ensureTodayChallenges() async {
-    final existing = await _challengesDao.getTodayChallenges(_userId);
-
-    // Check if we have old placeholder challenges (IDs 1, 2, or 3)
-    // these don't have descriptions and need to be cleared/regenerated.
-    final hasOldIds = existing.any((e) => e.challengeId <= 3);
-    if (hasOldIds) {
-      log('🧹 Clearing old placeholder challenges for user $_userId');
-      await _challengesDao.deleteTodayChallenges(_userId);
-    } else if (existing.isNotEmpty) {
-      return;
-    }
-
     final today = DateTime(
       DateTime.now().year,
       DateTime.now().month,
       DateTime.now().day,
     );
 
-    // Pick 3 random challenges from templates
+    final existing = await _challengesDao.getTodayChallenges(_userId);
+
+    // Check if we have old placeholder challenges (IDs 1, 2, or 3)
+    // these don't have descriptions and need to be cleared/regenerated.
+    final hasOldIds = existing.any((e) => e.challengeId <= 3);
+
+    // Check if challenges are from a previous day (stale challenges)
+    final hasStaleData =
+        existing.isNotEmpty &&
+        existing.any(
+          (e) =>
+              e.day.year != today.year ||
+              e.day.month != today.month ||
+              e.day.day != today.day,
+        );
+
+    if (hasOldIds || hasStaleData) {
+      log(
+        '🧹 Clearing old/stale challenges for user $_userId (hasOldIds: $hasOldIds, hasStale: $hasStaleData)',
+      );
+      await _challengesDao.deleteAllUserChallenges(_userId);
+    } else if (existing.length >= 6) {
+      // We already have 6 challenges for today
+      return;
+    } else if (existing.isNotEmpty && existing.length < 6) {
+      // Clear incomplete set and regenerate
+      log('🧹 Clearing incomplete challenge set for user $_userId');
+      await _challengesDao.deleteTodayChallenges(_userId);
+    }
+
+    // Pick 6 random challenges from templates
     final random = math.Random();
     final templates = List<Map<String, dynamic>>.from(
       kDailyChallengesTemplates,
     );
     templates.shuffle(random);
 
-    final selectedTemplates = templates.take(3).toList();
+    final selectedTemplates = templates.take(6).toList();
 
     final List<UserDailyChallengesTableCompanion> companions = selectedTemplates
         .map((t) {

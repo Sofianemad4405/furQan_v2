@@ -2,7 +2,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'dart:developer';
-import 'package:furqan/data/local/databases/app_data_base.dart';
 import 'package:furqan/core/dumb/reading/domain/entities/surah_meta.dart';
 import 'package:furqan/core/dumb/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
 import 'package:furqan/core/di/get_it_service.dart';
@@ -62,64 +61,12 @@ class _StatsPageState extends State<StatsPage> {
   Widget build(BuildContext context) {
     return BlocListener<StatsCubit, StatsState>(
       listener: (context, state) {
+        // Auto-acknowledge newly unlocked achievements without showing snackbars
         if (state.newAchievements.isNotEmpty) {
-          // Celebrate each new achievement
-          for (final achievement in state.newAchievements) {
-            _showAchievementCelebration(context, achievement);
-          }
-          // Acknowledge so we don't celebrate them again next time
           context.read<StatsCubit>().acknowledgeCelebrations();
         }
       },
       child: _StatsView(surahs: _surahs),
-    );
-  }
-
-  void _showAchievementCelebration(
-    BuildContext context,
-    AchievementEntry achievement,
-  ) {
-    final isArabic = context.locale.languageCode == 'ar';
-    final title = isArabic ? achievement.titleAr : achievement.titleEn;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            Text(achievement.icon, style: const TextStyle(fontSize: 24)),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'achievement_unlocked'.tr(),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white70,
-                      fontSize: 10,
-                    ),
-                  ),
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      fontSize: 16,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        backgroundColor: const Color(0xFF059669),
-        behavior: SnackBarBehavior.floating,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-        margin: const EdgeInsets.all(16),
-        duration: const Duration(seconds: 4),
-      ),
     );
   }
 }
@@ -728,7 +675,7 @@ class _StatsView extends StatelessWidget {
                         color: isDark
                             ? const Color(0xFF1E293B)
                             : Colors.grey.shade200,
-                        borderRadius: BorderRadius.zero,
+                        borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.05)
@@ -809,6 +756,7 @@ class _StatsView extends StatelessWidget {
                   height: state.period == StatsPeriod.specificDate ? null : 200,
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
                     gradient: isDark
                         ? LinearGradient(
                             begin: Alignment.topLeft,
@@ -826,7 +774,6 @@ class _StatsView extends StatelessWidget {
                               Colors.grey.shade100.withOpacity(0.6),
                             ],
                           ),
-                    borderRadius: BorderRadius.zero,
                     border: Border.all(
                       color: isDark
                           ? Colors.white.withOpacity(0.05)
