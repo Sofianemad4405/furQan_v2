@@ -2,7 +2,10 @@ import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/dumb/home/presentation/widgets/user_img.dart';
+import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_cubit.dart';
+import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_state.dart';
 
 class GreetingUser extends StatefulWidget {
   const GreetingUser({
@@ -55,17 +58,26 @@ class _GreetingUserState extends State<GreetingUser> {
             ),
           ],
         ),
-        Container(
-          width: 48,
-          height: 48,
-          padding: const EdgeInsets.all(2),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: const Color(0xFF10B981), width: 2),
-          ),
-          child: (widget.userPhoto == null || widget.userPhoto!.isEmpty)
-              ? _buildHolderImg(widget.userName, context)
-              : _buildUserRealImg(widget.userPhoto),
+        // Use BlocBuilder to auto-sync avatar when changed in settings
+        BlocBuilder<SettingsCubit, SettingsState>(
+          builder: (context, settingsState) {
+            // Prefer settings state photo, fallback to widget prop
+            final currentPhoto =
+                settingsState.profile?.profileImage ?? widget.userPhoto;
+
+            return Container(
+              width: 48,
+              height: 48,
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: const Color(0xFF10B981), width: 2),
+              ),
+              child: (currentPhoto == null || currentPhoto.isEmpty)
+                  ? _buildHolderImg(widget.userName, context)
+                  : _buildUserRealImg(currentPhoto),
+            );
+          },
         ),
       ],
     );

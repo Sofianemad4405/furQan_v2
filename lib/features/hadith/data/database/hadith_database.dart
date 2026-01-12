@@ -135,7 +135,21 @@ class HadithDatabase {
   Future<bool> isInitialized() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      return prefs.getBool(_initKey) ?? false;
+      final prefFlag = prefs.getBool(_initKey) ?? false;
+
+      // Also verify actual data in database to handle edge cases
+      // where prefs were cleared but database still has data
+      if (!prefFlag) {
+        final db = await database;
+        final result = await db.rawQuery('SELECT COUNT(*) as count FROM books');
+        final count = result.first['count'] as int? ?? 0;
+        if (count >= _collections.length) {
+          // Database has all collections, mark as initialized
+          await _markInitialized();
+          return true;
+        }
+      }
+      return prefFlag;
     } catch (e) {
       return false;
     }
@@ -204,7 +218,7 @@ class HadithDatabase {
           'author_ar': metadata['arabic']['author'] ?? '',
           'author_en': metadata['english']['author'] ?? '',
           'hadith_count': metadata['length'] ?? 0,
-        });
+        }, conflictAlgorithm: ConflictAlgorithm.ignore);
 
         // Insert chapters - use index+1 if id is null
         final chapters = data['chapters'] as List<dynamic>;

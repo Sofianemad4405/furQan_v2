@@ -61,4 +61,11 @@ class UserDailyChallengesDao extends DatabaseAccessor<AppDatabase>
       userDailyChallengesTable,
     )..where((t) => t.userId.equals(userId) & t.day.equals(today))).go();
   }
+
+  /// Delete ALL challenges for a user (all dates)
+  Future<void> deleteAllUserChallenges(String userId) async {
+    await (delete(
+      userDailyChallengesTable,
+    )..where((t) => t.userId.equals(userId))).go();
+  }
 }
