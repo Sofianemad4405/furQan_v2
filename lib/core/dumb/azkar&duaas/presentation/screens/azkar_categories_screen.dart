@@ -310,21 +310,24 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
   }
 
   Widget _buildCategoriesGrid(List<AzkarCategoryEntity> categories) {
-    return ListView.separated(
+    return GridView.builder(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 12,
+        childAspectRatio: 1.0,
+      ),
       itemCount: categories.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final category = categories[index];
         final gradient = AzkarTheme.getGradientForCategory(category.title);
-        final emoji = AzkarTheme.getEmojiForCategory(category.title);
         final icon = AzkarTheme.getIconForCategory(category.title);
         final isCurrentlyPlaying = _playingIndex == index && _isPlaying;
 
-        return _CategoryCard(
+        return _CategoryGridCard(
           category: category,
           gradient: gradient,
-          emoji: emoji,
           icon: icon,
           isPlaying: isCurrentlyPlaying,
           playProgress: isCurrentlyPlaying ? _playProgress : 0.0,
@@ -374,20 +377,18 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
   }
 }
 
-class _CategoryCard extends StatelessWidget {
+class _CategoryGridCard extends StatelessWidget {
   final AzkarCategoryEntity category;
   final List<Color> gradient;
-  final String emoji;
   final IconData icon;
   final bool isPlaying;
   final double playProgress;
   final VoidCallback onTap;
   final VoidCallback onPlayTap;
 
-  const _CategoryCard({
+  const _CategoryGridCard({
     required this.category,
     required this.gradient,
-    required this.emoji,
     required this.icon,
     required this.isPlaying,
     required this.playProgress,
@@ -400,143 +401,138 @@ class _CategoryCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 100,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           gradient: LinearGradient(
             colors: gradient,
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: gradient.first.withValues(alpha: 0.3),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
         child: Stack(
           children: [
             // Background Icon
             Positioned(
-              right: -10,
-              bottom: -20,
+              right: -15,
+              bottom: -15,
               child: Icon(
                 icon,
-                size: 100,
-                color: Colors.white.withValues(alpha: 0.1),
+                size: 90,
+                color: Colors.white.withValues(alpha: 0.15),
               ),
             ),
 
             // Content
             Padding(
               padding: const EdgeInsets.all(16),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Icon Container
                   Container(
-                    width: 50,
-                    height: 50,
+                    width: 48,
+                    height: 48,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(12),
+                      color: Colors.white.withValues(alpha: 0.25),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                     child: Center(
-                      child: Icon(icon, size: 24, color: Colors.white),
+                      child: Icon(icon, size: 26, color: Colors.white),
                     ),
                   ),
-                  const SizedBox(width: 16),
+                  const Spacer(),
 
-                  // Text Info
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          category.title,
-                          style: AzkarTheme.mainFont.copyWith(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                            height: 1.2,
+                  // Title
+                  Text(
+                    category.title,
+                    style: AzkarTheme.mainFont.copyWith(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                      height: 1.2,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 8),
+
+                  // Bottom Row: Count & Play Button
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      if (category.itemCount > 0)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            '${category.itemCount}',
+                            style: AzkarTheme.mainFont.copyWith(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                          ),
+                        )
+                      else
+                        const SizedBox.shrink(),
+
+                      // Play Button
+                      GestureDetector(
+                        onTap: onPlayTap,
+                        child: Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: isPlaying
+                                ? Colors.white
+                                : Colors.white.withValues(alpha: 0.25),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(
+                            isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                            color: isPlaying ? gradient.first : Colors.white,
+                            size: 18,
+                          ),
                         ),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            if (category.itemCount > 0) ...[
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.2),
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: Text(
-                                  '${category.itemCount}',
-                                  style: AzkarTheme.mainFont.copyWith(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                            ],
-                            if (isPlaying)
-                              Expanded(
-                                child: Container(
-                                  height: 3,
-                                  margin: const EdgeInsets.only(right: 8),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.3),
-                                    borderRadius: BorderRadius.circular(2),
-                                  ),
-                                  child: FractionallySizedBox(
-                                    alignment: Alignment.centerLeft,
-                                    widthFactor: playProgress,
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(2),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              )
-                            else
-                              Text(
-                                'azkar_listen'.tr(),
-                                style: AzkarTheme.mainFont.copyWith(
-                                  fontSize: 12,
-                                  color: Colors.white70,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
 
-                  // Play Button
-                  GestureDetector(
-                    onTap: onPlayTap,
-                    child: Container(
-                      width: 40,
-                      height: 40,
+                  // Playing progress bar
+                  if (isPlaying) ...[
+                    const SizedBox(height: 8),
+                    Container(
+                      height: 3,
                       decoration: BoxDecoration(
-                        color: isPlaying
-                            ? AzkarTheme.emerald
-                            : Colors.white.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(12),
+                        color: Colors.white.withValues(alpha: 0.3),
+                        borderRadius: BorderRadius.circular(2),
                       ),
-                      child: Icon(
-                        isPlaying ? Icons.pause : Icons.play_arrow_rounded,
-                        color: Colors.white,
-                        size: 24,
+                      child: FractionallySizedBox(
+                        alignment: Alignment.centerLeft,
+                        widthFactor: playProgress,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),

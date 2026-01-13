@@ -183,6 +183,13 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
       newPosition < Duration.zero ? Duration.zero : newPosition,
     );
   }
+  //increase audio player (the reverse of rewind)
+  Future<void> _fastForward() async {
+    final newPosition = _position + const Duration(seconds: 10);
+    await _audioPlayer.seek(
+      newPosition > _duration ? _duration : newPosition,
+    );
+  }
 
   String _formatDuration(Duration duration) {
     final minutes = duration.inMinutes.toString().padLeft(1, '0');
@@ -426,30 +433,13 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
             ),
             const SizedBox(width: 32),
             GestureDetector(
-              onTap: () => _incrementBy(10),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: isDark ? Colors.white70 : Colors.black54,
-                    width: 1.5,
-                  ),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  "+10",
-                  style: AzkarTheme.mainFont.copyWith(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                    color: isDark ? Colors.white70 : Colors.black54,
-                  ),
-                ),
+              onTap: _fastForward,
+              child: Icon(
+                Icons.forward_10,
+                color: isDark ? Colors.white70 : Colors.black54,
+                size: 28,
               ),
-            ),
-          ],
+            ), ],
         ),
       ],
     );

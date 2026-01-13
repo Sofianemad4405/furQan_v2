@@ -10,8 +10,6 @@ import 'package:furqan/core/dumb/reading/domain/entities/verse.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-import 'package:easy_localization/easy_localization.dart';
-
 /// Enhanced Islamic geometric pattern painter with crescent moon and stars
 class IslamicPatternPainter extends CustomPainter {
   final Color primaryColor;
@@ -392,6 +390,7 @@ class IslamicPatternPainter extends CustomPainter {
 }
 
 /// A beautifully designed Islamic verse card with locale-aware styling
+/// NEW SIMPLE SPIRITUAL DESIGN
 class ShareableVerseCard extends StatelessWidget {
   final Verse verse;
   final Surah surah;
@@ -401,6 +400,212 @@ class ShareableVerseCard extends StatelessWidget {
   final bool isArabic;
 
   const ShareableVerseCard({
+    super.key,
+    required this.verse,
+    required this.surah,
+    required this.displayVerseNumber,
+    required this.repaintBoundaryKey,
+    this.isBasmala = false,
+    this.isArabic = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return RepaintBoundary(
+      key: repaintBoundaryKey,
+      child: Container(
+        width: 320,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFF0A1F1C), // Deep dark green
+              Color(0xFF0D2818), // Forest green
+              Color(0xFF0A1F1C), // Deep dark green
+            ],
+          ),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: const Color(0xFFD4AF37).withValues(alpha: 0.5),
+            width: 1.5,
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Top ornamental line with star
+            _buildOrnamentalDivider(),
+            const SizedBox(height: 12),
+            
+            // Surah name badge
+            _buildSurahBadge(),
+            const SizedBox(height: 16),
+            
+            // Arabic verse text
+            Text(
+              verse.text,
+              textAlign: TextAlign.center,
+              textDirection: ui.TextDirection.rtl,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 22,
+                fontFamily: 'Amiri',
+                height: 1.9,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            
+            // Translation (if available)
+            if (verse.translation.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              _buildSimpleDivider(),
+              const SizedBox(height: 14),
+              Text(
+                verse.translation,
+                textAlign: TextAlign.center,
+                textDirection: isArabic ? ui.TextDirection.rtl : ui.TextDirection.ltr,
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.75),
+                  fontSize: 13,
+                  height: 1.6,
+                  fontFamily: isArabic ? 'Amiri' : null,
+                  fontStyle: isArabic ? FontStyle.normal : FontStyle.italic,
+                ),
+              ),
+            ],
+            
+            const SizedBox(height: 16),
+            // Bottom ornamental line with star
+            _buildOrnamentalDivider(),
+            const SizedBox(height: 8),
+            
+            // App branding
+            Text(
+              'FurQan',
+              style: TextStyle(
+                color: const Color(0xFFD4AF37).withValues(alpha: 0.5),
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 2,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOrnamentalDivider() {
+    return Row(
+      children: [
+        Expanded(
+          child: Container(
+            height: 1,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Colors.transparent,
+                  const Color(0xFFD4AF37).withValues(alpha: 0.6),
+                ],
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Icon(
+            Icons.auto_awesome,
+            color: const Color(0xFFD4AF37).withValues(alpha: 0.8),
+            size: 14,
+          ),
+        ),
+        Expanded(
+          child: Container(
+            height: 1,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  const Color(0xFFD4AF37).withValues(alpha: 0.6),
+                  Colors.transparent,
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSimpleDivider() {
+    return Container(
+      width: 60,
+      height: 1,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            Colors.transparent,
+            const Color(0xFFD4AF37).withValues(alpha: 0.4),
+            Colors.transparent,
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSurahBadge() {
+    final text = isBasmala
+        ? 'بِسْمِ ٱللَّهِ'
+        : isArabic
+            ? 'سورة ${surah.name} ﴿${_toArabicNumber(displayVerseNumber)}﴾'
+            : '${surah.name} : $displayVerseNumber';
+    
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      decoration: BoxDecoration(
+        color: const Color(0xFFD4AF37).withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: const Color(0xFFD4AF37).withValues(alpha: 0.3),
+        ),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(
+          color: Color(0xFFD4AF37),
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          fontFamily: 'Amiri',
+        ),
+      ),
+    );
+  }
+
+  String _toArabicNumber(int number) {
+    const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    return number.toString().split('').map((digit) {
+      final index = int.tryParse(digit);
+      return index != null ? arabicDigits[index] : digit;
+    }).join();
+  }
+}
+
+
+/* ============================================================================
+ * ORIGINAL SHAREABLE VERSE CARD - COMMENTED FOR RESTORATION IF NEEDED
+ * ============================================================================
+ *
+/// A beautifully designed Islamic verse card with locale-aware styling
+class ShareableVerseCardOriginal extends StatelessWidget {
+  final Verse verse;
+  final Surah surah;
+  final int displayVerseNumber;
+  final bool isBasmala;
+  final GlobalKey repaintBoundaryKey;
+  final bool isArabic;
+
+  const ShareableVerseCardOriginal({
     super.key,
     required this.verse,
     required this.surah,
@@ -978,6 +1183,10 @@ class ShareableVerseCard extends StatelessWidget {
     }).join();
   }
 }
+*
+* END OF ORIGINAL SHAREABLE VERSE CARD
+* ============================================================================
+*/
 
 /// Utility class to capture and share verse cards
 class VerseShareUtils {
