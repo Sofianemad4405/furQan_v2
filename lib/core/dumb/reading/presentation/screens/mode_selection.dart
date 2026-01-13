@@ -241,7 +241,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
               ),
             ),
           );
-        }
+        } else {}
       },
       child: Container(
         padding: const EdgeInsets.all(20),

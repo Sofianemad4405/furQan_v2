@@ -128,11 +128,11 @@ class _SearchScreenState extends State<SearchScreen> {
                   decoration: BoxDecoration(
                     color: isDark ? const Color(0xFF1E293B) : Colors.white,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: isDark
-                          ? Colors.white.withValues(alpha: 0.1)
-                          : Colors.black.withValues(alpha: 0.1),
-                    ),
+                    // border: Border.all(
+                    //   color: isDark
+                    //       ? Colors.white.withValues(alpha: 0.1)
+                    //       : Colors.black.withValues(alpha: 0.1),
+                    // ),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.05),
@@ -153,6 +153,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       color: isDark ? Colors.white : Colors.black87,
                     ),
                     decoration: InputDecoration(
+                      // enabledBorder: InputBorder.none,
                       hintText: 'search_hint'.tr(),
                       hintStyle: TextStyle(
                         fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,

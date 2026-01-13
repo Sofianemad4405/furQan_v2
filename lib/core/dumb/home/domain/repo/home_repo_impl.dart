@@ -66,6 +66,7 @@ class HomeRepositoryImpl implements HomeRepository {
 
     final challenges = list
         .map((e) => DailyChallengeView.fromJson(e as Map<String, dynamic>))
+        .take(6) // Limit to 6 challenges as requested
         .toList();
 
     // Cache the fetched challenges

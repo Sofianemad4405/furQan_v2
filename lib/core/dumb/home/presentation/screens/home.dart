@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:gap/gap.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
@@ -50,19 +51,32 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
     final email = prefs.email;
 
     // Determine which name to use based on locale
-    final locale = Intl.getCurrentLocale();
-    final isArabic = locale.startsWith('ar');
+    final locale = LocaleCubit(prefs).getLanguageName();
+    log("zebby, $locale");
+    final isArabic = locale.startsWith('العربية');
 
     // Use Arabic name if in Arabic locale and it exists, otherwise use English name
+    // Priority: locale-specific name -> other locale name -> fallback
     String? displayName;
-    if (isArabic && nameAr != null && nameAr.isNotEmpty) {
-      displayName = nameAr;
-    } else if (nameEn != null && nameEn.isNotEmpty) {
-      displayName = nameEn;
-    } else if (nameAr != null && nameAr.isNotEmpty) {
-      displayName = nameAr;
+    log("zebby");
+    if (isArabic) {
+      // Arabic locale priority
+      if (nameAr != null && nameAr.isNotEmpty) {
+        displayName = nameAr;
+      } else if (nameEn != null && nameEn.isNotEmpty) {
+        displayName = nameEn;
+      } else {
+        displayName = prefs.name; // Fallback to old name if exists
+      }
     } else {
-      displayName = prefs.name; // Fallback to old name if exists
+      // English locale priority
+      if (nameEn != null && nameEn.isNotEmpty) {
+        displayName = nameEn;
+      } else if (nameAr != null && nameAr.isNotEmpty) {
+        displayName = nameAr;
+      } else {
+        displayName = prefs.name; // Fallback to old name if exists
+      }
     }
 
     log("my name $displayName");
@@ -80,13 +94,8 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
   void initState() {
     super.initState();
     getUserData();
-
+    log("koko");
     _fetchPrayerTimes();
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
   }
 
   Future<void> _fetchPrayerTimes() async {
