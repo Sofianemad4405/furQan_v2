@@ -4,10 +4,13 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
+import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/dumb/listening/presentation/screens/reciter_selection.dart';
 import 'package:furqan/core/dumb/reading/data/enums/enums.dart';
+import 'package:furqan/core/dumb/reading/presentation/cubit/mushaf_text_cubit.dart';
 import 'package:furqan/core/dumb/reading/presentation/cubit/reading_cubit.dart';
 import 'package:furqan/core/dumb/reading/presentation/cubit/reading_state.dart';
+import 'package:furqan/core/dumb/reading/presentation/screens/mushaf_text_view_screen.dart';
 import 'package:furqan/core/dumb/reading/presentation/screens/reading_session.dart';
 
 enum ModeType { reading, listening, pages }
@@ -241,7 +244,21 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
               ),
             ),
           );
-        } else {}
+        } else if (mode == ModeType.pages) {
+          // Navigate to Mushaf Text View
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => BlocProvider<MushafTextCubit>(
+                create: (_) => sl<MushafTextCubit>(),
+                child: MushafTextViewScreen(
+                  initialSurahNumber: widget.surahNumber,
+                  initialAyahNumber: widget.initialAyahIndex,
+                ),
+              ),
+            ),
+          );
+        }
       },
       child: Container(
         padding: const EdgeInsets.all(20),

@@ -88,6 +88,10 @@ import 'package:furqan/core/dumb/azkar&duaas/domain/repositories/azkar_repositor
 import 'package:furqan/core/dumb/azkar&duaas/data/repositories/azkar_repository_impl.dart';
 import 'package:furqan/core/dumb/azkar&duaas/presentation/cubit/azkar_cubit.dart';
 
+// Mushaf Text View feature imports
+import 'package:furqan/core/dumb/reading/data/repos/mushaf_text_repository.dart';
+import 'package:furqan/core/dumb/reading/presentation/cubit/mushaf_text_cubit.dart';
+
 // Search feature imports
 import 'package:furqan/core/dumb/search/data/data_source/search_data_source.dart';
 import 'package:furqan/core/dumb/search/data/repositories/search_repository.dart';
@@ -191,6 +195,14 @@ Future<void> init() async {
 
   sl.registerLazySingleton<ToggleVerseLikeUseCase>(
     () => ToggleVerseLikeUseCase(sl<LikedAyahsRemoteDataSource>()),
+  );
+
+  // Mushaf Text View feature
+  sl.registerLazySingleton<MushafTextRepository>(
+    () => MushafTextRepository(),
+  );
+  sl.registerFactory<MushafTextCubit>(
+    () => MushafTextCubit(repository: sl<MushafTextRepository>()),
   );
 
   // Chat repositories
