@@ -407,7 +407,7 @@ class _LandingPageState extends State<LandingPage> {
             _nameEnController,
             "landing_name_en".tr(),
             Icons.language,
-            hint: "John Doe",
+            hint: "Sofian Emad",
           ),
           const SizedBox(height: 20),
           _buildTextField(
@@ -517,7 +517,9 @@ class _LandingPageState extends State<LandingPage> {
   }
 
   Widget _buildCard({required String title, required Widget content}) {
-    final cardColor = _isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white;
+    final cardColor = _isDark
+        ? Colors.white.withValues(alpha: 0.05)
+        : Colors.white;
     final borderColor = _isDark
         ? Colors.white.withValues(alpha: 0.05)
         : Colors.grey.shade200;
@@ -610,7 +612,9 @@ class _LandingPageState extends State<LandingPage> {
         hintText: hint ?? "",
         prefixIcon: Icon(icon, color: _emerald500),
         filled: true,
-        fillColor: _isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
+        fillColor: _isDark
+            ? Colors.white.withValues(alpha: 0.05)
+            : Colors.white,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(

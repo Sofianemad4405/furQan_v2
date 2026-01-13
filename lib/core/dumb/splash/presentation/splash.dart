@@ -201,23 +201,16 @@ class _SplashScreenState extends State<SplashScreen>
                         offset: Offset(0, _textSlide.value),
                         child: Column(
                           children: [
-                            RichText(
-                              text: TextSpan(
-                                style: TextStyle(
-                                  fontFamily: 'Montserrat',
-                                  fontSize: 42,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: _textLetterSpacing.value,
-                                  color: colorText,
-                                ),
-                                children: [
-                                  const TextSpan(text: 'FUR'),
-                                  TextSpan(
-                                    text: 'Q',
-                                    style: TextStyle(color: colorGold),
-                                  ),
-                                  const TextSpan(text: 'AN'),
-                                ],
+                            Text(
+                              'splash_title'.tr(),
+                              style: TextStyle(
+                                fontFamily: context.locale.languageCode == 'ar'
+                                    ? 'IBM Plex Sans Arabic'
+                                    : 'Montserrat',
+                                fontSize: 42,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: _textLetterSpacing.value,
+                                color: colorText,
                               ),
                             ),
                             const SizedBox(height: 16),
@@ -362,7 +355,9 @@ class QuranOpeningPainter extends CustomPainter {
     // Draw "Lines" (representing text on pages)
     if (progress > 0.5) {
       final linePaint = Paint()
-        ..color = (isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05))
+        ..color = (isDark
+            ? Colors.white10
+            : Colors.black.withValues(alpha: 0.05))
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.0;
 

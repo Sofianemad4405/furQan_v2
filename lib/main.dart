@@ -71,8 +71,8 @@ Future<void> main() async {
           BlocProvider(create: (context) => sl<SettingsCubit>()),
           BlocProvider(create: (context) => sl<UserProgressCubit>()..load()),
         ],
-        child: HadithDatabaseInitializer(
-          child: const Furqan(isLoggedIn: false),
+        child: const HadithDatabaseInitializer(
+          child: Furqan(isLoggedIn: false),
         ),
       ),
     ),

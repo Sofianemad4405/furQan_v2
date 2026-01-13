@@ -108,17 +108,21 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
   }
 
   void _increment() {
-    setState(() => count++);
+    _incrementBy(1);
+  }
+
+  void _incrementBy(int amount) {
+    setState(() => count += amount);
     HapticFeedback.lightImpact();
 
     // Record progress to database
-    context.read<UserProgressCubit>().recordDuasAndAzkar(count: 1);
+    context.read<UserProgressCubit>().recordDuasAndAzkar(count: amount);
 
     // Trigger scale animation
     _scaleController.forward().then((_) => _scaleController.reverse());
 
-    // Check if target just reached
-    if (count == widget.zikr.repeatCount && !_hasCompletedOnce) {
+    // Check if target just reached or exceeded
+    if (count >= widget.zikr.repeatCount && !_hasCompletedOnce) {
       _hasCompletedOnce = true;
       _confettiController.play();
       HapticFeedback.heavyImpact();
@@ -422,13 +426,27 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
             ),
             const SizedBox(width: 32),
             GestureDetector(
-              onTap: () {
-                // TODO: Implement share functionality
-              },
-              child: Icon(
-                Icons.share,
-                color: isDark ? Colors.white70 : Colors.black54,
-                size: 24,
+              onTap: () => _incrementBy(10),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  border: Border.all(
+                    color: isDark ? Colors.white70 : Colors.black54,
+                    width: 1.5,
+                  ),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  "+10",
+                  style: AzkarTheme.mainFont.copyWith(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: isDark ? Colors.white70 : Colors.black54,
+                  ),
+                ),
               ),
             ),
           ],

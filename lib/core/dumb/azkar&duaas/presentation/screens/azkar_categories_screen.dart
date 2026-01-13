@@ -310,26 +310,16 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
   }
 
   Widget _buildCategoriesGrid(List<AzkarCategoryEntity> categories) {
-    return GridView.builder(
+    return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        childAspectRatio: 1.0,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-      ),
       itemCount: categories.length,
+      separatorBuilder: (context, index) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final category = categories[index];
-        // Get icon, emoji, gradient based on category title
         final gradient = AzkarTheme.getGradientForCategory(category.title);
         final emoji = AzkarTheme.getEmojiForCategory(category.title);
         final icon = AzkarTheme.getIconForCategory(category.title);
         final isCurrentlyPlaying = _playingIndex == index && _isPlaying;
-
-        debugPrint(
-          '📦 [AzkarCategories] Category ${category.title} audioUrl: ${category.audioUrl}',
-        );
 
         return _CategoryCard(
           category: category,
@@ -339,12 +329,7 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
           isPlaying: isCurrentlyPlaying,
           playProgress: isCurrentlyPlaying ? _playProgress : 0.0,
           onTap: () => widget.onSelect(category),
-          onPlayTap: () {
-            debugPrint(
-              '🎯 [AzkarCategories] onPlayTap called for: ${category.title}',
-            );
-            _playAudio(index, category.audioUrl);
-          },
+          onPlayTap: () => _playAudio(index, category.audioUrl),
         );
       },
     );
@@ -415,9 +400,10 @@ class _CategoryCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
+        height: 100,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(16),
           gradient: LinearGradient(
             colors: gradient,
             begin: Alignment.topLeft,
@@ -428,7 +414,7 @@ class _CategoryCard extends StatelessWidget {
           children: [
             // Background Icon
             Positioned(
-              right: -20,
+              right: -10,
               bottom: -20,
               child: Icon(
                 icon,
@@ -440,128 +426,116 @@ class _CategoryCard extends StatelessWidget {
             // Content
             Padding(
               padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
                 children: [
-                  // Top row: icon and play button
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Center(
-                          child: Icon(icon, size: 20, color: Colors.white),
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: onPlayTap,
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: isPlaying
-                                ? AzkarTheme.emerald
-                                : Colors.white.withValues(alpha: 0.25),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Icon(
-                            isPlaying ? Icons.pause : Icons.play_arrow,
-                            color: Colors.white,
-                            size: 20,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const Spacer(),
-
-                  // Title
-                  Text(
-                    category.title,
-                    style: AzkarTheme.mainFont.copyWith(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      height: 1.3,
+                  // Icon Container
+                  Container(
+                    width: 50,
+                    height: 50,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                    child: Center(
+                      child: Icon(icon, size: 24, color: Colors.white),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+
+                  // Text Info
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          category.title,
+                          style: AzkarTheme.mainFont.copyWith(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                            height: 1.2,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            if (category.itemCount > 0) ...[
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.2),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  '${category.itemCount}',
+                                  style: AzkarTheme.mainFont.copyWith(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                            ],
+                            if (isPlaying)
+                              Expanded(
+                                child: Container(
+                                  height: 3,
+                                  margin: const EdgeInsets.only(right: 8),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.3),
+                                    borderRadius: BorderRadius.circular(2),
+                                  ),
+                                  child: FractionallySizedBox(
+                                    alignment: Alignment.centerLeft,
+                                    widthFactor: playProgress,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(2),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              )
+                            else
+                              Text(
+                                'azkar_listen'.tr(),
+                                style: AzkarTheme.mainFont.copyWith(
+                                  fontSize: 12,
+                                  color: Colors.white70,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
 
-                  const SizedBox(height: 8),
-
-                  // Status text with real progress
-                  Row(
-                    children: [
-                      // Item count indicator
-                      if (category.itemCount > 0) ...[
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.format_list_bulleted_rounded,
-                                size: 12,
-                                color: Colors.white.withValues(alpha: 0.9),
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                '${category.itemCount}',
-                                style: AzkarTheme.mainFont.copyWith(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.white.withValues(alpha: 0.9),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const Spacer(),
-                      ],
-                      if (isPlaying) ...[
-                        Expanded(
-                          child: Container(
-                            height: 3,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.3),
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                            child: FractionallySizedBox(
-                              alignment: Alignment.centerLeft,
-                              widthFactor: playProgress,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(2),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                      ],
-                      Text(
-                        isPlaying ? 'azkar_playing'.tr() : 'azkar_listen'.tr(),
-                        style: AzkarTheme.mainFont.copyWith(
-                          fontSize: 12,
-                          color: Colors.white.withValues(alpha: 0.8),
-                        ),
+                  // Play Button
+                  GestureDetector(
+                    onTap: onPlayTap,
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: isPlaying
+                            ? AzkarTheme.emerald
+                            : Colors.white.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                    ],
+                      child: Icon(
+                        isPlaying ? Icons.pause : Icons.play_arrow_rounded,
+                        color: Colors.white,
+                        size: 24,
+                      ),
+                    ),
                   ),
                 ],
               ),
