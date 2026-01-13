@@ -22,8 +22,8 @@ class ChallengesHeader extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: isDark
-            ? Colors.black.withOpacity(0.3)
-            : Colors.white.withOpacity(0.8),
+            ? Colors.black.withValues(alpha: 0.3)
+            : Colors.white.withValues(alpha: 0.8),
         border: Border(
           bottom: BorderSide(
             color: isDark ? Colors.grey.shade800 : EmeraldColors.emerald100,
@@ -107,8 +107,8 @@ class ChallengesHeader extends StatelessWidget {
             CustomContainer(
               decoration: BoxDecoration(
                 color: isDark
-                    ? Colors.grey.shade800.withOpacity(0.5)
-                    : Colors.white.withOpacity(0.5),
+                    ? Colors.grey.shade800.withValues(alpha: 0.5)
+                    : Colors.white.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Padding(

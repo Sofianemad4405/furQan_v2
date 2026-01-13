@@ -23,8 +23,8 @@ class DuasHeader extends StatelessWidget {
     return CustomContainer(
       decoration: BoxDecoration(
         color: isDark
-            ? Colors.black.withOpacity(0.3)
-            : Colors.white.withOpacity(0.8),
+            ? Colors.black.withValues(alpha: 0.3)
+            : Colors.white.withValues(alpha: 0.8),
         border: Border(
           bottom: BorderSide(
             color: isDark ? Colors.grey.shade800 : EmeraldColors.emerald100,

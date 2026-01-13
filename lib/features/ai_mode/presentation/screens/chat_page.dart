@@ -46,7 +46,7 @@ class ChatPage extends StatelessWidget {
             child: TextField(
               decoration: InputDecoration(
                 filled: true,
-                fillColor: Colors.white.withOpacity(0.05),
+                fillColor: Colors.white.withValues(alpha: 0.05),
                 hintText: "Type a message...",
                 hintStyle: const TextStyle(color: Colors.grey),
                 border: OutlineInputBorder(

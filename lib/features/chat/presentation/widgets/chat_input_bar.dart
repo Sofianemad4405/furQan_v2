@@ -54,7 +54,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
         color: Theme.of(context).scaffoldBackgroundColor,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             offset: const Offset(0, -2),
             blurRadius: 4,
           ),
@@ -90,7 +90,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
                 decoration: InputDecoration(
                   hintText: 'chat_type_message'.tr(),
                   filled: true,
-                  fillColor: Colors.grey.withOpacity(0.1),
+                  fillColor: Colors.grey.withValues(alpha: 0.1),
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 20,
                     vertical: 12,

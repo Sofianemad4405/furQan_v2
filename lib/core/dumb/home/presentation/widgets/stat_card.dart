@@ -35,15 +35,15 @@ class _StatCardState extends State<StatCard> {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    widget.color.withOpacity(0.15),
-                    widget.color.withOpacity(0.05),
-                    Colors.white.withOpacity(0.05),
+                    widget.color.withValues(alpha: 0.15),
+                    widget.color.withValues(alpha: 0.05),
+                    Colors.white.withValues(alpha: 0.05),
                   ],
                 )
               : LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Colors.white, widget.color.withOpacity(0.05)],
+                  colors: [Colors.white, widget.color.withValues(alpha: 0.05)],
                 ),
           borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(16),
@@ -53,7 +53,7 @@ class _StatCardState extends State<StatCard> {
               ? []
               : [
                   BoxShadow(
-                    color: widget.color.withOpacity(0.1),
+                    color: widget.color.withValues(alpha: 0.1),
                     blurRadius: 10,
                   ),
                 ],
@@ -125,7 +125,7 @@ class _StatCardState extends State<StatCard> {
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [widget.color, widget.color.withOpacity(0.7)],
+                        colors: [widget.color, widget.color.withValues(alpha: 0.7)],
                       ),
                       shape: BoxShape.circle,
                     ),

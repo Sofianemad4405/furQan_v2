@@ -334,7 +334,7 @@
 //                     borderRadius: BorderRadius.circular(16),
 //                     boxShadow: [
 //                       BoxShadow(
-//                         color: AppTheme.emerald.withOpacity(0.3),
+//                         color: AppTheme.emerald.withValues(alpha: 0.3),
 //                         blurRadius: 10,
 //                       ),
 //                     ],
@@ -393,7 +393,7 @@
 //                       ),
 //                       boxShadow: [
 //                         BoxShadow(
-//                           color: cat.gradient.first.withOpacity(0.3),
+//                           color: cat.gradient.first.withValues(alpha: 0.3),
 //                           blurRadius: 15,
 //                           offset: const Offset(0, 5),
 //                         ),
@@ -407,7 +407,7 @@
 //                           child: Icon(
 //                             cat.icon,
 //                             size: 140,
-//                             color: Colors.white.withOpacity(0.1),
+//                             color: Colors.white.withValues(alpha: 0.1),
 //                           ),
 //                         ),
 //                         Padding(
@@ -713,7 +713,7 @@
 //                           Divider(
 //                             color: isDark
 //                                 ? Colors.white10
-//                                 : Colors.black.withOpacity(0.05),
+//                                 : Colors.black.withValues(alpha: 0.05),
 //                             height: 24,
 //                           ),
 //                           Text(
@@ -742,7 +742,7 @@
 //                       shape: BoxShape.circle,
 //                       gradient: RadialGradient(
 //                         colors: [
-//                           widget.category.gradient.first.withOpacity(0.3),
+//                           widget.category.gradient.first.withValues(alpha: 0.3),
 //                           Colors.transparent,
 //                         ],
 //                       ),
@@ -758,8 +758,8 @@
 //                             value: progress,
 //                             strokeWidth: 10,
 //                             backgroundColor: isDark
-//                                 ? Colors.white.withOpacity(0.1)
-//                                 : Colors.black.withOpacity(0.05),
+//                                 ? Colors.white.withValues(alpha: 0.1)
+//                                 : Colors.black.withValues(alpha: 0.05),
 //                             valueColor: AlwaysStoppedAnimation(
 //                               isCompleted
 //                                   ? AppTheme.emerald
@@ -777,16 +777,16 @@
 //                             boxShadow: [
 //                               BoxShadow(
 //                                 color: isDark
-//                                     ? Colors.black.withOpacity(0.4)
-//                                     : Colors.black.withOpacity(0.1),
+//                                     ? Colors.black.withValues(alpha: 0.4)
+//                                     : Colors.black.withValues(alpha: 0.1),
 //                                 blurRadius: 20,
 //                                 spreadRadius: 5,
 //                               ),
 //                             ],
 //                             border: Border.all(
 //                               color: isDark
-//                                   ? Colors.white.withOpacity(0.1)
-//                                   : Colors.black.withOpacity(0.05),
+//                                   ? Colors.white.withValues(alpha: 0.1)
+//                                   : Colors.black.withValues(alpha: 0.05),
 //                               width: 2,
 //                             ),
 //                           ),
@@ -1087,11 +1087,11 @@
 //                         color: AppTheme.cardDark,
 //                         borderRadius: BorderRadius.circular(24),
 //                         border: Border.all(
-//                           color: Colors.white.withOpacity(0.05),
+//                           color: Colors.white.withValues(alpha: 0.05),
 //                         ),
 //                         boxShadow: [
 //                           BoxShadow(
-//                             color: Colors.black.withOpacity(0.2),
+//                             color: Colors.black.withValues(alpha: 0.2),
 //                             blurRadius: 10,
 //                           ),
 //                         ],
@@ -1126,7 +1126,7 @@
 //                                       MainAxisAlignment.spaceBetween,
 //                                   children: [
 //                                     GlassContainer(
-//                                       color: cat.gradient.first.withOpacity(
+//                                       color: cat.gradient.first.withValues(alpha: 
 //                                         0.2,
 //                                       ),
 //                                       child: Padding(
@@ -1342,12 +1342,12 @@
 //         duration: const Duration(milliseconds: 300),
 //         decoration: BoxDecoration(
 //           color: widget.isRead
-//               ? AppTheme.emerald.withOpacity(0.15)
-//               : AppTheme.cardDark.withOpacity(0.6),
+//               ? AppTheme.emerald.withValues(alpha: 0.15)
+//               : AppTheme.cardDark.withValues(alpha: 0.6),
 //           borderRadius: BorderRadius.circular(20),
 //           border: Border.all(
 //             color: widget.isRead
-//                 ? AppTheme.emerald.withOpacity(0.6)
+//                 ? AppTheme.emerald.withValues(alpha: 0.6)
 //                 : Colors.white10,
 //             width: widget.isRead ? 2 : 1,
 //           ),
@@ -1355,7 +1355,7 @@
 //               ? null
 //               : LinearGradient(
 //                   colors: [
-//                     widget.category.gradient.first.withOpacity(0.05),
+//                     widget.category.gradient.first.withValues(alpha: 0.05),
 //                     Colors.transparent,
 //                   ],
 //                   begin: Alignment.topLeft,
@@ -1364,7 +1364,7 @@
 //           boxShadow: widget.isRead
 //               ? [
 //                   BoxShadow(
-//                     color: AppTheme.emerald.withOpacity(0.2),
+//                     color: AppTheme.emerald.withValues(alpha: 0.2),
 //                     blurRadius: 10,
 //                     spreadRadius: 2,
 //                   ),
@@ -1428,7 +1428,7 @@
 //                   fontSize: 22,
 //                   height: 1.5,
 //                   color: widget.isRead
-//                       ? AppTheme.emerald.withOpacity(0.9)
+//                       ? AppTheme.emerald.withValues(alpha: 0.9)
 //                       : Colors.white,
 //                 ),
 //                 textAlign: TextAlign.right,
@@ -1473,18 +1473,18 @@
 //                         decoration: BoxDecoration(
 //                           color: widget.isRead
 //                               ? AppTheme.emerald
-//                               : Colors.white.withOpacity(0.1),
+//                               : Colors.white.withValues(alpha: 0.1),
 //                           borderRadius: BorderRadius.circular(12),
 //                           border: Border.all(
 //                             color: widget.isRead
 //                                 ? AppTheme.emerald
-//                                 : Colors.white.withOpacity(0.2),
+//                                 : Colors.white.withValues(alpha: 0.2),
 //                             width: 2,
 //                           ),
 //                           boxShadow: widget.isRead
 //                               ? [
 //                                   BoxShadow(
-//                                     color: AppTheme.emerald.withOpacity(0.3),
+//                                     color: AppTheme.emerald.withValues(alpha: 0.3),
 //                                     blurRadius: 8,
 //                                   ),
 //                                 ]
@@ -1644,7 +1644,7 @@
 //                   Container(
 //                     padding: const EdgeInsets.symmetric(horizontal: 16),
 //                     decoration: BoxDecoration(
-//                       color: Colors.white.withOpacity(0.05),
+//                       color: Colors.white.withValues(alpha: 0.05),
 //                       borderRadius: BorderRadius.circular(16),
 //                     ),
 //                     child: TextField(
@@ -1776,8 +1776,8 @@
 //         child: Container(
 //           height: 70,
 //           color: Theme.of(context).brightness == Brightness.dark
-//               ? const Color(0xFF0F172A).withOpacity(0.8)
-//               : Colors.white.withOpacity(0.8),
+//               ? const Color(0xFF0F172A).withValues(alpha: 0.8)
+//               : Colors.white.withValues(alpha: 0.8),
 //           child: Row(
 //             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
 //             children: [
@@ -1869,12 +1869,12 @@
 //     final isDark = Theme.of(context).brightness == Brightness.dark;
 //     return Container(
 //       decoration: BoxDecoration(
-//         color: isDark ? color.withOpacity(0.05) : color.withOpacity(0.1),
+//         color: isDark ? color.withValues(alpha: 0.05) : color.withValues(alpha: 0.1),
 //         borderRadius: BorderRadius.circular(24),
 //         border: Border.all(
 //           color: isDark
-//               ? Colors.white.withOpacity(0.05)
-//               : Colors.black.withOpacity(0.05),
+//               ? Colors.white.withValues(alpha: 0.05)
+//               : Colors.black.withValues(alpha: 0.05),
 //         ),
 //       ),
 //       child: child,
@@ -1900,13 +1900,13 @@
 //             padding: const EdgeInsets.all(12),
 //             decoration: BoxDecoration(
 //               color: isDark
-//                   ? Colors.white.withOpacity(0.1)
-//                   : Colors.black.withOpacity(0.05),
+//                   ? Colors.white.withValues(alpha: 0.1)
+//                   : Colors.black.withValues(alpha: 0.05),
 //               shape: BoxShape.circle,
 //               border: Border.all(
 //                 color: isDark
-//                     ? Colors.white.withOpacity(0.1)
-//                     : Colors.black.withOpacity(0.05),
+//                     ? Colors.white.withValues(alpha: 0.1)
+//                     : Colors.black.withValues(alpha: 0.05),
 //               ),
 //             ),
 //             child: Icon(icon, color: isDark ? Colors.white : Colors.black87),
@@ -1928,8 +1928,8 @@
 //       padding: const EdgeInsets.all(8),
 //       decoration: BoxDecoration(
 //         color: isDark
-//             ? Colors.white.withOpacity(0.2)
-//             : Colors.black.withOpacity(0.05),
+//             ? Colors.white.withValues(alpha: 0.2)
+//             : Colors.black.withValues(alpha: 0.05),
 //         borderRadius: BorderRadius.circular(12),
 //       ),
 //       child: Icon(icon, color: Colors.white, size: 20),
@@ -1954,9 +1954,9 @@
 //     return Container(
 //       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
 //       decoration: BoxDecoration(
-//         color: color.withOpacity(0.1),
+//         color: color.withValues(alpha: 0.1),
 //         borderRadius: BorderRadius.circular(8),
-//         border: Border.all(color: color.withOpacity(0.2)),
+//         border: Border.all(color: color.withValues(alpha: 0.2)),
 //       ),
 //       child: Row(
 //         mainAxisSize: MainAxisSize.min,
@@ -2010,12 +2010,12 @@
 //           borderRadius: BorderRadius.circular(20),
 //           border: Border.all(
 //             color: isDark
-//                 ? Colors.white.withOpacity(0.05)
-//                 : Colors.black.withOpacity(0.05),
+//                 ? Colors.white.withValues(alpha: 0.05)
+//                 : Colors.black.withValues(alpha: 0.05),
 //           ),
 //           color: isDark
-//               ? AppTheme.cardDark.withOpacity(0.6)
-//               : Colors.white.withOpacity(0.8),
+//               ? AppTheme.cardDark.withValues(alpha: 0.6)
+//               : Colors.white.withValues(alpha: 0.8),
 //         ),
 //         child: Stack(
 //           children: [
@@ -2026,7 +2026,7 @@
 //                   borderRadius: BorderRadius.circular(20),
 //                   gradient: LinearGradient(
 //                     colors: [
-//                       widget.category.gradient.first.withOpacity(0.1),
+//                       widget.category.gradient.first.withValues(alpha: 0.1),
 //                       Colors.transparent,
 //                     ],
 //                     begin: Alignment.topLeft,
@@ -2051,8 +2051,8 @@
 //                           padding: const EdgeInsets.all(6),
 //                           decoration: BoxDecoration(
 //                             color: isDark
-//                                 ? Colors.white.withOpacity(0.1)
-//                                 : Colors.black.withOpacity(0.05),
+//                                 ? Colors.white.withValues(alpha: 0.1)
+//                                 : Colors.black.withValues(alpha: 0.05),
 //                             borderRadius: BorderRadius.circular(8),
 //                           ),
 //                           child: Row(
@@ -2157,7 +2157,7 @@
 //   @override
 //   void paint(Canvas canvas, Size size) {
 //     final paint = Paint()
-//       ..color = Colors.white.withOpacity(0.02)
+//       ..color = Colors.white.withValues(alpha: 0.02)
 //       ..style = PaintingStyle.stroke
 //       ..strokeWidth = 1;
 //     const double step = 60;

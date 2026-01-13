@@ -131,7 +131,7 @@
 //         color: Theme.of(context).colorScheme.surface,
 //         borderRadius: BorderRadius.circular(8),
 //         border: Border.all(
-//           color: Theme.of(context).cardColor.withOpacity(0.5),
+//           color: Theme.of(context).cardColor.withValues(alpha: 0.5),
 //           width: 0.5,
 //         ),
 //       ),

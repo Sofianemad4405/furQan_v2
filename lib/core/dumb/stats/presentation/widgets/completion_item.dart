@@ -33,21 +33,21 @@ class CompletionItem extends StatelessWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    const Color(0xFF1E293B).withOpacity(0.6),
-                    const Color(0xFF0F172A).withOpacity(0.5),
+                    const Color(0xFF1E293B).withValues(alpha: 0.6),
+                    const Color(0xFF0F172A).withValues(alpha: 0.5),
                   ],
                 )
               : LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Colors.white.withOpacity(0.9),
-                    color.shade50.withOpacity(0.5),
+                    Colors.white.withValues(alpha: 0.9),
+                    color.shade50.withValues(alpha: 0.5),
                   ],
                 ),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isDark ? Colors.white.withOpacity(0.05) : color.shade200,
+            color: isDark ? Colors.white.withValues(alpha: 0.05) : color.shade200,
           ),
         ),
         child: Column(

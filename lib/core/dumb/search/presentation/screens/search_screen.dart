@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/dumb/search/presentation/cubit/search_cubit.dart';
 import 'package:furqan/core/dumb/search/presentation/widgets/search_result_card.dart';
-import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/dumb/reading/presentation/screens/mode_selection.dart';
 import 'dart:developer' as logger;
 

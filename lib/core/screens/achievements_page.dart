@@ -146,7 +146,7 @@
 //       padding: const EdgeInsets.all(16),
 //       decoration: BoxDecoration(
 //         color: isUnlocked
-//             ? (isDark ? Colors.green.withOpacity(0.1) : Colors.green.shade50)
+//             ? (isDark ? Colors.green.withValues(alpha: 0.1) : Colors.green.shade50)
 //             : (isDark ? Colors.grey.shade900 : Colors.grey.shade100),
 //         borderRadius: BorderRadius.circular(16),
 //         border: Border.all(
@@ -219,7 +219,7 @@
 //                         vertical: 4,
 //                       ),
 //                       decoration: BoxDecoration(
-//                         color: const Color(0xFF10B981).withOpacity(0.2),
+//                         color: const Color(0xFF10B981).withValues(alpha: 0.2),
 //                         borderRadius: BorderRadius.circular(8),
 //                       ),
 //                       child: Text(

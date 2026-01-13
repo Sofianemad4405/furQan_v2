@@ -44,7 +44,7 @@ class _AiCenterButtonState extends State<AiCenterButton>
                   height: 50 + (_controller.value * 20),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.indigo.withOpacity(
+                    color: Colors.indigo.withValues(alpha: 
                       0.4 - (_controller.value * 0.3),
                     ),
                   ),
@@ -61,7 +61,7 @@ class _AiCenterButtonState extends State<AiCenterButton>
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF6366F1).withOpacity(0.5),
+                    color: const Color(0xFF6366F1).withValues(alpha: 0.5),
                     blurRadius: 15,
                     offset: const Offset(0, 5),
                   ),

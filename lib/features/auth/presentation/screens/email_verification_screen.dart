@@ -334,7 +334,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: colors.map((c) => c.withOpacity(0.2)).toList(),
+                  colors: colors.map((c) => c.withValues(alpha: 0.2)).toList(),
                 ),
               ),
             ),
@@ -350,17 +350,17 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
         color: isDark
-            ? Colors.black.withOpacity(0.2)
-            : Colors.white.withOpacity(0.1),
+            ? Colors.black.withValues(alpha: 0.2)
+            : Colors.white.withValues(alpha: 0.1),
         border: Border.all(
           color: isDark
-              ? Colors.white.withOpacity(0.1)
-              : Colors.white.withOpacity(0.2),
+              ? Colors.white.withValues(alpha: 0.1)
+              : Colors.white.withValues(alpha: 0.2),
           width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha: 0.1),
             blurRadius: 40,
             spreadRadius: 0,
             offset: const Offset(0, 20),
@@ -386,14 +386,14 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
           end: Alignment.bottomRight,
           colors: isDark
               ? [
-                  _emerald400.withOpacity(0.05),
-                  Colors.teal.shade400.withOpacity(0.05),
-                  Colors.cyan.shade400.withOpacity(0.05),
+                  _emerald400.withValues(alpha: 0.05),
+                  Colors.teal.shade400.withValues(alpha: 0.05),
+                  Colors.cyan.shade400.withValues(alpha: 0.05),
                 ]
               : [
-                  _emerald500.withOpacity(0.1),
-                  Colors.teal.shade500.withOpacity(0.1),
-                  Colors.cyan.shade500.withOpacity(0.1),
+                  _emerald500.withValues(alpha: 0.1),
+                  Colors.teal.shade500.withValues(alpha: 0.1),
+                  Colors.cyan.shade500.withValues(alpha: 0.1),
                 ],
         ),
       ),
@@ -414,7 +414,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: _emerald500.withOpacity(0.3),
+                    color: _emerald500.withValues(alpha: 0.3),
                     blurRadius: 20,
                     spreadRadius: 0,
                     offset: const Offset(0, 10),
@@ -580,12 +580,12 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             color: isDark
-                ? Colors.black.withOpacity(0.2)
-                : Colors.white.withOpacity(0.1),
+                ? Colors.black.withValues(alpha: 0.2)
+                : Colors.white.withValues(alpha: 0.1),
             border: Border.all(
               color: isDark
-                  ? Colors.white.withOpacity(0.2)
-                  : Colors.white.withOpacity(0.3),
+                  ? Colors.white.withValues(alpha: 0.2)
+                  : Colors.white.withValues(alpha: 0.3),
               width: 1,
             ),
           ),
@@ -674,8 +674,8 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
         border: Border(
           top: BorderSide(
             color: isDark
-                ? Colors.white.withOpacity(0.1)
-                : Colors.white.withOpacity(0.2),
+                ? Colors.white.withValues(alpha: 0.1)
+                : Colors.white.withValues(alpha: 0.2),
             width: 1,
           ),
         ),
@@ -705,12 +705,12 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
         color: isDark
-            ? Colors.black.withOpacity(0.1)
-            : Colors.white.withOpacity(0.05),
+            ? Colors.black.withValues(alpha: 0.1)
+            : Colors.white.withValues(alpha: 0.05),
         border: Border.all(
           color: isDark
-              ? Colors.white.withOpacity(0.1)
-              : Colors.white.withOpacity(0.2),
+              ? Colors.white.withValues(alpha: 0.1)
+              : Colors.white.withValues(alpha: 0.2),
           width: 1,
         ),
       ),

@@ -63,7 +63,7 @@ class _AiEntranceScreenState extends State<AiEntranceScreen> {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: Colors.cyan.withOpacity(0.3),
+                            color: Colors.cyan.withValues(alpha: 0.3),
                           ),
                         ),
                       ),

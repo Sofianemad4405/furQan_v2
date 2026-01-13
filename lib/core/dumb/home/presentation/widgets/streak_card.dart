@@ -56,11 +56,11 @@ class _StreakCardState extends State<StreakCard> {
                     Container(
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: Colors.orange.withOpacity(0.1),
+                        color: Colors.orange.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.orange.withOpacity(0.2),
+                            color: Colors.orange.withValues(alpha: 0.2),
                             blurRadius: 30,
                             spreadRadius: 5,
                           ),
@@ -113,12 +113,12 @@ class _StreakCardState extends State<StreakCard> {
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
                         color: widget.isDark
-                            ? Colors.white.withOpacity(0.05)
+                            ? Colors.white.withValues(alpha: 0.05)
                             : Colors.grey.shade50,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                           color: widget.isDark
-                              ? Colors.white.withOpacity(0.08)
+                              ? Colors.white.withValues(alpha: 0.08)
                               : Colors.grey.shade200,
                         ),
                       ),
@@ -130,7 +130,7 @@ class _StreakCardState extends State<StreakCard> {
                               Container(
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
-                                  color: Colors.blue.withOpacity(0.1),
+                                  color: Colors.blue.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Icon(
@@ -177,7 +177,7 @@ class _StreakCardState extends State<StreakCard> {
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: Colors.orange.withOpacity(0.1),
+                              color: Colors.orange.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Row(
@@ -260,12 +260,12 @@ class _StreakCardState extends State<StreakCard> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [color.withOpacity(0.15), color.withOpacity(0.05)],
+          colors: [color.withValues(alpha: 0.15), color.withValues(alpha: 0.05)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Column(
         children: [
@@ -294,7 +294,7 @@ class _StreakCardState extends State<StreakCard> {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w500,
-              color: color.withOpacity(0.8),
+              color: color.withValues(alpha: 0.8),
               fontFamily: context.locale.languageCode == 'ar'
                   ? 'IBM Plex Sans Arabic'
                   : null,
@@ -339,13 +339,13 @@ class _StreakCardState extends State<StreakCard> {
           gradient: LinearGradient(
             colors: widget.isDark
                 ? [
-                    const Color(0xFF7C2D12).withOpacity(0.6),
-                    const Color(0xFF451A03).withOpacity(0.6),
+                    const Color(0xFF7C2D12).withValues(alpha: 0.6),
+                    const Color(0xFF451A03).withValues(alpha: 0.6),
                   ]
                 : [const Color(0xFFFFF7ED), const Color(0xFFFFEDD5)],
           ),
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Colors.orange.withOpacity(0.3)),
+          border: Border.all(color: Colors.orange.withValues(alpha: 0.3)),
         ),
         child: Stack(
           children: [
@@ -356,7 +356,7 @@ class _StreakCardState extends State<StreakCard> {
               child: Icon(
                 Icons.local_fire_department_rounded,
                 size: 100,
-                color: Colors.orange.withOpacity(0.1),
+                color: Colors.orange.withValues(alpha: 0.1),
               ),
             ),
             // Content
@@ -390,7 +390,7 @@ class _StreakCardState extends State<StreakCard> {
                           Icon(
                             Icons.info_outline,
                             size: 14,
-                            color: Colors.orange.withOpacity(0.6),
+                            color: Colors.orange.withValues(alpha: 0.6),
                           ),
                         ],
                       ),
@@ -431,7 +431,7 @@ class _StreakCardState extends State<StreakCard> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(color: Colors.orange, width: 2),
-                    color: Colors.white.withOpacity(0.1),
+                    color: Colors.white.withValues(alpha: 0.1),
                   ),
                   alignment: Alignment.center,
                   child: Text(

@@ -221,7 +221,7 @@
 //                 padding: const EdgeInsets.symmetric(vertical: 12),
 //                 decoration: BoxDecoration(
 //                   color: isDark
-//                       ? EmeraldColors.emerald900.withOpacity(0.3)
+//                       ? EmeraldColors.emerald900.withValues(alpha: 0.3)
 //                       : EmeraldColors.emerald100,
 //                   borderRadius: BorderRadius.circular(8),
 //                   border: Border.all(color: EmeraldColors.emerald, width: 1),

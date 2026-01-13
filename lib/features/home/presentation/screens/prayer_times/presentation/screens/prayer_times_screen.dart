@@ -298,7 +298,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       Container(
                         padding: const EdgeInsets.all(24),
                         decoration: BoxDecoration(
-                          color: Colors.red.withOpacity(0.1),
+                          color: Colors.red.withValues(alpha: 0.1),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
@@ -502,24 +502,24 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         decoration: BoxDecoration(
           color: isDark
-              ? Colors.white.withOpacity(0.05)
-              : Colors.white.withOpacity(0.9),
+              ? Colors.white.withValues(alpha: 0.05)
+              : Colors.white.withValues(alpha: 0.9),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: hasLocation
                 ? (isDark
-                      ? const Color(0xFF10B981).withOpacity(0.3)
-                      : const Color(0xFF10B981).withOpacity(0.2))
+                      ? const Color(0xFF10B981).withValues(alpha: 0.3)
+                      : const Color(0xFF10B981).withValues(alpha: 0.2))
                 : (isDark
-                      ? const Color(0xFFF59E0B).withOpacity(0.3)
-                      : const Color(0xFFF59E0B).withOpacity(0.2)),
+                      ? const Color(0xFFF59E0B).withValues(alpha: 0.3)
+                      : const Color(0xFFF59E0B).withValues(alpha: 0.2)),
             width: 1.5,
           ),
           boxShadow: [
             BoxShadow(
               color: hasLocation
-                  ? const Color(0xFF10B981).withOpacity(0.1)
-                  : const Color(0xFFF59E0B).withOpacity(0.1),
+                  ? const Color(0xFF10B981).withValues(alpha: 0.1)
+                  : const Color(0xFFF59E0B).withValues(alpha: 0.1),
               blurRadius: 20,
               offset: const Offset(0, 8),
             ),
@@ -540,7 +540,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       borderRadius: BorderRadius.circular(14),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF10B981).withOpacity(0.4),
+                          color: const Color(0xFF10B981).withValues(alpha: 0.4),
                           blurRadius: 12,
                           offset: const Offset(0, 4),
                         ),
@@ -619,7 +619,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF10B981).withOpacity(0.15),
+                      color: const Color(0xFF10B981).withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
@@ -647,7 +647,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                           borderRadius: BorderRadius.circular(14),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFFF59E0B).withOpacity(0.4),
+                              color: const Color(0xFFF59E0B).withValues(alpha: 0.4),
                               blurRadius: 12,
                               offset: const Offset(0, 4),
                             ),
@@ -752,13 +752,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
             color: isDark
-                ? const Color(0xFFD4AF37).withOpacity(0.3)
-                : const Color(0xFFD4AF37).withOpacity(0.5),
+                ? const Color(0xFFD4AF37).withValues(alpha: 0.3)
+                : const Color(0xFFD4AF37).withValues(alpha: 0.5),
             width: 2,
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF10B981).withOpacity(0.4),
+              color: const Color(0xFF10B981).withValues(alpha: 0.4),
               blurRadius: 20,
               offset: const Offset(0, 8),
             ),
@@ -805,7 +805,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                 left: 20,
                 child: Icon(
                   Icons.star,
-                  color: const Color(0xFFD4AF37).withOpacity(0.6),
+                  color: const Color(0xFFD4AF37).withValues(alpha: 0.6),
                   size: 16,
                 ),
               ),
@@ -814,7 +814,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                 right: 40,
                 child: Icon(
                   Icons.star,
-                  color: const Color(0xFFD4AF37).withOpacity(0.4),
+                  color: const Color(0xFFD4AF37).withValues(alpha: 0.4),
                   size: 12,
                 ),
               ),
@@ -823,7 +823,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                 right: 20,
                 child: Icon(
                   Icons.star,
-                  color: const Color(0xFFD4AF37).withOpacity(0.5),
+                  color: const Color(0xFFD4AF37).withValues(alpha: 0.5),
                   size: 14,
                 ),
               ),
@@ -855,14 +855,14 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.white.withOpacity(0.15),
+                        color: Colors.white.withValues(alpha: 0.15),
                         border: Border.all(
-                          color: const Color(0xFFD4AF37).withOpacity(0.5),
+                          color: const Color(0xFFD4AF37).withValues(alpha: 0.5),
                           width: 2,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFFD4AF37).withOpacity(0.3),
+                            color: const Color(0xFFD4AF37).withValues(alpha: 0.3),
                             blurRadius: 20,
                           ),
                         ],
@@ -886,16 +886,16 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
+                        color: Colors.white.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: Colors.white.withOpacity(0.3),
+                          color: Colors.white.withValues(alpha: 0.3),
                         ),
                       ),
                       child: Text(
                         'prayer_next'.tr().toUpperCase(),
                         style: TextStyle(
-                          color: Colors.white.withOpacity(0.9),
+                          color: Colors.white.withValues(alpha: 0.9),
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 2,
@@ -927,7 +927,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                             gradient: LinearGradient(
                               colors: [
                                 Colors.transparent,
-                                const Color(0xFFD4AF37).withOpacity(0.8),
+                                const Color(0xFFD4AF37).withValues(alpha: 0.8),
                               ],
                             ),
                           ),
@@ -942,7 +942,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                             fontFamily: 'monospace',
                             shadows: [
                               Shadow(
-                                color: Colors.black.withOpacity(0.3),
+                                color: Colors.black.withValues(alpha: 0.3),
                                 blurRadius: 8,
                               ),
                             ],
@@ -955,7 +955,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: [
-                                const Color(0xFFD4AF37).withOpacity(0.8),
+                                const Color(0xFFD4AF37).withValues(alpha: 0.8),
                                 Colors.transparent,
                               ],
                             ),
@@ -974,13 +974,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           colors: [
-                            const Color(0xFFD4AF37).withOpacity(0.3),
-                            const Color(0xFFD4AF37).withOpacity(0.1),
+                            const Color(0xFFD4AF37).withValues(alpha: 0.3),
+                            const Color(0xFFD4AF37).withValues(alpha: 0.1),
                           ],
                         ),
                         borderRadius: BorderRadius.circular(30),
                         border: Border.all(
-                          color: const Color(0xFFD4AF37).withOpacity(0.5),
+                          color: const Color(0xFFD4AF37).withValues(alpha: 0.5),
                         ),
                       ),
                       child: Row(
@@ -1040,7 +1040,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
           gradient: LinearGradient(
             colors: [
               const Color(0xFFD4AF37),
-              const Color(0xFFD4AF37).withOpacity(0.2),
+              const Color(0xFFD4AF37).withValues(alpha: 0.2),
             ],
           ),
           borderRadius: BorderRadius.circular(2),
@@ -1162,8 +1162,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                 end: Alignment.bottomRight,
                 colors: isDark
                     ? [
-                        const Color(0xFF064E3B).withOpacity(0.6),
-                        const Color(0xFF065F46).withOpacity(0.4),
+                        const Color(0xFF064E3B).withValues(alpha: 0.6),
+                        const Color(0xFF065F46).withValues(alpha: 0.4),
                       ]
                     : [const Color(0xFFD1FAE5), const Color(0xFFECFDF5)],
               )
@@ -1172,28 +1172,28 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
             ? null
             : isPassed
             ? (isDark
-                  ? Colors.white.withOpacity(0.03)
-                  : Colors.grey.shade100.withOpacity(0.7))
+                  ? Colors.white.withValues(alpha: 0.03)
+                  : Colors.grey.shade100.withValues(alpha: 0.7))
             : (isDark
-                  ? Colors.white.withOpacity(0.05)
-                  : Colors.white.withOpacity(0.8)),
+                  ? Colors.white.withValues(alpha: 0.05)
+                  : Colors.white.withValues(alpha: 0.8)),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isNext
               ? (isDark
-                    ? const Color(0xFFD4AF37).withOpacity(0.5)
+                    ? const Color(0xFFD4AF37).withValues(alpha: 0.5)
                     : const Color(0xFF10B981))
               : isPassed
-              ? (isDark ? Colors.white.withOpacity(0.05) : Colors.grey.shade300)
+              ? (isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade300)
               : (isDark
-                    ? Colors.white.withOpacity(0.08)
+                    ? Colors.white.withValues(alpha: 0.08)
                     : Colors.grey.shade200),
           width: isNext ? 2 : 1,
         ),
         boxShadow: isNext
             ? [
                 BoxShadow(
-                  color: const Color(0xFF10B981).withOpacity(0.2),
+                  color: const Color(0xFF10B981).withValues(alpha: 0.2),
                   blurRadius: 16,
                   offset: const Offset(0, 6),
                 ),
@@ -1224,22 +1224,22 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       : LinearGradient(
                           colors: isDark
                               ? [
-                                  Colors.white.withOpacity(0.1),
-                                  Colors.white.withOpacity(0.05),
+                                  Colors.white.withValues(alpha: 0.1),
+                                  Colors.white.withValues(alpha: 0.05),
                                 ]
                               : [Colors.grey.shade200, Colors.grey.shade100],
                         ),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: isNext
-                        ? const Color(0xFFD4AF37).withOpacity(0.5)
+                        ? const Color(0xFFD4AF37).withValues(alpha: 0.5)
                         : Colors.transparent,
                     width: 1.5,
                   ),
                   boxShadow: isNext
                       ? [
                           BoxShadow(
-                            color: const Color(0xFF10B981).withOpacity(0.3),
+                            color: const Color(0xFF10B981).withValues(alpha: 0.3),
                             blurRadius: 8,
                           ),
                         ]
@@ -1296,7 +1296,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFD4AF37).withOpacity(0.5),
+                          color: const Color(0xFFD4AF37).withValues(alpha: 0.5),
                           blurRadius: 6,
                         ),
                       ],
@@ -1354,13 +1354,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                     ? BoxDecoration(
                         gradient: LinearGradient(
                           colors: [
-                            const Color(0xFFD4AF37).withOpacity(0.2),
-                            const Color(0xFFD4AF37).withOpacity(0.05),
+                            const Color(0xFFD4AF37).withValues(alpha: 0.2),
+                            const Color(0xFFD4AF37).withValues(alpha: 0.05),
                           ],
                         ),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: const Color(0xFFD4AF37).withOpacity(0.3),
+                          color: const Color(0xFFD4AF37).withValues(alpha: 0.3),
                         ),
                       )
                     : null,
@@ -1402,15 +1402,15 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       ? null
                       : isPassed
                       ? (isDark
-                            ? Colors.grey.shade800.withOpacity(0.5)
+                            ? Colors.grey.shade800.withValues(alpha: 0.5)
                             : Colors.grey.shade200)
                       : (isDark
-                            ? Colors.white.withOpacity(0.05)
+                            ? Colors.white.withValues(alpha: 0.05)
                             : Colors.grey.shade100),
                   borderRadius: BorderRadius.circular(20),
                   border: isNext
                       ? Border.all(
-                          color: const Color(0xFFD4AF37).withOpacity(0.5),
+                          color: const Color(0xFFD4AF37).withValues(alpha: 0.5),
                         )
                       : null,
                 ),

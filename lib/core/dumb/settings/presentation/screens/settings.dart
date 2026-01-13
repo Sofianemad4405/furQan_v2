@@ -994,8 +994,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       gradient: isDark
                           ? LinearGradient(
                               colors: [
-                                const Color(0xFF10B981).withOpacity(0.1),
-                                const Color(0xFFD4AF37).withOpacity(0.05),
+                                const Color(0xFF10B981).withValues(alpha: 0.1),
+                                const Color(0xFFD4AF37).withValues(alpha: 0.05),
                               ],
                             )
                           : const LinearGradient(
@@ -1115,7 +1115,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
                       color: isDark
-                          ? const Color(0xFF10B981).withOpacity(0.1)
+                          ? const Color(0xFF10B981).withValues(alpha: 0.1)
                           : const Color(0xFFF0FDF4),
                       shape: BoxShape.circle,
                     ),

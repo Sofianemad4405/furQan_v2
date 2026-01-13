@@ -301,9 +301,9 @@ class _ActiveSessionPageState extends State<ActiveSessionPage>
                                 shape: BoxShape.circle,
                                 color: _status == Session.recording
                                     ? widget.mode.baseColor
-                                    : Colors.white.withOpacity(0.05),
+                                    : Colors.white.withValues(alpha: 0.05),
                                 border: Border.all(
-                                  color: widget.mode.accentColor.withOpacity(
+                                  color: widget.mode.accentColor.withValues(alpha: 
                                     0.5,
                                   ),
                                   width: 2,
@@ -340,10 +340,10 @@ class _ActiveSessionPageState extends State<ActiveSessionPage>
                           margin: const EdgeInsets.symmetric(horizontal: 30),
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.05),
+                            color: Colors.white.withValues(alpha: 0.05),
                             borderRadius: BorderRadius.circular(15),
                             border: Border.all(
-                              color: widget.mode.accentColor.withOpacity(0.3),
+                              color: widget.mode.accentColor.withValues(alpha: 0.3),
                             ),
                           ),
                           child: Column(
@@ -379,10 +379,10 @@ class _ActiveSessionPageState extends State<ActiveSessionPage>
                           margin: const EdgeInsets.symmetric(horizontal: 30),
                           padding: const EdgeInsets.all(15),
                           decoration: BoxDecoration(
-                            color: Colors.red.withOpacity(0.1),
+                            color: Colors.red.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: Colors.red.withOpacity(0.3),
+                              color: Colors.red.withValues(alpha: 0.3),
                             ),
                           ),
                           child: Row(
@@ -449,7 +449,7 @@ class _ActiveSessionPageState extends State<ActiveSessionPage>
                             vertical: 5,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.green.withOpacity(0.2),
+                            color: Colors.green.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: const Text(

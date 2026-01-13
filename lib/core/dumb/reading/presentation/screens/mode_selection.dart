@@ -177,13 +177,13 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: isDark
-                      ? Colors.white.withOpacity(0.1)
-                      : Colors.black.withOpacity(0.05),
+                      ? Colors.white.withValues(alpha: 0.1)
+                      : Colors.black.withValues(alpha: 0.05),
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: isDark
-                        ? Colors.white.withOpacity(0.2)
-                        : Colors.black.withOpacity(0.1),
+                        ? Colors.white.withValues(alpha: 0.2)
+                        : Colors.black.withValues(alpha: 0.1),
                   ),
                 ),
                 child: Icon(
@@ -248,18 +248,18 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
         decoration: BoxDecoration(
           color: isDark
               ? (highlight
-                    ? const Color(0xFF059669).withOpacity(0.1)
-                    : Colors.white.withOpacity(0.05))
+                    ? const Color(0xFF059669).withValues(alpha: 0.1)
+                    : Colors.white.withValues(alpha: 0.05))
               : (highlight
-                    ? const Color(0xFF059669).withOpacity(0.05)
+                    ? const Color(0xFF059669).withValues(alpha: 0.05)
                     : Colors.white),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: highlight
                 ? const Color(0xFF059669)
                 : (isDark
-                      ? Colors.white.withOpacity(0.1)
-                      : Colors.grey.withOpacity(0.2)),
+                      ? Colors.white.withValues(alpha: 0.1)
+                      : Colors.grey.withValues(alpha: 0.2)),
             width: highlight ? 2 : 1,
           ),
         ),

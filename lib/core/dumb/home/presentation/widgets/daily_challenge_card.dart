@@ -36,9 +36,9 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
       decoration: BoxDecoration(
         color: widget.isCompleted
             ? (widget.isDark
-                  ? const Color(0xFF064E3B).withOpacity(0.3)
+                  ? const Color(0xFF064E3B).withValues(alpha: 0.3)
                   : const Color(0xFFECFDF5))
-            : (widget.isDark ? Colors.white.withOpacity(0.05) : Colors.white),
+            : (widget.isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: widget.isCompleted
@@ -59,7 +59,7 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: widget.gradientColors[0].withOpacity(0.3),
+                      color: widget.gradientColors[0].withValues(alpha: 0.3),
                       blurRadius: 8,
                     ),
                   ],
@@ -183,7 +183,7 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: widget.isDark
-                          ? Colors.white.withOpacity(0.1)
+                          ? Colors.white.withValues(alpha: 0.1)
                           : Colors.grey.shade100,
                       foregroundColor: widget.isDark
                           ? Colors.white
@@ -199,7 +199,7 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
                 ElevatedButton(
                   onPressed: widget.onComplete,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF10B981).withOpacity(0.2),
+                    backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.2),
                     foregroundColor: const Color(0xFF10B981),
                     elevation: 0,
                     shape: RoundedRectangleBorder(
@@ -219,7 +219,7 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 8),
               decoration: BoxDecoration(
-                color: const Color(0xFF10B981).withOpacity(0.1),
+                color: const Color(0xFF10B981).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               alignment: Alignment.center,

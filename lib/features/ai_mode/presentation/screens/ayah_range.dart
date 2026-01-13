@@ -88,7 +88,7 @@ class _AyahRangePageState extends State<AyahRangePage> {
                             Text(
                               "SESSION TARGET",
                               style: TextStyle(
-                                color: Colors.grey.withOpacity(0.7),
+                                color: Colors.grey.withValues(alpha: 0.7),
                                 fontSize: 10,
                                 letterSpacing: 2,
                               ),
@@ -172,7 +172,7 @@ class _AyahRangePageState extends State<AyahRangePage> {
         Text(label, style: const TextStyle(color: Colors.grey)),
         Container(
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.05),
+            color: Colors.white.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: Colors.white10),
           ),

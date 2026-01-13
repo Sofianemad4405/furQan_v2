@@ -37,9 +37,6 @@ class HomeLandingScreen extends StatefulWidget {
 
 class _HomeLandingScreenState extends State<HomeLandingScreen>
     with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<Offset> _slideAnimation;
-  late Animation<double> _fadeAnimation;
   final prefs = sl<Prefs>();
   String? userName;
   String? userPhoto;
@@ -70,32 +67,26 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
 
     log("my name $displayName");
 
-    setState(() {
-      userName = displayName;
-      userPhoto = photo;
-      userEmail = email;
-    });
+    if (mounted) {
+      setState(() {
+        userName = displayName;
+        userPhoto = photo;
+        userEmail = email;
+      });
+    }
   }
 
   @override
   void initState() {
     super.initState();
     getUserData();
-    context.read<HomeCubit>().loadHome(silent: true);
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 800),
-    );
 
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.2),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
-
-    _fadeAnimation = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
-
-    // Fetch prayer times based on user location
     _fetchPrayerTimes();
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
   }
 
   Future<void> _fetchPrayerTimes() async {
@@ -122,6 +113,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
           );
 
           // Listen to the state to get prayer times and calculate next prayer
+          // ignore: use_build_context_synchronously
           final state = context.read<PrayerTimesCubit>().state;
           if (state is PrayerTimesLoaded) {
             _calculateAndSaveNextPrayer(state.prayerResponseEntity);
@@ -219,12 +211,6 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
   }
 
   @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
@@ -268,7 +254,8 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                       Container(
                         padding: const EdgeInsets.all(24),
                         decoration: BoxDecoration(
-                          color: Colors.red.withOpacity(0.1),
+                          // ignore: deprecated_member_use
+                          color: Colors.red.withValues(alpha: 0.1),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
@@ -284,7 +271,8 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w600,
-                          color: textColor.withOpacity(0.9),
+                          // ignore: deprecated_member_use
+                          color: textColor.withValues(alpha: 0.9),
                         ),
                       ),
                       const Gap(12),

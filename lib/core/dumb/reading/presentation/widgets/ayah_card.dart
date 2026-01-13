@@ -88,8 +88,9 @@ class _AyahCardState extends State<AyahCard> {
       // Get the verse's canonical verseNumber
       final verseIndex =
           widget.verseNumber - 1; // widget.verseNumber is 1-indexed for display
-      if (verseIndex < 0 || verseIndex >= cubit.state.surah!.verses.length)
+      if (verseIndex < 0 || verseIndex >= cubit.state.surah!.verses.length) {
         return;
+      }
 
       final verse = cubit.state.surah!.verses[verseIndex];
       // Use the verse's actual verseNumber for audio file lookup
@@ -202,7 +203,7 @@ class _AyahCardState extends State<AyahCard> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.grey.withOpacity(0.3),
+                    color: Colors.grey.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -307,12 +308,12 @@ class _AyahCardState extends State<AyahCard> {
               ),
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
-                color: const Color(0xFFD4AF37).withOpacity(0.4),
+                color: const Color(0xFFD4AF37).withValues(alpha: 0.4),
                 width: 1.5,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.3),
+                  color: Colors.black.withValues(alpha: 0.3),
                   blurRadius: 20,
                   offset: const Offset(0, 10),
                 ),
@@ -332,10 +333,10 @@ class _AyahCardState extends State<AyahCard> {
                     decoration: BoxDecoration(
                       color: const Color(
                         0xFFD4AF37,
-                      ).withOpacity(isDark ? 0.2 : 0.1),
+                      ).withValues(alpha: isDark ? 0.2 : 0.1),
                       border: Border(
                         bottom: BorderSide(
-                          color: const Color(0xFFD4AF37).withOpacity(0.3),
+                          color: const Color(0xFFD4AF37).withValues(alpha: 0.3),
                         ),
                       ),
                     ),
@@ -344,7 +345,7 @@ class _AyahCardState extends State<AyahCard> {
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFD4AF37).withOpacity(0.2),
+                            color: const Color(0xFFD4AF37).withValues(alpha: 0.2),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
@@ -386,7 +387,7 @@ class _AyahCardState extends State<AyahCard> {
                             decoration: BoxDecoration(
                               color: isDark
                                   ? Colors.white10
-                                  : Colors.black.withOpacity(0.05),
+                                  : Colors.black.withValues(alpha: 0.05),
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
@@ -546,11 +547,11 @@ class _AyahCardState extends State<AyahCard> {
   //             decoration: BoxDecoration(
   //               color: Theme.of(
   //                 context,
-  //               ).colorScheme.inverseSurface.withOpacity(0.9),
+  //               ).colorScheme.inverseSurface.withValues(alpha: 0.9),
   //               borderRadius: const BorderRadius.vertical(
   //                 top: Radius.circular(32),
   //               ),
-  //               border: Border.all(color: Colors.white.withOpacity(0.1)),
+  //               border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
   //             ),
   //             child: Column(
   //               children: [
@@ -578,7 +579,7 @@ class _AyahCardState extends State<AyahCard> {
   //                               : null,
   //                           borderRadius: BorderRadius.circular(12),
   //                           color: isThisSheikhPlaying
-  //                               ? const Color(0xff005C42).withOpacity(0.1)
+  //                               ? const Color(0xff005C42).withValues(alpha: 0.1)
   //                               : null,
   //                         ),
   //                         child: ListTile(
@@ -653,9 +654,9 @@ class _AyahCardState extends State<AyahCard> {
   //               height: 500,
   //               width: double.infinity,
   //               decoration: BoxDecoration(
-  //                 color: Theme.of(context).colorScheme.surface.withOpacity(0.9),
+  //                 color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.9),
   //                 borderRadius: BorderRadius.circular(32),
-  //                 border: Border.all(color: Colors.white.withOpacity(0.1)),
+  //                 border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
   //               ),
   //               child: Padding(
   //                 padding: const EdgeInsets.all(16.0),
@@ -783,7 +784,7 @@ class _AyahCardState extends State<AyahCard> {
   //                                                             ),
   //                                                         color: const Color(
   //                                                           0xff00B578,
-  //                                                         ).withOpacity(0.05),
+  //                                                         ).withValues(alpha: 0.05),
   //                                                         border: Border.all(
   //                                                           width: 0.2,
   //                                                           color: const Color(
@@ -862,18 +863,6 @@ class _AyahCardState extends State<AyahCard> {
   //   );
   // }
 
-  double _getFontSize(String size) {
-    switch (size) {
-      case 'small':
-        return 20.0;
-      case 'large':
-        return 32.0;
-      case 'medium':
-      default:
-        return 24.0;
-    }
-  }
-
   // Widget _buildReciterAvatar() {
   //   if (reciters.isEmpty) {
   //     return const SizedBox(width: 48, height: 48);
@@ -889,7 +878,7 @@ class _AyahCardState extends State<AyahCard> {
   //         border: Border.all(color: const Color(0xFF059669), width: 2),
   //         boxShadow: [
   //           BoxShadow(
-  //             color: const Color(0xFF059669).withOpacity(0.3),
+  //             color: const Color(0xFF059669).withValues(alpha: 0.3),
   //             blurRadius: 8,
   //           ),
   //         ],
@@ -934,15 +923,15 @@ class _AyahCardState extends State<AyahCard> {
           ),
           decoration: BoxDecoration(
             color: isDark
-                ? const Color(0xFF0F172A).withOpacity(0.6)
-                : Colors.white.withOpacity(0.8),
+                ? const Color(0xFF0F172A).withValues(alpha: 0.6)
+                : Colors.white.withValues(alpha: 0.8),
             borderRadius: BorderRadius.circular(32),
             border: Border.all(
-              color: isDark ? Colors.white.withOpacity(0.1) : Colors.white,
+              color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.white,
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.1),
+                color: Colors.black.withValues(alpha: 0.1),
                 blurRadius: 20,
                 offset: const Offset(0, 10),
               ),
@@ -1050,9 +1039,9 @@ class _AyahCardState extends State<AyahCard> {
                             height: 42,
                             decoration: BoxDecoration(
                               color: _isDownloaded
-                                  ? const Color(0xFF10B981).withOpacity(0.2)
+                                  ? const Color(0xFF10B981).withValues(alpha: 0.2)
                                   : (isDark
-                                        ? Colors.white.withOpacity(0.1)
+                                        ? Colors.white.withValues(alpha: 0.1)
                                         : Colors.grey.shade200),
                               shape: BoxShape.circle,
                               border: Border.all(
@@ -1164,7 +1153,7 @@ class _AyahCardState extends State<AyahCard> {
                                     BoxShadow(
                                       color: const Color(
                                         0xFF059669,
-                                      ).withOpacity(0.4),
+                                      ).withValues(alpha: 0.4),
                                       blurRadius: 10,
                                     ),
                                   ],
@@ -1189,7 +1178,7 @@ class _AyahCardState extends State<AyahCard> {
                             height: 42,
                             decoration: BoxDecoration(
                               color: isDark
-                                  ? Colors.white.withOpacity(0.1)
+                                  ? Colors.white.withValues(alpha: 0.1)
                                   : Colors.grey.shade200,
                               shape: BoxShape.circle,
                             ),
@@ -1304,12 +1293,12 @@ class _TafsirProviderCardState extends State<_TafsirProviderCard> {
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         decoration: BoxDecoration(
           color: widget.isDark
-              ? Colors.white.withOpacity(0.05)
-              : Colors.black.withOpacity(0.03),
+              ? Colors.white.withValues(alpha: 0.05)
+              : Colors.black.withValues(alpha: 0.03),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: _isExpanded
-                ? const Color(0xFFD4AF37).withOpacity(0.4)
+                ? const Color(0xFFD4AF37).withValues(alpha: 0.4)
                 : Colors.transparent,
           ),
         ),
@@ -1333,7 +1322,7 @@ class _TafsirProviderCardState extends State<_TafsirProviderCard> {
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF10B981).withOpacity(0.15),
+                        color: const Color(0xFF10B981).withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Center(
@@ -1425,11 +1414,11 @@ class _TafsirProviderCardState extends State<_TafsirProviderCard> {
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
                           color: widget.isDark
-                              ? Colors.black.withOpacity(0.2)
+                              ? Colors.black.withValues(alpha: 0.2)
                               : Colors.white,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: const Color(0xFFD4AF37).withOpacity(0.2),
+                            color: const Color(0xFFD4AF37).withValues(alpha: 0.2),
                           ),
                         ),
                         child: Text(

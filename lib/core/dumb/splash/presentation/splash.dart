@@ -15,8 +15,6 @@ class _SplashScreenState extends State<SplashScreen>
   late AnimationController _controller;
 
   // Animation values
-  late Animation<double> _logoScale;
-  late Animation<double> _logoOpacity;
   late Animation<double> _bookOpening;
   late Animation<double> _textOpacity;
   late Animation<double> _textSlide;
@@ -30,34 +28,6 @@ class _SplashScreenState extends State<SplashScreen>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 4000),
-    );
-
-    // 1. Initial Logo Fade and Scale
-    _logoScale =
-        TweenSequence<double>([
-          TweenSequenceItem(
-            tween: Tween<double>(
-              begin: 0.5,
-              end: 1.1,
-            ).chain(CurveTween(curve: Curves.easeOutBack)),
-            weight: 30,
-          ),
-          TweenSequenceItem(
-            tween: Tween<double>(
-              begin: 1.1,
-              end: 1.0,
-            ).chain(CurveTween(curve: Curves.easeInOut)),
-            weight: 20,
-          ),
-        ]).animate(
-          CurvedAnimation(parent: _controller, curve: const Interval(0.0, 0.4)),
-        );
-
-    _logoOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.0, 0.3, curve: Curves.easeIn),
-      ),
     );
 
     // 2. Quran Book Opening Animation
@@ -168,7 +138,7 @@ class _SplashScreenState extends State<SplashScreen>
                                 shape: BoxShape.circle,
                                 boxShadow: [
                                   BoxShadow(
-                                    color: colorGold.withOpacity(0.3),
+                                    color: colorGold.withValues(alpha: 0.3),
                                     blurRadius: 100,
                                     spreadRadius: 20,
                                   ),
@@ -203,7 +173,7 @@ class _SplashScreenState extends State<SplashScreen>
                           //           shape: BoxShape.circle,
                           //           boxShadow: [
                           //             BoxShadow(
-                          //               color: Colors.black.withOpacity(0.2),
+                          //               color: Colors.black.withValues(alpha: 0.2),
                           //               blurRadius: 20,
                           //               offset: const Offset(0, 10),
                           //             ),
@@ -298,13 +268,13 @@ class QuranOpeningPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
 
-    final double bookWidth = 140.0;
-    final double bookHeight = 100.0;
+    const double bookWidth = 140.0;
+    const double bookHeight = 100.0;
     final double midX = center.dx;
 
     // 1. Draw Book Spine/Base
     final spinePaint = Paint()
-      ..color = color.withOpacity(0.3)
+      ..color = color.withValues(alpha: 0.3)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 4.0
       ..strokeCap = StrokeCap.round;
@@ -370,8 +340,8 @@ class QuranOpeningPainter extends CustomPainter {
     // Fill pages with gradient
     final pageGradient = LinearGradient(
       colors: [
-        color.withOpacity(0.1 + (0.3 * progress)),
-        color.withOpacity(0.05),
+        color.withValues(alpha: 0.1 + (0.3 * progress)),
+        color.withValues(alpha: 0.05),
       ],
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
@@ -383,7 +353,7 @@ class QuranOpeningPainter extends CustomPainter {
 
     // Outline pages
     final outlinePaint = Paint()
-      ..color = color.withOpacity(0.4 * progress)
+      ..color = color.withValues(alpha: 0.4 * progress)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
     canvas.drawPath(leftPagePath, outlinePaint);
@@ -392,7 +362,7 @@ class QuranOpeningPainter extends CustomPainter {
     // Draw "Lines" (representing text on pages)
     if (progress > 0.5) {
       final linePaint = Paint()
-        ..color = (isDark ? Colors.white10 : Colors.black.withOpacity(0.05))
+        ..color = (isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05))
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.0;
 

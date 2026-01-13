@@ -35,22 +35,22 @@ class StatsRepositoryImpl implements StatsRepository {
     }
   }
 
-  MonthlyStats _getMockMonthlyStats() {
-    return MonthlyStats(
-      totalHassanat: 1240,
-      totalAyahsRead: 350,
-      totalReadingMinutes: 252, // 4.2 hours
-      surahsCompleted: 12,
-      currentStreak: 7,
-      longestStreak: 15,
-      quranProgress: 15,
-      dailyChallengesCompleted: 18,
-      totalDailyChallenges: 30,
-      duasRecited: 45,
-      azkarDone: 1200,
-      listeningMinutes: 0,
-    );
-  }
+  // MonthlyStats _getMockMonthlyStats() {
+  //   return MonthlyStats(
+  //     totalHassanat: 1240,
+  //     totalAyahsRead: 350,
+  //     totalReadingMinutes: 252, // 4.2 hours
+  //     surahsCompleted: 12,
+  //     currentStreak: 7,
+  //     longestStreak: 15,
+  //     quranProgress: 15,
+  //     dailyChallengesCompleted: 18,
+  //     totalDailyChallenges: 30,
+  //     duasRecited: 45,
+  //     azkarDone: 1200,
+  //     listeningMinutes: 0,
+  //   );
+  // }
 
   @override
   Future<List<DailyStatPoint>> getLast7DaysStats() async {

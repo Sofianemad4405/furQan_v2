@@ -227,7 +227,7 @@
 //               Container(
 //                 padding: const EdgeInsets.all(20),
 //                 decoration: BoxDecoration(
-//                   color: Colors.white.withOpacity(0.2),
+//                   color: Colors.white.withValues(alpha: 0.2),
 //                   shape: BoxShape.circle,
 //                 ),
 //                 child: const Icon(
@@ -252,14 +252,14 @@
 //                 textAlign: TextAlign.center,
 //                 style: TextStyle(
 //                   fontSize: 15,
-//                   color: Colors.white.withOpacity(0.9),
+//                   color: Colors.white.withValues(alpha: 0.9),
 //                 ),
 //               ),
 //               const SizedBox(height: 20),
 //               Container(
 //                 padding: const EdgeInsets.all(16),
 //                 decoration: BoxDecoration(
-//                   color: Colors.white.withOpacity(0.2),
+//                   color: Colors.white.withValues(alpha: 0.2),
 //                   borderRadius: BorderRadius.circular(12),
 //                 ),
 //                 child: Text(

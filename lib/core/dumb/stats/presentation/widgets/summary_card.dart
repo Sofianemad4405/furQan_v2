@@ -30,8 +30,8 @@ class SummaryCard extends StatelessWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    color[900]!.withOpacity(0.4),
-                    color[800]!.withOpacity(0.2),
+                    color[900]!.withValues(alpha: 0.4),
+                    color[800]!.withValues(alpha: 0.2),
                   ],
                 )
               : LinearGradient(
@@ -41,7 +41,7 @@ class SummaryCard extends StatelessWidget {
                 ),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isDark ? color[500]!.withOpacity(0.3) : color.shade200,
+            color: isDark ? color[500]!.withValues(alpha: 0.3) : color.shade200,
           ),
         ),
         child: Row(
@@ -49,7 +49,7 @@ class SummaryCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: isDark ? color[500]!.withOpacity(0.2) : color.shade100,
+                color: isDark ? color[500]!.withValues(alpha: 0.2) : color.shade100,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(

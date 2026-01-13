@@ -43,7 +43,7 @@ class _AiDashboardScreenState extends State<AiDashboardScreen> {
                 center: const Alignment(0.8, -0.8),
                 radius: 1.5,
                 colors: [
-                  _activeMode.baseColor.withOpacity(0.4),
+                  _activeMode.baseColor.withValues(alpha: 0.4),
                   AIModeColors.bgDark,
                 ],
               ),
@@ -81,10 +81,10 @@ class _AiDashboardScreenState extends State<AiDashboardScreen> {
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: _activeMode.accentColor.withOpacity(0.1),
+                          color: _activeMode.accentColor.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                            color: _activeMode.accentColor.withOpacity(0.3),
+                            color: _activeMode.accentColor.withValues(alpha: 0.3),
                           ),
                         ),
                         child: Row(
@@ -145,8 +145,8 @@ class _AiDashboardScreenState extends State<AiDashboardScreen> {
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? mode.baseColor.withOpacity(0.3)
-                                : Colors.white.withOpacity(0.05),
+                                ? mode.baseColor.withValues(alpha: 0.3)
+                                : Colors.white.withValues(alpha: 0.05),
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
                               color: isSelected
@@ -267,7 +267,7 @@ class _AiDashboardScreenState extends State<AiDashboardScreen> {
                             leading: Container(
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                color: _activeMode.accentColor.withOpacity(0.2),
+                                color: _activeMode.accentColor.withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Icon(

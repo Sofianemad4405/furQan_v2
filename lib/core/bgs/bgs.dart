@@ -182,8 +182,8 @@ class _StarPainter extends CustomPainter {
       final paint = Paint()
         ..shader = LinearGradient(
           colors: [
-            Colors.white.withOpacity(0),
-            Colors.white.withOpacity(star.opacity),
+            Colors.white.withValues(alpha: 0),
+            Colors.white.withValues(alpha: star.opacity),
           ],
         ).createShader(Rect.fromPoints(Offset(tailDx, tailDy), Offset(dx, dy)))
         ..strokeWidth = star.size
@@ -318,7 +318,7 @@ class _ParticlePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     for (var p in particles) {
       final paint = Paint()
-        ..color = Colors.lightBlueAccent.withOpacity(p.opacity)
+        ..color = Colors.lightBlueAccent.withValues(alpha: p.opacity)
         ..style = PaintingStyle.fill;
       canvas.drawCircle(
         Offset(p.x * size.width, p.y * size.height),

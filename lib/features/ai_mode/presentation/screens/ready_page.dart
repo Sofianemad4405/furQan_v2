@@ -30,9 +30,9 @@ class ReadyPage extends StatelessWidget {
                 width: 100,
                 height: 100,
                 decoration: BoxDecoration(
-                  color: mode.baseColor.withOpacity(0.2),
+                  color: mode.baseColor.withValues(alpha: 0.2),
                   shape: BoxShape.circle,
-                  border: Border.all(color: mode.accentColor.withOpacity(0.5)),
+                  border: Border.all(color: mode.accentColor.withValues(alpha: 0.5)),
                 ),
                 child: Icon(Icons.mic, size: 40, color: mode.accentColor),
               ),

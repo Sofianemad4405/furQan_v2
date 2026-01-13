@@ -126,12 +126,12 @@ final List<ModeConfig> kModes = [
 //         child: Container(
 //           height: 80,
 //           decoration: BoxDecoration(
-//             color: const Color(0xFF0F172A).withOpacity(0.6),
+//             color: const Color(0xFF0F172A).withValues(alpha: 0.6),
 //             borderRadius: BorderRadius.circular(30),
-//             border: Border.all(color: Colors.white.withOpacity(0.1)),
+//             border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
 //             boxShadow: [
 //               BoxShadow(
-//                 color: Colors.black.withOpacity(0.3),
+//                 color: Colors.black.withValues(alpha: 0.3),
 //                 blurRadius: 20,
 //                 offset: const Offset(0, 10),
 //               ),
