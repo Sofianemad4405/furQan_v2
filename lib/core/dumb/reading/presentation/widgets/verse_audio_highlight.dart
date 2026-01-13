@@ -138,8 +138,8 @@ class _VerseAudioHighlightState extends State<VerseAudioHighlight> {
             final normalColor = widget.isDark ? Colors.white : Colors.black;
 
             final dimColor = widget.isDark
-                ? Colors.white.withOpacity(0.4)
-                : Colors.black.withOpacity(0.4);
+                ? Colors.white.withValues(alpha: 0.4)
+                : Colors.black.withValues(alpha: 0.4);
 
             return Container(
               padding: const EdgeInsets.all(16),
@@ -147,8 +147,8 @@ class _VerseAudioHighlightState extends State<VerseAudioHighlight> {
                 borderRadius: BorderRadius.circular(12),
                 color: showHighlight
                     ? (widget.isDark
-                          ? const Color(0xFF0F172A).withOpacity(0.5)
-                          : Colors.white.withOpacity(0.5))
+                          ? const Color(0xFF0F172A).withValues(alpha: 0.5)
+                          : Colors.white.withValues(alpha: 0.5))
                     : Colors.transparent,
               ),
               child: Directionality(
@@ -208,9 +208,9 @@ class _VerseAudioHighlightState extends State<VerseAudioHighlight> {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(6),
                         color: isCurrentWord
-                            ? highlightColor.withOpacity(0.3)
+                            ? highlightColor.withValues(alpha: 0.3)
                             : isHighlighted
-                            ? highlightColor.withOpacity(0.15)
+                            ? highlightColor.withValues(alpha: 0.15)
                             : Colors.transparent,
                       ),
                       child: AnimatedDefaultTextStyle(

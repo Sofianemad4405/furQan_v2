@@ -311,7 +311,7 @@
 //                                               sigmaY: 4,
 //                                             ),
 //                                             child: Container(
-//                                               color: Colors.black.withOpacity(
+//                                               color: Colors.black.withValues(alpha: 
 //                                                 0.1,
 //                                               ),
 //                                               width: 50,
@@ -349,7 +349,7 @@
 //                             style: TextStyle(
 //                               fontSize: 80,
 //                               fontWeight: FontWeight.bold,
-//                               color: Colors.white.withOpacity(0.5),
+//                               color: Colors.white.withValues(alpha: 0.5),
 //                             ),
 //                           ),
 //                         ),
@@ -502,7 +502,7 @@
 //           child: Container(
 //             width: double.infinity,
 //             decoration: BoxDecoration(
-//               color: Colors.black.withOpacity(0.1),
+//               color: Colors.black.withValues(alpha: 0.1),
 //               borderRadius: BorderRadius.circular(12),
 //             ),
 //             child: Center(

@@ -52,7 +52,7 @@ class AchievementCard extends StatelessWidget {
                       (isDark
                               ? const Color(0xFF10B981)
                               : const Color(0xFF059669))
-                          .withOpacity(0.2),
+                          .withValues(alpha: 0.2),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),

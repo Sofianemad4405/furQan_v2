@@ -409,11 +409,11 @@ class IslamicAyahCard extends StatelessWidget {
             gradient: LinearGradient(
               colors: [
                 isDark
-                    ? const Color(0xFFD4AF37).withOpacity(0.6)
+                    ? const Color(0xFFD4AF37).withValues(alpha: 0.6)
                     : const Color(0xFFD4AF37),
                 isDark
-                    ? const Color(0xFFD4AF37).withOpacity(0.1)
-                    : const Color(0xFFD4AF37).withOpacity(0.2),
+                    ? const Color(0xFFD4AF37).withValues(alpha: 0.1)
+                    : const Color(0xFFD4AF37).withValues(alpha: 0.2),
               ],
             ),
             borderRadius: BorderRadius.circular(2),

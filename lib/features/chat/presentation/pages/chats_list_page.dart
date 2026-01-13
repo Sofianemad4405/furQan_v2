@@ -143,7 +143,7 @@ class _ChatsListPageState extends State<ChatsListPage> {
                 leading: CircleAvatar(
                   backgroundColor: Theme.of(
                     context,
-                  ).primaryColor.withOpacity(0.1),
+                  ).primaryColor.withValues(alpha: 0.1),
                   child: Icon(
                     Iconsax.message,
                     color: Theme.of(context).colorScheme.onSurface,

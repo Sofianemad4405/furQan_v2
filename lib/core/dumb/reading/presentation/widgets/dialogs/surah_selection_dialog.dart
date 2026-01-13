@@ -56,7 +56,7 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
           borderRadius: BorderRadius.zero,
           border: Border.all(
             color: isDark
-                ? Colors.white.withOpacity(0.1)
+                ? Colors.white.withValues(alpha: 0.1)
                 : Colors.grey.shade300,
             width: 1,
           ),
@@ -80,7 +80,7 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
 
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF059669).withOpacity(0.3),
+                            color: const Color(0xFF059669).withValues(alpha: 0.3),
                             blurRadius: 12,
                             offset: const Offset(0, 4),
                           ),
@@ -124,7 +124,7 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
                     Container(
                       decoration: BoxDecoration(
                         color: isDark
-                            ? Colors.white.withOpacity(0.05)
+                            ? Colors.white.withValues(alpha: 0.05)
                             : Colors.grey.shade200,
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -148,12 +148,12 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
                 child: Container(
                   decoration: BoxDecoration(
                     color: isDark
-                        ? Colors.white.withOpacity(0.05)
+                        ? Colors.white.withValues(alpha: 0.05)
                         : Colors.grey.shade100,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: isDark
-                          ? Colors.white.withOpacity(0.08)
+                          ? Colors.white.withValues(alpha: 0.08)
                           : Colors.grey.shade300,
                     ),
                   ),
@@ -208,7 +208,7 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
                 height: 1,
                 thickness: 1,
                 color: isDark
-                    ? Colors.white.withOpacity(0.08)
+                    ? Colors.white.withValues(alpha: 0.08)
                     : Colors.grey.shade200,
               ),
 
@@ -282,8 +282,8 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
                                           begin: Alignment.topLeft,
                                           end: Alignment.bottomRight,
                                           colors: [
-                                            Colors.white.withOpacity(0.06),
-                                            Colors.white.withOpacity(0.02),
+                                            Colors.white.withValues(alpha: 0.06),
+                                            Colors.white.withValues(alpha: 0.02),
                                           ],
                                         )
                                       : LinearGradient(
@@ -298,7 +298,7 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
 
                                   border: Border.all(
                                     color: isDark
-                                        ? Colors.white.withOpacity(0.08)
+                                        ? Colors.white.withValues(alpha: 0.08)
                                         : Colors.grey.shade200,
                                   ),
                                 ),
@@ -316,25 +316,25 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
                                               ? [
                                                   const Color(
                                                     0xFF059669,
-                                                  ).withOpacity(0.2),
+                                                  ).withValues(alpha: 0.2),
                                                   const Color(
                                                     0xFF10B981,
-                                                  ).withOpacity(0.1),
+                                                  ).withValues(alpha: 0.1),
                                                 ]
                                               : [
                                                   const Color(
                                                     0xFF10B981,
-                                                  ).withOpacity(0.15),
+                                                  ).withValues(alpha: 0.15),
                                                   const Color(
                                                     0xFF059669,
-                                                  ).withOpacity(0.08),
+                                                  ).withValues(alpha: 0.08),
                                                 ],
                                         ),
                                         borderRadius: BorderRadius.circular(8),
                                         border: Border.all(
                                           color: const Color(
                                             0xFF10B981,
-                                          ).withOpacity(0.3),
+                                          ).withValues(alpha: 0.3),
                                         ),
                                       ),
                                       child: Center(
@@ -379,7 +379,7 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
                                                   decoration: BoxDecoration(
                                                     color: isDark
                                                         ? Colors.white
-                                                              .withOpacity(0.05)
+                                                              .withValues(alpha: 0.05)
                                                         : Colors.grey.shade200,
                                                   ),
                                                   child: Text(

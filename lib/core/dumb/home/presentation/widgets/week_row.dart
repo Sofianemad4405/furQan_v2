@@ -71,7 +71,7 @@ class _WeekRowState extends State<WeekRow> {
                 color: isToday
                     ? const Color(0xFF10B981)
                     : (widget.isDark
-                          ? Colors.white.withOpacity(0.05)
+                          ? Colors.white.withValues(alpha: 0.05)
                           : Colors.grey.shade200),
                 shape: BoxShape.circle,
                 boxShadow: isToday

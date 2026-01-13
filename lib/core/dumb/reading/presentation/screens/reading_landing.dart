@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/bgs/bgs.dart';
@@ -54,22 +52,27 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
                         end: Alignment.bottomRight,
                         colors: isDark
                             ? [
-                                const Color(0xFF059669).withOpacity(0.2),
+                                // ignore: deprecated_member_use
+                                const Color(0xFF059669).withValues(alpha: 0.2),
                                 Colors.transparent,
                               ]
                             : [
-                                const Color(0xFF10B981).withOpacity(0.2),
+                                // ignore: deprecated_member_use
+                                const Color(0xFF10B981).withValues(alpha: 0.2),
                                 Colors.transparent,
                               ],
                       ),
                       border: Border.all(
                         color: isDark
-                            ? Colors.white.withOpacity(0.1)
-                            : const Color(0xFF10B981).withOpacity(0.3),
+                            // ignore: deprecated_member_use
+                            ? Colors.white.withValues(alpha: 0.1)
+                            // ignore: deprecated_member_use
+                            : const Color(0xFF10B981).withValues(alpha: 0.3),
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF10B981).withOpacity(0.2),
+                          // ignore: deprecated_member_use
+                          color: const Color(0xFF10B981).withValues(alpha: 0.2),
                           blurRadius: 60,
                           spreadRadius: 10,
                         ),
@@ -121,7 +124,9 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
                         backgroundColor: const Color(0xFF059669),
                         foregroundColor: Colors.white,
                         elevation: 8,
-                        shadowColor: const Color(0xFF059669).withOpacity(0.4),
+                        shadowColor: const Color(
+                          0xFF059669,
+                        ).withValues(alpha: 0.4),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),

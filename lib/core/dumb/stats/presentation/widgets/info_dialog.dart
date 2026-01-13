@@ -37,7 +37,7 @@ class InfoDialog extends StatelessWidget {
 
     final iconBorderColor = isCustomGradient
         ? Colors.white.withValues(alpha: 0.2)
-        : (isDark ? Colors.white.withOpacity(0.1) : Colors.grey.shade300);
+        : (isDark ? Colors.white.withValues(alpha: 0.1) : Colors.grey.shade300);
 
     final btnBgColor = isCustomGradient
         ? Colors.white.withValues(alpha: 0.15)
@@ -49,7 +49,7 @@ class InfoDialog extends StatelessWidget {
 
     final btnBorderColor = isCustomGradient
         ? Colors.white.withValues(alpha: 0.2)
-        : (isDark ? Colors.white.withOpacity(0.05) : Colors.grey.shade300);
+        : (isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade300);
 
     return Center(
       child: Container(
@@ -84,7 +84,7 @@ class InfoDialog extends StatelessWidget {
                   color: isCustomGradient
                       ? Colors.white.withValues(alpha: 0.2)
                       : (isDark
-                            ? Colors.white.withOpacity(0.1)
+                            ? Colors.white.withValues(alpha: 0.1)
                             : Colors.grey.shade300),
                 ),
               ),

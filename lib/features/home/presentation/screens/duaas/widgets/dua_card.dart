@@ -76,7 +76,7 @@ class DuaCard extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: getCategoryColor(
                               dua.category,
-                            ).withOpacity(0.2),
+                            ).withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
@@ -126,7 +126,7 @@ class DuaCard extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: isDark
-                    ? EmeraldColors.emerald900.withOpacity(0.2)
+                    ? EmeraldColors.emerald900.withValues(alpha: 0.2)
                     : EmeraldColors.emerald50,
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -175,7 +175,7 @@ class DuaCard extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: isRecited
                       ? (isDark
-                            ? Colors.green[900]!.withOpacity(0.3)
+                            ? Colors.green[900]!.withValues(alpha: 0.3)
                             : Colors.green[100])
                       : EmeraldColors.emerald,
                   foregroundColor: isRecited

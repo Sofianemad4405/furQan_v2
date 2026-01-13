@@ -502,13 +502,13 @@ class QuranAppTheme {
       // ========================================
       cardTheme: CardThemeData(
         // ignore: deprecated_member_use
-        color: Colors.black.withOpacity(0.2),
+        color: Colors.black.withValues(alpha: 0.2),
         elevation: 0,
         shadowColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           // ignore: deprecated_member_use
-          side: BorderSide(color: Colors.white.withOpacity(0.1), width: 1),
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.1), width: 1),
         ),
         margin: const EdgeInsets.all(8),
       ),

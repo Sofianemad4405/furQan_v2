@@ -38,7 +38,7 @@ class ChartBar extends StatelessWidget {
               boxShadow: isActive
                   ? [
                       BoxShadow(
-                        color: const Color(0xFF34D399).withOpacity(0.4),
+                        color: const Color(0xFF34D399).withValues(alpha: 0.4),
                         blurRadius: 10,
                         spreadRadius: 1,
                       ),

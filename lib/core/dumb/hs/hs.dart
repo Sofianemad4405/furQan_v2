@@ -4,17 +4,17 @@
                 //   height: MediaQuery.of(context).size.height * 0.55,
                 //   decoration: BoxDecoration(
                 //     color: isDark
-                //         ? const Color(0xFF0F172A).withOpacity(0.6)
-                //         : Colors.white.withOpacity(0.8),
+                //         ? const Color(0xFF0F172A).withValues(alpha: 0.6)
+                //         : Colors.white.withValues(alpha: 0.8),
                 //     borderRadius: BorderRadius.circular(32),
                 //     border: Border.all(
                 //       color: isDark
-                //           ? Colors.white.withOpacity(0.1)
+                //           ? Colors.white.withValues(alpha: 0.1)
                 //           : Colors.white,
                 //     ),
                 //     boxShadow: [
                 //       BoxShadow(
-                //         color: Colors.black.withOpacity(0.1),
+                //         color: Colors.black.withValues(alpha: 0.1),
                 //         blurRadius: 20,
                 //         offset: const Offset(0, 10),
                 //       ),
@@ -119,7 +119,7 @@
                 //                         BoxShadow(
                 //                           color: const Color(
                 //                             0xFF059669,
-                //                           ).withOpacity(0.4),
+                //                           ).withValues(alpha: 0.4),
                 //                           blurRadius: 10,
                 //                         ),
                 //                       ],

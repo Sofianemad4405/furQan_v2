@@ -41,9 +41,9 @@ class _ProgressCardState extends State<ProgressCard> {
                       colors: [Color(0xFF6366F1), Color(0xFF2563EB)],
                     )),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withOpacity(0.1)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 20),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 20),
         ],
       ),
       child: Column(
@@ -85,7 +85,7 @@ class _ProgressCardState extends State<ProgressCard> {
                 width: 60,
                 height: 60,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   shape: BoxShape.circle,
                 ),
                 child: widget.isAllCompleted

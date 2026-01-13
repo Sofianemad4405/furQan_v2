@@ -276,7 +276,7 @@ class _AnimatedThemeSwitcherState extends State<AnimatedThemeSwitcher>
                 borderRadius: BorderRadius.circular(widget.height / 2),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.12 * (t)),
+                    color: Colors.black.withValues(alpha: 0.12 * (t)),
                     blurRadius: 6,
                     offset: Offset(0, 2 * t),
                   ),

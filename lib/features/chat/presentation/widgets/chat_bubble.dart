@@ -147,15 +147,15 @@ class ChatBubble extends StatelessWidget {
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           colors: [
-                            const Color(0xFF0D7377).withOpacity(0.15),
-                            const Color(0xFF14FFEC).withOpacity(0.1),
+                            const Color(0xFF0D7377).withValues(alpha: 0.15),
+                            const Color(0xFF14FFEC).withValues(alpha: 0.1),
                           ],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: const Color(0xFF0D7377).withOpacity(0.3),
+                          color: const Color(0xFF0D7377).withValues(alpha: 0.3),
                           width: 1.5,
                         ),
                       ),
@@ -189,9 +189,9 @@ class ChatBubble extends StatelessWidget {
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 colors: [
-                                  const Color(0xFF0D7377).withOpacity(0.3),
-                                  const Color(0xFF14FFEC).withOpacity(0.5),
-                                  const Color(0xFF0D7377).withOpacity(0.3),
+                                  const Color(0xFF0D7377).withValues(alpha: 0.3),
+                                  const Color(0xFF14FFEC).withValues(alpha: 0.5),
+                                  const Color(0xFF0D7377).withValues(alpha: 0.3),
                                 ],
                               ),
                             ),

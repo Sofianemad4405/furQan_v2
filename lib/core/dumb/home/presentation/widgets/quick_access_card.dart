@@ -29,18 +29,18 @@ class _QuickAccessCardState extends State<QuickAccessCard> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: widget.isDark ? Colors.white.withOpacity(0.05) : Colors.white,
+          color: widget.isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: widget.isDark
-                ? Colors.white.withOpacity(0.05)
+                ? Colors.white.withValues(alpha: 0.05)
                 : Colors.grey.shade100,
           ),
           boxShadow: widget.isDark
               ? []
               : [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.03),
+                    color: Colors.black.withValues(alpha: 0.03),
                     blurRadius: 5,
                   ),
                 ],
@@ -52,7 +52,7 @@ class _QuickAccessCardState extends State<QuickAccessCard> {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: widget.color.withOpacity(0.1),
+                color: widget.color.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(widget.icon, color: widget.color, size: 20),

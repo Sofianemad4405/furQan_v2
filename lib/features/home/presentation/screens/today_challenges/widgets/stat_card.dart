@@ -33,8 +33,8 @@ class StatCard extends StatelessWidget {
                           ? EmeraldColors.emerald900
                           : EmeraldColors.emerald100)
                     : (isDark
-                          ? color.withOpacity(0.2)
-                          : color.withOpacity(0.1)),
+                          ? color.withValues(alpha: 0.2)
+                          : color.withValues(alpha: 0.1)),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(

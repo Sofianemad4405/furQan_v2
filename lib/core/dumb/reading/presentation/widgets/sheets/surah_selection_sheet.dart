@@ -82,22 +82,22 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      const Color(0xFF1E293B).withOpacity(0.95),
-                      const Color(0xFF0F172A).withOpacity(0.98),
+                      const Color(0xFF1E293B).withValues(alpha: 0.95),
+                      const Color(0xFF0F172A).withValues(alpha: 0.98),
                     ],
                   )
                 : LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      Colors.white.withOpacity(0.95),
-                      Colors.grey.shade50.withOpacity(0.98),
+                      Colors.white.withValues(alpha: 0.95),
+                      Colors.grey.shade50.withValues(alpha: 0.98),
                     ],
                   ),
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
             border: Border.all(
               color: isDark
-                  ? Colors.white.withOpacity(0.1)
+                  ? Colors.white.withValues(alpha: 0.1)
                   : Colors.grey.shade300,
               width: 1.5,
             ),
@@ -129,7 +129,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF059669).withOpacity(0.3),
+                            color: const Color(0xFF059669).withValues(alpha: 0.3),
                             blurRadius: 12,
                             offset: const Offset(0, 4),
                           ),
@@ -178,7 +178,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                     Container(
                       decoration: BoxDecoration(
                         color: isDark
-                            ? Colors.white.withOpacity(0.05)
+                            ? Colors.white.withValues(alpha: 0.05)
                             : Colors.grey.shade200,
                         borderRadius: BorderRadius.circular(8),
                       ),
@@ -202,12 +202,12 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                 child: Container(
                   decoration: BoxDecoration(
                     color: isDark
-                        ? Colors.white.withOpacity(0.05)
+                        ? Colors.white.withValues(alpha: 0.05)
                         : Colors.grey.shade100,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: isDark
-                          ? Colors.white.withOpacity(0.08)
+                          ? Colors.white.withValues(alpha: 0.08)
                           : Colors.grey.shade300,
                     ),
                   ),
@@ -261,7 +261,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                 height: 1,
                 thickness: 1,
                 color: isDark
-                    ? Colors.white.withOpacity(0.08)
+                    ? Colors.white.withValues(alpha: 0.08)
                     : Colors.grey.shade200,
               ),
 
@@ -322,18 +322,18 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                                               ? [
                                                   const Color(
                                                     0xFF059669,
-                                                  ).withOpacity(0.2),
+                                                  ).withValues(alpha: 0.2),
                                                   const Color(
                                                     0xFF10B981,
-                                                  ).withOpacity(0.1),
+                                                  ).withValues(alpha: 0.1),
                                                 ]
                                               : [
                                                   const Color(
                                                     0xFF10B981,
-                                                  ).withOpacity(0.15),
+                                                  ).withValues(alpha: 0.15),
                                                   const Color(
                                                     0xFF059669,
-                                                  ).withOpacity(0.08),
+                                                  ).withValues(alpha: 0.08),
                                                 ],
                                         )
                                       : isDark
@@ -341,8 +341,8 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                                           begin: Alignment.topLeft,
                                           end: Alignment.bottomRight,
                                           colors: [
-                                            Colors.white.withOpacity(0.06),
-                                            Colors.white.withOpacity(0.02),
+                                            Colors.white.withValues(alpha: 0.06),
+                                            Colors.white.withValues(alpha: 0.02),
                                           ],
                                         )
                                       : LinearGradient(
@@ -359,7 +359,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                                     color: isCurrentSurah
                                         ? const Color(0xFF10B981)
                                         : isDark
-                                        ? Colors.white.withOpacity(0.08)
+                                        ? Colors.white.withValues(alpha: 0.08)
                                         : Colors.grey.shade200,
                                     width: isCurrentSurah ? 2 : 1,
                                   ),
@@ -383,18 +383,18 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                                               ? [
                                                   const Color(
                                                     0xFF059669,
-                                                  ).withOpacity(0.2),
+                                                  ).withValues(alpha: 0.2),
                                                   const Color(
                                                     0xFF10B981,
-                                                  ).withOpacity(0.1),
+                                                  ).withValues(alpha: 0.1),
                                                 ]
                                               : [
                                                   const Color(
                                                     0xFF10B981,
-                                                  ).withOpacity(0.15),
+                                                  ).withValues(alpha: 0.15),
                                                   const Color(
                                                     0xFF059669,
-                                                  ).withOpacity(0.08),
+                                                  ).withValues(alpha: 0.08),
                                                 ],
                                         ),
                                         borderRadius: BorderRadius.circular(12),
@@ -402,7 +402,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                                         border: Border.all(
                                           color: const Color(
                                             0xFF10B981,
-                                          ).withOpacity(0.3),
+                                          ).withValues(alpha: 0.3),
                                         ),
                                       ),
                                       child: Center(

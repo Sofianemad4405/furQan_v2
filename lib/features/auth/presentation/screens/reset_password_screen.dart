@@ -328,7 +328,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
             border: Border.all(color: colors.glassBorder, width: 1),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.1),
+                color: Colors.black.withValues(alpha: 0.1),
                 blurRadius: 40,
                 offset: const Offset(0, 20),
               ),
@@ -385,7 +385,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF10B981).withOpacity(0.3),
+                      color: const Color(0xFF10B981).withValues(alpha: 0.3),
                       blurRadius: 16,
                       offset: const Offset(0, 4),
                     ),
@@ -452,7 +452,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF10B981).withOpacity(0.3),
+                  color: const Color(0xFF10B981).withValues(alpha: 0.3),
                   blurRadius: 16,
                   offset: const Offset(0, 4),
                 ),
@@ -580,10 +580,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFF06B6D4).withOpacity(0.1),
+              color: const Color(0xFF06B6D4).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: const Color(0xFF06B6D4).withOpacity(0.2),
+                color: const Color(0xFF06B6D4).withValues(alpha: 0.2),
                 width: 1,
               ),
             ),
@@ -651,10 +651,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: const Color(0xFF10B981).withOpacity(0.1),
+            color: const Color(0xFF10B981).withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: const Color(0xFF10B981).withOpacity(0.2),
+              color: const Color(0xFF10B981).withValues(alpha: 0.2),
               width: 1,
             ),
           ),
@@ -731,7 +731,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF10B981).withOpacity(0.3),
+                color: const Color(0xFF10B981).withValues(alpha: 0.3),
                 blurRadius: 8,
                 offset: const Offset(0, 4),
               ),
