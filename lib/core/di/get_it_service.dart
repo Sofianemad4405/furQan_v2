@@ -93,9 +93,12 @@ import 'package:furqan/core/dumb/reading/data/repos/mushaf_text_repository.dart'
 import 'package:furqan/core/dumb/reading/presentation/cubit/mushaf_text_cubit.dart';
 
 // Search feature imports
-import 'package:furqan/core/dumb/search/data/data_source/search_data_source.dart';
+import 'package:furqan/core/dumb/search/data/data_source/local_search_data_source.dart';
 import 'package:furqan/core/dumb/search/data/repositories/search_repository.dart';
 import 'package:furqan/core/dumb/search/presentation/cubit/search_cubit.dart';
+
+// Local Tafsir feature imports
+import 'package:furqan/core/dumb/tafsir/data/local_tafsir_data_source.dart';
 
 final sl = GetIt.instance;
 
@@ -128,13 +131,20 @@ Future<void> init() async {
   sl.registerLazySingleton<PrayerTimesClient>(
     () => PrayerTimesClient(sl<DioFactory>().getDio()),
   );
-  sl.registerLazySingleton<SearchClient>(
-    () => SearchClient(sl<DioFactory>().getDio()),
+  
+  // Local Search Data Source (offline Quran search)
+  sl.registerLazySingleton<LocalSearchDataSource>(
+    () => LocalSearchDataSource(sl<AppDatabase>()),
+  );
+
+  // Local Tafsir Data Source (offline tafsir)
+  sl.registerLazySingleton<LocalTafsirDataSource>(
+    () => LocalTafsirDataSource(),
   );
 
   // Data Sources
   sl.registerLazySingleton<ReadingDataSource>(
-    () => ReadingDataSourceImpl(sl<ApiService>(), sl<TafsirClient>()),
+    () => ReadingDataSourceImpl(sl<ApiService>(), sl<LocalTafsirDataSource>()),
   );
   sl.registerLazySingleton<RemoteDataSource>(
     () => RemoteDataSourceImpl(sl<AdhkarClient>()),
@@ -152,7 +162,7 @@ Future<void> init() async {
   );
 
   sl.registerLazySingleton<SearchRepository>(
-    () => SearchRepository(sl<SearchClient>()),
+    () => SearchRepository(sl<LocalSearchDataSource>()),
   );
   sl.registerLazySingleton<Box<bool>>(() => sl<Box<bool>>());
   sl.registerLazySingleton<ReadingLocalDataSource>(

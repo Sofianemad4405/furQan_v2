@@ -394,9 +394,13 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                 ),
                                 child: AyahCard(
                                   verseNumber: index + 1,
+                                  
                                   player: _player,
+                                
                                   openSheet: _openSurahSelectionSheet,
-                                  toggleAyahToLikes: () {
+                                
+                                
+                                                                    toggleAyahToLikes: () {
                                     context.read<ReadingCubit>().toggleLike();
                                   },
                                   surahIndex: _currentSurahIndex,

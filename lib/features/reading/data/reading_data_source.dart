@@ -1,30 +1,30 @@
 import 'dart:developer';
 
+import 'package:furqan/core/dumb/tafsir/data/local_tafsir_data_source.dart';
+import 'package:furqan/core/entities/tafsir_entity.dart';
 import 'package:furqan/core/models/external_models/audio_model.dart';
 import 'package:furqan/core/models/external_models/surah_base.dart';
 import 'package:furqan/core/models/external_models/surah_model.dart';
-import 'package:furqan/core/models/external_models/tafsir_provider.dart';
-import 'package:furqan/core/models/external_models/verse_tafsir.dart';
 import 'package:furqan/core/network/retrofit_client.dart';
-import 'package:furqan/core/network/tafsir_client.dart';
+import 'package:furqan/features/reading/domain/entities/tafsir_provider_entity.dart';
 
 abstract class ReadingDataSource {
   Future<List<SurahBase>> getSurahs();
   Future<SurahModel> getSurahWithAudioAndTranslation(int surahNo);
   Future<Map<String, AudioModel>> getVerseAudio(int surahNo, int ayahNo);
-  Future<VerseTafsir> getVerseTafsir(
+  Future<VerseTafsirEntity> getVerseTafsir(
     int tafseerId,
     int surahNo,
     int ayahNumber,
   );
-  Future<List<TafsirProvider>> getTafsirProviders();
+  Future<List<TafsirProviderEntity>> getTafsirProviders();
   Future<Map<String, String>> getAvailableReciters();
 }
 
 class ReadingDataSourceImpl implements ReadingDataSource {
   final ApiService _api;
-  final TafsirClient _tafsirClient;
-  ReadingDataSourceImpl(this._api, this._tafsirClient);
+  final LocalTafsirDataSource _localTafsirDataSource;
+  ReadingDataSourceImpl(this._api, this._localTafsirDataSource);
   @override
   Future<List<SurahBase>> getSurahs() async {
     try {
@@ -56,54 +56,43 @@ class ReadingDataSourceImpl implements ReadingDataSource {
   }
 
   @override
-  Future<VerseTafsir> getVerseTafsir(
+  Future<VerseTafsirEntity> getVerseTafsir(
     int tafseerId,
     int surahNo,
     int ayahNumber,
   ) async {
-    final url =
-        "http://api.quran-tafseer.com/tafseer/$tafseerId/$surahNo/$ayahNumber";
-    log("📡 Request URL: $url");
+    log("🔄 ReadingDataSource: Getting local tafsir for $surahNo:$ayahNumber (tafsir ID: $tafseerId)");
 
     try {
-      final response = await _tafsirClient.getVerseTafsir(
+      final response = await _localTafsirDataSource.getVerseTafsir(
         tafseerId,
         surahNo,
         ayahNumber,
       );
 
-      log("✅ Response received: ${response.toJson()}");
+      log("✅ Response received from local tafsir");
       return response;
     } catch (e, stack) {
-      log("❌ API Error: ${e.toString()}");
+      log("❌ Local Tafsir Error: ${e.toString()}");
       log("📋 Stack trace: $stack");
       throw Exception("Failed to fetch tafsir: ${e.toString()}");
     }
   }
 
   @override
-  Future<List<TafsirProvider>> getTafsirProviders() async {
+  Future<List<TafsirProviderEntity>> getTafsirProviders() async {
     try {
-      // log("🔄 ReadingDataSource: Making API call to get tafsir list...");
-      // log(
-      //   "🔄 ReadingDataSource: API URL: http://api.quran-tafseer.com/tafseer/",
-      // );
+      log("🔄 ReadingDataSource: Getting local tafsir providers...");
 
-      final response = await _tafsirClient.getTafsirList();
+      final response = await _localTafsirDataSource.getTafsirProviders();
 
       log(
-        "✅ ReadingDataSource: API call successful, got ${response.length} tafsir providers",
+        "✅ ReadingDataSource: Got ${response.length} local tafsir providers",
       );
-
-      if (response.isNotEmpty) {
-        log("📋 ReadingDataSource: First provider: ${response[0].toJson()}");
-      } else {
-        log("kiiaan no tafsir providers");
-      }
 
       return response;
     } catch (e) {
-      log("❌ ReadingDataSource: API call failed: ${e.toString()}");
+      log("❌ ReadingDataSource: Error getting local tafsir providers: ${e.toString()}");
       log("❌ ReadingDataSource: Error type: ${e.runtimeType}");
       throw Exception(e.toString());
     }

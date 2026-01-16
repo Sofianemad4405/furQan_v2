@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:easy_localization/easy_localization.dart';
+import 'package:extended_text/extended_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -305,6 +306,7 @@ class _AyahSelectableText extends StatefulWidget {
 
 class _AyahSelectableTextState extends State<_AyahSelectableText> {
   final List<_AyahPosition> _ayahPositions = [];
+  SelectedContent? _currentSelection;
   
   @override
   void initState() {
@@ -339,29 +341,50 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
     }
   }
 
-  MushafTextAyah? _findAyahAtOffset(int offset) {
-    for (final pos in _ayahPositions) {
-      if (offset >= pos.startOffset && offset < pos.endOffset) {
-        return pos.ayah;
+  MushafTextAyah? _findAyahByText(String selectedText) {
+    if (selectedText.isEmpty) return null;
+    
+    final trimmedText = selectedText.trim();
+    
+    // First try exact match
+    for (final ayah in widget.surah.ayahs) {
+      if (ayah.arabicText == trimmedText) {
+        return ayah;
       }
     }
+    
+    // Then try contains match
+    for (final ayah in widget.surah.ayahs) {
+      if (ayah.arabicText.contains(trimmedText) || 
+          trimmedText.contains(ayah.arabicText)) {
+        return ayah;
+      }
+    }
+    
+    // Try partial match - if selected text is part of an ayah
+    for (final ayah in widget.surah.ayahs) {
+      // Remove diacritics for comparison if needed
+      if (ayah.arabicText.contains(trimmedText.substring(0, trimmedText.length > 10 ? 10 : trimmedText.length))) {
+        return ayah;
+      }
+    }
+    
     return null;
   }
 
-  bool _selectionSpansMultipleAyahs(int start, int end) {
-    MushafTextAyah? startAyah;
-    MushafTextAyah? endAyah;
+  bool _selectionSpansMultipleAyahs(String selectedText) {
+    if (selectedText.isEmpty) return false;
     
-    for (final pos in _ayahPositions) {
-      if (start >= pos.startOffset && start < pos.endOffset) {
-        startAyah = pos.ayah;
-      }
-      if (end > pos.startOffset && end <= pos.endOffset) {
-        endAyah = pos.ayah;
+    int matchCount = 0;
+    for (final ayah in widget.surah.ayahs) {
+      if (selectedText.contains(ayah.arabicText) || 
+          (ayah.arabicText.length > 20 && selectedText.contains(ayah.arabicText.substring(0, 20)))) {
+        matchCount++;
+        if (matchCount > 1) return true;
       }
     }
     
-    return startAyah != endAyah;
+    return false;
   }
 
   @override
@@ -397,59 +420,60 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
 
     return Directionality(
       textDirection: ui.TextDirection.rtl,
-      child: SelectableText.rich(
-        TextSpan(children: textSpans),
-        textDirection: ui.TextDirection.rtl,
-        textAlign: TextAlign.justify,
-        enableInteractiveSelection: true,
-        selectionControls: MaterialTextSelectionControls(),
-        contextMenuBuilder: (context, editableTextState) {
-          final selection = editableTextState.textEditingValue.selection;
-          if (!selection.isValid || selection.isCollapsed) {
-            return const SizedBox.shrink();
-          }
+      child: SelectionArea(
+        onSelectionChanged: (selection) {
+          // Track the current selection
+          setState(() {
+            _currentSelection = selection;
+          });
+        },
+        contextMenuBuilder: (context, selectableRegionState) {
+          // Get selected text from tracked selection
+          final selectedText = _currentSelection?.plainText ?? '';
           
-          final start = selection.start;
-          final end = selection.end;
+          // Find the ayah based on selected text
+          final selectedAyah = _findAyahByText(selectedText);
+          final spansMultipleAyahs = _selectionSpansMultipleAyahs(selectedText);
           
-          // Check if selection spans multiple ayahs
-          final spansMultiple = _selectionSpansMultipleAyahs(start, end);
-          
-          // Find the selected ayah (for single ayah operations)
-          final selectedAyah = _findAyahAtOffset(start);
-          
-          // Get selected text for copy
-          final selectedText = editableTextState.textEditingValue.text.substring(start, end);
-          
-          return _buildContextMenu(
+          return _buildSelectionAreaContextMenu(
             context,
-            editableTextState,
+            selectableRegionState,
             selectedAyah,
-            spansMultiple,
+            spansMultipleAyahs,
             selectedText,
           );
         },
+        child: ExtendedText.rich(
+          TextSpan(children: textSpans),
+          textDirection: ui.TextDirection.rtl,
+          textAlign: TextAlign.justify,
+        ),
       ),
     );
   }
 
-  Widget _buildContextMenu(
+  Widget _buildSelectionAreaContextMenu(
     BuildContext context,
-    EditableTextState editableTextState,
+    SelectableRegionState selectableRegionState,
     MushafTextAyah? selectedAyah,
     bool spansMultipleAyahs,
     String selectedText,
   ) {
-    final isDark = widget.isDark;
+    const menuTextStyle = TextStyle(
+      fontFamily: 'IBM Plex Sans Arabic',
+      color: Color(0xFF059669),
+      fontSize: 14,
+      fontWeight: FontWeight.w500,
+    );
     
     return AdaptiveTextSelectionToolbar(
-      anchors: editableTextState.contextMenuAnchors,
+      anchors: selectableRegionState.contextMenuAnchors,
       children: [
-        // Copy button - always available for any selection
+        // Copy button - always available
         TextButton.icon(
           onPressed: () {
-            Clipboard.setData(ClipboardData(text: selectedText));
-            editableTextState.hideToolbar();
+            selectableRegionState.copySelection(SelectionChangedCause.toolbar);
+            selectableRegionState.hideToolbar();
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text('mushaf_copy'.tr()),
@@ -458,30 +482,38 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
               ),
             );
           },
-          icon: const Icon(Icons.copy, size: 18),
-          label: Text('mushaf_copy'.tr()),
+          icon: const Icon(Icons.copy_rounded, color: Color(0xFF059669), size: 18),
+          label: Text('mushaf_copy'.tr(), style: menuTextStyle),
         ),
         // Share button - only for single ayah
         if (!spansMultipleAyahs && selectedAyah != null)
           TextButton.icon(
             onPressed: () {
-              editableTextState.hideToolbar();
+              selectableRegionState.hideToolbar();
               widget.onAyahSelected(selectedAyah);
-              _showShareSheet(selectedAyah, isDark);
+              _showShareSheet(selectedAyah, widget.isDark);
             },
-            icon: const Icon(Icons.share, size: 18),
-            label: Text('mushaf_share'.tr()),
+            icon: const Icon(Icons.share_rounded, color: Color(0xFF059669), size: 18),
+            label: Text('mushaf_share'.tr(), style: menuTextStyle),
           ),
         // Translation button - only for single ayah
         if (!spansMultipleAyahs && selectedAyah != null)
           TextButton.icon(
             onPressed: () {
-              editableTextState.hideToolbar();
-              _showTranslationSheet(selectedAyah, isDark);
+              selectableRegionState.hideToolbar();
+              _showTranslationSheet(selectedAyah, widget.isDark);
             },
-            icon: const Icon(Icons.translate, size: 18),
-            label: Text('mushaf_translation'.tr()),
+            icon: const Icon(Icons.translate_rounded, color: Color(0xFF059669), size: 18),
+            label: Text('mushaf_translation'.tr(), style: menuTextStyle),
           ),
+        // Select all
+        TextButton.icon(
+          onPressed: () {
+            selectableRegionState.selectAll(SelectionChangedCause.toolbar);
+          },
+          icon: const Icon(Icons.select_all_rounded, color: Color(0xFF059669), size: 18),
+          label: Text('common_select_all'.tr(), style: menuTextStyle),
+        ),
       ],
     );
   }
