@@ -110,6 +110,7 @@ flutter:
     - assets/quran/translation/en/
     - assets/quran/translation/ar/
     - assets/tafsir_sqlites/
+    - assets/ayah_recitation_sqlites/
     - assets/data/
     - .env
   # example:

@@ -9,8 +9,10 @@ class ReadingCacheDataSourceImpl implements ReadingCacheDataSource {
   ReadingCacheDataSourceImpl(this.cacheDir);
 
   String _filePath(String surahIndex, int verseNumber) {
-    final surahFormatted = int.parse(surahIndex).toString().padLeft(3, '0');
-    return '${cacheDir.path}/s${surahFormatted}_v$verseNumber.mp3';
+    // surahIndex can be either pure number (e.g., "001") or reciter-prefixed (e.g., "reciter_001")
+    // Keep the format for proper caching per reciter
+    final sanitizedIndex = surahIndex.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+    return '${cacheDir.path}/s${sanitizedIndex}_v$verseNumber.mp3';
   }
 
   @override

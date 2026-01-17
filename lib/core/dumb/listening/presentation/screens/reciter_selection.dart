@@ -31,6 +31,7 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
   List<Reciter> _allReciters = [];
   List<Reciter> _filteredReciters = [];
   bool _isLoading = true;
+  bool _isGridView = false; // Toggle between list and grid view
 
   @override
   void initState() {
@@ -140,10 +141,11 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
                   ),
                 ),
 
-                // Results count
+                // Results count and view toggle
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
                         isArabic
@@ -155,160 +157,490 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
                           fontFamily: "IBM Plex Sans Arabic",
                         ),
                       ),
+                      // View toggle buttons
+                      Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: widget.isDark
+                              ? Colors.white.withValues(alpha: 0.05)
+                              : Colors.grey.shade100,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _buildViewToggleButton(
+                              icon: Icons.view_list_rounded,
+                              isSelected: !_isGridView,
+                              onTap: () => setState(() => _isGridView = false),
+                              textColor: textColor,
+                            ),
+                            const SizedBox(width: 4),
+                            _buildViewToggleButton(
+                              icon: Icons.grid_view_rounded,
+                              isSelected: _isGridView,
+                              onTap: () => setState(() => _isGridView = true),
+                              textColor: textColor,
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),
 
                 const SizedBox(height: 8),
 
-                // Reciters Grid
+                // Reciters Grid or List
                 Expanded(
-                  child: ListView.builder(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 8,
-                    ),
-                    itemCount: _filteredReciters.length,
-                    itemBuilder: (context, index) {
-                      final reciter = _filteredReciters[index];
-                      final displayName = reciter.getLocalizedName(
-                        context.locale.languageCode,
-                      );
-
-                      // Check if this reciter has the current surah
-                      final hasSurah = reciter.hasSurah(
-                        widget.currentSurahNumber,
-                      );
-
-                      return GestureDetector(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => RecitationSelectionPage(
-                                reciter: reciter,
-                                currentSurahNumber: widget.currentSurahNumber,
-                                surahName: widget.surahName,
-                                surahNameArabic: widget.surahNameArabic,
-                                revelationPlace: widget.revelationPlace,
-                                totalAyahs: widget.totalAyahs,
-                                isDark: widget.isDark,
-                              ),
-                            ),
-                          );
-                        },
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          margin: const EdgeInsets.only(bottom: 12),
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: cardColor,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: hasSurah
-                                  ? const Color(
-                                      0xFF10B981,
-                                    ).withValues(alpha: 0.3)
-                                  : borderColor,
-                              width: hasSurah ? 2 : 1,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.02),
-                                blurRadius: 10,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            children: [
-                              // Avatar circle
-                              CircleAvatar(
-                                radius: 28,
-                                backgroundColor: hasSurah
-                                    ? const Color(
-                                        0xFF10B981,
-                                      ).withValues(alpha: 0.2)
-                                    : subTextColor.withValues(alpha: 0.2),
-                                child: Text(
-                                  reciter.getLocalizedLetter(
-                                    context.locale.languageCode,
-                                  ),
-                                  style: TextStyle(
-                                    color: hasSurah
-                                        ? const Color(0xFF10B981)
-                                        : textColor,
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.bold,
-                                    fontFamily: "IBM Plex Sans Arabic",
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 16),
-                              // Reciter info
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      displayName,
-                                      style: TextStyle(
-                                        color: textColor,
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                        fontFamily: "IBM Plex Sans Arabic",
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      "${reciter.recitationsCount} ${isArabic ? 'قراءات' : 'recitations'}",
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: subTextColor,
-                                        fontFamily: "IBM Plex Sans Arabic",
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              // Status indicator
-                              if (hasSurah)
-                                const Icon(
-                                  Icons.check_circle,
-                                  color: Color(0xFF10B981),
-                                  size: 24,
-                                )
-                              else
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 4,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.red.withValues(alpha: 0.1),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    isArabic ? "غير متاح" : "N/A",
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                      color: Colors.red,
-                                      fontFamily: "IBM Plex Sans Arabic",
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
+                  child: _isGridView
+                      ? _buildGridView(
+                          isArabic: isArabic,
+                          textColor: textColor,
+                          subTextColor: subTextColor,
+                        )
+                      : _buildListView(
+                          isArabic: isArabic,
+                          cardColor: cardColor,
+                          textColor: textColor,
+                          subTextColor: subTextColor,
+                          borderColor: borderColor,
                         ),
-                      );
-                    },
-                  ),
                 ),
               ],
             ),
     );
   }
+
+  Widget _buildViewToggleButton({
+    required IconData icon,
+    required bool isSelected,
+    required VoidCallback onTap,
+    required Color textColor,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? const Color(0xFF10B981)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Icon(
+          icon,
+          size: 20,
+          color: isSelected ? Colors.white : textColor.withValues(alpha: 0.5),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildListView({
+    required bool isArabic,
+    required Color cardColor,
+    required Color textColor,
+    required Color subTextColor,
+    required Color borderColor,
+  }) {
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 24,
+        vertical: 8,
+      ),
+      itemCount: _filteredReciters.length,
+      itemBuilder: (context, index) {
+        final reciter = _filteredReciters[index];
+        final displayName = reciter.getLocalizedName(
+          context.locale.languageCode,
+        );
+        final hasSurah = reciter.hasSurah(widget.currentSurahNumber);
+
+        return GestureDetector(
+          onTap: () => _navigateToRecitation(reciter),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: cardColor,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: hasSurah
+                    ? const Color(0xFF10B981).withValues(alpha: 0.3)
+                    : borderColor,
+                width: hasSurah ? 2 : 1,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.02),
+                  blurRadius: 10,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 28,
+                  backgroundColor: hasSurah
+                      ? const Color(0xFF10B981).withValues(alpha: 0.2)
+                      : subTextColor.withValues(alpha: 0.2),
+                  child: Text(
+                    reciter.getLocalizedLetter(context.locale.languageCode),
+                    style: TextStyle(
+                      color: hasSurah ? const Color(0xFF10B981) : textColor,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: "IBM Plex Sans Arabic",
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        displayName,
+                        style: TextStyle(
+                          color: textColor,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: "IBM Plex Sans Arabic",
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        "${reciter.recitationsCount} ${isArabic ? 'قراءات' : 'recitations'}",
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: subTextColor,
+                          fontFamily: "IBM Plex Sans Arabic",
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (hasSurah)
+                  const Icon(
+                    Icons.check_circle,
+                    color: Color(0xFF10B981),
+                    size: 24,
+                  )
+                else
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.red.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      isArabic ? "غير متاح" : "N/A",
+                      style: const TextStyle(
+                        fontSize: 10,
+                        color: Colors.red,
+                        fontFamily: "IBM Plex Sans Arabic",
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildGridView({
+    required bool isArabic,
+    required Color textColor,
+    required Color subTextColor,
+  }) {
+    return GridView.builder(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        childAspectRatio: 0.75,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 12,
+      ),
+      itemCount: _filteredReciters.length,
+      itemBuilder: (context, index) {
+        final reciter = _filteredReciters[index];
+        return _buildGridCard(
+          reciter: reciter,
+          isArabic: isArabic,
+          textColor: textColor,
+          subTextColor: subTextColor,
+        );
+      },
+    );
+  }
+
+  Widget _buildGridCard({
+    required Reciter reciter,
+    required bool isArabic,
+    required Color textColor,
+    required Color subTextColor,
+  }) {
+    final displayName = reciter.getLocalizedName(context.locale.languageCode);
+    final hasSurah = reciter.hasSurah(widget.currentSurahNumber);
+
+    // Generate gradient colors based on reciter name hash
+    final gradientColors = _getGradientColors(reciter.id);
+
+    return GestureDetector(
+      onTap: () => _navigateToRecitation(reciter),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: gradientColors,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: gradientColors[0].withValues(alpha: 0.3),
+              blurRadius: 12,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Stack(
+          children: [
+            // Decorative wave pattern at bottom
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: ClipRRect(
+                borderRadius: const BorderRadius.only(
+                  bottomLeft: Radius.circular(20),
+                  bottomRight: Radius.circular(20),
+                ),
+                child: CustomPaint(
+                  size: const Size(double.infinity, 60),
+                  painter: _WavePainter(
+                    color: Colors.white.withValues(alpha: 0.1),
+                  ),
+                ),
+              ),
+            ),
+            // Content
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Title
+                  Text(
+                    displayName,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: "IBM Plex Sans Arabic",
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 4),
+                  // Subtitle
+                  Text(
+                    "${reciter.recitationsCount} ${isArabic ? 'قراءات' : 'recitations'}",
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.7),
+                      fontSize: 12,
+                      fontFamily: "IBM Plex Sans Arabic",
+                    ),
+                  ),
+                  const Spacer(),
+                  // Headphone icon
+                  Center(
+                    child: Container(
+                      width: 70,
+                      height: 70,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white.withValues(alpha: 0.1),
+                      ),
+                      child: Icon(
+                        Icons.headphones_rounded,
+                        size: 40,
+                        color: Colors.white.withValues(alpha: 0.9),
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  // Tags row
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      _buildTag(
+                        isArabic ? "تلاوة" : "Recitation",
+                        const Color(0xFF10B981),
+                      ),
+                      if (hasSurah)
+                        _buildTag(
+                          isArabic ? "متاح" : "Available",
+                          const Color(0xFFF59E0B),
+                        )
+                      else
+                        _buildTag(
+                          isArabic ? "غير متاح" : "N/A",
+                          Colors.red,
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            // Check icon for available surahs
+            if (hasSurah)
+              Positioned(
+                top: 12,
+                right: 12,
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.2),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.check,
+                    color: Colors.white,
+                    size: 16,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTag(String text, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.2),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: color.withValues(alpha: 0.5),
+          width: 1,
+        ),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          color: color,
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
+          fontFamily: "IBM Plex Sans Arabic",
+        ),
+      ),
+    );
+  }
+
+  List<Color> _getGradientColors(int id) {
+    final gradients = [
+      [const Color(0xFF667EEA), const Color(0xFF764BA2)],
+      [const Color(0xFF11998E), const Color(0xFF38EF7D)],
+      [const Color(0xFFFC466B), const Color(0xFF3F5EFB)],
+      [const Color(0xFF834D9B), const Color(0xFFD04ED6)],
+      [const Color(0xFF1A2980), const Color(0xFF26D0CE)],
+      [const Color(0xFF4776E6), const Color(0xFF8E54E9)],
+      [const Color(0xFFEB3349), const Color(0xFFF45C43)],
+      [const Color(0xFF2C3E50), const Color(0xFF4CA1AF)],
+      [const Color(0xFF8E2DE2), const Color(0xFF4A00E0)],
+      [const Color(0xFF00B4DB), const Color(0xFF0083B0)],
+    ];
+    return gradients[id % gradients.length];
+  }
+
+  void _navigateToRecitation(Reciter reciter) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => RecitationSelectionPage(
+          reciter: reciter,
+          currentSurahNumber: widget.currentSurahNumber,
+          surahName: widget.surahName,
+          surahNameArabic: widget.surahNameArabic,
+          revelationPlace: widget.revelationPlace,
+          totalAyahs: widget.totalAyahs,
+          isDark: widget.isDark,
+        ),
+      ),
+    );
+  }
+}
+
+// Custom painter for wave decoration
+class _WavePainter extends CustomPainter {
+  final Color color;
+
+  _WavePainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+
+    final path = Path();
+    path.moveTo(0, size.height * 0.6);
+    path.quadraticBezierTo(
+      size.width * 0.25,
+      size.height * 0.4,
+      size.width * 0.5,
+      size.height * 0.6,
+    );
+    path.quadraticBezierTo(
+      size.width * 0.75,
+      size.height * 0.8,
+      size.width,
+      size.height * 0.5,
+    );
+    path.lineTo(size.width, size.height);
+    path.lineTo(0, size.height);
+    path.close();
+
+    canvas.drawPath(path, paint);
+
+    // Second wave
+    final path2 = Path();
+    path2.moveTo(0, size.height * 0.8);
+    path2.quadraticBezierTo(
+      size.width * 0.3,
+      size.height * 0.6,
+      size.width * 0.6,
+      size.height * 0.8,
+    );
+    path2.quadraticBezierTo(
+      size.width * 0.85,
+      size.height,
+      size.width,
+      size.height * 0.7,
+    );
+    path2.lineTo(size.width, size.height);
+    path2.lineTo(0, size.height);
+    path2.close();
+
+    canvas.drawPath(path2, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

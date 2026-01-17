@@ -30,15 +30,19 @@ class ReadingRepositoryImpl implements ReadingRepository {
   }
 
   @override
-  Future<VerseAudio> getVerseAudio(String surahIndex, int verseNumber) async {
+  Future<VerseAudio> getVerseAudio(String surahIndex, int verseNumber, {String? reciterId}) async {
+    // Include reciterId in cache key to support multiple reciters
+    final cacheReciterId = reciterId ?? 'default';
+    final cacheKey = '${cacheReciterId}_$surahIndex';
+    
     final isCached = await cacheDataSource.isVerseCached(
-      surahIndex: surahIndex,
+      surahIndex: cacheKey,
       verseNumber: verseNumber,
     );
 
     if (isCached) {
       final path = await cacheDataSource.getCachedVersePath(
-        surahIndex: surahIndex,
+        surahIndex: cacheKey,
         verseNumber: verseNumber,
       );
       return VerseAudio(verseNumber: verseNumber, path: path);
@@ -47,10 +51,11 @@ class ReadingRepositoryImpl implements ReadingRepository {
     final bytes = await remoteDataSource.downloadVerseAudio(
       surahIndex: surahIndex,
       verseNumber: verseNumber,
+      reciterId: reciterId,
     );
 
     final cachedPath = await cacheDataSource.cacheVerseAudio(
-      surahIndex: surahIndex,
+      surahIndex: cacheKey,
       verseNumber: verseNumber,
       bytes: bytes,
     );
@@ -78,9 +83,12 @@ class ReadingRepositoryImpl implements ReadingRepository {
   }
 
   @override
-  Future<void> removeVerseAudio(String surahIndex, int verseNumber) async {
+  Future<void> removeVerseAudio(String surahIndex, int verseNumber, {String? reciterId}) async {
+    final cacheReciterId = reciterId ?? 'default';
+    final cacheKey = '${cacheReciterId}_$surahIndex';
+    
     await cacheDataSource.removeCachedVerse(
-      surahIndex: surahIndex,
+      surahIndex: cacheKey,
       verseNumber: verseNumber,
     );
   }

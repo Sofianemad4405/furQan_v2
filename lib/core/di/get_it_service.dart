@@ -7,6 +7,7 @@ import 'package:furqan/core/dumb/reading/data/data_source/cashing/reading_cashe_
 import 'package:furqan/core/dumb/reading/data/data_source/cashing/reading_cashe_data_source_impl.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/local/reading_local_data_source.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/local/reading_local_data_source_impl.dart';
+import 'package:furqan/core/dumb/reading/data/data_source/local/recitation_local_data_source.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/remote/liked_ayahs_remote_data_source.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/remote/liked_ayahs_remote_data_source_impl.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/remote/reading_remote_data_source_abstract.dart';
@@ -168,8 +169,14 @@ Future<void> init() async {
   sl.registerLazySingleton<ReadingLocalDataSource>(
     () => ReadingLocalDataSourceImpl(),
   );
+  
+  // Recitation Local Data Source (offline verse audio URLs from SQLite)
+  sl.registerLazySingleton<RecitationLocalDataSource>(
+    () => RecitationLocalDataSource(),
+  );
+  
   sl.registerLazySingleton<ReadingRemoteDataSource>(
-    () => ReadingRemoteDataSourceImpl(sl<SupabaseClient>()),
+    () => ReadingRemoteDataSourceImpl(sl<RecitationLocalDataSource>()),
   );
   sl.registerLazySingleton<Directory>(
     () => Directory("/storage/emulated/0/Download"),

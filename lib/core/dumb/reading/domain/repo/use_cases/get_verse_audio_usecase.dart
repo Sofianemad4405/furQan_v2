@@ -6,7 +6,7 @@ class GetVerseAudioUseCase {
 
   GetVerseAudioUseCase(this.repository);
 
-  Future<VerseAudio> call(String surahIndex, int verseNumber) {
-    return repository.getVerseAudio(surahIndex, verseNumber);
+  Future<VerseAudio> call(String surahIndex, int verseNumber, {String? reciterId}) {
+    return repository.getVerseAudio(surahIndex, verseNumber, reciterId: reciterId);
   }
 }
