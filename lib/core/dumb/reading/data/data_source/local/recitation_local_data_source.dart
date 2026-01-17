@@ -8,6 +8,9 @@ import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
+/// Path to the basmalah audio asset for verse 0 (Bismillah)
+const String kBasmalahAssetPath = 'assets/basmalah.mp3';
+
 /// Metadata about a local reciter
 class LocalReciterInfo {
   final String id;
@@ -226,6 +229,7 @@ class RecitationLocalDataSource {
   /// Get verse audio info from local database
   /// Note: The database's ayah_number is a global sequential number (1-6236),
   /// not the verse number within the surah. We query by URL pattern instead.
+  /// For verse 0 (Basmalah), we return a special constant audio from assets.
   Future<VerseRecitationInfo?> getVerseAudioInfo({
     required String reciterId,
     required int surahNumber,
@@ -233,6 +237,19 @@ class RecitationLocalDataSource {
   }) async {
     try {
       log('🎵 getVerseAudioInfo called: reciter=$reciterId, surah=$surahNumber, ayah=$ayahNumber');
+      
+      // Handle Basmalah (verse 0) - use constant asset instead of database
+      if (ayahNumber == 0) {
+        log('🎵 Basmalah requested, returning constant asset');
+        return VerseRecitationInfo(
+          surahNumber: surahNumber,
+          ayahNumber: 0,
+          audioUrl: kBasmalahAssetPath, // Special marker for local asset
+          duration: null,
+          segments: null,
+        );
+      }
+      
       final db = await _ensureDatabaseReady(reciterId);
       log('✅ Database ready for reciter: $reciterId');
 
@@ -279,6 +296,14 @@ class RecitationLocalDataSource {
   /// Download audio from URL and return bytes
   Future<Uint8List?> downloadAudioFromUrl(String url) async {
     try {
+      // Check if this is the basmalah asset
+      if (url == kBasmalahAssetPath) {
+        log('📥 Loading basmalah from assets');
+        final ByteData data = await rootBundle.load(kBasmalahAssetPath);
+        log('✅ Basmalah loaded successfully');
+        return data.buffer.asUint8List();
+      }
+      
       log('📥 Downloading audio from: $url');
       final response = await http.get(Uri.parse(url));
 

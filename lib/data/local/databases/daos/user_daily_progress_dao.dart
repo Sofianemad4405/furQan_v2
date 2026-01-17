@@ -91,4 +91,20 @@ class UserDailyProgressDao extends DatabaseAccessor<AppDatabase>
         ))
         .get();
   }
+
+  /// Get all daily entries within the current month for weekly aggregation
+  Future<List<UserDailyProgressEntry>> getCurrentMonthStats(String userId) {
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month, 1);
+    final end = DateTime(now.year, now.month + 1, 0);
+    return (select(userDailyProgressTable)
+          ..where(
+            (t) =>
+                t.userId.equals(userId) &
+                t.day.isBiggerOrEqualValue(start) &
+                t.day.isSmallerOrEqualValue(end),
+          )
+          ..orderBy([(t) => OrderingTerm.asc(t.day)]))
+        .get();
+  }
 }

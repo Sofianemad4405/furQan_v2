@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/constants/challenges.dart';
 import 'package:furqan/core/dumb/home/data/models/daily_challenge_view.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
@@ -91,9 +92,10 @@ class TodayChallengesList extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Center(
-                child: Text(
-                  challenge.meta.icon,
-                  style: const TextStyle(color: Colors.white, fontSize: 20),
+                child: Icon(
+                  getChallengeIcon(challenge.meta.icon).icon,
+                  color: Colors.white,
+                  size: 20,
                 ),
               ),
             ),

@@ -399,11 +399,12 @@ class _StatsView extends StatelessWidget {
                                 color: Colors.orange.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              alignment: Alignment.center,
+                            alignment: Alignment.center,
                               child: template != null
-                                  ? Text(
-                                      template['icon'],
-                                      style: const TextStyle(fontSize: 22),
+                                  ? Icon(
+                                      getChallengeIcon(template['icon'] as String).icon,
+                                      color: getChallengeIcon(template['icon'] as String).color,
+                                      size: 22,
                                     )
                                   : const Icon(
                                       Icons.star_rounded,

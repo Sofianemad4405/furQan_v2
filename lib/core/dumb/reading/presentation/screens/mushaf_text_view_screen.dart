@@ -616,6 +616,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
                         color: isDark ? Colors.grey[300] : Colors.grey[800],
                       ),
                       textAlign: TextAlign.start,
+                      textDirection: ui.TextDirection.ltr,
                     ),
                   ),
                   const SizedBox(height: 20),
