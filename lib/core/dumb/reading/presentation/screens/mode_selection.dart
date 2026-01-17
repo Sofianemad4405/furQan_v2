@@ -7,6 +7,8 @@ import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/dumb/listening/presentation/screens/reciter_selection.dart';
 import 'package:furqan/core/dumb/reading/data/enums/enums.dart';
+import 'package:furqan/core/dumb/reading/domain/entities/surah_meta.dart';
+import 'package:furqan/core/dumb/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
 import 'package:furqan/core/dumb/reading/presentation/cubit/mushaf_text_cubit.dart';
 import 'package:furqan/core/dumb/reading/presentation/cubit/reading_cubit.dart';
 import 'package:furqan/core/dumb/reading/presentation/cubit/reading_state.dart';
@@ -32,6 +34,8 @@ class ModeSelectionScreen extends StatefulWidget {
 }
 
 class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
+  SurahMeta? _surahMeta;
+
   @override
   void initState() {
     super.initState();
@@ -40,7 +44,22 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<ReadingCubit>().loadSurah(surahIndex);
+      _loadSurahMeta();
     });
+  }
+
+  Future<void> _loadSurahMeta() async {
+    try {
+      final getAllSurahMetaUseCase = sl<GetAllSurahMetaUseCase>();
+      final surahs = await getAllSurahMetaUseCase();
+      if (mounted && surahs.isNotEmpty && widget.surahNumber <= surahs.length) {
+        setState(() {
+          _surahMeta = surahs[widget.surahNumber - 1];
+        });
+      }
+    } catch (e) {
+      log('Error loading surah meta: $e');
+    }
   }
 
   @override
@@ -206,10 +225,9 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
             MaterialPageRoute(
               builder: (_) => ReciterSelectionPage(
                 currentSurahNumber: widget.surahNumber,
-                surahName: widget.surahName,
-                surahNameArabic:
-                    surah.name, // Using surah.name as Arabic fallback for now
-                revelationPlace: 'Meccan', // TODO: Get from surah data
+                surahName: _surahMeta?.title ?? widget.surahName,
+                surahNameArabic: _surahMeta?.titleAr ?? widget.surahName,
+                revelationPlace: _surahMeta?.place ?? 'Meccan',
                 totalAyahs: surah.count,
                 isDark: isDark,
               ),

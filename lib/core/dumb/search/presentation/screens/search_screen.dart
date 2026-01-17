@@ -312,6 +312,7 @@ class _SearchScreenState extends State<SearchScreen> {
                             return SearchResultCard(
                               ayah: ayah,
                               isDark: isDark,
+                              searchQuery: _searchController.text.trim(),
                               onTap: () {
                                 logger.log(
                                   '🔍 Opening ModeSelectionScreen for:',
