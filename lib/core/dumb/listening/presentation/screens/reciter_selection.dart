@@ -115,7 +115,10 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: textColor),
+          icon: Icon(
+            isArabic ? Icons.arrow_forward_ios_rounded : Icons.arrow_back_ios_new_rounded,
+            color: textColor,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -369,16 +372,15 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
-                            const SizedBox(height: 2),
                             Text(
                               "${reciter.recitationsCount} ${isArabic ? 'قراءات' : 'recitations'}",
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.7),
-                                fontSize: 11,
+                                fontSize: 10,
                                 fontFamily: "IBM Plex Sans Arabic",
                               ),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 2),
                             // Tags row
                             Row(
                               children: [
@@ -459,7 +461,8 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
     required Color textColor,
     required Color subTextColor,
   }) {
-    final displayName = reciter.getLocalizedName(context.locale.languageCode);
+    final primaryName = isArabic ? reciter.nameAr : reciter.name;
+    final secondaryName = isArabic ? reciter.name : reciter.nameAr;
     final hasSurah = reciter.hasSurah(widget.currentSurahNumber);
 
     // Generate gradient colors based on reciter name hash
@@ -510,9 +513,9 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.max,
                 children: [
-                  // Title
+                  // Primary Name (Arabic when ar, English when en)
                   Text(
-                    displayName,
+                    primaryName,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 15,
@@ -523,14 +526,16 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
-                  // Subtitle
+                  // Secondary Name (English when ar, Arabic when en)
                   Text(
-                    "${reciter.recitationsCount} ${isArabic ? 'قراءات' : 'recitations'}",
+                    secondaryName,
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.7),
-                      fontSize: 11,
+                      fontSize: 12,
                       fontFamily: "IBM Plex Sans Arabic",
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   const Spacer(),
                   // Headphone icon
@@ -550,48 +555,50 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
                     ),
                   ),
                   const Spacer(),
-                  // Tags row
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
+                  // Tags row with check icon aligned
+                  Row(
                     children: [
-                      _buildTag(
-                        isArabic ? "تلاوة" : "Recitation",
-                        Colors.white,
+                      Expanded(
+                        child: Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          children: [
+                            _buildTag(
+                              isArabic ? "تلاوة" : "Recitation",
+                              Colors.white,
+                            ),
+                            if (hasSurah)
+                              _buildTag(
+                                isArabic ? "متاح" : "Available",
+                                Colors.white,
+                              )
+                            else
+                              _buildTag(
+                                isArabic ? "غير متاح" : "N/A",
+                                Colors.red,
+                              ),
+                          ],
+                        ),
                       ),
+                      // Check icon aligned with tags
                       if (hasSurah)
-                        _buildTag(
-                          isArabic ? "متاح" : "Available",
-                          Colors.white,
-                        )
-                      else
-                        _buildTag(
-                          isArabic ? "غير متاح" : "N/A",
-                          Colors.red,
+                        Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.25),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.check,
+                            color: Colors.white,
+                            size: 16,
+                          ),
                         ),
                     ],
                   ),
                 ],
               ),
             ),
-            // Check icon for available surahs
-            if (hasSurah)
-              PositionedDirectional(
-                bottom: 12,
-                end: 12,
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.25),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.check,
-                    color: Colors.white,
-                    size: 16,
-                  ),
-                ),
-              ),
           ],
         ),
       ),

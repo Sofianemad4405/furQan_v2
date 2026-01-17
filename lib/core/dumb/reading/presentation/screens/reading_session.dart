@@ -46,6 +46,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
   int _sessionHassanat = 0;
   int _sessionAyahs = 0;
   bool _surahCompleted = false;
+  StreamSubscription<PlayerState>? _playerStateSubscription;
 
   @override
   void initState() {
@@ -55,6 +56,61 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     _pageController = PageController();
     _startTimer();
     _loadSurahs();
+    _setupAutoPlayListener();
+  }
+
+  void _setupAutoPlayListener() {
+    _playerStateSubscription = _player.playerStateStream.listen((state) {
+      if (state.processingState == ProcessingState.completed) {
+        _handleAudioCompleted();
+      }
+    });
+  }
+
+  Future<void> _handleAudioCompleted() async {
+    if (!mounted) return;
+    
+    final prefs = sl<Prefs>();
+    if (!prefs.autoPlay) return;
+    
+    final readingCubit = context.read<ReadingCubit>();
+    final currentState = readingCubit.state;
+    final surah = currentState.surah;
+    
+    if (surah == null) return;
+    
+    final currentIndex = currentState.currentVerseIndex;
+    final nextIndex = currentIndex + 1;
+    
+    // Check if we have more verses
+    if (nextIndex < surah.verses.length) {
+      // Navigate to next ayah
+      _pageController.animateToPage(
+        nextIndex,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+      
+      // Play next ayah audio after a short delay
+      await Future.delayed(const Duration(milliseconds: 400));
+      if (!mounted) return;
+      
+      final verse = surah.verses[nextIndex];
+      final verseAudio = await readingCubit.getVerseAudio(
+        surah.index,
+        verse.verseNumber,
+      );
+      
+      if (verseAudio != null && verseAudio.path.isNotEmpty) {
+        await _player.setAudioSource(
+          AudioSource.uri(
+            Uri.file(verseAudio.path),
+            tag: 'verse_${surah.index}_${verse.verseNumber}',
+          ),
+        );
+        await _player.play();
+      }
+    }
   }
 
   Future<void> _loadSurahs() async {
@@ -185,6 +241,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
   @override
   void dispose() {
     _timer?.cancel();
+    _playerStateSubscription?.cancel();
     _player.dispose();
     _pageController.dispose();
     super.dispose();

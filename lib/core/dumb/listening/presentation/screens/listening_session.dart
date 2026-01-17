@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -112,6 +113,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       _loadSavedReciter();
     }
     _startTrackingTimer();
+    log("this is the surah name in arabic $_currentSurahNameArabic");
   }
 
   void _startTrackingTimer() {
@@ -946,6 +948,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
             ),
           ),
           const SizedBox(height: 12),
+          // Primary surah name (Arabic when ar, English when en)
           Text(
             isArabic ? _currentSurahNameArabic : _currentSurahName,
             style: TextStyle(
@@ -955,15 +958,13 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
               color: isDark ? Colors.white : Colors.black,
             ),
           ),
+          const SizedBox(height: 4),
+          // Secondary surah name (English when ar, Arabic when en)
           Text(
-            isArabic
-                ? _currentSurahNameArabic
-                : _currentSurahTitleEn.isNotEmpty
-                ? _currentSurahTitleEn
-                : _currentSurahName,
+            isArabic ? _currentSurahName : _currentSurahNameArabic,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : 'Amiri',
+              fontFamily: isArabic ? null : 'Amiri',
               fontSize: 18,
               color: const Color(0xFF059669),
             ),

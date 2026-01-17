@@ -112,6 +112,7 @@ flutter:
     - assets/tafsir_sqlites/
     - assets/ayah_recitation_sqlites/
     - assets/data/
+    - assets/basmalah.mp3
     - .env
   # example:
   fonts:
