@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/dumb/listening/data/datasources/reciters_data_source.dart';
 import 'package:furqan/core/dumb/listening/domain/entities/reciter.dart';
 import 'package:furqan/core/dumb/listening/presentation/screens/recitation_selection.dart';
@@ -82,6 +83,34 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
 
     return Scaffold(
       backgroundColor: bgColor,
+      body: Stack(
+        children: [
+          // Animated background
+          const Positioned.fill(child: AnimatedBackground()),
+          // Main content
+          _buildMainContent(
+            isArabic: isArabic,
+            bgColor: bgColor,
+            cardColor: cardColor,
+            textColor: textColor,
+            subTextColor: subTextColor,
+            borderColor: borderColor,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMainContent({
+    required bool isArabic,
+    required Color bgColor,
+    required Color cardColor,
+    required Color textColor,
+    required Color subTextColor,
+    required Color borderColor,
+  }) {
+    return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -247,7 +276,7 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
   }) {
     return ListView.builder(
       padding: const EdgeInsets.symmetric(
-        horizontal: 24,
+        horizontal: 16,
         vertical: 8,
       ),
       itemCount: _filteredReciters.length,
@@ -257,101 +286,139 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
           context.locale.languageCode,
         );
         final hasSurah = reciter.hasSurah(widget.currentSurahNumber);
+        final gradientColors = _getGradientColors(reciter.id);
 
         return GestureDetector(
           onTap: () => _navigateToRecitation(reciter),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
+          child: Container(
             margin: const EdgeInsets.only(bottom: 12),
-            padding: const EdgeInsets.all(16),
+            height: 100,
             decoration: BoxDecoration(
-              color: cardColor,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: hasSurah
-                    ? const Color(0xFF10B981).withValues(alpha: 0.3)
-                    : borderColor,
-                width: hasSurah ? 2 : 1,
+              borderRadius: BorderRadius.circular(20),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: gradientColors,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.02),
-                  blurRadius: 10,
-                  offset: const Offset(0, 2),
+                  color: gradientColors[0].withValues(alpha: 0.3),
+                  blurRadius: 12,
+                  offset: const Offset(0, 6),
                 ),
               ],
             ),
-            child: Row(
+            child: Stack(
               children: [
-                CircleAvatar(
-                  radius: 28,
-                  backgroundColor: hasSurah
-                      ? const Color(0xFF10B981).withValues(alpha: 0.2)
-                      : subTextColor.withValues(alpha: 0.2),
-                  child: Text(
-                    reciter.getLocalizedLetter(context.locale.languageCode),
-                    style: TextStyle(
-                      color: hasSurah ? const Color(0xFF10B981) : textColor,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      fontFamily: "IBM Plex Sans Arabic",
+                // Wave pattern at right side
+                Positioned(
+                  right: 0,
+                  top: 0,
+                  bottom: 0,
+                  child: ClipRRect(
+                    borderRadius: const BorderRadius.only(
+                      topRight: Radius.circular(20),
+                      bottomRight: Radius.circular(20),
+                    ),
+                    child: SizedBox(
+                      width: 100,
+                      child: CustomPaint(
+                        size: const Size(100, 100),
+                        painter: _WavePainter(
+                          color: Colors.white.withValues(alpha: 0.1),
+                        ),
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                // Content
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
                     children: [
-                      Text(
-                        displayName,
-                        style: TextStyle(
-                          color: textColor,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          fontFamily: "IBM Plex Sans Arabic",
+                      // Headphone icon avatar
+                      Container(
+                        width: 56,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.15),
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        "${reciter.recitationsCount} ${isArabic ? 'قراءات' : 'recitations'}",
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: subTextColor,
-                          fontFamily: "IBM Plex Sans Arabic",
+                        child: Icon(
+                          Icons.headphones_rounded,
+                          size: 28,
+                          color: Colors.white.withValues(alpha: 0.9),
                         ),
                       ),
+                      const SizedBox(width: 16),
+                      // Name and recitation count
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              displayName,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                fontFamily: "IBM Plex Sans Arabic",
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              "${reciter.recitationsCount} ${isArabic ? 'قراءات' : 'recitations'}",
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.7),
+                                fontSize: 11,
+                                fontFamily: "IBM Plex Sans Arabic",
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            // Tags row
+                            Row(
+                              children: [
+                                _buildTag(
+                                  isArabic ? "تلاوة" : "Recitation",
+                                  Colors.white,
+                                ),
+                                const SizedBox(width: 6),
+                                if (hasSurah)
+                                  _buildTag(
+                                    isArabic ? "متاح" : "Available",
+                                    Colors.white,
+                                  )
+                                else
+                                  _buildTag(
+                                    isArabic ? "غير متاح" : "N/A",
+                                    Colors.red,
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      // Check icon for available surahs
+                      if (hasSurah)
+                        Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.2),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.check,
+                            color: Colors.white,
+                            size: 18,
+                          ),
+                        ),
                     ],
                   ),
                 ),
-                if (hasSurah)
-                  const Icon(
-                    Icons.check_circle,
-                    color: Color(0xFF10B981),
-                    size: 24,
-                  )
-                else
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.red.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      isArabic ? "غير متاح" : "N/A",
-                      style: const TextStyle(
-                        fontSize: 10,
-                        color: Colors.red,
-                        fontFamily: "IBM Plex Sans Arabic",
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
               ],
             ),
           ),
@@ -369,7 +436,7 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        childAspectRatio: 0.75,
+        childAspectRatio: 0.65,
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,
       ),
@@ -441,26 +508,27 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.max,
                 children: [
                   // Title
                   Text(
                     displayName,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 16,
+                      fontSize: 15,
                       fontWeight: FontWeight.bold,
                       fontFamily: "IBM Plex Sans Arabic",
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 2),
                   // Subtitle
                   Text(
                     "${reciter.recitationsCount} ${isArabic ? 'قراءات' : 'recitations'}",
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.7),
-                      fontSize: 12,
+                      fontSize: 11,
                       fontFamily: "IBM Plex Sans Arabic",
                     ),
                   ),
@@ -468,15 +536,15 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
                   // Headphone icon
                   Center(
                     child: Container(
-                      width: 70,
-                      height: 70,
+                      width: 64,
+                      height: 64,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: Colors.white.withValues(alpha: 0.1),
                       ),
                       child: Icon(
                         Icons.headphones_rounded,
-                        size: 40,
+                        size: 36,
                         color: Colors.white.withValues(alpha: 0.9),
                       ),
                     ),
@@ -485,16 +553,16 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
                   // Tags row
                   Wrap(
                     spacing: 6,
-                    runSpacing: 6,
+                    runSpacing: 4,
                     children: [
                       _buildTag(
                         isArabic ? "تلاوة" : "Recitation",
-                        const Color(0xFF10B981),
+                        Colors.white,
                       ),
                       if (hasSurah)
                         _buildTag(
                           isArabic ? "متاح" : "Available",
-                          const Color(0xFFF59E0B),
+                          Colors.white,
                         )
                       else
                         _buildTag(
@@ -508,13 +576,13 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
             ),
             // Check icon for available surahs
             if (hasSurah)
-              Positioned(
-                top: 12,
-                right: 12,
+              PositionedDirectional(
+                bottom: 12,
+                end: 12,
                 child: Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
+                    color: Colors.white.withValues(alpha: 0.25),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(

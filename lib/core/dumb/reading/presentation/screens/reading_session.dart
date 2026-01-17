@@ -714,7 +714,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '${reciters.length} ${'listening_reciters_available'.tr()}',
+                    'reading_reciters_count'.tr(namedArgs: {'count': '${reciters.length}'}),
                     style: TextStyle(
                       fontSize: 14,
                       color: isDark ? Colors.white54 : Colors.black54,

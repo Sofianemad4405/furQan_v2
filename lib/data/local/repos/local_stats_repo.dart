@@ -3,6 +3,7 @@ import 'package:furqan/core/dumb/stats/data/models/monthly_stats.dart';
 import 'package:furqan/core/dumb/stats/data/models/weekly_stats.dart';
 import 'package:furqan/core/dumb/stats/domain/repo/stats_repo.dart';
 import 'package:furqan/features/home/presentation/models/today_stats.dart';
+import '../databases/app_data_base.dart';
 import '../databases/daos/user_progress_dao.dart';
 import '../databases/daos/user_daily_progress_dao.dart';
 
@@ -105,7 +106,67 @@ class LocalStatsRepository implements StatsRepository {
 
   @override
   Future<List<WeeklyStatPoint>> getMonthlyWeeklyStats() async {
-    return [];
+    try {
+      final entries = await _dailyProgressDao.getCurrentMonthStats(_userId);
+      
+      if (entries.isEmpty) {
+        return [];
+      }
+      
+      // Group entries by week of the month
+      final now = DateTime.now();
+      final firstDayOfMonth = DateTime(now.year, now.month, 1);
+      
+      // Create 4-5 weeks depending on the month
+      final Map<int, List<UserDailyProgressEntry>> weekGroups = {};
+      
+      for (final entry in entries) {
+        // Calculate which week this entry belongs to (0-indexed)
+        final dayOfMonth = entry.day.day;
+        final weekIndex = ((dayOfMonth - 1) / 7).floor();
+        
+        if (!weekGroups.containsKey(weekIndex)) {
+          weekGroups[weekIndex] = [];
+        }
+        weekGroups[weekIndex]!.add(entry);
+      }
+      
+      // Convert grouped entries to WeeklyStatPoint
+      final List<WeeklyStatPoint> points = [];
+      
+      for (int weekIndex = 0; weekIndex < 5; weekIndex++) {
+        final weekStart = firstDayOfMonth.add(Duration(days: weekIndex * 7));
+        if (weekStart.month != now.month) break; // Stop if we've gone past the month
+        
+        final weekEntries = weekGroups[weekIndex] ?? [];
+        
+        int totalHassanat = 0;
+        int totalReadingMinutes = 0;
+        int totalAyahsRead = 0;
+        
+        for (final entry in weekEntries) {
+          totalHassanat += entry.totalHassanat;
+          totalReadingMinutes += entry.readingTime.toInt();
+          
+          // Count ayahs from the map
+          entry.ayahsRead.forEach((_, ayahList) {
+            totalAyahsRead += ayahList.length;
+          });
+        }
+        
+        points.add(WeeklyStatPoint(
+          weekStart: weekStart,
+          hassanat: totalHassanat,
+          readingMinutes: totalReadingMinutes,
+          ayahsRead: totalAyahsRead,
+        ));
+      }
+      
+      return points;
+    } catch (e) {
+      log('🔴 Error getting monthly weekly stats: $e');
+      return [];
+    }
   }
 
   @override

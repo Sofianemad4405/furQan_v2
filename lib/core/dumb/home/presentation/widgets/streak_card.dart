@@ -340,9 +340,9 @@ class _StreakCardState extends State<StreakCard> {
         ),
         child: Stack(
           children: [
-            // Large transparent fire icon in top right
-            Positioned(
-              right: -30,
+            // Large transparent fire icon - position adapts to RTL/LTR
+            PositionedDirectional(
+              end: -30,
               top: -10,
               child: Icon(
                 Icons.local_fire_department_rounded,
