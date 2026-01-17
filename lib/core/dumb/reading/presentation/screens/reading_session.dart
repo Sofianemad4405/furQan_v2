@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
+import 'package:furqan/core/dumb/reading/data/data_source/local/recitation_local_data_source.dart';
 import 'package:furqan/core/dumb/reading/domain/entities/surah_meta.dart';
 import 'package:furqan/core/dumb/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
 import 'package:furqan/core/dumb/reading/presentation/cubit/reading_cubit.dart';
@@ -547,9 +549,9 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
       context: context,
       backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-      builder: (context) {
+      builder: (sheetContext) {
         return StatefulBuilder(
-          builder: (context, setSheetState) {
+          builder: (sheetContext, setSheetState) {
             return Container(
               padding: const EdgeInsets.all(24),
               child: Column(
@@ -565,6 +567,74 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                     ),
                   ),
                   const SizedBox(height: 24),
+                  // Reciter Selection Button
+                  BlocBuilder<ReadingCubit, ReadingState>(
+                    builder: (context, state) {
+                      final currentReciter = state.currentReciter;
+                      final isArabic = context.locale.languageCode == 'ar';
+                      return GestureDetector(
+                        onTap: () {
+                          Navigator.pop(sheetContext);
+                          _showReciterSelectionSheet(context, isDark);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          decoration: BoxDecoration(
+                            color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade100,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 40,
+                                height: 40,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF059669).withValues(alpha: 0.2),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.headphones_rounded,
+                                  color: Color(0xFF059669),
+                                  size: 20,
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'reading_select_reciter'.tr(),
+                                      style: TextStyle(
+                                        color: isDark ? Colors.white : Colors.black,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      isArabic 
+                                        ? (currentReciter?.nameAr ?? 'Unknown')
+                                        : (currentReciter?.nameEn ?? 'Unknown'),
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: isDark ? Colors.white54 : Colors.black54,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Icon(
+                                Icons.arrow_forward_ios_rounded,
+                                size: 16,
+                                color: isDark ? Colors.white54 : Colors.black54,
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 16),
                   _buildPreferenceSwitch(
                     icon: Icons.translate_rounded,
                     title: 'settings_show_translation'.tr(),
@@ -597,6 +667,190 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
         );
       },
     );
+  }
+
+  void _showReciterSelectionSheet(BuildContext context, bool isDark) {
+    final reciters = RecitationLocalDataSource.availableReciters;
+    final isArabic = context.locale.languageCode == 'ar';
+    
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        return ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            child: Container(
+              height: MediaQuery.of(context).size.height * 0.7,
+              decoration: BoxDecoration(
+                color: isDark 
+                  ? const Color(0xFF1E293B).withValues(alpha: 0.95) 
+                  : Colors.white.withValues(alpha: 0.95),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+              ),
+              child: Column(
+                children: [
+                  // Handle
+                  Container(
+                    margin: const EdgeInsets.only(top: 12),
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.grey.withValues(alpha: 0.3),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  // Title
+                  Text(
+                    'reading_select_reciter'.tr(),
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? Colors.white : Colors.black,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '${reciters.length} ${'listening_reciters_available'.tr()}',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: isDark ? Colors.white54 : Colors.black54,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  // Reciter list
+                  Expanded(
+                    child: BlocBuilder<ReadingCubit, ReadingState>(
+                      builder: (context, state) {
+                        return ListView.builder(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          itemCount: reciters.length,
+                          itemBuilder: (context, index) {
+                            final reciter = reciters[index];
+                            final isSelected = state.currentReciterId == reciter.id;
+                            
+                            return GestureDetector(
+                              onTap: () {
+                                context.read<ReadingCubit>().setReciter(reciter.id);
+                                // Stop current audio when changing reciter
+                                _player.stop();
+                                Navigator.pop(sheetContext);
+                              },
+                              child: Container(
+                                margin: const EdgeInsets.only(bottom: 8),
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                    ? const Color(0xFF059669).withValues(alpha: 0.15)
+                                    : (isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade100),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: isSelected
+                                    ? Border.all(color: const Color(0xFF059669), width: 1.5)
+                                    : null,
+                                ),
+                                child: Row(
+                                  children: [
+                                    // Avatar
+                                    Container(
+                                      width: 50,
+                                      height: 50,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: _getAvatarColor(index),
+                                        border: Border.all(
+                                          color: isSelected 
+                                            ? const Color(0xFF059669) 
+                                            : Colors.grey.withValues(alpha: 0.3),
+                                          width: 2,
+                                        ),
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          isArabic 
+                                            ? reciter.nameAr.substring(0, 1)
+                                            : reciter.nameEn.substring(0, 1),
+                                          style: TextStyle(
+                                            fontSize: 20,
+                                            fontWeight: FontWeight.bold,
+                                            color: isDark ? Colors.white : Colors.black87,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 16),
+                                    // Name and style
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            isArabic ? reciter.nameAr : reciter.nameEn,
+                                            style: TextStyle(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w600,
+                                              color: isDark ? Colors.white : Colors.black,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            reciter.style,
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: isDark ? Colors.white54 : Colors.black54,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    // Checkmark
+                                    if (isSelected)
+                                      Container(
+                                        padding: const EdgeInsets.all(4),
+                                        decoration: const BoxDecoration(
+                                          color: Color(0xFF059669),
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: const Icon(
+                                          Icons.check,
+                                          color: Colors.white,
+                                          size: 16,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Color _getAvatarColor(int index) {
+    final colors = [
+      const Color(0xFF10B981).withValues(alpha: 0.2),
+      const Color(0xFF3B82F6).withValues(alpha: 0.2),
+      const Color(0xFFF59E0B).withValues(alpha: 0.2),
+      const Color(0xFFEF4444).withValues(alpha: 0.2),
+      const Color(0xFF8B5CF6).withValues(alpha: 0.2),
+      const Color(0xFFEC4899).withValues(alpha: 0.2),
+      const Color(0xFF14B8A6).withValues(alpha: 0.2),
+      const Color(0xFFF97316).withValues(alpha: 0.2),
+      const Color(0xFF06B6D4).withValues(alpha: 0.2),
+      const Color(0xFF84CC16).withValues(alpha: 0.2),
+    ];
+    return colors[index % colors.length];
   }
 
   Widget _buildPreferenceSwitch({

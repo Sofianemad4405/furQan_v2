@@ -95,9 +95,13 @@ class _AyahCardState extends State<AyahCard> {
       final verse = cubit.state.surah!.verses[verseIndex];
       // Use the verse's actual verseNumber for audio file lookup
       final audioVerseNumber = verse.verseNumber;
+      
+      // Include reciter ID in cache key
+      final reciterId = cubit.state.currentReciterId;
+      final cacheKey = '${reciterId}_${cubit.state.surah!.index}';
 
       final isCached = await cacheDataSource.isVerseCached(
-        surahIndex: cubit.state.surah!.index,
+        surahIndex: cacheKey,
         verseNumber: audioVerseNumber,
       );
 
