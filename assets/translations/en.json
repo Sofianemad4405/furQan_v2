@@ -102,6 +102,8 @@
     "search_hizb": "Hizb {hizb}",
     "search_sajda": "Sajda",
     "search_exact_match": "Exact Match",
+    "// ---- Quran ----": "",
+    "quran_translation": "Translation",
     "// ---- Home ----": "",
     "home_welcome": "Welcome",
     "home_welcome_back": "Welcome Back, {name}",

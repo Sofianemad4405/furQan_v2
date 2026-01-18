@@ -101,6 +101,8 @@
     "search_hizb": "الحزب {hizb}",
     "search_sajda": "سجدة",
     "search_exact_match": "تطابق تام",
+    "// ---- Quran ----": "",
+    "quran_translation": "الترجمة",
     "// ---- Home ----": "",
     "home_welcome": "مرحباً",
     "home_welcome_back": "مرحباً بعودتك، {name}",
