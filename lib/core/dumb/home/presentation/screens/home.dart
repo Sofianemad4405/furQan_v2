@@ -418,6 +418,12 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                                   .progress
                                   ?.bestStreak ??
                               0,
+                          lastActivityDate:
+                              context
+                                  .watch<UserProgressCubit>()
+                                  .state
+                                  .progress
+                                  ?.lastActivityDate,
                         ),
                         const SizedBox(height: 32),
 

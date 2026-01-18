@@ -37,6 +37,9 @@ class UserProgress {
   /// Map of liked ayahs (surah_id -> [ayah_ids])
   final Map<String, dynamic> likedAyahs;
 
+  /// Last date user had a meaningful activity (for streak tracking)
+  final DateTime? lastActivityDate;
+
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -55,6 +58,7 @@ class UserProgress {
     required this.likedAyahs,
     required this.createdAt,
     required this.updatedAt,
+    this.lastActivityDate,
   });
 
   factory UserProgress.empty(String userId) => UserProgress(
@@ -72,6 +76,7 @@ class UserProgress {
     likedAyahs: {},
     createdAt: DateTime.now(),
     updatedAt: DateTime.now(),
+    lastActivityDate: null,
   );
 
   factory UserProgress.mock() => UserProgress.empty('mock-user-id');
