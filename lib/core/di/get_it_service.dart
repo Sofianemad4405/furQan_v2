@@ -7,6 +7,7 @@ import 'package:furqan/core/dumb/reading/data/data_source/cashing/reading_cashe_
 import 'package:furqan/core/dumb/reading/data/data_source/cashing/reading_cashe_data_source_impl.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/local/reading_local_data_source.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/local/reading_local_data_source_impl.dart';
+import 'package:furqan/core/dumb/reading/data/data_source/local/recitation_local_data_source.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/remote/liked_ayahs_remote_data_source.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/remote/liked_ayahs_remote_data_source_impl.dart';
 import 'package:furqan/core/dumb/reading/data/data_source/remote/reading_remote_data_source_abstract.dart';
@@ -88,10 +89,17 @@ import 'package:furqan/core/dumb/azkar&duaas/domain/repositories/azkar_repositor
 import 'package:furqan/core/dumb/azkar&duaas/data/repositories/azkar_repository_impl.dart';
 import 'package:furqan/core/dumb/azkar&duaas/presentation/cubit/azkar_cubit.dart';
 
+// Mushaf Text View feature imports
+import 'package:furqan/core/dumb/reading/data/repos/mushaf_text_repository.dart';
+import 'package:furqan/core/dumb/reading/presentation/cubit/mushaf_text_cubit.dart';
+
 // Search feature imports
-import 'package:furqan/core/dumb/search/data/data_source/search_data_source.dart';
+import 'package:furqan/core/dumb/search/data/data_source/local_search_data_source.dart';
 import 'package:furqan/core/dumb/search/data/repositories/search_repository.dart';
 import 'package:furqan/core/dumb/search/presentation/cubit/search_cubit.dart';
+
+// Local Tafsir feature imports
+import 'package:furqan/core/dumb/tafsir/data/local_tafsir_data_source.dart';
 
 final sl = GetIt.instance;
 
@@ -124,13 +132,20 @@ Future<void> init() async {
   sl.registerLazySingleton<PrayerTimesClient>(
     () => PrayerTimesClient(sl<DioFactory>().getDio()),
   );
-  sl.registerLazySingleton<SearchClient>(
-    () => SearchClient(sl<DioFactory>().getDio()),
+  
+  // Local Search Data Source (offline Quran search)
+  sl.registerLazySingleton<LocalSearchDataSource>(
+    () => LocalSearchDataSource(sl<AppDatabase>()),
+  );
+
+  // Local Tafsir Data Source (offline tafsir)
+  sl.registerLazySingleton<LocalTafsirDataSource>(
+    () => LocalTafsirDataSource(),
   );
 
   // Data Sources
   sl.registerLazySingleton<ReadingDataSource>(
-    () => ReadingDataSourceImpl(sl<ApiService>(), sl<TafsirClient>()),
+    () => ReadingDataSourceImpl(sl<ApiService>(), sl<LocalTafsirDataSource>()),
   );
   sl.registerLazySingleton<RemoteDataSource>(
     () => RemoteDataSourceImpl(sl<AdhkarClient>()),
@@ -148,14 +163,20 @@ Future<void> init() async {
   );
 
   sl.registerLazySingleton<SearchRepository>(
-    () => SearchRepository(sl<SearchClient>()),
+    () => SearchRepository(sl<LocalSearchDataSource>()),
   );
   sl.registerLazySingleton<Box<bool>>(() => sl<Box<bool>>());
   sl.registerLazySingleton<ReadingLocalDataSource>(
     () => ReadingLocalDataSourceImpl(),
   );
+  
+  // Recitation Local Data Source (offline verse audio URLs from SQLite)
+  sl.registerLazySingleton<RecitationLocalDataSource>(
+    () => RecitationLocalDataSource(),
+  );
+  
   sl.registerLazySingleton<ReadingRemoteDataSource>(
-    () => ReadingRemoteDataSourceImpl(sl<SupabaseClient>()),
+    () => ReadingRemoteDataSourceImpl(sl<RecitationLocalDataSource>()),
   );
   sl.registerLazySingleton<Directory>(
     () => Directory("/storage/emulated/0/Download"),
@@ -191,6 +212,14 @@ Future<void> init() async {
 
   sl.registerLazySingleton<ToggleVerseLikeUseCase>(
     () => ToggleVerseLikeUseCase(sl<LikedAyahsRemoteDataSource>()),
+  );
+
+  // Mushaf Text View feature
+  sl.registerLazySingleton<MushafTextRepository>(
+    () => MushafTextRepository(),
+  );
+  sl.registerFactory<MushafTextCubit>(
+    () => MushafTextCubit(repository: sl<MushafTextRepository>()),
   );
 
   // Chat repositories

@@ -85,6 +85,13 @@ class _FurqanState extends State<Furqan> {
                         },
                       )
                     : const RootPage(),
+                // home: SplashScreen(
+                //         onComplete: () {
+                //           setState(() {
+                //             _showSplash = false;
+                //           });
+                //         },
+                //       ),
               ),
             );
           },

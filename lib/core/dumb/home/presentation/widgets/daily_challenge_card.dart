@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/constants/challenges.dart';
 import 'package:furqan/core/dumb/home/data/models/daily_challenge_view.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
@@ -65,9 +66,10 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
                   ],
                 ),
                 child: Center(
-                  child: Text(
-                    widget.challenge.meta.icon,
-                    style: const TextStyle(color: Colors.white, fontSize: 24),
+                  child: Icon(
+                    getChallengeIcon(widget.challenge.meta.icon).icon,
+                    color: Colors.white,
+                    size: 24,
                   ),
                 ),
               ),

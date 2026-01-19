@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/dumb/reading/data/enums/enums.dart';
+import 'package:furqan/core/dumb/reading/data/data_source/local/recitation_local_data_source.dart';
 import 'package:furqan/core/dumb/reading/domain/entities/surah.dart';
 import 'package:furqan/core/dumb/reading/domain/repo/use_cases/get_surah_use_case.dart';
 import 'package:furqan/core/dumb/reading/domain/repo/use_cases/get_verse_audio_usecase.dart';
@@ -138,7 +139,7 @@ class ReadingCubit extends Cubit<ReadingState> {
   /// جلب صوت آية
   /// Note: verseNumber should be 1-indexed (matching audio file naming: 001.mp3, 002.mp3, etc.)
   Future<VerseAudio?> getVerseAudio(String surahIndex, int verseNumber) async {
-    dev.log('🎵 getVerseAudio called: surah=$surahIndex, verse=$verseNumber');
+    dev.log('🎵 getVerseAudio called: surah=$surahIndex, verse=$verseNumber, reciter=${state.currentReciterId}');
     dev.log(
       '🎵 Current state: surah=${state.surah?.index}, currentVerse=${state.currentVerse}',
     );
@@ -149,12 +150,27 @@ class ReadingCubit extends Cubit<ReadingState> {
     }
 
     try {
-      final audio = await getVerseAudioUseCase(surahIndex, verseNumber);
+      final audio = await getVerseAudioUseCase(
+        surahIndex, 
+        verseNumber,
+        reciterId: state.currentReciterId,
+      );
       dev.log('🎵 getVerseAudio: got audio path=${audio.path}');
       return audio;
     } catch (e) {
       dev.log('🎵 getVerseAudio ERROR: $e');
       return null;
     }
+  }
+
+  /// Change the current reciter
+  void setReciter(String reciterId) {
+    dev.log('🎙️ Changing reciter to: $reciterId');
+    emit(state.copyWith(currentReciterId: reciterId));
+  }
+
+  /// Get all available reciters
+  List<LocalReciterInfo> getAvailableReciters() {
+    return RecitationLocalDataSource.availableReciters;
   }
 }

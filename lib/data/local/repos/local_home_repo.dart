@@ -142,7 +142,6 @@ class LocalHomeRepository implements HomeRepository {
 
   UserDailyProgress _mapEntryToUserDailyProgress(UserDailyProgressEntry entry) {
     return UserDailyProgress(
-      totalHassanat: entry.totalHassanat,
       dailyChallengesCompleted: entry.dailyChallengesCompleted,
       completedChallengesIds: entry.completedChallengesIds,
       ayahsRead: entry.ayahsRead,

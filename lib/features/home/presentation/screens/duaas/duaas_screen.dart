@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:furqan/core/themes/cubit/theme_cubit.dart';
+
+
 import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/features/home/presentation/models/dua_model.dart';
 import 'package:furqan/features/home/presentation/screens/duaas/widgets/category_chip.dart';

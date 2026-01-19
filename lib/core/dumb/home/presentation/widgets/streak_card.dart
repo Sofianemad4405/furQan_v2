@@ -1,255 +1,257 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
+import 'package:furqan/core/services/streak_messaging.dart';
+import 'package:furqan/core/services/streak_service.dart';
 
+/// Streak card with the classic fire design and context-aware messaging.
 class StreakCard extends StatefulWidget {
   const StreakCard({
     super.key,
     required this.isDark,
     required this.streak,
     this.maxStreak = 0,
+    this.lastActivityDate,
   });
+
   final bool isDark;
   final int streak;
   final int maxStreak;
+  final DateTime? lastActivityDate;
 
   @override
   State<StreakCard> createState() => _StreakCardState();
 }
 
 class _StreakCardState extends State<StreakCard> {
+  final StreakService _streakService = const StreakService();
+
+  bool get _wasActiveToday =>
+      _streakService.wasActiveToday(lastActiveDate: widget.lastActivityDate);
+
+  bool get _isAtRisk =>
+      _streakService.isStreakAtRisk(lastActiveDate: widget.lastActivityDate);
+
   void _showStreakInfoDialog() {
-    showModalBottomSheet(
+    showDialog(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => Container(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(context).size.height * 0.85,
-        ),
-        decoration: BoxDecoration(
-          color: widget.isDark ? const Color(0xFF0F172A) : Colors.white,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Handle bar
-            Container(
-              margin: const EdgeInsets.only(top: 12),
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: widget.isDark ? Colors.white24 : Colors.black12,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            // Scrollable content
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const SizedBox(height: 20),
-                    // Fire icon with glow effect
-                    Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: Colors.orange.withValues(alpha: 0.1),
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.orange.withValues(alpha: 0.2),
-                            blurRadius: 30,
-                            spreadRadius: 5,
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Container(
+          width: double.infinity,
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.85,
+          ),
+          decoration: BoxDecoration(
+            color: widget.isDark ? const Color(0xFF0F172A) : Colors.white,
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Scrollable content
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SizedBox(height: 32),
+                      // Fire icon with glow effect
+                      Container(
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: Colors.orange.withValues(alpha: 0.1),
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.orange.withValues(alpha: 0.2),
+                              blurRadius: 30,
+                              spreadRadius: 5,
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          Icons.local_fire_department_rounded,
+                          color: Colors.orange,
+                          size: 52,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        'home_streak_journey'.tr(),
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: widget.isDark ? Colors.white : Colors.black87,
+                          fontFamily: context.locale.languageCode == 'ar'
+                              ? 'IBM Plex Sans Arabic'
+                              : null,
+                        ),
+                      ),
+                      const SizedBox(height: 28),
+                      // Stats cards (side by side)
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _buildStatCard(
+                              'home_current_streak'.tr(),
+                              localizeNumber(widget.streak, context),
+                              'home_days_unit'.tr(),
+                              Colors.orange,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _buildStatCard(
+                              'home_best_streak'.tr(),
+                              localizeNumber(widget.maxStreak, context),
+                              'home_days_unit'.tr(),
+                              const Color(0xFF10B981),
+                            ),
                           ),
                         ],
                       ),
-                      child: const Icon(
-                        Icons.local_fire_department_rounded,
-                        color: Colors.orange,
-                        size: 52,
+                      const SizedBox(height: 24),
+                      // Explanation card
+                      Container(
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: widget.isDark
+                              ? Colors.white.withValues(alpha: 0.05)
+                              : Colors.grey.shade50,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: widget.isDark
+                                ? Colors.white.withValues(alpha: 0.08)
+                                : Colors.grey.shade200,
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: Colors.blue.withValues(alpha: 0.1),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Icon(
+                                    Icons.lightbulb_outline_rounded,
+                                    size: 18,
+                                    color: Colors.blue[400],
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Text(
+                                  'home_how_streaks_work'.tr(),
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold,
+                                    color: widget.isDark
+                                        ? Colors.white
+                                        : Colors.black87,
+                                    fontFamily:
+                                        context.locale.languageCode == 'ar'
+                                        ? 'IBM Plex Sans Arabic'
+                                        : null,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            _buildExplanationItem(
+                              '📖',
+                              'home_streak_read_ayah'.tr(),
+                            ),
+                            _buildExplanationItem(
+                              '🎧',
+                              'home_streak_listen_surah'.tr(),
+                            ),
+                            _buildExplanationItem(
+                              '📿',
+                              'home_streak_complete_challenge'.tr(),
+                            ),
+                            _buildExplanationItem(
+                              '🤲',
+                              'home_streak_recite_adhkar'.tr(),
+                            ),
+                            const SizedBox(height: 12),
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: Colors.orange.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.tips_and_updates_rounded,
+                                    color: Colors.orange,
+                                    size: 18,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      'home_streak_explanation'.tr(),
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        height: 1.5,
+                                        color: widget.isDark
+                                            ? Colors.white70
+                                            : Colors.black54,
+                                        fontFamily:
+                                            context.locale.languageCode == 'ar'
+                                            ? 'IBM Plex Sans Arabic'
+                                            : null,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                    ],
+                  ),
+                ),
+              ),
+              // Fixed bottom button with safe area
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.pop(ctx),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.orange,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    Text(
-                      'home_streak_journey'.tr(),
+                    child: Text(
+                      'home_keep_fire_burning'.tr(),
                       style: TextStyle(
-                        fontSize: 24,
                         fontWeight: FontWeight.bold,
-                        color: widget.isDark ? Colors.white : Colors.black87,
+                        fontSize: 15,
                         fontFamily: context.locale.languageCode == 'ar'
                             ? 'IBM Plex Sans Arabic'
                             : null,
                       ),
                     ),
-                    const SizedBox(height: 28),
-                    // Stats cards (side by side)
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildStatCard(
-                            'home_current_streak'.tr(),
-                            localizeNumber(widget.streak, context),
-                            'home_days_unit'.tr(),
-                            Colors.orange,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _buildStatCard(
-                            'home_best_streak'.tr(),
-                            localizeNumber(widget.maxStreak, context),
-                            'home_days_unit'.tr(),
-                            const Color(0xFF10B981),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 24),
-                    // Explanation card
-                    Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: widget.isDark
-                            ? Colors.white.withValues(alpha: 0.05)
-                            : Colors.grey.shade50,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: widget.isDark
-                              ? Colors.white.withValues(alpha: 0.08)
-                              : Colors.grey.shade200,
-                        ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: Colors.blue.withValues(alpha: 0.1),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Icon(
-                                  Icons.lightbulb_outline_rounded,
-                                  size: 18,
-                                  color: Colors.blue[400],
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Text(
-                                'home_how_streaks_work'.tr(),
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.bold,
-                                  color: widget.isDark
-                                      ? Colors.white
-                                      : Colors.black87,
-                                  fontFamily:
-                                      context.locale.languageCode == 'ar'
-                                      ? 'IBM Plex Sans Arabic'
-                                      : null,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-                          _buildExplanationItem(
-                            '📖',
-                            'home_streak_read_ayah'.tr(),
-                          ),
-                          _buildExplanationItem(
-                            '🎧',
-                            'home_streak_listen_surah'.tr(),
-                          ),
-                          _buildExplanationItem(
-                            '📿',
-                            'home_streak_complete_challenge'.tr(),
-                          ),
-                          _buildExplanationItem(
-                            '🤲',
-                            'home_streak_recite_adhkar'.tr(),
-                          ),
-                          const SizedBox(height: 12),
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: Colors.orange.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.tips_and_updates_rounded,
-                                  color: Colors.orange,
-                                  size: 18,
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Text(
-                                    'home_streak_explanation'.tr(),
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      height: 1.5,
-                                      color: widget.isDark
-                                          ? Colors.white70
-                                          : Colors.black54,
-                                      fontFamily:
-                                          context.locale.languageCode == 'ar'
-                                          ? 'IBM Plex Sans Arabic'
-                                          : null,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                  ],
-                ),
-              ),
-            ),
-            // Fixed bottom button with safe area
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                24,
-                8,
-                24,
-                20 + MediaQuery.of(ctx).padding.bottom,
-              ),
-              child: SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.orange,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  child: Text(
-                    'home_keep_fire_burning'.tr(),
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
-                      fontFamily: context.locale.languageCode == 'ar'
-                          ? 'IBM Plex Sans Arabic'
-                          : null,
-                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -260,7 +262,10 @@ class _StreakCardState extends State<StreakCard> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [color.withValues(alpha: 0.15), color.withValues(alpha: 0.05)],
+          colors: [
+            color.withValues(alpha: 0.15),
+            color.withValues(alpha: 0.05),
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -331,6 +336,26 @@ class _StreakCardState extends State<StreakCard> {
 
   @override
   Widget build(BuildContext context) {
+    final isArabic = context.locale.languageCode == 'ar';
+
+    // Get context-aware message
+    final streakMessage = StreakMessaging.getMessage(
+      widget.streak,
+      wasActiveToday: _wasActiveToday,
+    );
+
+    // Determine status color and indicator
+    Color statusColor = Colors.orange;
+    String? statusIndicator;
+
+    if (_wasActiveToday) {
+      statusColor = const Color(0xFF10B981); // Green
+      statusIndicator = '✓';
+    } else if (_isAtRisk && widget.streak > 0) {
+      statusColor = const Color(0xFFEF4444); // Red
+      statusIndicator = '!';
+    }
+
     return GestureDetector(
       onTap: _showStreakInfoDialog,
       child: Container(
@@ -349,9 +374,9 @@ class _StreakCardState extends State<StreakCard> {
         ),
         child: Stack(
           children: [
-            // Large transparent fire icon in top right
-            Positioned(
-              right: -30,
+            // Large transparent fire icon - position adapts to RTL/LTR
+            PositionedDirectional(
+              end: -30,
               top: -10,
               child: Icon(
                 Icons.local_fire_department_rounded,
@@ -369,9 +394,9 @@ class _StreakCardState extends State<StreakCard> {
                     children: [
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.local_fire_department_rounded,
-                            color: Colors.orange,
+                            color: statusColor,
                             size: 20,
                           ),
                           const SizedBox(width: 4),
@@ -380,18 +405,39 @@ class _StreakCardState extends State<StreakCard> {
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
-                              color: Colors.orange,
-                              fontFamily: context.locale.languageCode == 'ar'
+                              color: statusColor,
+                              fontFamily: isArabic
                                   ? 'IBM Plex Sans Arabic'
                                   : null,
                             ),
                           ),
                           const SizedBox(width: 8),
-                          Icon(
-                            Icons.info_outline,
-                            size: 14,
-                            color: Colors.orange.withValues(alpha: 0.6),
-                          ),
+                          // Status indicator
+                          if (statusIndicator != null)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: statusColor.withValues(alpha: 0.2),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                statusIndicator,
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                  color: statusColor,
+                                ),
+                              ),
+                            )
+                          else
+                            Icon(
+                              Icons.info_outline,
+                              size: 14,
+                              color: Colors.orange.withValues(alpha: 0.6),
+                            ),
                         ],
                       ),
                       const SizedBox(height: 4),
@@ -410,41 +456,33 @@ class _StreakCardState extends State<StreakCard> {
                         ),
                       ),
                       const SizedBox(height: 4),
+                      // Context-aware message from StreakMessaging
                       Text(
-                        'home_streak_message'.tr(),
+                        streakMessage,
                         style: TextStyle(
                           fontSize: 12,
                           color: widget.isDark
                               ? Colors.orange[100]
                               : Colors.orange[800],
-                          fontFamily: context.locale.languageCode == 'ar'
-                              ? 'IBM Plex Sans Arabic'
-                              : null,
+                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                         ),
                       ),
                     ],
                   ),
                 ),
+                // Streak emoji badge
                 Container(
                   width: 50,
                   height: 50,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.orange, width: 2),
+                    border: Border.all(color: statusColor, width: 2),
                     color: Colors.white.withValues(alpha: 0.1),
                   ),
                   alignment: Alignment.center,
                   child: Text(
-                    'home_streak_bonus'.tr(
-                      namedArgs: {'count': localizeNumber(50, context)},
-                    ),
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.orange,
-                      fontFamily: context.locale.languageCode == 'ar'
-                          ? 'IBM Plex Sans Arabic'
-                          : null,
-                    ),
+                    StreakMessaging.getEmoji(widget.streak),
+                    style: const TextStyle(fontSize: 24),
                   ),
                 ),
               ],

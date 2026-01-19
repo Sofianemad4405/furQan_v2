@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:furqan/core/utils/responsive_ui.dart' hide Gap;
 // Required import for BackdropFilter
 import 'dart:ui';
 import 'dart:async';
@@ -124,12 +125,6 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
     }
   }
 
-  void _handleBackspace(int index) {
-    if (index > 0 && _controllers[index].text.isEmpty) {
-      _focusNodes[index - 1].requestFocus();
-    }
-  }
-
   String _getCode() {
     return _controllers.map((c) => c.text).join();
   }
@@ -211,6 +206,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final responsive = Responsive(context);
 
     return Scaffold(
       body: Container(
@@ -235,23 +231,23 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
           children: [
             // Animated background orbs
             _buildAnimatedOrb(
-              top: 40,
-              left: 40,
-              size: 128,
+              top: responsive.sp(40),
+              left: responsive.sp(40),
+              size: responsive.sp(128),
               colors: [_emerald400, Colors.teal.shade400],
               duration: 8,
             ),
             _buildAnimatedOrb(
-              top: 160,
-              right: 64,
-              size: 96,
+              top: responsive.sp(160),
+              right: responsive.sp(64),
+              size: responsive.sp(96),
               colors: [Colors.cyan.shade400, Colors.blue.shade400],
               duration: 6,
             ),
             _buildAnimatedOrb(
-              bottom: 128,
-              left: 100,
-              size: 80,
+              bottom: responsive.sp(128),
+              left: responsive.sp(100),
+              size: responsive.sp(80),
               colors: [Colors.teal.shade400, _emerald400],
               duration: 4,
             ),
@@ -262,7 +258,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                 children: [
                   // Back button
                   Padding(
-                    padding: const EdgeInsets.all(16.0),
+                    padding: EdgeInsets.all(responsive.sp(16)),
                     child: Row(
                       children: [
                         IconButton(
@@ -270,12 +266,13 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                           icon: const Icon(Icons.arrow_back),
                           color: isDark ? Colors.grey[300] : Colors.grey[600],
                         ),
-                        const SizedBox(width: 8),
+                        SizedBox(width: responsive.sp(8)),
                         Text(
                           'Back',
                           style: TextStyle(
                             color: isDark ? Colors.grey[300] : Colors.grey[600],
                             fontWeight: FontWeight.w500,
+                            fontSize: responsive.fontSize(14),
                           ),
                         ),
                       ],
@@ -286,16 +283,16 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                   Expanded(
                     child: Center(
                       child: SingleChildScrollView(
-                        padding: const EdgeInsets.all(16.0),
-                        child: _buildGlassContainer(context, isDark),
+                        padding: EdgeInsets.all(responsive.sp(16)),
+                        child: _buildGlassContainer(context, isDark, responsive),
                       ),
                     ),
                   ),
 
                   // Demo hint
                   Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: _buildDemoHint(isDark),
+                    padding: EdgeInsets.all(responsive.sp(16)),
+                    child: _buildDemoHint(isDark, responsive),
                   ),
                 ],
               ),
@@ -344,11 +341,11 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
     );
   }
 
-  Widget _buildGlassContainer(BuildContext context, bool isDark) {
+  Widget _buildGlassContainer(BuildContext context, bool isDark, Responsive responsive) {
     return Container(
-      constraints: const BoxConstraints(maxWidth: 450),
+      constraints: BoxConstraints(maxWidth: responsive.sp(450)),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(responsive.radius(24)),
         color: isDark
             ? Colors.black.withValues(alpha: 0.2)
             : Colors.white.withValues(alpha: 0.1),
@@ -361,25 +358,25 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 40,
+            blurRadius: responsive.sp(40),
             spreadRadius: 0,
-            offset: const Offset(0, 20),
+            offset: Offset(0, responsive.sp(20)),
           ),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(responsive.radius(24)),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-          child: Column(children: [_buildHeader(isDark), _buildForm(isDark)]),
+          child: Column(children: [_buildHeader(isDark, responsive), _buildForm(isDark, responsive)]),
         ),
       ),
     );
   }
 
-  Widget _buildHeader(bool isDark) {
+  Widget _buildHeader(bool isDark, Responsive responsive) {
     return Container(
-      padding: const EdgeInsets.all(32),
+      padding: EdgeInsets.all(responsive.sp(32)),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -403,10 +400,10 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
           RotationTransition(
             turns: _iconRotation,
             child: Container(
-              width: 80,
-              height: 80,
+              width: responsive.sp(80),
+              height: responsive.sp(80),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(responsive.radius(16)),
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
@@ -415,20 +412,20 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                 boxShadow: [
                   BoxShadow(
                     color: _emerald500.withValues(alpha: 0.3),
-                    blurRadius: 20,
+                    blurRadius: responsive.sp(20),
                     spreadRadius: 0,
-                    offset: const Offset(0, 10),
+                    offset: Offset(0, responsive.sp(10)),
                   ),
                 ],
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.mail_outline,
-                size: 40,
+                size: responsive.iconSize(40),
                 color: Colors.white,
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: responsive.sp(16)),
 
           // Title
           ShaderMask(
@@ -437,33 +434,33 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                   ? [_emerald400, Colors.teal.shade400]
                   : [_emerald600, Colors.teal.shade600],
             ).createShader(bounds),
-            child: const Text(
+            child: Text(
               'Verify Your Email',
               style: TextStyle(
-                fontSize: 24,
+                fontSize: responsive.fontSize(24),
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: responsive.sp(8)),
 
           // Description
           Text(
             "We've sent a 6-digit verification code to",
             style: TextStyle(
-              fontSize: 14,
+              fontSize: responsive.fontSize(14),
               color: isDark ? Colors.grey[300] : Colors.grey[600],
             ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 4),
+          SizedBox(height: responsive.sp(4)),
 
           // Masked email
           Text(
             _maskEmail(widget.email),
             style: TextStyle(
-              fontSize: 14,
+              fontSize: responsive.fontSize(14),
               fontWeight: FontWeight.w600,
               color: isDark ? _emerald400 : _emerald600,
             ),
@@ -473,14 +470,14 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
     );
   }
 
-  Widget _buildForm(bool isDark) {
+  Widget _buildForm(bool isDark, Responsive responsive) {
     return Padding(
-      padding: const EdgeInsets.all(32),
+      padding: EdgeInsets.all(responsive.sp(32)),
       child: Column(
         children: [
           // OTP Input
-          _buildOTPInput(isDark),
-          const SizedBox(height: 24),
+          _buildOTPInput(isDark, responsive),
+          SizedBox(height: responsive.sp(24)),
 
           // Error message
           if (_error.isNotEmpty)
@@ -498,7 +495,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
               child: Text(
                 _error,
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: responsive.fontSize(14),
                   color: isDark ? Colors.red.shade400 : Colors.red.shade500,
                 ),
                 textAlign: TextAlign.center,
@@ -511,18 +508,18 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 SizedBox(
-                  width: 20,
-                  height: 20,
+                  width: responsive.sp(20),
+                  height: responsive.sp(20),
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     color: isDark ? _emerald400 : _emerald600,
                   ),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: responsive.sp(12)),
                 Text(
                   'Verifying...',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: responsive.fontSize(14),
                     fontWeight: FontWeight.w500,
                     color: isDark ? _emerald400 : _emerald600,
                   ),
@@ -537,14 +534,14 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
               children: [
                 Icon(
                   Icons.check_circle,
-                  size: 20,
+                  size: responsive.iconSize(20),
                   color: isDark ? _emerald400 : _emerald600,
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: responsive.sp(8)),
                 Text(
                   'Code sent successfully!',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: responsive.fontSize(14),
                     fontWeight: FontWeight.w500,
                     color: isDark ? _emerald400 : _emerald600,
                   ),
@@ -552,33 +549,33 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
               ],
             ),
 
-          const SizedBox(height: 24),
+          SizedBox(height: responsive.sp(24)),
 
           // Resend section
-          _buildResendSection(isDark),
+          _buildResendSection(isDark, responsive),
 
-          const SizedBox(height: 24),
+          SizedBox(height: responsive.sp(24)),
 
           // Helper text
-          _buildHelperText(isDark),
+          _buildHelperText(isDark, responsive),
         ],
       ),
     );
   }
 
-  Widget _buildOTPInput(bool isDark) {
+  Widget _buildOTPInput(bool isDark, Responsive responsive) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(6, (index) {
         return Container(
-          width: 48,
-          height: 56,
+          width: responsive.sp(48),
+          height: responsive.sp(56),
           margin: EdgeInsets.only(
-            left: index == 0 ? 0 : 4,
-            right: index == 5 ? 0 : 4,
+            left: index == 0 ? 0 : responsive.sp(4),
+            right: index == 5 ? 0 : responsive.sp(4),
           ),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(responsive.radius(12)),
             color: isDark
                 ? Colors.black.withValues(alpha: 0.2)
                 : Colors.white.withValues(alpha: 0.1),
@@ -590,7 +587,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
             ),
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(responsive.radius(12)),
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
               child: TextField(
@@ -601,7 +598,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                 maxLength: 1,
                 enabled: !_isVerifying,
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: responsive.fontSize(20),
                   fontWeight: FontWeight.w600,
                   color: isDark ? Colors.grey[200] : Colors.grey[700],
                 ),
@@ -625,17 +622,17 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
     );
   }
 
-  Widget _buildResendSection(bool isDark) {
+  Widget _buildResendSection(bool isDark, Responsive responsive) {
     return Column(
       children: [
         Text(
           "Didn't receive the code?",
           style: TextStyle(
-            fontSize: 14,
+            fontSize: responsive.fontSize(14),
             color: isDark ? Colors.grey[300] : Colors.grey[600],
           ),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: responsive.sp(8)),
         GestureDetector(
           onTap: _canResend ? _resendCode : null,
           child: Row(
@@ -643,16 +640,16 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
             children: [
               Icon(
                 Icons.refresh,
-                size: 16,
+                size: responsive.iconSize(16),
                 color: _canResend
                     ? (isDark ? _emerald400 : _emerald600)
                     : Colors.grey[400],
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: responsive.sp(8)),
               Text(
                 _canResend ? 'Resend Code' : 'Resend in ${_resendCountdown}s',
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: responsive.fontSize(14),
                   fontWeight: FontWeight.w500,
                   color: _canResend
                       ? (isDark ? _emerald400 : _emerald600)
@@ -667,9 +664,9 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
     );
   }
 
-  Widget _buildHelperText(bool isDark) {
+  Widget _buildHelperText(bool isDark, Responsive responsive) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(responsive.sp(16)),
       decoration: BoxDecoration(
         border: Border(
           top: BorderSide(
@@ -683,13 +680,13 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.auto_awesome, size: 16, color: _emerald500),
-          const SizedBox(width: 8),
+          Icon(Icons.auto_awesome, size: responsive.iconSize(16), color: _emerald500),
+          SizedBox(width: responsive.sp(8)),
           Expanded(
             child: Text(
               "Check your spam folder if you don't see the email in your inbox.",
               style: TextStyle(
-                fontSize: 12,
+                fontSize: responsive.fontSize(12),
                 color: isDark ? Colors.grey[400] : Colors.grey[500],
               ),
             ),
@@ -699,11 +696,11 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
     );
   }
 
-  Widget _buildDemoHint(bool isDark) {
+  Widget _buildDemoHint(bool isDark, Responsive responsive) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: EdgeInsets.symmetric(horizontal: responsive.sp(16), vertical: responsive.sp(12)),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(responsive.radius(12)),
         color: isDark
             ? Colors.black.withValues(alpha: 0.1)
             : Colors.white.withValues(alpha: 0.05),
@@ -715,13 +712,13 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
         ),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(responsive.radius(12)),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
           child: Text(
             'Demo Mode: Enter any 6-digit code to verify',
             style: TextStyle(
-              fontSize: 12,
+              fontSize: responsive.fontSize(12),
               color: isDark ? Colors.grey[400] : Colors.grey[500],
             ),
             textAlign: TextAlign.center,

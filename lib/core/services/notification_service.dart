@@ -31,9 +31,8 @@ class NotificationService {
   static const int _ishaNotificationId = 5;
 
   static const int _challenge9amId = 101;
-  static const int _challenge3pmId = 102;
+  static const int _challenge6pmId = 102;
   static const int _challenge9pmId = 103;
-  static const int _challenge3amId = 104;
 
   // SharedPreferences keys
   static const String _prayerNotificationsEnabledKey =
@@ -281,7 +280,7 @@ class NotificationService {
   // DAILY CHALLENGE REMINDERS
   // ============================================
 
-  /// Schedule daily challenge reminder notifications at 9am, 3pm, 9pm, and 3am
+  /// Schedule daily challenge reminder notifications at 9am, 6pm, and 9pm
   Future<void> scheduleDailyChallengeReminders({bool isArabic = false}) async {
     final prefs = await SharedPreferences.getInstance();
     final enabled = prefs.getBool(_challengeRemindersEnabledKey) ?? true;
@@ -295,7 +294,7 @@ class NotificationService {
     await cancelChallengeReminders();
 
     // Get random challenges for variety
-    final challenges = _getRandomChallenges(4);
+    final challenges = _getRandomChallenges(3);
 
     // Schedule at 9:00 AM - Morning motivation
     await _scheduleDailyChallengeReminder(
@@ -307,37 +306,27 @@ class NotificationService {
       timeOfDay: isArabic ? 'الصباح' : 'Morning',
     );
 
-    // Schedule at 3:00 PM - Afternoon check-in
+    // Schedule at 6:00 PM - Evening check-in
     await _scheduleDailyChallengeReminder(
-      id: _challenge3pmId,
-      hour: 15,
+      id: _challenge6pmId,
+      hour: 18,
       minute: 0,
       challenge: challenges[1],
       isArabic: isArabic,
-      timeOfDay: isArabic ? 'بعد الظهر' : 'Afternoon',
+      timeOfDay: isArabic ? 'المساء' : 'Evening',
     );
 
-    // Schedule at 9:00 PM - Evening reminder
+    // Schedule at 9:00 PM - Night reminder
     await _scheduleDailyChallengeReminder(
       id: _challenge9pmId,
       hour: 21,
       minute: 0,
       challenge: challenges[2],
       isArabic: isArabic,
-      timeOfDay: isArabic ? 'المساء' : 'Evening',
-    );
-
-    // Schedule at 3:00 AM - Night/Tahajjud time
-    await _scheduleDailyChallengeReminder(
-      id: _challenge3amId,
-      hour: 3,
-      minute: 0,
-      challenge: challenges[3],
-      isArabic: isArabic,
       timeOfDay: isArabic ? 'الليل' : 'Night',
     );
 
-    log('✅ Daily challenge reminders scheduled (9am, 3pm, 9pm, 3am)');
+    log('✅ Daily challenge reminders scheduled (9am, 6pm, 9pm)');
   }
 
   /// Schedule a single daily challenge reminder
@@ -400,9 +389,8 @@ class NotificationService {
   /// Cancel all challenge reminder notifications
   Future<void> cancelChallengeReminders() async {
     await _notifications.cancel(_challenge9amId);
-    await _notifications.cancel(_challenge3pmId);
+    await _notifications.cancel(_challenge6pmId);
     await _notifications.cancel(_challenge9pmId);
-    await _notifications.cancel(_challenge3amId);
     log('🔕 Challenge reminders cancelled');
   }
 

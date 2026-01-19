@@ -112,4 +112,10 @@ class StatsCubit extends Cubit<StatsState> {
       emit(state.copyWith(isLoading: false, error: errorMessage));
     }
   }
+
+  /// Change the metric displayed in charts
+  void changeChartMetric(ChartMetric metric) {
+    if (state.selectedMetric == metric) return;
+    emit(state.copyWith(selectedMetric: metric));
+  }
 }

@@ -1,4 +1,5 @@
 import 'package:furqan/core/dumb/reading/data/enums/enums.dart';
+import 'package:furqan/core/dumb/reading/data/data_source/local/recitation_local_data_source.dart';
 import 'package:furqan/core/dumb/reading/domain/entities/surah.dart';
 import 'package:furqan/core/dumb/reading/domain/entities/verse.dart';
 
@@ -7,12 +8,14 @@ class ReadingState {
   final Surah? surah;
   final int currentVerseIndex;
   final String? errorMessage;
+  final String currentReciterId;
 
   const ReadingState({
     required this.status,
     this.surah,
     this.currentVerseIndex = 0,
     this.errorMessage,
+    this.currentReciterId = RecitationLocalDataSource.defaultReciterId,
   });
 
   Verse? get currentVerse {
@@ -23,11 +26,22 @@ class ReadingState {
     return surah!.verses[currentVerseIndex];
   }
 
+  /// Get the current reciter info
+  LocalReciterInfo? get currentReciter {
+    try {
+      return RecitationLocalDataSource.availableReciters
+          .firstWhere((r) => r.id == currentReciterId);
+    } catch (_) {
+      return RecitationLocalDataSource.availableReciters.first;
+    }
+  }
+
   ReadingState copyWith({
     ReadingStatus? status,
     Surah? surah,
     int? currentVerseIndex,
     String? errorMessage,
+    String? currentReciterId,
     bool clearSurah = false, // New: explicitly clear surah
   }) {
     final newIndex = currentVerseIndex ?? this.currentVerseIndex;
@@ -39,6 +53,7 @@ class ReadingState {
       surah: clearSurah ? null : (surah ?? this.surah),
       currentVerseIndex: safeIndex,
       errorMessage: errorMessage,
+      currentReciterId: currentReciterId ?? this.currentReciterId,
     );
   }
 }

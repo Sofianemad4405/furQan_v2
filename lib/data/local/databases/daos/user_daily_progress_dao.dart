@@ -56,9 +56,10 @@ class UserDailyProgressDao extends DatabaseAccessor<AppDatabase>
         .write(companion);
   }
 
-  Stream<UserDailyProgressEntry?> watchTodayProgress(String userId) {
+  Stream<UserDailyProgressEntry?> watchTodayProgress(String userId) { 
     final today = _normalizedDate(DateTime.now());
     return (select(userDailyProgressTable)
+    
           ..where((t) => t.userId.equals(userId) & t.day.equals(today)))
         .watchSingleOrNull();
   }
@@ -88,6 +89,22 @@ class UserDailyProgressDao extends DatabaseAccessor<AppDatabase>
               t.day.isBiggerOrEqualValue(start) &
               t.day.isSmallerOrEqualValue(end),
         ))
+        .get();
+  }
+
+  /// Get all daily entries within the current month for weekly aggregation
+  Future<List<UserDailyProgressEntry>> getCurrentMonthStats(String userId) {
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month, 1);
+    final end = DateTime(now.year, now.month + 1, 0);
+    return (select(userDailyProgressTable)
+          ..where(
+            (t) =>
+                t.userId.equals(userId) &
+                t.day.isBiggerOrEqualValue(start) &
+                t.day.isSmallerOrEqualValue(end),
+          )
+          ..orderBy([(t) => OrderingTerm.asc(t.day)]))
         .get();
   }
 }
