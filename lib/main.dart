@@ -6,6 +6,7 @@ import 'package:furqan/app/furqan.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/services/notification_service.dart';
+import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_cubit.dart';
 import 'package:furqan/core/dumb/stats/presentation/cubit/stats_cubit.dart';
@@ -59,6 +60,9 @@ Future<void> main() async {
       fallbackLocale: const Locale('en'),
       child: MultiBlocProvider(
         providers: [
+          // Global audio player cubit
+          BlocProvider(create: (context) => AudioCubit()),
+          
           // Core theme and localization cubits
           BlocProvider(create: (context) => sl<ThemeCubit>()..init()),
           BlocProvider(create: (context) => sl<LocaleCubit>()..init(context)),
