@@ -11,6 +11,7 @@ import 'package:furqan/core/dumb/azkar&duaas/domain/entities/azkar_category_enti
 import 'package:furqan/core/dumb/azkar&duaas/domain/entities/zikr_item_entity.dart';
 import 'package:furqan/core/dumb/azkar&duaas/presentation/widgets/azkar_theme.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
+import 'package:furqan/core/utils/responsive_ui.dart';
 
 /// Screen for counting zikr repetitions with audio playback
 class ZikrCounterScreen extends StatefulWidget {
@@ -108,17 +109,21 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
   }
 
   void _increment() {
-    setState(() => count++);
+    _incrementBy(1);
+  }
+
+  void _incrementBy(int amount) {
+    setState(() => count += amount);
     HapticFeedback.lightImpact();
 
     // Record progress to database
-    context.read<UserProgressCubit>().recordDuasAndAzkar(count: 1);
+    context.read<UserProgressCubit>().recordDuasAndAzkar(count: amount);
 
     // Trigger scale animation
     _scaleController.forward().then((_) => _scaleController.reverse());
 
-    // Check if target just reached
-    if (count == widget.zikr.repeatCount && !_hasCompletedOnce) {
+    // Check if target just reached or exceeded
+    if (count >= widget.zikr.repeatCount && !_hasCompletedOnce) {
       _hasCompletedOnce = true;
       _confettiController.play();
       HapticFeedback.heavyImpact();
@@ -179,6 +184,13 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
       newPosition < Duration.zero ? Duration.zero : newPosition,
     );
   }
+  //increase audio player (the reverse of rewind)
+  Future<void> _fastForward() async {
+    final newPosition = _position + const Duration(seconds: 10);
+    await _audioPlayer.seek(
+      newPosition > _duration ? _duration : newPosition,
+    );
+  }
 
   String _formatDuration(Duration duration) {
     final minutes = duration.inMinutes.toString().padLeft(1, '0');
@@ -191,6 +203,7 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isCompleted = count >= widget.zikr.repeatCount;
     final isExceeded = count > widget.zikr.repeatCount;
+    final responsive = Responsive(context);
 
     return PopScope(
       canPop: false,
@@ -204,32 +217,32 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
             SafeArea(
               child: Column(
                 children: [
-                  _buildHeader(isDark),
+                  _buildHeader(isDark, responsive),
                   Expanded(
                     child: SingleChildScrollView(
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        padding: EdgeInsets.symmetric(horizontal: responsive.sp(20)),
                         child: Column(
                           children: [
-                            const SizedBox(height: 16),
-                            _buildArabicCard(isDark),
-                            const SizedBox(height: 24),
-                            _buildAudioControls(isDark),
-                            const SizedBox(height: 40),
-                            _buildCounter(isDark, isCompleted, isExceeded),
-                            const SizedBox(height: 16),
+                            SizedBox(height: responsive.sp(16)),
+                            _buildArabicCard(isDark, responsive),
+                            SizedBox(height: responsive.sp(24)),
+                            _buildAudioControls(isDark, responsive),
+                            SizedBox(height: responsive.sp(40)),
+                            _buildCounter(isDark, isCompleted, isExceeded, responsive),
+                            SizedBox(height: responsive.sp(16)),
                             Text(
                               'azkar_tap_to_count'.tr(),
                               style: AzkarTheme.mainFont.copyWith(
-                                fontSize: 12,
+                                fontSize: responsive.fontSize(12),
                                 fontWeight: FontWeight.w600,
                                 letterSpacing: 2,
                                 color: AzkarTheme.textSec,
                               ),
                             ),
-                            const SizedBox(height: 20),
-                            if (count > 0) _buildResetButton(isDark),
-                            const SizedBox(height: 40),
+                            SizedBox(height: responsive.sp(20)),
+                            if (count > 0) _buildResetButton(isDark, responsive),
+                            SizedBox(height: responsive.sp(40)),
                           ],
                         ),
                       ),
@@ -266,35 +279,40 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
     );
   }
 
-  Widget _buildHeader(bool isDark) {
+  Widget _buildHeader(bool isDark, Responsive responsive) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+      padding: EdgeInsets.fromLTRB(
+        responsive.sp(20),
+        responsive.sp(16),
+        responsive.sp(20),
+        responsive.sp(8),
+      ),
       child: Row(
         children: [
           GestureDetector(
             onTap: widget.onBack,
             child: Container(
-              width: 40,
-              height: 40,
+              width: responsive.sp(40),
+              height: responsive.sp(40),
               decoration: BoxDecoration(
                 color: isDark
                     ? Colors.white.withValues(alpha: 0.1)
                     : Colors.black.withValues(alpha: 0.05),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(responsive.radius(12)),
               ),
               child: Icon(
                 Icons.arrow_back,
                 color: isDark ? Colors.white : Colors.black87,
-                size: 20,
+                size: responsive.iconSize(20),
               ),
             ),
           ),
-          const SizedBox(width: 16),
+          SizedBox(width: responsive.sp(16)),
           Expanded(
             child: Text(
               widget.category.title,
               style: AzkarTheme.mainFont.copyWith(
-                fontSize: 16,
+                fontSize: responsive.fontSize(16),
                 fontWeight: FontWeight.bold,
                 color: isDark ? Colors.white : Colors.black87,
               ),
@@ -303,19 +321,19 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          const SizedBox(width: 56),
+          SizedBox(width: responsive.sp(56)),
         ],
       ),
     );
   }
 
-  Widget _buildArabicCard(bool isDark) {
+  Widget _buildArabicCard(bool isDark, Responsive responsive) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.all(responsive.sp(24)),
       decoration: BoxDecoration(
         color: isDark ? AzkarTheme.cardDark : Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(responsive.radius(20)),
         border: Border.all(
           color: isDark
               ? Colors.white.withValues(alpha: 0.05)
@@ -325,7 +343,7 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
       child: Text(
         widget.zikr.arabicText,
         style: AzkarTheme.arabicFont.copyWith(
-          fontSize: 24,
+          fontSize: responsive.fontSize(24),
           height: 2.0,
           color: isDark ? Colors.white : Colors.black87,
         ),
@@ -335,7 +353,7 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
     );
   }
 
-  Widget _buildAudioControls(bool isDark) {
+  Widget _buildAudioControls(bool isDark, Responsive responsive) {
     return Column(
       children: [
         Row(
@@ -343,20 +361,20 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
             Text(
               _formatDuration(_position),
               style: AzkarTheme.mainFont.copyWith(
-                fontSize: 12,
+                fontSize: responsive.fontSize(12),
                 color: AzkarTheme.textSec,
               ),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: responsive.sp(12)),
             Expanded(
               child: SliderTheme(
                 data: SliderThemeData(
-                  trackHeight: 3,
-                  thumbShape: const RoundSliderThumbShape(
-                    enabledThumbRadius: 6,
+                  trackHeight: responsive.sp(3),
+                  thumbShape: RoundSliderThumbShape(
+                    enabledThumbRadius: responsive.sp(6),
                   ),
-                  overlayShape: const RoundSliderOverlayShape(
-                    overlayRadius: 14,
+                  overlayShape: RoundSliderOverlayShape(
+                    overlayRadius: responsive.sp(14),
                   ),
                   activeTrackColor: AzkarTheme.emerald,
                   inactiveTrackColor: isDark
@@ -379,19 +397,19 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
                 ),
               ),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: responsive.sp(12)),
             Text(
               _duration.inMilliseconds > 0
                   ? _formatDuration(_duration)
                   : "0:00",
               style: AzkarTheme.mainFont.copyWith(
-                fontSize: 12,
+                fontSize: responsive.fontSize(12),
                 color: AzkarTheme.textSec,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: responsive.sp(16)),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -400,15 +418,15 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
               child: Icon(
                 Icons.replay_10,
                 color: isDark ? Colors.white70 : Colors.black54,
-                size: 28,
+                size: responsive.iconSize(28),
               ),
             ),
-            const SizedBox(width: 32),
+            SizedBox(width: responsive.sp(32)),
             GestureDetector(
               onTap: _togglePlay,
               child: Container(
-                width: 56,
-                height: 56,
+                width: responsive.sp(56),
+                height: responsive.sp(56),
                 decoration: const BoxDecoration(
                   color: AzkarTheme.emerald,
                   shape: BoxShape.circle,
@@ -416,28 +434,25 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
                 child: Icon(
                   _isPlaying ? Icons.pause : Icons.play_arrow,
                   color: Colors.white,
-                  size: 32,
+                  size: responsive.iconSize(32),
                 ),
               ),
             ),
-            const SizedBox(width: 32),
+            SizedBox(width: responsive.sp(32)),
             GestureDetector(
-              onTap: () {
-                // TODO: Implement share functionality
-              },
+              onTap: _fastForward,
               child: Icon(
-                Icons.share,
+                Icons.forward_10,
                 color: isDark ? Colors.white70 : Colors.black54,
-                size: 24,
+                size: responsive.iconSize(28),
               ),
-            ),
-          ],
+            ), ],
         ),
       ],
     );
   }
 
-  Widget _buildCounter(bool isDark, bool isCompleted, bool isExceeded) {
+  Widget _buildCounter(bool isDark, bool isCompleted, bool isExceeded, Responsive responsive) {
     Color borderColor;
     if (isExceeded) {
       borderColor = Colors.amber;
@@ -454,20 +469,20 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
       child: ScaleTransition(
         scale: _scaleAnimation,
         child: Container(
-          width: 180,
-          height: 180,
+          width: responsive.sp(180),
+          height: responsive.sp(180),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: isDark ? AzkarTheme.cardDark : Colors.white,
             border: Border.all(
               color: borderColor,
-              width: isCompleted || isExceeded ? 4 : 3,
+              width: isCompleted || isExceeded ? responsive.sp(4) : responsive.sp(3),
             ),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.1),
-                blurRadius: 20,
-                offset: const Offset(0, 5),
+                blurRadius: responsive.sp(20),
+                offset: Offset(0, responsive.sp(5)),
               ),
             ],
           ),
@@ -475,27 +490,27 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (isCompleted && !isExceeded)
-                const Icon(
+                Icon(
                   Icons.check_circle,
                   color: AzkarTheme.emerald,
-                  size: 48,
+                  size: responsive.iconSize(48),
                 )
               else
                 Text(
                   "$count",
                   style: AzkarTheme.mainFont.copyWith(
-                    fontSize: 56,
+                    fontSize: responsive.fontSize(56),
                     fontWeight: FontWeight.w300,
                     color: isExceeded
                         ? Colors.amber
                         : (isDark ? Colors.white : Colors.black87),
                   ),
                 ),
-              const SizedBox(height: 4),
+              SizedBox(height: responsive.sp(4)),
               Text(
                 "${'azkar_target'.tr()}: ${widget.zikr.repeatCount}",
                 style: AzkarTheme.mainFont.copyWith(
-                  fontSize: 12,
+                  fontSize: responsive.fontSize(12),
                   fontWeight: FontWeight.w500,
                   letterSpacing: 1,
                   color: AzkarTheme.textSec,
@@ -508,26 +523,26 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
     );
   }
 
-  Widget _buildResetButton(bool isDark) {
+  Widget _buildResetButton(bool isDark, Responsive responsive) {
     return GestureDetector(
       onTap: _reset,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+        padding: EdgeInsets.symmetric(horizontal: responsive.sp(24), vertical: responsive.sp(12)),
         decoration: BoxDecoration(
           color: isDark
               ? Colors.white.withValues(alpha: 0.1)
               : Colors.black.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(responsive.radius(20)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.refresh, size: 16, color: AzkarTheme.textSec),
-            const SizedBox(width: 8),
+            Icon(Icons.refresh, size: responsive.iconSize(16), color: AzkarTheme.textSec),
+            SizedBox(width: responsive.sp(8)),
             Text(
               'azkar_reset'.tr(),
               style: AzkarTheme.mainFont.copyWith(
-                fontSize: 14,
+                fontSize: responsive.fontSize(14),
                 color: AzkarTheme.textSec,
               ),
             ),

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -8,6 +9,7 @@ import 'package:furqan/core/dumb/listening/domain/entities/moshaf.dart';
 import 'package:furqan/core/dumb/listening/domain/entities/reciter.dart';
 import 'package:furqan/core/dumb/listening/presentation/screens/recitation_selection.dart';
 import 'package:furqan/core/dumb/listening/presentation/screens/reciter_selection.dart';
+import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:gap/gap.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -56,7 +58,9 @@ class ListeningSessionScreen extends StatefulWidget {
 
 class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     with TickerProviderStateMixin {
-  final AudioPlayer _player = AudioPlayer();
+  // Use global audio cubit
+  AudioCubit get _audioCubit => context.read<AudioCubit>();
+  AudioPlayer get _player => _audioCubit.player;
   final RecitersDataSource _dataSource = RecitersDataSource();
 
   // Current state
@@ -96,22 +100,25 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     super.initState();
     _initializeState();
     _initializeAnimation();
-    _setupPlayerListeners();
-
     _fetchSurahs();
-    // If initial reciter and moshaf are provided, use them directly
-    if (widget.initialReciter != null && widget.initialMoshaf != null) {
-      _selectedReciter = widget.initialReciter;
-      _selectedMoshaf = widget.initialMoshaf;
-      // Load audio after frame is built (will handle connection errors there)
-      WidgetsBinding.instance.addPostFrameCallback((_) {
+    _startTrackingTimer();
+    
+    // Setup player listeners after first frame (when context is available)
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _setupPlayerListeners();
+      
+      // If initial reciter and moshaf are provided, use them directly
+      if (widget.initialReciter != null && widget.initialMoshaf != null) {
+        _selectedReciter = widget.initialReciter;
+        _selectedMoshaf = widget.initialMoshaf;
         _loadAudio();
         _checkIfDefault();
-      });
-    } else {
-      _loadSavedReciter();
-    }
-    _startTrackingTimer();
+      } else {
+        _loadSavedReciter();
+      }
+    });
+    
+    log("this is the surah name in arabic $_currentSurahNameArabic");
   }
 
   void _startTrackingTimer() {
@@ -357,7 +364,16 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     debugPrint('Playing: $audioUrl');
 
     try {
-      await _player.setUrl(audioUrl);
+      // Use the cubit to load audio - this updates the global state
+      final success = await _audioCubit.loadSurah(
+        audioUrl: audioUrl,
+        surahNumber: _currentSurahNumber,
+        surahName: _currentSurahName,
+        surahNameArabic: _currentSurahNameArabic,
+        reciterName: _selectedReciter?.name ?? 'Unknown Reciter',
+      );
+      
+      if (!success) return false;
 
       // Load saved position for this surah
       final prefs = await SharedPreferences.getInstance();
@@ -400,7 +416,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(
       'surah_${_currentSurahNumber}_position',
-      _player.position.inSeconds,
+      _player.position.inSeconds ?? 0,
     );
     if (_selectedReciter != null) {
       await prefs.setInt('last_reciter_id', _selectedReciter!.id);
@@ -702,7 +718,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     _reportListeningActivity();
     _trackingTimer?.cancel();
     _saveProgress();
-    _player.dispose();
+    // Don't dispose the player - it's global and should keep playing
     _surahNoAnimationController.dispose();
     _defaultButtonAnimController.dispose();
     super.dispose();
@@ -946,6 +962,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
             ),
           ),
           const SizedBox(height: 12),
+          // Primary surah name (Arabic when ar, English when en)
           Text(
             isArabic ? _currentSurahNameArabic : _currentSurahName,
             style: TextStyle(
@@ -955,15 +972,13 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
               color: isDark ? Colors.white : Colors.black,
             ),
           ),
+          const SizedBox(height: 4),
+          // Secondary surah name (English when ar, Arabic when en)
           Text(
-            isArabic
-                ? _currentSurahNameArabic
-                : _currentSurahTitleEn.isNotEmpty
-                ? _currentSurahTitleEn
-                : _currentSurahName,
+            isArabic ? _currentSurahName : _currentSurahNameArabic,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : 'Amiri',
+              fontFamily: isArabic ? null : 'Amiri',
               fontSize: 18,
               color: const Color(0xFF059669),
             ),
@@ -1183,7 +1198,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
             ),
             onPressed: () => _player.seek(
               Duration(
-                seconds: (_player.position.inSeconds - 5).clamp(0, 99999),
+                seconds: ((_player.position.inSeconds ?? 0) - 5).clamp(0, 99999),
               ),
             ),
           ),
@@ -1206,7 +1221,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                 ],
               ),
               child: Icon(
-                _player.playing
+                _player.playing == true
                     ? Icons.pause_rounded
                     : Icons.play_arrow_rounded,
                 color: Colors.white,
@@ -1232,7 +1247,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
               ],
             ),
             onPressed: () =>
-                _player.seek(Duration(seconds: _player.position.inSeconds + 5)),
+                _player.seek(Duration(seconds: (_player.position.inSeconds ?? 0) + 5)),
           ),
           const Gap(24),
 

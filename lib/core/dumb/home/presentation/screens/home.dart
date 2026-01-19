@@ -1,8 +1,10 @@
 import 'dart:developer';
 
 import 'package:easy_localization/easy_localization.dart';
+import 'package:furqan/core/utils/responsive_ui.dart' hide Gap;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:gap/gap.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
@@ -50,19 +52,32 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
     final email = prefs.email;
 
     // Determine which name to use based on locale
-    final locale = Intl.getCurrentLocale();
-    final isArabic = locale.startsWith('ar');
+    final locale = LocaleCubit(prefs).getLanguageName();
+    log("zebby, $locale");
+    final isArabic = locale.startsWith('العربية');
 
     // Use Arabic name if in Arabic locale and it exists, otherwise use English name
+    // Priority: locale-specific name -> other locale name -> fallback
     String? displayName;
-    if (isArabic && nameAr != null && nameAr.isNotEmpty) {
-      displayName = nameAr;
-    } else if (nameEn != null && nameEn.isNotEmpty) {
-      displayName = nameEn;
-    } else if (nameAr != null && nameAr.isNotEmpty) {
-      displayName = nameAr;
+    log("zebby");
+    if (isArabic) {
+      // Arabic locale priority
+      if (nameAr != null && nameAr.isNotEmpty) {
+        displayName = nameAr;
+      } else if (nameEn != null && nameEn.isNotEmpty) {
+        displayName = nameEn;
+      } else {
+        displayName = prefs.name; // Fallback to old name if exists
+      }
     } else {
-      displayName = prefs.name; // Fallback to old name if exists
+      // English locale priority
+      if (nameEn != null && nameEn.isNotEmpty) {
+        displayName = nameEn;
+      } else if (nameAr != null && nameAr.isNotEmpty) {
+        displayName = nameAr;
+      } else {
+        displayName = prefs.name; // Fallback to old name if exists
+      }
     }
 
     log("my name $displayName");
@@ -80,13 +95,8 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
   void initState() {
     super.initState();
     getUserData();
-
+    log("koko");
     _fetchPrayerTimes();
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
   }
 
   Future<void> _fetchPrayerTimes() async {
@@ -212,6 +222,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
 
   @override
   Widget build(BuildContext context) {
+    final responsive = Responsive(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
     final subTextColor = isDark ? Colors.blueGrey[400] : Colors.blueGrey[600];
@@ -234,7 +245,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                   backgroundColor: Colors.redAccent,
                   behavior: SnackBarBehavior.floating,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(responsive.radius(10)),
                   ),
                 ),
               );
@@ -247,41 +258,41 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
             if (state.error != null && state.userDailyProgress == null) {
               return Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(32.0),
+                  padding: EdgeInsets.all(responsive.sp(32)),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(24),
+                        padding: EdgeInsets.all(responsive.sp(24)),
                         decoration: BoxDecoration(
                           // ignore: deprecated_member_use
                           color: Colors.red.withValues(alpha: 0.1),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.error_outline_rounded,
-                          size: 64,
+                          size: responsive.iconSize(64),
                           color: Colors.redAccent,
                         ),
                       ),
-                      const Gap(24),
+                      Gap(responsive.sp(24)),
                       Text(
                         state.error!.tr(),
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 18,
+                          fontSize: responsive.fontSize(18),
                           fontWeight: FontWeight.w600,
                           // ignore: deprecated_member_use
                           color: textColor.withValues(alpha: 0.9),
                         ),
                       ),
-                      const Gap(12),
+                      Gap(responsive.sp(12)),
                       Text(
                         'errors_try_again'.tr(),
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 14, color: subTextColor),
+                        style: TextStyle(fontSize: responsive.fontSize(14), color: subTextColor),
                       ),
-                      const Gap(32),
+                      Gap(responsive.sp(32)),
                       ElevatedButton.icon(
                         onPressed: () {
                           context.read<HomeCubit>().loadHome();
@@ -292,12 +303,12 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF059669),
                           foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 32,
-                            vertical: 16,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: responsive.sp(32),
+                            vertical: responsive.sp(16),
                           ),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(responsive.radius(16)),
                           ),
                           elevation: 0,
                         ),
@@ -326,7 +337,12 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                 // 2. Content
                 SafeArea(
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(24, 24, 24, 120),
+                    padding: EdgeInsets.fromLTRB(
+                      responsive.sp(24),
+                      responsive.sp(24),
+                      responsive.sp(24),
+                      responsive.sp(120),
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -337,7 +353,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                           textColor: textColor,
                           subTextColor: subTextColor,
                         ),
-                        const SizedBox(height: 24),
+                        SizedBox(height: responsive.sp(24)),
 
                         // --- Week Days Row ---
                         WeekRow(
@@ -347,26 +363,26 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                           textColor: textColor,
                           subColor: subTextColor ?? Colors.red,
                         ),
-                        const SizedBox(height: 32),
+                        SizedBox(height: responsive.sp(32)),
 
                         // --- Stats Cards (With Corner Borders) ---
                         StatsCardsRow(
                           isDark: isDark,
                           context: context,
                           values: [
-                            progress.hassanat.toString(),
+                            progress.totalAyahsRead.toString(),
                             progress.totalSurahsRead.toString(),
                             progress.readingMinutes.toString(),
                           ],
                         ),
-                        const SizedBox(height: 32),
+                        SizedBox(height: responsive.sp(32)),
 
                         // --- Today's Challenges Preview ---
                         TodayChallengesPreview(
                           textColor: textColor,
                           onNavigateToChallenges: widget.onNavigateToChallenges,
                         ),
-                        const SizedBox(height: 16),
+                        SizedBox(height: responsive.sp(16)),
 
                         // --- Today's Challenges List ---
                         if (challenges.isEmpty)
@@ -377,7 +393,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                                   'errors_network'.tr(),
                                   style: TextStyle(color: subTextColor),
                                 ),
-                                const Gap(8),
+                                Gap(responsive.sp(8)),
                                 TextButton.icon(
                                   onPressed: () =>
                                       context.read<HomeCubit>().loadHome(),
@@ -396,7 +412,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                                 widget.onNavigateToChallenges,
                             dailyChallenges: challenges,
                           ),
-                        const SizedBox(height: 32),
+                        SizedBox(height: responsive.sp(32)),
 
                         // --- Streak Card ---
                         StreakCard(
@@ -409,17 +425,23 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                                   .progress
                                   ?.bestStreak ??
                               0,
+                          lastActivityDate:
+                              context
+                                  .watch<UserProgressCubit>()
+                                  .state
+                                  .progress
+                                  ?.lastActivityDate,
                         ),
-                        const SizedBox(height: 32),
+                        SizedBox(height: responsive.sp(32)),
 
                         // --- Quick Access Grid ---
                         GridView.count(
-                          crossAxisCount: 2,
+                          crossAxisCount: responsive.gridColumns(),
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
-                          mainAxisSpacing: 12,
-                          crossAxisSpacing: 12,
-                          childAspectRatio: 1.2,
+                          mainAxisSpacing: responsive.sp(12),
+                          crossAxisSpacing: responsive.sp(12),
+                          childAspectRatio: responsive.cardAspectRatio(),
                           children: quickAccessCards(
                             isDark,
                             context,

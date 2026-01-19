@@ -30,7 +30,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 3; // Incremented for merged columns
+  int get schemaVersion => 4; // Incremented for Quran search tables
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -113,6 +113,8 @@ class AppDatabase extends _$AppDatabase {
           SET duas_and_azkar = COALESCE(azkar_recited, 0) + COALESCE(duas_recited, 0)
         ''');
       }
+      // Note: Quran search tables (v4) are created dynamically in LocalSearchDataSource
+      // using raw SQL when first accessed, not through Drift migrations
     },
   );
 

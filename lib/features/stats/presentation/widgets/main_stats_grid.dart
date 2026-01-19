@@ -27,19 +27,19 @@ class MainStatsGrid extends StatelessWidget {
       childAspectRatio: (height > 0 && width > 0) ? (height / width) * .8 : 1.0,
       children: [
         StatsCard(
-          icon: '🌙',
-          value: localizeNumber(userProgress.totalHassanat, context),
-          label: 'stats_total_hassanat'.tr(),
+          icon: '📖',
+          value: localizeNumber(userProgress.totalAyahsRead, context),
+          label: 'stats_ayahs_read'.tr(),
           gradientColors: isDark
-              ? [const Color(0xFF78350F), const Color(0xFF9A3412)]
-              : [const Color(0xFFFEF3C7), const Color(0xFFFED7AA)],
-          textColor: isDark ? const Color(0xFFFCD34D) : const Color(0xFFB45309),
+              ? [const Color(0xFF14532D), const Color(0xFF166534)]
+              : [const Color(0xFFDCFCE7), const Color(0xFFBBF7D0)],
+          textColor: isDark ? const Color(0xFF4ADE80) : const Color(0xFF16A34A),
           labelColor: isDark
-              ? const Color(0xFFFBBF24)
-              : const Color(0xFFD97706),
+              ? const Color(0xFF22C55E)
+              : const Color(0xFF15803D),
           borderColor: isDark
-              ? const Color(0xFFB45309)
-              : const Color(0xFFFDE68A),
+              ? const Color(0xFF166534)
+              : const Color(0xFFBBF7D0),
           isDark: isDark,
         ),
         StatsCard(

@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import 'package:furqan/core/models/main_models/user_progress.dart';
 import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
 import 'package:furqan/core/services/achievement_engine.dart';
+import 'package:furqan/core/services/streak_service.dart';
 import '../databases/app_data_base.dart';
 import '../databases/daos/user_progress_dao.dart';
 import '../databases/daos/user_daily_progress_dao.dart';
@@ -13,6 +14,7 @@ class LocalUserProgressRepository implements UserProgressRepository {
   final UserDailyProgressDao _dailyProgressDao;
   final UserDailyChallengesDao _challengesDao;
   final AchievementEngine _achievementEngine;
+  final StreakService _streakService;
   final String _userId;
 
   LocalUserProgressRepository(
@@ -21,7 +23,7 @@ class LocalUserProgressRepository implements UserProgressRepository {
     this._challengesDao,
     this._achievementEngine,
     this._userId,
-  );
+  ) : _streakService = const StreakService();
 
   @override
   Future<UserProgress> getUserProgress() async {
@@ -43,23 +45,31 @@ class LocalUserProgressRepository implements UserProgressRepository {
       '🟡 Applying local activity: $activityType with payload: ${payload.toJson()}',
     );
     try {
+      // Track if this is a meaningful activity for streak
+      bool isMeaningfulActivity = false;
+
       switch (activityType) {
         case 'read_ayah':
           await _handleReadAyah(payload as ReadAyahPayload);
+          isMeaningfulActivity = true;
           break;
         case 'finish_surah':
           await _handleFinishSurah(payload as FinishSurahPayload);
+          isMeaningfulActivity = true;
           break;
         case 'zikr':
         case 'dhikr':
         case 'dua':
           await _handleDuasAndAzkar(payload as CountPayload);
+          isMeaningfulActivity = true;
           break;
         case 'reading_time':
           await _handleReadingTime(payload as ReadingTimePayload);
+          isMeaningfulActivity = true;
           break;
         case 'listening_time':
           await _handleListeningTime(payload as ListeningTimePayload);
+          isMeaningfulActivity = true;
           break;
         case 'read_quran':
         case 'prayer':
@@ -72,10 +82,17 @@ class LocalUserProgressRepository implements UserProgressRepository {
           // These are mainly manual activities from challenges
           final count = (payload as CountPayload).count;
           await _updateChallengeProgressByType(activityType, count);
+          isMeaningfulActivity = true;
           break;
         default:
           log('⚠️ Unknown activity type: $activityType');
       }
+
+      // Update streak if this was a meaningful activity
+      if (isMeaningfulActivity) {
+        await _updateStreakOnActivity();
+      }
+
       // Auto-check achievements whenever progress changes
       await _achievementEngine.autoCheckAchievements();
     } catch (e) {
@@ -84,8 +101,53 @@ class LocalUserProgressRepository implements UserProgressRepository {
     }
   }
 
+  /// Updates the streak when a meaningful activity occurs.
+  Future<void> _updateStreakOnActivity() async {
+    try {
+      final progress = await _userProgressDao.getOrCreateProgress(_userId);
+      
+      // Convert lastActivityDate from Unix timestamp to DateTime
+      final lastActiveDate = progress.lastActivityDate != null
+          ? DateTime.fromMillisecondsSinceEpoch(progress.lastActivityDate! * 1000)
+          : null;
+
+      final result = _streakService.calculateStreakOnActivity(
+        currentStreak: progress.currentStreak,
+        bestStreak: progress.bestStreak,
+        lastActiveDate: lastActiveDate,
+      );
+
+      if (result.wasUpdated) {
+        log('🔥 [Streak] Updating streak: ${progress.currentStreak} → ${result.currentStreak}');
+        
+        // Update longestStreak if new best
+        final newLongestStreak = result.bestStreak > progress.longestStreak
+            ? result.bestStreak
+            : progress.longestStreak;
+
+        // Convert DateTime to Unix timestamp (seconds)
+        final lastActivityTimestamp = result.lastActiveDate != null
+            ? result.lastActiveDate!.millisecondsSinceEpoch ~/ 1000
+            : null;
+
+        await _userProgressDao.updateProgress(
+          _userId,
+          UserProgressTableCompanion(
+            currentStreak: Value(result.currentStreak),
+            bestStreak: Value(result.bestStreak),
+            longestStreak: Value(newLongestStreak),
+            lastActivityDate: Value(lastActivityTimestamp),
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
+      }
+    } catch (e) {
+      log('🔴 Error updating streak: $e');
+      // Don't rethrow - streak failure shouldn't break activity tracking
+    }
+  }
+
   Future<void> _handleReadAyah(ReadAyahPayload p) async {
-    final hassanat = p.lettersCount * 10;
     final surahId = p.surahId.toString();
 
     // 1. Update Cumulative Progress
@@ -106,7 +168,6 @@ class LocalUserProgressRepository implements UserProgressRepository {
     await _userProgressDao.updateProgress(
       _userId,
       UserProgressTableCompanion(
-        totalHassanat: Value(progress.totalHassanat + hassanat),
         ayahsRead: Value(currentAyahs),
         totalAyahsRead: Value(progress.totalAyahsRead + 1),
         surahsReadIds: Value(currentSurahs),
@@ -131,7 +192,6 @@ class LocalUserProgressRepository implements UserProgressRepository {
     await _dailyProgressDao.updateTodayProgress(
       _userId,
       UserDailyProgressTableCompanion(
-        totalHassanat: Value(daily.totalHassanat + hassanat),
         ayahsRead: Value(currentDailyAyahs),
         surahsReadIds: Value(currentDailySurahs),
         updatedAt: Value(DateTime.now()),
@@ -309,7 +369,6 @@ class LocalUserProgressRepository implements UserProgressRepository {
     await _userProgressDao.updateProgress(
       _userId,
       UserProgressTableCompanion(
-        totalHassanat: Value(progress.totalHassanat + reward),
         challengesCompleted: Value(progress.challengesCompleted + 1),
       ),
     );
@@ -323,7 +382,6 @@ class LocalUserProgressRepository implements UserProgressRepository {
     await _dailyProgressDao.updateTodayProgress(
       _userId,
       UserDailyProgressTableCompanion(
-        totalHassanat: Value(daily.totalHassanat + reward),
         dailyChallengesCompleted: Value(daily.dailyChallengesCompleted + 1),
         completedChallengesIds: Value(completedChallenges),
       ),
@@ -333,7 +391,6 @@ class LocalUserProgressRepository implements UserProgressRepository {
   UserProgress _mapEntryToUserProgress(UserProgressEntry entry) {
     return UserProgress(
       userId: entry.userId,
-      totalHassanat: entry.totalHassanat,
       ayahsRead: entry.ayahsRead,
       surahsReadIds: entry.surahsReadIds,
       surahsListenedIds: entry.surahsListenedIds,
@@ -346,6 +403,9 @@ class LocalUserProgressRepository implements UserProgressRepository {
       likedAyahs: entry.likedAyahs,
       createdAt: entry.createdAt,
       updatedAt: entry.updatedAt,
+      lastActivityDate: entry.lastActivityDate != null
+          ? DateTime.fromMillisecondsSinceEpoch(entry.lastActivityDate! * 1000)
+          : null,
     );
   }
 

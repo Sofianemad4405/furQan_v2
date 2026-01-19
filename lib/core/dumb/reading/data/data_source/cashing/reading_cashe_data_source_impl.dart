@@ -9,8 +9,10 @@ class ReadingCacheDataSourceImpl implements ReadingCacheDataSource {
   ReadingCacheDataSourceImpl(this.cacheDir);
 
   String _filePath(String surahIndex, int verseNumber) {
-    final surahFormatted = int.parse(surahIndex).toString().padLeft(3, '0');
-    return '${cacheDir.path}/s${surahFormatted}_v$verseNumber.mp3';
+    // surahIndex can be either pure number (e.g., "001") or reciter-prefixed (e.g., "reciter_001")
+    // Keep the format for proper caching per reciter
+    final sanitizedIndex = surahIndex.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+    return '${cacheDir.path}/s${sanitizedIndex}_v$verseNumber.mp3';
   }
 
   @override
@@ -62,16 +64,28 @@ class ReadingCacheDataSourceImpl implements ReadingCacheDataSource {
     for (final file in files) {
       if (file is File && file.path.endsWith('.mp3')) {
         final fileName = file.path.split('/').last;
-        // Expected format: s001_v1.mp3
-        final regex = RegExp(r'^s(\d+)_v(\d+)\.mp3$');
-        final match = regex.firstMatch(fileName);
+        // Expected formats: 
+        // - Simple: s001_v1.mp3 or s1_v1.mp3
+        // - With reciter: sreciter-id_001_v1.mp3
+        
+        // Try simple format first: s{surahIndex}_v{verseNumber}.mp3
+        final simpleRegex = RegExp(r'^s(\d+)_v(\d+)\.mp3$');
+        var match = simpleRegex.firstMatch(fileName);
 
         if (match != null) {
-          final surahIndex = int.parse(
-            match.group(1)!,
-          ).toString(); // Canonicalize "001" to "1"
+          final surahIndex = match.group(1)!;
           final verseNumber = int.parse(match.group(2)!);
           cached.add((surahIndex: surahIndex, verseNumber: verseNumber));
+        } else {
+          // Try reciter-prefixed format: s{reciterId}_{surahIndex}_v{verseNumber}.mp3
+          final reciterRegex = RegExp(r'^s([a-zA-Z0-9_-]+)_(\d+)_v(\d+)\.mp3$');
+          match = reciterRegex.firstMatch(fileName);
+          
+          if (match != null) {
+            final surahIndex = match.group(2)!;
+            final verseNumber = int.parse(match.group(3)!);
+            cached.add((surahIndex: surahIndex, verseNumber: verseNumber));
+          }
         }
       }
     }

@@ -1,5 +1,13 @@
 {
     "deno.enable": true,
     "java.configuration.updateBuildConfiguration": "automatic",
-    "git.ignoreLimitWarning": true
+    "git.ignoreLimitWarning": true,
+    "editor.fontFamily": "JetBrains Mono",
+    "editor.fontLigatures": false,
+    "editor.fontSize": 14,
+    "editor.lineHeight": 1.6,
+    "editor.smoothScrolling": true,
+    "editor.mouseWheelScrollSensitivity": 10,
+    "editor.fastScrollSensitivity": 20,
+    "editor.cursorSmoothCaretAnimation": "on"
 }

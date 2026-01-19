@@ -62,7 +62,7 @@ class ReadingRepoImpl implements ReadingRepo {
       surahNo,
       ayahNo,
     );
-    return verseTafsir.toEntity();
+    return verseTafsir;
   }
 
   @override
@@ -73,13 +73,7 @@ class ReadingRepoImpl implements ReadingRepo {
       log(
         "✅ ReadingRepo: Data source returned ${tafsirProviders.length} tafsir providers",
       );
-
-      final entities = tafsirProviders
-          .map((tafsirProvider) => tafsirProvider.toEntity())
-          .toList();
-
-      log("✅ ReadingRepo: Converted to ${entities.length} entities");
-      return entities;
+      return tafsirProviders;
     } catch (e) {
       log("❌ ReadingRepo: Error in getTafsirProviders: ${e.toString()}");
       log("❌ ReadingRepo: Error type: ${e.runtimeType}");

@@ -11,12 +11,14 @@ class SearchResultCard extends StatefulWidget {
   final SearchAyah ayah;
   final bool isDark;
   final VoidCallback onTap;
+  final String? searchQuery;
 
   const SearchResultCard({
     super.key,
     required this.ayah,
     required this.isDark,
     required this.onTap,
+    this.searchQuery,
   });
 
   @override
@@ -98,6 +100,58 @@ class _SearchResultCardState extends State<SearchResultCard> {
         }
       }
     }
+  }
+
+  /// Builds a RichText widget with the search query highlighted
+  Widget _buildHighlightedText(String text, TextStyle baseStyle) {
+    final query = widget.searchQuery;
+    if (query == null || query.isEmpty) {
+      return Text(
+        text,
+        textAlign: TextAlign.right,
+        textDirection: ui.TextDirection.rtl,
+        style: baseStyle,
+      );
+    }
+
+    final List<TextSpan> spans = [];
+    final lowerText = text.toLowerCase();
+    final lowerQuery = query.toLowerCase();
+    int start = 0;
+
+    while (true) {
+      final index = lowerText.indexOf(lowerQuery, start);
+      if (index == -1) {
+        // Add remaining text
+        if (start < text.length) {
+          spans.add(TextSpan(text: text.substring(start), style: baseStyle));
+        }
+        break;
+      }
+
+      // Add text before match
+      if (index > start) {
+        spans.add(TextSpan(text: text.substring(start, index), style: baseStyle));
+      }
+
+      // Add highlighted match
+      spans.add(TextSpan(
+        text: text.substring(index, index + query.length),
+        style: baseStyle.copyWith(
+          backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.3),
+          color: widget.isDark ? Colors.white : Colors.black,
+          fontWeight: FontWeight.bold,
+        ),
+      ));
+
+      start = index + query.length;
+    }
+
+    return RichText(
+      textAlign: TextAlign.right,
+      textDirection: ui.TextDirection.rtl,
+      text: TextSpan(children: spans),
+    );
   }
 
   @override
@@ -288,11 +342,9 @@ class _SearchResultCardState extends State<SearchResultCard> {
                         : const Color(0xFF10B981).withValues(alpha: 0.1),
                   ),
                 ),
-                child: Text(
+                child: _buildHighlightedText(
                   widget.ayah.text,
-                  textAlign: TextAlign.right,
-                  textDirection: ui.TextDirection.rtl,
-                  style: TextStyle(
+                  TextStyle(
                     fontFamily: 'Amiri',
                     fontSize: 22,
                     height: 2.0,

@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:furqan/core/dumb/azkar&duaas/presentation/screens/azkar_navigator.dart';
-import 'package:furqan/core/dumb/duaas_and_azkar.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/features/home/presentation/models/main_challenges.dart';
-import 'package:furqan/features/home/presentation/screens/duaas/duaas_screen.dart';
-import 'package:furqan/features/home/presentation/screens/prayer_times/presentation/screens/prayer_times_screen.dart';
 import 'package:furqan/features/home/presentation/widgets/custom_container.dart';
 
 class MainChallengesGridView extends StatelessWidget {

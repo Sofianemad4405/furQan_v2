@@ -27,7 +27,7 @@ class EditProfileView extends StatefulWidget {
     required this.userEmail,
     required this.userBio,
     required this.streak,
-    required this.hasanat,
+    required this.ayahs,
     required this.surahs,
   });
 
@@ -43,7 +43,7 @@ class EditProfileView extends StatefulWidget {
   final String? userEmail;
   final String? userBio;
   final int streak;
-  final int hasanat;
+  final int ayahs;
   final int surahs;
 
   @override
@@ -334,10 +334,10 @@ class _EditProfileViewState extends State<EditProfileView>
                     children: [
                       Expanded(
                         child: EditStat(
-                          icon: Icons.star_rounded,
-                          value: localizeNumber(widget.hasanat, context),
-                          label: "stats_hasanat".tr(),
-                          color: Colors.amber,
+                          icon: Icons.menu_book_rounded,
+                          value: localizeNumber(widget.ayahs, context),
+                          label: "stats_ayahs_read".tr(),
+                          color: Colors.green,
                           isDark: widget.isDark,
                           bgColor: widget.cardColor,
                         ),

@@ -30,12 +30,14 @@ class AyahCard extends StatefulWidget {
     required this.verseNumber,
     required this.player,
     required this.surahIndex,
+    this.localizedSurahName,
   });
   final int verseNumber;
   final Function()? openSheet;
   final Function()? toggleAyahToLikes;
   final AudioPlayer player;
   final int surahIndex;
+  final String? localizedSurahName;
 
   @override
   State<AyahCard> createState() => _AyahCardState();
@@ -95,9 +97,13 @@ class _AyahCardState extends State<AyahCard> {
       final verse = cubit.state.surah!.verses[verseIndex];
       // Use the verse's actual verseNumber for audio file lookup
       final audioVerseNumber = verse.verseNumber;
+      
+      // Include reciter ID in cache key
+      final reciterId = cubit.state.currentReciterId;
+      final cacheKey = '${reciterId}_${cubit.state.surah!.index}';
 
       final isCached = await cacheDataSource.isVerseCached(
-        surahIndex: cubit.state.surah!.index,
+        surahIndex: cacheKey,
         verseNumber: audioVerseNumber,
       );
 
@@ -345,7 +351,9 @@ class _AyahCardState extends State<AyahCard> {
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFD4AF37).withValues(alpha: 0.2),
+                            color: const Color(
+                              0xFFD4AF37,
+                            ).withValues(alpha: 0.2),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
@@ -927,7 +935,9 @@ class _AyahCardState extends State<AyahCard> {
                 : Colors.white.withValues(alpha: 0.8),
             borderRadius: BorderRadius.circular(32),
             border: Border.all(
-              color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.white,
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.1)
+                  : Colors.white,
             ),
             boxShadow: [
               BoxShadow(
@@ -961,7 +971,7 @@ class _AyahCardState extends State<AyahCard> {
                           child: Row(
                             children: [
                               Text(
-                                surah.name,
+                                widget.localizedSurahName ?? surah.name,
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   color: isDark
@@ -1039,7 +1049,9 @@ class _AyahCardState extends State<AyahCard> {
                             height: 42,
                             decoration: BoxDecoration(
                               color: _isDownloaded
-                                  ? const Color(0xFF10B981).withValues(alpha: 0.2)
+                                  ? const Color(
+                                      0xFF10B981,
+                                    ).withValues(alpha: 0.2)
                                   : (isDark
                                         ? Colors.white.withValues(alpha: 0.1)
                                         : Colors.grey.shade200),
@@ -1080,57 +1092,47 @@ class _AyahCardState extends State<AyahCard> {
                           behavior: HitTestBehavior.opaque,
                           onTap: () async {
                             // Use the verse's canonical verseNumber for audio file lookup
-                            // verse.verseNumber is the actual verse number from JSON (verse_0, verse_1, etc.)
                             final audioVerseNumber = verse.verseNumber;
-                            log(
-                              "🎵 Play button tapped! Display verse: ${widget.verseNumber}, audio verse: $audioVerseNumber, verse.verseNumber: ${verse.verseNumber}",
-                            );
 
                             // Get audio from cubit using the canonical verseNumber
                             final verseAudio = await context
                                 .read<ReadingCubit>()
                                 .getVerseAudio(surah.index, audioVerseNumber);
 
-                            log("🎵 Got verseAudio: $verseAudio");
-
                             if (verseAudio == null || verseAudio.path.isEmpty) {
                               log("No audio available for this verse");
                               return;
                             }
 
-                            final processingState =
-                                widget.player.processingState;
-                            log(
-                              "🎵 Audio path: ${verseAudio.path}, processingState: $processingState",
-                            );
+                            // Use tag to identify the current source
+                            final myTag =
+                                'verse_${surah.index}_$audioVerseNumber';
+                            final currentSource = widget.player.audioSource;
+                            final currentTag = currentSource is UriAudioSource
+                                ? currentSource.tag
+                                : null;
 
-                            if (widget.player.playing) {
-                              // Pause the audio
-                              await widget.player.pause();
-                            } else if (processingState ==
-                                    ProcessingState.completed ||
-                                processingState == ProcessingState.idle) {
-                              // Audio completed or not loaded yet - need to load the file
-                              try {
-                                log("🎵 Loading audio file...");
-                                await widget.player.setFilePath(
-                                  verseAudio.path,
-                                );
-                                log("🎵 Playing audio...");
-                                await widget.player.play();
-                              } catch (e) {
-                                log(
-                                  "Error playing audio: ${e.toString()} ${e.runtimeType}",
-                                );
-                              }
+                            // If different verse is loaded, load this one
+                            if (currentTag != myTag) {
+                              log("🎵 Loading audio for $myTag");
+                              await widget.player.setAudioSource(
+                                AudioSource.uri(
+                                  Uri.file(verseAudio.path),
+                                  tag: myTag,
+                                ),
+                              );
+                              await widget.player.play();
                             } else {
-                              // Audio is paused - just resume
-                              try {
+                              // Same verse loaded - toggle play/pause
+                              final state = widget.player.playerState;
+                              if (state.processingState ==
+                                  ProcessingState.completed) {
+                                await widget.player.seek(Duration.zero);
                                 await widget.player.play();
-                              } catch (e) {
-                                log(
-                                  "Error resuming audio: ${e.toString()} ${e.runtimeType}",
-                                );
+                              } else if (widget.player.playing) {
+                                await widget.player.pause();
+                              } else {
+                                await widget.player.play();
                               }
                             }
                           },
@@ -1418,7 +1420,9 @@ class _TafsirProviderCardState extends State<_TafsirProviderCard> {
                               : Colors.white,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: const Color(0xFFD4AF37).withValues(alpha: 0.2),
+                            color: const Color(
+                              0xFFD4AF37,
+                            ).withValues(alpha: 0.2),
                           ),
                         ),
                         child: Text(

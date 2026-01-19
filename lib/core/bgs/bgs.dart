@@ -12,19 +12,36 @@ class AnimatedBackground extends StatefulWidget {
   State<AnimatedBackground> createState() => _AnimatedBackgroundState();
 }
 
-class _AnimatedBackgroundState extends State<AnimatedBackground> {
+class _AnimatedBackgroundState extends State<AnimatedBackground>
+    with TickerProviderStateMixin {
   late bool _animationsEnabled;
+  late bool _decorationsEnabled;
+  late AnimationController _patternController;
 
   @override
   void initState() {
     super.initState();
     _animationsEnabled = Prefs.animationsNotifier.value;
+    _decorationsEnabled = Prefs.decorationsNotifier.value;
     Prefs.animationsNotifier.addListener(_onAnimationToggle);
+    Prefs.decorationsNotifier.addListener(_onDecorationsToggle);
+
+    // Pattern rotation controller
+    _patternController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 120),
+    );
+
+    if (_animationsEnabled && _decorationsEnabled) {
+      _patternController.repeat();
+    }
   }
 
   @override
   void dispose() {
     Prefs.animationsNotifier.removeListener(_onAnimationToggle);
+    Prefs.decorationsNotifier.removeListener(_onDecorationsToggle);
+    _patternController.dispose();
     super.dispose();
   }
 
@@ -32,6 +49,24 @@ class _AnimatedBackgroundState extends State<AnimatedBackground> {
     if (mounted) {
       setState(() {
         _animationsEnabled = Prefs.animationsNotifier.value;
+        if (_animationsEnabled && _decorationsEnabled) {
+          _patternController.repeat();
+        } else {
+          _patternController.stop();
+        }
+      });
+    }
+  }
+
+  void _onDecorationsToggle() {
+    if (mounted) {
+      setState(() {
+        _decorationsEnabled = Prefs.decorationsNotifier.value;
+        if (_animationsEnabled && _decorationsEnabled) {
+          _patternController.repeat();
+        } else {
+          _patternController.stop();
+        }
       });
     }
   }
@@ -39,20 +74,197 @@ class _AnimatedBackgroundState extends State<AnimatedBackground> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return AnimatedSwitcher(
-      key: ValueKey('$isDark-$_animationsEnabled'),
-      duration: const Duration(milliseconds: 300),
-      child: isDark
-          ? _ShootingStars(
-              key: ValueKey(_animationsEnabled),
-              animate: _animationsEnabled,
-            )
-          : _FloatingParticles(
-              key: ValueKey(_animationsEnabled),
-              animate: _animationsEnabled,
-            ),
+    return Stack(
+      children: [
+        // Base animated background
+        AnimatedSwitcher(
+          key: ValueKey('$isDark-$_animationsEnabled'),
+          duration: const Duration(milliseconds: 300),
+          child: isDark
+              ? _ShootingStars(
+                  key: ValueKey(_animationsEnabled),
+                  animate: _animationsEnabled,
+                )
+              : _FloatingParticles(
+                  key: ValueKey(_animationsEnabled),
+                  animate: _animationsEnabled,
+                ),
+        ),
+        // Islamic pattern overlay (only if decorations enabled)
+        if (_decorationsEnabled)
+          AnimatedBuilder(
+            animation: _patternController,
+            builder: (context, child) {
+              return Opacity(
+                opacity: 0.04,
+                child: Transform.rotate(
+                  angle: _animationsEnabled
+                      ? _patternController.value * 2 * math.pi * 0.02
+                      : 0,
+                  child: CustomPaint(
+                    size: MediaQuery.of(context).size,
+                    painter: _IslamicPatternPainter(
+                      color: isDark
+                          ? const Color(0xFF10B981)
+                          : const Color(0xFF047857),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        // Subtle corner decorations (only if decorations enabled)
+        if (_decorationsEnabled) _buildCornerDecorations(isDark),
+      ],
     );
   }
+
+  Widget _buildCornerDecorations(bool isDark) {
+    final color = isDark
+        ? const Color(0xFF10B981).withValues(alpha: 0.08)
+        : const Color(0xFF047857).withValues(alpha: 0.06);
+
+    return Stack(
+      children: [
+        // Top-left decoration
+        Positioned(
+          top: -50,
+          left: -50,
+          child: Container(
+            width: 200,
+            height: 200,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: color, width: 1),
+            ),
+          ),
+        ),
+        Positioned(
+          top: -30,
+          left: -30,
+          child: Container(
+            width: 160,
+            height: 160,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: color, width: 0.5),
+            ),
+          ),
+        ),
+        // Bottom-right decoration
+        Positioned(
+          bottom: -60,
+          right: -60,
+          child: Container(
+            width: 220,
+            height: 220,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: color, width: 1),
+            ),
+          ),
+        ),
+        Positioned(
+          bottom: -40,
+          right: -40,
+          child: Container(
+            width: 180,
+            height: 180,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: color, width: 0.5),
+            ),
+          ),
+        ),
+        // Top-right small star
+        Positioned(
+          top: 100,
+          right: 30,
+          child: Icon(
+            Icons.star,
+            size: 8,
+            color: isDark
+                ? const Color(0xFFD4AF37).withValues(alpha: 0.15)
+                : const Color(0xFFD4AF37).withValues(alpha: 0.1),
+          ),
+        ),
+        // Bottom-left small star
+        Positioned(
+          bottom: 150,
+          left: 40,
+          child: Icon(
+            Icons.star,
+            size: 6,
+            color: isDark
+                ? const Color(0xFFD4AF37).withValues(alpha: 0.12)
+                : const Color(0xFFD4AF37).withValues(alpha: 0.08),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Custom painter for subtle Islamic geometric pattern
+class _IslamicPatternPainter extends CustomPainter {
+  final Color color;
+
+  _IslamicPatternPainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.5;
+
+    const cellSize = 80.0;
+    final cols = (size.width / cellSize).ceil() + 1;
+    final rows = (size.height / cellSize).ceil() + 1;
+
+    for (int i = -1; i < cols; i++) {
+      for (int j = -1; j < rows; j++) {
+        final cx = i * cellSize + cellSize / 2;
+        final cy = j * cellSize + cellSize / 2;
+
+        // Draw 8-pointed star pattern
+        _drawEightPointStar(canvas, Offset(cx, cy), cellSize * 0.35, paint);
+      }
+    }
+  }
+
+  void _drawEightPointStar(
+      Canvas canvas, Offset center, double radius, Paint paint) {
+    final path = Path();
+
+    for (int i = 0; i < 8; i++) {
+      final angle = (i * math.pi / 4) - math.pi / 2;
+      final nextAngle = ((i + 1) * math.pi / 4) - math.pi / 2;
+
+      final outerX = center.dx + radius * math.cos(angle);
+      final outerY = center.dy + radius * math.sin(angle);
+
+      final innerRadius = radius * 0.4;
+      final midAngle = angle + math.pi / 8;
+      final innerX = center.dx + innerRadius * math.cos(midAngle);
+      final innerY = center.dy + innerRadius * math.sin(midAngle);
+
+      final nextOuterX = center.dx + radius * math.cos(nextAngle);
+      final nextOuterY = center.dy + radius * math.sin(nextAngle);
+
+      if (i == 0) {
+        path.moveTo(outerX, outerY);
+      }
+      path.lineTo(innerX, innerY);
+      path.lineTo(nextOuterX, nextOuterY);
+    }
+    path.close();
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 // --- Dark Mode: Shooting Stars ---

@@ -6,6 +6,7 @@ import 'package:furqan/core/dumb/azkar&duaas/domain/entities/azkar_category_enti
 import 'package:furqan/core/dumb/azkar&duaas/presentation/cubit/azkar_cubit.dart';
 import 'package:furqan/core/dumb/azkar&duaas/presentation/cubit/azkar_state.dart';
 import 'package:furqan/core/dumb/azkar&duaas/presentation/widgets/azkar_theme.dart';
+import 'package:furqan/core/utils/responsive_ui.dart';
 
 /// Screen displaying all azkar categories in a grid layout
 class AzkarCategoriesScreen extends StatefulWidget {
@@ -123,12 +124,13 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final responsive = Responsive(context);
 
     return SafeArea(
       child: Column(
         children: [
-          _buildHeader(context, isDark),
-          _buildSearchBar(isDark),
+          _buildHeader(context, isDark, responsive),
+          _buildSearchBar(isDark, responsive),
           Expanded(
             child: BlocBuilder<AzkarCubit, AzkarState>(
               builder: (context, state) {
@@ -143,13 +145,13 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
                     state.categories,
                   );
                   if (filteredCategories.isEmpty) {
-                    return _buildEmptySearchState(isDark);
+                    return _buildEmptySearchState(isDark, responsive);
                   }
-                  return _buildCategoriesGrid(filteredCategories);
+                  return _buildCategoriesGrid(filteredCategories, responsive);
                 }
 
                 if (state is AzkarError) {
-                  return _buildErrorWidget(state.message);
+                  return _buildErrorWidget(state.message, responsive);
                 }
 
                 return const SizedBox.shrink();
@@ -170,31 +172,36 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
     }).toList();
   }
 
-  Widget _buildHeader(BuildContext context, bool isDark) {
+  Widget _buildHeader(BuildContext context, bool isDark, Responsive responsive) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+      padding: EdgeInsets.fromLTRB(
+        responsive.sp(20),
+        responsive.sp(16),
+        responsive.sp(20),
+        responsive.sp(8),
+      ),
       child: Row(
         children: [
           if (widget.onBack != null) ...[
             GestureDetector(
               onTap: widget.onBack,
               child: Container(
-                width: 40,
-                height: 40,
+                width: responsive.sp(40),
+                height: responsive.sp(40),
                 decoration: BoxDecoration(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.1)
                       : Colors.black.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(responsive.radius(12)),
                 ),
                 child: Icon(
                   Icons.arrow_back,
                   color: isDark ? Colors.white : Colors.black87,
-                  size: 20,
+                  size: responsive.iconSize(20),
                 ),
               ),
             ),
-            const SizedBox(width: 16),
+            SizedBox(width: responsive.sp(16)),
           ],
           Expanded(
             child: Column(
@@ -203,7 +210,7 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
                 Text(
                   'azkar_title'.tr(),
                   style: AzkarTheme.mainFont.copyWith(
-                    fontSize: 24,
+                    fontSize: responsive.fontSize(24),
                     fontWeight: FontWeight.bold,
                     color: isDark ? Colors.white : Colors.black87,
                   ),
@@ -211,7 +218,7 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
                 Text(
                   'azkar_source'.tr(),
                   style: AzkarTheme.mainFont.copyWith(
-                    fontSize: 12,
+                    fontSize: responsive.fontSize(12),
                     color: AzkarTheme.textSec,
                   ),
                 ),
@@ -223,16 +230,21 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
     );
   }
 
-  Widget _buildSearchBar(bool isDark) {
+  Widget _buildSearchBar(bool isDark, Responsive responsive) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+      padding: EdgeInsets.fromLTRB(
+        responsive.sp(20),
+        responsive.sp(8),
+        responsive.sp(20),
+        responsive.sp(16),
+      ),
       child: Container(
-        height: 48,
+        height: responsive.sp(48),
         decoration: BoxDecoration(
           color: isDark
               ? Colors.white.withValues(alpha: 0.08)
               : Colors.black.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(responsive.radius(14)),
           border: Border.all(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.1)
@@ -244,32 +256,32 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
           onChanged: (value) => setState(() => _searchQuery = value),
           style: AzkarTheme.mainFont.copyWith(
             color: isDark ? Colors.white : Colors.black87,
-            fontSize: 14,
+            fontSize: responsive.fontSize(14),
           ),
           decoration: InputDecoration(
             hintText: 'azkar_search'.tr(),
             hintStyle: AzkarTheme.mainFont.copyWith(
               color: AzkarTheme.textSec,
-              fontSize: 14,
+              fontSize: responsive.fontSize(14),
             ),
-            prefixIcon: Icon(Icons.search, color: AzkarTheme.textSec, size: 20),
+            prefixIcon: Icon(Icons.search, color: AzkarTheme.textSec, size: responsive.iconSize(20)),
             suffixIcon: _searchQuery.isNotEmpty
                 ? GestureDetector(
                     onTap: () {
                       _searchController.clear();
                       setState(() => _searchQuery = '');
                     },
-                    child: const Icon(
+                    child: Icon(
                       Icons.close,
                       color: AzkarTheme.textSec,
-                      size: 18,
+                      size: responsive.iconSize(18),
                     ),
                   )
                 : null,
             border: InputBorder.none,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 14,
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: responsive.sp(16),
+              vertical: responsive.sp(14),
             ),
           ),
         ),
@@ -277,30 +289,30 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
     );
   }
 
-  Widget _buildEmptySearchState(bool isDark) {
+  Widget _buildEmptySearchState(bool isDark, Responsive responsive) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
             Icons.search_off_rounded,
-            size: 64,
+            size: responsive.iconSize(64),
             color: AzkarTheme.textSec.withValues(alpha: 0.5),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: responsive.sp(16)),
           Text(
             'azkar_no_results'.tr(),
             style: AzkarTheme.mainFont.copyWith(
-              fontSize: 18,
+              fontSize: responsive.fontSize(18),
               fontWeight: FontWeight.w600,
               color: isDark ? Colors.white : Colors.black87,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: responsive.sp(8)),
           Text(
             'azkar_try_different_search'.tr(),
             style: AzkarTheme.mainFont.copyWith(
-              fontSize: 14,
+              fontSize: responsive.fontSize(14),
               color: AzkarTheme.textSec,
             ),
           ),
@@ -309,73 +321,67 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
     );
   }
 
-  Widget _buildCategoriesGrid(List<AzkarCategoryEntity> categories) {
+  Widget _buildCategoriesGrid(List<AzkarCategoryEntity> categories, Responsive responsive) {
     return GridView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
+      padding: EdgeInsets.fromLTRB(
+        responsive.sp(16),
+        0,
+        responsive.sp(16),
+        responsive.sp(100),
+      ),
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: responsive.gridColumns(mobile: 2, tablet: 3, desktop: 4),
+        crossAxisSpacing: responsive.sp(12),
+        mainAxisSpacing: responsive.sp(12),
         childAspectRatio: 1.0,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
       ),
       itemCount: categories.length,
       itemBuilder: (context, index) {
         final category = categories[index];
-        // Get icon, emoji, gradient based on category title
         final gradient = AzkarTheme.getGradientForCategory(category.title);
-        final emoji = AzkarTheme.getEmojiForCategory(category.title);
         final icon = AzkarTheme.getIconForCategory(category.title);
         final isCurrentlyPlaying = _playingIndex == index && _isPlaying;
 
-        debugPrint(
-          '📦 [AzkarCategories] Category ${category.title} audioUrl: ${category.audioUrl}',
-        );
-
-        return _CategoryCard(
+        return _CategoryGridCard(
           category: category,
           gradient: gradient,
-          emoji: emoji,
           icon: icon,
           isPlaying: isCurrentlyPlaying,
           playProgress: isCurrentlyPlaying ? _playProgress : 0.0,
           onTap: () => widget.onSelect(category),
-          onPlayTap: () {
-            debugPrint(
-              '🎯 [AzkarCategories] onPlayTap called for: ${category.title}',
-            );
-            _playAudio(index, category.audioUrl);
-          },
+          onPlayTap: () => _playAudio(index, category.audioUrl),
+          responsive: responsive,
         );
       },
     );
   }
 
-  Widget _buildErrorWidget(String message) {
+  Widget _buildErrorWidget(String message, Responsive responsive) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.error_outline, size: 48, color: Colors.red),
-          const SizedBox(height: 16),
+          Icon(Icons.error_outline, size: responsive.iconSize(48), color: Colors.red),
+          SizedBox(height: responsive.sp(16)),
           Text(
             'azkar_error_loading'.tr(),
             style: AzkarTheme.mainFont.copyWith(
-              fontSize: 16,
+              fontSize: responsive.fontSize(16),
               color: Theme.of(context).brightness == Brightness.dark
                   ? Colors.white
                   : Colors.black87,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: responsive.sp(8)),
           Text(
             message,
             style: AzkarTheme.mainFont.copyWith(
-              fontSize: 12,
+              fontSize: responsive.fontSize(12),
               color: Colors.grey,
             ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: responsive.sp(16)),
           ElevatedButton(
             onPressed: _loadCategories,
             style: ElevatedButton.styleFrom(
@@ -389,25 +395,25 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
   }
 }
 
-class _CategoryCard extends StatelessWidget {
+class _CategoryGridCard extends StatelessWidget {
   final AzkarCategoryEntity category;
   final List<Color> gradient;
-  final String emoji;
   final IconData icon;
   final bool isPlaying;
   final double playProgress;
   final VoidCallback onTap;
   final VoidCallback onPlayTap;
+  final Responsive responsive;
 
-  const _CategoryCard({
+  const _CategoryGridCard({
     required this.category,
     required this.gradient,
-    required this.emoji,
     required this.icon,
     required this.isPlaying,
     required this.playProgress,
     required this.onTap,
     required this.onPlayTap,
+    required this.responsive,
   });
 
   @override
@@ -417,152 +423,136 @@ class _CategoryCard extends StatelessWidget {
       child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(responsive.radius(20)),
           gradient: LinearGradient(
             colors: gradient,
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: gradient.first.withValues(alpha: 0.3),
+              blurRadius: responsive.sp(12),
+              offset: Offset(0, responsive.sp(4)),
+            ),
+          ],
         ),
         child: Stack(
           children: [
             // Background Icon
             Positioned(
-              right: -20,
-              bottom: -20,
+              right: responsive.sp(-15),
+              bottom: responsive.sp(-15),
               child: Icon(
                 icon,
-                size: 100,
-                color: Colors.white.withValues(alpha: 0.1),
+                size: responsive.iconSize(90),
+                color: Colors.white.withValues(alpha: 0.15),
               ),
             ),
 
             // Content
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(responsive.sp(16)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Top row: icon and play button
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Center(
-                          child: Icon(icon, size: 20, color: Colors.white),
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: onPlayTap,
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: isPlaying
-                                ? AzkarTheme.emerald
-                                : Colors.white.withValues(alpha: 0.25),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Icon(
-                            isPlaying ? Icons.pause : Icons.play_arrow,
-                            color: Colors.white,
-                            size: 20,
-                          ),
-                        ),
-                      ),
-                    ],
+                  // Icon Container
+                  Container(
+                    width: responsive.sp(48),
+                    height: responsive.sp(48),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.25),
+                      borderRadius: BorderRadius.circular(responsive.radius(14)),
+                    ),
+                    child: Center(
+                      child: Icon(icon, size: responsive.iconSize(26), color: Colors.white),
+                    ),
                   ),
-
                   const Spacer(),
 
                   // Title
                   Text(
                     category.title,
                     style: AzkarTheme.mainFont.copyWith(
-                      fontSize: 14,
+                      fontSize: responsive.fontSize(14),
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
-                      height: 1.3,
+                      height: 1.2,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
+                  SizedBox(height: responsive.sp(8)),
 
-                  const SizedBox(height: 8),
-
-                  // Status text with real progress
+                  // Bottom Row: Count & Play Button
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      // Item count indicator
-                      if (category.itemCount > 0) ...[
+                      if (category.itemCount > 0)
                         Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: responsive.sp(8),
+                            vertical: responsive.sp(4),
                           ),
                           decoration: BoxDecoration(
                             color: Colors.white.withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(responsive.radius(8)),
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.format_list_bulleted_rounded,
-                                size: 12,
-                                color: Colors.white.withValues(alpha: 0.9),
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                '${category.itemCount}',
-                                style: AzkarTheme.mainFont.copyWith(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.white.withValues(alpha: 0.9),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const Spacer(),
-                      ],
-                      if (isPlaying) ...[
-                        Expanded(
-                          child: Container(
-                            height: 3,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.3),
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                            child: FractionallySizedBox(
-                              alignment: Alignment.centerLeft,
-                              widthFactor: playProgress,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(2),
-                                ),
-                              ),
+                          child: Text(
+                            '${category.itemCount}',
+                            style: AzkarTheme.mainFont.copyWith(
+                              fontSize: responsive.fontSize(12),
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                      ],
-                      Text(
-                        isPlaying ? 'azkar_playing'.tr() : 'azkar_listen'.tr(),
-                        style: AzkarTheme.mainFont.copyWith(
-                          fontSize: 12,
-                          color: Colors.white.withValues(alpha: 0.8),
+                        )
+                      else
+                        const SizedBox.shrink(),
+
+                      // Play Button
+                      GestureDetector(
+                        onTap: onPlayTap,
+                        child: Container(
+                          width: responsive.sp(32),
+                          height: responsive.sp(32),
+                          decoration: BoxDecoration(
+                            color: isPlaying
+                                ? Colors.white
+                                : Colors.white.withValues(alpha: 0.25),
+                            borderRadius: BorderRadius.circular(responsive.radius(10)),
+                          ),
+                          child: Icon(
+                            isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                            color: isPlaying ? gradient.first : Colors.white,
+                            size: responsive.iconSize(18),
+                          ),
                         ),
                       ),
                     ],
                   ),
+
+                  // Playing progress bar
+                  if (isPlaying) ...[
+                    SizedBox(height: responsive.sp(8)),
+                    Container(
+                      height: responsive.sp(3),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.3),
+                        borderRadius: BorderRadius.circular(responsive.radius(2)),
+                      ),
+                      child: FractionallySizedBox(
+                        alignment: Alignment.centerLeft,
+                        widthFactor: playProgress,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(responsive.radius(2)),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

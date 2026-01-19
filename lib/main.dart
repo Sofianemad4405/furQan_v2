@@ -6,6 +6,7 @@ import 'package:furqan/app/furqan.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/services/notification_service.dart';
+import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_cubit.dart';
 import 'package:furqan/core/dumb/stats/presentation/cubit/stats_cubit.dart';
@@ -37,8 +38,9 @@ Future<void> main() async {
   await init();
   await setupLocator();
 
-  // Initialize animation notifier with stored preference value
+  // Initialize animation and decorations notifiers with stored preference values
   sl<Prefs>().initAnimationsNotifier();
+  sl<Prefs>().initDecorationsNotifier();
 
   // Initialize Notification Service
   final notificationService = NotificationService();
@@ -49,6 +51,7 @@ Future<void> main() async {
   await notificationService.scheduleDailyChallengeReminders();
 
   // Background initialization for Hadith database (will be handled by wrapper)
+  // Audio Service will be initialized lazily when needed
 
   runApp(
     EasyLocalization(
@@ -57,6 +60,9 @@ Future<void> main() async {
       fallbackLocale: const Locale('en'),
       child: MultiBlocProvider(
         providers: [
+          // Global audio player cubit
+          BlocProvider(create: (context) => AudioCubit()),
+          
           // Core theme and localization cubits
           BlocProvider(create: (context) => sl<ThemeCubit>()..init()),
           BlocProvider(create: (context) => sl<LocaleCubit>()..init(context)),
@@ -71,8 +77,8 @@ Future<void> main() async {
           BlocProvider(create: (context) => sl<SettingsCubit>()),
           BlocProvider(create: (context) => sl<UserProgressCubit>()..load()),
         ],
-        child: HadithDatabaseInitializer(
-          child: const Furqan(isLoggedIn: false),
+        child: const HadithDatabaseInitializer(
+          child: Furqan(isLoggedIn: false),
         ),
       ),
     ),
