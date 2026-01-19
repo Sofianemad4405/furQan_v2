@@ -11,6 +11,8 @@ import 'package:furqan/core/dumb/settings/presentation/screens/settings.dart';
 import 'package:furqan/core/dumb/stats/presentation/screens/stats.dart';
 import 'package:furqan/core/dumb/search/presentation/screens/search_screen.dart';
 import 'package:furqan/core/dumb/search/presentation/cubit/search_cubit.dart';
+import 'package:furqan/core/services/audio_cubit.dart';
+import 'package:furqan/core/widgets/mini_player.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/widgets/custom_nav_bar.dart';
@@ -79,25 +81,28 @@ class _RootPageState extends State<RootPage> {
                 },
               ),
               extendBody: true,
-              body: IndexedStack(
-                index: _currentIndex,
+              body: Column(
                 children: [
-                  _buildOffstageNavigator(
-                    0,
-                    HomeLandingScreen(
-                      onNavigateToChallenges: () {
-                        // Get the current user progress state
-                        final homeState = context.read<HomeCubit>().state;
+                  Expanded(
+                    child: IndexedStack(
+                      index: _currentIndex,
+                      children: [
+                        _buildOffstageNavigator(
+                          0,
+                          HomeLandingScreen(
+                            onNavigateToChallenges: () {
+                              // Get the current user progress state
+                              final homeState = context.read<HomeCubit>().state;
 
-                        if (!homeState.isLoading) {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) {
-                                return DailyChallengesScreen(
-                                  onBack: () {
-                                    Navigator.pop(context);
-                                  },
+                              if (!homeState.isLoading) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) {
+                                      return DailyChallengesScreen(
+                                        onBack: () {
+                                          Navigator.pop(context);
+                                        },
                                 );
                               },
                             ),
@@ -123,6 +128,11 @@ class _RootPageState extends State<RootPage> {
                       onFontSizeChanged: (String p1) {},
                     ),
                   ),
+                      ],
+                    ),
+                  ),
+                  // Mini player for background audio
+                  const MiniPlayer(),
                 ],
               ),
               floatingActionButtonLocation:
