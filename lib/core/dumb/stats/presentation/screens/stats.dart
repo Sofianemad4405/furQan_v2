@@ -528,31 +528,32 @@ class _StatsView extends StatelessWidget {
           return const Center(child: CircularProgressIndicator());
         }
 
-        // Normalize data for charts
+        // Normalize data for charts using selected metric
+        final selectedMetric = state.selectedMetric;
         List<Map<String, dynamic>> chartData = [];
         if (state.period == StatsPeriod.last7Days &&
             state.last7Days.isNotEmpty) {
           final maxValue = state.last7Days
-              .map((e) => e.hassanat)
+              .map((e) => e.getValueForMetric(selectedMetric))
               .reduce((a, b) => a > b ? a : b)
               .toDouble();
           chartData = state.last7Days.map((point) {
             return {
               'label': _getDayLabel(context, point.date),
-              'val': maxValue > 0 ? point.hassanat / maxValue : 0.0,
+              'val': maxValue > 0 ? point.getValueForMetric(selectedMetric) / maxValue : 0.0,
               'active': _isToday(point.date),
             };
           }).toList();
         } else if (state.period == StatsPeriod.weekly &&
             state.weeklyStats.isNotEmpty) {
           final maxValue = state.weeklyStats
-              .map((e) => e.hassanat)
+              .map((e) => e.getValueForMetric(selectedMetric))
               .reduce((a, b) => a > b ? a : b)
               .toDouble();
           chartData = state.weeklyStats.map((point) {
             return {
               'label': point.label,
-              'val': maxValue > 0 ? point.hassanat / maxValue : 0.0,
+              'val': maxValue > 0 ? point.getValueForMetric(selectedMetric) / maxValue : 0.0,
               'active': _isCurrentWeek(point.weekStart),
             };
           }).toList();
@@ -604,21 +605,21 @@ class _StatsView extends StatelessWidget {
                       children: [
                         StatCard(
                           title: localizeNumber(
-                            monthlyStats?.totalHassanat ?? 0,
+                            monthlyStats?.totalAyahsRead ?? 0,
                             context,
                           ),
-                          subtitle: 'stats_total_hassanat'.tr(),
-                          icon: Icons.star_rounded,
+                          subtitle: 'stats_ayahs_read'.tr(),
+                          icon: Icons.menu_book_rounded,
                           gradientColors: const [
                             Color(0xFF059669),
                             Color(0xFF115E59),
                           ],
                           onTap: () => _showInfoDialog(
                             context,
-                            'stats_total_hassanat'.tr(),
-                            'stats_total_hassanat_desc'.tr(),
-                            Icons.star_rounded,
-                            Colors.blue,
+                            'stats_ayahs_read'.tr(),
+                            'stats_ayahs_read_desc'.tr(),
+                            Icons.menu_book_rounded,
+                            Colors.green,
                             const [Color(0xFF059669), Color(0xFF115E59)],
                           ),
                         ),
@@ -1107,13 +1108,6 @@ class _StatsView extends StatelessWidget {
           ],
         ),
         SizedBox(height: responsive.sp(16)),
-        _buildDateStatRow(
-          context,
-          'stats_hassanat_earned'.tr(),
-          localizeNumber(dateStats.hassanat, context),
-          Icons.star,
-          Colors.amber,
-        ),
         _buildDateStatRow(
           context,
           'stats_reading_time'.tr(),

@@ -1,9 +1,6 @@
 /// Represents the user's daily progress.
 /// Maps to the `user_daily_progress` table in Supabase.
 class UserDailyProgress {
-  /// Total hassanat earned today
-  final int totalHassanat;
-
   /// Number of daily challenges completed today
   final int dailyChallengesCompleted;
 
@@ -32,7 +29,6 @@ class UserDailyProgress {
   final double listeningMinutes;
 
   const UserDailyProgress({
-    required this.totalHassanat,
     required this.dailyChallengesCompleted,
     required this.completedChallengesIds,
     required this.ayahsRead,
@@ -46,7 +42,6 @@ class UserDailyProgress {
 
   factory UserDailyProgress.empty() {
     return const UserDailyProgress(
-      totalHassanat: 0,
       dailyChallengesCompleted: 0,
       completedChallengesIds: [],
       ayahsRead: {},
@@ -61,7 +56,6 @@ class UserDailyProgress {
 
   factory UserDailyProgress.fromJson(Map<String, dynamic> json) {
     return UserDailyProgress(
-      totalHassanat: (json['total_hassanat'] as num?)?.toInt() ?? 0,
       dailyChallengesCompleted:
           (json['daily_challenges_completed'] as num?)?.toInt() ?? 0,
       completedChallengesIds: _parseIntList(json['completed_challenges_ids']),
@@ -89,9 +83,6 @@ class UserDailyProgress {
 
   /// Helper: Returns reading time in minutes (rounded)
   int get readingMinutes => readingTime.round();
-
-  /// For backward compatibility - hassanat getter
-  int get hassanat => totalHassanat;
 
   /// For backward compatibility - zikrCount getter
   int get zikrCount => duasAndAzkar;

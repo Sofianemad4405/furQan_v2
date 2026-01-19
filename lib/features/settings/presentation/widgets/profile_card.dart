@@ -12,14 +12,14 @@ class ProfileCard extends StatelessWidget {
     required this.navigateToProfileEdit,
     required this.userName,
     required this.currentStreak,
-    required this.totalHasanat,
+    required this.totalAyahsRead,
     required this.readingSince,
   });
   final String? userPhoto;
   final Function()? navigateToProfileEdit;
   final String? userName;
   final int currentStreak;
-  final int totalHasanat;
+  final int totalAyahsRead;
   final String readingSince;
 
   @override
@@ -134,9 +134,9 @@ class ProfileCard extends StatelessWidget {
                             ),
                           ),
                           ProfileBadge(
-                            text: 'settings_hasanat_count'.tr(
+                            text: 'settings_ayahs_count'.tr(
                               namedArgs: {
-                                'count': localizeNumber(totalHasanat, context),
+                                'count': localizeNumber(totalAyahsRead, context),
                               },
                             ),
                           ),
