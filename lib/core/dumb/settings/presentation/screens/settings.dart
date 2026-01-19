@@ -369,13 +369,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     String? bio = userBio;
     String? photo = userPhoto;
     int streak = 0;
-    int hasanat = 0;
+    int ayahs = 0;
     int surahs = 0;
 
     // Use stored values or progress values if available
     if (userState.progress != null) {
       streak = userState.progress!.bestStreak;
-      hasanat = userState.progress!.totalHassanat;
+      ayahs = userState.progress!.totalAyahsRead;
       surahs = userState.progress!.totalSurahsRead;
     }
 
@@ -394,7 +394,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           userEmail: email,
           userBio: bio,
           streak: streak,
-          hasanat: hasanat,
+          ayahs: ayahs,
           surahs: surahs,
         ),
       ),
@@ -553,11 +553,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 String? photo = userPhoto;
                 String? name = userName;
                 int streak = 0;
-                int hasanat = 0;
+                int ayahs = 0;
                 String readingSince = '';
 
                 streak = userState.progress?.currentStreak ?? 0;
-                hasanat = userState.progress?.totalHassanat ?? 0;
+                ayahs = userState.progress?.totalAyahsRead ?? 0;
 
                 final monthKeys = [
                   'month_jan',
@@ -725,9 +725,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             Expanded(
                               child: MiniStat(
                                 icon: Icons.star_rounded,
-                                label: 'settings_hasanat_count'.tr(
+                                label: 'settings_ayahs_count'.tr(
                                   namedArgs: {
-                                    'count': localizeNumber(hasanat, context),
+                                    'count': localizeNumber(ayahs, context),
                                   },
                                 ),
                                 color: Colors.amber,

@@ -1,35 +1,49 @@
+import 'package:furqan/core/dumb/stats/data/enums/stats_enums.dart';
+
 class WeeklyStatPoint {
   final DateTime weekStart;
-  final int hassanat;
-  final int readingMinutes;
   final int ayahsRead;
+  final int surahsCompleted;
+  final int listeningMinutes;
+  final int readingMinutes;
 
   const WeeklyStatPoint({
     required this.weekStart,
-    required this.hassanat,
-    required this.readingMinutes,
     required this.ayahsRead,
+    required this.surahsCompleted,
+    required this.listeningMinutes,
+    required this.readingMinutes,
   });
 
   factory WeeklyStatPoint.fromJson(Map<String, dynamic> json) {
     return WeeklyStatPoint(
       weekStart: DateTime.parse(json['week_start']),
-      // Support both 'hassanat' and 'total_hassanat'
-      hassanat: json['total_hassanat'] ?? json['hassanat'] ?? 0,
-      readingMinutes: (json['reading_time'] ?? json['reading_minutes'] ?? 0)
-          .toInt(),
       ayahsRead: _countAyahsFromJson(json['ayahs_read']),
+      surahsCompleted: (json['surahs_read_ids'] as List?)?.length ?? json['surahs_completed'] ?? 0,
+      listeningMinutes: (json['listening_minutes'] ?? 0).toInt(),
+      readingMinutes: (json['reading_time'] ?? json['reading_minutes'] ?? 0).toInt(),
     );
   }
 
   // For chart compatibility
-  double get value => hassanat.toDouble();
   String get label => 'W${_getWeekNumber()}';
 
   int _getWeekNumber() {
     // Calculate week number in month (1-4)
     final dayOfMonth = weekStart.day;
     return ((dayOfMonth - 1) / 7).floor() + 1;
+  }
+
+  /// Get value based on selected metric
+  int getValueForMetric(ChartMetric metric) {
+    switch (metric) {
+      case ChartMetric.ayahsRead:
+        return ayahsRead;
+      case ChartMetric.surahsCompleted:
+        return surahsCompleted;
+      case ChartMetric.listeningMinutes:
+        return listeningMinutes;
+    }
   }
 }
 

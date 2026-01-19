@@ -1,6 +1,7 @@
+import 'package:furqan/core/dumb/stats/data/enums/stats_enums.dart';
+
 /// Stats model for displaying today's or specific date stats
 class TodayStats {
-  final int hassanat;
   final double readingTimeMinutes;
   final int ayahsCompleted;
   final int listeningMinutes;
@@ -13,7 +14,6 @@ class TodayStats {
   ayahsReadDetails; // [{"surah": 1, "verse": 5}, ...]
 
   TodayStats({
-    required this.hassanat,
     required this.readingTimeMinutes,
     required this.ayahsCompleted,
     required this.listeningMinutes,
@@ -23,18 +23,20 @@ class TodayStats {
     this.ayahsReadDetails = const [],
   });
 
+  /// Number of surahs completed
+  int get surahsCompleted => surahsCompletedIds.length;
+
   factory TodayStats.fromJson(Map<String, dynamic> json) {
     final ayahsReadRaw = json['ayahs_read'];
     final details = _getAyahDetails(ayahsReadRaw);
 
     return TodayStats(
-      hassanat: json['total_hassanat'] ?? json['hassanat'] ?? 0,
       readingTimeMinutes: (json['reading_time'] ?? json['reading_minutes'] ?? 0)
           .toDouble(),
       ayahsCompleted: _countAyahsFromJson(ayahsReadRaw),
       dailyChallengesCompleted: json['daily_challenges_completed'] ?? 0,
       listeningMinutes: (json['listening_minutes'] ?? 0).toInt(),
-      surahsCompletedIds: List<int>.from(json['surahs_completed_ids'] ?? []),
+      surahsCompletedIds: List<int>.from(json['surahs_completed_ids'] ?? json['surahs_read_ids'] ?? []),
       challengesCompletedIds: List<int>.from(
         json['challenges_completed_ids'] ?? [],
       ),
@@ -44,7 +46,6 @@ class TodayStats {
 
   Map<String, dynamic> toJson() {
     return {
-      'total_hassanat': hassanat,
       'reading_time': readingTimeMinutes,
       'ayahs_read': ayahsCompleted,
       'daily_challenges_completed': dailyChallengesCompleted,
@@ -52,6 +53,18 @@ class TodayStats {
       'surahs_completed_ids': surahsCompletedIds,
       'challenges_completed_ids': challengesCompletedIds,
     };
+  }
+
+  /// Get value based on selected metric
+  int getValueForMetric(ChartMetric metric) {
+    switch (metric) {
+      case ChartMetric.ayahsRead:
+        return ayahsCompleted;
+      case ChartMetric.surahsCompleted:
+        return surahsCompleted;
+      case ChartMetric.listeningMinutes:
+        return listeningMinutes;
+    }
   }
 }
 

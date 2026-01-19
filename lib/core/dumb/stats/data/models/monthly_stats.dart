@@ -1,5 +1,6 @@
+import 'package:furqan/core/dumb/stats/data/enums/stats_enums.dart';
+
 class MonthlyStats {
-  final int totalHassanat;
   final int totalAyahsRead;
   final int totalReadingMinutes;
   final int surahsCompleted;
@@ -15,7 +16,6 @@ class MonthlyStats {
   final List<int> challengesCompletedIds;
 
   MonthlyStats({
-    required this.totalHassanat,
     required this.totalAyahsRead,
     required this.totalReadingMinutes,
     required this.surahsCompleted,
@@ -33,7 +33,6 @@ class MonthlyStats {
 
   factory MonthlyStats.fromJson(Map<String, dynamic> json) {
     return MonthlyStats(
-      totalHassanat: json['total_hassanat'] ?? 0,
       totalAyahsRead: json['total_ayahs_read'] ?? 0,
       totalReadingMinutes: json['total_reading_minutes'] ?? 0,
       surahsCompleted: json['surahs_completed'] ?? 0,
@@ -54,7 +53,6 @@ class MonthlyStats {
 
   factory MonthlyStats.empty() {
     return MonthlyStats(
-      totalHassanat: 0,
       totalAyahsRead: 0,
       totalReadingMinutes: 0,
       surahsCompleted: 0,
@@ -81,29 +79,57 @@ class MonthlyStats {
     final hours = total / 60;
     return '${hours.toStringAsFixed(1)}h';
   }
+
+  /// Get value based on selected metric (for charts)
+  int getValueForMetric(ChartMetric metric) {
+    switch (metric) {
+      case ChartMetric.ayahsRead:
+        return totalAyahsRead;
+      case ChartMetric.surahsCompleted:
+        return surahsCompleted;
+      case ChartMetric.listeningMinutes:
+        return listeningMinutes;
+    }
+  }
 }
 
 class DailyStatPoint {
   final DateTime date;
-  final double value; // normalized 0 → 1
   final String label;
-  final int hassanat;
+  final int ayahsRead;
+  final int surahsCompleted;
+  final int listeningMinutes;
+  final int readingMinutes;
 
   DailyStatPoint({
     required this.date,
-    required this.value,
     required this.label,
-    required this.hassanat,
+    required this.ayahsRead,
+    required this.surahsCompleted,
+    required this.listeningMinutes,
+    required this.readingMinutes,
   });
 
   factory DailyStatPoint.fromJson(Map<String, dynamic> json) {
-    // Support both 'hassanat' and 'total_hassanat'
-    final hassanatValue = json['total_hassanat'] ?? json['hassanat'] ?? 0;
     return DailyStatPoint(
       date: DateTime.parse(json['date'] ?? json['day']),
-      value: hassanatValue.toDouble(),
       label: json['label'] ?? '',
-      hassanat: hassanatValue,
+      ayahsRead: json['ayahs_read'] ?? json['total_ayahs_read'] ?? 0,
+      surahsCompleted: (json['surahs_read_ids'] as List?)?.length ?? json['surahs_completed'] ?? 0,
+      listeningMinutes: (json['listening_minutes'] ?? 0).toInt(),
+      readingMinutes: (json['reading_time'] ?? json['reading_minutes'] ?? 0).toInt(),
     );
+  }
+
+  /// Get value based on selected metric
+  int getValueForMetric(ChartMetric metric) {
+    switch (metric) {
+      case ChartMetric.ayahsRead:
+        return ayahsRead;
+      case ChartMetric.surahsCompleted:
+        return surahsCompleted;
+      case ChartMetric.listeningMinutes:
+        return listeningMinutes;
+    }
   }
 }

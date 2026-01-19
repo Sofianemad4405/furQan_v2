@@ -50,6 +50,7 @@ Future<void> main() async {
   await notificationService.scheduleDailyChallengeReminders();
 
   // Background initialization for Hadith database (will be handled by wrapper)
+  // Audio Service will be initialized lazily when needed
 
   runApp(
     EasyLocalization(

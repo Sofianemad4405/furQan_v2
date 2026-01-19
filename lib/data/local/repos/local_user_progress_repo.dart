@@ -148,7 +148,6 @@ class LocalUserProgressRepository implements UserProgressRepository {
   }
 
   Future<void> _handleReadAyah(ReadAyahPayload p) async {
-    final hassanat = p.lettersCount * 10;
     final surahId = p.surahId.toString();
 
     // 1. Update Cumulative Progress
@@ -169,7 +168,6 @@ class LocalUserProgressRepository implements UserProgressRepository {
     await _userProgressDao.updateProgress(
       _userId,
       UserProgressTableCompanion(
-        totalHassanat: Value(progress.totalHassanat + hassanat),
         ayahsRead: Value(currentAyahs),
         totalAyahsRead: Value(progress.totalAyahsRead + 1),
         surahsReadIds: Value(currentSurahs),
@@ -194,7 +192,6 @@ class LocalUserProgressRepository implements UserProgressRepository {
     await _dailyProgressDao.updateTodayProgress(
       _userId,
       UserDailyProgressTableCompanion(
-        totalHassanat: Value(daily.totalHassanat + hassanat),
         ayahsRead: Value(currentDailyAyahs),
         surahsReadIds: Value(currentDailySurahs),
         updatedAt: Value(DateTime.now()),
@@ -372,7 +369,6 @@ class LocalUserProgressRepository implements UserProgressRepository {
     await _userProgressDao.updateProgress(
       _userId,
       UserProgressTableCompanion(
-        totalHassanat: Value(progress.totalHassanat + reward),
         challengesCompleted: Value(progress.challengesCompleted + 1),
       ),
     );
@@ -386,7 +382,6 @@ class LocalUserProgressRepository implements UserProgressRepository {
     await _dailyProgressDao.updateTodayProgress(
       _userId,
       UserDailyProgressTableCompanion(
-        totalHassanat: Value(daily.totalHassanat + reward),
         dailyChallengesCompleted: Value(daily.dailyChallengesCompleted + 1),
         completedChallengesIds: Value(completedChallenges),
       ),
@@ -396,7 +391,6 @@ class LocalUserProgressRepository implements UserProgressRepository {
   UserProgress _mapEntryToUserProgress(UserProgressEntry entry) {
     return UserProgress(
       userId: entry.userId,
-      totalHassanat: entry.totalHassanat,
       ayahsRead: entry.ayahsRead,
       surahsReadIds: entry.surahsReadIds,
       surahsListenedIds: entry.surahsListenedIds,

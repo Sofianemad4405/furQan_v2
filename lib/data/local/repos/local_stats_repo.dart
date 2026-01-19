@@ -43,7 +43,6 @@ class LocalStatsRepository implements StatsRepository {
       }
 
       return MonthlyStats(
-        totalHassanat: progress.totalHassanat,
         totalAyahsRead: totalAyahsRead,
         totalReadingMinutes: progress.readingTime.toInt(),
         surahsCompleted: monthlySurahsIds.length,
@@ -88,12 +87,19 @@ class LocalStatsRepository implements StatsRepository {
             )
             .firstOrNull;
 
+        int ayahsCount = 0;
+        entry?.ayahsRead.forEach((_, list) {
+          ayahsCount += list.length;
+        });
+
         points.add(
           DailyStatPoint(
             date: date,
-            value: (entry?.totalHassanat ?? 0).toDouble(),
             label: dayLabels[date.weekday % 7],
-            hassanat: entry?.totalHassanat ?? 0,
+            ayahsRead: ayahsCount,
+            surahsCompleted: entry?.surahsReadIds.length ?? 0,
+            listeningMinutes: entry?.listeningMinutes.toInt() ?? 0,
+            readingMinutes: entry?.readingTime.toInt() ?? 0,
           ),
         );
       }
@@ -140,13 +146,15 @@ class LocalStatsRepository implements StatsRepository {
         
         final weekEntries = weekGroups[weekIndex] ?? [];
         
-        int totalHassanat = 0;
         int totalReadingMinutes = 0;
+        int totalListeningMinutes = 0;
         int totalAyahsRead = 0;
+        Set<int> surahsSet = {};
         
         for (final entry in weekEntries) {
-          totalHassanat += entry.totalHassanat;
           totalReadingMinutes += entry.readingTime.toInt();
+          totalListeningMinutes += entry.listeningMinutes.toInt();
+          surahsSet.addAll(entry.surahsReadIds);
           
           // Count ayahs from the map
           entry.ayahsRead.forEach((_, ayahList) {
@@ -156,9 +164,10 @@ class LocalStatsRepository implements StatsRepository {
         
         points.add(WeeklyStatPoint(
           weekStart: weekStart,
-          hassanat: totalHassanat,
-          readingMinutes: totalReadingMinutes,
           ayahsRead: totalAyahsRead,
+          surahsCompleted: surahsSet.length,
+          listeningMinutes: totalListeningMinutes,
+          readingMinutes: totalReadingMinutes,
         ));
       }
       
@@ -180,7 +189,6 @@ class LocalStatsRepository implements StatsRepository {
       });
 
       return TodayStats(
-        hassanat: entry?.totalHassanat ?? 0,
         readingTimeMinutes: entry?.readingTime ?? 0.0,
         ayahsCompleted: ayahsCompleted,
         listeningMinutes: (entry?.listeningMinutes ?? 0.0).toInt(),
@@ -191,7 +199,6 @@ class LocalStatsRepository implements StatsRepository {
     } catch (e) {
       log('🔴 Error getting stats by date: $e');
       return TodayStats(
-        hassanat: 0,
         readingTimeMinutes: 0.0,
         ayahsCompleted: 0,
         listeningMinutes: 0,

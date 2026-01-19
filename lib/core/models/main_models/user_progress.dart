@@ -3,9 +3,6 @@
 class UserProgress {
   final String userId;
 
-  /// Total hassanat earned across all time
-  final int totalHassanat;
-
   /// Map of surah_id -> list of ayah_ids that have been read
   /// Example: {"1": [1, 2, 3], "2": [1, 2]}
   final Map<String, List<int>> ayahsRead;
@@ -45,7 +42,6 @@ class UserProgress {
 
   UserProgress({
     required this.userId,
-    required this.totalHassanat,
     required this.ayahsRead,
     required this.surahsReadIds,
     required this.surahsListenedIds,
@@ -63,7 +59,6 @@ class UserProgress {
 
   factory UserProgress.empty(String userId) => UserProgress(
     userId: userId,
-    totalHassanat: 0,
     ayahsRead: {},
     surahsReadIds: [],
     surahsListenedIds: [],
@@ -83,7 +78,6 @@ class UserProgress {
 
   factory UserProgress.fromJson(Map<String, dynamic> json) => UserProgress(
     userId: json['user_id'] as String,
-    totalHassanat: (json['total_hassanat'] as num?)?.toInt() ?? 0,
     ayahsRead: _parseAyahsRead(json['ayahs_read']),
     surahsReadIds: _parseIntList(json['surahs_read_ids']),
     surahsListenedIds: _parseIntList(json['surahs_listened_ids']),
@@ -100,7 +94,6 @@ class UserProgress {
 
   Map<String, dynamic> toJson() => {
     'user_id': userId,
-    'total_hassanat': totalHassanat,
     'ayahs_read': ayahsRead,
     'surahs_read_ids': surahsReadIds,
     'surahs_listened_ids': surahsListenedIds,

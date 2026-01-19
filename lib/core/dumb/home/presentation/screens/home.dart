@@ -370,7 +370,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                           isDark: isDark,
                           context: context,
                           values: [
-                            progress.hassanat.toString(),
+                            progress.totalAyahsRead.toString(),
                             progress.totalSurahsRead.toString(),
                             progress.readingMinutes.toString(),
                           ],

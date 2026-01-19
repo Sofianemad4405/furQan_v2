@@ -193,17 +193,17 @@ List<Widget> statsCards(
   Expanded(
     child: StatCard(
       isDark: isDark,
-      label: 'home_stat_hasanat'.tr(),
+      label: 'home_stat_ayahs'.tr(),
       value: values[0],
-      icon: Icons.star_rounded,
+      icon: Icons.auto_stories_rounded,
       color: Colors.amber,
       onTap: () => showDialog(
         context,
-        'home_stat_hasanat_title'.tr(),
+        'home_stat_ayahs_title'.tr(),
         values[0],
-        Icons.star_rounded,
+        Icons.auto_stories_rounded,
         Colors.amber,
-        'home_stat_hasanat_desc'.tr(),
+        'home_stat_ayahs_desc'.tr(),
         isDark,
       ),
     ),
