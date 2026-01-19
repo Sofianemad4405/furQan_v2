@@ -157,6 +157,23 @@ class Prefs {
     animationsNotifier.value = animationsEnabled;
   }
 
+  // Background decorations settings with live updates
+  static final ValueNotifier<bool> decorationsNotifier = ValueNotifier<bool>(
+    true,
+  );
+
+  Future<void> saveDecorationsEnabled(bool value) async {
+    await _prefs.setBool('decorations_enabled', value);
+    decorationsNotifier.value = value; // Notify listeners immediately
+  }
+
+  bool get decorationsEnabled => _prefs.getBool('decorations_enabled') ?? true;
+
+  /// Initialize the decorations notifier with the stored value
+  void initDecorationsNotifier() {
+    decorationsNotifier.value = decorationsEnabled;
+  }
+
   Future<void> saveLandingShown(bool value) async {
     await _prefs.setBool(_keyIsLandingShown, value);
   }

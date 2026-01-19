@@ -9,6 +9,7 @@ import 'package:furqan/core/dumb/azkar&duaas/domain/entities/zikr_item_entity.da
 import 'package:furqan/core/dumb/azkar&duaas/presentation/cubit/azkar_cubit.dart';
 import 'package:furqan/core/dumb/azkar&duaas/presentation/cubit/azkar_state.dart';
 import 'package:furqan/core/dumb/azkar&duaas/presentation/widgets/azkar_theme.dart';
+import 'package:furqan/core/utils/responsive_ui.dart';
 
 /// Screen displaying azkar items for a specific category
 class AzkarListScreen extends StatefulWidget {
@@ -54,6 +55,7 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final responsive = Responsive(context);
 
     return PopScope(
       canPop: false,
@@ -67,7 +69,7 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
         body: SafeArea(
           child: Column(
             children: [
-              _buildHeader(context, isDark),
+              _buildHeader(context, isDark, responsive),
               Expanded(
                 child: BlocBuilder<AzkarCubit, AzkarState>(
                   builder: (context, state) {
@@ -80,11 +82,11 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
                     }
 
                     if (state is AzkarItemsLoaded) {
-                      return _buildAzkarList(state.items);
+                      return _buildAzkarList(state.items, responsive);
                     }
 
                     if (state is AzkarError) {
-                      return _buildErrorWidget(state.message);
+                      return _buildErrorWidget(state.message, responsive);
                     }
 
                     return const SizedBox.shrink();
@@ -98,52 +100,62 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
     );
   }
 
-  Widget _buildHeader(BuildContext context, bool isDark) {
+  Widget _buildHeader(BuildContext context, bool isDark, Responsive responsive) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+      padding: EdgeInsets.fromLTRB(
+        responsive.sp(20),
+        responsive.sp(16),
+        responsive.sp(20),
+        responsive.sp(16),
+      ),
       child: Row(
         children: [
           GestureDetector(
             onTap: widget.onBack,
             child: Container(
-              width: 40,
-              height: 40,
+              width: responsive.sp(40),
+              height: responsive.sp(40),
               decoration: BoxDecoration(
                 color: isDark
                     ? Colors.white.withValues(alpha: 0.1)
                     : Colors.black.withValues(alpha: 0.05),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(responsive.radius(12)),
               ),
               child: Icon(
                 Icons.arrow_back,
                 color: isDark ? Colors.white : Colors.black87,
-                size: 20,
+                size: responsive.iconSize(20),
               ),
             ),
           ),
-          const SizedBox(width: 16),
+          SizedBox(width: responsive.sp(16)),
           Expanded(
             child: Text(
               widget.category.title,
               style: AzkarTheme.mainFont.copyWith(
-                fontSize: 18,
+                fontSize: responsive.fontSize(18),
                 fontWeight: FontWeight.bold,
                 color: isDark ? Colors.white : Colors.black87,
               ),
               textAlign: TextAlign.center,
             ),
           ),
-          const SizedBox(width: 56), // Balance the back button
+          SizedBox(width: responsive.sp(56)), // Balance the back button
         ],
       ),
     );
   }
 
-  Widget _buildAzkarList(List<ZikrItemEntity> items) {
+  Widget _buildAzkarList(List<ZikrItemEntity> items, Responsive responsive) {
     return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+      padding: EdgeInsets.fromLTRB(
+        responsive.sp(16),
+        0,
+        responsive.sp(16),
+        responsive.sp(100),
+      ),
       itemCount: items.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
+      separatorBuilder: (_, __) => SizedBox(height: responsive.sp(12)),
       itemBuilder: (context, index) {
         final item = items[index];
         // Use the category audio URL since individual items may not have audio
@@ -156,34 +168,35 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
           audioUrl: audioUrl,
           gradient: widget.gradient,
           onTap: () => widget.onSelect(item),
+          responsive: responsive,
         );
       },
     );
   }
 
-  Widget _buildErrorWidget(String message) {
+  Widget _buildErrorWidget(String message, Responsive responsive) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.error_outline, size: 48, color: Colors.red),
-          const SizedBox(height: 16),
+          Icon(Icons.error_outline, size: responsive.iconSize(48), color: Colors.red),
+          SizedBox(height: responsive.sp(16)),
           Text(
             "Error loading azkar",
             style: TextStyle(
-              fontSize: 16,
+              fontSize: responsive.fontSize(16),
               color: Theme.of(context).brightness == Brightness.dark
                   ? Colors.white
                   : Colors.black87,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: responsive.sp(8)),
           Text(
             message,
-            style: const TextStyle(fontSize: 12, color: Colors.grey),
+            style: TextStyle(fontSize: responsive.fontSize(12), color: Colors.grey),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: responsive.sp(16)),
           ElevatedButton(
             onPressed: _loadAzkarItems,
             style: ElevatedButton.styleFrom(
@@ -203,12 +216,14 @@ class _ZikrCard extends StatefulWidget {
   final String audioUrl;
   final List<Color> gradient;
   final VoidCallback onTap;
+  final Responsive responsive;
 
   const _ZikrCard({
     required this.zikr,
     required this.audioUrl,
     required this.gradient,
     required this.onTap,
+    required this.responsive,
   });
 
   @override
@@ -303,13 +318,14 @@ class _ZikrCardState extends State<_ZikrCard> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final responsive = widget.responsive;
 
     return GestureDetector(
       onTap: widget.onTap, // Navigate to counter screen when tapping the card
       child: Container(
         decoration: BoxDecoration(
           color: isDark ? AzkarTheme.cardDark : Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(responsive.radius(16)),
           border: Border.all(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.05)
@@ -321,7 +337,7 @@ class _ZikrCardState extends State<_ZikrCard> {
           children: [
             // Header with title and count
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: EdgeInsets.symmetric(horizontal: responsive.sp(16), vertical: responsive.sp(12)),
               decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(
@@ -338,7 +354,7 @@ class _ZikrCardState extends State<_ZikrCard> {
                     child: Text(
                       'azkar_recite'.tr(),
                       style: AzkarTheme.mainFont.copyWith(
-                        fontSize: 11,
+                        fontSize: responsive.fontSize(11),
                         fontWeight: FontWeight.w600,
                         color: AzkarTheme.emerald,
                         letterSpacing: 0.5,
@@ -347,20 +363,20 @@ class _ZikrCardState extends State<_ZikrCard> {
                   ),
                   // Count badge
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: responsive.sp(10),
+                      vertical: responsive.sp(4),
                     ),
                     decoration: BoxDecoration(
                       color: isDark
                           ? Colors.white.withValues(alpha: 0.1)
                           : Colors.grey.shade200,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(responsive.radius(12)),
                     ),
                     child: Text(
                       "x${widget.zikr.repeatCount}",
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: responsive.fontSize(12),
                         fontWeight: FontWeight.bold,
                         color: isDark ? Colors.white : Colors.black87,
                       ),
@@ -372,11 +388,11 @@ class _ZikrCardState extends State<_ZikrCard> {
 
             // Arabic text
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(responsive.sp(16)),
               child: Text(
                 widget.zikr.arabicText,
                 style: AzkarTheme.arabicFont.copyWith(
-                  fontSize: 20,
+                  fontSize: responsive.fontSize(20),
                   height: 1.8,
                   color: isDark ? Colors.white : Colors.black87,
                 ),
@@ -387,7 +403,7 @@ class _ZikrCardState extends State<_ZikrCard> {
 
             // Action row
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: EdgeInsets.symmetric(horizontal: responsive.sp(16), vertical: responsive.sp(12)),
               decoration: BoxDecoration(
                 border: Border(
                   top: BorderSide(
@@ -405,8 +421,8 @@ class _ZikrCardState extends State<_ZikrCard> {
                     child: Row(
                       children: [
                         Container(
-                          width: 32,
-                          height: 32,
+                          width: responsive.sp(32),
+                          height: responsive.sp(32),
                           decoration: BoxDecoration(
                             color: AzkarTheme.emerald,
                             shape: BoxShape.circle,
@@ -414,14 +430,14 @@ class _ZikrCardState extends State<_ZikrCard> {
                           child: Icon(
                             _isPlaying ? Icons.pause : Icons.play_arrow,
                             color: Colors.white,
-                            size: 18,
+                            size: responsive.iconSize(18),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        SizedBox(width: responsive.sp(8)),
                         Text(
                           _isPlaying ? "Playing" : "Start",
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: responsive.fontSize(14),
                             fontWeight: FontWeight.w500,
                             color: isDark ? Colors.white : Colors.black87,
                           ),
@@ -432,15 +448,15 @@ class _ZikrCardState extends State<_ZikrCard> {
 
                   // Audio progress indicator
                   if (_isPlaying || _position.inMilliseconds > 0) ...[
-                    const SizedBox(width: 12),
+                    SizedBox(width: responsive.sp(12)),
                     Expanded(
                       child: Container(
-                        height: 4,
+                        height: responsive.sp(4),
                         decoration: BoxDecoration(
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.1)
                               : Colors.grey.shade200,
-                          borderRadius: BorderRadius.circular(2),
+                          borderRadius: BorderRadius.circular(responsive.radius(2)),
                         ),
                         child: FractionallySizedBox(
                           alignment: Alignment.centerLeft,
@@ -448,13 +464,13 @@ class _ZikrCardState extends State<_ZikrCard> {
                           child: Container(
                             decoration: BoxDecoration(
                               color: AzkarTheme.emerald,
-                              borderRadius: BorderRadius.circular(2),
+                              borderRadius: BorderRadius.circular(responsive.radius(2)),
                             ),
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: responsive.sp(8)),
                   ] else
                     const Spacer(),
 
@@ -467,19 +483,19 @@ class _ZikrCardState extends State<_ZikrCard> {
                         Text(
                           _showTranslation ? "HIDE" : "SHOW",
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: responsive.fontSize(10),
                             fontWeight: FontWeight.w600,
                             color: AzkarTheme.textSec,
                             letterSpacing: 0.5,
                           ),
                         ),
-                        const SizedBox(width: 2),
+                        SizedBox(width: responsive.sp(2)),
                         Icon(
                           _showTranslation
                               ? Icons.keyboard_arrow_up
                               : Icons.keyboard_arrow_down,
                           color: AzkarTheme.textSec,
-                          size: 16,
+                          size: responsive.iconSize(16),
                         ),
                       ],
                     ),
@@ -491,11 +507,11 @@ class _ZikrCardState extends State<_ZikrCard> {
             // Translation (expandable)
             if (_showTranslation && widget.zikr.translatedText.isNotEmpty)
               Container(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                padding: EdgeInsets.fromLTRB(responsive.sp(16), 0, responsive.sp(16), responsive.sp(16)),
                 child: Text(
                   widget.zikr.translatedText,
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: responsive.fontSize(14),
                     color: isDark ? Colors.white70 : Colors.black54,
                     height: 1.5,
                   ),

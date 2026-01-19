@@ -2,6 +2,7 @@ import 'dart:developer';
 import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart';
+import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/di/get_it_service.dart';
@@ -26,8 +27,9 @@ import 'package:furqan/core/dumb/settings/presentation/widgets/settings_divider.
 import 'package:furqan/core/dumb/settings/presentation/widgets/quick_action_btn.dart';
 import 'package:furqan/core/dumb/settings/presentation/widgets/dialogs/feedback_dialog.dart';
 import 'package:furqan/core/dumb/settings/presentation/widgets/dialogs/rate_dialog.dart';
-import 'package:furqan/core/dumb/settings/presentation/widgets/dialogs/about_dialog.dart'
-    as settings_dialogs;
+// Commented out: About FurQan dialog import
+// import 'package:furqan/core/dumb/settings/presentation/widgets/dialogs/about_dialog.dart'
+//     as settings_dialogs;
 import 'package:furqan/core/dumb/settings/presentation/widgets/dialogs/privacy_dialog.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
@@ -418,6 +420,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final responsive = Responsive(context);
     // Determine colors based on theme passed from parent
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
@@ -441,7 +444,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         children: [
           // Fixed header section
           Padding(
-            padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+            padding: EdgeInsets.fromLTRB(responsive.sp(24), responsive.sp(24), responsive.sp(24), 0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -449,20 +452,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Text(
                   'settings_title'.tr(),
                   style: TextStyle(
-                    fontSize: 28,
+                    fontSize: responsive.fontSize(28),
                     fontWeight: FontWeight.bold,
                     fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                     color: textColor,
                   ),
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: responsive.sp(24)),
 
                 // Custom Tab Bar
                 Container(
-                  padding: const EdgeInsets.all(4),
+                  padding: EdgeInsets.all(responsive.sp(4)),
                   decoration: BoxDecoration(
                     color: isDark ? const Color(0xFF1E293B) : Colors.grey[200],
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(responsive.radius(16)),
                   ),
                   child: Row(
                     children: [
@@ -487,7 +490,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: responsive.sp(24)),
               ],
             ),
           ),
@@ -495,7 +498,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           // Scrollable tab content area
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+              padding: EdgeInsets.symmetric(horizontal: responsive.sp(24)),
               child: _activeTab == 'general'
                   ? _buildGeneralTab(
                       isDark,
@@ -535,6 +538,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Color cardColor,
     Color borderColor,
   ) {
+    final responsive = Responsive(context);
     final isArabic = context.locale.languageCode == 'ar';
     return RefreshIndicator(
       onRefresh: _refreshData,
@@ -590,7 +594,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     borderColor,
                   ),
                   child: Container(
-                    padding: const EdgeInsets.all(20),
+                    padding: EdgeInsets.all(responsive.sp(20)),
                     decoration: BoxDecoration(
                       gradient: isDark
                           ? const LinearGradient(
@@ -599,17 +603,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           : const LinearGradient(
                               colors: [Colors.white, Colors.white],
                             ),
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(24),
-                        topRight: Radius.circular(8),
-                        bottomLeft: Radius.circular(8),
-                        bottomRight: Radius.circular(24),
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(responsive.radius(24)),
+                        topRight: Radius.circular(responsive.radius(8)),
+                        bottomLeft: Radius.circular(responsive.radius(8)),
+                        bottomRight: Radius.circular(responsive.radius(24)),
                       ),
                       border: Border.all(color: borderColor),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withValues(alpha: 0.05),
-                          blurRadius: 10,
+                          blurRadius: responsive.sp(10),
                         ),
                       ],
                     ),
@@ -618,13 +622,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Row(
                           children: [
                             Container(
-                              width: 56,
-                              height: 56,
+                              width: responsive.sp(56),
+                              height: responsive.sp(56),
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color: const Color(0xFF10B981),
-                                  width: 2,
+                                  width: responsive.sp(2),
                                 ),
                                 color: (photo == null || photo.isEmpty)
                                     ? const Color(0xFF10B981)
@@ -655,7 +659,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                             ? name.substring(0, 1).toUpperCase()
                                             : 'U',
                                         style: TextStyle(
-                                          fontSize: 24,
+                                          fontSize: responsive.fontSize(24),
                                           fontWeight: FontWeight.bold,
                                           fontFamily: isArabic
                                               ? 'IBM Plex Sans Arabic'
@@ -666,7 +670,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     )
                                   : null,
                             ),
-                            const SizedBox(width: 16),
+                            SizedBox(width: responsive.sp(16)),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -674,7 +678,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   Text(
                                     name ?? 'common_user'.tr(),
                                     style: TextStyle(
-                                      fontSize: 18,
+                                      fontSize: responsive.fontSize(18),
                                       fontWeight: FontWeight.bold,
                                       fontFamily: isArabic
                                           ? 'IBM Plex Sans Arabic'
@@ -685,7 +689,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   Text(
                                     readingSince,
                                     style: TextStyle(
-                                      fontSize: 12,
+                                      fontSize: responsive.fontSize(12),
                                       fontFamily: isArabic
                                           ? 'IBM Plex Sans Arabic'
                                           : null,
@@ -697,12 +701,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                             Icon(
                               Icons.arrow_forward_ios_rounded,
-                              size: 16,
+                              size: responsive.iconSize(16),
                               color: subTextColor,
                             ),
                           ],
                         ),
-                        const SizedBox(height: 16),
+                        SizedBox(height: responsive.sp(16)),
                         Row(
                           children: [
                             Expanded(
@@ -717,7 +721,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 isDark: isDark,
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            SizedBox(width: responsive.sp(12)),
                             Expanded(
                               child: MiniStat(
                                 icon: Icons.star_rounded,
@@ -738,7 +742,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 );
               },
             ),
-            const SizedBox(height: 32),
+            SizedBox(height: responsive.sp(32)),
 
             // Preferences Section with BlocBuilder
             BlocBuilder<SettingsCubit, SettingsState>(
@@ -751,10 +755,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       color: subTextColor,
                     ),
                     Container(
-                      padding: const EdgeInsets.all(16),
+                      padding: EdgeInsets.all(responsive.sp(16)),
                       decoration: BoxDecoration(
                         color: cardColor,
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(responsive.radius(20)),
                         border: Border.all(color: borderColor),
                       ),
                       child: Column(
@@ -796,6 +800,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             },
                             isDark: isDark,
                           ),
+                          SettingsDivider(isDark: isDark),
+                          SwitchRow(
+                            label: 'settings_background_decorations'.tr(),
+                            value: sl<Prefs>().decorationsEnabled,
+                            onChanged: (v) {
+                              sl<Prefs>().saveDecorationsEnabled(v);
+                              setState(() {}); // Trigger rebuild
+                            },
+                            isDark: isDark,
+                          ),
                         ],
                       ),
                     ),
@@ -803,7 +817,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 );
               },
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: responsive.sp(24)),
 
             // Notifications Section with BlocBuilder
             BlocBuilder<SettingsCubit, SettingsState>(
@@ -816,10 +830,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       color: subTextColor,
                     ),
                     Container(
-                      padding: const EdgeInsets.all(16),
+                      padding: EdgeInsets.all(responsive.sp(16)),
                       decoration: BoxDecoration(
                         color: cardColor,
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(responsive.radius(20)),
                         border: Border.all(color: borderColor),
                       ),
                       child: Column(
@@ -865,7 +879,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 );
               },
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: responsive.sp(24)),
 
             // Quick Actions Grid
             SectionTitle(
@@ -876,8 +890,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               crossAxisCount: 2,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
+              mainAxisSpacing: responsive.sp(12),
+              crossAxisSpacing: responsive.sp(12),
               childAspectRatio: 2.2,
               children: [
                 QuickActionBtn(
@@ -904,41 +918,42 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   gradient: const [Colors.teal, Colors.tealAccent],
                   onTap: () => showPrivacyDialog(context, isDark),
                 ),
-                QuickActionBtn(
-                  label: 'settings_quick_actions_about'.tr(),
-                  icon: Icons.info_rounded,
-                  gradient: const [Colors.indigo, Colors.purple],
-                  onTap: () =>
-                      settings_dialogs.showAboutDialog(context, isDark),
-                ),
+                // Commented out: About FurQan section
+                // QuickActionBtn(
+                //   label: 'settings_quick_actions_about'.tr(),
+                //   icon: Icons.info_rounded,
+                //   gradient: const [Colors.indigo, Colors.purple],
+                //   onTap: () =>
+                //       settings_dialogs.showAboutDialog(context, isDark),
+                // ),
               ],
             ),
             // Extra spacing for quick actions to breathe
-            const SizedBox(height: 40),
+            SizedBox(height: responsive.sp(40)),
             // App version footer
             Center(
               child: Text(
                 'settings_app_version'.tr(),
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: responsive.fontSize(12),
                   fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                   color: subTextColor.withValues(alpha: 0.6),
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: responsive.sp(8)),
             Center(
               child: Text(
                 'settings_made_with_love'.tr(),
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: responsive.fontSize(11),
                   fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                   color: subTextColor.withValues(alpha: 0.5),
                 ),
               ),
             ),
             // Bottom spacing for nav bar
-            const SizedBox(height: 120),
+            SizedBox(height: responsive.sp(120)),
           ],
         ),
       ),
@@ -952,12 +967,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Color cardColor,
     Color borderColor,
   ) {
+    final responsive = Responsive(context);
     final isArabic = context.locale.languageCode == 'ar';
     // Show loading state
     if (_isLoadingLikedAyahs) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.only(top: 60),
+          padding: EdgeInsets.only(top: responsive.sp(60)),
           child: Column(
             children: [
               CircularProgressIndicator(
@@ -965,10 +981,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   isDark ? const Color(0xFF10B981) : const Color(0xFF047857),
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: responsive.sp(16)),
               Text(
                 'settings_loading_liked_ayahs'.tr(),
-                style: TextStyle(fontSize: 12, color: subTextColor),
+                style: TextStyle(fontSize: responsive.fontSize(12), color: subTextColor),
               ),
             ],
           ),
@@ -984,12 +1000,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           child: Center(
             child: Padding(
-              padding: const EdgeInsets.only(top: 60),
+              padding: EdgeInsets.only(top: responsive.sp(60)),
               child: Column(
                 children: [
                   // Beautiful empty state with Islamic touch
                   Container(
-                    padding: const EdgeInsets.all(24),
+                    padding: EdgeInsets.all(responsive.sp(24)),
                     decoration: BoxDecoration(
                       gradient: isDark
                           ? LinearGradient(
@@ -1005,36 +1021,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     child: Icon(
                       Icons.favorite_border_rounded,
-                      size: 64,
+                      size: responsive.iconSize(64),
                       color: isDark
                           ? const Color(0xFF10B981)
                           : const Color(0xFF059669),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: responsive.sp(24)),
                   Text(
                     'settings_liked_ayahs_empty_title'.tr(),
                     style: TextStyle(
-                      fontSize: 20,
+                      fontSize: responsive.fontSize(20),
                       fontWeight: FontWeight.bold,
                       fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                       color: textColor,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: responsive.sp(8)),
                   Text(
                     'settings_liked_ayahs_empty_message'.tr(),
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: responsive.fontSize(14),
                       fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                       color: subTextColor,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: responsive.sp(8)),
                   Text(
                     'settings_liked_ayahs_hint'.tr(),
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: responsive.fontSize(12),
                       fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                       color: subTextColor.withValues(alpha: 0.7),
                     ),
@@ -1052,7 +1068,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       onRefresh: _refreshData,
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: 120),
+        padding: EdgeInsets.only(bottom: responsive.sp(120)),
         itemCount: _likedAyahs.length,
         itemBuilder: (context, index) {
           final ayah = _likedAyahs[index];
@@ -1078,11 +1094,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Color cardColor,
     Color borderColor,
   ) {
+    final responsive = Responsive(context);
     final isArabic = context.locale.languageCode == 'ar';
     if (_isLoadingDownloaded) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.only(top: 60),
+          padding: EdgeInsets.only(top: responsive.sp(60)),
           child: Column(
             children: [
               CircularProgressIndicator(
@@ -1090,10 +1107,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   isDark ? const Color(0xFF10B981) : const Color(0xFF047857),
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: responsive.sp(16)),
               Text(
                 'settings_loading_downloaded'.tr(),
-                style: TextStyle(fontSize: 12, color: subTextColor),
+                style: TextStyle(fontSize: responsive.fontSize(12), color: subTextColor),
               ),
             ],
           ),
@@ -1108,11 +1125,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           child: Center(
             child: Padding(
-              padding: const EdgeInsets.only(top: 60),
+              padding: EdgeInsets.only(top: responsive.sp(60)),
               child: Column(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(24),
+                    padding: EdgeInsets.all(responsive.sp(24)),
                     decoration: BoxDecoration(
                       color: isDark
                           ? const Color(0xFF10B981).withValues(alpha: 0.1)
@@ -1121,27 +1138,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     child: Icon(
                       Icons.download_for_offline_rounded,
-                      size: 64,
+                      size: responsive.iconSize(64),
                       color: isDark
                           ? const Color(0xFF10B981)
                           : const Color(0xFF059669),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: responsive.sp(24)),
                   Text(
                     'settings_downloaded_empty_title'.tr(),
                     style: TextStyle(
-                      fontSize: 20,
+                      fontSize: responsive.fontSize(20),
                       fontWeight: FontWeight.bold,
                       fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                       color: textColor,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: responsive.sp(8)),
                   Text(
                     'settings_downloaded_empty_message'.tr(),
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: responsive.fontSize(14),
                       fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                       color: subTextColor,
                     ),
@@ -1158,7 +1175,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       onRefresh: _refreshData,
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: 120),
+        padding: EdgeInsets.only(bottom: responsive.sp(120)),
         itemCount: _downloadedVerses.length,
         itemBuilder: (context, index) {
           final ayah = _downloadedVerses[index];

@@ -30,12 +30,14 @@ class AyahCard extends StatefulWidget {
     required this.verseNumber,
     required this.player,
     required this.surahIndex,
+    this.localizedSurahName,
   });
   final int verseNumber;
   final Function()? openSheet;
   final Function()? toggleAyahToLikes;
   final AudioPlayer player;
   final int surahIndex;
+  final String? localizedSurahName;
 
   @override
   State<AyahCard> createState() => _AyahCardState();
@@ -969,7 +971,7 @@ class _AyahCardState extends State<AyahCard> {
                           child: Row(
                             children: [
                               Text(
-                                surah.name,
+                                widget.localizedSurahName ?? surah.name,
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   color: isDark

@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'dart:developer';
+import 'package:furqan/core/utils/responsive_ui.dart' hide Gap;
 import 'package:furqan/core/dumb/reading/domain/entities/surah_meta.dart';
 import 'package:furqan/core/dumb/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
 import 'package:furqan/core/di/get_it_service.dart';
@@ -83,20 +84,21 @@ class _StatsView extends StatelessWidget {
     if (surahIds.isEmpty && (ayahsRead == null || ayahsRead.isEmpty)) return;
     final isArabic = context.locale.languageCode == 'ar';
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final responsive = Responsive(context);
 
     showDialog(
       context: context,
       builder: (context) {
         return Center(
           child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 24),
+            margin: EdgeInsets.symmetric(horizontal: responsive.sp(24)),
             width: MediaQuery.of(context).size.width * 0.9,
             child: Material(
               color: isDark ? const Color(0xFF0F172A) : Colors.white,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(responsive.radius(12)),
               elevation: 24,
               child: Padding(
-                padding: const EdgeInsets.all(24),
+                padding: EdgeInsets.all(responsive.sp(24)),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -104,27 +106,27 @@ class _StatsView extends StatelessWidget {
                     Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(8),
+                          padding: EdgeInsets.all(responsive.sp(8)),
                           decoration: BoxDecoration(
                             color: const Color(
                               0xFF059669,
                             ).withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(responsive.radius(12)),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.menu_book_rounded,
-                            color: Color(0xFF059669),
-                            size: 20,
+                            color: const Color(0xFF059669),
+                            size: responsive.iconSize(20),
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        SizedBox(width: responsive.sp(12)),
                         Text(
                           ayahsRead != null
                               ? 'stats_ayahs_read'.tr()
                               : 'stats_surahs_read'.tr(),
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            fontSize: 18,
+                            fontSize: responsive.fontSize(18),
                             color: isDark ? Colors.white : Colors.black,
                             fontFamily: isArabic
                                 ? 'IBM Plex Sans Arabic'
@@ -133,7 +135,7 @@ class _StatsView extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 20),
+                    SizedBox(height: responsive.sp(20)),
                     ConstrainedBox(
                       constraints: BoxConstraints(
                         maxHeight: MediaQuery.of(context).size.height * 0.4,
@@ -143,7 +145,7 @@ class _StatsView extends StatelessWidget {
                         itemCount: ayahsRead != null
                             ? ayahsRead.length
                             : surahIds.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 8),
+                        separatorBuilder: (_, __) => SizedBox(height: responsive.sp(8)),
                         itemBuilder: (context, index) {
                           if (ayahsRead != null) {
                             final entry = ayahsRead[index];
@@ -157,12 +159,12 @@ class _StatsView extends StatelessWidget {
                                 : 'common_surah'.tr();
 
                             return Container(
-                              padding: const EdgeInsets.all(12),
+                              padding: EdgeInsets.all(responsive.sp(12)),
                               decoration: BoxDecoration(
                                 color: isDark
                                     ? Colors.white.withValues(alpha: 0.03)
                                     : Colors.grey.shade50,
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(responsive.radius(12)),
                                 border: Border.all(
                                   color: isDark
                                       ? Colors.white.withValues(alpha: 0.05)
@@ -180,7 +182,7 @@ class _StatsView extends StatelessWidget {
                                   color: isDark
                                       ? Colors.white70
                                       : Colors.black87,
-                                  fontSize: 14,
+                                  fontSize: responsive.fontSize(14),
                                   fontWeight: FontWeight.w500,
                                   fontFamily: isArabic
                                       ? 'IBM Plex Sans Arabic'
@@ -195,12 +197,12 @@ class _StatsView extends StatelessWidget {
                               .where((s) => int.tryParse(s.index) == id)
                               .firstOrNull;
                           return Container(
-                            padding: const EdgeInsets.all(12),
+                            padding: EdgeInsets.all(responsive.sp(12)),
                             decoration: BoxDecoration(
                               color: isDark
                                   ? Colors.white.withValues(alpha: 0.03)
                                   : Colors.grey.shade50,
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(responsive.radius(12)),
 
                               border: Border.all(
                                 color: isDark
@@ -212,12 +214,13 @@ class _StatsView extends StatelessWidget {
                               children: [
                                 Text(
                                   localizeNumber(id, context),
-                                  style: const TextStyle(
-                                    color: Color(0xFF059669),
+                                  style: TextStyle(
+                                    color: const Color(0xFF059669),
                                     fontWeight: FontWeight.bold,
+                                    fontSize: responsive.fontSize(14),
                                   ),
                                 ),
-                                const SizedBox(width: 12),
+                                SizedBox(width: responsive.sp(12)),
                                 Expanded(
                                   child: Text(
                                     meta != null
@@ -228,16 +231,17 @@ class _StatsView extends StatelessWidget {
                                           ? Colors.white
                                           : Colors.black,
                                       fontWeight: FontWeight.w600,
+                                      fontSize: responsive.fontSize(14),
                                       fontFamily: isArabic
                                           ? 'IBM Plex Sans Arabic'
                                           : null,
                                     ),
                                   ),
                                 ),
-                                const Icon(
+                                Icon(
                                   Icons.check_circle,
                                   color: Colors.green,
-                                  size: 16,
+                                  size: responsive.iconSize(16),
                                 ),
                               ],
                             ),
@@ -245,22 +249,22 @@ class _StatsView extends StatelessWidget {
                         },
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    SizedBox(height: responsive.sp(20)),
                     SizedBox(
                       width: double.infinity,
                       child: TextButton(
                         onPressed: () => Navigator.pop(context),
                         style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          padding: EdgeInsets.symmetric(vertical: responsive.sp(12)),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(responsive.radius(12)),
                           ),
                         ),
                         child: Text(
                           'common_close'.tr(),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            fontSize: 16,
+                            fontSize: responsive.fontSize(16),
                           ),
                         ),
                       ),
@@ -279,28 +283,29 @@ class _StatsView extends StatelessWidget {
     if (challengeIds.isEmpty) return;
     final isArabic = context.locale.languageCode == 'ar';
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final responsive = Responsive(context);
 
     showDialog(
       context: context,
       builder: (context) {
         return Dialog(
           backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 16),
+          insetPadding: EdgeInsets.symmetric(horizontal: responsive.sp(16)),
           child: Container(
             constraints: BoxConstraints(
               maxHeight: MediaQuery.of(context).size.height * 0.7,
             ),
             decoration: BoxDecoration(
               color: isDark ? const Color(0xFF0F172A) : Colors.white,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(responsive.radius(24)),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 // Header with gradient
                 Container(
-                  margin: const EdgeInsets.all(16),
-                  padding: const EdgeInsets.all(20),
+                  margin: EdgeInsets.all(responsive.sp(16)),
+                  padding: EdgeInsets.all(responsive.sp(20)),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
@@ -310,7 +315,7 @@ class _StatsView extends StatelessWidget {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(responsive.radius(20)),
                     border: Border.all(
                       color: Colors.orange.withValues(alpha: 0.3),
                     ),
@@ -318,18 +323,18 @@ class _StatsView extends StatelessWidget {
                   child: Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(12),
+                        padding: EdgeInsets.all(responsive.sp(12)),
                         decoration: BoxDecoration(
                           color: Colors.orange.withValues(alpha: 0.2),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.emoji_events_rounded,
                           color: Colors.orange,
-                          size: 28,
+                          size: responsive.iconSize(28),
                         ),
                       ),
-                      const SizedBox(width: 16),
+                      SizedBox(width: responsive.sp(16)),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -338,20 +343,20 @@ class _StatsView extends StatelessWidget {
                               'stats_challenges_done'.tr(),
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
-                                fontSize: 18,
+                                fontSize: responsive.fontSize(18),
                                 color: isDark ? Colors.white : Colors.black87,
                                 fontFamily: isArabic
                                     ? 'IBM Plex Sans Arabic'
                                     : null,
                               ),
                             ),
-                            const SizedBox(height: 4),
+                            SizedBox(height: responsive.sp(4)),
                             Text(
                               isArabic
                                   ? '${challengeIds.length} تحديات مكتملة'
                                   : '${challengeIds.length} challenges completed',
                               style: TextStyle(
-                                fontSize: 13,
+                                fontSize: responsive.fontSize(13),
                                 color: isDark ? Colors.white60 : Colors.black54,
                                 fontFamily: isArabic
                                     ? 'IBM Plex Sans Arabic'
@@ -368,7 +373,7 @@ class _StatsView extends StatelessWidget {
                 Flexible(
                   child: ListView.builder(
                     shrinkWrap: true,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: EdgeInsets.symmetric(horizontal: responsive.sp(16)),
                     itemCount: challengeIds.length,
                     itemBuilder: (context, index) {
                       final id = challengeIds[index];
@@ -376,13 +381,13 @@ class _StatsView extends StatelessWidget {
                           .where((t) => t['id'] == id)
                           .firstOrNull;
                       return Container(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        padding: const EdgeInsets.all(16),
+                        margin: EdgeInsets.only(bottom: responsive.sp(12)),
+                        padding: EdgeInsets.all(responsive.sp(16)),
                         decoration: BoxDecoration(
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.05)
                               : Colors.grey.shade50,
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(responsive.radius(16)),
                           border: Border.all(
                             color: isDark
                                 ? Colors.white.withValues(alpha: 0.08)
@@ -393,26 +398,26 @@ class _StatsView extends StatelessWidget {
                           children: [
                             // Icon with background
                             Container(
-                              width: 44,
-                              height: 44,
+                              width: responsive.sp(44),
+                              height: responsive.sp(44),
                               decoration: BoxDecoration(
                                 color: Colors.orange.withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(responsive.radius(12)),
                               ),
                             alignment: Alignment.center,
                               child: template != null
                                   ? Icon(
                                       getChallengeIcon(template['icon'] as String).icon,
                                       color: getChallengeIcon(template['icon'] as String).color,
-                                      size: 22,
+                                      size: responsive.iconSize(22),
                                     )
-                                  : const Icon(
+                                  : Icon(
                                       Icons.star_rounded,
                                       color: Colors.orange,
-                                      size: 22,
+                                      size: responsive.iconSize(22),
                                     ),
                             ),
-                            const SizedBox(width: 14),
+                            SizedBox(width: responsive.sp(14)),
                             // Title
                             Expanded(
                               child: Text(
@@ -425,7 +430,7 @@ class _StatsView extends StatelessWidget {
                                 style: TextStyle(
                                   color: isDark ? Colors.white : Colors.black87,
                                   fontWeight: FontWeight.w600,
-                                  fontSize: 14,
+                                  fontSize: responsive.fontSize(14),
                                   fontFamily: isArabic
                                       ? 'IBM Plex Sans Arabic'
                                       : null,
@@ -434,17 +439,17 @@ class _StatsView extends StatelessWidget {
                             ),
                             // Checkmark
                             Container(
-                              padding: const EdgeInsets.all(6),
+                              padding: EdgeInsets.all(responsive.sp(6)),
                               decoration: BoxDecoration(
                                 color: const Color(
                                   0xFF10B981,
                                 ).withValues(alpha: 0.15),
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.check_rounded,
-                                color: Color(0xFF10B981),
-                                size: 16,
+                                color: const Color(0xFF10B981),
+                                size: responsive.iconSize(16),
                               ),
                             ),
                           ],
@@ -455,7 +460,7 @@ class _StatsView extends StatelessWidget {
                 ),
                 // Bottom button with safe area
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  padding: EdgeInsets.fromLTRB(responsive.sp(16), responsive.sp(8), responsive.sp(16), responsive.sp(16)),
                   child: SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
@@ -463,17 +468,17 @@ class _StatsView extends StatelessWidget {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.orange,
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        padding: EdgeInsets.symmetric(vertical: responsive.sp(16)),
                         elevation: 0,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(responsive.radius(14)),
                         ),
                       ),
                       child: Text(
                         'common_close'.tr(),
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          fontSize: 15,
+                          fontSize: responsive.fontSize(15),
                           fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                         ),
                       ),
@@ -513,6 +518,7 @@ class _StatsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isArabic = context.locale.languageCode == 'ar';
+    final responsive = Responsive(context);
 
     return BlocBuilder<StatsCubit, StatsState>(
       builder: (context, state) {
@@ -559,7 +565,7 @@ class _StatsView extends StatelessWidget {
           color: const Color(0xFF059669),
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(24, 24, 24, 120),
+            padding: EdgeInsets.fromLTRB(responsive.sp(24), responsive.sp(24), responsive.sp(24), responsive.sp(120)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -567,7 +573,7 @@ class _StatsView extends StatelessWidget {
                 Text(
                   'stats_your_progress'.tr(),
                   style: TextStyle(
-                    fontSize: 28,
+                    fontSize: responsive.fontSize(28),
                     fontWeight: FontWeight.bold,
                     fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                     color: Theme.of(context).colorScheme.onSurface,
@@ -576,12 +582,12 @@ class _StatsView extends StatelessWidget {
                 Text(
                   'stats_track_journey'.tr(),
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: responsive.fontSize(14),
                     fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: 32),
+                SizedBox(height: responsive.sp(32)),
 
                 // 1. Overview Grid
                 LayoutBuilder(
@@ -592,8 +598,8 @@ class _StatsView extends StatelessWidget {
                       crossAxisCount: crossAxisCount,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      mainAxisSpacing: 12,
-                      crossAxisSpacing: 12,
+                      mainAxisSpacing: responsive.sp(12),
+                      crossAxisSpacing: responsive.sp(12),
                       childAspectRatio: 1.4,
                       children: [
                         StatCard(
@@ -682,7 +688,7 @@ class _StatsView extends StatelessWidget {
                     );
                   },
                 ),
-                const SizedBox(height: 32),
+                SizedBox(height: responsive.sp(32)),
 
                 // 2. Completion Section
                 SectionHeader(
@@ -690,7 +696,7 @@ class _StatsView extends StatelessWidget {
                   icon: Icons.check_circle_outline,
                   color: Colors.blue,
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: responsive.sp(16)),
                 Column(
                   children: [
                     CompletionItem(
@@ -735,7 +741,7 @@ class _StatsView extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 32),
+                SizedBox(height: responsive.sp(32)),
 
                 // 3. Activity Chart
                 Row(
@@ -752,14 +758,14 @@ class _StatsView extends StatelessWidget {
                         color: isDark
                             ? const Color(0xFF1E293B)
                             : Colors.grey.shade200,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(responsive.radius(12)),
                         border: Border.all(
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.05)
                               : Colors.grey.shade300,
                         ),
                       ),
-                      padding: const EdgeInsets.all(4),
+                      padding: EdgeInsets.all(responsive.sp(4)),
                       child: Row(
                         children: [
                           _buildPeriodToggle(
@@ -767,12 +773,14 @@ class _StatsView extends StatelessWidget {
                             'stats_week'.tr(),
                             StatsPeriod.last7Days,
                             state.period,
+                            responsive,
                           ),
                           _buildPeriodToggle(
                             context,
                             'stats_month'.tr(),
                             StatsPeriod.weekly,
                             state.period,
+                            responsive,
                           ),
                           GestureDetector(
                             onTap: () async {
@@ -995,6 +1003,7 @@ class _StatsView extends StatelessWidget {
     String label,
     StatsPeriod period,
     StatsPeriod currentPeriod,
+    Responsive responsive,
   ) {
     final isActive = currentPeriod == period;
     final isArabic = context.locale.languageCode == 'ar';
@@ -1002,16 +1011,16 @@ class _StatsView extends StatelessWidget {
       onTap: () => context.read<StatsCubit>().changePeriod(period),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        padding: EdgeInsets.symmetric(horizontal: responsive.sp(12), vertical: responsive.sp(4)),
         decoration: BoxDecoration(
           color: isActive ? const Color(0xFF475569) : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(responsive.radius(12)),
         ),
         child: Text(
           label,
           style: TextStyle(
             color: isActive ? Colors.white : Colors.grey,
-            fontSize: 10,
+            fontSize: responsive.fontSize(10),
             fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
             fontWeight: FontWeight.w600,
           ),
@@ -1053,6 +1062,7 @@ class _StatsView extends StatelessWidget {
     bool isDark,
   ) {
     final isArabic = context.locale.languageCode == 'ar';
+    final responsive = Responsive(context);
     if (state.dateStats == null) {
       return Center(
         child: Text(
@@ -1076,18 +1086,18 @@ class _StatsView extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Icon(
+            Icon(
               Icons.calendar_today,
-              size: 16,
-              color: Color(0xFF059669),
+              size: responsive.iconSize(16),
+              color: const Color(0xFF059669),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: responsive.sp(8)),
             Flexible(
               child: Text(
                 'stats_for_date'.tr(namedArgs: {'date': formattedDate}),
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurface,
-                  fontSize: 16,
+                  fontSize: responsive.fontSize(16),
                   fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                   fontWeight: FontWeight.bold,
                 ),
@@ -1096,7 +1106,7 @@ class _StatsView extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: responsive.sp(16)),
         _buildDateStatRow(
           context,
           'stats_hassanat_earned'.tr(),
@@ -1155,29 +1165,30 @@ class _StatsView extends StatelessWidget {
     VoidCallback? onTap,
   }) {
     final isArabic = context.locale.languageCode == 'ar';
+    final responsive = Responsive(context);
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(responsive.radius(12)),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        padding: EdgeInsets.symmetric(vertical: responsive.sp(4)),
         child: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(8),
+              padding: EdgeInsets.all(responsive.sp(8)),
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(responsive.radius(8)),
               ),
-              child: Icon(icon, size: 16, color: color),
+              child: Icon(icon, size: responsive.iconSize(16), color: color),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: responsive.sp(12)),
             Expanded(
               child: Text(
                 label,
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                  fontSize: 13,
+                  fontSize: responsive.fontSize(13),
                 ),
               ),
             ),
@@ -1186,15 +1197,15 @@ class _StatsView extends StatelessWidget {
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                fontSize: 14,
+                fontSize: responsive.fontSize(14),
                 fontWeight: FontWeight.bold,
               ),
             ),
             if (onTap != null) ...[
-              const SizedBox(width: 8),
+              SizedBox(width: responsive.sp(8)),
               Icon(
                 isArabic ? Icons.chevron_left : Icons.chevron_right,
-                size: 16,
+                size: responsive.iconSize(16),
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ],

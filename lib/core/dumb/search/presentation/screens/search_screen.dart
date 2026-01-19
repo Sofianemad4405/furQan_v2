@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/dumb/search/presentation/cubit/search_cubit.dart';
 import 'package:furqan/core/dumb/search/presentation/widgets/search_result_card.dart';
 import 'package:furqan/core/dumb/reading/presentation/screens/mode_selection.dart';
+import 'package:furqan/core/utils/responsive_ui.dart';
 import 'dart:developer' as logger;
 
 class SearchScreen extends StatefulWidget {
@@ -87,6 +88,7 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget build(BuildContext context) {
     final isArabic = context.locale.languageCode == 'ar';
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final responsive = Responsive(context);
 
     return Scaffold(
       backgroundColor: isDark
@@ -99,7 +101,7 @@ class _SearchScreenState extends State<SearchScreen> {
           // Tap anywhere to dismiss keyboard
           onTap: () => _searchFocusNode.unfocus(),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 12, 24, 70),
+            padding: EdgeInsets.fromLTRB(responsive.sp(24), responsive.sp(12), responsive.sp(24), responsive.sp(70)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -107,7 +109,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 Text(
                   'search_title'.tr(),
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: responsive.fontSize(20),
                     fontWeight: FontWeight.bold,
                     fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                     color: isDark ? Colors.white : Colors.black87,
@@ -116,28 +118,23 @@ class _SearchScreenState extends State<SearchScreen> {
                 Text(
                   'search_subtitle'.tr(),
                   style: TextStyle(
-                    fontSize: 8,
+                    fontSize: responsive.fontSize(8),
                     fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                     color: isDark ? Colors.white60 : Colors.black54,
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: responsive.sp(16)),
 
                 // Search TextField
                 Container(
                   decoration: BoxDecoration(
                     color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    // border: Border.all(
-                    //   color: isDark
-                    //       ? Colors.white.withValues(alpha: 0.1)
-                    //       : Colors.black.withValues(alpha: 0.1),
-                    // ),
+                    borderRadius: BorderRadius.circular(responsive.radius(16)),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.05),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
+                        blurRadius: responsive.sp(10),
+                        offset: Offset(0, responsive.sp(4)),
                       ),
                     ],
                   ),
@@ -148,12 +145,11 @@ class _SearchScreenState extends State<SearchScreen> {
                     textInputAction: TextInputAction.search,
                     onSubmitted: (_) => _searchFocusNode.unfocus(),
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: responsive.fontSize(16),
                       fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                       color: isDark ? Colors.white : Colors.black87,
                     ),
                     decoration: InputDecoration(
-                      // enabledBorder: InputBorder.none,
                       hintText: 'search_hint'.tr(),
                       hintStyle: TextStyle(
                         fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
@@ -164,6 +160,7 @@ class _SearchScreenState extends State<SearchScreen> {
                               icon: Icon(
                                 Icons.clear,
                                 color: isDark ? Colors.white60 : Colors.black54,
+                                size: responsive.iconSize(24),
                               ),
                               onPressed: () {
                                 _searchController.clear();
@@ -173,11 +170,11 @@ class _SearchScreenState extends State<SearchScreen> {
                             )
                           : null,
                       border: InputBorder.none,
-                      contentPadding: const EdgeInsets.all(16),
+                      contentPadding: EdgeInsets.all(responsive.sp(16)),
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: responsive.sp(12)),
 
                 // Exact Search Toggle
                 GestureDetector(
@@ -197,9 +194,9 @@ class _SearchScreenState extends State<SearchScreen> {
                     children: [
                       AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: responsive.sp(12),
+                          vertical: responsive.sp(6),
                         ),
                         decoration: BoxDecoration(
                           color: _exactSearch
@@ -207,7 +204,7 @@ class _SearchScreenState extends State<SearchScreen> {
                               : (isDark
                                     ? Colors.white.withValues(alpha: 0.1)
                                     : Colors.black.withValues(alpha: 0.05)),
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(responsive.radius(20)),
                           border: Border.all(
                             color: _exactSearch
                                 ? const Color(0xFF10B981)
@@ -232,7 +229,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                     ? Icons.check_circle
                                     : Icons.check_circle_outline,
                                 key: ValueKey(_exactSearch),
-                                size: 16,
+                                size: responsive.iconSize(16),
                                 color: _exactSearch
                                     ? Colors.white
                                     : (isDark
@@ -240,11 +237,11 @@ class _SearchScreenState extends State<SearchScreen> {
                                           : Colors.black54),
                               ),
                             ),
-                            const SizedBox(width: 6),
+                            SizedBox(width: responsive.sp(6)),
                             Text(
                               'search_exact_match'.tr(),
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize: responsive.fontSize(12),
                                 fontWeight: FontWeight.w600,
                                 fontFamily: isArabic
                                     ? 'IBM Plex Sans Arabic'
@@ -262,7 +259,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: responsive.sp(16)),
 
                 // Results
                 Expanded(
@@ -270,7 +267,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     builder: (context, state) {
                       if (state is SearchInitial) {
                         return Center(
-                          child: _buildEmptyState(isDark, isArabic),
+                          child: _buildEmptyState(isDark, isArabic, responsive),
                         );
                       } else if (state is SearchLoading) {
                         return const Center(
@@ -294,9 +291,9 @@ class _SearchScreenState extends State<SearchScreen> {
                           itemBuilder: (context, index) {
                             if (index == results.length) {
                               // Loading more indicator
-                              return const Padding(
-                                padding: EdgeInsets.all(16),
-                                child: Center(
+                              return Padding(
+                                padding: EdgeInsets.all(responsive.sp(16)),
+                                child: const Center(
                                   child: CircularProgressIndicator(
                                     valueColor: AlwaysStoppedAnimation<Color>(
                                       Color(0xFF10B981),
@@ -353,6 +350,7 @@ class _SearchScreenState extends State<SearchScreen> {
                             isDark,
                             isArabic,
                             state.keyword,
+                            responsive,
                           ),
                         );
                       } else if (state is SearchError) {
@@ -362,6 +360,7 @@ class _SearchScreenState extends State<SearchScreen> {
                             isArabic,
                             state.message,
                             state.isNetworkError,
+                            responsive,
                           ),
                         );
                       }
@@ -378,7 +377,7 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  Widget _buildEmptyState(bool isDark, bool isArabic) {
+  Widget _buildEmptyState(bool isDark, bool isArabic, Responsive responsive) {
     return SingleChildScrollView(
       child: SizedBox(
         height: MediaQuery.of(context).size.height * 0.6,
@@ -387,35 +386,35 @@ class _SearchScreenState extends State<SearchScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(32),
+              padding: EdgeInsets.all(responsive.sp(32)),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: const Color(0xFF10B981).withValues(alpha: 0.1),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.search,
-                size: 64,
-                color: Color(0xFF10B981),
+                size: responsive.iconSize(64),
+                color: const Color(0xFF10B981),
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: responsive.sp(24)),
             Text(
               'search_empty_title'.tr(),
               style: TextStyle(
-                fontSize: 20,
+                fontSize: responsive.fontSize(20),
                 fontWeight: FontWeight.bold,
                 fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                 color: isDark ? Colors.white : Colors.black87,
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: responsive.sp(8)),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 32),
+              padding: EdgeInsets.symmetric(horizontal: responsive.sp(32)),
               child: Text(
                 'search_empty_subtitle'.tr(),
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: responsive.fontSize(14),
                   fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                   color: isDark ? Colors.white60 : Colors.black54,
                 ),
@@ -427,7 +426,7 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  Widget _buildNoResultsState(bool isDark, bool isArabic, String keyword) {
+  Widget _buildNoResultsState(bool isDark, bool isArabic, String keyword, Responsive responsive) {
     return SingleChildScrollView(
       child: SizedBox(
         height: MediaQuery.of(context).size.height * 0.6,
@@ -435,37 +434,37 @@ class _SearchScreenState extends State<SearchScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(32),
+              padding: EdgeInsets.all(responsive.sp(32)),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: Colors.orange.withValues(alpha: 0.1),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.search_off,
-                size: 64,
+                size: responsive.iconSize(64),
                 color: Colors.orange,
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: responsive.sp(24)),
             Text(
               'search_no_results_title'.tr(),
               style: TextStyle(
-                fontSize: 20,
+                fontSize: responsive.fontSize(20),
                 fontWeight: FontWeight.bold,
                 fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                 color: isDark ? Colors.white : Colors.black87,
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: responsive.sp(8)),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 32),
+              padding: EdgeInsets.symmetric(horizontal: responsive.sp(32)),
               child: Text(
                 'search_no_results_subtitle'.tr(
                   namedArgs: {'keyword': keyword},
                 ),
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: responsive.fontSize(14),
                   fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                   color: isDark ? Colors.white60 : Colors.black54,
                 ),
@@ -482,6 +481,7 @@ class _SearchScreenState extends State<SearchScreen> {
     bool isArabic,
     String message,
     bool isNetworkError,
+    Responsive responsive,
   ) {
     return SingleChildScrollView(
       child: SizedBox(
@@ -490,29 +490,29 @@ class _SearchScreenState extends State<SearchScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(32),
+              padding: EdgeInsets.all(responsive.sp(32)),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: Colors.red.withValues(alpha: 0.1),
               ),
               child: Icon(
                 isNetworkError ? Icons.wifi_off : Icons.error_outline,
-                size: 64,
+                size: responsive.iconSize(64),
                 color: Colors.red,
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: responsive.sp(24)),
             Text(
               message.tr(),
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 20,
+                fontSize: responsive.fontSize(20),
                 fontWeight: FontWeight.bold,
                 fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                 color: isDark ? Colors.white : Colors.black87,
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: responsive.sp(16)),
             ElevatedButton(
               onPressed: () {
                 final query = _searchController.text.trim();
@@ -522,12 +522,12 @@ class _SearchScreenState extends State<SearchScreen> {
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF10B981),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 32,
-                  vertical: 16,
+                padding: EdgeInsets.symmetric(
+                  horizontal: responsive.sp(32),
+                  vertical: responsive.sp(16),
                 ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(responsive.radius(12)),
                 ),
               ),
               child: Text(

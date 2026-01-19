@@ -37,8 +37,9 @@ Future<void> main() async {
   await init();
   await setupLocator();
 
-  // Initialize animation notifier with stored preference value
+  // Initialize animation and decorations notifiers with stored preference values
   sl<Prefs>().initAnimationsNotifier();
+  sl<Prefs>().initDecorationsNotifier();
 
   // Initialize Notification Service
   final notificationService = NotificationService();
