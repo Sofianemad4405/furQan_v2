@@ -14,9 +14,11 @@ import 'package:furqan/core/dumb/reading/presentation/cubit/reading_cubit.dart';
 import 'package:furqan/core/dumb/reading/presentation/cubit/reading_state.dart';
 import 'package:furqan/core/dumb/reading/presentation/widgets/ayah_card.dart';
 import 'package:furqan/core/dumb/reading/presentation/widgets/sheets/surah_selection_sheet.dart';
+import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/utils/arabic_letter_counter.dart';
 import 'package:furqan/core/services/prefs.dart';
+import 'package:furqan/core/utils/responsive_ui.dart' hide Gap;
 import 'package:gap/gap.dart';
 import 'package:just_audio/just_audio.dart';
 
@@ -264,9 +266,20 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     return input;
   }
 
+  /// Get localized surah name from _surahs list
+  String _getLocalizedSurahName(String fallbackName) {
+    if (_surahs.isEmpty || _currentSurahIndex < 1 || _currentSurahIndex > _surahs.length) {
+      return fallbackName;
+    }
+    final surahMeta = _surahs[_currentSurahIndex - 1];
+    final isArabic = context.locale.languageCode == 'ar';
+    return isArabic ? surahMeta.titleAr : surahMeta.titleEn;
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final responsive = Responsive(context);
 
     return PopScope(
       canPop: false,
@@ -340,9 +353,9 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                     children: [
                       // Top Bar
                       Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 20,
-                          vertical: 10,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: responsive.sp(20),
+                          vertical: responsive.sp(10),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -359,23 +372,24 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                   Navigator.of(context).pop();
                                 }
                               },
+                              responsive,
                             ),
                             Column(
                               children: [
                                 Text(
                                   'reading_reading_mode'.tr(),
                                   style: TextStyle(
-                                    fontSize: 12,
+                                    fontSize: responsive.fontSize(12),
                                     color: isDark
                                         ? Colors.white54
                                         : Colors.black54,
                                   ),
                                 ),
                                 Text(
-                                  surah.name,
+                                  _getLocalizedSurahName(surah.name),
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
-                                    fontSize: 16,
+                                    fontSize: responsive.fontSize(16),
                                     color: isDark ? Colors.white : Colors.black,
                                   ),
                                 ),
@@ -385,6 +399,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                               Icons.more_horiz_rounded,
                               isDark,
                               () => _showPreferencesSheet(context, isDark),
+                              responsive,
                             ),
                           ],
                         ),
@@ -392,9 +407,9 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
 
                       // Stats Row
                       Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 20,
-                          vertical: 10,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: responsive.sp(20),
+                          vertical: responsive.sp(10),
                         ),
                         child: Row(
                           children: [
@@ -403,26 +418,29 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                               _localizeNumber(_formattedTime, context),
                               'reading_stat_time'.tr(),
                               isDark,
+                              responsive,
                             ),
-                            const SizedBox(width: 10),
+                            SizedBox(width: responsive.sp(10)),
                             _statChip(
                               Icons.menu_book_rounded,
                               _localizeNumber("$_sessionAyahs", context),
                               'reading_stat_ayahs'.tr(),
                               isDark,
+                              responsive,
                             ),
-                            const SizedBox(width: 10),
+                            SizedBox(width: responsive.sp(10)),
                             _statChip(
                               Icons.star_border_rounded,
                               _localizeNumber("$_sessionHassanat", context),
                               'reading_stat_hasanat'.tr(),
                               isDark,
+                              responsive,
                             ),
                           ],
                         ),
                       ),
 
-                      const Gap(20),
+                      Gap(responsive.sp(20)),
 
                       // Swipeable PageView for verses
                       Expanded(
@@ -453,16 +471,13 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                 ),
                                 child: AyahCard(
                                   verseNumber: index + 1,
-                                  
                                   player: _player,
-                                
                                   openSheet: _openSurahSelectionSheet,
-                                
-                                
-                                                                    toggleAyahToLikes: () {
+                                  toggleAyahToLikes: () {
                                     context.read<ReadingCubit>().toggleLike();
                                   },
                                   surahIndex: _currentSurahIndex,
+                                  localizedSurahName: _getLocalizedSurahName(surah.name),
                                 ),
                               ),
                             );
@@ -472,9 +487,9 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
 
                       // Bottom Nav
                       Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 40,
-                          vertical: 24,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: responsive.sp(40),
+                          vertical: responsive.sp(24),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -494,6 +509,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                   );
                                 }
                               },
+                              responsive,
                             ),
                             Text(
                               'reading_ayah_of'.tr(
@@ -510,6 +526,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                               ),
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
+                                fontSize: responsive.fontSize(14),
                                 color: isDark ? Colors.white54 : Colors.black54,
                               ),
                             ),
@@ -528,11 +545,12 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                   );
                                 }
                               },
+                              responsive,
                             ),
                           ],
                         ),
                       ),
-                      const Gap(20),
+                      Gap(responsive.sp(20)),
                     ],
                   ),
                 );
@@ -544,13 +562,13 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     );
   }
 
-  Widget _statChip(IconData icon, String val, String label, bool isDark) {
+  Widget _statChip(IconData icon, String val, String label, bool isDark, Responsive responsive) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: EdgeInsets.symmetric(vertical: responsive.sp(12)),
         decoration: BoxDecoration(
           color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(responsive.radius(16)),
           border: Border.all(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.05)
@@ -559,20 +577,20 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
         ),
         child: Column(
           children: [
-            Icon(icon, size: 18, color: const Color(0xFF059669)),
-            const SizedBox(height: 4),
+            Icon(icon, size: responsive.iconSize(18), color: const Color(0xFF059669)),
+            SizedBox(height: responsive.sp(4)),
             Text(
               val,
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                fontSize: 13,
+                fontSize: responsive.fontSize(13),
                 color: isDark ? Colors.white : Colors.black,
               ),
             ),
             Text(
               label,
               style: TextStyle(
-                fontSize: 10,
+                fontSize: responsive.fontSize(10),
                 color: isDark ? Colors.white38 : Colors.black38,
               ),
             ),
@@ -582,18 +600,18 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     );
   }
 
-  Widget _circleBtn(IconData icon, bool isDark, VoidCallback onTap) {
+  Widget _circleBtn(IconData icon, bool isDark, VoidCallback onTap, Responsive responsive) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(10),
+        padding: EdgeInsets.all(responsive.sp(10)),
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.white,
         ),
         child: Icon(
           icon,
-          size: 20,
+          size: responsive.iconSize(20),
           color: isDark ? Colors.white : Colors.black87,
         ),
       ),
@@ -602,6 +620,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
 
   void _showPreferencesSheet(BuildContext context, bool isDark) {
     final prefs = sl<Prefs>();
+    final responsive = Responsive(context);
     showModalBottomSheet(
       context: context,
       backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
@@ -610,7 +629,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
         return StatefulBuilder(
           builder: (sheetContext, setSheetState) {
             return Container(
-              padding: const EdgeInsets.all(24),
+              padding: EdgeInsets.all(responsive.sp(24)),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -618,12 +637,12 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                   Text(
                     'common_settings'.tr(),
                     style: TextStyle(
-                      fontSize: 20,
+                      fontSize: responsive.fontSize(20),
                       fontWeight: FontWeight.bold,
                       color: isDark ? Colors.white : Colors.black,
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: responsive.sp(24)),
                   // Reciter Selection Button
                   BlocBuilder<ReadingCubit, ReadingState>(
                     builder: (context, state) {
@@ -635,27 +654,27 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                           _showReciterSelectionSheet(context, isDark);
                         },
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          padding: EdgeInsets.symmetric(horizontal: responsive.sp(16), vertical: responsive.sp(12)),
                           decoration: BoxDecoration(
                             color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade100,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(responsive.radius(12)),
                           ),
                           child: Row(
                             children: [
                               Container(
-                                width: 40,
-                                height: 40,
+                                width: responsive.sp(40),
+                                height: responsive.sp(40),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFF059669).withValues(alpha: 0.2),
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.headphones_rounded,
-                                  color: Color(0xFF059669),
-                                  size: 20,
+                                  color: const Color(0xFF059669),
+                                  size: responsive.iconSize(20),
                                 ),
                               ),
-                              const SizedBox(width: 16),
+                              SizedBox(width: responsive.sp(16)),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -665,15 +684,16 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                       style: TextStyle(
                                         color: isDark ? Colors.white : Colors.black,
                                         fontWeight: FontWeight.w500,
+                                        fontSize: responsive.fontSize(14),
                                       ),
                                     ),
-                                    const SizedBox(height: 2),
+                                    SizedBox(height: responsive.sp(2)),
                                     Text(
                                       isArabic 
                                         ? (currentReciter?.nameAr ?? 'Unknown')
                                         : (currentReciter?.nameEn ?? 'Unknown'),
                                       style: TextStyle(
-                                        fontSize: 12,
+                                        fontSize: responsive.fontSize(12),
                                         color: isDark ? Colors.white54 : Colors.black54,
                                       ),
                                     ),
@@ -682,7 +702,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                               ),
                               Icon(
                                 Icons.arrow_forward_ios_rounded,
-                                size: 16,
+                                size: responsive.iconSize(16),
                                 color: isDark ? Colors.white54 : Colors.black54,
                               ),
                             ],
@@ -691,32 +711,38 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                       );
                     },
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: responsive.sp(16)),
                   _buildPreferenceSwitch(
                     icon: Icons.translate_rounded,
                     title: 'settings_show_translation'.tr(),
                     value: prefs.showTranslation,
                     isDark: isDark,
+                    responsive: responsive,
                     onChanged: (val) {
                       setSheetState(() {
                         prefs.saveShowTranslation(val);
                       });
+                      // Sync with SettingsCubit
+                      context.read<SettingsCubit>().updatePreferences(showTranslation: val);
                       setState(() {}); // Rebuild screen to update AyahCards
                     },
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: responsive.sp(16)),
                   _buildPreferenceSwitch(
                     icon: Icons.skip_next_rounded,
                     title: 'settings_auto_play'.tr(),
                     value: prefs.autoPlay,
                     isDark: isDark,
+                    responsive: responsive,
                     onChanged: (val) {
                       setSheetState(() {
                         prefs.saveAutoPlay(val);
                       });
+                      // Sync with SettingsCubit
+                      context.read<SettingsCubit>().updatePreferences(autoPlay: val);
                     },
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: responsive.sp(24)),
                 ],
               ),
             );
@@ -729,6 +755,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
   void _showReciterSelectionSheet(BuildContext context, bool isDark) {
     final reciters = RecitationLocalDataSource.availableReciters;
     final isArabic = context.locale.languageCode == 'ar';
+    final responsive = Responsive(context);
     
     showModalBottomSheet(
       context: context,
@@ -736,7 +763,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
       isScrollControlled: true,
       builder: (sheetContext) {
         return ClipRRect(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(responsive.radius(24))),
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
             child: Container(
@@ -745,45 +772,45 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                 color: isDark 
                   ? const Color(0xFF1E293B).withValues(alpha: 0.95) 
                   : Colors.white.withValues(alpha: 0.95),
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(responsive.radius(24))),
               ),
               child: Column(
                 children: [
                   // Handle
                   Container(
-                    margin: const EdgeInsets.only(top: 12),
-                    width: 40,
-                    height: 4,
+                    margin: EdgeInsets.only(top: responsive.sp(12)),
+                    width: responsive.sp(40),
+                    height: responsive.sp(4),
                     decoration: BoxDecoration(
                       color: Colors.grey.withValues(alpha: 0.3),
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(responsive.radius(2)),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: responsive.sp(16)),
                   // Title
                   Text(
                     'reading_select_reciter'.tr(),
                     style: TextStyle(
-                      fontSize: 20,
+                      fontSize: responsive.fontSize(20),
                       fontWeight: FontWeight.bold,
                       color: isDark ? Colors.white : Colors.black,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: responsive.sp(8)),
                   Text(
                     'reading_reciters_count'.tr(namedArgs: {'count': '${reciters.length}'}),
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: responsive.fontSize(14),
                       color: isDark ? Colors.white54 : Colors.black54,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: responsive.sp(16)),
                   // Reciter list
                   Expanded(
                     child: BlocBuilder<ReadingCubit, ReadingState>(
                       builder: (context, state) {
                         return ListView.builder(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          padding: EdgeInsets.symmetric(horizontal: responsive.sp(16)),
                           itemCount: reciters.length,
                           itemBuilder: (context, index) {
                             final reciter = reciters[index];
@@ -797,13 +824,13 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                 Navigator.pop(sheetContext);
                               },
                               child: Container(
-                                margin: const EdgeInsets.only(bottom: 8),
-                                padding: const EdgeInsets.all(12),
+                                margin: EdgeInsets.only(bottom: responsive.sp(8)),
+                                padding: EdgeInsets.all(responsive.sp(12)),
                                 decoration: BoxDecoration(
                                   color: isSelected
                                     ? const Color(0xFF059669).withValues(alpha: 0.15)
                                     : (isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade100),
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(responsive.radius(12)),
                                   border: isSelected
                                     ? Border.all(color: const Color(0xFF059669), width: 1.5)
                                     : null,
@@ -812,8 +839,8 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                   children: [
                                     // Avatar
                                     Container(
-                                      width: 50,
-                                      height: 50,
+                                      width: responsive.sp(50),
+                                      height: responsive.sp(50),
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
                                         color: _getAvatarColor(index),
@@ -830,14 +857,14 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                             ? reciter.nameAr.substring(0, 1)
                                             : reciter.nameEn.substring(0, 1),
                                           style: TextStyle(
-                                            fontSize: 20,
+                                            fontSize: responsive.fontSize(20),
                                             fontWeight: FontWeight.bold,
                                             color: isDark ? Colors.white : Colors.black87,
                                           ),
                                         ),
                                       ),
                                     ),
-                                    const SizedBox(width: 16),
+                                    SizedBox(width: responsive.sp(16)),
                                     // Name and style
                                     Expanded(
                                       child: Column(
@@ -846,16 +873,16 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                           Text(
                                             isArabic ? reciter.nameAr : reciter.nameEn,
                                             style: TextStyle(
-                                              fontSize: 16,
+                                              fontSize: responsive.fontSize(16),
                                               fontWeight: FontWeight.w600,
                                               color: isDark ? Colors.white : Colors.black,
                                             ),
                                           ),
-                                          const SizedBox(height: 2),
+                                          SizedBox(height: responsive.sp(2)),
                                           Text(
                                             reciter.style,
                                             style: TextStyle(
-                                              fontSize: 12,
+                                              fontSize: responsive.fontSize(12),
                                               color: isDark ? Colors.white54 : Colors.black54,
                                             ),
                                           ),
@@ -865,15 +892,15 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                     // Checkmark
                                     if (isSelected)
                                       Container(
-                                        padding: const EdgeInsets.all(4),
+                                        padding: EdgeInsets.all(responsive.sp(4)),
                                         decoration: const BoxDecoration(
                                           color: Color(0xFF059669),
                                           shape: BoxShape.circle,
                                         ),
-                                        child: const Icon(
+                                        child: Icon(
                                           Icons.check,
                                           color: Colors.white,
-                                          size: 16,
+                                          size: responsive.iconSize(16),
                                         ),
                                       ),
                                   ],
@@ -915,24 +942,26 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     required String title,
     required bool value,
     required bool isDark,
+    required Responsive responsive,
     required ValueChanged<bool> onChanged,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: EdgeInsets.symmetric(horizontal: responsive.sp(16), vertical: responsive.sp(8)),
       decoration: BoxDecoration(
         color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade100,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(responsive.radius(12)),
       ),
       child: Row(
         children: [
-          Icon(icon, color: const Color(0xFF059669)),
-          const SizedBox(width: 16),
+          Icon(icon, color: const Color(0xFF059669), size: responsive.iconSize(24)),
+          SizedBox(width: responsive.sp(16)),
           Expanded(
             child: Text(
               title,
               style: TextStyle(
                 color: isDark ? Colors.white : Colors.black,
                 fontWeight: FontWeight.w500,
+                fontSize: responsive.fontSize(14),
               ),
             ),
           ),

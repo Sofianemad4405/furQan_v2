@@ -20,6 +20,7 @@ import 'package:furqan/core/dumb/reading/presentation/cubit/mushaf_text_cubit.da
 import 'package:furqan/core/dumb/reading/presentation/cubit/mushaf_text_state.dart';
 import 'package:furqan/core/dumb/reading/presentation/widgets/mushaf_surah_header.dart';
 import 'package:furqan/core/dumb/reading/presentation/widgets/shareable_verse_card.dart';
+import 'package:furqan/core/utils/responsive_ui.dart';
 
 /// Mushaf Text View - Continuous text-based Quran reading mode for a single surah
 class MushafTextViewScreen extends StatefulWidget {
@@ -61,6 +62,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final responsive = Responsive(context);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -73,15 +75,18 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen> {
             child: BlocBuilder<MushafTextCubit, MushafTextState>(
               builder: (context, state) {
                 if (state.status == MushafTextStatus.loading) {
-                  return const Center(
+                  return Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        CircularProgressIndicator(color: Color(0xFF059669)),
-                        SizedBox(height: 16),
+                        const CircularProgressIndicator(color: Color(0xFF059669)),
+                        SizedBox(height: responsive.sp(16)),
                         Text(
                           'Loading...',
-                          style: TextStyle(color: Colors.grey),
+                          style: TextStyle(
+                            color: Colors.grey,
+                            fontSize: responsive.fontSize(14),
+                          ),
                         ),
                       ],
                     ),
@@ -94,6 +99,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen> {
                       state.errorMessage ?? 'Error loading Quran',
                       style: TextStyle(
                         color: isDark ? Colors.white : Colors.black,
+                        fontSize: responsive.fontSize(14),
                       ),
                     ),
                   );
@@ -103,9 +109,9 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen> {
                   return SafeArea(
                     child: Column(
                       children: [
-                        _buildAppBar(context, isDark, state),
+                        _buildAppBar(context, isDark, state, responsive),
                         Expanded(
-                          child: _buildSurahContent(context, state, isDark),
+                          child: _buildSurahContent(context, state, isDark, responsive),
                         ),
                       ],
                     ),
@@ -121,10 +127,10 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen> {
     );
   }
 
-  Widget _buildAppBar(BuildContext context, bool isDark, MushafTextState state) {
+  Widget _buildAppBar(BuildContext context, bool isDark, MushafTextState state, Responsive responsive) {
     final surah = state.currentSurah;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      padding: EdgeInsets.symmetric(horizontal: responsive.sp(8), vertical: responsive.sp(8)),
       child: Row(
         children: [
           // Back button
@@ -134,6 +140,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen> {
                   ? Icons.arrow_forward_ios_rounded
                   : Icons.arrow_back_ios_new_rounded,
               color: isDark ? Colors.white : Colors.black,
+              size: responsive.iconSize(24),
             ),
             onPressed: () => Navigator.pop(context),
           ),
@@ -145,7 +152,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen> {
                   ? surah.nameArabic 
                   : surah.nameEnglish,
               style: TextStyle(
-                fontSize: 18,
+                fontSize: responsive.fontSize(18),
                 fontWeight: FontWeight.w600,
                 color: isDark ? Colors.white : Colors.black,
               ),
@@ -156,7 +163,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen> {
             icon: Icon(
               Icons.text_decrease,
               color: isDark ? Colors.white70 : Colors.black54,
-              size: 20,
+              size: responsive.iconSize(20),
             ),
             onPressed: () => context.read<MushafTextCubit>().decreaseFontSize(),
           ),
@@ -164,7 +171,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen> {
             icon: Icon(
               Icons.text_increase,
               color: isDark ? Colors.white70 : Colors.black54,
-              size: 20,
+              size: responsive.iconSize(20),
             ),
             onPressed: () => context.read<MushafTextCubit>().increaseFontSize(),
           ),
@@ -177,12 +184,13 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen> {
     BuildContext context,
     MushafTextState state,
     bool isDark,
+    Responsive responsive,
   ) {
     final surah = state.currentSurah!;
     
     return SingleChildScrollView(
       controller: _scrollController,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: EdgeInsets.symmetric(horizontal: responsive.sp(16), vertical: responsive.sp(8)),
       child: _SurahSection(
         surah: surah,
         isDark: isDark,
@@ -219,8 +227,9 @@ class _SurahSection extends StatefulWidget {
 class _SurahSectionState extends State<_SurahSection> {
   @override
   Widget build(BuildContext context) {
+    final responsive = Responsive(context);
     return Container(
-      margin: const EdgeInsets.only(bottom: 32),
+      margin: EdgeInsets.only(bottom: responsive.sp(32)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -237,7 +246,7 @@ class _SurahSectionState extends State<_SurahSection> {
               fontSize: widget.fontSize,
             ),
           
-          const SizedBox(height: 8),
+          SizedBox(height: responsive.sp(8)),
           
           // Continuous Quran text with selection support
           _AyahSelectableText(
@@ -250,7 +259,7 @@ class _SurahSectionState extends State<_SurahSection> {
           
           // صدق الله العظيم at the end of the surah
           Container(
-            padding: const EdgeInsets.symmetric(vertical: 16),
+            padding: EdgeInsets.symmetric(vertical: responsive.sp(16)),
             child: Text(
               'صَدَقَ اللَّهُ الْعَظِيمُ',
               textAlign: TextAlign.center,
@@ -264,7 +273,7 @@ class _SurahSectionState extends State<_SurahSection> {
               ),
             ),
           ),
-          const SizedBox(height: 32),
+          SizedBox(height: responsive.sp(32)),
         ],
       ),
     );
@@ -521,6 +530,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
   void _showTranslationSheet(MushafTextAyah ayah, bool isDark) {
     final rootContext = context;
     final isArabic = rootContext.locale.languageCode == 'ar';
+    final responsive = Responsive(rootContext);
     
     showModalBottomSheet(
       context: rootContext,
@@ -532,10 +542,10 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
             maxHeight: MediaQuery.of(sheetContext).size.height * 0.75,
           ),
           child: Container(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.all(responsive.sp(24)),
             decoration: BoxDecoration(
               color: isDark ? const Color(0xFF1A1A2E) : Colors.white,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(responsive.radius(24))),
             ),
             child: SingleChildScrollView(
               child: Column(
@@ -545,12 +555,12 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
                   // Handle bar
                   Center(
                     child: Container(
-                      width: 40,
-                      height: 4,
-                      margin: const EdgeInsets.only(bottom: 16),
+                      width: responsive.sp(40),
+                      height: responsive.sp(4),
+                      margin: EdgeInsets.only(bottom: responsive.sp(16)),
                       decoration: BoxDecoration(
                         color: Colors.grey[400],
-                        borderRadius: BorderRadius.circular(2),
+                        borderRadius: BorderRadius.circular(responsive.radius(2)),
                       ),
                     ),
                   ),
@@ -558,38 +568,38 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
                   Text(
                     'mushaf_translation'.tr(),
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: responsive.fontSize(18),
                       fontWeight: FontWeight.bold,
                       color: isDark ? Colors.white : Colors.black,
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: responsive.sp(8)),
                   // Surah and Ayah info
                   Text(
                     '${ayah.surahNameEnglish} - ${isArabic ? 'آية' : 'Verse'} ${ayah.ayahNumber}',
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: Color(0xFF059669),
+                    style: TextStyle(
+                      fontSize: responsive.fontSize(14),
+                      color: const Color(0xFF059669),
                       fontWeight: FontWeight.w500,
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: responsive.sp(20)),
                   // Arabic text
                   Container(
-                    padding: const EdgeInsets.all(16),
+                    padding: EdgeInsets.all(responsive.sp(16)),
                     decoration: BoxDecoration(
                       color: isDark
                           ? Colors.white.withValues(alpha: 0.05)
                           : Colors.black.withValues(alpha: 0.03),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(responsive.radius(12)),
                     ),
                     child: Text(
                       ayah.arabicText,
                       style: TextStyle(
                         fontFamily: 'Amiri',
-                        fontSize: 22,
+                        fontSize: responsive.fontSize(22),
                         height: 1.8,
                         color: isDark ? Colors.white : Colors.black87,
                       ),
@@ -597,13 +607,13 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
                       textAlign: TextAlign.center,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: responsive.sp(16)),
                   // Translation text
                   Container(
-                    padding: const EdgeInsets.all(16),
+                    padding: EdgeInsets.all(responsive.sp(16)),
                     decoration: BoxDecoration(
                       color: const Color(0xFF059669).withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(responsive.radius(12)),
                       border: Border.all(
                         color: const Color(0xFF059669).withValues(alpha: 0.3),
                       ),
@@ -611,7 +621,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
                     child: Text(
                       ayah.translationText,
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: responsive.fontSize(16),
                         height: 1.6,
                         color: isDark ? Colors.grey[300] : Colors.grey[800],
                       ),
@@ -619,7 +629,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
                       textDirection: ui.TextDirection.ltr,
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: responsive.sp(20)),
                   // Close button
                   TextButton(
                     onPressed: () => Navigator.pop(sheetContext),
@@ -627,10 +637,11 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
                       'common_cancel'.tr(),
                       style: TextStyle(
                         color: isDark ? Colors.grey[400] : Colors.grey[600],
+                        fontSize: responsive.fontSize(14),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: responsive.sp(16)),
                 ],
               ),
             ),
@@ -644,6 +655,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
     final repaintBoundaryKey = GlobalKey();
     final rootContext = context;
     final isArabic = rootContext.locale.languageCode == 'ar';
+    final responsive = Responsive(rootContext);
 
     showModalBottomSheet(
       context: rootContext,
@@ -655,10 +667,10 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
             maxHeight: MediaQuery.of(sheetContext).size.height * 0.85,
           ),
           child: Container(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.all(responsive.sp(24)),
             decoration: BoxDecoration(
               color: isDark ? const Color(0xFF1A1A2E) : Colors.white,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(responsive.radius(24))),
             ),
             child: SingleChildScrollView(
               child: Column(
@@ -666,24 +678,24 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
                 children: [
                   // Handle bar
                   Container(
-                    width: 40,
-                    height: 4,
-                    margin: const EdgeInsets.only(bottom: 16),
+                    width: responsive.sp(40),
+                    height: responsive.sp(4),
+                    margin: EdgeInsets.only(bottom: responsive.sp(16)),
                     decoration: BoxDecoration(
                       color: Colors.grey[400],
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(responsive.radius(2)),
                     ),
                   ),
                   // Title
                   Text(
                     'reading_share_verse'.tr(),
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: responsive.fontSize(18),
                       fontWeight: FontWeight.bold,
                       color: isDark ? Colors.white : Colors.black,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: responsive.sp(16)),
                   // Verse card preview
                   Center(
                     child: ShareableVerseCard(
@@ -705,7 +717,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
                       isArabic: isArabic,
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: responsive.sp(24)),
                   // Share as card button
                   SizedBox(
                     width: double.infinity,
@@ -717,19 +729,19 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
                         );
                         if (sheetContext.mounted) Navigator.pop(sheetContext);
                       },
-                      icon: const Icon(Icons.share),
-                      label: Text('mushaf_share_as_card'.tr(),style: const TextStyle(fontFamily: "IBM Plex Sans Arabic"),),
+                      icon: Icon(Icons.share, size: responsive.iconSize(20)),
+                      label: Text('mushaf_share_as_card'.tr(),style: TextStyle(fontFamily: "IBM Plex Sans Arabic", fontSize: responsive.fontSize(14)),),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF059669),
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        padding: EdgeInsets.symmetric(vertical: responsive.sp(14)),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(responsive.radius(12)),
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: responsive.sp(8)),
                   // Cancel button
                   TextButton(
                     onPressed: () {
@@ -739,10 +751,11 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
                       'common_cancel'.tr(),
                       style: TextStyle(
                         color: isDark ? Colors.grey[400] : Colors.grey[600],
+                        fontSize: responsive.fontSize(14),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: responsive.sp(16)),
                 ],
               ),
             ),

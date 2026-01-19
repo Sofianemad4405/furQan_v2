@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/utils/responsive_ui.dart' hide Gap;
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
 import 'dart:ui';
 import 'dart:math' as math;
@@ -115,18 +116,19 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
   @override
   Widget build(BuildContext context) {
     final colors = _isDarkMode ? _DarkColors() : _LightColors();
+    final responsive = Responsive(context);
 
     return Scaffold(
       body: Stack(
         children: [
           // Animated Background
-          _buildAnimatedBackground(colors),
+          _buildAnimatedBackground(colors, responsive),
 
           // Main Content
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16.0),
+                padding: EdgeInsets.all(responsive.sp(16)),
                 child: FadeTransition(
                   opacity: _fadeController,
                   child: SlideTransition(
@@ -141,8 +143,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
                           ),
                         ),
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 448),
-                      child: _buildGlassContainer(colors),
+                      constraints: BoxConstraints(maxWidth: responsive.sp(448)),
+                      child: _buildGlassContainer(colors, responsive),
                     ),
                   ),
                 ),
@@ -151,13 +153,13 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
           ),
 
           // Theme Toggle Button
-          Positioned(top: 48, right: 16, child: _buildThemeToggle(colors)),
+          Positioned(top: responsive.sp(48), right: responsive.sp(16), child: _buildThemeToggle(colors, responsive)),
         ],
       ),
     );
   }
 
-  Widget _buildAnimatedBackground(ColorScheme colors) {
+  Widget _buildAnimatedBackground(ColorScheme colors, Responsive responsive) {
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -173,8 +175,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
             animation: _circle1Controller,
             builder: (context, child) {
               return Positioned(
-                top: 40,
-                left: 40,
+                top: responsive.sp(40),
+                left: responsive.sp(40),
                 child: Transform.rotate(
                   angle: _circle1Controller.value * 2 * math.pi,
                   child: Transform.scale(
@@ -182,8 +184,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
                         1.0 +
                         0.2 * math.sin(_circle1Controller.value * 2 * math.pi),
                     child: Container(
-                      width: 128,
-                      height: 128,
+                      width: responsive.sp(128),
+                      height: responsive.sp(128),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: LinearGradient(
@@ -205,8 +207,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
             animation: _circle2Controller,
             builder: (context, child) {
               return Positioned(
-                top: 160,
-                right: 64,
+                top: responsive.sp(160),
+                right: responsive.sp(64),
                 child: Transform.rotate(
                   angle: -_circle2Controller.value * 2 * math.pi,
                   child: Transform.scale(
@@ -214,8 +216,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
                         1.2 -
                         0.2 * math.sin(_circle2Controller.value * 2 * math.pi),
                     child: Container(
-                      width: 96,
-                      height: 96,
+                      width: responsive.sp(96),
+                      height: responsive.sp(96),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: LinearGradient(
@@ -237,20 +239,20 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
             animation: _circle3Controller,
             builder: (context, child) {
               return Positioned(
-                bottom: 128,
+                bottom: responsive.sp(128),
                 left: MediaQuery.of(context).size.width * 0.25,
                 child: Transform.translate(
                   offset: Offset(
                     0,
-                    -20 * math.sin(_circle3Controller.value * 2 * math.pi),
+                    -responsive.sp(20) * math.sin(_circle3Controller.value * 2 * math.pi),
                   ),
                   child: Transform.scale(
                     scale:
                         1.0 +
                         0.3 * math.sin(_circle3Controller.value * 2 * math.pi),
                     child: Container(
-                      width: 80,
-                      height: 80,
+                      width: responsive.sp(80),
+                      height: responsive.sp(80),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: LinearGradient(
@@ -271,25 +273,25 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
     );
   }
 
-  Widget _buildThemeToggle(ColorScheme colors) {
+  Widget _buildThemeToggle(ColorScheme colors, Responsive responsive) {
     return GestureDetector(
       onTap: _toggleTheme,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(responsive.radius(16)),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
           child: Container(
-            width: 56,
-            height: 56,
+            width: responsive.sp(56),
+            height: responsive.sp(56),
             decoration: BoxDecoration(
               color: colors.glassBackground,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(responsive.radius(16)),
               border: Border.all(color: colors.glassBorder, width: 1),
               boxShadow: [
                 BoxShadow(
                   color: colors.buttonShadow,
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
+                  blurRadius: responsive.sp(8),
+                  offset: Offset(0, responsive.sp(2)),
                 ),
               ],
             ),
@@ -307,7 +309,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
                 color: _isDarkMode
                     ? const Color(0xFF60A5FA)
                     : const Color(0xFFF59E0B),
-                size: 24,
+                size: responsive.iconSize(24),
               ),
             ),
           ),
@@ -316,36 +318,36 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
     );
   }
 
-  Widget _buildGlassContainer(ColorScheme colors) {
+  Widget _buildGlassContainer(ColorScheme colors, Responsive responsive) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(responsive.radius(24)),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
         child: Container(
           decoration: BoxDecoration(
             color: colors.glassBackground,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(responsive.radius(24)),
             border: Border.all(color: colors.glassBorder, width: 1),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.1),
-                blurRadius: 40,
-                offset: const Offset(0, 20),
+                blurRadius: responsive.sp(40),
+                offset: Offset(0, responsive.sp(20)),
               ),
             ],
           ),
           child: Column(
-            children: [_buildHeader(colors), _buildContent(colors)],
+            children: [_buildHeader(colors, responsive), _buildContent(colors, responsive)],
           ),
         ),
       ),
     );
   }
 
-  Widget _buildHeader(ColorScheme colors) {
+  Widget _buildHeader(ColorScheme colors, Responsive responsive) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(32),
+      padding: EdgeInsets.all(responsive.sp(32)),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -355,12 +357,12 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
       ),
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 300),
-        child: _isSuccess ? _buildSuccessHeader(colors) : _buildFormHeader(),
+        child: _isSuccess ? _buildSuccessHeader(colors, responsive) : _buildFormHeader(responsive),
       ),
     );
   }
 
-  Widget _buildFormHeader() {
+  Widget _buildFormHeader(Responsive responsive) {
     return Column(
       key: const ValueKey('form'),
       children: [
@@ -373,10 +375,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
             return Transform.scale(
               scale: value,
               child: Container(
-                width: 64,
-                height: 64,
+                width: responsive.sp(64),
+                height: responsive.sp(64),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(responsive.radius(16)),
                   gradient: const LinearGradient(
                     colors: [
                       Color(0xFF10B981), // emerald-500
@@ -386,17 +388,17 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
                   boxShadow: [
                     BoxShadow(
                       color: const Color(0xFF10B981).withValues(alpha: 0.3),
-                      blurRadius: 16,
-                      offset: const Offset(0, 4),
+                      blurRadius: responsive.sp(16),
+                      offset: Offset(0, responsive.sp(4)),
                     ),
                   ],
                 ),
-                child: const Icon(Iconsax.sms, color: Colors.white, size: 32),
+                child: Icon(Iconsax.sms, color: Colors.white, size: responsive.iconSize(32)),
               ),
             );
           },
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: responsive.sp(16)),
 
         // Title
         ShaderMask(
@@ -408,21 +410,21 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
           ).createShader(bounds),
           child: Text(
             'auth.resetPassword.title'.tr(),
-            style: const TextStyle(
-              fontSize: 24,
+            style: TextStyle(
+              fontSize: responsive.fontSize(24),
               fontWeight: FontWeight.bold,
               color: Colors.white,
             ),
           ),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: responsive.sp(8)),
 
         // Subtitle
         Text(
           'auth.resetPassword.subtitle'.tr(),
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 14,
+            fontSize: responsive.fontSize(14),
             color: _isDarkMode
                 ? const Color(0xFFD1D5DB)
                 : const Color(0xFF4B5563),
@@ -432,7 +434,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
     );
   }
 
-  Widget _buildSuccessHeader(ColorScheme colors) {
+  Widget _buildSuccessHeader(ColorScheme colors, Responsive responsive) {
     return ScaleTransition(
       scale: _successController,
       child: Column(
@@ -440,10 +442,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
         children: [
           // Success Icon
           Container(
-            width: 64,
-            height: 64,
+            width: responsive.sp(64),
+            height: responsive.sp(64),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(responsive.radius(16)),
               gradient: const LinearGradient(
                 colors: [
                   Color(0xFF10B981), // emerald-500
@@ -453,18 +455,18 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
               boxShadow: [
                 BoxShadow(
                   color: const Color(0xFF10B981).withValues(alpha: 0.3),
-                  blurRadius: 16,
-                  offset: const Offset(0, 4),
+                  blurRadius: responsive.sp(16),
+                  offset: Offset(0, responsive.sp(4)),
                 ),
               ],
             ),
-            child: const Icon(
+            child: Icon(
               Icons.check_circle_outline,
               color: Colors.white,
-              size: 32,
+              size: responsive.iconSize(32),
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: responsive.sp(16)),
 
           // Title
           ShaderMask(
@@ -476,36 +478,36 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
             ).createShader(bounds),
             child: Text(
               'auth.resetPassword.checkEmail'.tr(),
-              style: const TextStyle(
-                fontSize: 24,
+              style: TextStyle(
+                fontSize: responsive.fontSize(24),
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: responsive.sp(8)),
 
           // Subtitle
           Text(
             'auth.resetPassword.sentLinkTo'.tr(),
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: responsive.fontSize(14),
               color: _isDarkMode
                   ? const Color(0xFFD1D5DB)
                   : const Color(0xFF4B5563),
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: responsive.sp(8)),
 
           // Email
           Text(
             _emailController.text,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 14,
+            style: TextStyle(
+              fontSize: responsive.fontSize(14),
               fontWeight: FontWeight.w500,
-              color: Color(0xFF059669),
+              color: const Color(0xFF059669),
             ),
           ),
         ],
@@ -513,19 +515,19 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
     );
   }
 
-  Widget _buildContent(ColorScheme colors) {
+  Widget _buildContent(ColorScheme colors, Responsive responsive) {
     return Padding(
-      padding: const EdgeInsets.all(32),
+      padding: EdgeInsets.all(responsive.sp(32)),
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 300),
         child: _isSuccess
-            ? _buildSuccessContent(colors)
-            : _buildFormContent(colors),
+            ? _buildSuccessContent(colors, responsive)
+            : _buildFormContent(colors, responsive),
       ),
     );
   }
 
-  Widget _buildFormContent(ColorScheme colors) {
+  Widget _buildFormContent(ColorScheme colors, Responsive responsive) {
     return Form(
       key: _formKey,
       child: Column(
@@ -533,32 +535,32 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
         children: [
           // Email Field
           ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(responsive.radius(12)),
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
               child: Container(
                 decoration: BoxDecoration(
                   color: colors.inputBackground,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(responsive.radius(12)),
                   border: Border.all(color: colors.glassBorder, width: 1),
                 ),
                 child: TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
-                  style: TextStyle(color: colors.textColor),
+                  style: TextStyle(color: colors.textColor, fontSize: responsive.fontSize(14)),
                   decoration: InputDecoration(
                     fillColor: colors.inputBackground,
                     hintText: 'auth.email'.tr(),
-                    hintStyle: TextStyle(color: colors.hintColor),
+                    hintStyle: TextStyle(color: colors.hintColor, fontSize: responsive.fontSize(14)),
                     prefixIcon: Icon(
                       Iconsax.sms,
                       color: colors.iconColor,
-                      size: 20,
+                      size: responsive.iconSize(20),
                     ),
                     border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: responsive.sp(16),
+                      vertical: responsive.sp(14),
                     ),
                   ),
                   validator: (value) {
@@ -574,14 +576,14 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
               ),
             ),
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: responsive.sp(24)),
 
           // Info Box
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(responsive.sp(16)),
             decoration: BoxDecoration(
               color: const Color(0xFF06B6D4).withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(responsive.radius(12)),
               border: Border.all(
                 color: const Color(0xFF06B6D4).withValues(alpha: 0.2),
                 width: 1,
@@ -589,70 +591,72 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
             ),
             child: Text(
               'auth.resetPassword.instructions'.tr(),
-              style: TextStyle(fontSize: 14, color: colors.subtitleColor),
+              style: TextStyle(fontSize: responsive.fontSize(14), color: colors.subtitleColor),
             ),
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: responsive.sp(24)),
 
           // Submit Button
           _buildGradientButton(
             onPressed: _isLoading ? null : _handleSubmit,
+            responsive: responsive,
             child: _isLoading
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
+                ? SizedBox(
+                    width: responsive.sp(20),
+                    height: responsive.sp(20),
+                    child: const CircularProgressIndicator(
                       strokeWidth: 2,
                       valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                     ),
                   )
                 : Text(
                     'auth.resetPassword.sendLink'.tr(),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.white,
-                      fontSize: 14,
+                      fontSize: responsive.fontSize(14),
                       fontWeight: FontWeight.w500,
                     ),
                   ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: responsive.sp(12)),
 
           // Back to Login
           _buildOutlineButton(
             colors: colors,
             onPressed: widget.onBackToLogin,
+            responsive: responsive,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
                   Icons.arrow_back,
-                  size: 20,
+                  size: responsive.iconSize(20),
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: responsive.sp(8)),
                 Text('auth.resetPassword.backToLogin'.tr()),
               ],
             ),
           ),
-          const SizedBox(height: 32),
+          SizedBox(height: responsive.sp(32)),
 
           // Security Note
-          _buildSecurityNote(),
+          _buildSecurityNote(responsive),
         ],
       ),
     );
   }
 
-  Widget _buildSuccessContent(ColorScheme colors) {
+  Widget _buildSuccessContent(ColorScheme colors, Responsive responsive) {
     return Column(
       key: const ValueKey('success'),
       children: [
         // Instructions
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(responsive.sp(16)),
           decoration: BoxDecoration(
             color: const Color(0xFF10B981).withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(responsive.radius(12)),
             border: Border.all(
               color: const Color(0xFF10B981).withValues(alpha: 0.2),
               width: 1,
@@ -661,44 +665,46 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
           child: Text(
             'auth.resetPassword.successMessage'.tr(),
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 14, color: colors.subtitleColor),
+            style: TextStyle(fontSize: responsive.fontSize(14), color: colors.subtitleColor),
           ),
         ),
-        const SizedBox(height: 24),
+        SizedBox(height: responsive.sp(24)),
 
         // Didn't receive email
         Column(
           children: [
             Text(
               'auth.resetPassword.noEmail'.tr(),
-              style: TextStyle(fontSize: 14, color: colors.dividerTextColor),
+              style: TextStyle(fontSize: responsive.fontSize(14), color: colors.dividerTextColor),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: responsive.sp(12)),
             _buildOutlineButton(
               colors: colors,
               onPressed: _handleResend,
+              responsive: responsive,
               child: Text('auth.resetPassword.resend'.tr()),
             ),
           ],
         ),
-        const SizedBox(height: 24),
+        SizedBox(height: responsive.sp(24)),
 
         // Back to Login
         _buildGradientButton(
           onPressed: widget.onBackToLogin,
+          responsive: responsive,
           child: Text(
             'auth.resetPassword.backToLogin'.tr(),
-            style: const TextStyle(
+            style: TextStyle(
               color: Colors.white,
-              fontSize: 14,
+              fontSize: responsive.fontSize(14),
               fontWeight: FontWeight.w500,
             ),
           ),
         ),
-        const SizedBox(height: 32),
+        SizedBox(height: responsive.sp(32)),
 
         // Security Note
-        _buildSecurityNote(),
+        _buildSecurityNote(responsive),
       ],
     );
   }
@@ -706,10 +712,11 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
   Widget _buildGradientButton({
     required VoidCallback? onPressed,
     required Widget child,
+    required Responsive responsive,
   }) {
     return SizedBox(
       width: double.infinity,
-      height: 48,
+      height: responsive.sp(48),
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
@@ -717,7 +724,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
           shadowColor: Colors.transparent,
           padding: EdgeInsets.zero,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(responsive.radius(12)),
           ),
         ),
         child: Ink(
@@ -728,12 +735,12 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
                 Color(0xFF0D9488), // teal-600
               ],
             ),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(responsive.radius(12)),
             boxShadow: [
               BoxShadow(
                 color: const Color(0xFF10B981).withValues(alpha: 0.3),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
+                blurRadius: responsive.sp(8),
+                offset: Offset(0, responsive.sp(4)),
               ),
             ],
           ),
@@ -747,30 +754,31 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
     required ColorScheme colors,
     required VoidCallback onPressed,
     required Widget child,
+    required Responsive responsive,
   }) {
     return SizedBox(
       width: double.infinity,
-      height: 48,
+      height: responsive.sp(48),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onPressed,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(responsive.radius(12)),
           child: Container(
             decoration: BoxDecoration(
               color: colors.inputBackground,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(responsive.radius(12)),
               border: Border.all(color: colors.glassBorder, width: 1),
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(responsive.radius(12)),
               child: BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
                 child: Center(
                   child: DefaultTextStyle(
                     style: TextStyle(
                       color: colors.textColor,
-                      fontSize: 14,
+                      fontSize: responsive.fontSize(14),
                       fontWeight: FontWeight.w500,
                     ),
                     child: child,
@@ -784,9 +792,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
     );
   }
 
-  Widget _buildSecurityNote() {
+  Widget _buildSecurityNote(Responsive responsive) {
     return Container(
-      padding: const EdgeInsets.only(top: 24),
+      padding: EdgeInsets.only(top: responsive.sp(24)),
       decoration: BoxDecoration(
         border: Border(
           top: BorderSide(
@@ -800,12 +808,12 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.auto_awesome, color: Color(0xFF10B981), size: 16),
-          const SizedBox(width: 8),
+          Icon(Icons.auto_awesome, color: const Color(0xFF10B981), size: responsive.iconSize(16)),
+          SizedBox(width: responsive.sp(8)),
           Text(
             'Your data is secure and encrypted',
             style: TextStyle(
-              fontSize: 12,
+              fontSize: responsive.fontSize(12),
               color: _isDarkMode
                   ? const Color(0xFF9CA3AF)
                   : const Color(0xFF6B7280),

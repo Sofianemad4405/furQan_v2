@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:furqan/app/root_page.dart';
+import 'package:furqan/core/utils/responsive_ui.dart' hide Gap;
 import 'package:furqan/features/auth/data/models/user_data.dart';
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:furqan/features/auth/presentation/screens/reset_password_screen.dart';
@@ -96,6 +97,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final responsive = Responsive(context);
 
     return Scaffold(
       body: Stack(
@@ -104,17 +106,17 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 40,
+                padding: EdgeInsets.symmetric(
+                  horizontal: responsive.sp(20),
+                  vertical: responsive.sp(40),
                 ),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 440),
+                  constraints: BoxConstraints(maxWidth: responsive.sp(440)),
                   child: Column(
                     children: [
-                      _buildHeader(isDark),
-                      const Gap(40),
-                      _buildGlassCard(isDark),
+                      _buildHeader(isDark, responsive),
+                      Gap(responsive.sp(40)),
+                      _buildGlassCard(isDark, responsive),
                     ],
                   ),
                 ),
@@ -254,14 +256,14 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
     });
   }
 
-  Widget _buildHeader(bool isDark) {
+  Widget _buildHeader(bool isDark, Responsive responsive) {
     return Column(
       children: [
         Container(
-          width: 80,
-          height: 80,
+          width: responsive.sp(80),
+          height: responsive.sp(80),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(responsive.radius(20)),
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -270,42 +272,42 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
             boxShadow: [
               BoxShadow(
                 color: const Color(0xFF10B981).withValues(alpha: 0.4),
-                blurRadius: 20,
-                offset: const Offset(0, 8),
+                blurRadius: responsive.sp(20),
+                offset: Offset(0, responsive.sp(8)),
               ),
             ],
           ),
-          child: const Center(
+          child: Center(
             child: Text(
               'ق',
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 36,
+                fontSize: responsive.fontSize(36),
                 fontWeight: FontWeight.bold,
               ),
             ),
           ),
         ),
-        const Gap(20),
+        Gap(responsive.sp(20)),
         ShaderMask(
           shaderCallback: (bounds) => const LinearGradient(
             colors: [Color(0xFF10B981), Color(0xFF0EA5E9)],
           ).createShader(bounds),
-          child: const Text(
+          child: Text(
             'FurQan',
             style: TextStyle(
-              fontSize: 32,
+              fontSize: responsive.fontSize(32),
               fontWeight: FontWeight.bold,
               color: Colors.white,
               letterSpacing: 1.2,
             ),
           ),
         ),
-        const Gap(8),
+        Gap(responsive.sp(8)),
         Text(
           'app_subtitle'.tr(),
           style: TextStyle(
-            fontSize: 14,
+            fontSize: responsive.fontSize(14),
             color: isDark
                 ? Colors.white.withValues(alpha: 0.6)
                 : Colors.black.withValues(alpha: 0.5),
@@ -315,9 +317,9 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildGlassCard(bool isDark) {
+  Widget _buildGlassCard(bool isDark, Responsive responsive) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(28),
+      borderRadius: BorderRadius.circular(responsive.radius(28)),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
         child: Container(
@@ -325,7 +327,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
             color: isDark
                 ? Colors.white.withValues(alpha: 0.05)
                 : Colors.white.withValues(alpha: 0.7),
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(responsive.radius(28)),
             border: Border.all(
               color: isDark
                   ? Colors.white.withValues(alpha: 0.1)
@@ -335,28 +337,28 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.1),
-                blurRadius: 30,
-                offset: const Offset(0, 15),
+                blurRadius: responsive.sp(30),
+                offset: Offset(0, responsive.sp(15)),
               ),
             ],
           ),
           child: Column(
-            children: [_buildModeTabs(isDark), _buildFormContent(isDark)],
+            children: [_buildModeTabs(isDark, responsive), _buildFormContent(isDark, responsive)],
           ),
         ),
       ),
     );
   }
 
-  Widget _buildModeTabs(bool isDark) {
+  Widget _buildModeTabs(bool isDark, Responsive responsive) {
     return Container(
-      margin: const EdgeInsets.all(8),
-      padding: const EdgeInsets.all(4),
+      margin: EdgeInsets.all(responsive.sp(8)),
+      padding: EdgeInsets.all(responsive.sp(4)),
       decoration: BoxDecoration(
         color: isDark
             ? Colors.black.withValues(alpha: 0.2)
             : Colors.black.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(responsive.radius(20)),
       ),
       child: Row(
         children: [
@@ -368,6 +370,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                 if (!_isLogin) _toggleMode();
               },
               isDark: isDark,
+              responsive: responsive,
             ),
           ),
           Expanded(
@@ -378,6 +381,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                 if (_isLogin) _toggleMode();
               },
               isDark: isDark,
+              responsive: responsive,
             ),
           ),
         ],
@@ -390,26 +394,27 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
     required bool isActive,
     required VoidCallback onTap,
     required bool isDark,
+    required Responsive responsive,
   }) {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: EdgeInsets.symmetric(vertical: responsive.sp(12)),
         decoration: BoxDecoration(
           gradient: isActive
               ? const LinearGradient(
                   colors: [Color(0xFF10B981), Color(0xFF0EA5E9)],
                 )
               : null,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(responsive.radius(16)),
           boxShadow: isActive
               ? [
                   BoxShadow(
                     color: const Color(0xFF10B981).withValues(alpha: 0.3),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
+                    blurRadius: responsive.sp(8),
+                    offset: Offset(0, responsive.sp(4)),
                   ),
                 ]
               : null,
@@ -418,7 +423,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
           label,
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 15,
+            fontSize: responsive.fontSize(15),
             fontWeight: FontWeight.w600,
             color: isActive
                 ? Colors.white
@@ -431,15 +436,15 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildFormContent(bool isDark) {
+  Widget _buildFormContent(bool isDark, Responsive responsive) {
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.all(responsive.sp(24)),
       child: Form(
         key: _formKey,
         child: Column(
           children: [
-            _buildSocialButtons(isDark),
-            const Gap(24),
+            _buildSocialButtons(isDark, responsive),
+            Gap(responsive.sp(24)),
             Row(
               children: [
                 Expanded(
@@ -451,11 +456,11 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: EdgeInsets.symmetric(horizontal: responsive.sp(16)),
                   child: Text(
                     'auth_or'.tr(),
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: responsive.fontSize(13),
                       color: isDark
                           ? Colors.white.withValues(alpha: 0.4)
                           : Colors.black.withValues(alpha: 0.4),
@@ -472,7 +477,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                 ),
               ],
             ),
-            const Gap(24),
+            Gap(responsive.sp(24)),
             AnimatedSize(
               duration: const Duration(milliseconds: 300),
               child: Column(
@@ -483,6 +488,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                       hint: 'auth_full_name'.tr(),
                       icon: Iconsax.user,
                       isDark: isDark,
+                      responsive: responsive,
                       validator: (value) {
                         if (!_isLogin && (value == null || value.isEmpty)) {
                           return 'auth_enter_name'.tr();
@@ -490,13 +496,14 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                         return null;
                       },
                     ),
-                    const Gap(16),
+                    Gap(responsive.sp(16)),
                   ],
                   _buildGlassInput(
                     controller: _emailController,
                     hint: 'auth_email'.tr(),
                     icon: Iconsax.sms,
                     isDark: isDark,
+                    responsive: responsive,
                     keyboardType: TextInputType.emailAddress,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
@@ -508,12 +515,13 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                       return null;
                     },
                   ),
-                  const Gap(16),
+                  Gap(responsive.sp(16)),
                   _buildGlassInput(
                     controller: _passwordController,
                     hint: 'auth_password'.tr(),
                     icon: Iconsax.lock,
                     isDark: isDark,
+                    responsive: responsive,
                     obscureText: !_showPassword,
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -521,7 +529,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.5)
                             : Colors.black.withValues(alpha: 0.5),
-                        size: 20,
+                        size: responsive.iconSize(20),
                       ),
                       onPressed: () =>
                           setState(() => _showPassword = !_showPassword),
@@ -537,12 +545,13 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                     },
                   ),
                   if (!_isLogin) ...[
-                    const Gap(16),
+                    Gap(responsive.sp(16)),
                     _buildGlassInput(
                       controller: _confirmPasswordController,
                       hint: 'auth_confirm_password'.tr(),
                       icon: Iconsax.lock,
                       isDark: isDark,
+                      responsive: responsive,
                       obscureText: !_showPassword,
                       validator: (value) {
                         if (!_isLogin && value != _passwordController.text) {
@@ -556,7 +565,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
               ),
             ),
             if (_isLogin) ...[
-              const Gap(12),
+              Gap(responsive.sp(12)),
               Align(
                 alignment: Alignment.centerRight,
                 child: GestureDetector(
@@ -572,31 +581,31 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                   },
                   child: Text(
                     'auth_forgot_password'.tr(),
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: Color(0xFF10B981),
+                    style: TextStyle(
+                      fontSize: responsive.fontSize(13),
+                      color: const Color(0xFF10B981),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
               ),
             ],
-            const Gap(24),
-            _buildSubmitButton(isDark),
-            const Gap(16),
+            Gap(responsive.sp(24)),
+            _buildSubmitButton(isDark, responsive),
+            Gap(responsive.sp(16)),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(
+                Icon(
                   Icons.auto_awesome,
-                  color: Color(0xFF10B981),
-                  size: 14,
+                  color: const Color(0xFF10B981),
+                  size: responsive.iconSize(14),
                 ),
-                const Gap(6),
+                Gap(responsive.sp(6)),
                 Text(
                   'auth_sync_progress'.tr(),
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: responsive.fontSize(12),
                     color: isDark
                         ? Colors.white.withValues(alpha: 0.4)
                         : Colors.black.withValues(alpha: 0.4),
@@ -610,7 +619,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildSocialButtons(bool isDark) {
+  Widget _buildSocialButtons(bool isDark, Responsive responsive) {
     return Column(
       children: [
         BlocConsumer<AuthCubit, AuthState>(
@@ -631,16 +640,17 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
               label: 'Google',
               icon: SvgPicture.asset(
                 "assets/svgs/google-svgrepo-com.svg", // Fixed path potentially
-                width: 20,
-                height: 20,
+                width: responsive.sp(20),
+                height: responsive.sp(20),
               ),
               onTap: () => context.read<AuthCubit>().googleSignIn(),
               isLoading: state is GoogleAuthLoading,
               isDark: isDark,
+              responsive: responsive,
             );
           },
         ),
-        const Gap(12),
+        Gap(responsive.sp(12)),
         BlocConsumer<AuthCubit, AuthState>(
           listener: (context, state) {
             if (state is FacebookAuthSuccess) {
@@ -657,14 +667,15 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
           builder: (context, state) {
             return _buildSocialButton(
               label: 'Facebook',
-              icon: const Icon(
+              icon: Icon(
                 Icons.facebook,
-                color: Color(0xFF1877F2),
-                size: 20,
+                color: const Color(0xFF1877F2),
+                size: responsive.iconSize(20),
               ),
               onTap: () => context.read<AuthCubit>().signInWithFacebook(),
               isLoading: state is FacebookAuthLoading,
               isDark: isDark,
+              responsive: responsive,
             );
           },
         ),
@@ -678,17 +689,18 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
     required VoidCallback onTap,
     required bool isLoading,
     required bool isDark,
+    required Responsive responsive,
   }) {
     return InkWell(
       onTap: isLoading ? null : onTap,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(responsive.radius(14)),
       child: Container(
-        height: 52,
+        height: responsive.sp(52),
         decoration: BoxDecoration(
           color: isDark
               ? Colors.white.withValues(alpha: 0.05)
               : Colors.white.withValues(alpha: 0.5),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(responsive.radius(14)),
           border: Border.all(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.1)
@@ -698,8 +710,8 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
         child: Center(
           child: isLoading
               ? SizedBox(
-                  width: 20,
-                  height: 20,
+                  width: responsive.sp(20),
+                  height: responsive.sp(20),
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     color: isDark ? Colors.white : Colors.black,
@@ -709,11 +721,11 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     icon,
-                    const Gap(12),
+                    Gap(responsive.sp(12)),
                     Text(
                       'auth_continue_with'.tr(namedArgs: {'provider': label}),
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: responsive.fontSize(14),
                         fontWeight: FontWeight.w600,
                         color: isDark ? Colors.white : Colors.black87,
                       ),
@@ -730,6 +742,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
     required String hint,
     required IconData icon,
     required bool isDark,
+    required Responsive responsive,
     bool obscureText = false,
     TextInputType? keyboardType,
     Widget? suffixIcon,
@@ -740,7 +753,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
         color: isDark
             ? Colors.white.withValues(alpha: 0.05)
             : Colors.white.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(responsive.radius(14)),
         border: Border.all(
           color: isDark
               ? Colors.white.withValues(alpha: 0.1)
@@ -754,7 +767,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
         validator: validator,
         style: TextStyle(
           color: isDark ? Colors.white : Colors.black,
-          fontSize: 14,
+          fontSize: responsive.fontSize(14),
         ),
         decoration: InputDecoration(
           hintText: hint,
@@ -762,43 +775,43 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
             color: isDark
                 ? Colors.white.withValues(alpha: 0.4)
                 : Colors.black.withValues(alpha: 0.4),
-            fontSize: 14,
+            fontSize: responsive.fontSize(14),
           ),
           prefixIcon: Icon(
             icon,
             color: isDark
                 ? Colors.white.withValues(alpha: 0.5)
                 : Colors.black.withValues(alpha: 0.5),
-            size: 20,
+            size: responsive.iconSize(20),
           ),
           suffixIcon: suffixIcon,
           border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 16,
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: responsive.sp(16),
+            vertical: responsive.sp(16),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildSubmitButton(bool isDark) {
+  Widget _buildSubmitButton(bool isDark, Responsive responsive) {
     return BlocBuilder<AuthCubit, AuthState>(
       builder: (context, state) {
         final isLoading = state is SignInLoading || state is SignUpLoading;
         return Container(
           width: double.infinity,
-          height: 56,
+          height: responsive.sp(56),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(responsive.radius(16)),
             gradient: const LinearGradient(
               colors: [Color(0xFF10B981), Color(0xFF0EA5E9)],
             ),
             boxShadow: [
               BoxShadow(
                 color: const Color(0xFF10B981).withValues(alpha: 0.3),
-                blurRadius: 12,
-                offset: const Offset(0, 6),
+                blurRadius: responsive.sp(12),
+                offset: Offset(0, responsive.sp(6)),
               ),
             ],
           ),
@@ -808,22 +821,22 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
               backgroundColor: Colors.transparent,
               shadowColor: Colors.transparent,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(responsive.radius(16)),
               ),
             ),
             child: isLoading
-                ? const SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(
+                ? SizedBox(
+                    width: responsive.sp(24),
+                    height: responsive.sp(24),
+                    child: const CircularProgressIndicator(
                       color: Colors.white,
                       strokeWidth: 2,
                     ),
                   )
                 : Text(
                     _isLogin ? 'auth_sign_in'.tr() : 'auth_sign_up'.tr(),
-                    style: const TextStyle(
-                      fontSize: 16,
+                    style: TextStyle(
+                      fontSize: responsive.fontSize(16),
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
                     ),

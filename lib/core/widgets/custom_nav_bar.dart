@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:furqan/core/design/app_design_system.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/utils/constants_imgs.dart';
+import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/features/home/presentation/widgets/custom_container.dart';
 
 enum TabType { home, reading, search, stats, settings }
@@ -26,6 +27,9 @@ class GlassBottomNavigation extends StatelessWidget {
     // Listen to locale changes to rebuild when language is changed
     context.watch<LocaleCubit>();
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final responsive = Responsive(context);
+    final isSmallScreen = responsive.screenWidth < 360;
+    
     final tabs = [
       {
         'id': TabType.home,
@@ -55,11 +59,14 @@ class GlassBottomNavigation extends StatelessWidget {
     ];
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(responsive.radius(20)),
       child: CustomContainer(
         color: isDark ? const Color(0x33000000) : const Color(0xB3FFFFFF),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: EdgeInsets.symmetric(
+            horizontal: responsive.sp(isSmallScreen ? 8 : 16),
+            vertical: responsive.sp(8),
+          ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: tabs.map((tab) {
@@ -70,12 +77,15 @@ class GlassBottomNavigation extends StatelessWidget {
                 child: GestureDetector(
                   onTap: () => onTabChange(tab['id'] as TabType),
                   child: Container(
-                    height: 65,
+                    constraints: BoxConstraints(
+                      minHeight: responsive.sp(55),
+                      maxHeight: responsive.sp(70),
+                    ),
                     color: Colors.transparent,
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 8,
-                        horizontal: 4,
+                      padding: EdgeInsets.symmetric(
+                        vertical: responsive.sp(6),
+                        horizontal: responsive.sp(2),
                       ),
                       child: Center(
                         child: Column(
@@ -84,8 +94,8 @@ class GlassBottomNavigation extends StatelessWidget {
                             AnimatedContainer(
                               duration: const Duration(milliseconds: 300),
                               child: SvgPicture.asset(
-                                height: 20,
-                                width: 20,
+                                height: responsive.iconSize(isSmallScreen ? 18 : 20),
+                                width: responsive.iconSize(isSmallScreen ? 18 : 20),
                                 tab['iconPath'] as String,
                                 colorFilter: ColorFilter.mode(
                                   isActive
@@ -101,14 +111,14 @@ class GlassBottomNavigation extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 5),
+                            SizedBox(height: responsive.sp(4)),
                             AnimatedDefaultTextStyle(
                               duration: const Duration(milliseconds: 300),
                               style: TextStyle(
                                 fontFamily: context.locale.languageCode == 'ar'
                                     ? "IBM Plex Sans Arabic"
                                     : "Ubuntu",
-                                fontSize: 9,
+                                fontSize: responsive.fontSize(isSmallScreen ? 8 : 9),
                                 fontWeight: isActive
                                     ? FontWeight.w800
                                     : FontWeight.w600,
@@ -121,7 +131,14 @@ class GlassBottomNavigation extends StatelessWidget {
                                     ? Colors.grey[400]
                                     : Colors.grey[600],
                               ),
-                              child: Text(tab['label'] as String),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  tab['label'] as String,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
                             ),
                           ],
                         ),
