@@ -11,7 +11,6 @@ import 'package:furqan/core/dumb/settings/presentation/screens/settings.dart';
 import 'package:furqan/core/dumb/stats/presentation/screens/stats.dart';
 import 'package:furqan/core/dumb/search/presentation/screens/search_screen.dart';
 import 'package:furqan/core/dumb/search/presentation/cubit/search_cubit.dart';
-import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/core/widgets/mini_player.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/di/get_it_service.dart';
@@ -81,58 +80,60 @@ class _RootPageState extends State<RootPage> {
                 },
               ),
               extendBody: true,
-              body: Column(
+              body: Stack(
                 children: [
-                  Expanded(
-                    child: IndexedStack(
-                      index: _currentIndex,
-                      children: [
-                        _buildOffstageNavigator(
-                          0,
-                          HomeLandingScreen(
-                            onNavigateToChallenges: () {
-                              // Get the current user progress state
-                              final homeState = context.read<HomeCubit>().state;
-
-                              if (!homeState.isLoading) {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) {
-                                      return DailyChallengesScreen(
-                                        onBack: () {
-                                          Navigator.pop(context);
-                                        },
-                                );
-                              },
-                            ),
-                          );
-                        }
-                      },
-                    ),
+                  // Main content
+                  IndexedStack(
+                    index: _currentIndex,
+                    children: [
+                      _buildOffstageNavigator(
+                        0,
+                        HomeLandingScreen(
+                          onNavigateToChallenges: () {
+                            final homeState = context.read<HomeCubit>().state;
+                            if (!homeState.isLoading) {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) {
+                                    return DailyChallengesScreen(
+                                      onBack: () {
+                                        Navigator.pop(context);
+                                      },
+                                    );
+                                  },
+                                ),
+                              );
+                            }
+                          },
+                        ),
+                      ),
+                      _buildOffstageNavigator(1, const ReadingLandingScreen()),
+                      _buildOffstageNavigator(
+                        2,
+                        BlocProvider(
+                          create: (_) => sl<SearchCubit>(),
+                          child: const SearchScreen(),
+                        ),
+                      ),
+                      _buildOffstageNavigator(3, const StatsPage()),
+                      _buildOffstageNavigator(
+                        4,
+                        SettingsScreen(
+                          toggleTheme: () {},
+                          fontSize: 'MEDIUM',
+                          onFontSizeChanged: (String p1) {},
+                        ),
+                      ),
+                    ],
                   ),
-                  _buildOffstageNavigator(1, const ReadingLandingScreen()),
-                  _buildOffstageNavigator(
-                    2,
-                    BlocProvider(
-                      create: (_) => sl<SearchCubit>(),
-                      child: const SearchScreen(),
-                    ),
+                  // Mini player positioned above nav bar
+                  const Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: MiniPlayer(bottomPadding: 100),
                   ),
-                  _buildOffstageNavigator(3, const StatsPage()),
-                  _buildOffstageNavigator(
-                    4,
-                    SettingsScreen(
-                      toggleTheme: () {},
-                      fontSize: 'MEDIUM',
-                      onFontSizeChanged: (String p1) {},
-                    ),
-                  ),
-                      ],
-                    ),
-                  ),
-                  // Mini player for background audio
-                  const MiniPlayer(),
                 ],
               ),
               floatingActionButtonLocation:
@@ -147,7 +148,6 @@ class _RootPageState extends State<RootPage> {
                       activeTab: TabType.values[_currentIndex],
                       onTabChange: (TabType tab) {
                         if (_currentIndex == tab.index) {
-                          // لو دوست على نفس التاب رجع للرووت
                           _navKeys[tab.index].currentState!.popUntil(
                             (route) => route.isFirst,
                           );

@@ -60,7 +60,9 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     with TickerProviderStateMixin {
   // Use global audio cubit
   AudioCubit get _audioCubit => context.read<AudioCubit>();
-  AudioPlayer get _player => _audioCubit.player;
+  
+  /// Check if player is available and playing
+  bool get _isPlayerPlaying => _audioCubit.player?.playing ?? false;
   final RecitersDataSource _dataSource = RecitersDataSource();
 
   // Current state
@@ -124,7 +126,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
   void _startTrackingTimer() {
     _trackingTimer?.cancel();
     _trackingTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_player.playing) {
+      if (_isPlayerPlaying) {
         if (mounted) {
           setState(() {
             _secondsListened++;
@@ -217,22 +219,25 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
   }
 
   void _setupPlayerListeners() {
-    _player.playerStateStream.listen((state) {
+    final player = _audioCubit.player;
+    if (player == null) return;
+    
+    player.playerStateStream.listen((state) {
       if (state.processingState == ProcessingState.completed) {
         _nextSurah();
       }
       if (mounted) setState(() {});
     });
 
-    _player.positionStream.listen((pos) {
+    player.positionStream.listen((pos) {
       if (mounted) setState(() => _currentPosition = pos);
     });
 
-    _player.durationStream.listen((dur) {
+    player.durationStream.listen((dur) {
       if (mounted) setState(() => _currentSurahDuration = dur);
     });
 
-    _player.playbackEventStream.listen(
+    player.playbackEventStream.listen(
       null,
       onError: (Object e, StackTrace st) {
         if (mounted) {
@@ -371,17 +376,33 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         surahName: _currentSurahName,
         surahNameArabic: _currentSurahNameArabic,
         reciterName: _selectedReciter?.name ?? 'Unknown Reciter',
+        moshafServer: _selectedMoshaf!.server,
+        reciterId: _selectedReciter?.id,
+        moshafId: _selectedMoshaf!.id,
       );
       
       if (!success) return false;
 
       // Load saved position for this surah
       final prefs = await SharedPreferences.getInstance();
-      final savedPosition = prefs.getInt(
-        'surah_${_currentSurahNumber}_position',
-      );
-      if (savedPosition != null) {
-        await _player.seek(Duration(seconds: savedPosition));
+      final positionKey = 'surah_${_currentSurahNumber}_position';
+      int? savedPosition;
+      try {
+        // Try to get as int first
+        savedPosition = prefs.getInt(positionKey);
+      } catch (e) {
+        // If it was saved as string, try to parse it
+        final stringValue = prefs.getString(positionKey);
+        if (stringValue != null) {
+          savedPosition = int.tryParse(stringValue);
+          // Fix the stored value for future
+          if (savedPosition != null) {
+            await prefs.setInt(positionKey, savedPosition);
+          }
+        }
+      }
+      if (savedPosition != null && savedPosition > 0) {
+        await _audioCubit.seek(Duration(seconds: savedPosition));
       }
       return true;
     } catch (e) {
@@ -416,7 +437,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(
       'surah_${_currentSurahNumber}_position',
-      _player.position.inSeconds ?? 0,
+      _audioCubit.player?.position.inSeconds ?? 0,
     );
     if (_selectedReciter != null) {
       await prefs.setInt('last_reciter_id', _selectedReciter!.id);
@@ -436,17 +457,18 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     }
 
     try {
-      if (_player.playing) {
-        await _player.pause();
+      if (_isPlayerPlaying) {
+        await _audioCubit.pause();
       } else {
-        if (_player.audioSource == null) {
+        // Check if we need to load audio first
+        if (_audioCubit.player?.audioSource == null) {
           final loaded = await _loadAudio();
           if (!loaded) {
             // _loadAudio already showed the error snackbar
             return;
           }
         }
-        await _player.play();
+        await _audioCubit.play();
       }
       if (mounted) setState(() {});
     } catch (e) {
@@ -476,7 +498,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
 
   Future<void> _previousSurah() async {
     if (_currentSurahNumber <= 1) return;
-    await _player.stop();
+    await _audioCubit.stop();
 
     int targetSurah = _currentSurahNumber - 1;
     bool found = false;
@@ -514,7 +536,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     if (found) {
       _updateSurahMetadata(targetSurah);
       await _loadAudio();
-      await _player.play();
+      await _audioCubit.play();
     } else {
       if (mounted) {
         _showErrorSnackbar('listening_no_previous_surah'.tr());
@@ -525,7 +547,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
 
   Future<void> _nextSurah() async {
     if (_currentSurahNumber >= 114) return;
-    await _player.stop();
+    await _audioCubit.stop();
 
     int targetSurah = _currentSurahNumber + 1;
     bool found = false;
@@ -563,7 +585,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     if (found) {
       _updateSurahMetadata(targetSurah);
       await _loadAudio();
-      await _player.play();
+      await _audioCubit.play();
     } else {
       if (mounted) {
         _showErrorSnackbar('listening_no_next_surah'.tr());
@@ -584,9 +606,9 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       if (_selectedMoshaf != null &&
           _selectedMoshaf!.isSurahAvailable(selectedSurah)) {
         _updateSurahMetadata(selectedSurah);
-        await _player.stop();
+        await _audioCubit.stop();
         await _loadAudio();
-        await _player.play();
+        await _audioCubit.play();
         if (mounted) setState(() {});
       } else if (_selectedReciter != null) {
         // Check if any other moshaf from this reciter has the surah
@@ -596,9 +618,9 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         if (availableMoshafs.isNotEmpty) {
           _selectedMoshaf = availableMoshafs.first;
           _updateSurahMetadata(selectedSurah);
-          await _player.stop();
+          await _audioCubit.stop();
           await _loadAudio();
-          await _player.play();
+          await _audioCubit.play();
           if (mounted) setState(() {});
         } else {
           // Show snackbar that surah is not available for this reciter
@@ -621,7 +643,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
 
   void _openReciterSelection() async {
     // Stop current audio before navigating
-    await _player.stop();
+    await _audioCubit.stop();
 
     if (!mounted) return;
 
@@ -1148,7 +1170,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
               min: 0,
               max: (_currentSurahDuration?.inSeconds ?? 1).toDouble(),
               onChanged: (v) {
-                _player.seek(Duration(seconds: v.toInt()));
+                _audioCubit.seek(Duration(seconds: v.toInt()));
               },
             ),
           ),
@@ -1196,11 +1218,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                 const Text("-5s", style: TextStyle(fontSize: 9)),
               ],
             ),
-            onPressed: () => _player.seek(
-              Duration(
-                seconds: ((_player.position.inSeconds ?? 0) - 5).clamp(0, 99999),
-              ),
-            ),
+            onPressed: () => _audioCubit.seekBackward(5),
           ),
           const Gap(24),
 
@@ -1221,7 +1239,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                 ],
               ),
               child: Icon(
-                _player.playing == true
+                _isPlayerPlaying
                     ? Icons.pause_rounded
                     : Icons.play_arrow_rounded,
                 color: Colors.white,
@@ -1246,8 +1264,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                 const Text("+5s", style: TextStyle(fontSize: 9)),
               ],
             ),
-            onPressed: () =>
-                _player.seek(Duration(seconds: (_player.position.inSeconds ?? 0) + 5)),
+            onPressed: () => _audioCubit.seekForward(5),
           ),
           const Gap(24),
 
