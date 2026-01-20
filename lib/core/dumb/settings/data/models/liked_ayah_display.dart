@@ -5,6 +5,7 @@ class LikedAyahDisplay {
   final int verseNumber;
   final String text;
   final String translation;
+  final String? reciterId;
   bool isExpanded;
 
   LikedAyahDisplay({
@@ -14,6 +15,7 @@ class LikedAyahDisplay {
     required this.verseNumber,
     required this.text,
     required this.translation,
+    this.reciterId,
     this.isExpanded = false,
   });
 }

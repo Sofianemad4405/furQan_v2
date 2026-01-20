@@ -25,48 +25,48 @@ class MiniPlayer extends StatelessWidget {
           onTap: () => _navigateToListeningSession(context, state),
           child: Container(
             margin: EdgeInsets.only(
-              left: 8,
-              right: 8,
+              left: 12,
+              right: 12,
               bottom: bottomPadding,
             ),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.15),
-                  blurRadius: 10,
-                  offset: const Offset(0, -2),
+                  color: Colors.black.withValues(alpha: 0.1),
+                  blurRadius: 8,
+                  offset: const Offset(0, -1),
                 ),
               ],
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Progress bar at top
+                // Progress bar at top (thinner)
                 ClipRRect(
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
                   child: LinearProgressIndicator(
                     value: state.duration != null && state.duration!.inSeconds > 0
                         ? state.position.inSeconds / state.duration!.inSeconds
                         : 0,
-                    minHeight: 3,
-                    backgroundColor: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
+                    minHeight: 2,
+                    backgroundColor: Theme.of(context).colorScheme.outline.withValues(alpha: 0.15),
                     valueColor: AlwaysStoppedAnimation(
                       Theme.of(context).colorScheme.primary,
                     ),
                   ),
                 ),
                 
-                // Main content
+                // Main content (more compact)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   child: Row(
                     children: [
-                      // Surah number badge
+                      // Surah number badge (smaller)
                       Container(
-                        width: 44,
-                        height: 44,
+                        width: 36,
+                        height: 36,
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
@@ -74,7 +74,7 @@ class MiniPlayer extends StatelessWidget {
                               Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
                             ],
                           ),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(10),
                         ),
                         child: Center(
                           child: Text(
@@ -82,15 +82,15 @@ class MiniPlayer extends StatelessWidget {
                             style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.bold,
-                              fontSize: 16,
+                              fontSize: 14,
                             ),
                           ),
                         ),
                       ),
                       
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 10),
                       
-                      // Surah info
+                      // Surah info (compact)
                       Expanded(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -101,20 +101,19 @@ class MiniPlayer extends StatelessWidget {
                                   ? state.currentSurahNameArabic 
                                   : state.currentSurahName,
                               style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13,
                                 color: Theme.of(context).colorScheme.onSurface,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
-                            const SizedBox(height: 2),
                             Text(
                               state.reciterName.isNotEmpty 
                                   ? state.reciterName 
                                   : 'Unknown Reciter',
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize: 11,
                                 color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                               ),
                               maxLines: 1,
@@ -124,26 +123,26 @@ class MiniPlayer extends StatelessWidget {
                         ),
                       ),
                       
-                      // Controls
+                      // Controls (smaller)
                       if (state.isLoading)
                         const Padding(
-                          padding: EdgeInsets.all(8),
+                          padding: EdgeInsets.all(6),
                           child: SizedBox(
-                            width: 24,
-                            height: 24,
+                            width: 20,
+                            height: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           ),
                         )
                       else ...[
-                        // Play/Pause button
+                        // Play/Pause button (smaller)
                         Material(
                           color: Colors.transparent,
                           child: InkWell(
                             onTap: () => context.read<AudioCubit>().togglePlayPause(),
-                            borderRadius: BorderRadius.circular(24),
+                            borderRadius: BorderRadius.circular(18),
                             child: Container(
-                              width: 44,
-                              height: 44,
+                              width: 36,
+                              height: 36,
                               decoration: BoxDecoration(
                                 color: Theme.of(context).colorScheme.primary,
                                 shape: BoxShape.circle,
@@ -151,24 +150,23 @@ class MiniPlayer extends StatelessWidget {
                               child: Icon(
                                 state.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
                                 color: Colors.white,
-                                size: 28,
+                                size: 22,
                               ),
                             ),
                           ),
                         ),
                         
-                        const SizedBox(width: 8),
-                        
-                        // Close button
+                        // Close button (smaller)
                         IconButton(
                           onPressed: () => context.read<AudioCubit>().stop(),
                           icon: Icon(
                             Icons.close_rounded,
-                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+                            size: 18,
                           ),
-                          iconSize: 22,
                           padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                          visualDensity: VisualDensity.compact,
+                          constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                         ),
                       ],
                     ],

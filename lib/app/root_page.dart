@@ -132,7 +132,7 @@ class _RootPageState extends State<RootPage> {
                     left: 0,
                     right: 0,
                     bottom: 0,
-                    child: MiniPlayer(bottomPadding: 100),
+                    child: MiniPlayer(bottomPadding: 110),
                   ),
                 ],
               ),

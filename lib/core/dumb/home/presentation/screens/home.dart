@@ -448,6 +448,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                             nextPrayer: nextPrayerDisplay ?? prefs.nextPrayer,
                           ),
                         ),
+                        SizedBox(height: responsive.sp(64)),
                       ],
                     ),
                   ),

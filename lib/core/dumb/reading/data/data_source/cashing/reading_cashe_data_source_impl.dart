@@ -54,11 +54,11 @@ class ReadingCacheDataSourceImpl implements ReadingCacheDataSource {
   }
 
   @override
-  Future<List<({String surahIndex, int verseNumber})>>
+  Future<List<({String surahIndex, int verseNumber, String? reciterId})>>
   listCachedVerses() async {
     if (!await cacheDir.exists()) return [];
 
-    final List<({String surahIndex, int verseNumber})> cached = [];
+    final List<({String surahIndex, int verseNumber, String? reciterId})> cached = [];
     final files = cacheDir.listSync();
 
     for (final file in files) {
@@ -75,16 +75,17 @@ class ReadingCacheDataSourceImpl implements ReadingCacheDataSource {
         if (match != null) {
           final surahIndex = match.group(1)!;
           final verseNumber = int.parse(match.group(2)!);
-          cached.add((surahIndex: surahIndex, verseNumber: verseNumber));
+          cached.add((surahIndex: surahIndex, verseNumber: verseNumber, reciterId: null));
         } else {
           // Try reciter-prefixed format: s{reciterId}_{surahIndex}_v{verseNumber}.mp3
           final reciterRegex = RegExp(r'^s([a-zA-Z0-9_-]+)_(\d+)_v(\d+)\.mp3$');
           match = reciterRegex.firstMatch(fileName);
           
           if (match != null) {
+            final reciterId = match.group(1)!;
             final surahIndex = match.group(2)!;
             final verseNumber = int.parse(match.group(3)!);
-            cached.add((surahIndex: surahIndex, verseNumber: verseNumber));
+            cached.add((surahIndex: surahIndex, verseNumber: verseNumber, reciterId: reciterId));
           }
         }
       }

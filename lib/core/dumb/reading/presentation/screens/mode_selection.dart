@@ -132,7 +132,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                                   _surahMeta != null
                                       ? (context.locale.languageCode == 'ar'
                                           ? _surahMeta!.titleAr
-                                          : _surahMeta!.titleEn)
+                                          : _surahMeta!.title) // Use transliteration (Yunus) not translation (Jonah)
                                       : widget.surahName,
                                   textAlign: TextAlign.center,
                                   style: TextStyle(

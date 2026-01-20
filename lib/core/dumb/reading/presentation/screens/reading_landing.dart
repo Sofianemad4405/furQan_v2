@@ -37,7 +37,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
       extendBody: true,
       body: Stack(
         children: [
-          const Positioned.fill(child: AnimatedBackground()),
+          // const Positioned.fill(child: AnimatedBackground()),
           SafeArea(
             child: SingleChildScrollView(
               padding: EdgeInsets.all(responsive.sp(32)),

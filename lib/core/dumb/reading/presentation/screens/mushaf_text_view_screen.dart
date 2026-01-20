@@ -11,7 +11,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-import 'package:furqan/core/bgs/bgs.dart';
+import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/core/dumb/reading/domain/entities/mushaf_text_ayah.dart';
 import 'package:furqan/core/dumb/reading/domain/entities/mushaf_text_surah.dart';
 import 'package:furqan/core/dumb/reading/domain/entities/surah.dart';
@@ -20,6 +20,8 @@ import 'package:furqan/core/dumb/reading/presentation/cubit/mushaf_text_cubit.da
 import 'package:furqan/core/dumb/reading/presentation/cubit/mushaf_text_state.dart';
 import 'package:furqan/core/dumb/reading/presentation/widgets/mushaf_surah_header.dart';
 import 'package:furqan/core/dumb/reading/presentation/widgets/shareable_verse_card.dart';
+import 'package:furqan/core/dumb/reading/presentation/widgets/quran_spiritual_background.dart';
+import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 
 /// Mushaf Text View - Continuous text-based Quran reading mode for a single surah
@@ -39,6 +41,8 @@ class MushafTextViewScreen extends StatefulWidget {
 
 class _MushafTextViewScreenState extends State<MushafTextViewScreen> {
   final ScrollController _scrollController = ScrollController();
+  final PageController _pageController = PageController();
+  bool _surahCompleted = false;
 
   @override
   void initState() {
@@ -56,6 +60,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen> {
   @override
   void dispose() {
     _scrollController.dispose();
+    _pageController.dispose();
     super.dispose();
   }
 
@@ -70,7 +75,8 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen> {
       extendBodyBehindAppBar: true,
       body: Stack(
         children: [
-          const Positioned.fill(child: AnimatedBackground()),
+          // Simple spiritual background without animations
+          const Positioned.fill(child: QuranSpiritualBackground()),
           Positioned.fill(
             child: BlocBuilder<MushafTextCubit, MushafTextState>(
               builder: (context, state) {
@@ -82,7 +88,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen> {
                         const CircularProgressIndicator(color: Color(0xFF059669)),
                         SizedBox(height: responsive.sp(16)),
                         Text(
-                          'Loading...',
+                          'common_loading'.tr(),
                           style: TextStyle(
                             color: Colors.grey,
                             fontSize: responsive.fontSize(14),
@@ -96,7 +102,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen> {
                 if (state.status == MushafTextStatus.error) {
                   return Center(
                     child: Text(
-                      state.errorMessage ?? 'Error loading Quran',
+                      state.errorMessage?.tr() ?? 'Error loading Quran',
                       style: TextStyle(
                         color: isDark ? Colors.white : Colors.black,
                         fontSize: responsive.fontSize(14),
@@ -111,7 +117,9 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen> {
                       children: [
                         _buildAppBar(context, isDark, state, responsive),
                         Expanded(
-                          child: _buildSurahContent(context, state, isDark, responsive),
+                          child: state.readingMode == MushafReadingMode.scroll
+                              ? _buildScrollContent(context, state, isDark, responsive)
+                              : _buildPagesContent(context, state, isDark, responsive),
                         ),
                       ],
                     ),
@@ -129,50 +137,61 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen> {
 
   Widget _buildAppBar(BuildContext context, bool isDark, MushafTextState state, Responsive responsive) {
     final surah = state.currentSurah;
+    final isArabic = context.locale.languageCode == 'ar';
+    
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: responsive.sp(8), vertical: responsive.sp(8)),
+      padding: EdgeInsets.symmetric(horizontal: responsive.sp(4), vertical: responsive.sp(8)),
       child: Row(
         children: [
           // Back button
           IconButton(
             icon: Icon(
-              context.locale.languageCode == 'ar'
-                  ? Icons.arrow_forward_ios_rounded
-                  : Icons.arrow_back_ios_new_rounded,
+              isArabic ? Icons.arrow_forward_ios_rounded : Icons.arrow_back_ios_new_rounded,
               color: isDark ? Colors.white : Colors.black,
-              size: responsive.iconSize(24),
+              size: responsive.iconSize(22),
             ),
             onPressed: () => Navigator.pop(context),
           ),
+          
           const Spacer(),
+          
           // Surah name as title
           if (surah != null)
             Text(
-              context.locale.languageCode == 'ar' 
-                  ? surah.nameArabic 
-                  : surah.nameEnglish,
+              isArabic ? surah.nameArabic : surah.nameEnglish,
               style: TextStyle(
-                fontSize: responsive.fontSize(18),
+                fontSize: responsive.fontSize(16),
                 fontWeight: FontWeight.w600,
                 color: isDark ? Colors.white : Colors.black,
               ),
             ),
+          
           const Spacer(),
+          
+          // Reading mode toggle
+          _ReadingModeToggle(
+            currentMode: state.readingMode,
+            isDark: isDark,
+            onToggle: () => context.read<MushafTextCubit>().toggleReadingMode(),
+          ),
+          
           // Font size controls
           IconButton(
             icon: Icon(
               Icons.text_decrease,
               color: isDark ? Colors.white70 : Colors.black54,
-              size: responsive.iconSize(20),
+              size: responsive.iconSize(18),
             ),
+            visualDensity: VisualDensity.compact,
             onPressed: () => context.read<MushafTextCubit>().decreaseFontSize(),
           ),
           IconButton(
             icon: Icon(
               Icons.text_increase,
               color: isDark ? Colors.white70 : Colors.black54,
-              size: responsive.iconSize(20),
+              size: responsive.iconSize(18),
             ),
+            visualDensity: VisualDensity.compact,
             onPressed: () => context.read<MushafTextCubit>().increaseFontSize(),
           ),
         ],
@@ -180,7 +199,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen> {
     );
   }
 
-  Widget _buildSurahContent(
+  Widget _buildScrollContent(
     BuildContext context,
     MushafTextState state,
     bool isDark,
@@ -199,6 +218,227 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen> {
         onAyahSelected: (ayah) {
           context.read<MushafTextCubit>().selectAyah(ayah);
         },
+      ),
+    );
+  }
+
+  Widget _buildPagesContent(
+    BuildContext context,
+    MushafTextState state,
+    bool isDark,
+    Responsive responsive,
+  ) {
+    final surah = state.currentSurah!;
+    final ayahs = surah.ayahs;
+    
+    // Calculate pages - approximately 7-10 ayahs per page depending on length
+    final List<List<MushafTextAyah>> pages = _splitIntoPages(ayahs);
+    
+    return Column(
+      children: [
+        Expanded(
+          child: PageView.builder(
+            controller: _pageController,
+            itemCount: pages.length,
+            reverse: context.locale.languageCode == 'ar', // RTL support
+            onPageChanged: (index) {
+              context.read<MushafTextCubit>().setCurrentPage(index);
+              
+              // Check if user reached the last page (surah completed)
+              final isLastPage = index == pages.length - 1;
+              if (isLastPage && !_surahCompleted) {
+                _surahCompleted = true;
+                // Mark surah as completed
+                final surahNumber = surah.surahNumber;
+                context.read<UserProgressCubit>().finishSurah(surahId: surahNumber);
+                // Refresh home screen to reflect progress
+                context.read<HomeCubit>().loadHome();
+              }
+            },
+            itemBuilder: (context, pageIndex) {
+              return _PageContent(
+                surah: surah,
+                ayahs: pages[pageIndex],
+                isDark: isDark,
+                fontSize: state.fontSize,
+                pageNumber: pageIndex + 1,
+                totalPages: pages.length,
+                isFirstPage: pageIndex == 0,
+                selectedAyah: state.selectedAyah,
+                onAyahSelected: (ayah) {
+                  context.read<MushafTextCubit>().selectAyah(ayah);
+                },
+              );
+            },
+          ),
+        ),
+        // Page indicator
+        _PageIndicator(
+          currentPage: state.currentPage,
+          totalPages: pages.length,
+          isDark: isDark,
+        ),
+      ],
+    );
+  }
+
+  List<List<MushafTextAyah>> _splitIntoPages(List<MushafTextAyah> ayahs) {
+    final List<List<MushafTextAyah>> pages = [];
+    List<MushafTextAyah> currentPage = [];
+    int currentLength = 0;
+    const int maxCharsPerPage = 800; // Approximate characters per page
+    
+    for (final ayah in ayahs) {
+      final ayahLength = ayah.arabicText.length;
+      
+      if (currentLength + ayahLength > maxCharsPerPage && currentPage.isNotEmpty) {
+        pages.add(currentPage);
+        currentPage = [];
+        currentLength = 0;
+      }
+      
+      currentPage.add(ayah);
+      currentLength += ayahLength;
+    }
+    
+    if (currentPage.isNotEmpty) {
+      pages.add(currentPage);
+    }
+    
+    return pages.isEmpty ? [[]] : pages;
+  }
+}
+
+/// Reading mode toggle button
+class _ReadingModeToggle extends StatelessWidget {
+  final MushafReadingMode currentMode;
+  final bool isDark;
+  final VoidCallback onToggle;
+
+  const _ReadingModeToggle({
+    required this.currentMode,
+    required this.isDark,
+    required this.onToggle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      icon: Icon(
+        currentMode == MushafReadingMode.scroll 
+            ? Icons.auto_stories_rounded 
+            : Icons.view_stream_rounded,
+        color: const Color(0xFF059669),
+        size: 20,
+      ),
+      visualDensity: VisualDensity.compact,
+      tooltip: currentMode == MushafReadingMode.scroll 
+          ? 'mushaf_switch_to_pages'.tr()
+          : 'mushaf_switch_to_scroll'.tr(),
+      onPressed: onToggle,
+    );
+  }
+}
+
+/// Page indicator for pages mode
+class _PageIndicator extends StatelessWidget {
+  final int currentPage;
+  final int totalPages;
+  final bool isDark;
+
+  const _PageIndicator({
+    required this.currentPage,
+    required this.totalPages,
+    required this.isDark,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            decoration: BoxDecoration(
+              color: isDark 
+                  ? Colors.white.withValues(alpha: 0.1) 
+                  : Colors.black.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              '${currentPage + 1} / $totalPages',
+              style: TextStyle(
+                fontSize: 12,
+                color: isDark ? Colors.white70 : Colors.black54,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Page content for pages mode
+class _PageContent extends StatelessWidget {
+  final MushafTextSurah surah;
+  final List<MushafTextAyah> ayahs;
+  final bool isDark;
+  final double fontSize;
+  final int pageNumber;
+  final int totalPages;
+  final bool isFirstPage;
+  final MushafTextAyah? selectedAyah;
+  final Function(MushafTextAyah) onAyahSelected;
+
+  const _PageContent({
+    required this.surah,
+    required this.ayahs,
+    required this.isDark,
+    required this.fontSize,
+    required this.pageNumber,
+    required this.totalPages,
+    required this.isFirstPage,
+    required this.selectedAyah,
+    required this.onAyahSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final responsive = Responsive(context);
+    
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: responsive.sp(16)),
+      // Use SingleChildScrollView to allow content to expand when font is increased
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Show header only on first page
+            if (isFirstPage) ...[
+              MushafSurahHeader(surah: surah, isDark: isDark),
+              if (surah.surahNumber != 9 && surah.surahNumber != 1)
+                MushafBasmala(isDark: isDark, fontSize: fontSize),
+              SizedBox(height: responsive.sp(8)),
+            ],
+            
+            // Page content - now flexible and scrollable
+            _AyahSelectableText(
+              surah: surah,
+              ayahs: ayahs,
+              isDark: isDark,
+              fontSize: fontSize,
+              selectedAyah: selectedAyah,
+              onAyahSelected: onAyahSelected,
+            ),
+            
+            // Bottom padding
+            SizedBox(height: responsive.sp(16)),
+          ],
+        ),
       ),
     );
   }
@@ -296,6 +536,7 @@ class _AyahPosition {
 /// Custom selectable text widget that enforces single-ayah selection
 class _AyahSelectableText extends StatefulWidget {
   final MushafTextSurah surah;
+  final List<MushafTextAyah>? ayahs; // Optional subset of ayahs (for pages mode)
   final bool isDark;
   final double fontSize;
   final MushafTextAyah? selectedAyah;
@@ -303,11 +544,15 @@ class _AyahSelectableText extends StatefulWidget {
 
   const _AyahSelectableText({
     required this.surah,
+    this.ayahs,
     required this.isDark,
     required this.fontSize,
     required this.selectedAyah,
     required this.onAyahSelected,
   });
+
+  /// Get the ayahs to display (either subset or all from surah)
+  List<MushafTextAyah> get displayAyahs => ayahs ?? surah.ayahs;
 
   @override
   State<_AyahSelectableText> createState() => _AyahSelectableTextState();
@@ -326,7 +571,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
   @override
   void didUpdateWidget(_AyahSelectableText oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.surah != widget.surah) {
+    if (oldWidget.surah != widget.surah || oldWidget.ayahs != widget.ayahs) {
       _buildAyahPositions();
     }
   }
@@ -335,7 +580,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
     _ayahPositions.clear();
     int currentOffset = 0;
     
-    for (final ayah in widget.surah.ayahs) {
+    for (final ayah in widget.displayAyahs) {
       final text = ayah.arabicText + ayah.ayahSeparator;
       final start = currentOffset;
       final end = currentOffset + text.length;
@@ -356,14 +601,14 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
     final trimmedText = selectedText.trim();
     
     // First try exact match
-    for (final ayah in widget.surah.ayahs) {
+    for (final ayah in widget.displayAyahs) {
       if (ayah.arabicText == trimmedText) {
         return ayah;
       }
     }
     
     // Then try contains match
-    for (final ayah in widget.surah.ayahs) {
+    for (final ayah in widget.displayAyahs) {
       if (ayah.arabicText.contains(trimmedText) || 
           trimmedText.contains(ayah.arabicText)) {
         return ayah;
@@ -371,7 +616,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
     }
     
     // Try partial match - if selected text is part of an ayah
-    for (final ayah in widget.surah.ayahs) {
+    for (final ayah in widget.displayAyahs) {
       // Remove diacritics for comparison if needed
       if (ayah.arabicText.contains(trimmedText.substring(0, trimmedText.length > 10 ? 10 : trimmedText.length))) {
         return ayah;
@@ -385,7 +630,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
     if (selectedText.isEmpty) return false;
     
     int matchCount = 0;
-    for (final ayah in widget.surah.ayahs) {
+    for (final ayah in widget.displayAyahs) {
       if (selectedText.contains(ayah.arabicText) || 
           (ayah.arabicText.length > 20 && selectedText.contains(ayah.arabicText.substring(0, 20)))) {
         matchCount++;
@@ -401,7 +646,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
     // Build the continuous text with styled ayah separators
     final textSpans = <InlineSpan>[];
     
-    for (final ayah in widget.surah.ayahs) {
+    for (final ayah in widget.displayAyahs) {
       // Arabic text
       textSpans.add(TextSpan(
         text: ayah.arabicText,
