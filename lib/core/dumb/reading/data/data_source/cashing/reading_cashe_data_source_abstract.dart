@@ -22,5 +22,5 @@ abstract class ReadingCacheDataSource {
     required int verseNumber,
   });
 
-  Future<List<({String surahIndex, int verseNumber})>> listCachedVerses();
+  Future<List<({String surahIndex, int verseNumber, String? reciterId})>> listCachedVerses();
 }

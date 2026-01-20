@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'dart:ui' as ui;
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:equatable/equatable.dart';
+import 'package:furqan/core/services/media_artwork_generator.dart';
 
 /// State for the global audio player
 class AudioState extends Equatable {
@@ -199,58 +199,14 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   }
 
   /// Generate a custom artwork image with surah number
+  /// Uses MediaArtworkGenerator to create beautiful spiritual artwork
   Future<Uri?> _generateSurahArtwork(int surahNumber) async {
     try {
-      // Create a picture recorder
-      final recorder = ui.PictureRecorder();
-      final canvas = Canvas(recorder);
-      const size = Size(256, 256);
-
-      // Draw green gradient background
-      final paint = Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF059669), // Emerald green
-            Color(0xFF047857), // Darker green
-          ],
-        ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
-
-      // Draw rounded rectangle
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(0, 0, size.width, size.height),
-          const Radius.circular(32),
-        ),
-        paint,
+      return await MediaArtworkGenerator.generateSurahArtwork(
+        surahNumber: surahNumber,
       );
-
-      // Draw surah number text
-      final textPainter = TextPainter(
-        text: TextSpan(
-          text: '$surahNumber',
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 100,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      );
-      textPainter.layout();
-      textPainter.paint(
-        canvas,
-        Offset(
-          (size.width - textPainter.width) / 2,
-          (size.height - textPainter.height) / 2,
-        ),
-      );
-
-      // Convert to image - this requires being called from UI thread
-      // For now, return null and use default icon
-      return null;
     } catch (e) {
+      debugPrint('Error generating surah artwork: $e');
       return null;
     }
   }

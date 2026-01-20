@@ -75,4 +75,36 @@ class MushafTextCubit extends Cubit<MushafTextState> {
   void decreaseFontSize() {
     setFontSize(state.fontSize - 2.0);
   }
+
+  /// Toggle reading mode between scroll and pages
+  void toggleReadingMode() {
+    final newMode = state.readingMode == MushafReadingMode.scroll
+        ? MushafReadingMode.pages
+        : MushafReadingMode.scroll;
+    emit(state.copyWith(readingMode: newMode, currentPage: 0));
+  }
+
+  /// Set reading mode
+  void setReadingMode(MushafReadingMode mode) {
+    emit(state.copyWith(readingMode: mode, currentPage: 0));
+  }
+
+  /// Set current page (for pages mode)
+  void setCurrentPage(int page) {
+    emit(state.copyWith(currentPage: page));
+  }
+
+  /// Go to next page
+  void nextPage(int totalPages) {
+    if (state.currentPage < totalPages - 1) {
+      emit(state.copyWith(currentPage: state.currentPage + 1));
+    }
+  }
+
+  /// Go to previous page
+  void previousPage() {
+    if (state.currentPage > 0) {
+      emit(state.copyWith(currentPage: state.currentPage - 1));
+    }
+  }
 }

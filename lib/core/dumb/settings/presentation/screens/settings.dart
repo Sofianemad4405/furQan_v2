@@ -232,6 +232,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               verseNumber: item.verseNumber,
               text: verse.text,
               translation: verse.translation,
+              reciterId: item.reciterId,
             ),
           );
         } catch (e) {
@@ -307,13 +308,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await sl<ReadingRepository>().removeVerseAudio(
         ayah.surahIndex,
         ayah.verseNumber,
+        reciterId: ayah.reciterId,
       );
 
       setState(() {
         _downloadedVerses.removeWhere(
           (v) =>
               v.surahIndex == ayah.surahIndex &&
-              v.verseNumber == ayah.verseNumber,
+              v.verseNumber == ayah.verseNumber &&
+              v.reciterId == ayah.reciterId,
         );
       });
 

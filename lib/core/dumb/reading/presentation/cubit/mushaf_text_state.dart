@@ -4,6 +4,9 @@ import 'package:furqan/core/dumb/reading/domain/entities/mushaf_text_surah.dart'
 
 enum MushafTextStatus { initial, loading, loaded, error }
 
+/// Reading mode for the Mushaf text view
+enum MushafReadingMode { scroll, pages }
+
 class MushafTextState extends Equatable {
   final MushafTextStatus status;
   final List<MushafTextSurah> surahs;
@@ -13,6 +16,8 @@ class MushafTextState extends Equatable {
   final String? errorMessage;
   final int? initialSurahNumber;
   final int? initialAyahNumber;
+  final MushafReadingMode readingMode;
+  final int currentPage; // For pages mode - which page in the surah
 
   const MushafTextState({
     this.status = MushafTextStatus.initial,
@@ -23,6 +28,8 @@ class MushafTextState extends Equatable {
     this.errorMessage,
     this.initialSurahNumber,
     this.initialAyahNumber,
+    this.readingMode = MushafReadingMode.scroll,
+    this.currentPage = 0,
   });
 
   MushafTextState copyWith({
@@ -35,6 +42,8 @@ class MushafTextState extends Equatable {
     String? errorMessage,
     int? initialSurahNumber,
     int? initialAyahNumber,
+    MushafReadingMode? readingMode,
+    int? currentPage,
   }) {
     return MushafTextState(
       status: status ?? this.status,
@@ -45,6 +54,8 @@ class MushafTextState extends Equatable {
       errorMessage: errorMessage ?? this.errorMessage,
       initialSurahNumber: initialSurahNumber ?? this.initialSurahNumber,
       initialAyahNumber: initialAyahNumber ?? this.initialAyahNumber,
+      readingMode: readingMode ?? this.readingMode,
+      currentPage: currentPage ?? this.currentPage,
     );
   }
 
@@ -58,5 +69,7 @@ class MushafTextState extends Equatable {
         errorMessage,
         initialSurahNumber,
         initialAyahNumber,
+        readingMode,
+        currentPage,
       ];
 }

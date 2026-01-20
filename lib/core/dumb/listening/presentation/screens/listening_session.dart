@@ -4,6 +4,7 @@ import 'dart:developer';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/bgs/bgs.dart';
+import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/core/dumb/listening/data/datasources/reciters_data_source.dart';
 import 'package:furqan/core/dumb/listening/domain/entities/moshaf.dart';
 import 'package:furqan/core/dumb/listening/domain/entities/reciter.dart';
@@ -224,6 +225,10 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     
     player.playerStateStream.listen((state) {
       if (state.processingState == ProcessingState.completed) {
+        // Mark current surah as completed when audio finishes
+        context.read<UserProgressCubit>().finishSurah(surahId: _currentSurahNumber);
+        // Refresh home screen to reflect progress
+        context.read<HomeCubit>().loadHome();
         _nextSurah();
       }
       if (mounted) setState(() {});
@@ -792,9 +797,16 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isArabic = context.locale.languageCode == 'ar';
-    final reciterName =
-        _selectedReciter?.getLocalizedName(context.locale.languageCode) ??
-        (isArabic ? "اختر القارئ" : "Select Reciter");
+    // First check local selected reciter, then fall back to cubit's stored reciter name
+    final audioCubitState = _audioCubit.state;
+    String reciterName;
+    if (_selectedReciter != null) {
+      reciterName = _selectedReciter!.getLocalizedName(context.locale.languageCode);
+    } else if (audioCubitState.reciterName.isNotEmpty) {
+      reciterName = audioCubitState.reciterName;
+    } else {
+      reciterName = isArabic ? "اختر القارئ" : "Select Reciter";
+    }
 
     return Scaffold(
       backgroundColor: Colors.transparent,

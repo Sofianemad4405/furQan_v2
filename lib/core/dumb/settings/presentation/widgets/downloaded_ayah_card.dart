@@ -89,9 +89,12 @@ class _DownloadedAyahCardState extends State<DownloadedAyahCard> {
     final source = widget.player.audioSource;
     if (source is ProgressiveAudioSource) {
       final uri = source.uri.toString();
-      // The path usually contains surahIndex and verseNumber
+      // The path contains reciterId_surahIndex_vVerseNumber
+      // Format: s{reciterId}_{surahIndex}_v{verseNumber}.mp3
+      final cacheReciterId = widget.ayah.reciterId ?? 'default';
+      final surahPadded = int.parse(widget.ayah.surahIndex).toString().padLeft(3, '0');
       return uri.contains(
-        's${int.parse(widget.ayah.surahIndex).toString().padLeft(3, '0')}_v${widget.ayah.verseNumber}',
+        's${cacheReciterId}_${surahPadded}_v${widget.ayah.verseNumber}',
       );
     }
     return false;
@@ -106,8 +109,11 @@ class _DownloadedAyahCardState extends State<DownloadedAyahCard> {
     } else {
       try {
         final cacheDataSource = sl<ReadingCacheDataSource>();
+        // Construct the cache key with reciterId if available
+        final cacheReciterId = widget.ayah.reciterId ?? 'default';
+        final cacheKey = '${cacheReciterId}_${widget.ayah.surahIndex}';
         final path = await cacheDataSource.getCachedVersePath(
-          surahIndex: widget.ayah.surahIndex,
+          surahIndex: cacheKey,
           verseNumber: widget.ayah.verseNumber,
         );
 
