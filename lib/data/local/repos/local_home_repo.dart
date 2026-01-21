@@ -147,6 +147,11 @@ class LocalHomeRepository implements HomeRepository {
       ayahsRead: entry.ayahsRead,
       surahsReadIds: entry.surahsReadIds,
       surahsListenedIds: entry.surahsListenedIds,
+      surahsListened: Map<String, List<int>>.from(
+        (entry.surahsListened as Map<String, dynamic>?)?.map(
+          (key, value) => MapEntry(key, List<int>.from(value as List)),
+        ) ?? {},
+      ),
       duasAndAzkar: entry.duasAndAzkar,
       ahadithRead: entry.ahadithRead,
       readingTime: entry.readingTime,

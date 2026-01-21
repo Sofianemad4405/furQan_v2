@@ -4,7 +4,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:furqan/core/utils/responsive_ui.dart' hide Gap;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:gap/gap.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
@@ -17,6 +16,7 @@ import 'package:furqan/core/dumb/home/presentation/widgets/streak_card.dart';
 import 'package:furqan/core/dumb/home/presentation/widgets/today_challenges_preview.dart';
 import 'package:furqan/core/dumb/home/presentation/widgets/week_row.dart';
 import 'package:furqan/core/services/location_service.dart';
+import 'package:furqan/core/services/notification_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/utils/constants.dart' as consts;
@@ -44,22 +44,19 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
   String? userPhoto;
   String? userEmail;
   String? nextPrayerDisplay;
-  Future<void> getUserData() async {
+
+  void _updateUserName() {
     final prefs = sl<Prefs>();
     final nameEn = prefs.nameEn;
     final nameAr = prefs.nameAr;
     final photo = prefs.photo;
     final email = prefs.email;
 
-    // Determine which name to use based on locale
-    final locale = LocaleCubit(prefs).getLanguageName();
-    log("zebby, $locale");
-    final isArabic = locale.startsWith('العربية');
+    // Use context locale directly - more reliable
+    final isArabic = context.locale.languageCode == 'ar';
 
     // Use Arabic name if in Arabic locale and it exists, otherwise use English name
-    // Priority: locale-specific name -> other locale name -> fallback
     String? displayName;
-    log("zebby");
     if (isArabic) {
       // Arabic locale priority
       if (nameAr != null && nameAr.isNotEmpty) {
@@ -67,7 +64,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
       } else if (nameEn != null && nameEn.isNotEmpty) {
         displayName = nameEn;
       } else {
-        displayName = prefs.name; // Fallback to old name if exists
+        displayName = prefs.name;
       }
     } else {
       // English locale priority
@@ -76,11 +73,11 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
       } else if (nameAr != null && nameAr.isNotEmpty) {
         displayName = nameAr;
       } else {
-        displayName = prefs.name; // Fallback to old name if exists
+        displayName = prefs.name;
       }
     }
 
-    log("my name $displayName");
+    log("Locale: ${context.locale.languageCode}, Display name: $displayName");
 
     if (mounted) {
       setState(() {
@@ -94,7 +91,16 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
   @override
   void initState() {
     super.initState();
-    getUserData();
+    // Load cached prayer data
+    _nextPrayerKey = prefs.nextPrayerKey;
+    _nextPrayerHours = prefs.nextPrayerHours;
+    _nextPrayerMinutes = prefs.nextPrayerMinutes;
+
+    // Defer getUserData to after first frame when context is available
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _updateUserName();
+      _updatePrayerDisplay(); // Format with current locale
+    });
     log("koko");
     _fetchPrayerTimes();
   }
@@ -127,6 +133,9 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
           final state = context.read<PrayerTimesCubit>().state;
           if (state is PrayerTimesLoaded) {
             _calculateAndSaveNextPrayer(state.prayerResponseEntity);
+
+            // Schedule prayer notifications
+            await _schedulePrayerNotifications(state.prayerResponseEntity);
           }
         }
       }
@@ -136,19 +145,48 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
     }
   }
 
+  /// Schedule prayer time notifications
+  Future<void> _schedulePrayerNotifications(dynamic prayerResponse) async {
+    try {
+      final timings = prayerResponse.timings;
+      final isArabic = context.locale.languageCode == 'ar';
+
+      final notificationService = NotificationService();
+      await notificationService.initialize();
+
+      await notificationService.schedulePrayerNotifications(
+        fajr: timings.fajr,
+        dhuhr: timings.dhuhr,
+        asr: timings.asr,
+        maghrib: timings.maghrib,
+        isha: timings.isha,
+        isArabic: isArabic,
+      );
+
+      log('✅ Prayer notifications scheduled from home');
+    } catch (e) {
+      log('⚠️ Error scheduling prayer notifications: $e');
+    }
+  }
+
+  // Store prayer data for dynamic formatting based on locale
+  String? _nextPrayerKey; // e.g., 'prayer_fajr'
+  int? _nextPrayerHours;
+  int? _nextPrayerMinutes;
+
   void _calculateAndSaveNextPrayer(dynamic prayerResponse) async {
     try {
       final timings = prayerResponse.timings;
       final now = DateTime.now();
       final currentMinutes = now.hour * 60 + now.minute;
 
-      // List of prayer times in order
+      // List of prayer times in order (keys match localization files)
       final prayers = [
-        {'key': 'prayer.fajr', 'time': timings.fajr},
-        {'key': 'prayer.dhuhr', 'time': timings.dhuhr},
-        {'key': 'prayer.asr', 'time': timings.asr},
-        {'key': 'prayer.maghrib', 'time': timings.maghrib},
-        {'key': 'prayer.isha', 'time': timings.isha},
+        {'key': 'prayer_fajr', 'time': timings.fajr},
+        {'key': 'prayer_dhuhr', 'time': timings.dhuhr},
+        {'key': 'prayer_asr', 'time': timings.asr},
+        {'key': 'prayer_maghrib', 'time': timings.maghrib},
+        {'key': 'prayer_isha', 'time': timings.isha},
       ];
 
       // Find the next prayer
@@ -162,22 +200,19 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
           final hours = remainingMinutes ~/ 60;
           final minutes = remainingMinutes % 60;
 
-          final prayerName = prayer['key']!.tr();
-          final h = 'prayer_h'.tr();
-          final m = 'prayer_m'.tr();
-          final inStr = 'prayer_in'.tr();
+          // Store raw data for locale-aware formatting
+          _nextPrayerKey = prayer['key']!;
+          _nextPrayerHours = hours;
+          _nextPrayerMinutes = minutes;
 
-          String remaining = '';
-          if (hours > 0) remaining += '$hours$h ';
-          remaining += '$minutes$m';
+          // Save raw data to prefs for persistence
+          await prefs.saveNextPrayerData(
+            prayerKey: _nextPrayerKey!,
+            hours: _nextPrayerHours!,
+            minutes: _nextPrayerMinutes!,
+          );
 
-          // Save to SharedPreferences
-          await prefs.saveNextPrayer('$prayerName $inStr $remaining');
-          if (mounted) {
-            setState(() {
-              nextPrayerDisplay = '$prayerName $inStr $remaining';
-            });
-          }
+          _updatePrayerDisplay();
           return;
         }
       }
@@ -191,19 +226,46 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
       final hours = tomorrowMinutes ~/ 60;
       final minutes = tomorrowMinutes % 60;
 
-      final prayerName = 'prayer_fajr'.tr();
-      final h = 'prayer_h'.tr();
-      final m = 'prayer_m'.tr();
-      final inStr = 'prayer_in'.tr();
+      _nextPrayerKey = 'prayer_fajr';
+      _nextPrayerHours = hours;
+      _nextPrayerMinutes = minutes;
 
-      await prefs.saveNextPrayer('$prayerName $inStr $hours$h $minutes$m');
-      if (mounted) {
-        setState(() {
-          nextPrayerDisplay = '$prayerName $inStr $hours$h $minutes$m';
-        });
-      }
+      // Save raw data to prefs for persistence
+      await prefs.saveNextPrayerData(
+        prayerKey: _nextPrayerKey!,
+        hours: _nextPrayerHours!,
+        minutes: _nextPrayerMinutes!,
+      );
+
+      _updatePrayerDisplay();
     } catch (e) {
       // If calculation fails, just keep the current value
+    }
+  }
+
+  /// Updates the prayer display string using current locale
+  void _updatePrayerDisplay() {
+    if (_nextPrayerKey == null) return;
+
+    final prayerName = _nextPrayerKey!.tr();
+    final h = 'prayer_h'.tr();
+    final m = 'prayer_m'.tr();
+    final inStr = 'prayer_in'.tr();
+
+    String remaining = '';
+    if (_nextPrayerHours != null && _nextPrayerHours! > 0) {
+      remaining += '${_nextPrayerHours}$h ';
+    }
+    if (_nextPrayerMinutes != null) {
+      remaining += '${_nextPrayerMinutes}$m';
+    }
+
+    final display = '$prayerName $inStr $remaining'.trim();
+
+    if (mounted) {
+      setState(() {
+        nextPrayerDisplay = display;
+      });
     }
   }
 
@@ -211,8 +273,11 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    // Refresh user data when locale changes
-    getUserData();
+    // Refresh user name when locale changes
+    _updateUserName();
+
+    // Refresh prayer display with new locale translations
+    _updatePrayerDisplay();
 
     final state = context.read<PrayerTimesCubit>().state;
     if (state is PrayerTimesLoaded) {
@@ -434,6 +499,18 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                         ),
                         SizedBox(height: responsive.sp(32)),
 
+                        // --- TEST: Notifications Section ---
+                        // NotificationsSection(
+                        //   isDark: isDark,
+                        //   notificationsPrayer: true,
+                        //   notificationsReading: true,
+                        //   notificationsChallenges: true,
+                        //   onNotificationsPrayerChanged: (v) {},
+                        //   onNotificationsReadingChanged: (v) {},
+                        //   onNotificationsChallengesChanged: (v) {},
+                        // ),
+                        // SizedBox(height: responsive.sp(32)),
+
                         // --- Quick Access Grid ---
                         GridView.count(
                           crossAxisCount: responsive.gridColumns(),
@@ -445,7 +522,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                           children: quickAccessCards(
                             isDark,
                             context,
-                            nextPrayer: nextPrayerDisplay ?? prefs.nextPrayer,
+                            nextPrayer: nextPrayerDisplay ?? '',
                           ),
                         ),
                         SizedBox(height: responsive.sp(64)),

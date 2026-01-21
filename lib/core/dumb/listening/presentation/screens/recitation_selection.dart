@@ -49,7 +49,7 @@ class RecitationSelectionPage extends StatelessWidget {
         ),
         title: Text(
           "listening_select_recitation".tr(),
-          style: TextStyle(color: textColor, fontWeight: FontWeight.bold),
+          style: TextStyle(color: textColor, fontWeight: FontWeight.bold,fontFamily: "IBM Plex Sans Arabic"),
         ),
         centerTitle: true,
       ),

@@ -109,15 +109,20 @@ class UserProgressCubit extends Cubit<UserProgressState> {
   Future<void> recordListeningTime({
     required double minutes,
     required int surahId,
+    required String reciterName,
   }) async {
     if (minutes <= 0) return;
     try {
       log(
-        '🟡 [UserProgressCubit.recordListeningTime] minutes: $minutes, surah: $surahId',
+        '🟡 [UserProgressCubit.recordListeningTime] minutes: $minutes, surah: $surahId, reciter: $reciterName',
       );
       await _repo.applyUserActivity(
         activityType: 'listening_time',
-        payload: ListeningTimePayload(minutes: minutes, surahId: surahId),
+        payload: ListeningTimePayload(
+          minutes: minutes,
+          surahId: surahId,
+          reciterName: reciterName,
+        ),
       );
     } catch (e) {
       log('🔴 Error recording listening time: $e');

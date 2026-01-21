@@ -6,6 +6,8 @@ import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/dumb/listening/data/datasources/reciters_data_source.dart';
+import 'package:furqan/core/dumb/listening/presentation/screens/recitation_selection.dart';
 import 'package:furqan/core/dumb/listening/presentation/screens/reciter_selection.dart';
 import 'package:furqan/core/dumb/reading/data/enums/enums.dart';
 import 'package:furqan/core/dumb/reading/domain/entities/surah_meta.dart';
@@ -15,6 +17,7 @@ import 'package:furqan/core/dumb/reading/presentation/cubit/reading_cubit.dart';
 import 'package:furqan/core/dumb/reading/presentation/cubit/reading_state.dart';
 import 'package:furqan/core/dumb/reading/presentation/screens/mushaf_text_view_screen.dart';
 import 'package:furqan/core/dumb/reading/presentation/screens/reading_session.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 enum ModeType { reading, listening, pages }
 
@@ -60,6 +63,56 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
       }
     } catch (e) {
       log('Error loading surah meta: $e');
+    }
+  }
+
+  Future<void> _navigateToListening(
+    BuildContext context,
+    int totalAyahs,
+    bool isDark,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    final defaultReciterId = prefs.getInt('default_reciter_id');
+
+    if (defaultReciterId != null) {
+      // Default reciter is set, load it and navigate to RecitationSelectionPage
+      final dataSource = RecitersDataSource();
+      final reciter = await dataSource.getReciterById(defaultReciterId);
+
+      if (reciter != null && mounted) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => RecitationSelectionPage(
+              reciter: reciter,
+              currentSurahNumber: widget.surahNumber,
+              surahName: _surahMeta?.title ?? widget.surahName,
+              surahNameArabic: _surahMeta?.titleAr ?? widget.surahName,
+              revelationPlace: _surahMeta?.place ?? 'Meccan',
+              totalAyahs: totalAyahs,
+              isDark: isDark,
+            ),
+          ),
+        );
+        return;
+      }
+    }
+
+    // No default reciter set, navigate to ReciterSelectionPage
+    if (mounted) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ReciterSelectionPage(
+            currentSurahNumber: widget.surahNumber,
+            surahName: _surahMeta?.title ?? widget.surahName,
+            surahNameArabic: _surahMeta?.titleAr ?? widget.surahName,
+            revelationPlace: _surahMeta?.place ?? 'Meccan',
+            totalAyahs: totalAyahs,
+            isDark: isDark,
+          ),
+        ),
+      );
     }
   }
 
@@ -214,7 +267,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
     required Responsive responsive,
   }) {
     return InkWell(
-      onTap: () {
+      onTap: () async {
         final state = context.read<ReadingCubit>().state;
         if (state.surah == null) return;
 
@@ -230,18 +283,11 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
           );
         } else if (mode == ModeType.listening) {
           final surah = state.surah!;
-          Navigator.push(
+          // Check if default reciter is set
+          await _navigateToListening(
             context,
-            MaterialPageRoute(
-              builder: (_) => ReciterSelectionPage(
-                currentSurahNumber: widget.surahNumber,
-                surahName: _surahMeta?.title ?? widget.surahName,
-                surahNameArabic: _surahMeta?.titleAr ?? widget.surahName,
-                revelationPlace: _surahMeta?.place ?? 'Meccan',
-                totalAyahs: surah.count,
-                isDark: isDark,
-              ),
-            ),
+            surah.count,
+            isDark,
           );
         } else if (mode == ModeType.pages) {
           // Navigate to Mushaf Text View
