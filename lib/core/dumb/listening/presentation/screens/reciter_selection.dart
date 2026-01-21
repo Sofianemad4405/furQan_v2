@@ -4,6 +4,7 @@ import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/dumb/listening/data/datasources/reciters_data_source.dart';
 import 'package:furqan/core/dumb/listening/domain/entities/reciter.dart';
 import 'package:furqan/core/dumb/listening/presentation/screens/recitation_selection.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ReciterSelectionPage extends StatefulWidget {
   final int currentSurahNumber;
@@ -34,10 +35,27 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
   bool _isLoading = true;
   bool _isGridView = false; // Toggle between list and grid view
 
+  static const String _gridViewPrefKey = 'reciter_selection_grid_view';
+
   @override
   void initState() {
     super.initState();
+    _loadPreferences();
     _loadReciters();
+  }
+
+  Future<void> _loadPreferences() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (mounted) {
+      setState(() {
+        _isGridView = prefs.getBool(_gridViewPrefKey) ?? false;
+      });
+    }
+  }
+
+  Future<void> _saveGridViewPreference(bool isGridView) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_gridViewPrefKey, isGridView);
   }
 
   Future<void> _loadReciters() async {
@@ -204,14 +222,20 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
                             _buildViewToggleButton(
                               icon: Icons.view_list_rounded,
                               isSelected: !_isGridView,
-                              onTap: () => setState(() => _isGridView = false),
+                              onTap: () {
+                                setState(() => _isGridView = false);
+                                _saveGridViewPreference(false);
+                              },
                               textColor: textColor,
                             ),
                             const SizedBox(width: 4),
                             _buildViewToggleButton(
                               icon: Icons.grid_view_rounded,
                               isSelected: _isGridView,
-                              onTap: () => setState(() => _isGridView = true),
+                              onTap: () {
+                                setState(() => _isGridView = true);
+                                _saveGridViewPreference(true);
+                              },
                               textColor: textColor,
                             ),
                           ],

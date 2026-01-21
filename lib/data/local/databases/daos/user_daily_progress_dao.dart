@@ -41,6 +41,7 @@ class UserDailyProgressDao extends DatabaseAccessor<AppDatabase>
         ayahsRead: const {}.cast<String, List<int>>(),
         surahsReadIds: const <int>[],
         surahsListenedIds: const <int>[],
+        surahsListened: const Value(<String, List<int>>{}),
       ),
     );
     return (await getDailyProgress(userId, today))!;

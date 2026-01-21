@@ -54,11 +54,20 @@ class ReadingTimePayload implements ActivityPayload {
 class ListeningTimePayload implements ActivityPayload {
   final double minutes;
   final int surahId;
+  final String reciterName;
 
-  ListeningTimePayload({required this.minutes, required this.surahId});
+  ListeningTimePayload({
+    required this.minutes,
+    required this.surahId,
+    required this.reciterName,
+  });
 
   @override
-  Map<String, dynamic> toJson() => {'minutes': minutes, 'surah_id': surahId};
+  Map<String, dynamic> toJson() => {
+    'minutes': minutes,
+    'surah_id': surahId,
+    'reciter_name': reciterName,
+  };
 }
 
 abstract class UserProgressRepository {

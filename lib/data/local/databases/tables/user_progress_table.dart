@@ -8,6 +8,9 @@ class UserProgressTable extends Table {
   TextColumn get ayahsRead => text().map(const JsonMapConverter())();
   TextColumn get surahsReadIds => text().map(const IntListConverter())();
   TextColumn get surahsListenedIds => text().map(const IntListConverter())();
+  /// Map of reciterName -> list of surah IDs listened
+  /// Example: {"Al-Minshawi": [1, 2, 3], "Al-Husary": [1, 5]}
+  TextColumn get surahsListened => text().map(const JsonMapConverter()).withDefault(const Constant('{}'))();
   IntColumn get duasAndAzkar => integer().withDefault(const Constant(0))();
   IntColumn get ahadithRead => integer().withDefault(const Constant(0))();
   RealColumn get readingTime => real().withDefault(const Constant(0.0))();

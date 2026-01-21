@@ -274,6 +274,11 @@ class AudioCubit extends Cubit<AudioState> {
   StreamSubscription<Duration>? _positionSubscription;
   StreamSubscription<Duration?>? _durationSubscription;
 
+  // Completer to serialize load operations and prevent concurrent platform player issues
+  Completer<void>? _loadCompleter;
+  // Target surah to load (updated on each skip request, only the final target is loaded)
+  int? _targetSurahNumber;
+
   AudioPlayer? get player => _handler?.player;
   QuranAudioHandler? get handler => _handler;
 
@@ -344,6 +349,26 @@ class AudioCubit extends Cubit<AudioState> {
   }) async {
     if (_handler == null) await init();
     
+    // If a load is in progress, wait for it to complete first
+    // This serializes all load operations to prevent "Platform player already exists" error
+    if (_loadCompleter != null && !_loadCompleter!.isCompleted) {
+      // Store this as the target - when current load finishes, we'll load this one
+      _targetSurahNumber = surahNumber;
+      try {
+        await _loadCompleter!.future;
+      } catch (_) {
+        // Previous load failed, continue with this one
+      }
+      // If another surah was requested after us, skip this load
+      if (_targetSurahNumber != surahNumber) {
+        return false;
+      }
+    }
+    
+    // Create a new completer for this load operation
+    _loadCompleter = Completer<void>();
+    _targetSurahNumber = surahNumber;
+    
     // Set up skip callbacks
     _handler?.onSkipToNext = () => skipToNextSurah();
     _handler?.onSkipToPrevious = () => skipToPreviousSurah();
@@ -362,6 +387,21 @@ class AudioCubit extends Cubit<AudioState> {
         moshafId: moshafId,
       ));
 
+      // Stop current playback and wait for player to be ready
+      if (_handler!.player.playing) {
+        await _handler!.player.stop();
+      }
+      
+      // Small delay to ensure platform player is properly disposed
+      await Future.delayed(const Duration(milliseconds: 50));
+      
+      // Check if target changed during the delay (rapid button presses)
+      if (_targetSurahNumber != surahNumber) {
+        _loadCompleter?.complete();
+        emit(state.copyWith(isLoading: false));
+        return false;
+      }
+      
       await _handler!.player.setUrl(audioUrl);
       
       // Update notification with surah info
@@ -382,9 +422,12 @@ class AudioCubit extends Cubit<AudioState> {
         await _handler!.play();
       }
 
+      _loadCompleter?.complete();
       return true;
     } catch (e) {
+      _loadCompleter?.completeError(e);
       emit(state.copyWith(isLoading: false));
+      debugPrint('❌ Playback error: $e');
       return false;
     }
   }

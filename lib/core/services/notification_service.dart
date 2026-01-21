@@ -205,6 +205,61 @@ class NotificationService {
     log('✅ Prayer notifications scheduled');
   }
 
+  /// Get the localized notification message for a specific prayer
+  Map<String, String> _getPrayerNotificationMessage(
+    String prayerKey,
+    bool isArabic,
+  ) {
+    final messages = {
+      'fajr': {
+        'ar_title': 'صلاة الفجر 🌅',
+        'ar_body': 'الفجر نور لبدايتك، قوم صلّي وابدأ يومك مع ربنا 🤍',
+        'en_title': 'Fajr Prayer 🌅',
+        'en_body': 'Fajr is the light of your beginning. Rise and pray.',
+      },
+      'dhuhr': {
+        'ar_title': 'صلاة الظهر ☀️',
+        'ar_body': 'خذ استراحة من الدنيا وارجع لربك، حان وقت صلاة الظهر 🙏',
+        'en_title': 'Dhuhr Prayer ☀️',
+        'en_body': 'Take a break from the world and return to your Lord.',
+      },
+      'asr': {
+        'ar_title': 'صلاة العصر 🌤️',
+        'ar_body': 'لا تخلي العصر يفوتك، صلاتك نور في يومك 💫',
+        'en_title': 'Asr Prayer 🌤️',
+        'en_body': "Don't miss Asr, your prayer is light in your day.",
+      },
+      'maghrib': {
+        'ar_title': 'صلاة المغرب 🌅',
+        'ar_body': 'الشمس غربت والرحمة نزلت، حان وقت المغرب 🌙',
+        'en_title': 'Maghrib Prayer 🌅',
+        'en_body': 'The sun has set and mercy has descended. Time for Maghrib.',
+      },
+      'isha': {
+        'ar_title': 'صلاة العشاء 🌙',
+        'ar_body': 'اختم يومك بصلاة العشاء وتوكل على الله 🤲',
+        'en_title': 'Isha Prayer 🌙',
+        'en_body': 'End your day with Isha prayer and trust in Allah.',
+      },
+    };
+
+    final prayerMessages = messages[prayerKey.toLowerCase()] ??
+        {
+          'ar_title': 'حان وقت الصلاة',
+          'ar_body': 'حان الآن وقت الصلاة',
+          'en_title': 'Prayer Time',
+          'en_body': "It's time for prayer",
+        };
+
+    return {
+      'title': isArabic
+          ? prayerMessages['ar_title']!
+          : prayerMessages['en_title']!,
+      'body':
+          isArabic ? prayerMessages['ar_body']! : prayerMessages['en_body']!,
+    };
+  }
+
   /// Schedule a single prayer notification
   Future<void> _schedulePrayerNotification({
     required int id,
@@ -230,15 +285,13 @@ class NotificationService {
         scheduledDate = scheduledDate.add(const Duration(days: 1));
       }
 
-      final title = isArabic ? 'حان وقت الصلاة' : 'Prayer Time';
-      final body = isArabic
-          ? 'حان الآن وقت صلاة $prayerName'
-          : 'It\'s time for $prayerName prayer';
+      // Get localized notification message
+      final message = _getPrayerNotificationMessage(prayerName, isArabic);
 
       await _scheduleNotification(
         id: id,
-        title: title,
-        body: body,
+        title: message['title']!,
+        body: message['body']!,
         scheduledDate: scheduledDate,
         channelId: _prayerChannelId,
         payload: 'prayer_$prayerName',

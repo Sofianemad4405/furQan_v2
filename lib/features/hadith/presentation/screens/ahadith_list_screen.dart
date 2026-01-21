@@ -371,7 +371,7 @@ ${widget.hadith.textEn ?? ''}
                       _showTranslation
                           ? 'ahadith_hide_translation'.tr()
                           : 'ahadith_show_translation'.tr(),
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: AhadithTheme.primary,

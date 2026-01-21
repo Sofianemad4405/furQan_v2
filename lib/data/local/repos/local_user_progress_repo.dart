@@ -304,9 +304,24 @@ class LocalUserProgressRepository implements UserProgressRepository {
 
   Future<void> _handleListeningTime(ListeningTimePayload p) async {
     final progress = await _userProgressDao.getOrCreateProgress(_userId);
+    
+    // Update old surahsListenedIds list (for backward compatibility)
     final listenedSurahs = List<int>.from(progress.surahsListenedIds);
     if (!listenedSurahs.contains(p.surahId)) {
       listenedSurahs.add(p.surahId);
+    }
+    
+    // Update new surahsListened map (reciterName -> [surahIds])
+    final listenedMap = Map<String, List<int>>.from(
+      (progress.surahsListened as Map<String, dynamic>?)?.map(
+        (key, value) => MapEntry(key, List<int>.from(value as List)),
+      ) ?? {},
+    );
+    if (!listenedMap.containsKey(p.reciterName)) {
+      listenedMap[p.reciterName] = [];
+    }
+    if (!listenedMap[p.reciterName]!.contains(p.surahId)) {
+      listenedMap[p.reciterName]!.add(p.surahId);
     }
 
     await _userProgressDao.updateProgress(
@@ -314,14 +329,30 @@ class LocalUserProgressRepository implements UserProgressRepository {
       UserProgressTableCompanion(
         listeningMinutes: Value(progress.listeningMinutes + p.minutes),
         surahsListenedIds: Value(listenedSurahs),
+        surahsListened: Value(listenedMap),
         updatedAt: Value(DateTime.now()),
       ),
     );
 
     final daily = await _dailyProgressDao.getOrCreateTodayProgress(_userId);
+    
+    // Update old daily surahsListenedIds list (for backward compatibility)
     final listenedDailySurahs = List<int>.from(daily.surahsListenedIds);
     if (!listenedDailySurahs.contains(p.surahId)) {
       listenedDailySurahs.add(p.surahId);
+    }
+    
+    // Update new daily surahsListened map
+    final dailyListenedMap = Map<String, List<int>>.from(
+      (daily.surahsListened as Map<String, dynamic>?)?.map(
+        (key, value) => MapEntry(key, List<int>.from(value as List)),
+      ) ?? {},
+    );
+    if (!dailyListenedMap.containsKey(p.reciterName)) {
+      dailyListenedMap[p.reciterName] = [];
+    }
+    if (!dailyListenedMap[p.reciterName]!.contains(p.surahId)) {
+      dailyListenedMap[p.reciterName]!.add(p.surahId);
     }
 
     await _dailyProgressDao.updateTodayProgress(
@@ -329,6 +360,7 @@ class LocalUserProgressRepository implements UserProgressRepository {
       UserDailyProgressTableCompanion(
         listeningMinutes: Value(daily.listeningMinutes + p.minutes),
         surahsListenedIds: Value(listenedDailySurahs),
+        surahsListened: Value(dailyListenedMap),
         updatedAt: Value(DateTime.now()),
       ),
     );

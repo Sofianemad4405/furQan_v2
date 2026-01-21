@@ -7,6 +7,7 @@ environment:
   sdk: ^3.9.0
 
 dependencies:
+  adhan: ^2.0.0+1
   animated_text_kit: ^4.2.2
   animated_theme_switcher: ^2.0.10
   audio_service: ^0.18.18

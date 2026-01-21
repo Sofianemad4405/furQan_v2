@@ -98,6 +98,9 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
   late AnimationController _defaultButtonAnimController;
   late Animation<double> _defaultButtonScaleAnimation;
 
+  // Stream subscription to listen for AudioCubit state changes (surah changes from media controls)
+  StreamSubscription<AudioState>? _audioCubitSubscription;
+
   @override
   void initState() {
     super.initState();
@@ -147,10 +150,11 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     _lastReportedSeconds = _secondsListened;
     final minutesToAdd = diff / 60.0;
 
-    if (mounted) {
+    if (mounted && _selectedReciter != null) {
       context.read<UserProgressCubit>().recordListeningTime(
         minutes: minutesToAdd,
         surahId: _currentSurahNumber,
+        reciterName: _selectedReciter!.name,
       );
     }
   }
@@ -248,6 +252,17 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         if (mounted) {
           _showErrorSnackbar('listening_playback_error'.tr());
         }
+      },
+    );
+
+    // Listen to AudioCubit state changes to sync when surah changes from media controls
+    _audioCubitSubscription = _audioCubit.stream.listen((audioState) {
+      // Check if surah changed from media controls (skip next/previous)
+      if (audioState.currentSurahNumber != 0 &&
+          audioState.currentSurahNumber != _currentSurahNumber &&
+          audioState.hasAudio) {
+        _syncWithAudioCubit(audioState);
+      }
       },
     );
   }
@@ -501,6 +516,22 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     }
   }
 
+  /// Sync local state with AudioCubit when surah changes from media controls
+  void _syncWithAudioCubit(AudioState audioState) {
+    if (!mounted) return;
+    
+    // Update local surah metadata from surahs list using the new surah number
+    _updateSurahMetadata(audioState.currentSurahNumber);
+    
+    // Update duration from player
+    setState(() {
+      _currentSurahDuration = audioState.duration;
+      _currentPosition = audioState.position;
+    });
+    
+    log('Synced listening session with media controls: Surah ${audioState.currentSurahNumber}');
+  }
+
   Future<void> _previousSurah() async {
     if (_currentSurahNumber <= 1) return;
     await _audioCubit.stop();
@@ -744,6 +775,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
   void dispose() {
     _reportListeningActivity();
     _trackingTimer?.cancel();
+    _audioCubitSubscription?.cancel();
     _saveProgress();
     // Don't dispose the player - it's global and should keep playing
     _surahNoAnimationController.dispose();

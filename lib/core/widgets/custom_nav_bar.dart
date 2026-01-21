@@ -77,20 +77,18 @@ class GlassBottomNavigation extends StatelessWidget {
                 child: GestureDetector(
                   onTap: () => onTabChange(tab['id'] as TabType),
                   child: Container(
-                    constraints: BoxConstraints(
-                      minHeight: responsive.sp(55),
-                      maxHeight: responsive.sp(70),
-                    ),
                     color: Colors.transparent,
                     child: Padding(
                       padding: EdgeInsets.symmetric(
-                        vertical: responsive.sp(6),
+                        vertical: responsive.sp(4),
                         horizontal: responsive.sp(2),
                       ),
                       child: Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
                             AnimatedContainer(
                               duration: const Duration(milliseconds: 300),
                               child: SvgPicture.asset(
@@ -131,17 +129,15 @@ class GlassBottomNavigation extends StatelessWidget {
                                     ? Colors.grey[400]
                                     : Colors.grey[600],
                               ),
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  tab['label'] as String,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
+                              child: Text(
+                                tab['label'] as String,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                           ],
                         ),
+                      ),
                       ),
                     ),
                   ),
