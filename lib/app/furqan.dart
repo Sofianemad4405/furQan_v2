@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/app/root_page.dart';
-import 'package:furqan/core/dumb/landing/presentation/landing.dart';
+import 'package:furqan/dumb/landing/presentation/landing.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/themes/theme_system.dart';
@@ -10,7 +10,7 @@ import 'package:get/get_navigation/src/root/get_material_app.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 
-import 'package:furqan/core/dumb/splash/presentation/splash.dart';
+import 'package:furqan/dumb/splash/presentation/splash.dart';
 
 class Furqan extends StatefulWidget {
   const Furqan({super.key, required this.isLoggedIn});

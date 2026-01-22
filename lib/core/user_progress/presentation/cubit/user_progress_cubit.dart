@@ -129,6 +129,12 @@ class UserProgressCubit extends Cubit<UserProgressState> {
     }
   }
 
+  /// Reset cubit state for logout/account switch
+  void reset() {
+    _progressSubscription?.cancel();
+    emit(const UserProgressState());
+  }
+
   @override
   Future<void> close() {
     _progressSubscription?.cancel();

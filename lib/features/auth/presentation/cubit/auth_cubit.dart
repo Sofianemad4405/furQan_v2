@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
+import 'package:furqan/data/local/databases/app_data_base.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -172,10 +173,29 @@ class AuthCubit extends Cubit<AuthState> {
         password: password,
       );
       if (res.user != null) {
+        // Try to get photo from user metadata, if not found try from users table
+        String? photo = res.user!.userMetadata?['photo'] ?? 
+                        res.user!.userMetadata?['picture'];
+        
+        if (photo == null || photo.isEmpty) {
+          // Try to fetch profile_image from users table
+          try {
+            final userData = await supabase
+                .from('users')
+                .select('profile_image')
+                .eq('id', res.user!.id)
+                .maybeSingle();
+            photo = userData?['profile_image'] as String? ?? '';
+          } catch (e) {
+            log('Could not fetch profile_image from users table: $e');
+            photo = '';
+          }
+        }
+        
         await prefs.saveUser(
           name: res.user!.userMetadata?['name'] ?? '',
           email: res.user!.email ?? '',
-          photo: res.user!.userMetadata?['photo'] ?? '',
+          photo: photo,
           userId: res.user!.id,
         );
         emit(SignInSuccess(authResponse: res));
@@ -248,6 +268,40 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> logout() async {
     await supabase.auth.signOut();
     await prefs.clear();
+    // Clear all local database user data
+    await sl<AppDatabase>().clearAllUserData();
+    // Reset user dependencies to 'local_user' for fresh start
+    await resetUserDependencies();
+  }
+
+  Future<void> deleteAccount() async {
+    try {
+      emit(DeleteAccountLoading());
+      final user = supabase.auth.currentUser;
+      if (user != null) {
+        // Delete user data from database tables
+        try {
+          await supabase.from('users').delete().eq('id', user.id);
+          await supabase.from('user_progress').delete().eq('user_id', user.id);
+          await supabase.from('liked_ayahs').delete().eq('user_id', user.id);
+          await supabase.from('challenges').delete().eq('user_id', user.id);
+          await supabase.from('achievements').delete().eq('user_id', user.id);
+        } catch (e) {
+          log('Error deleting user data: $e');
+        }
+      }
+      // Sign out and clear local data
+      await supabase.auth.signOut();
+      await prefs.clear();
+      // Clear all local database user data
+      await sl<AppDatabase>().clearAllUserData();
+      // Reset user dependencies to 'local_user' for fresh start
+      await resetUserDependencies();
+      emit(DeleteAccountSuccess());
+    } catch (e) {
+      log('Error deleting account: $e');
+      emit(DeleteAccountError(e.toString()));
+    }
   }
 
   Future<bool> checkSession() async {

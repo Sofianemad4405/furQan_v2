@@ -1,0 +1,540 @@
+import 'dart:developer';
+
+import 'package:easy_localization/easy_localization.dart';
+import 'package:furqan/core/utils/responsive_ui.dart' hide Gap;
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gap/gap.dart';
+import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/dumb/home/presentation/cubit/cubit/home_cubit.dart';
+import 'package:furqan/dumb/home/presentation/cubit/cubit/home_state.dart';
+import 'package:furqan/dumb/home/presentation/views/today_challenge_list_view.dart';
+import 'package:furqan/dumb/home/presentation/widgets/greeting_user.dart';
+import 'package:furqan/dumb/home/presentation/widgets/quick_access_grid.dart';
+import 'package:furqan/dumb/home/presentation/widgets/stats_cards_row.dart';
+import 'package:furqan/dumb/home/presentation/widgets/streak_card.dart';
+import 'package:furqan/dumb/home/presentation/widgets/today_challenges_preview.dart';
+import 'package:furqan/dumb/home/presentation/widgets/week_row.dart';
+import 'package:furqan/core/services/location_service.dart';
+import 'package:furqan/core/services/notification_service.dart';
+import 'package:furqan/core/services/prefs.dart';
+import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
+import 'package:furqan/core/utils/constants.dart' as consts;
+import 'package:furqan/core/widgets/shimmers/home_shimmer.dart';
+import 'package:furqan/features/home/presentation/screens/prayer_times/presentation/cubit/prayer_times_cubit.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// --------------------------------------------------------------------------
+/// 1. HOME LANDING SCREEN (Dashboard)
+/// --------------------------------------------------------------------------
+
+class HomeLandingScreen extends StatefulWidget {
+  final VoidCallback onNavigateToChallenges;
+
+  const HomeLandingScreen({super.key, required this.onNavigateToChallenges});
+
+  @override
+  State<HomeLandingScreen> createState() => _HomeLandingScreenState();
+}
+
+class _HomeLandingScreenState extends State<HomeLandingScreen>
+    with SingleTickerProviderStateMixin {
+  final prefs = sl<Prefs>();
+  String? userName;
+  String? userPhoto;
+  String? userEmail;
+  String? nextPrayerDisplay;
+
+  void _updateUserName() {
+    final prefs = sl<Prefs>();
+    final nameEn = prefs.nameEn;
+    final nameAr = prefs.nameAr;
+    final photo = prefs.photo;
+    final email = prefs.email;
+
+    // Use context locale directly - more reliable
+    final isArabic = context.locale.languageCode == 'ar';
+
+    // Use Arabic name if in Arabic locale and it exists, otherwise use English name
+    String? displayName;
+    if (isArabic) {
+      // Arabic locale priority
+      if (nameAr != null && nameAr.isNotEmpty) {
+        displayName = nameAr;
+      } else if (nameEn != null && nameEn.isNotEmpty) {
+        displayName = nameEn;
+      } else {
+        displayName = prefs.name;
+      }
+    } else {
+      // English locale priority
+      if (nameEn != null && nameEn.isNotEmpty) {
+        displayName = nameEn;
+      } else if (nameAr != null && nameAr.isNotEmpty) {
+        displayName = nameAr;
+      } else {
+        displayName = prefs.name;
+      }
+    }
+
+    log("Locale: ${context.locale.languageCode}, Display name: $displayName");
+
+    if (mounted) {
+      setState(() {
+        userName = displayName;
+        userPhoto = photo;
+        userEmail = email;
+      });
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // Load cached prayer data
+    _nextPrayerKey = prefs.nextPrayerKey;
+    _nextPrayerHours = prefs.nextPrayerHours;
+    _nextPrayerMinutes = prefs.nextPrayerMinutes;
+
+    // Defer getUserData to after first frame when context is available
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _updateUserName();
+      _updatePrayerDisplay(); // Format with current locale
+    });
+    log("koko");
+    _fetchPrayerTimes();
+  }
+
+  Future<void> _fetchPrayerTimes() async {
+    try {
+      // Get location service
+      final prefsInstance = await SharedPreferences.getInstance();
+      final locationService = LocationService(prefsInstance);
+
+      // Get user position
+      final position = await locationService.getCurrentLocation();
+
+      if (position != null) {
+        // Fetch prayer times using the PrayerTimesCubit
+        final now = DateTime.now();
+        final formattedDate = "${now.day}-${now.month}-${now.year}";
+
+        if (mounted) {
+          // Fetch prayer times
+          await context.read<PrayerTimesCubit>().getPrayerTimings(
+            formattedDate,
+            position.latitude,
+            position.longitude,
+            2, // calculation method
+          );
+
+          // Listen to the state to get prayer times and calculate next prayer
+          // ignore: use_build_context_synchronously
+          final state = context.read<PrayerTimesCubit>().state;
+          if (state is PrayerTimesLoaded) {
+            _calculateAndSaveNextPrayer(state.prayerResponseEntity);
+
+            // Schedule prayer notifications
+            await _schedulePrayerNotifications(state.prayerResponseEntity);
+          }
+        }
+      }
+    } catch (e) {
+      // If location fetch fails, just continue with default/cached prayer times
+      // The user can still see prayer times from the PrayerTimesScreen
+    }
+  }
+
+  /// Schedule prayer time notifications
+  Future<void> _schedulePrayerNotifications(dynamic prayerResponse) async {
+    try {
+      final timings = prayerResponse.timings;
+      final isArabic = context.locale.languageCode == 'ar';
+
+      final notificationService = NotificationService();
+      await notificationService.initialize();
+
+      await notificationService.schedulePrayerNotifications(
+        fajr: timings.fajr,
+        dhuhr: timings.dhuhr,
+        asr: timings.asr,
+        maghrib: timings.maghrib,
+        isha: timings.isha,
+        isArabic: isArabic,
+      );
+
+      log('✅ Prayer notifications scheduled from home');
+    } catch (e) {
+      log('⚠️ Error scheduling prayer notifications: $e');
+    }
+  }
+
+  // Store prayer data for dynamic formatting based on locale
+  String? _nextPrayerKey; // e.g., 'prayer_fajr'
+  int? _nextPrayerHours;
+  int? _nextPrayerMinutes;
+
+  void _calculateAndSaveNextPrayer(dynamic prayerResponse) async {
+    try {
+      final timings = prayerResponse.timings;
+      final now = DateTime.now();
+      final currentMinutes = now.hour * 60 + now.minute;
+
+      // List of prayer times in order (keys match localization files)
+      final prayers = [
+        {'key': 'prayer_fajr', 'time': timings.fajr},
+        {'key': 'prayer_dhuhr', 'time': timings.dhuhr},
+        {'key': 'prayer_asr', 'time': timings.asr},
+        {'key': 'prayer_maghrib', 'time': timings.maghrib},
+        {'key': 'prayer_isha', 'time': timings.isha},
+      ];
+
+      // Find the next prayer
+      for (final prayer in prayers) {
+        final timeParts = prayer['time']!.split(':');
+        final prayerMinutes =
+            int.parse(timeParts[0]) * 60 + int.parse(timeParts[1]);
+
+        if (prayerMinutes > currentMinutes) {
+          final remainingMinutes = prayerMinutes - currentMinutes;
+          final hours = remainingMinutes ~/ 60;
+          final minutes = remainingMinutes % 60;
+
+          // Store raw data for locale-aware formatting
+          _nextPrayerKey = prayer['key']!;
+          _nextPrayerHours = hours;
+          _nextPrayerMinutes = minutes;
+
+          // Save raw data to prefs for persistence
+          await prefs.saveNextPrayerData(
+            prayerKey: _nextPrayerKey!,
+            hours: _nextPrayerHours!,
+            minutes: _nextPrayerMinutes!,
+          );
+
+          _updatePrayerDisplay();
+          return;
+        }
+      }
+
+      // If no prayer left today, show tomorrow's Fajr
+      final tomorrowMinutes =
+          (24 * 60) -
+          currentMinutes +
+          (int.parse(timings.fajr.split(':')[0]) * 60 +
+              int.parse(timings.fajr.split(':')[1]));
+      final hours = tomorrowMinutes ~/ 60;
+      final minutes = tomorrowMinutes % 60;
+
+      _nextPrayerKey = 'prayer_fajr';
+      _nextPrayerHours = hours;
+      _nextPrayerMinutes = minutes;
+
+      // Save raw data to prefs for persistence
+      await prefs.saveNextPrayerData(
+        prayerKey: _nextPrayerKey!,
+        hours: _nextPrayerHours!,
+        minutes: _nextPrayerMinutes!,
+      );
+
+      _updatePrayerDisplay();
+    } catch (e) {
+      // If calculation fails, just keep the current value
+    }
+  }
+
+  /// Updates the prayer display string using current locale
+  void _updatePrayerDisplay() {
+    if (_nextPrayerKey == null) return;
+
+    final prayerName = _nextPrayerKey!.tr();
+    final h = 'prayer_h'.tr();
+    final m = 'prayer_m'.tr();
+    final inStr = 'prayer_in'.tr();
+
+    String remaining = '';
+    if (_nextPrayerHours != null && _nextPrayerHours! > 0) {
+      remaining += '${_nextPrayerHours}$h ';
+    }
+    if (_nextPrayerMinutes != null) {
+      remaining += '${_nextPrayerMinutes}$m';
+    }
+
+    final display = '$prayerName $inStr $remaining'.trim();
+
+    if (mounted) {
+      setState(() {
+        nextPrayerDisplay = display;
+      });
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    // Refresh user name when locale changes
+    _updateUserName();
+
+    // Refresh prayer display with new locale translations
+    _updatePrayerDisplay();
+
+    final state = context.read<PrayerTimesCubit>().state;
+    if (state is PrayerTimesLoaded) {
+      _calculateAndSaveNextPrayer(state.prayerResponseEntity);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final responsive = Responsive(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final subTextColor = isDark ? Colors.blueGrey[400] : Colors.blueGrey[600];
+
+    return RefreshIndicator(
+      onRefresh: () async {
+        context.read<HomeCubit>().loadHome();
+
+        await _fetchPrayerTimes();
+      },
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        extendBody: true,
+        body: BlocConsumer<HomeCubit, HomeState>(
+          listener: (context, state) {
+            if (state.error != null && state.userDailyProgress != null) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(state.error!.tr()),
+                  backgroundColor: Colors.redAccent,
+                  behavior: SnackBarBehavior.floating,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(responsive.radius(10)),
+                  ),
+                ),
+              );
+            }
+          },
+          builder: (context, state) {
+            if (state.isLoading) {
+              return const Center(child: HomeShimmer());
+            }
+            if (state.error != null && state.userDailyProgress == null) {
+              return Center(
+                child: Padding(
+                  padding: EdgeInsets.all(responsive.sp(32)),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(responsive.sp(24)),
+                        decoration: BoxDecoration(
+                          // ignore: deprecated_member_use
+                          color: Colors.red.withValues(alpha: 0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.error_outline_rounded,
+                          size: responsive.iconSize(64),
+                          color: Colors.redAccent,
+                        ),
+                      ),
+                      Gap(responsive.sp(24)),
+                      Text(
+                        state.error!.tr(),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: responsive.fontSize(18),
+                          fontWeight: FontWeight.w600,
+                          // ignore: deprecated_member_use
+                          color: textColor.withValues(alpha: 0.9),
+                        ),
+                      ),
+                      Gap(responsive.sp(12)),
+                      Text(
+                        'errors_try_again'.tr(),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: responsive.fontSize(14), color: subTextColor),
+                      ),
+                      Gap(responsive.sp(32)),
+                      ElevatedButton.icon(
+                        onPressed: () {
+                          context.read<HomeCubit>().loadHome();
+                          _fetchPrayerTimes();
+                        },
+                        icon: const Icon(Icons.refresh_rounded),
+                        label: Text('common_retry'.tr()),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF059669),
+                          foregroundColor: Colors.white,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: responsive.sp(32),
+                            vertical: responsive.sp(16),
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(responsive.radius(16)),
+                          ),
+                          elevation: 0,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+            final progress = state.userDailyProgress;
+            final streak =
+                context
+                    .watch<UserProgressCubit>()
+                    .state
+                    .progress
+                    ?.currentStreak ??
+                0;
+
+            final challenges = state.dailyChallenges;
+            if (progress == null) {
+              return const SizedBox.shrink();
+            }
+
+            return Stack(
+              children: [
+                // 2. Content
+                SafeArea(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.fromLTRB(
+                      responsive.sp(24),
+                      responsive.sp(24),
+                      responsive.sp(24),
+                      responsive.sp(120),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // --- Greeting Section ---
+                        GreetingUser(
+                          userPhoto: userPhoto,
+                          userName: userName,
+                          textColor: textColor,
+                          subTextColor: subTextColor,
+                        ),
+                        SizedBox(height: responsive.sp(24)),
+
+                        // --- Week Days Row ---
+                        WeekRow(
+                          isDark: isDark,
+                          days: consts.days,
+                          currentWeekday: DateTime.now().weekday,
+                          textColor: textColor,
+                          subColor: subTextColor ?? Colors.red,
+                        ),
+                        SizedBox(height: responsive.sp(32)),
+
+                        // --- Stats Cards (With Corner Borders) ---
+                        StatsCardsRow(
+                          isDark: isDark,
+                          context: context,
+                          values: [
+                            progress.totalAyahsRead.toString(),
+                            progress.totalSurahsRead.toString(),
+                            progress.readingMinutes.toString(),
+                          ],
+                        ),
+                        SizedBox(height: responsive.sp(32)),
+
+                        // --- Today's Challenges Preview ---
+                        TodayChallengesPreview(
+                          textColor: textColor,
+                          onNavigateToChallenges: widget.onNavigateToChallenges,
+                        ),
+                        SizedBox(height: responsive.sp(16)),
+
+                        // --- Today's Challenges List ---
+                        if (challenges.isEmpty)
+                          Center(
+                            child: Column(
+                              children: [
+                                Text(
+                                  'errors_network'.tr(),
+                                  style: TextStyle(color: subTextColor),
+                                ),
+                                Gap(responsive.sp(8)),
+                                TextButton.icon(
+                                  onPressed: () =>
+                                      context.read<HomeCubit>().loadHome(),
+                                  icon: const Icon(Icons.refresh_rounded),
+                                  label: Text('common_retry'.tr()),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: const Color(0xFF059669),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        else
+                          TodayChallengesList(
+                            onNavigateToChallenges:
+                                widget.onNavigateToChallenges,
+                            dailyChallenges: challenges,
+                          ),
+                        SizedBox(height: responsive.sp(32)),
+
+                        // --- Streak Card ---
+                        StreakCard(
+                          isDark: isDark,
+                          streak: streak,
+                          maxStreak:
+                              context
+                                  .watch<UserProgressCubit>()
+                                  .state
+                                  .progress
+                                  ?.bestStreak ??
+                              0,
+                          lastActivityDate:
+                              context
+                                  .watch<UserProgressCubit>()
+                                  .state
+                                  .progress
+                                  ?.lastActivityDate,
+                        ),
+                        SizedBox(height: responsive.sp(32)),
+
+                        // --- TEST: Notifications Section ---
+                        // NotificationsSection(
+                        //   isDark: isDark,
+                        //   notificationsPrayer: true,
+                        //   notificationsReading: true,
+                        //   notificationsChallenges: true,
+                        //   onNotificationsPrayerChanged: (v) {},
+                        //   onNotificationsReadingChanged: (v) {},
+                        //   onNotificationsChallengesChanged: (v) {},
+                        // ),
+                        // SizedBox(height: responsive.sp(32)),
+
+                        // --- Quick Access Grid ---
+                        GridView.count(
+                          crossAxisCount: responsive.gridColumns(),
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          mainAxisSpacing: responsive.sp(12),
+                          crossAxisSpacing: responsive.sp(12),
+                          childAspectRatio: responsive.cardAspectRatio(),
+                          children: quickAccessCards(
+                            isDark,
+                            context,
+                            nextPrayer: nextPrayerDisplay ?? '',
+                          ),
+                        ),
+                        SizedBox(height: responsive.sp(64)),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}

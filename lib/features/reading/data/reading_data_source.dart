@@ -1,6 +1,6 @@
 import 'dart:developer';
 
-import 'package:furqan/core/dumb/tafsir/data/local_tafsir_data_source.dart';
+import 'package:furqan/dumb/tafsir/data/local_tafsir_data_source.dart';
 import 'package:furqan/core/entities/tafsir_entity.dart';
 import 'package:furqan/core/models/external_models/audio_model.dart';
 import 'package:furqan/core/models/external_models/surah_base.dart';

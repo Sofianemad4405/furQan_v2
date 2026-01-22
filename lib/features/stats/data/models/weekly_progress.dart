@@ -1,4 +1,4 @@
-import 'package:furqan/core/dumb/stats/data/enums/stats_enums.dart';
+import 'package:furqan/dumb/stats/data/enums/stats_enums.dart';
 
 class WeeklyProgress {
   final String day;

@@ -1,0 +1,132 @@
+import 'dart:developer';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/dumb/settings/data/repos/preferences_settings_repo.dart';
+import 'package:furqan/dumb/settings/data/repos/profile_settings_repo.dart';
+import 'package:furqan/dumb/settings/presentation/cubit/cubit/user_settings_state.dart';
+import 'package:furqan/core/services/notification_service.dart';
+
+class SettingsCubit extends Cubit<SettingsState> {
+  SettingsCubit(this._profileRepo, this._localRepo)
+    : super(SettingsState.initial());
+
+  final ProfileSettingsRepository _profileRepo;
+  final SettingsLocalRepository _localRepo;
+  final NotificationService _notificationService = NotificationService();
+
+  Future<void> loadSettings() async {
+    emit(state.copyWith(isLoading: true, error: null));
+
+    try {
+      final profile = await _profileRepo.getProfile();
+      final prefs = await _localRepo.getPreferences();
+
+      // Sync notification service state with preferences
+      await _notificationService.setPrayerNotificationsEnabled(
+        prefs.prayerNotifications,
+      );
+      await _notificationService.setChallengeRemindersEnabled(
+        prefs.dailyChallengesNotifications,
+      );
+
+      emit(
+        state.copyWith(isLoading: false, profile: profile, preferences: prefs),
+      );
+    } catch (e) {
+      log('🔴 Error loading settings: $e');
+      String errorMessage = 'errors_general';
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('network_error')) {
+        errorMessage = 'errors_network';
+      }
+      emit(state.copyWith(isLoading: false, error: errorMessage));
+    }
+  }
+
+  // -------- Profile (Server) --------
+  Future<void> updateProfile({String? name, String? email}) async {
+    try {
+      await _profileRepo.updateProfile(name: name, email: email);
+      await loadSettings();
+    } catch (e) {
+      log('🔴 Error updating profile: $e');
+      String errorMessage = 'errors_general';
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('network_error')) {
+        errorMessage = 'errors_network';
+      }
+      emit(state.copyWith(error: errorMessage));
+    }
+  }
+
+  Future<void> uploadAvatar({required String filePath}) async {
+    try {
+      await _profileRepo.uploadProfileImage(
+        userId: 'local_user',
+        filePath: filePath,
+      );
+      await loadSettings();
+    } catch (e) {
+      log('🔴 Error uploading avatar: $e');
+      String errorMessage = 'errors_general';
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('network_error')) {
+        errorMessage = 'errors_network';
+      }
+      emit(state.copyWith(error: errorMessage));
+    }
+  }
+
+  // -------- Preferences (Local) --------
+  Future<void> updatePreferences({
+    bool? notificationsEnabled,
+    bool? prayerNotifications,
+    bool? readingNotifications,
+    bool? showTranslation,
+    bool? autoPlay,
+    String? language,
+    String? themeMode,
+    String? fontSize,
+    String? defaultReciterId,
+    bool? dailyChallengesNotifications,
+  }) async {
+    final updated = state.preferences.copyWith(
+      notificationsEnabled: notificationsEnabled,
+      prayerNotifications: prayerNotifications,
+      readingNotifications: readingNotifications,
+      autoPlay: autoPlay,
+      language: language,
+      themeMode: themeMode,
+      showTranslation: showTranslation,
+      fontSize: fontSize,
+      defaultReciterId: defaultReciterId,
+      dailyChallengesNotifications: dailyChallengesNotifications,
+    );
+
+    await _localRepo.savePreferences(updated);
+
+    // Sync with NotificationService when notification preferences change
+    if (prayerNotifications != null) {
+      await _notificationService.setPrayerNotificationsEnabled(
+        prayerNotifications,
+      );
+      log(
+        '🔔 Prayer notifications ${prayerNotifications ? "enabled" : "disabled"}',
+      );
+    }
+
+    if (dailyChallengesNotifications != null) {
+      await _notificationService.setChallengeRemindersEnabled(
+        dailyChallengesNotifications,
+      );
+      if (dailyChallengesNotifications) {
+        // Re-schedule challenge reminders when enabled
+        await _notificationService.scheduleDailyChallengeReminders();
+      }
+      log(
+        '🔔 Challenge reminders ${dailyChallengesNotifications ? "enabled" : "disabled"}',
+      );
+    }
+
+    emit(state.copyWith(preferences: updated));
+  }
+}
