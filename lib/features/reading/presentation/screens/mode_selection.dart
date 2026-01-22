@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
@@ -71,13 +72,12 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
     int totalAyahs,
     bool isDark,
   ) async {
-    final prefs = await SharedPreferences.getInstance();
+    // final prefs = await SharedPreferences.getInstance();
+    final prefs=sl<Prefs>();
     // Use the correct key that matches what landing page saves
-    final defaultReciterId = prefs.getInt('reading_mode_default_reciter');
+    final defaultReciterId = prefs.listeningModeDefaultReciter;
 
-    if (defaultReciterId != null) {
-      // Default reciter is set, load it and navigate to RecitationSelectionPage
-      final dataSource = RecitersDataSource();
+      final dataSource = sl<RecitersDataSource>();
       final reciter = await dataSource.getReciterById(defaultReciterId);
 
       if (reciter != null && mounted) {
@@ -97,7 +97,6 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
         );
         return;
       }
-    }
 
     // No default reciter set, navigate to ReciterSelectionPage
     if (mounted) {

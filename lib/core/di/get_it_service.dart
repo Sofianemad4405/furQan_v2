@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:furqan/features/home/data/data_sources/daily_challenges_cache.dart';
 import 'package:furqan/features/home/data/repo/home_repo_abstract.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_cubit.dart';
+import 'package:furqan/features/listening/data/datasources/reciters_data_source.dart';
 import 'package:furqan/features/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
 import 'package:furqan/features/reading/data/data_source/cashing/reading_cashe_data_source_impl.dart';
 import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source.dart';
@@ -336,6 +337,11 @@ Future<void> setupUserDependencies(String userId) async {
 
   sl.registerLazySingleton<ToggleVerseLikeUseCase>(
     () => ToggleVerseLikeUseCase(sl<LikedAyahsRemoteDataSource>()),
+  );
+  //register reciter datasource 
+  // RecitersDataSource
+  sl.registerLazySingleton<RecitersDataSource>(
+    () => RecitersDataSource(),
   );
 }
 

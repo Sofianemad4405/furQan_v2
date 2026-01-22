@@ -23,6 +23,7 @@ class NotificationService {
   // Notification channel IDs
   static const String _prayerChannelId = 'prayer_notifications';
   static const String _challengeChannelId = 'challenge_reminders';
+  static const String _readingChannelId = 'reading_reminders';
 
   // Notification IDs
   static const int _fajrNotificationId = 1;
@@ -35,11 +36,17 @@ class NotificationService {
   static const int _challenge6pmId = 102;
   static const int _challenge9pmId = 103;
 
+  // Reading reminder IDs
+  static const int _reading12pmId = 201;
+  static const int _reading6pmId = 202;
+
   // SharedPreferences keys
   static const String _prayerNotificationsEnabledKey =
       'prayer_notifications_enabled';
   static const String _challengeRemindersEnabledKey =
       'challenge_reminders_enabled';
+  static const String _readingRemindersEnabledKey =
+      'reading_reminders_enabled';
 
   bool _isInitialized = false;
 
@@ -104,6 +111,14 @@ class NotificationService {
       playSound: true,
     );
 
+    const readingChannel = AndroidNotificationChannel(
+      _readingChannelId,
+      'Reading Reminders',
+      description: 'Reminders to read Quran daily',
+      importance: Importance.defaultImportance,
+      playSound: true,
+    );
+
     final androidPlugin = _notifications
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
@@ -111,6 +126,7 @@ class NotificationService {
 
     await androidPlugin?.createNotificationChannel(prayerChannel);
     await androidPlugin?.createNotificationChannel(challengeChannel);
+    await androidPlugin?.createNotificationChannel(readingChannel);
   }
 
   /// Set local timezone based on device's current offset
@@ -523,6 +539,132 @@ class NotificationService {
   }
 
   // ============================================
+  // READING REMINDERS
+  // ============================================
+
+  /// Schedule daily reading reminder notifications at 12pm and 6pm
+  Future<void> scheduleReadingReminders({bool isArabic = false}) async {
+    final prefs = await SharedPreferences.getInstance();
+    final enabled = prefs.getBool(_readingRemindersEnabledKey) ?? true;
+
+    if (!enabled) {
+      log('🔔 Reading reminders disabled by user');
+      return;
+    }
+
+    // Cancel existing reading reminders
+    await cancelReadingReminders();
+
+    // Schedule at 12:00 PM - Midday reminder
+    await _scheduleReadingReminder(
+      id: _reading12pmId,
+      hour: 12,
+      minute: 0,
+      isArabic: isArabic,
+      timeOfDay: isArabic ? 'الظهيرة' : 'Midday',
+    );
+
+    // Schedule at 6:00 PM - Evening reminder
+    await _scheduleReadingReminder(
+      id: _reading6pmId,
+      hour: 18,
+      minute: 0,
+      isArabic: isArabic,
+      timeOfDay: isArabic ? 'المساء' : 'Evening',
+    );
+
+    log('✅ Reading reminders scheduled (12pm, 6pm)');
+  }
+
+  /// Get reading reminder messages
+  Map<String, String> _getReadingReminderMessage(String timeOfDay, bool isArabic) {
+    final messages = [
+      {
+        'ar_title': '📖 وقت القراءة',
+        'ar_body': 'خذ لحظة لقراءة القرآن الكريم، فإنه نور لقلبك وشفاء لروحك 🌟',
+        'en_title': '📖 Reading Time',
+        'en_body': 'Take a moment to read the Holy Quran. It is light for your heart and healing for your soul 🌟',
+      },
+      {
+        'ar_title': '📚 لا تنسَ وردك اليومي',
+        'ar_body': 'اقرأ ولو آية واحدة، فخير الأعمال أدومها وإن قل 💫',
+        'en_title': '📚 Don\'t Forget Your Daily Portion',
+        'en_body': 'Read even one verse. The best deeds are those done consistently, even if small 💫',
+      },
+      {
+        'ar_title': '🕌 القرآن ينتظرك',
+        'ar_body': 'افتح المصحف واقرأ، فالقرآن يشفع لصاحبه يوم القيامة 🤲',
+        'en_title': '🕌 The Quran Awaits You',
+        'en_body': 'Open the Mushaf and read. The Quran will intercede for its companion on the Day of Judgment 🤲',
+      },
+      {
+        'ar_title': '✨ رسالة قرآنية',
+        'ar_body': 'أفضل ما تقضي به وقتك هو تلاوة كتاب الله، ابدأ الآن 📖',
+        'en_title': '✨ Quranic Reminder',
+        'en_body': 'The best way to spend your time is reciting the Book of Allah. Start now 📖',
+      },
+    ];
+
+    final random = math.Random();
+    final message = messages[random.nextInt(messages.length)];
+
+    return {
+      'title': isArabic ? message['ar_title']! : message['en_title']!,
+      'body': isArabic ? message['ar_body']! : message['en_body']!,
+    };
+  }
+
+  /// Schedule a single reading reminder
+  Future<void> _scheduleReadingReminder({
+    required int id,
+    required int hour,
+    required int minute,
+    required bool isArabic,
+    required String timeOfDay,
+  }) async {
+    try {
+      final message = _getReadingReminderMessage(timeOfDay, isArabic);
+
+      await _scheduleDailyRepeatingNotification(
+        id: id,
+        title: message['title']!,
+        body: message['body']!,
+        hour: hour,
+        minute: minute,
+        channelId: _readingChannelId,
+        payload: 'reading_reminder_$timeOfDay',
+      );
+
+      log('📅 Scheduled reading reminder for $hour:${minute.toString().padLeft(2, '0')}');
+    } catch (e) {
+      log('❌ Error scheduling reading reminder: $e');
+    }
+  }
+
+  /// Cancel all reading reminder notifications
+  Future<void> cancelReadingReminders() async {
+    await _notifications.cancel(_reading12pmId);
+    await _notifications.cancel(_reading6pmId);
+    log('🔕 Reading reminders cancelled');
+  }
+
+  /// Enable/disable reading reminders
+  Future<void> setReadingRemindersEnabled(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_readingRemindersEnabledKey, enabled);
+
+    if (!enabled) {
+      await cancelReadingReminders();
+    }
+  }
+
+  /// Check if reading reminders are enabled
+  Future<bool> areReadingRemindersEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_readingRemindersEnabledKey) ?? true;
+  }
+
+  // ============================================
   // HELPER METHODS
   // ============================================
 
@@ -643,6 +785,121 @@ class NotificationService {
     const notificationDetails = NotificationDetails(android: androidDetails);
 
     await _notifications.show(999, title, body, notificationDetails);
+    log('🔔 Immediate test notification sent');
+  }
+
+  /// Send immediate prayer notifications for testing
+  /// This sends all 5 prayer notifications right now, spaced 10 seconds apart
+  Future<void> sendTestPrayerNotificationsNow({bool isArabic = false}) async {
+    log('🧪 Sending test prayer notifications NOW...');
+    
+    final prayers = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+    final prayerNames = isArabic 
+        ? ['الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء']
+        : ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+    
+    for (int i = 0; i < prayers.length; i++) {
+      final message = _getPrayerNotificationMessage(prayers[i], isArabic);
+      
+      // Schedule each notification 10 seconds apart starting now
+      final scheduledTime = DateTime.now().add(Duration(seconds: 10 + (i * 15)));
+      
+      await _scheduleNotification(
+        id: 900 + i, // Use different IDs for test
+        title: message['title']!,
+        body: message['body']!,
+        scheduledDate: scheduledTime,
+        channelId: _prayerChannelId,
+        payload: 'test_prayer_${prayers[i]}',
+      );
+      
+      log('📅 Test ${prayerNames[i]} notification scheduled for $scheduledTime');
+    }
+    
+    log('✅ All test prayer notifications scheduled (10 sec apart)');
+  }
+
+  /// Schedule prayer notifications every minute for testing
+  /// Each prayer will fire 1 minute apart
+  Future<void> scheduleTestPrayerNotificationsEveryMinute({bool isArabic = false}) async {
+    log('🧪 Scheduling prayer notifications every minute for testing...');
+    
+    // Cancel existing test notifications first
+    for (int i = 0; i < 5; i++) {
+      await _notifications.cancel(800 + i);
+    }
+    
+    final prayers = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+    final prayerNames = isArabic 
+        ? ['الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء']
+        : ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+    
+    final now = DateTime.now();
+    
+    for (int i = 0; i < prayers.length; i++) {
+      final message = _getPrayerNotificationMessage(prayers[i], isArabic);
+      
+      // Schedule each notification 1 minute apart
+      final scheduledTime = now.add(Duration(minutes: i + 1));
+      
+      await _scheduleNotification(
+        id: 800 + i, // Use different IDs for minute test
+        title: '🧪 TEST: ${message['title']!}',
+        body: message['body']!,
+        scheduledDate: scheduledTime,
+        channelId: _prayerChannelId,
+        payload: 'test_minute_${prayers[i]}',
+      );
+      
+      log('📅 Test ${prayerNames[i]} notification scheduled for $scheduledTime (in ${i + 1} min)');
+    }
+    
+    log('✅ Test prayer notifications scheduled (1 min apart): ${now.add(const Duration(minutes: 1))} to ${now.add(const Duration(minutes: 5))}');
+  }
+
+  /// Show immediate notification for each prayer (for debugging)
+  Future<void> showAllPrayerNotificationsNow({bool isArabic = false}) async {
+    log('🧪 Showing all prayer notifications NOW...');
+    
+    final prayers = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+    
+    for (int i = 0; i < prayers.length; i++) {
+      final message = _getPrayerNotificationMessage(prayers[i], isArabic);
+      
+      const androidDetails = AndroidNotificationDetails(
+        _prayerChannelId,
+        'Prayer Times',
+        channelDescription: 'Notifications for prayer times',
+        importance: Importance.high,
+        priority: Priority.high,
+        icon: '@mipmap/ic_launcher',
+      );
+
+      const iosDetails = DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+      );
+
+      const notificationDetails = NotificationDetails(
+        android: androidDetails,
+        iOS: iosDetails,
+      );
+      
+      await _notifications.show(
+        700 + i, 
+        message['title']!, 
+        message['body']!, 
+        notificationDetails,
+      );
+      
+      log('🔔 Sent immediate ${prayers[i]} notification');
+      
+      // Small delay between notifications
+      await Future.delayed(const Duration(milliseconds: 500));
+    }
+    
+    log('✅ All prayer notifications sent immediately');
   }
 
   /// Cancel all notifications

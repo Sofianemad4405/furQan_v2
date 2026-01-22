@@ -27,6 +27,9 @@ class SettingsCubit extends Cubit<SettingsState> {
       await _notificationService.setChallengeRemindersEnabled(
         prefs.dailyChallengesNotifications,
       );
+      await _notificationService.setReadingRemindersEnabled(
+        prefs.readingNotifications,
+      );
 
       emit(
         state.copyWith(isLoading: false, profile: profile, preferences: prefs),
@@ -124,6 +127,20 @@ class SettingsCubit extends Cubit<SettingsState> {
       }
       log(
         '🔔 Challenge reminders ${dailyChallengesNotifications ? "enabled" : "disabled"}',
+      );
+    }
+
+    if (readingNotifications != null) {
+      await _notificationService.setReadingRemindersEnabled(
+        readingNotifications,
+      );
+      if (readingNotifications) {
+        // Re-schedule reading reminders when enabled
+        final isArabic = state.preferences.language == 'ar';
+        await _notificationService.scheduleReadingReminders(isArabic: isArabic);
+      }
+      log(
+        '🔔 Reading reminders ${readingNotifications ? "enabled" : "disabled"}',
       );
     }
 

@@ -753,7 +753,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
   }
 
   void _showReciterSelectionSheet(BuildContext context, bool isDark) {
-    final reciters = RecitationLocalDataSource.availableReciters;
+    const reciters = RecitationLocalDataSource.availableReciters;
     final isArabic = context.locale.languageCode == 'ar';
     final responsive = Responsive(context);
     
@@ -821,6 +821,10 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                 context.read<ReadingCubit>().setReciter(reciter.id);
                                 // Stop current audio when changing reciter
                                 _player.stop();
+                              setState(() {
+                                
+                                
+                              });
                                 Navigator.pop(sheetContext);
                               },
                               child: Container(

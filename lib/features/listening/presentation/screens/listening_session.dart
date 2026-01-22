@@ -4,6 +4,8 @@ import 'dart:developer';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/bgs/bgs.dart';
+import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/features/listening/data/datasources/reciters_data_source.dart';
 import 'package:furqan/features/listening/domain/entities/moshaf.dart';
@@ -64,7 +66,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
 
   /// Check if player is available and playing
   bool get _isPlayerPlaying => _audioCubit.player?.playing ?? false;
-  final RecitersDataSource _dataSource = RecitersDataSource();
+  final _dataSource = sl<RecitersDataSource>();
 
   // Current state
   int _currentSurahNumber = 1;
@@ -100,14 +102,16 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
 
   // Stream subscription to listen for AudioCubit state changes (surah changes from media controls)
   StreamSubscription<AudioState>? _audioCubitSubscription;
-
+  final prefs=sl<Prefs>();
   @override
   void initState() {
     super.initState();
+    log("this is the default reciter ${prefs.listeningModeDefaultReciter}");
     _initializeState();
     _initializeAnimation();
     _fetchSurahs();
     _startTrackingTimer();
+    log("anannn ${widget.initialReciter}");
 
     // Setup player listeners after first frame (when context is available)
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -126,6 +130,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
 
       // If initial reciter and moshaf are provided, use them directly
       if (widget.initialReciter != null && widget.initialMoshaf != null) {
+        log("koko ana here");
         setState(() {
           _selectedReciter = widget.initialReciter;
           _selectedMoshaf = widget.initialMoshaf;
@@ -133,9 +138,12 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         await _loadAudio();
         await _checkIfDefault();
       } else {
+        log("ana msh hna");
         await _loadSavedReciter();
       }
     });
+    
+    log("anannn ${widget.initialReciter?.name}");
 
     log("this is the surah name in arabic $_currentSurahNameArabic");
   }
@@ -355,50 +363,35 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
   }
 
   Future<void> _checkIfDefault() async {
-    final prefs = await SharedPreferences.getInstance();
-    final defaultReciterId = prefs.getInt('default_reciter_id');
-    final defaultMoshafId = prefs.getInt('default_moshaf_id');
-
+    final prefs = sl<Prefs>();
+    final defaultReciterId = prefs.listeningModeDefaultReciter;
     if (mounted && _selectedReciter != null && _selectedMoshaf != null) {
       setState(() {
         _isDefaultReciter =
-            _selectedReciter!.id == defaultReciterId &&
-            _selectedMoshaf!.id == defaultMoshafId;
+            _selectedReciter!.id == defaultReciterId ;
       });
     }
   }
 
   Future<void> _loadSavedReciter() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = sl<Prefs>();
 
       // Check for default reciter first
-      int? targetReciterId = prefs.getInt('default_reciter_id');
-      int? targetMoshafId = prefs.getInt('default_moshaf_id');
+      int? targetReciterId = prefs.listeningModeDefaultReciter;
 
       // If no default, check for last played
-      if (targetReciterId == null) {
-        targetReciterId = prefs.getInt('last_reciter_id');
-        targetMoshafId = prefs.getInt('last_moshaf_id');
-      }
+      // if (targetReciterId == null) {
+      //   targetReciterId = prefs.getInt('last_reciter_id');
+      //   targetMoshafId = prefs.getInt('last_moshaf_id');
+      // }
 
-      if (targetReciterId != null) {
         final reciter = await _dataSource.getReciterById(targetReciterId);
         if (reciter != null && mounted) {
           setState(() {
             _selectedReciter = reciter;
           });
 
-          // Find the saved moshaf or first available one
-          if (targetMoshafId != null) {
-            final moshaf = reciter.moshafList
-                .where((m) => m.id == targetMoshafId)
-                .firstOrNull;
-            if (moshaf != null &&
-                moshaf.isSurahAvailable(_currentSurahNumber)) {
-              _selectedMoshaf = moshaf;
-            }
-          }
 
           // Fallback to first available moshaf
           if (_selectedMoshaf == null) {
@@ -414,7 +407,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
             await _loadAudio();
             await _checkIfDefault();
           }
-        }
+        
       }
     } catch (e) {
       debugPrint('Error loading saved reciter: $e');
@@ -498,21 +491,21 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     }
   }
 
-  Future<void> _saveProgress() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(
-      'surah_${_currentSurahNumber}_position',
-      _audioCubit.player?.position.inSeconds ?? 0,
-    );
-    if (_selectedReciter != null) {
-      await prefs.setInt('last_reciter_id', _selectedReciter!.id);
-      await prefs.setInt('last_moshaf_id', _selectedMoshaf!.id);
-      if (_isDefaultReciter) {
-        await prefs.setInt('default_reciter_id', _selectedReciter!.id);
-        await prefs.setInt('default_moshaf_id', _selectedMoshaf!.id);
-      }
-    }
-  }
+  // Future<void> _saveProgress() async {
+  //   final prefs = await SharedPreferences.getInstance();
+  //   await prefs.setInt(
+  //     'surah_${_currentSurahNumber}_position',
+  //     _audioCubit.player?.position.inSeconds ?? 0,
+  //   );
+  //   if (_selectedReciter != null) {
+  //     await prefs.setInt('last_reciter_id', _selectedReciter!.id);
+  //     await prefs.setInt('last_moshaf_id', _selectedMoshaf!.id);
+  //     if (_isDefaultReciter) {
+  //       await prefs.setInt('default_reciter_id', _selectedReciter!.id);
+  //       await prefs.setInt('default_moshaf_id', _selectedMoshaf!.id);
+  //     }
+  //   }
+  // }
 
   Future<void> _playPause() async {
     if (_selectedMoshaf == null) {
@@ -774,7 +767,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     // }
 
     // No selected reciter, go to reciter selection
-    Navigator.push(
+    Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(
         builder: (context) => ReciterSelectionPage(
@@ -786,6 +779,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
           isDark: Theme.of(context).brightness == Brightness.dark,
         ),
       ),
+      (route) => route.isFirst,
     );
   }
 
@@ -802,10 +796,10 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         _isDefaultReciter = true;
       });
 
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt('default_reciter_id', _selectedReciter!.id);
-      await prefs.setInt('default_moshaf_id', _selectedMoshaf!.id);
-      await _saveProgress();
+      final prefs = sl<Prefs>();
+      await prefs.saveListeningModeDefaultReciter(_selectedReciter!.id);
+      // await prefs.setInt('default_moshaf_id', _selectedMoshaf!.id);
+      // await _saveProgress();
 
       if (mounted) {
         _showSuccessSnackbar(
@@ -826,7 +820,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     _reportListeningActivity();
     _trackingTimer?.cancel();
     _audioCubitSubscription?.cancel();
-    _saveProgress();
+    // _saveProgress();
     // Don't dispose the player - it's global and should keep playing
     _surahNoAnimationController.dispose();
     _defaultButtonAnimController.dispose();
