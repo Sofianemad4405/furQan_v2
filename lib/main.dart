@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -46,10 +47,18 @@ Future<void> main() async {
   // Initialize Notification Service
   final notificationService = NotificationService();
   await notificationService.initialize();
-  await notificationService.requestPermissions();
+  final permissionGranted = await notificationService.requestPermissions();
+  log('🔔 Notification permissions granted: $permissionGranted');
 
   // Schedule daily challenge reminders (9am, 3pm, 9pm, 3am)
   await notificationService.scheduleDailyChallengeReminders();
+  
+  // Schedule reading reminders (12pm, 6pm)
+  await notificationService.scheduleReadingReminders();
+  
+  // 🧪 TEST: Send immediate test notification to verify notifications work
+  // await notificationService.showAllPrayerNotificationsNow();
+  // log('🧪 TEST: Sent all prayer notifications immediately for testing');
 
   // Background initialization for Hadith database (will be handled by wrapper)
   // Audio Service will be initialized lazily when needed

@@ -19,6 +19,7 @@ class Prefs {
   static const _keyThemeMode = 'theme_mode';
   static const _keyLocale = 'locale';
   static const _keyReadingModeDefaultReciter = 'reading_mode_default_reciter';
+  static const _keyListeningModeDefaultReciter = 'listening_mode_default_reciter';
   static const _keyIsLandingShown = 'is_landing_shown';
   static const _keyNameAr = 'user_name_ar';
   static const _keyNameEn = 'user_name_en';
@@ -97,9 +98,14 @@ class Prefs {
     await _prefs.setInt(_keyReadingModeDefaultReciter, reciterId);
   }
 
+  Future<void> saveListeningModeDefaultReciter(int reciterId) async {
+    await _prefs.setInt(_keyListeningModeDefaultReciter, reciterId);
+  }
+
   int get readingModeDefaultReciter =>
       _prefs.getInt(_keyReadingModeDefaultReciter) ?? 1;
-
+  int get listeningModeDefaultReciter =>
+      _prefs.getInt(_keyListeningModeDefaultReciter) ?? 1;
   String? get userId => _prefs.getString(_keyUserId);
 
   Future<void> saveShowTranslation(bool value) async {

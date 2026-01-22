@@ -260,7 +260,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
           child: PageView.builder(
             controller: _pageController,
             itemCount: pages.length,
-            reverse: context.locale.languageCode == 'ar', // RTL support
+            reverse: true, // RTL support
             onPageChanged: (index) {
               context.read<MushafTextCubit>().setCurrentPage(index);
               

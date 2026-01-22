@@ -151,7 +151,7 @@ class _LandingPageState extends State<LandingPage> {
       // Now save the new user data
       await prefs.saveUserNameEn(_nameEnController.text);
       await prefs.saveUserNameAr(_nameArController.text);
-      await prefs.saveReadingModeDefaultReciter(_selectedReciterId);
+      await prefs.saveListeningModeDefaultReciter(_selectedReciterId);
       await prefs.saveLanguage(_selectedLang == 'en' ? 'english' : 'arabic');
       await prefs.saveArabicFont('amiri'); // Force default
       await prefs.saveLandingShown(true); // Save landing shown flag LAST

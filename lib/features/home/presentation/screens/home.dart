@@ -164,6 +164,13 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
       );
 
       log('✅ Prayer notifications scheduled from home');
+      
+      // 🧪 TEST MODE: Send test notifications every minute for debugging
+      // Remove this block after testing is complete
+      // await notificationService.scheduleTestPrayerNotificationsEveryMinute(
+      //   isArabic: isArabic,
+      // );
+      // log('🧪 TEST: Prayer notifications scheduled every minute for testing');
     } catch (e) {
       log('⚠️ Error scheduling prayer notifications: $e');
     }

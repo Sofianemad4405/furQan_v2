@@ -161,7 +161,7 @@ class RecitationSelectionPage extends StatelessWidget {
                       onTap: isAvailable
                           ? () {
                               // Navigate to ListeningSessionScreen with selected reciter and moshaf
-                              Navigator.pushReplacement(
+                              Navigator.pushAndRemoveUntil(
                                 context,
                                 MaterialPageRoute(
                                   builder: (_) => ListeningSessionScreen(
@@ -174,6 +174,7 @@ class RecitationSelectionPage extends StatelessWidget {
                                     initialMoshaf: moshaf,
                                   ),
                                 ),
+                                (route) => route.isFirst,
                               );
                             }
                           : null,
