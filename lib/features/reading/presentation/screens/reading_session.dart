@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/features/reading/data/data_source/local/recitation_local_data_source.dart';
 import 'package:furqan/features/reading/domain/entities/surah_meta.dart';
@@ -59,6 +60,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     _startTimer();
     _loadSurahs();
     _setupAutoPlayListener();
+    GlobalAudioManager().registerPlayer(_player, 'reading_session');
   }
 
   void _setupAutoPlayListener() {
@@ -104,6 +106,8 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
       );
       
       if (verseAudio != null && verseAudio.path.isNotEmpty) {
+        // Stop all other audio before playing
+        await GlobalAudioManager().stopAllExcept('reading_session');
         await _player.setAudioSource(
           AudioSource.uri(
             Uri.file(verseAudio.path),
@@ -244,6 +248,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
   void dispose() {
     _timer?.cancel();
     _playerStateSubscription?.cancel();
+    GlobalAudioManager().unregisterPlayer('reading_session');
     _player.dispose();
     _pageController.dispose();
     super.dispose();

@@ -471,6 +471,7 @@
     "reading_ayah_not_found": "لم يتم العثور على الآية",
     "reading_surahs_available": "{} سور متاحة",
     "reading_search_surah_hint": "ابحث بالاسم أو الرقم...",
+    "search_surah":"ابحث في السور...",
     "reading_no_surahs_found": "لم يتم العثور على سور",
     "reading_try_different_search_term": "جرب البحث بمصطلح مختلف",
     "reading_previous": "السابق",

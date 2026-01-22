@@ -281,40 +281,41 @@ class NotificationService {
   }
 
   /// Get the localized notification message for a specific prayer
+  /// These messages are sent 5 minutes BEFORE prayer time to remind users
   Map<String, String> _getPrayerNotificationMessage(
     String prayerKey,
     bool isArabic,
   ) {
     final messages = {
       'fajr': {
-        'ar_title': 'صلاة الفجر 🌅',
-        'ar_body': 'الفجر نور لبدايتك، قوم صلّي وابدأ يومك مع ربنا 🤍',
-        'en_title': 'Fajr Prayer 🌅',
-        'en_body': 'Fajr is the light of your beginning. Rise and pray.',
+        'ar_title': 'صلاة الفجر قريبة 🌅',
+        'ar_body': 'باقي ٥ دقائق على الأذان، جهّز نفسك للصلاة وابدأ يومك بنور 🤍',
+        'en_title': 'Fajr is Near 🌅',
+        'en_body': '5 minutes until Fajr. Prepare yourself and start your day with light.',
       },
       'dhuhr': {
-        'ar_title': 'صلاة الظهر ☀️',
-        'ar_body': 'خذ استراحة من الدنيا وارجع لربك، حان وقت صلاة الظهر 🙏',
-        'en_title': 'Dhuhr Prayer ☀️',
-        'en_body': 'Take a break from the world and return to your Lord.',
+        'ar_title': 'صلاة الظهر قريبة ☀️',
+        'ar_body': 'باقي ٥ دقائق على الأذان، خذ استراحة وارجع لربك 🙏',
+        'en_title': 'Dhuhr is Near ☀️',
+        'en_body': '5 minutes until Dhuhr. Take a break and return to your Lord.',
       },
       'asr': {
-        'ar_title': 'صلاة العصر 🌤️',
-        'ar_body': 'لا تخلي العصر يفوتك، صلاتك نور في يومك 💫',
-        'en_title': 'Asr Prayer 🌤️',
-        'en_body': "Don't miss Asr, your prayer is light in your day.",
+        'ar_title': 'صلاة العصر قريبة 🌤️',
+        'ar_body': 'باقي ٥ دقائق على الأذان، لا تخلي العصر يفوتك 💫',
+        'en_title': 'Asr is Near 🌤️',
+        'en_body': "5 minutes until Asr. Don't let it pass you by.",
       },
       'maghrib': {
-        'ar_title': 'صلاة المغرب 🌅',
-        'ar_body': 'الشمس غربت والرحمة نزلت، حان وقت المغرب 🌙',
-        'en_title': 'Maghrib Prayer 🌅',
-        'en_body': 'The sun has set and mercy has descended. Time for Maghrib.',
+        'ar_title': 'صلاة المغرب قريبة 🌅',
+        'ar_body': 'باقي ٥ دقائق على الأذان، الشمس تغرب والرحمة تنزل 🌙',
+        'en_title': 'Maghrib is Near 🌅',
+        'en_body': '5 minutes until Maghrib. The sun sets and mercy descends.',
       },
       'isha': {
-        'ar_title': 'صلاة العشاء 🌙',
-        'ar_body': 'اختم يومك بصلاة العشاء وتوكل على الله 🤲',
-        'en_title': 'Isha Prayer 🌙',
-        'en_body': 'End your day with Isha prayer and trust in Allah.',
+        'ar_title': 'صلاة العشاء قريبة 🌙',
+        'ar_body': 'باقي ٥ دقائق على الأذان، اختم يومك بالصلاة وتوكل على الله 🤲',
+        'en_title': 'Isha is Near 🌙',
+        'en_body': '5 minutes until Isha. End your day with prayer and trust in Allah.',
       },
     };
 
@@ -335,7 +336,7 @@ class NotificationService {
     };
   }
 
-  /// Schedule a single prayer notification
+  /// Schedule a single prayer notification (5 minutes before prayer time)
   Future<void> _schedulePrayerNotification({
     required int id,
     required String prayerName,
@@ -353,11 +354,13 @@ class NotificationService {
       final minute = int.tryParse(parts[1]);
       if (hour == null || minute == null) return;
 
-      var scheduledDate = DateTime(now.year, now.month, now.day, hour, minute);
+      // Calculate notification time (5 minutes BEFORE prayer time)
+      var prayerTime = DateTime(now.year, now.month, now.day, hour, minute);
+      var notificationTime = prayerTime.subtract(const Duration(minutes: 5));
 
-      // If time has passed, schedule for tomorrow
-      if (scheduledDate.isBefore(now)) {
-        scheduledDate = scheduledDate.add(const Duration(days: 1));
+      // If notification time has passed, schedule for tomorrow
+      if (notificationTime.isBefore(now)) {
+        notificationTime = notificationTime.add(const Duration(days: 1));
       }
 
       // Get localized notification message
@@ -367,12 +370,12 @@ class NotificationService {
         id: id,
         title: message['title']!,
         body: message['body']!,
-        scheduledDate: scheduledDate,
+        scheduledDate: notificationTime,
         channelId: _prayerChannelId,
         payload: 'prayer_$prayerName',
       );
 
-      log('📅 Scheduled $prayerName notification for $scheduledDate');
+      log('📅 Scheduled $prayerName notification for $notificationTime (5 min before prayer)');
     } catch (e) {
       log('❌ Error scheduling $prayerName notification: $e');
     }

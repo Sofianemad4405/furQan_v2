@@ -473,6 +473,7 @@
     "reading_ayah_not_found": "Ayah Not found",
     "reading_surahs_available": "{} Surahs Available",
     "reading_search_surah_hint": "Search by name or number...",
+    "reading_search_surah": "Search in Surahs...",
     "reading_no_surahs_found": "No Surahs Found",
     "reading_try_different_search_term": "Try searching with a different term",
     "reading_previous": "Previous",

@@ -5,6 +5,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:equatable/equatable.dart';
 import 'package:furqan/core/services/media_artwork_generator.dart';
+import 'package:furqan/core/services/global_audio_manager.dart';
+
+/// Type of audio content being played
+enum AudioType {
+  quran,
+  tafsir,
+}
 
 /// State for the global audio player
 class AudioState extends Equatable {
@@ -22,6 +29,10 @@ class AudioState extends Equatable {
   final int? reciterId;
   final int? moshafId;
   final String? moshafServer;
+  // Audio type (quran or tafsir)
+  final AudioType audioType;
+  // Tafsir-specific: audio title (lesson name)
+  final String? tafsirTitle;
 
   const AudioState({
     this.isPlaying = false,
@@ -37,6 +48,8 @@ class AudioState extends Equatable {
     this.reciterId,
     this.moshafId,
     this.moshafServer,
+    this.audioType = AudioType.quran,
+    this.tafsirTitle,
   });
 
   AudioState copyWith({
@@ -53,6 +66,8 @@ class AudioState extends Equatable {
     int? reciterId,
     int? moshafId,
     String? moshafServer,
+    AudioType? audioType,
+    String? tafsirTitle,
   }) {
     return AudioState(
       isPlaying: isPlaying ?? this.isPlaying,
@@ -68,6 +83,8 @@ class AudioState extends Equatable {
       reciterId: reciterId ?? this.reciterId,
       moshafId: moshafId ?? this.moshafId,
       moshafServer: moshafServer ?? this.moshafServer,
+      audioType: audioType ?? this.audioType,
+      tafsirTitle: tafsirTitle ?? this.tafsirTitle,
     );
   }
 
@@ -86,6 +103,8 @@ class AudioState extends Equatable {
         reciterId,
         moshafId,
         moshafServer,
+        audioType,
+        tafsirTitle,
       ];
 }
 
@@ -303,6 +322,11 @@ class AudioCubit extends Cubit<AudioState> {
     );
 
     _setupListeners();
+    
+    // Register with GlobalAudioManager for single audio source enforcement
+    GlobalAudioManager().registerStopCallback('audio_cubit', () async {
+      await stop();
+    });
   }
 
   void _setupListeners() {
@@ -349,6 +373,9 @@ class AudioCubit extends Cubit<AudioState> {
   }) async {
     if (_handler == null) await init();
     
+    // Stop all other audio sources before playing
+    await GlobalAudioManager().stopAllExcept('audio_cubit');
+    
     // If a load is in progress, wait for it to complete first
     // This serializes all load operations to prevent "Platform player already exists" error
     if (_loadCompleter != null && !_loadCompleter!.isCompleted) {
@@ -376,6 +403,7 @@ class AudioCubit extends Cubit<AudioState> {
     try {
       emit(state.copyWith(
         isLoading: true,
+        audioType: AudioType.quran,
         currentSurahNumber: surahNumber,
         currentSurahName: surahName,
         currentSurahNameArabic: surahNameArabic,
@@ -385,6 +413,7 @@ class AudioCubit extends Cubit<AudioState> {
         moshafServer: moshafServer,
         reciterId: reciterId,
         moshafId: moshafId,
+        tafsirTitle: null,
       ));
 
       // Stop current playback and wait for player to be ready
@@ -428,6 +457,88 @@ class AudioCubit extends Cubit<AudioState> {
       _loadCompleter?.completeError(e);
       emit(state.copyWith(isLoading: false));
       debugPrint('❌ Playback error: $e');
+      return false;
+    }
+  }
+
+  /// Load and optionally play Tafsir audio
+  /// This uses the same player but with Tafsir-specific metadata
+  Future<bool> loadTafsir({
+    required String audioUrl,
+    required String title,
+    required int surahNumber,
+    required String surahName,
+    required String surahNameArabic,
+    bool autoPlay = true,
+  }) async {
+    if (_handler == null) await init();
+    
+    // Stop all other audio sources before playing
+    await GlobalAudioManager().stopAllExcept('audio_cubit');
+    
+    // If a load is in progress, wait for it
+    if (_loadCompleter != null && !_loadCompleter!.isCompleted) {
+      try {
+        await _loadCompleter!.future;
+      } catch (_) {}
+    }
+    
+    _loadCompleter = Completer<void>();
+    
+    // Disable skip callbacks for tafsir (no next/prev for tafsir)
+    _handler?.onSkipToNext = null;
+    _handler?.onSkipToPrevious = null;
+    
+    try {
+      emit(state.copyWith(
+        isLoading: true,
+        audioType: AudioType.tafsir,
+        currentSurahNumber: surahNumber,
+        currentSurahName: surahName,
+        currentSurahNameArabic: surahNameArabic,
+        reciterName: title, // Use title as reciter name for display
+        tafsirTitle: title,
+        audioUrl: audioUrl,
+        hasAudio: true,
+        // Clear quran-specific fields
+        moshafServer: null,
+        reciterId: null,
+        moshafId: null,
+      ));
+
+      // Stop current playback
+      if (_handler!.player.playing) {
+        await _handler!.player.stop();
+      }
+      
+      await Future.delayed(const Duration(milliseconds: 50));
+      
+      await _handler!.player.setUrl(audioUrl);
+      
+      // Update notification with tafsir info
+      await _handler!.updateMediaInfo(
+        surahNumber: surahNumber,
+        surahNameArabic: surahNameArabic,
+        surahNameEnglish: surahName,
+        reciterName: title,
+        duration: _handler!.player.duration,
+      );
+      
+      emit(state.copyWith(
+        isLoading: false,
+        duration: _handler!.player.duration,
+      ));
+
+      if (autoPlay) {
+        await _handler!.play();
+      }
+
+      _loadCompleter?.complete();
+      return true;
+    } catch (e) {
+      _loadCompleter?.completeError(e);
+      emit(state.copyWith(isLoading: false));
+      debugPrint('❌ Tafsir playback error: $e');
       return false;
     }
   }

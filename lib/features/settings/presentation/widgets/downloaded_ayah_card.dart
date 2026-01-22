@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:furqan/features/settings/data/models/liked_ayah_display.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:furqan/core/di/get_it_service.dart';
@@ -108,6 +109,9 @@ class _DownloadedAyahCardState extends State<DownloadedAyahCard> {
       });
     } else {
       try {
+        // Stop all other audio sources first (single audio source rule)
+        await GlobalAudioManager().stopAllExcept('settings_player');
+        
         final cacheDataSource = sl<ReadingCacheDataSource>();
         // Construct the cache key with reciterId if available
         final cacheReciterId = widget.ayah.reciterId ?? 'default';
