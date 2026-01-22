@@ -6,7 +6,7 @@ import 'package:furqan/core/design/app_design_system.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/utils/constants_imgs.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
-import 'package:furqan/features/home/presentation/widgets/custom_container.dart';
+import 'package:furqan/core/widgets/custom_container.dart';
 
 enum TabType { home, reading, search, stats, settings }
 

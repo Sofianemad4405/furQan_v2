@@ -1,12 +1,10 @@
 import 'dart:developer';
 import 'package:bloc/bloc.dart';
-import 'package:equatable/equatable.dart';
 import 'package:furqan/core/entities/prayer_response_entity.dart';
 import 'package:furqan/core/services/unified_prayer_times_repository.dart';
+import 'package:furqan/features/prayer_times/presentation/cubit/prayer_times_cubit.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-part 'prayer_times_state.dart';
 
 class PrayerTimesCubit extends Cubit<PrayerTimesState> {
   PrayerTimesCubit() : super(PrayerTimesInitial());
@@ -51,7 +49,7 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
       emit(PrayerTimesLoaded(prayerResponseEntity: response));
     } catch (e) {
       log('🔴 Error getting prayer timings: $e');
-      emit(PrayerTimesError(error: 'errors_general'));
+      emit(const PrayerTimesError(error: 'errors_general'));
     }
   }
 
@@ -74,7 +72,7 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
       return response;
     } catch (e) {
       log('🔴 Error getting prayer response entity: $e');
-      emit(PrayerTimesError(error: 'errors_general'));
+      emit(const PrayerTimesError(error: 'errors_general'));
       throw Exception('errors_general');
     }
   }

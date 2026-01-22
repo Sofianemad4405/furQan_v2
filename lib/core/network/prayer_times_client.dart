@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:furqan/core/utils/constants.dart';
 import 'package:furqan/core/utils/parse_error_logger.dart';
-import 'package:furqan/features/home/presentation/screens/prayer_times/data/models/prayer_response.dart';
+import 'package:furqan/features/prayer_times/data/models/prayer_response.dart';
 import 'package:retrofit/http.dart';
 
 part 'prayer_times_client.g.dart';

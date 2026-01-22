@@ -82,3 +82,39 @@ abstract class UserProgressRepository {
 
   Stream<UserProgress> watchUserProgress();
 }
+
+/// Extension methods for convenience - these don't need to be overridden
+extension UserProgressRepositoryExtensions on UserProgressRepository {
+  /// Convenience method to increment reading time
+  Future<void> incrementReadingTime(double minutes) {
+    return applyUserActivity(
+      activityType: 'reading_time',
+      payload: ReadingTimePayload(minutes: minutes),
+    );
+  }
+
+  /// Convenience method to increment total ayahs read
+  Future<void> incrementTotalAyahsRead(int count) {
+    // Use a batch approach - report reading activity
+    return applyUserActivity(
+      activityType: 'read_quran',
+      payload: CountPayload(count: count),
+    );
+  }
+
+  /// Convenience method to report an ayah was read
+  Future<void> reportAyahRead({
+    required int surahId,
+    required int ayahId,
+    int lettersCount = 0,
+  }) {
+    return applyUserActivity(
+      activityType: 'read_ayah',
+      payload: ReadAyahPayload(
+        surahId: surahId,
+        ayahId: ayahId,
+        lettersCount: lettersCount,
+      ),
+    );
+  }
+}
