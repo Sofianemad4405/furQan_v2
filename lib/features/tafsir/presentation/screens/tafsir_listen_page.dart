@@ -1,21 +1,24 @@
 import 'package:audio_video_progress_bar/audio_video_progress_bar.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
+import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:gap/gap.dart';
-import 'package:just_audio/just_audio.dart';
 import '../../domain/models/tafsir_models.dart';
 
 class TafsirListenPage extends StatefulWidget {
   final TafsirAudio audio;
   final String surahName;
   final String surahNameArabic;
+  final int surahNumber;
 
   const TafsirListenPage({
     super.key,
     required this.audio,
     required this.surahName,
     required this.surahNameArabic,
+    this.surahNumber = 0,
   });
 
   @override
@@ -23,8 +26,7 @@ class TafsirListenPage extends StatefulWidget {
 }
 
 class _TafsirListenPageState extends State<TafsirListenPage> {
-  final AudioPlayer _player = AudioPlayer();
-  bool _isLoading = true;
+  AudioCubit get _audioCubit => context.read<AudioCubit>();
 
   @override
   void initState() {
@@ -34,11 +36,14 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
 
   Future<void> _initAudio() async {
     try {
-      await _player.setUrl(widget.audio.url);
-      if (mounted) {
-        setState(() => _isLoading = false);
-        _player.play();
-      }
+      await _audioCubit.loadTafsir(
+        audioUrl: widget.audio.url,
+        title: widget.audio.name,
+        surahNumber: widget.surahNumber,
+        surahName: widget.surahName,
+        surahNameArabic: widget.surahNameArabic,
+        autoPlay: true,
+      );
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(
@@ -46,12 +51,6 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
         ).showSnackBar(SnackBar(content: Text('Error loading audio: $e')));
       }
     }
-  }
-
-  @override
-  void dispose() {
-    _player.dispose();
-    super.dispose();
   }
 
   @override
@@ -183,60 +182,41 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
   }
 
   Widget _buildProgressBar(bool isDark) {
-    return StreamBuilder<Duration>(
-      stream: _player.positionStream,
-      builder: (context, snapshot) {
-        final position = snapshot.data ?? Duration.zero;
-        return StreamBuilder<Duration?>(
-          stream: _player.durationStream,
-          builder: (context, snapshot) {
-            final duration = snapshot.data ?? Duration.zero;
-            return ProgressBar(
-              progress: position,
-              total: duration,
-              buffered: _player.bufferedPosition,
-              onSeek: (duration) {
-                _player.seek(duration);
-              },
-              barHeight: 5,
-              baseBarColor: isDark ? Colors.white10 : Colors.black12,
-              progressBarColor: const Color(0xFF059669),
-              bufferedBarColor: const Color(0xFF059669).withValues(alpha: 0.2),
-              thumbColor: const Color(0xFF059669),
-              thumbRadius: 8,
-              timeLabelTextStyle: TextStyle(
-                color: isDark ? Colors.white54 : Colors.black54,
-                fontSize: 12,
-              ),
-            );
-          },
+    return BlocBuilder<AudioCubit, AudioState>(
+      builder: (context, state) {
+        return ProgressBar(
+          progress: state.position,
+          total: state.duration ?? Duration.zero,
+          onSeek: (duration) => _audioCubit.seek(duration),
+          barHeight: 5,
+          baseBarColor: isDark ? Colors.white10 : Colors.black12,
+          progressBarColor: const Color(0xFF059669),
+          bufferedBarColor: const Color(0xFF059669).withValues(alpha: 0.2),
+          thumbColor: const Color(0xFF059669),
+          thumbRadius: 8,
+          timeLabelTextStyle: TextStyle(
+            color: isDark ? Colors.white54 : Colors.black54,
+            fontSize: 12,
+          ),
         );
       },
     );
   }
 
   Widget _buildControls() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        IconButton(
-          onPressed: () =>
-              _player.seek(_player.position - const Duration(seconds: 10)),
-          icon: const Icon(Icons.replay_10_rounded),
-          iconSize: 32,
-        ),
-        const Gap(24),
-        StreamBuilder<PlayerState>(
-          stream: _player.playerStateStream,
-          builder: (context, snapshot) {
-            final playerState = snapshot.data;
-            final processingState = playerState?.processingState;
-            final playing = playerState?.playing;
-
-            if (_isLoading ||
-                processingState == ProcessingState.loading ||
-                processingState == ProcessingState.buffering) {
-              return Container(
+    return BlocBuilder<AudioCubit, AudioState>(
+      builder: (context, state) {
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            IconButton(
+              onPressed: () => _audioCubit.seekBackward(10),
+              icon: const Icon(Icons.replay_10_rounded),
+              iconSize: 32,
+            ),
+            const Gap(24),
+            if (state.isLoading)
+              Container(
                 width: 80,
                 height: 80,
                 padding: const EdgeInsets.all(20),
@@ -244,42 +224,32 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
                   color: Color(0xFF059669),
                   strokeWidth: 3,
                 ),
-              );
-            } else if (playing != true) {
-              return IconButton(
-                onPressed: _player.play,
+              )
+            else if (!state.isPlaying)
+              IconButton(
+                onPressed: _audioCubit.play,
                 icon: const Icon(Icons.play_circle_fill_rounded),
                 iconSize: 80,
                 color: const Color(0xFF059669),
                 padding: EdgeInsets.zero,
-              );
-            } else if (processingState != ProcessingState.completed) {
-              return IconButton(
-                onPressed: _player.pause,
+              )
+            else
+              IconButton(
+                onPressed: _audioCubit.pause,
                 icon: const Icon(Icons.pause_circle_filled_rounded),
                 iconSize: 80,
                 color: const Color(0xFF059669),
                 padding: EdgeInsets.zero,
-              );
-            } else {
-              return IconButton(
-                onPressed: () => _player.seek(Duration.zero),
-                icon: const Icon(Icons.replay_circle_filled_rounded),
-                iconSize: 80,
-                color: const Color(0xFF059669),
-                padding: EdgeInsets.zero,
-              );
-            }
-          },
-        ),
-        const Gap(24),
-        IconButton(
-          onPressed: () =>
-              _player.seek(_player.position + const Duration(seconds: 10)),
-          icon: const Icon(Icons.forward_10_rounded),
-          iconSize: 32,
-        ),
-      ],
+              ),
+            const Gap(24),
+            IconButton(
+              onPressed: () => _audioCubit.seekForward(10),
+              icon: const Icon(Icons.forward_10_rounded),
+              iconSize: 32,
+            ),
+          ],
+        );
+      },
     );
   }
 }

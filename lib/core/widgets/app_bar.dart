@@ -337,132 +337,94 @@ class _ModernAppBarState extends State<ModernAppBar>
 
   Widget _buildLanguageButton(bool isDark) {
     final isArabic = widget.currentLanguage == 'ar';
+    final activeColor = const Color(0xFF10B981); // Emerald green
 
     return GestureDetector(
       onTap: () {
         final newLang = isArabic ? 'en' : 'ar';
         widget.onLanguageChanged?.call(newLang);
       },
-      child: Container(
-        height: 40,
-        width: 84,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOutCubic,
+        height: 36,
+        padding: const EdgeInsets.symmetric(horizontal: 4),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(18),
           color: isDark
-              ? Colors.white.withValues(alpha: 0.05)
-              : Colors.black.withValues(alpha: 0.05),
+              ? Colors.white.withValues(alpha: 0.08)
+              : Colors.black.withValues(alpha: 0.04),
           border: Border.all(
             color: isDark
-                ? Colors.white.withValues(alpha: 0.1)
-                : Colors.black.withValues(alpha: 0.05),
+                ? Colors.white.withValues(alpha: 0.12)
+                : Colors.black.withValues(alpha: 0.08),
+            width: 1,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: isDark
-                  ? Colors.black.withValues(alpha: 0.2)
-                  : Colors.grey.withValues(alpha: 0.1),
-              blurRadius: 4,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // English Option
+            _buildLanguageOption(
+              label: 'EN',
+              isSelected: !isArabic,
+              isDark: isDark,
+              activeColor: activeColor,
+            ),
+            const SizedBox(width: 2),
+            // Arabic Option
+            _buildLanguageOption(
+              label: 'ع',
+              isSelected: isArabic,
+              isDark: isDark,
+              activeColor: activeColor,
+              isArabic: true,
             ),
           ],
         ),
-        child: Stack(
-          children: [
-            // Glass Highlight
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: 20,
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.white.withValues(alpha: 0.1),
-                      Colors.transparent,
-                    ],
-                  ),
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(20),
-                  ),
+      ),
+    );
+  }
+
+  Widget _buildLanguageOption({
+    required String label,
+    required bool isSelected,
+    required bool isDark,
+    required Color activeColor,
+    bool isArabic = false,
+  }) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOutCubic,
+      width: 36,
+      height: 28,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        color: isSelected ? activeColor : Colors.transparent,
+        boxShadow: isSelected
+            ? [
+                BoxShadow(
+                  color: activeColor.withValues(alpha: 0.3),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
                 ),
-              ),
-            ),
-            // Sliding Indicator
-            AnimatedPositioned(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOutBack,
-              left: isArabic ? 44 : 4,
-              top: 4,
-              child: Container(
-                width: 36,
-                height: 32,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Color(0xFF10B981), // Emerald
-                      Color(0xFF0EA5E9), // Sky
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF10B981).withValues(alpha: 0.4),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.2),
-                    width: 1,
-                  ),
-                ),
-              ),
-            ),
-            // Text Labels
-            Row(
-              children: [
-                Expanded(
-                  child: Center(
-                    child: AnimatedDefaultTextStyle(
-                      duration: const Duration(milliseconds: 200),
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: !isArabic
-                            ? Colors.white
-                            : (isDark
-                                  ? Colors.white.withValues(alpha: 0.5)
-                                  : Colors.black.withValues(alpha: 0.5)),
-                      ),
-                      child: const Text('EN'),
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Center(
-                    child: AnimatedDefaultTextStyle(
-                      duration: const Duration(milliseconds: 200),
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        fontFamily: 'IBM Plex Sans Arabic',
-                        color: isArabic
-                            ? Colors.white
-                            : (isDark
-                                  ? Colors.white.withValues(alpha: 0.5)
-                                  : Colors.black.withValues(alpha: 0.5)),
-                      ),
-                      child: const Text('ع'),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
+              ]
+            : null,
+      ),
+      child: Center(
+        child: AnimatedDefaultTextStyle(
+          duration: const Duration(milliseconds: 200),
+          style: TextStyle(
+            fontSize: isArabic ? 14 : 12,
+            fontWeight: FontWeight.w600,
+            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+            color: isSelected
+                ? Colors.white
+                : (isDark
+                    ? Colors.white.withValues(alpha: 0.5)
+                    : Colors.black.withValues(alpha: 0.5)),
+          ),
+          child: Text(label),
         ),
       ),
     );

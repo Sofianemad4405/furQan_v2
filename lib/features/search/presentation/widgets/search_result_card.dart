@@ -4,6 +4,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:furqan/features/search/data/models/search_response.dart';
 import 'dart:ui' as ui;
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:furqan/features/reading/domain/repo/reading_repo.dart';
 import 'dart:developer' as logger;
 
@@ -35,10 +36,12 @@ class _SearchResultCardState extends State<SearchResultCard> {
   void initState() {
     super.initState();
     _player = AudioPlayer();
+    GlobalAudioManager().registerPlayer(_player, 'search_${widget.ayah.number}');
   }
 
   @override
   void dispose() {
+    GlobalAudioManager().unregisterPlayer('search_${widget.ayah.number}');
     _player.dispose();
     super.dispose();
   }
@@ -50,6 +53,9 @@ class _SearchResultCardState extends State<SearchResultCard> {
     } else {
       setState(() => _isLoading = true);
       try {
+        // Stop all other audio sources first (single audio source rule)
+        await GlobalAudioManager().stopAllExcept('search_${widget.ayah.number}');
+        
         logger.log(
           '🎵 Fetching audio for surah ${widget.ayah.surah.number}, ayah ${widget.ayah.numberInSurah}',
         );

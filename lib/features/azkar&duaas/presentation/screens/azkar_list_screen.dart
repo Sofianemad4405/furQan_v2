@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:furqan/features/azkar&duaas/domain/entities/azkar_category_entity.dart';
 import 'package:furqan/features/azkar&duaas/domain/entities/zikr_item_entity.dart';
 import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_cubit.dart';
@@ -239,10 +240,13 @@ class _ZikrCardState extends State<_ZikrCard> {
   StreamSubscription<Duration>? _positionSubscription;
   StreamSubscription<Duration?>? _durationSubscription;
   StreamSubscription<PlayerState>? _playerStateSubscription;
+  late final String _playerId;
 
   @override
   void initState() {
     super.initState();
+    _playerId = 'azkar_list_${widget.zikr.hashCode}';
+    GlobalAudioManager().registerPlayer(_audioPlayer, _playerId);
     _initAudioListeners();
   }
 
@@ -273,6 +277,7 @@ class _ZikrCardState extends State<_ZikrCard> {
     _positionSubscription?.cancel();
     _durationSubscription?.cancel();
     _playerStateSubscription?.cancel();
+    GlobalAudioManager().unregisterPlayer(_playerId);
     _audioPlayer.dispose();
     super.dispose();
   }
@@ -291,6 +296,8 @@ class _ZikrCardState extends State<_ZikrCard> {
         debugPrint('⏸️ [ZikrCard] Pausing audio...');
         await _audioPlayer.pause();
       } else {
+        // Stop all other audio before playing
+        await GlobalAudioManager().stopAllExcept(_playerId);
         if (_audioPlayer.processingState == ProcessingState.idle ||
             _audioPlayer.processingState == ProcessingState.completed) {
           debugPrint('🔗 [ZikrCard] Setting URL: ${widget.audioUrl}');

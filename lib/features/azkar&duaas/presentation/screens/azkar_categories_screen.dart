@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:furqan/features/azkar&duaas/domain/entities/azkar_category_entity.dart';
 import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_cubit.dart';
 import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_state.dart';
@@ -34,11 +35,13 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
     if (!_isLoaded) {
       _isLoaded = true;
       _loadCategories();
+      GlobalAudioManager().registerPlayer(_audioPlayer, 'azkar_categories');
     }
   }
 
   @override
   void dispose() {
+    GlobalAudioManager().unregisterPlayer('azkar_categories');
     _audioPlayer.dispose();
     _searchController.dispose();
     super.dispose();
@@ -64,6 +67,9 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
         await _audioPlayer.pause();
         setState(() => _isPlaying = false);
       } else {
+        // Stop all other audio sources first (single audio source rule)
+        await GlobalAudioManager().stopAllExcept('azkar_categories');
+        
         debugPrint('▶️ [AzkarCategories] Starting audio playback...');
         setState(() {
           _playingIndex = index;

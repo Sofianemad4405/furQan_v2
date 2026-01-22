@@ -6,6 +6,7 @@ import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:furqan/features/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
 import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source.dart';
 import 'package:furqan/features/reading/data/data_source/remote/liked_ayahs_remote_data_source.dart';
@@ -577,6 +578,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void initState() {
     super.initState();
+    GlobalAudioManager().registerPlayer(_audioPlayer, 'settings_player');
     _getUserData();
     _loadLikedAyahs();
     _loadDownloadedVerses();
@@ -584,6 +586,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   void dispose() {
+    GlobalAudioManager().unregisterPlayer('settings_player');
     _audioPlayer.dispose();
     super.dispose();
   }

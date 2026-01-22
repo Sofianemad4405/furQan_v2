@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:furqan/features/azkar&duaas/domain/entities/azkar_category_entity.dart';
 import 'package:furqan/features/azkar&duaas/domain/entities/zikr_item_entity.dart';
 import 'package:furqan/features/azkar&duaas/presentation/widgets/azkar_theme.dart';
@@ -63,6 +64,7 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
       begin: 1.0,
       end: 1.15,
     ).animate(CurvedAnimation(parent: _scaleController, curve: Curves.easeOut));
+    GlobalAudioManager().registerPlayer(_audioPlayer, 'zikr_counter');
     _initAudio();
   }
 
@@ -102,6 +104,7 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
     _positionSubscription?.cancel();
     _durationSubscription?.cancel();
     _playerStateSubscription?.cancel();
+    GlobalAudioManager().unregisterPlayer('zikr_counter');
     _audioPlayer.dispose();
     _confettiController.dispose();
     _scaleController.dispose();
@@ -160,6 +163,9 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
         debugPrint('⏸️ [ZikrCounter] Pausing audio...');
         await _audioPlayer.pause();
       } else {
+        // Stop all other audio sources first (single audio source rule)
+        await GlobalAudioManager().stopAllExcept('zikr_counter');
+        
         if (_audioPlayer.processingState == ProcessingState.idle ||
             _audioPlayer.processingState == ProcessingState.completed) {
           debugPrint('🔗 [ZikrCounter] Setting URL: $audioUrl');
