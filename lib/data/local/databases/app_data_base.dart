@@ -163,6 +163,19 @@ class AppDatabase extends _$AppDatabase {
       print('Error loading achievements: $e');
     }
   }
+
+  /// Clear ALL user data from all tables (for logout/account switching)
+  Future<void> clearAllUserData() async {
+    await delete(userProgressTable).go();
+    await delete(userDailyProgressTable).go();
+    await delete(userDailyChallengesTable).go();
+    await delete(unlockedAchievementsTable).go();
+    // Reset achievement state
+    await delete(achievementStateTable).go();
+    await into(achievementStateTable).insert(
+      AchievementStateTableCompanion.insert(),
+    );
+  }
 }
 
 LazyDatabase _openConnection() {

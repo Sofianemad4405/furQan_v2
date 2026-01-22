@@ -1,5 +1,6 @@
 import 'dart:developer';
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz_data;
@@ -48,6 +49,10 @@ class NotificationService {
 
     // Initialize timezone data
     tz_data.initializeTimeZones();
+    
+    // Set local timezone based on device offset
+    // This is a fallback since we don't have flutter_native_timezone
+    _setLocalTimezone();
 
     // Android initialization settings
     const androidSettings = AndroidInitializationSettings(
@@ -108,6 +113,49 @@ class NotificationService {
     await androidPlugin?.createNotificationChannel(challengeChannel);
   }
 
+  /// Set local timezone based on device's current offset
+  void _setLocalTimezone() {
+    try {
+      final now = DateTime.now();
+      final offset = now.timeZoneOffset;
+      
+      // Find a timezone that matches the device's offset
+      // Priority: common timezones first
+      final possibleTimezones = [
+        'Africa/Cairo',      // UTC+2/+3
+        'Asia/Riyadh',       // UTC+3
+        'Asia/Dubai',        // UTC+4
+        'Asia/Karachi',      // UTC+5
+        'Asia/Kolkata',      // UTC+5:30
+        'Asia/Jakarta',      // UTC+7
+        'Asia/Kuala_Lumpur', // UTC+8
+        'Europe/London',     // UTC+0/+1
+        'America/New_York',  // UTC-5/-4
+        'America/Los_Angeles', // UTC-8/-7
+      ];
+      
+      for (final tzName in possibleTimezones) {
+        try {
+          final location = tz.getLocation(tzName);
+          final tzNow = tz.TZDateTime.now(location);
+          if (tzNow.timeZoneOffset == offset) {
+            tz.setLocalLocation(location);
+            log('🌍 Timezone set to: $tzName (offset: $offset)');
+            return;
+          }
+        } catch (_) {
+          // Timezone not found, continue
+        }
+      }
+      
+      // Fallback: use device offset to create a fixed offset timezone
+      // Default to UTC if no match found
+      log('⚠️ No matching timezone found for offset: $offset. Using device local time.');
+    } catch (e) {
+      log('❌ Error setting timezone: $e');
+    }
+  }
+
   /// Handle notification tap
   void _onNotificationTap(NotificationResponse response) {
     log('Notification tapped: ${response.payload}');
@@ -124,12 +172,23 @@ class NotificationService {
           ?.requestPermissions(alert: true, badge: true, sound: true);
       return result ?? false;
     } else if (Platform.isAndroid) {
-      final result = await _notifications
+      final androidPlugin = _notifications
           .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin
-          >()
+          >();
+      
+      // Request notification permission (Android 13+)
+      final notificationResult = await androidPlugin
           ?.requestNotificationsPermission();
-      return result ?? true;
+      
+      // Request exact alarm permission (Android 12+)
+      // This is needed for scheduled notifications to fire at exact times
+      final exactAlarmResult = await androidPlugin
+          ?.requestExactAlarmsPermission();
+      
+      log('📱 Notification permission: $notificationResult, Exact alarm: $exactAlarmResult');
+      
+      return (notificationResult ?? true) && (exactAlarmResult ?? true);
     }
     return true;
   }

@@ -24,7 +24,11 @@ class UserDailyChallengesDao extends DatabaseAccessor<AppDatabase>
     List<UserDailyChallengesTableCompanion> companions,
   ) async {
     await batch((batch) {
-      batch.insertAll(userDailyChallengesTable, companions);
+      batch.insertAll(
+        userDailyChallengesTable,
+        companions,
+        mode: InsertMode.insertOrIgnore, // Ignore duplicates
+      );
     });
   }
 

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:furqan/core/dumb/stats/data/enums/stats_enums.dart';
+import 'package:furqan/dumb/stats/data/enums/stats_enums.dart';
 import 'package:furqan/features/home/presentation/widgets/custom_container.dart';
 import 'package:furqan/features/stats/data/models/weekly_progress.dart';
 

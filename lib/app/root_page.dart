@@ -4,20 +4,21 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
-import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
-import 'package:furqan/core/dumb/home/presentation/screens/home.dart';
-import 'package:furqan/core/dumb/reading/presentation/screens/reading_landing.dart';
-import 'package:furqan/core/dumb/settings/presentation/screens/settings.dart';
-import 'package:furqan/core/dumb/stats/presentation/screens/stats.dart';
-import 'package:furqan/core/dumb/search/presentation/screens/search_screen.dart';
-import 'package:furqan/core/dumb/search/presentation/cubit/search_cubit.dart';
+import 'package:furqan/dumb/home/presentation/cubit/cubit/home_cubit.dart';
+import 'package:furqan/dumb/home/presentation/screens/home.dart';
+import 'package:furqan/dumb/reading/presentation/screens/reading_landing.dart';
+import 'package:furqan/dumb/settings/presentation/screens/settings.dart';
+import 'package:furqan/dumb/settings/presentation/cubit/cubit/user_settings_cubit.dart';
+import 'package:furqan/dumb/stats/presentation/screens/stats.dart';
+import 'package:furqan/dumb/search/presentation/screens/search_screen.dart';
+import 'package:furqan/dumb/search/presentation/cubit/search_cubit.dart';
 import 'package:furqan/core/widgets/mini_player.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/widgets/custom_nav_bar.dart';
 import 'package:furqan/features/home/presentation/widgets/app_bar.dart';
 import 'package:furqan/core/services/widget_sync_manager.dart';
-import '../core/dumb/home/presentation/screens/daily_challenges.dart';
+import '../dumb/home/presentation/screens/daily_challenges.dart';
 
 class RootPage extends StatefulWidget {
   const RootPage({super.key});
@@ -50,6 +51,8 @@ class _RootPageState extends State<RootPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         WidgetSyncManager.initialize(context);
+        // Load settings to sync profile picture
+        context.read<SettingsCubit>().loadSettings();
       }
     });
   }

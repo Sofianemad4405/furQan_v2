@@ -1,4 +1,4 @@
-import 'package:furqan/core/dumb/stats/data/enums/stats_enums.dart';
+import 'package:furqan/dumb/stats/data/enums/stats_enums.dart';
 
 /// Stats model for displaying today's or specific date stats
 class TodayStats {

@@ -1,29 +1,29 @@
 import 'dart:io';
 
-import 'package:furqan/core/dumb/home/data/data_sources/daily_challenges_cache.dart';
-import 'package:furqan/core/dumb/home/data/repo/home_repo_abstract.dart';
-import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
-import 'package:furqan/core/dumb/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
-import 'package:furqan/core/dumb/reading/data/data_source/cashing/reading_cashe_data_source_impl.dart';
-import 'package:furqan/core/dumb/reading/data/data_source/local/reading_local_data_source.dart';
-import 'package:furqan/core/dumb/reading/data/data_source/local/reading_local_data_source_impl.dart';
-import 'package:furqan/core/dumb/reading/data/data_source/local/recitation_local_data_source.dart';
-import 'package:furqan/core/dumb/reading/data/data_source/remote/liked_ayahs_remote_data_source.dart';
-import 'package:furqan/core/dumb/reading/data/data_source/remote/liked_ayahs_remote_data_source_impl.dart';
-import 'package:furqan/core/dumb/reading/data/data_source/remote/reading_remote_data_source_abstract.dart';
-import 'package:furqan/core/dumb/reading/data/data_source/remote/reading_remote_data_sourcec_impl.dart';
-import 'package:furqan/core/dumb/reading/data/repos/reading_repo_impl.dart';
-import 'package:furqan/core/dumb/reading/domain/repo/reading_repo.dart';
-import 'package:furqan/core/dumb/reading/data/data_source/local/liked_ayahs_local_data_source_impl.dart';
-import 'package:furqan/core/dumb/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
-import 'package:furqan/core/dumb/reading/domain/repo/use_cases/get_surah_use_case.dart';
-import 'package:furqan/core/dumb/reading/domain/repo/use_cases/get_verse_audio_usecase.dart';
-import 'package:furqan/core/dumb/reading/domain/repo/use_cases/toggle_verse_like_usecase.dart';
+import 'package:furqan/dumb/home/data/data_sources/daily_challenges_cache.dart';
+import 'package:furqan/dumb/home/data/repo/home_repo_abstract.dart';
+import 'package:furqan/dumb/home/presentation/cubit/cubit/home_cubit.dart';
+import 'package:furqan/dumb/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
+import 'package:furqan/dumb/reading/data/data_source/cashing/reading_cashe_data_source_impl.dart';
+import 'package:furqan/dumb/reading/data/data_source/local/reading_local_data_source.dart';
+import 'package:furqan/dumb/reading/data/data_source/local/reading_local_data_source_impl.dart';
+import 'package:furqan/dumb/reading/data/data_source/local/recitation_local_data_source.dart';
+import 'package:furqan/dumb/reading/data/data_source/remote/liked_ayahs_remote_data_source.dart';
+import 'package:furqan/dumb/reading/data/data_source/remote/liked_ayahs_remote_data_source_impl.dart';
+import 'package:furqan/dumb/reading/data/data_source/remote/reading_remote_data_source_abstract.dart';
+import 'package:furqan/dumb/reading/data/data_source/remote/reading_remote_data_sourcec_impl.dart';
+import 'package:furqan/dumb/reading/data/repos/reading_repo_impl.dart';
+import 'package:furqan/dumb/reading/domain/repo/reading_repo.dart';
+import 'package:furqan/dumb/reading/data/data_source/local/liked_ayahs_local_data_source_impl.dart';
+import 'package:furqan/dumb/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
+import 'package:furqan/dumb/reading/domain/repo/use_cases/get_surah_use_case.dart';
+import 'package:furqan/dumb/reading/domain/repo/use_cases/get_verse_audio_usecase.dart';
+import 'package:furqan/dumb/reading/domain/repo/use_cases/toggle_verse_like_usecase.dart';
 import 'package:furqan/features/tafsir/data/datasources/tafsir_local_data_source.dart';
 import 'package:furqan/features/tafsir/data/repositories/tafsir_repository_impl.dart';
 import 'package:furqan/features/tafsir/domain/repositories/tafsir_repository.dart';
 import 'package:furqan/features/tafsir/presentation/cubit/tafsir_cubit.dart';
-import 'package:furqan/core/dumb/reading/presentation/cubit/reading_cubit.dart'
+import 'package:furqan/dumb/reading/presentation/cubit/reading_cubit.dart'
     as new_reading;
 import 'package:furqan/core/network/adhkar_client.dart';
 import 'package:furqan/core/network/dio_factory.dart';
@@ -46,13 +46,13 @@ import 'package:furqan/features/home/presentation/screens/prayer_times/domain/pr
 import 'package:furqan/features/home/presentation/screens/prayer_times/domain/prayer_times_repo_impl.dart';
 import 'package:furqan/features/home/presentation/screens/prayer_times/presentation/cubit/prayer_times_cubit.dart';
 import 'package:furqan/features/settings/data/repositories/settings_repository.dart';
-import 'package:furqan/core/dumb/settings/data/repos/preferences_repo_impl.dart';
-import 'package:furqan/core/dumb/settings/data/repos/preferences_settings_repo.dart';
-import 'package:furqan/core/dumb/settings/data/repos/profile_settings_repo.dart';
-import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_cubit.dart';
-import 'package:furqan/core/dumb/settings/data/repos/local_profile_settings_repo_impl.dart';
-import 'package:furqan/core/dumb/stats/domain/repo/stats_repo.dart';
-import 'package:furqan/core/dumb/stats/presentation/cubit/stats_cubit.dart';
+import 'package:furqan/dumb/settings/data/repos/preferences_repo_impl.dart';
+import 'package:furqan/dumb/settings/data/repos/preferences_settings_repo.dart';
+import 'package:furqan/dumb/settings/data/repos/profile_settings_repo.dart';
+import 'package:furqan/dumb/settings/presentation/cubit/cubit/user_settings_cubit.dart';
+import 'package:furqan/dumb/settings/data/repos/local_profile_settings_repo_impl.dart';
+import 'package:furqan/dumb/stats/domain/repo/stats_repo.dart';
+import 'package:furqan/dumb/stats/presentation/cubit/stats_cubit.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 
@@ -79,27 +79,27 @@ import 'package:furqan/data/local/repos/local_home_repo.dart';
 import 'package:furqan/data/local/repos/local_stats_repo.dart';
 
 // Azkar feature imports
-import 'package:furqan/core/dumb/azkar&duaas/data/data_sources/azkar_local_data_source.dart';
-import 'package:furqan/core/dumb/azkar&duaas/data/data_sources/azkar_local_data_source_impl.dart';
-import 'package:furqan/core/dumb/azkar&duaas/data/data_sources/azkar_remote_data_source.dart';
-import 'package:furqan/core/dumb/azkar&duaas/data/data_sources/azkar_remote_data_source_impl.dart';
-import 'package:furqan/core/dumb/azkar&duaas/data/data_sources/azkar_cache_data_source.dart';
-import 'package:furqan/core/dumb/azkar&duaas/data/data_sources/azkar_cache_data_source_impl.dart';
-import 'package:furqan/core/dumb/azkar&duaas/domain/repositories/azkar_repository.dart';
-import 'package:furqan/core/dumb/azkar&duaas/data/repositories/azkar_repository_impl.dart';
-import 'package:furqan/core/dumb/azkar&duaas/presentation/cubit/azkar_cubit.dart';
+import 'package:furqan/dumb/azkar&duaas/data/data_sources/azkar_local_data_source.dart';
+import 'package:furqan/dumb/azkar&duaas/data/data_sources/azkar_local_data_source_impl.dart';
+import 'package:furqan/dumb/azkar&duaas/data/data_sources/azkar_remote_data_source.dart';
+import 'package:furqan/dumb/azkar&duaas/data/data_sources/azkar_remote_data_source_impl.dart';
+import 'package:furqan/dumb/azkar&duaas/data/data_sources/azkar_cache_data_source.dart';
+import 'package:furqan/dumb/azkar&duaas/data/data_sources/azkar_cache_data_source_impl.dart';
+import 'package:furqan/dumb/azkar&duaas/domain/repositories/azkar_repository.dart';
+import 'package:furqan/dumb/azkar&duaas/data/repositories/azkar_repository_impl.dart';
+import 'package:furqan/dumb/azkar&duaas/presentation/cubit/azkar_cubit.dart';
 
 // Mushaf Text View feature imports
-import 'package:furqan/core/dumb/reading/data/repos/mushaf_text_repository.dart';
-import 'package:furqan/core/dumb/reading/presentation/cubit/mushaf_text_cubit.dart';
+import 'package:furqan/dumb/reading/data/repos/mushaf_text_repository.dart';
+import 'package:furqan/dumb/reading/presentation/cubit/mushaf_text_cubit.dart';
 
 // Search feature imports
-import 'package:furqan/core/dumb/search/data/data_source/local_search_data_source.dart';
-import 'package:furqan/core/dumb/search/data/repositories/search_repository.dart';
-import 'package:furqan/core/dumb/search/presentation/cubit/search_cubit.dart';
+import 'package:furqan/dumb/search/data/data_source/local_search_data_source.dart';
+import 'package:furqan/dumb/search/data/repositories/search_repository.dart';
+import 'package:furqan/dumb/search/presentation/cubit/search_cubit.dart';
 
 // Local Tafsir feature imports
-import 'package:furqan/core/dumb/tafsir/data/local_tafsir_data_source.dart';
+import 'package:furqan/dumb/tafsir/data/local_tafsir_data_source.dart';
 
 final sl = GetIt.instance;
 
@@ -269,6 +269,12 @@ Future<void> init() async {
   sl.registerFactory<TafsirCubit>(
     () => TafsirCubit(repository: sl<TafsirRepository>()),
   );
+}
+
+/// Reset user dependencies for logout - clears all user-specific services
+/// and re-initializes with 'local_user' for a fresh start
+Future<void> resetUserDependencies() async {
+  await setupUserDependencies('local_user');
 }
 
 /// Setup user-specific dependencies after login

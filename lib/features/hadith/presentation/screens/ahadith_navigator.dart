@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:furqan/core/dumb/azkar&duaas/presentation/widgets/glass_widgets.dart';
+import 'package:furqan/dumb/azkar&duaas/presentation/widgets/glass_widgets.dart';
 import 'package:furqan/features/hadith/data/models/book_model.dart';
 import 'package:furqan/features/hadith/data/models/chapter_model.dart';
 import 'package:furqan/features/hadith/presentation/screens/ahadith_books_screen.dart';

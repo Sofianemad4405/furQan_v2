@@ -1,7 +1,7 @@
 import 'dart:developer';
-import 'package:furqan/core/dumb/stats/data/models/monthly_stats.dart';
-import 'package:furqan/core/dumb/stats/data/models/weekly_stats.dart';
-import 'package:furqan/core/dumb/stats/domain/repo/stats_repo.dart';
+import 'package:furqan/dumb/stats/data/models/monthly_stats.dart';
+import 'package:furqan/dumb/stats/data/models/weekly_stats.dart';
+import 'package:furqan/dumb/stats/domain/repo/stats_repo.dart';
 import 'package:furqan/features/home/presentation/models/today_stats.dart';
 import '../databases/app_data_base.dart';
 import '../databases/daos/user_progress_dao.dart';
