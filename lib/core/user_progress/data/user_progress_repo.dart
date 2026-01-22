@@ -54,11 +54,20 @@ class ReadingTimePayload implements ActivityPayload {
 class ListeningTimePayload implements ActivityPayload {
   final double minutes;
   final int surahId;
+  final String reciterName;
 
-  ListeningTimePayload({required this.minutes, required this.surahId});
+  ListeningTimePayload({
+    required this.minutes,
+    required this.surahId,
+    required this.reciterName,
+  });
 
   @override
-  Map<String, dynamic> toJson() => {'minutes': minutes, 'surah_id': surahId};
+  Map<String, dynamic> toJson() => {
+    'minutes': minutes,
+    'surah_id': surahId,
+    'reciter_name': reciterName,
+  };
 }
 
 abstract class UserProgressRepository {
@@ -72,4 +81,40 @@ abstract class UserProgressRepository {
   });
 
   Stream<UserProgress> watchUserProgress();
+}
+
+/// Extension methods for convenience - these don't need to be overridden
+extension UserProgressRepositoryExtensions on UserProgressRepository {
+  /// Convenience method to increment reading time
+  Future<void> incrementReadingTime(double minutes) {
+    return applyUserActivity(
+      activityType: 'reading_time',
+      payload: ReadingTimePayload(minutes: minutes),
+    );
+  }
+
+  /// Convenience method to increment total ayahs read
+  Future<void> incrementTotalAyahsRead(int count) {
+    // Use a batch approach - report reading activity
+    return applyUserActivity(
+      activityType: 'read_quran',
+      payload: CountPayload(count: count),
+    );
+  }
+
+  /// Convenience method to report an ayah was read
+  Future<void> reportAyahRead({
+    required int surahId,
+    required int ayahId,
+    int lettersCount = 0,
+  }) {
+    return applyUserActivity(
+      activityType: 'read_ayah',
+      payload: ReadAyahPayload(
+        surahId: surahId,
+        ayahId: ayahId,
+        lettersCount: lettersCount,
+      ),
+    );
+  }
 }

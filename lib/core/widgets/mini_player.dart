@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
-import 'package:furqan/core/dumb/listening/presentation/screens/listening_session.dart';
+import 'package:furqan/features/listening/presentation/screens/listening_session.dart';
 
 /// A persistent mini-player that shows at the bottom of the app when audio is playing
+/// 
+/// **Location:** `/lib/core/widgets/mini_player.dart`
+/// **Used in:** `/lib/app/root_page.dart` (inside body Stack)
 class MiniPlayer extends StatelessWidget {
-  const MiniPlayer({super.key});
+  final double bottomPadding;
+  
+  const MiniPlayer({super.key, this.bottomPadding = 100});
 
   @override
   Widget build(BuildContext context) {
@@ -17,23 +22,13 @@ class MiniPlayer extends StatelessWidget {
         }
 
         return GestureDetector(
-          onTap: () {
-            // Navigate to full listening session
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => ListeningSessionScreen(
-                  surahNumber: state.currentSurahNumber,
-                  surahName: state.currentSurahName,
-                  surahNameArabic: state.currentSurahNameArabic,
-                  revelationPlace: '',
-                  totalAyahs: 0,
-                ),
-              ),
-            );
-          },
+          onTap: () => _navigateToListeningSession(context, state),
           child: Container(
-            height: 64,
-            margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            margin: EdgeInsets.only(
+              left: 12,
+              right: 12,
+              bottom: bottomPadding,
+            ),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(12),
@@ -41,88 +36,142 @@ class MiniPlayer extends StatelessWidget {
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.1),
                   blurRadius: 8,
-                  offset: const Offset(0, -2),
+                  offset: const Offset(0, -1),
                 ),
               ],
             ),
-            child: Row(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                // Surah icon/number
-                Container(
-                  width: 48,
-                  height: 48,
-                  margin: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Center(
-                    child: Text(
-                      '${state.currentSurahNumber}',
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
+                // Progress bar at top (thinner)
+                ClipRRect(
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                  child: LinearProgressIndicator(
+                    value: state.duration != null && state.duration!.inSeconds > 0
+                        ? state.position.inSeconds / state.duration!.inSeconds
+                        : 0,
+                    minHeight: 2,
+                    backgroundColor: Theme.of(context).colorScheme.outline.withValues(alpha: 0.15),
+                    valueColor: AlwaysStoppedAnimation(
+                      Theme.of(context).colorScheme.primary,
                     ),
                   ),
                 ),
                 
-                // Surah info
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                // Main content (more compact)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  child: Row(
                     children: [
-                      Text(
-                        state.currentSurahNameArabic,
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                          color: Theme.of(context).colorScheme.onSurface,
+                      // Surah number badge (smaller)
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Theme.of(context).colorScheme.primary,
+                              Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text(
-                        state.reciterName,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                        child: Center(
+                          child: Text(
+                            '${state.currentSurahNumber}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
+                          ),
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
+                      
+                      const SizedBox(width: 10),
+                      
+                      // Surah info (compact)
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              state.currentSurahNameArabic.isNotEmpty 
+                                  ? state.currentSurahNameArabic 
+                                  : state.currentSurahName,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13,
+                                color: Theme.of(context).colorScheme.onSurface,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              state.reciterName.isNotEmpty 
+                                  ? state.reciterName 
+                                  : 'Unknown Reciter',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                      
+                      // Controls (smaller)
+                      if (state.isLoading)
+                        const Padding(
+                          padding: EdgeInsets.all(6),
+                          child: SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        )
+                      else ...[
+                        // Play/Pause button (smaller)
+                        Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: () => context.read<AudioCubit>().togglePlayPause(),
+                            borderRadius: BorderRadius.circular(18),
+                            child: Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: Theme.of(context).colorScheme.primary,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                state.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                                color: Colors.white,
+                                size: 22,
+                              ),
+                            ),
+                          ),
+                        ),
+                        
+                        // Close button (smaller)
+                        IconButton(
+                          onPressed: () => context.read<AudioCubit>().stop(),
+                          icon: Icon(
+                            Icons.close_rounded,
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+                            size: 18,
+                          ),
+                          padding: EdgeInsets.zero,
+                          visualDensity: VisualDensity.compact,
+                          constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                        ),
+                      ],
                     ],
                   ),
                 ),
-                
-                // Progress indicator
-                if (state.isLoading)
-                  const Padding(
-                    padding: EdgeInsets.all(12),
-                    child: SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  )
-                else ...[
-                  // Play/Pause button
-                  IconButton(
-                    onPressed: () => context.read<AudioCubit>().togglePlayPause(),
-                    icon: Icon(
-                      state.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                      size: 32,
-                    ),
-                  ),
-                  
-                  // Stop button
-                  IconButton(
-                    onPressed: () => context.read<AudioCubit>().stop(),
-                    icon: const Icon(Icons.close_rounded, size: 24),
-                  ),
-                ],
               ],
             ),
           ),
@@ -130,47 +179,20 @@ class MiniPlayer extends StatelessWidget {
       },
     );
   }
-}
 
-/// A wrapper widget that shows the mini-player at the bottom of a scaffold
-class MiniPlayerScaffold extends StatelessWidget {
-  final Widget body;
-  final PreferredSizeWidget? appBar;
-  final Widget? bottomNavigationBar;
-  final Widget? floatingActionButton;
-  final FloatingActionButtonLocation? floatingActionButtonLocation;
-  final Color? backgroundColor;
-  final bool extendBody;
-  final bool extendBodyBehindAppBar;
-
-  const MiniPlayerScaffold({
-    super.key,
-    required this.body,
-    this.appBar,
-    this.bottomNavigationBar,
-    this.floatingActionButton,
-    this.floatingActionButtonLocation,
-    this.backgroundColor,
-    this.extendBody = false,
-    this.extendBodyBehindAppBar = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: appBar,
-      backgroundColor: backgroundColor,
-      extendBody: extendBody,
-      extendBodyBehindAppBar: extendBodyBehindAppBar,
-      floatingActionButton: floatingActionButton,
-      floatingActionButtonLocation: floatingActionButtonLocation,
-      body: Column(
-        children: [
-          Expanded(child: body),
-          const MiniPlayer(),
-        ],
+  /// Navigate to the listening session with current audio data
+  void _navigateToListeningSession(BuildContext context, AudioState state) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ListeningSessionScreen(
+          surahNumber: state.currentSurahNumber,
+          surahName: state.currentSurahName,
+          surahNameArabic: state.currentSurahNameArabic,
+          revelationPlace: '', // Will be loaded in the screen
+          totalAyahs: 0, // Will be loaded in the screen
+        ),
       ),
-      bottomNavigationBar: bottomNavigationBar,
     );
   }
 }

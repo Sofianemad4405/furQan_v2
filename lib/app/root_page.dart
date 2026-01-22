@@ -4,21 +4,21 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
-import 'package:furqan/core/dumb/home/presentation/cubit/cubit/home_cubit.dart';
-import 'package:furqan/core/dumb/home/presentation/screens/home.dart';
-import 'package:furqan/core/dumb/reading/presentation/screens/reading_landing.dart';
-import 'package:furqan/core/dumb/settings/presentation/screens/settings.dart';
-import 'package:furqan/core/dumb/stats/presentation/screens/stats.dart';
-import 'package:furqan/core/dumb/search/presentation/screens/search_screen.dart';
-import 'package:furqan/core/dumb/search/presentation/cubit/search_cubit.dart';
-import 'package:furqan/core/services/audio_cubit.dart';
-import 'package:furqan/core/widgets/mini_player.dart';
+import 'package:furqan/features/home/presentation/cubit/cubit/home_cubit.dart';
+import 'package:furqan/features/home/presentation/screens/home.dart';
+import 'package:furqan/features/reading/presentation/screens/reading_landing.dart';
+import 'package:furqan/features/settings/presentation/screens/settings.dart';
+import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_cubit.dart';
+import 'package:furqan/features/stats/presentation/screens/stats.dart';
+import 'package:furqan/features/search/presentation/screens/search_screen.dart';
+import 'package:furqan/features/search/presentation/cubit/search_cubit.dart';
+import 'package:furqan/core/widgets/whatsapp_mini_player.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/widgets/custom_nav_bar.dart';
-import 'package:furqan/features/home/presentation/widgets/app_bar.dart';
+import 'package:furqan/core/widgets/app_bar.dart';
 import 'package:furqan/core/services/widget_sync_manager.dart';
-import '../core/dumb/home/presentation/screens/daily_challenges.dart';
+import '../features/home/presentation/screens/daily_challenges.dart';
 
 class RootPage extends StatefulWidget {
   const RootPage({super.key});
@@ -51,6 +51,8 @@ class _RootPageState extends State<RootPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         WidgetSyncManager.initialize(context);
+        // Load settings to sync profile picture
+        context.read<SettingsCubit>().loadSettings();
       }
     });
   }
@@ -83,56 +85,66 @@ class _RootPageState extends State<RootPage> {
               extendBody: true,
               body: Column(
                 children: [
+                  // WhatsApp-style mini player at TOP (below AppBar, above content)
+                  // When visible, it pushes content down. When hidden, space collapses.
+                  const WhatsAppMiniPlayer(),
+                  // Main content (takes remaining space)
                   Expanded(
-                    child: IndexedStack(
-                      index: _currentIndex,
+                    child: Stack(
                       children: [
-                        _buildOffstageNavigator(
-                          0,
-                          HomeLandingScreen(
-                            onNavigateToChallenges: () {
-                              // Get the current user progress state
-                              final homeState = context.read<HomeCubit>().state;
-
-                              if (!homeState.isLoading) {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) {
-                                      return DailyChallengesScreen(
-                                        onBack: () {
-                                          Navigator.pop(context);
+                        // Main content
+                        IndexedStack(
+                          index: _currentIndex,
+                          children: [
+                            _buildOffstageNavigator(
+                              0,
+                              HomeLandingScreen(
+                                onNavigateToChallenges: () {
+                                  final homeState = context
+                                      .read<HomeCubit>()
+                                      .state;
+                                  if (!homeState.isLoading) {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) {
+                                          return DailyChallengesScreen(
+                                            onBack: () {
+                                              Navigator.pop(context);
+                                            },
+                                          );
                                         },
-                                );
-                              },
+                                      ),
+                                    );
+                                  }
+                                },
+                              ),
                             ),
-                          );
-                        }
-                      },
-                    ),
-                  ),
-                  _buildOffstageNavigator(1, const ReadingLandingScreen()),
-                  _buildOffstageNavigator(
-                    2,
-                    BlocProvider(
-                      create: (_) => sl<SearchCubit>(),
-                      child: const SearchScreen(),
-                    ),
-                  ),
-                  _buildOffstageNavigator(3, const StatsPage()),
-                  _buildOffstageNavigator(
-                    4,
-                    SettingsScreen(
-                      toggleTheme: () {},
-                      fontSize: 'MEDIUM',
-                      onFontSizeChanged: (String p1) {},
-                    ),
-                  ),
+                            _buildOffstageNavigator(
+                              1,
+                              const ReadingLandingScreen(),
+                            ),
+                            _buildOffstageNavigator(
+                              2,
+                              BlocProvider(
+                                create: (_) => sl<SearchCubit>(),
+                                child: const SearchScreen(),
+                              ),
+                            ),
+                            _buildOffstageNavigator(3, const StatsPage()),
+                            _buildOffstageNavigator(
+                              4,
+                              SettingsScreen(
+                                toggleTheme: () {},
+                                fontSize: 'MEDIUM',
+                                onFontSizeChanged: (String p1) {},
+                              ),
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ),
-                  // Mini player for background audio
-                  const MiniPlayer(),
                 ],
               ),
               floatingActionButtonLocation:
@@ -147,7 +159,6 @@ class _RootPageState extends State<RootPage> {
                       activeTab: TabType.values[_currentIndex],
                       onTabChange: (TabType tab) {
                         if (_currentIndex == tab.index) {
-                          // لو دوست على نفس التاب رجع للرووت
                           _navKeys[tab.index].currentState!.popUntil(
                             (route) => route.isFirst,
                           );

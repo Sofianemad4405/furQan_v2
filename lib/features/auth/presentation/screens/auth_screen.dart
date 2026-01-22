@@ -99,11 +99,32 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final responsive = Responsive(context);
 
-    return Scaffold(
-      body: Stack(
-        children: [
-          _buildCosmicBackground(isDark),
-          SafeArea(
+    return BlocListener<AuthCubit, AuthState>(
+      listener: (context, state) {
+        if (state is SignInSuccess) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => const RootPage()),
+          );
+        } else if (state is SignInError) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(state.error.tr())),
+          );
+        } else if (state is SignUpSuccess) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('auth_check_email_verify'.tr())),
+          );
+        } else if (state is SignUpError) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(state.error.tr())),
+          );
+        }
+      },
+      child: Scaffold(
+        body: Stack(
+          children: [
+            _buildCosmicBackground(isDark),
+            SafeArea(
             child: Center(
               child: SingleChildScrollView(
                 padding: EdgeInsets.symmetric(
@@ -124,6 +145,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
             ),
           ),
         ],
+      ),
       ),
     );
   }

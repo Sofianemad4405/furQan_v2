@@ -30,7 +30,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 4; // Incremented for Quran search tables
+  int get schemaVersion => 5; // Added surahsListened map field
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -115,6 +115,15 @@ class AppDatabase extends _$AppDatabase {
       }
       // Note: Quran search tables (v4) are created dynamically in LocalSearchDataSource
       // using raw SQL when first accessed, not through Drift migrations
+      
+      if (from < 5 && to >= 5) {
+        // Migration v5: Add surahsListened map field for reciter-based tracking
+        await m.addColumn(userProgressTable, userProgressTable.surahsListened);
+        await m.addColumn(
+          userDailyProgressTable,
+          userDailyProgressTable.surahsListened,
+        );
+      }
     },
   );
 
@@ -153,6 +162,19 @@ class AppDatabase extends _$AppDatabase {
     } catch (e) {
       print('Error loading achievements: $e');
     }
+  }
+
+  /// Clear ALL user data from all tables (for logout/account switching)
+  Future<void> clearAllUserData() async {
+    await delete(userProgressTable).go();
+    await delete(userDailyProgressTable).go();
+    await delete(userDailyChallengesTable).go();
+    await delete(unlockedAchievementsTable).go();
+    // Reset achievement state
+    await delete(achievementStateTable).go();
+    await into(achievementStateTable).insert(
+      AchievementStateTableCompanion.insert(),
+    );
   }
 }
 

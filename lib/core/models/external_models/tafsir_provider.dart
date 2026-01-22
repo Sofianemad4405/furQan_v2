@@ -1,4 +1,4 @@
-import 'package:furqan/features/reading/domain/entities/tafsir_provider_entity.dart';
+import 'package:furqan/features/tafsir/presentation/entities/tafsir_provider_entity.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'tafsir_provider.g.dart';

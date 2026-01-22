@@ -6,31 +6,32 @@ import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/di/get_it_service.dart';
-import 'package:furqan/core/dumb/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
-import 'package:furqan/core/dumb/reading/data/data_source/local/reading_local_data_source.dart';
-import 'package:furqan/core/dumb/reading/data/data_source/remote/liked_ayahs_remote_data_source.dart';
-import 'package:furqan/core/dumb/reading/domain/repo/reading_repo.dart';
-import 'package:furqan/core/dumb/settings/data/models/liked_ayah_display.dart';
-import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_cubit.dart';
-import 'package:furqan/core/dumb/settings/presentation/cubit/cubit/user_settings_state.dart';
-import 'package:furqan/core/dumb/settings/presentation/screens/edit_profile_view.dart';
-import 'package:furqan/core/dumb/settings/presentation/widgets/downloaded_ayah_card.dart';
-import 'package:furqan/core/dumb/settings/presentation/widgets/islamic_ayah_card.dart';
+import 'package:furqan/features/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
+import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source.dart';
+import 'package:furqan/features/reading/data/data_source/remote/liked_ayahs_remote_data_source.dart';
+import 'package:furqan/features/reading/domain/repo/reading_repo.dart';
+import 'package:furqan/features/settings/data/models/liked_ayah_display.dart';
+import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_cubit.dart';
+import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_state.dart';
+import 'package:furqan/features/settings/presentation/screens/edit_profile_view.dart';
+import 'package:furqan/features/settings/presentation/widgets/downloaded_ayah_card.dart';
+import 'package:furqan/features/settings/presentation/widgets/islamic_ayah_card.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 
-import 'package:furqan/core/dumb/settings/presentation/widgets/mini_stat.dart';
-import 'package:furqan/core/dumb/settings/presentation/widgets/tab_button.dart';
-import 'package:furqan/core/dumb/settings/presentation/widgets/section_title.dart';
-import 'package:furqan/core/dumb/settings/presentation/widgets/switch_row.dart';
-import 'package:furqan/core/dumb/settings/presentation/widgets/settings_divider.dart';
-import 'package:furqan/core/dumb/settings/presentation/widgets/quick_action_btn.dart';
-import 'package:furqan/core/dumb/settings/presentation/widgets/dialogs/feedback_dialog.dart';
-import 'package:furqan/core/dumb/settings/presentation/widgets/dialogs/rate_dialog.dart';
+import 'package:furqan/features/settings/presentation/widgets/mini_stat.dart';
+import 'package:furqan/features/settings/presentation/widgets/tab_button.dart';
+import 'package:furqan/features/settings/presentation/widgets/section_title.dart';
+import 'package:furqan/features/settings/presentation/widgets/switch_row.dart';
+import 'package:furqan/features/settings/presentation/widgets/settings_divider.dart';
+import 'package:furqan/features/settings/presentation/widgets/quick_action_btn.dart';
+import 'package:furqan/features/settings/presentation/widgets/dialogs/feedback_dialog.dart';
+import 'package:furqan/features/settings/presentation/widgets/dialogs/rate_dialog.dart';
 // Commented out: About FurQan dialog import
 // import 'package:furqan/core/dumb/settings/presentation/widgets/dialogs/about_dialog.dart'
 //     as settings_dialogs;
-import 'package:furqan/core/dumb/settings/presentation/widgets/dialogs/privacy_dialog.dart';
+import 'package:furqan/features/settings/presentation/widgets/dialogs/privacy_dialog.dart';
+import 'package:furqan/features/settings/presentation/widgets/dialogs/delete_account_dialog.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
@@ -232,6 +233,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               verseNumber: item.verseNumber,
               text: verse.text,
               translation: verse.translation,
+              reciterId: item.reciterId,
             ),
           );
         } catch (e) {
@@ -307,13 +309,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await sl<ReadingRepository>().removeVerseAudio(
         ayah.surahIndex,
         ayah.verseNumber,
+        reciterId: ayah.reciterId,
       );
 
       setState(() {
         _downloadedVerses.removeWhere(
           (v) =>
               v.surahIndex == ayah.surahIndex &&
-              v.verseNumber == ayah.verseNumber,
+              v.verseNumber == ayah.verseNumber &&
+              v.reciterId == ayah.reciterId,
         );
       });
 
@@ -328,6 +332,172 @@ class _SettingsScreenState extends State<SettingsScreen> {
       }
     } catch (e) {
       log('Error removing downloaded verse: $e');
+    }
+  }
+
+  Future<void> _removeAllDownloadedVerses() async {
+    if (_downloadedVerses.isEmpty) return;
+
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
+        title: Text(
+          'settings_remove_all_downloads_title'.tr(),
+          style: TextStyle(
+            color: isDark ? Colors.white : Colors.black,
+            fontFamily: context.locale.languageCode == 'ar'
+                ? 'IBM Plex Sans Arabic'
+                : null,
+          ),
+        ),
+        content: Text(
+          'settings_remove_all_downloads_message'.tr(),
+          style: TextStyle(
+            color: isDark ? Colors.blueGrey[200] : Colors.black87,
+            fontFamily: context.locale.languageCode == 'ar'
+                ? 'IBM Plex Sans Arabic'
+                : null,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(
+              'common_cancel'.tr(),
+              style: TextStyle(
+                fontFamily: context.locale.languageCode == 'ar'
+                    ? 'IBM Plex Sans Arabic'
+                    : null,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              'settings_remove_all'.tr(),
+              style: TextStyle(
+                color: Colors.red,
+                fontFamily: context.locale.languageCode == 'ar'
+                    ? 'IBM Plex Sans Arabic'
+                    : null,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    try {
+      for (final ayah in List.from(_downloadedVerses)) {
+        await sl<ReadingRepository>().removeVerseAudio(
+          ayah.surahIndex,
+          ayah.verseNumber,
+          reciterId: ayah.reciterId,
+        );
+      }
+
+      setState(() {
+        _downloadedVerses.clear();
+      });
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('settings_all_downloads_removed'.tr()),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: const Color(0xFF10B981),
+          ),
+        );
+      }
+    } catch (e) {
+      log('Error removing all downloaded verses: $e');
+    }
+  }
+
+  Future<void> _removeAllLikedAyahs() async {
+    if (_likedAyahs.isEmpty) return;
+
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
+        title: Text(
+          'settings_remove_all_liked_title'.tr(),
+          style: TextStyle(
+            color: isDark ? Colors.white : Colors.black,
+            fontFamily: context.locale.languageCode == 'ar'
+                ? 'IBM Plex Sans Arabic'
+                : null,
+          ),
+        ),
+        content: Text(
+          'settings_remove_all_liked_message'.tr(),
+          style: TextStyle(
+            color: isDark ? Colors.blueGrey[200] : Colors.black87,
+            fontFamily: context.locale.languageCode == 'ar'
+                ? 'IBM Plex Sans Arabic'
+                : null,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(
+              'common_cancel'.tr(),
+              style: TextStyle(
+                fontFamily: context.locale.languageCode == 'ar'
+                    ? 'IBM Plex Sans Arabic'
+                    : null,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              'settings_remove_all'.tr(),
+              style: TextStyle(
+                color: Colors.red,
+                fontFamily: context.locale.languageCode == 'ar'
+                    ? 'IBM Plex Sans Arabic'
+                    : null,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    try {
+      final likedAyahsDataSource = sl<LikedAyahsRemoteDataSource>();
+      for (final ayah in List.from(_likedAyahs)) {
+        await likedAyahsDataSource.toggleAyahLike(
+          surahIndex: ayah.surahIndex,
+          verseNumber: ayah.verseNumber,
+        );
+      }
+
+      setState(() {
+        _likedAyahs.clear();
+      });
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('settings_all_liked_removed'.tr()),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: const Color(0xFF6366F1),
+          ),
+        );
+      }
+    } catch (e) {
+      log('Error removing all liked ayahs: $e');
     }
   }
 
@@ -439,93 +609,92 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Scaffold(
       extendBody: true,
       backgroundColor: Colors.transparent,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Fixed header section
-          Padding(
-            padding: EdgeInsets.fromLTRB(responsive.sp(24), responsive.sp(24), responsive.sp(24), 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Title
-                Text(
-                  'settings_title'.tr(),
-                  style: TextStyle(
-                    fontSize: responsive.fontSize(28),
-                    fontWeight: FontWeight.bold,
-                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                    color: textColor,
-                  ),
-                ),
-                SizedBox(height: responsive.sp(24)),
-
-                // Custom Tab Bar
-                Container(
-                  padding: EdgeInsets.all(responsive.sp(4)),
-                  decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF1E293B) : Colors.grey[200],
-                    borderRadius: BorderRadius.circular(responsive.radius(16)),
-                  ),
-                  child: Row(
-                    children: [
-                      TabButton(
-                        label: 'settings_tabs_general'.tr(),
-                        isActive: _activeTab == 'general',
-                        isDark: isDark,
-                        onTap: () => setState(() => _activeTab = 'general'),
-                      ),
-                      TabButton(
-                        label: 'settings_tabs_liked'.tr(),
-                        isActive: _activeTab == 'liked',
-                        isDark: isDark,
-                        onTap: () => setState(() => _activeTab = 'liked'),
-                      ),
-                      TabButton(
-                        label: 'settings_tabs_downloaded'.tr(),
-                        isActive: _activeTab == 'downloaded',
-                        isDark: isDark,
-                        onTap: () => setState(() => _activeTab = 'downloaded'),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(height: responsive.sp(24)),
-              ],
-            ),
-          ),
-
-          // Scrollable tab content area
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: responsive.sp(24)),
-              child: _activeTab == 'general'
-                  ? _buildGeneralTab(
-                      isDark,
-                      textColor,
-                      subTextColor,
-                      cardColor,
-                      borderColor,
-                    )
-                  : _activeTab == 'liked'
-                  ? _buildLikedTab(
-                      isDark,
-                      textColor,
-                      subTextColor,
-                      cardColor,
-                      borderColor,
-                    )
-                  : _buildDownloadedTab(
-                      isDark,
-                      textColor,
-                      subTextColor,
-                      cardColor,
-                      borderColor,
-                    ),
-            ),
-          ),
-        ],
+      body: Padding(
+        padding: EdgeInsets.symmetric(horizontal: responsive.sp(24)),
+        child: _activeTab == 'general'
+            ? _buildGeneralTab(
+                isDark,
+                textColor,
+                subTextColor,
+                cardColor,
+                borderColor,
+                isArabic,
+              )
+            : _activeTab == 'liked'
+            ? _buildLikedTab(
+                isDark,
+                textColor,
+                subTextColor,
+                cardColor,
+                borderColor,
+                isArabic,
+              )
+            : _buildDownloadedTab(
+                isDark,
+                textColor,
+                subTextColor,
+                cardColor,
+                borderColor,
+                isArabic,
+              ),
       ),
+    );
+  }
+
+  Widget _buildHeader(
+    bool isDark,
+    Color textColor,
+    bool isArabic,
+    Responsive responsive,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(height: responsive.sp(24)),
+        // Title
+        Text(
+          'settings_title'.tr(),
+          style: TextStyle(
+            fontSize: responsive.fontSize(28),
+            fontWeight: FontWeight.bold,
+            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+            color: textColor,
+          ),
+        ),
+        SizedBox(height: responsive.sp(24)),
+
+        // Custom Tab Bar
+        Container(
+          padding: EdgeInsets.all(responsive.sp(4)),
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF1E293B) : Colors.grey[200],
+            borderRadius: BorderRadius.circular(responsive.radius(16)),
+          ),
+          child: Row(
+            children: [
+              TabButton(
+                label: 'settings_tabs_general'.tr(),
+                isActive: _activeTab == 'general',
+                isDark: isDark,
+                onTap: () => setState(() => _activeTab = 'general'),
+              ),
+              TabButton(
+                label: 'settings_tabs_liked'.tr(),
+                isActive: _activeTab == 'liked',
+                isDark: isDark,
+                onTap: () => setState(() => _activeTab = 'liked'),
+              ),
+              TabButton(
+                label: 'settings_tabs_downloaded'.tr(),
+                isActive: _activeTab == 'downloaded',
+                isDark: isDark,
+                onTap: () => setState(() => _activeTab = 'downloaded'),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: responsive.sp(24)),
+      ],
     );
   }
 
@@ -537,9 +706,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Color subTextColor,
     Color cardColor,
     Color borderColor,
+    bool isArabic,
   ) {
     final responsive = Responsive(context);
-    final isArabic = context.locale.languageCode == 'ar';
     return RefreshIndicator(
       onRefresh: _refreshData,
       child: SingleChildScrollView(
@@ -547,6 +716,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           key: const ValueKey('general'),
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Header with title and tabs
+            _buildHeader(isDark, textColor, isArabic, responsive),
+            
             // Profile Card with User Progress
             BlocBuilder<UserProgressCubit, UserProgressState>(
               builder: (context, userState) {
@@ -918,6 +1090,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   gradient: const [Colors.teal, Colors.tealAccent],
                   onTap: () => showPrivacyDialog(context, isDark),
                 ),
+                QuickActionBtn(
+                  label: 'settings_delete_account'.tr(),
+                  icon: Icons.delete_forever_rounded,
+                  gradient: const [Colors.red, Colors.redAccent],
+                  onTap: () => showDeleteAccountDialog(
+                    context,
+                    isDark,
+                    onThemeChanged: widget.toggleTheme,
+                  ),
+                ),
                 // Commented out: About FurQan section
                 // QuickActionBtn(
                 //   label: 'settings_quick_actions_about'.tr(),
@@ -966,28 +1148,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Color subTextColor,
     Color cardColor,
     Color borderColor,
+    bool isArabic,
   ) {
     final responsive = Responsive(context);
-    final isArabic = context.locale.languageCode == 'ar';
     // Show loading state
     if (_isLoadingLikedAyahs) {
-      return Center(
-        child: Padding(
-          padding: EdgeInsets.only(top: responsive.sp(60)),
-          child: Column(
-            children: [
-              CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  isDark ? const Color(0xFF10B981) : const Color(0xFF047857),
+      return SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildHeader(isDark, textColor, isArabic, responsive),
+            Center(
+              child: Padding(
+                padding: EdgeInsets.only(top: responsive.sp(60)),
+                child: Column(
+                  children: [
+                    CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        isDark ? const Color(0xFF10B981) : const Color(0xFF047857),
+                      ),
+                    ),
+                    SizedBox(height: responsive.sp(16)),
+                    Text(
+                      'settings_loading_liked_ayahs'.tr(),
+                      style: TextStyle(fontSize: responsive.fontSize(12), color: subTextColor),
+                    ),
+                  ],
                 ),
               ),
-              SizedBox(height: responsive.sp(16)),
-              Text(
-                'settings_loading_liked_ayahs'.tr(),
-                style: TextStyle(fontSize: responsive.fontSize(12), color: subTextColor),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       );
     }
@@ -998,66 +1188,72 @@ class _SettingsScreenState extends State<SettingsScreen> {
         onRefresh: _refreshData,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          child: Center(
-            child: Padding(
-              padding: EdgeInsets.only(top: responsive.sp(60)),
-              child: Column(
-                children: [
-                  // Beautiful empty state with Islamic touch
-                  Container(
-                    padding: EdgeInsets.all(responsive.sp(24)),
-                    decoration: BoxDecoration(
-                      gradient: isDark
-                          ? LinearGradient(
-                              colors: [
-                                const Color(0xFF10B981).withValues(alpha: 0.1),
-                                const Color(0xFFD4AF37).withValues(alpha: 0.05),
-                              ],
-                            )
-                          : const LinearGradient(
-                              colors: [Color(0xFFF0FDF4), Color(0xFFFFFBEB)],
-                            ),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.favorite_border_rounded,
-                      size: responsive.iconSize(64),
-                      color: isDark
-                          ? const Color(0xFF10B981)
-                          : const Color(0xFF059669),
-                    ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeader(isDark, textColor, isArabic, responsive),
+              Center(
+                child: Padding(
+                  padding: EdgeInsets.only(top: responsive.sp(60)),
+                  child: Column(
+                    children: [
+                      // Beautiful empty state with Islamic touch
+                      Container(
+                        padding: EdgeInsets.all(responsive.sp(24)),
+                        decoration: BoxDecoration(
+                          gradient: isDark
+                              ? LinearGradient(
+                                  colors: [
+                                    const Color(0xFF10B981).withValues(alpha: 0.1),
+                                    const Color(0xFFD4AF37).withValues(alpha: 0.05),
+                                  ],
+                                )
+                              : const LinearGradient(
+                                  colors: [Color(0xFFF0FDF4), Color(0xFFFFFBEB)],
+                                ),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.favorite_border_rounded,
+                          size: responsive.iconSize(64),
+                          color: isDark
+                              ? const Color(0xFF10B981)
+                              : const Color(0xFF059669),
+                        ),
+                      ),
+                      SizedBox(height: responsive.sp(24)),
+                      Text(
+                        'settings_liked_ayahs_empty_title'.tr(),
+                        style: TextStyle(
+                          fontSize: responsive.fontSize(20),
+                          fontWeight: FontWeight.bold,
+                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                          color: textColor,
+                        ),
+                      ),
+                      SizedBox(height: responsive.sp(8)),
+                      Text(
+                        'settings_liked_ayahs_empty_message'.tr(),
+                        style: TextStyle(
+                          fontSize: responsive.fontSize(14),
+                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                          color: subTextColor,
+                        ),
+                      ),
+                      SizedBox(height: responsive.sp(8)),
+                      Text(
+                        'settings_liked_ayahs_hint'.tr(),
+                        style: TextStyle(
+                          fontSize: responsive.fontSize(12),
+                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                          color: subTextColor.withValues(alpha: 0.7),
+                        ),
+                      ),
+                    ],
                   ),
-                  SizedBox(height: responsive.sp(24)),
-                  Text(
-                    'settings_liked_ayahs_empty_title'.tr(),
-                    style: TextStyle(
-                      fontSize: responsive.fontSize(20),
-                      fontWeight: FontWeight.bold,
-                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                      color: textColor,
-                    ),
-                  ),
-                  SizedBox(height: responsive.sp(8)),
-                  Text(
-                    'settings_liked_ayahs_empty_message'.tr(),
-                    style: TextStyle(
-                      fontSize: responsive.fontSize(14),
-                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                      color: subTextColor,
-                    ),
-                  ),
-                  SizedBox(height: responsive.sp(8)),
-                  Text(
-                    'settings_liked_ayahs_hint'.tr(),
-                    style: TextStyle(
-                      fontSize: responsive.fontSize(12),
-                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                      color: subTextColor.withValues(alpha: 0.7),
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         ),
       );
@@ -1066,23 +1262,61 @@ class _SettingsScreenState extends State<SettingsScreen> {
     // Show liked ayahs list
     return RefreshIndicator(
       onRefresh: _refreshData,
-      child: ListView.builder(
+      child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.only(bottom: responsive.sp(120)),
-        itemCount: _likedAyahs.length,
-        itemBuilder: (context, index) {
-          final ayah = _likedAyahs[index];
-          return IslamicAyahCard(
-            ayah: ayah,
-            isDark: isDark,
-            onToggleExpand: () {
-              setState(() {
-                ayah.isExpanded = !ayah.isExpanded;
-              });
-            },
-            onUnlike: () => _unlikeAyah(ayah),
-          );
-        },
+        slivers: [
+          // Header
+          SliverToBoxAdapter(
+            child: _buildHeader(isDark, textColor, isArabic, responsive),
+          ),
+          // Remove All button
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: responsive.sp(12)),
+              child: Align(
+                alignment: isArabic ? Alignment.centerLeft : Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: _removeAllLikedAyahs,
+                  icon: Icon(
+                    Icons.delete_sweep_rounded,
+                    size: responsive.iconSize(18),
+                    color: Colors.red[400],
+                  ),
+                  label: Text(
+                    'settings_remove_all'.tr(),
+                    style: TextStyle(
+                      color: Colors.red[400],
+                      fontSize: responsive.fontSize(13),
+                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          // List of liked ayahs
+          SliverPadding(
+            padding: EdgeInsets.only(bottom: responsive.sp(120)),
+            sliver: SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  final ayah = _likedAyahs[index];
+                  return IslamicAyahCard(
+                    ayah: ayah,
+                    isDark: isDark,
+                    onToggleExpand: () {
+                      setState(() {
+                        ayah.isExpanded = !ayah.isExpanded;
+                      });
+                    },
+                    onUnlike: () => _unlikeAyah(ayah),
+                  );
+                },
+                childCount: _likedAyahs.length,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1093,27 +1327,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Color subTextColor,
     Color cardColor,
     Color borderColor,
+    bool isArabic,
   ) {
     final responsive = Responsive(context);
-    final isArabic = context.locale.languageCode == 'ar';
     if (_isLoadingDownloaded) {
-      return Center(
-        child: Padding(
-          padding: EdgeInsets.only(top: responsive.sp(60)),
-          child: Column(
-            children: [
-              CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  isDark ? const Color(0xFF10B981) : const Color(0xFF047857),
+      return SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildHeader(isDark, textColor, isArabic, responsive),
+            Center(
+              child: Padding(
+                padding: EdgeInsets.only(top: responsive.sp(60)),
+                child: Column(
+                  children: [
+                    CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        isDark ? const Color(0xFF10B981) : const Color(0xFF047857),
+                      ),
+                    ),
+                    SizedBox(height: responsive.sp(16)),
+                    Text(
+                      'settings_loading_downloaded'.tr(),
+                      style: TextStyle(fontSize: responsive.fontSize(12), color: subTextColor),
+                    ),
+                  ],
                 ),
               ),
-              SizedBox(height: responsive.sp(16)),
-              Text(
-                'settings_loading_downloaded'.tr(),
-                style: TextStyle(fontSize: responsive.fontSize(12), color: subTextColor),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       );
     }
@@ -1123,49 +1365,55 @@ class _SettingsScreenState extends State<SettingsScreen> {
         onRefresh: _refreshData,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          child: Center(
-            child: Padding(
-              padding: EdgeInsets.only(top: responsive.sp(60)),
-              child: Column(
-                children: [
-                  Container(
-                    padding: EdgeInsets.all(responsive.sp(24)),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? const Color(0xFF10B981).withValues(alpha: 0.1)
-                          : const Color(0xFFF0FDF4),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.download_for_offline_rounded,
-                      size: responsive.iconSize(64),
-                      color: isDark
-                          ? const Color(0xFF10B981)
-                          : const Color(0xFF059669),
-                    ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeader(isDark, textColor, isArabic, responsive),
+              Center(
+                child: Padding(
+                  padding: EdgeInsets.only(top: responsive.sp(60)),
+                  child: Column(
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(responsive.sp(24)),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? const Color(0xFF10B981).withValues(alpha: 0.1)
+                              : const Color(0xFFF0FDF4),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.download_for_offline_rounded,
+                          size: responsive.iconSize(64),
+                          color: isDark
+                              ? const Color(0xFF10B981)
+                              : const Color(0xFF059669),
+                        ),
+                      ),
+                      SizedBox(height: responsive.sp(24)),
+                      Text(
+                        'settings_downloaded_empty_title'.tr(),
+                        style: TextStyle(
+                          fontSize: responsive.fontSize(20),
+                          fontWeight: FontWeight.bold,
+                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                          color: textColor,
+                        ),
+                      ),
+                      SizedBox(height: responsive.sp(8)),
+                      Text(
+                        'settings_downloaded_empty_message'.tr(),
+                        style: TextStyle(
+                          fontSize: responsive.fontSize(14),
+                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                          color: subTextColor,
+                        ),
+                      ),
+                    ],
                   ),
-                  SizedBox(height: responsive.sp(24)),
-                  Text(
-                    'settings_downloaded_empty_title'.tr(),
-                    style: TextStyle(
-                      fontSize: responsive.fontSize(20),
-                      fontWeight: FontWeight.bold,
-                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                      color: textColor,
-                    ),
-                  ),
-                  SizedBox(height: responsive.sp(8)),
-                  Text(
-                    'settings_downloaded_empty_message'.tr(),
-                    style: TextStyle(
-                      fontSize: responsive.fontSize(14),
-                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                      color: subTextColor,
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         ),
       );
@@ -1173,19 +1421,57 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     return RefreshIndicator(
       onRefresh: _refreshData,
-      child: ListView.builder(
+      child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.only(bottom: responsive.sp(120)),
-        itemCount: _downloadedVerses.length,
-        itemBuilder: (context, index) {
-          final ayah = _downloadedVerses[index];
-          return DownloadedAyahCard(
-            ayah: ayah,
-            isDark: isDark,
-            player: _audioPlayer,
-            onDelete: () => _removeDownloadedVerse(ayah),
-          );
-        },
+        slivers: [
+          // Header
+          SliverToBoxAdapter(
+            child: _buildHeader(isDark, textColor, isArabic, responsive),
+          ),
+          // Remove All button
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: responsive.sp(12)),
+              child: Align(
+                alignment: isArabic ? Alignment.centerLeft : Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: _removeAllDownloadedVerses,
+                  icon: Icon(
+                    Icons.delete_sweep_rounded,
+                    size: responsive.iconSize(18),
+                    color: Colors.red[400],
+                  ),
+                  label: Text(
+                    'settings_remove_all'.tr(),
+                    style: TextStyle(
+                      color: Colors.red[400],
+                      fontSize: responsive.fontSize(13),
+                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          // List of downloaded ayahs
+          SliverPadding(
+            padding: EdgeInsets.only(bottom: responsive.sp(120)),
+            sliver: SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  final ayah = _downloadedVerses[index];
+                  return DownloadedAyahCard(
+                    ayah: ayah,
+                    isDark: isDark,
+                    player: _audioPlayer,
+                    onDelete: () => _removeDownloadedVerse(ayah),
+                  );
+                },
+                childCount: _downloadedVerses.length,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class LocationService {
   final SharedPreferences _prefs;
   final String _keyLocationPermission = 'location_permission';
+  static const _keyUserAddress = 'user_address';
 
   LocationService(this._prefs);
 
@@ -16,6 +17,17 @@ class LocationService {
 
   bool get locationPermission =>
       _prefs.getBool(_keyLocationPermission) ?? false;
+
+  /// Save user address (street, locality, country)
+  Future<void> _saveUserAddress(List<String?> address) async {
+    await _prefs.setStringList(
+      _keyUserAddress,
+      address.map((e) => e ?? '').toList(),
+    );
+  }
+
+  /// Get cached user address
+  List<String>? get cachedUserAddress => _prefs.getStringList(_keyUserAddress);
 
   Future<Position?> getCurrentLocation() async {
     try {
@@ -76,16 +88,41 @@ class LocationService {
   }
 
   Future<List<String?>?> getUserAddress() async {
-    Position? position = await getCurrentLocation();
-    if (position == null) return null;
+    try {
+      Position? position = await getCurrentLocation();
+      if (position == null) {
+        // Return cached address if available
+        final cached = cachedUserAddress;
+        if (cached != null && cached.isNotEmpty) {
+          log('📦 Using cached user address');
+          return cached;
+        }
+        return null;
+      }
 
-    List<Placemark> placemarks = await placemarkFromCoordinates(
-      position.latitude,
-      position.longitude,
-    ).timeout(const Duration(seconds: 10));
+      List<Placemark> placemarks = await placemarkFromCoordinates(
+        position.latitude,
+        position.longitude,
+      ).timeout(const Duration(seconds: 10));
 
-    Placemark place = placemarks.first;
+      Placemark place = placemarks.first;
 
-    return ["${place.street}", "${place.locality}", "${place.country}"];
+      final address = ["${place.street}", "${place.locality}", "${place.country}"];
+
+      // Cache the address
+      await _saveUserAddress(address);
+      log('💾 User address cached successfully');
+
+      return address;
+    } catch (e) {
+      log('⚠️ Error getting user address: $e');
+      // Return cached address if available
+      final cached = cachedUserAddress;
+      if (cached != null && cached.isNotEmpty) {
+        log('📦 Using cached user address on error');
+        return cached;
+      }
+      return null;
+    }
   }
 }
