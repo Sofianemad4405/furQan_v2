@@ -1,30 +1,65 @@
-// part of 'stats_cubit.dart';
+import 'package:furqan/features/stats/data/enums/stats_enums.dart';
+import 'package:furqan/features/stats/data/models/monthly_stats.dart';
+import 'package:furqan/features/stats/data/models/weekly_stats.dart';
+import 'package:furqan/features/home/data/models/today_stats.dart';
+import 'package:furqan/data/local/databases/app_data_base.dart';
 
-// sealed class StatsState extends Equatable {
-//   const StatsState();
+class StatsState {
+  final bool isLoading;
+  final StatsPeriod period;
+  final ChartMetric selectedMetric;
+  final MonthlyStats? monthlyStats;
+  final List<DailyStatPoint> last7Days;
+  final List<WeeklyStatPoint> weeklyStats;
+  final DateTime? selectedDate;
+  final TodayStats? dateStats;
+  final List<AchievementEntry> newAchievements;
+  final String? error;
 
-//   @override
-//   List<Object> get props => [];
-// }
+  const StatsState({
+    required this.isLoading,
+    required this.period,
+    required this.selectedMetric,
+    this.monthlyStats,
+    this.last7Days = const [],
+    this.weeklyStats = const [],
+    this.selectedDate,
+    this.dateStats,
+    this.newAchievements = const [],
+    this.error,
+  });
 
-// final class StatsInitial extends StatsState {}
+  factory StatsState.initial() {
+    return const StatsState(
+      isLoading: false,
+      period: StatsPeriod.monthly,
+      selectedMetric: ChartMetric.ayahsRead,
+    );
+  }
 
-// final class StatsLoading extends StatsState {}
-
-// final class StatsLoaded extends StatsState {
-//   final List<UserAchievement> userAchievements;
-//   final List<Achievement> achievements;
-//   final List<WeeklyProgress> weeklyProgress;
-
-//   const StatsLoaded({
-//     required this.userAchievements,
-//     required this.achievements,
-//     required this.weeklyProgress,
-//   });
-// }
-
-// final class StatsError extends StatsState {
-//   final String error;
-
-//   const StatsError({required this.error});
-// }
+  StatsState copyWith({
+    bool? isLoading,
+    StatsPeriod? period,
+    ChartMetric? selectedMetric,
+    MonthlyStats? monthlyStats,
+    List<DailyStatPoint>? last7Days,
+    List<WeeklyStatPoint>? weeklyStats,
+    DateTime? selectedDate,
+    TodayStats? dateStats,
+    List<AchievementEntry>? newAchievements,
+    String? error,
+  }) {
+    return StatsState(
+      isLoading: isLoading ?? this.isLoading,
+      period: period ?? this.period,
+      selectedMetric: selectedMetric ?? this.selectedMetric,
+      monthlyStats: monthlyStats ?? this.monthlyStats,
+      last7Days: last7Days ?? this.last7Days,
+      weeklyStats: weeklyStats ?? this.weeklyStats,
+      selectedDate: selectedDate ?? this.selectedDate,
+      dateStats: dateStats ?? this.dateStats,
+      newAchievements: newAchievements ?? this.newAchievements,
+      error: error,
+    );
+  }
+}

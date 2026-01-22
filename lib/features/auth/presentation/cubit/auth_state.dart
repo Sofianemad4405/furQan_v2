@@ -69,3 +69,13 @@ final class SignInOtpError extends AuthState {
   final String error;
   const SignInOtpError(this.error);
 }
+
+///delete account
+final class DeleteAccountLoading extends AuthState {}
+
+final class DeleteAccountSuccess extends AuthState {}
+
+final class DeleteAccountError extends AuthState {
+  final String error;
+  const DeleteAccountError(this.error);
+}

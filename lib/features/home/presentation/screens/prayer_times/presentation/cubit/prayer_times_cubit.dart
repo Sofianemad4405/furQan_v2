@@ -1,17 +1,15 @@
 import 'dart:developer';
 import 'package:bloc/bloc.dart';
-import 'package:equatable/equatable.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/entities/prayer_response_entity.dart';
-import 'package:furqan/features/home/presentation/screens/prayer_times/domain/prayer_times_repo_abstract.dart';
-import 'package:furqan/features/stats/data/utils/helpers.dart';
+import 'package:furqan/core/services/unified_prayer_times_repository.dart';
+import 'package:furqan/features/prayer_times/presentation/cubit/prayer_times_cubit.dart';
 import 'package:geolocator/geolocator.dart';
-
-part 'prayer_times_state.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class PrayerTimesCubit extends Cubit<PrayerTimesState> {
   PrayerTimesCubit() : super(PrayerTimesInitial());
 
+  /// Get prayer times using offline calculation (primary method)
   Future<void> getPrayerTimings(
     String date,
     double latitude,
@@ -20,22 +18,38 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
   ) async {
     emit(PrayerTimesLoading());
     try {
-      final prayerTimesRepoAbstract = sl.get<PrayerTimesRepoAbstract>();
-      final response = await prayerTimesRepoAbstract.getPrayerTimings(
-        date,
-        latitude,
-        longitude,
-        method,
+      // Parse date if needed
+      DateTime targetDate;
+      try {
+        final parts = date.split('-');
+        if (parts.length == 3) {
+          targetDate = DateTime(
+            int.parse(parts[2]), // year
+            int.parse(parts[1]), // month
+            int.parse(parts[0]), // day
+          );
+        } else {
+          targetDate = DateTime.now();
+        }
+      } catch (_) {
+        targetDate = DateTime.now();
+      }
+
+      // Use offline calculation
+      final prefs = await SharedPreferences.getInstance();
+      final repository = UnifiedPrayerTimesRepository(prefs);
+
+      final response = await repository.getPrayerTimes(
+        latitude: latitude,
+        longitude: longitude,
+        date: targetDate,
       );
+
+      log('✅ Prayer times loaded successfully (offline)');
       emit(PrayerTimesLoaded(prayerResponseEntity: response));
     } catch (e) {
       log('🔴 Error getting prayer timings: $e');
-      String errorMessage = 'errors_general';
-      if (e.toString().contains('SocketException') ||
-          e.toString().contains('network_error')) {
-        errorMessage = 'errors_network';
-      }
-      emit(PrayerTimesError(error: errorMessage));
+      emit(const PrayerTimesError(error: 'errors_general'));
     }
   }
 
@@ -44,24 +58,22 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
   ) async {
     emit(PrayerTimesLoading());
     try {
-      final prayerTimesRepoAbstract = sl.get<PrayerTimesRepoAbstract>();
-      final response = await prayerTimesRepoAbstract.getPrayerTimings(
-        formattedDate(),
-        userPosition?.latitude ?? 30.5727787,
-        userPosition?.longitude ?? 31.582086,
-        2,
+      final prefs = await SharedPreferences.getInstance();
+      final repository = UnifiedPrayerTimesRepository(prefs);
+
+      final response = await repository.getPrayerTimes(
+        latitude: userPosition?.latitude ?? 30.5727787,
+        longitude: userPosition?.longitude ?? 31.582086,
+        date: DateTime.now(),
       );
+
+      log('✅ Prayer response entity loaded (offline)');
       emit(PrayerTimesLoaded(prayerResponseEntity: response));
       return response;
     } catch (e) {
       log('🔴 Error getting prayer response entity: $e');
-      String errorMessage = 'errors_general';
-      if (e.toString().contains('SocketException') ||
-          e.toString().contains('network_error')) {
-        errorMessage = 'errors_network';
-      }
-      emit(PrayerTimesError(error: errorMessage));
-      throw Exception(errorMessage);
+      emit(const PrayerTimesError(error: 'errors_general'));
+      throw Exception('errors_general');
     }
   }
 }

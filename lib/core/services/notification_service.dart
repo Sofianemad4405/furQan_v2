@@ -1,5 +1,6 @@
 import 'dart:developer';
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz_data;
@@ -48,6 +49,10 @@ class NotificationService {
 
     // Initialize timezone data
     tz_data.initializeTimeZones();
+    
+    // Set local timezone based on device offset
+    // This is a fallback since we don't have flutter_native_timezone
+    _setLocalTimezone();
 
     // Android initialization settings
     const androidSettings = AndroidInitializationSettings(
@@ -108,6 +113,49 @@ class NotificationService {
     await androidPlugin?.createNotificationChannel(challengeChannel);
   }
 
+  /// Set local timezone based on device's current offset
+  void _setLocalTimezone() {
+    try {
+      final now = DateTime.now();
+      final offset = now.timeZoneOffset;
+      
+      // Find a timezone that matches the device's offset
+      // Priority: common timezones first
+      final possibleTimezones = [
+        'Africa/Cairo',      // UTC+2/+3
+        'Asia/Riyadh',       // UTC+3
+        'Asia/Dubai',        // UTC+4
+        'Asia/Karachi',      // UTC+5
+        'Asia/Kolkata',      // UTC+5:30
+        'Asia/Jakarta',      // UTC+7
+        'Asia/Kuala_Lumpur', // UTC+8
+        'Europe/London',     // UTC+0/+1
+        'America/New_York',  // UTC-5/-4
+        'America/Los_Angeles', // UTC-8/-7
+      ];
+      
+      for (final tzName in possibleTimezones) {
+        try {
+          final location = tz.getLocation(tzName);
+          final tzNow = tz.TZDateTime.now(location);
+          if (tzNow.timeZoneOffset == offset) {
+            tz.setLocalLocation(location);
+            log('🌍 Timezone set to: $tzName (offset: $offset)');
+            return;
+          }
+        } catch (_) {
+          // Timezone not found, continue
+        }
+      }
+      
+      // Fallback: use device offset to create a fixed offset timezone
+      // Default to UTC if no match found
+      log('⚠️ No matching timezone found for offset: $offset. Using device local time.');
+    } catch (e) {
+      log('❌ Error setting timezone: $e');
+    }
+  }
+
   /// Handle notification tap
   void _onNotificationTap(NotificationResponse response) {
     log('Notification tapped: ${response.payload}');
@@ -124,12 +172,23 @@ class NotificationService {
           ?.requestPermissions(alert: true, badge: true, sound: true);
       return result ?? false;
     } else if (Platform.isAndroid) {
-      final result = await _notifications
+      final androidPlugin = _notifications
           .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin
-          >()
+          >();
+      
+      // Request notification permission (Android 13+)
+      final notificationResult = await androidPlugin
           ?.requestNotificationsPermission();
-      return result ?? true;
+      
+      // Request exact alarm permission (Android 12+)
+      // This is needed for scheduled notifications to fire at exact times
+      final exactAlarmResult = await androidPlugin
+          ?.requestExactAlarmsPermission();
+      
+      log('📱 Notification permission: $notificationResult, Exact alarm: $exactAlarmResult');
+      
+      return (notificationResult ?? true) && (exactAlarmResult ?? true);
     }
     return true;
   }
@@ -205,6 +264,61 @@ class NotificationService {
     log('✅ Prayer notifications scheduled');
   }
 
+  /// Get the localized notification message for a specific prayer
+  Map<String, String> _getPrayerNotificationMessage(
+    String prayerKey,
+    bool isArabic,
+  ) {
+    final messages = {
+      'fajr': {
+        'ar_title': 'صلاة الفجر 🌅',
+        'ar_body': 'الفجر نور لبدايتك، قوم صلّي وابدأ يومك مع ربنا 🤍',
+        'en_title': 'Fajr Prayer 🌅',
+        'en_body': 'Fajr is the light of your beginning. Rise and pray.',
+      },
+      'dhuhr': {
+        'ar_title': 'صلاة الظهر ☀️',
+        'ar_body': 'خذ استراحة من الدنيا وارجع لربك، حان وقت صلاة الظهر 🙏',
+        'en_title': 'Dhuhr Prayer ☀️',
+        'en_body': 'Take a break from the world and return to your Lord.',
+      },
+      'asr': {
+        'ar_title': 'صلاة العصر 🌤️',
+        'ar_body': 'لا تخلي العصر يفوتك، صلاتك نور في يومك 💫',
+        'en_title': 'Asr Prayer 🌤️',
+        'en_body': "Don't miss Asr, your prayer is light in your day.",
+      },
+      'maghrib': {
+        'ar_title': 'صلاة المغرب 🌅',
+        'ar_body': 'الشمس غربت والرحمة نزلت، حان وقت المغرب 🌙',
+        'en_title': 'Maghrib Prayer 🌅',
+        'en_body': 'The sun has set and mercy has descended. Time for Maghrib.',
+      },
+      'isha': {
+        'ar_title': 'صلاة العشاء 🌙',
+        'ar_body': 'اختم يومك بصلاة العشاء وتوكل على الله 🤲',
+        'en_title': 'Isha Prayer 🌙',
+        'en_body': 'End your day with Isha prayer and trust in Allah.',
+      },
+    };
+
+    final prayerMessages = messages[prayerKey.toLowerCase()] ??
+        {
+          'ar_title': 'حان وقت الصلاة',
+          'ar_body': 'حان الآن وقت الصلاة',
+          'en_title': 'Prayer Time',
+          'en_body': "It's time for prayer",
+        };
+
+    return {
+      'title': isArabic
+          ? prayerMessages['ar_title']!
+          : prayerMessages['en_title']!,
+      'body':
+          isArabic ? prayerMessages['ar_body']! : prayerMessages['en_body']!,
+    };
+  }
+
   /// Schedule a single prayer notification
   Future<void> _schedulePrayerNotification({
     required int id,
@@ -230,15 +344,13 @@ class NotificationService {
         scheduledDate = scheduledDate.add(const Duration(days: 1));
       }
 
-      final title = isArabic ? 'حان وقت الصلاة' : 'Prayer Time';
-      final body = isArabic
-          ? 'حان الآن وقت صلاة $prayerName'
-          : 'It\'s time for $prayerName prayer';
+      // Get localized notification message
+      final message = _getPrayerNotificationMessage(prayerName, isArabic);
 
       await _scheduleNotification(
         id: id,
-        title: title,
-        body: body,
+        title: message['title']!,
+        body: message['body']!,
         scheduledDate: scheduledDate,
         channelId: _prayerChannelId,
         payload: 'prayer_$prayerName',

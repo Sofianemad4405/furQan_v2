@@ -2,9 +2,9 @@ import 'dart:developer';
 import 'dart:math' as math;
 import 'package:drift/drift.dart';
 import 'package:furqan/core/constants/challenges.dart';
-import 'package:furqan/core/dumb/home/data/models/daily_challenge_view.dart';
-import 'package:furqan/core/dumb/home/data/models/user_daily_progress.dart';
-import 'package:furqan/core/dumb/home/data/repo/home_repo_abstract.dart';
+import 'package:furqan/features/home/data/models/daily_challenge_view.dart';
+import 'package:furqan/features/home/data/models/user_daily_progress.dart';
+import 'package:furqan/features/home/data/repo/home_repo_abstract.dart';
 import '../databases/app_data_base.dart';
 import '../databases/daos/user_daily_progress_dao.dart';
 import '../databases/daos/user_daily_challenges_dao.dart';
@@ -95,29 +95,32 @@ class LocalHomeRepository implements HomeRepository {
               e.day.month != today.month ||
               e.day.day != today.day,
         );
+    
+    // Check if we have too many challenges (old bug created 6 instead of 3)
+    final hasTooMany = existing.length > 3;
 
-    if (hasOldIds || hasStaleData) {
+    if (hasOldIds || hasStaleData || hasTooMany) {
       log(
-        '🧹 Clearing old/stale challenges for user $_userId (hasOldIds: $hasOldIds, hasStale: $hasStaleData)',
+        '🧹 Clearing challenges for user $_userId (hasOldIds: $hasOldIds, hasStale: $hasStaleData, hasTooMany: $hasTooMany, count: ${existing.length})',
       );
-      await _challengesDao.deleteAllUserChallenges(_userId);
-    } else if (existing.length >= 6) {
-      // We already have 6 challenges for today
+      await _challengesDao.deleteTodayChallenges(_userId);
+    } else if (existing.length == 3) {
+      // We already have exactly 3 challenges for today - don't regenerate
       return;
-    } else if (existing.isNotEmpty && existing.length < 6) {
+    } else if (existing.isNotEmpty && existing.length < 3) {
       // Clear incomplete set and regenerate
       log('🧹 Clearing incomplete challenge set for user $_userId');
       await _challengesDao.deleteTodayChallenges(_userId);
     }
 
-    // Pick 6 random challenges from templates
+    // Pick 3 random challenges from templates
     final random = math.Random();
     final templates = List<Map<String, dynamic>>.from(
       kDailyChallengesTemplates,
     );
     templates.shuffle(random);
 
-    final selectedTemplates = templates.take(6).toList();
+    final selectedTemplates = templates.take(3).toList();
 
     final List<UserDailyChallengesTableCompanion> companions = selectedTemplates
         .map((t) {
@@ -133,6 +136,7 @@ class LocalHomeRepository implements HomeRepository {
             type: t['type'] ?? 'generic',
             target: t['target'] ?? 1,
             reward: Value(t['reward'] ?? 50),
+            progress: const Value(0), // Explicitly set progress to 0
           );
         })
         .toList();
@@ -147,6 +151,11 @@ class LocalHomeRepository implements HomeRepository {
       ayahsRead: entry.ayahsRead,
       surahsReadIds: entry.surahsReadIds,
       surahsListenedIds: entry.surahsListenedIds,
+      surahsListened: Map<String, List<int>>.from(
+        (entry.surahsListened as Map<String, dynamic>?)?.map(
+          (key, value) => MapEntry(key, List<int>.from(value as List)),
+        ) ?? {},
+      ),
       duasAndAzkar: entry.duasAndAzkar,
       ahadithRead: entry.ahadithRead,
       readingTime: entry.readingTime,

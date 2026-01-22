@@ -4,7 +4,7 @@ import 'package:gap/gap.dart';
 import '../../domain/models/tafsir_models.dart';
 import 'tafsir_audio_list_page.dart';
 
-class TafsirSurahSelectionSheet extends StatelessWidget {
+class TafsirSurahSelectionSheet extends StatefulWidget {
   final TafsirCollection collection;
   final List<GroupedSurahTafsir> groupedSurahs;
 
@@ -13,6 +13,44 @@ class TafsirSurahSelectionSheet extends StatelessWidget {
     required this.collection,
     required this.groupedSurahs,
   });
+
+  @override
+  State<TafsirSurahSelectionSheet> createState() => _TafsirSurahSelectionSheetState();
+}
+
+class _TafsirSurahSelectionSheetState extends State<TafsirSurahSelectionSheet> {
+  final TextEditingController _searchController = TextEditingController();
+  List<GroupedSurahTafsir> _filteredSurahs = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _filteredSurahs = widget.groupedSurahs;
+    _searchController.addListener(_onSearchChanged);
+  }
+
+  @override
+  void dispose() {
+    _searchController.removeListener(_onSearchChanged);
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _onSearchChanged() {
+    final query = _searchController.text.toLowerCase().trim();
+    setState(() {
+      if (query.isEmpty) {
+        _filteredSurahs = widget.groupedSurahs;
+      } else {
+        _filteredSurahs = widget.groupedSurahs.where((surah) {
+          final nameMatch = surah.suraName.toLowerCase().contains(query);
+          final arabicMatch = surah.suraNameArabic.contains(query);
+          final numberMatch = surah.suraId.toString() == query;
+          return nameMatch || arabicMatch || numberMatch;
+        }).toList();
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -57,21 +95,83 @@ class TafsirSurahSelectionSheet extends StatelessWidget {
             ),
           ),
           const Gap(16),
-          Expanded(
-            child: GridView.builder(
-              padding: const EdgeInsets.all(24),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 16,
-                mainAxisSpacing: 16,
-                childAspectRatio: 1.1,
+          // Search field
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: TextField(
+              controller: _searchController,
+              decoration: InputDecoration(
+                hintText: 'search_surah'.tr(),
+                prefixIcon: Icon(
+                  Icons.search_rounded,
+                  color: isDark ? Colors.white54 : Colors.black45,
+                ),
+                suffixIcon: _searchController.text.isNotEmpty
+                    ? IconButton(
+                        onPressed: () {
+                          _searchController.clear();
+                        },
+                        icon: Icon(
+                          Icons.clear_rounded,
+                          color: isDark ? Colors.white54 : Colors.black45,
+                        ),
+                      )
+                    : null,
+                filled: true,
+                fillColor: isDark
+                    ? Colors.white.withValues(alpha: 0.05)
+                    : Colors.black.withValues(alpha: 0.03),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide.none,
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
               ),
-              itemCount: groupedSurahs.length,
-              itemBuilder: (context, index) {
-                final item = groupedSurahs[index];
-                return _buildSurahCard(context, item, isDark);
-              },
+              style: TextStyle(
+                color: isDark ? Colors.white : Colors.black87,
+              ),
             ),
+          ),
+          const Gap(16),
+          Expanded(
+            child: _filteredSurahs.isEmpty
+                ? Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.search_off_rounded,
+                          size: 64,
+                          color: isDark ? Colors.white24 : Colors.black26,
+                        ),
+                        const Gap(16),
+                        Text(
+                          'search_no_results'.tr(),
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: isDark ? Colors.white54 : Colors.black54,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : GridView.builder(
+                    padding: const EdgeInsets.all(24),
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 16,
+                      mainAxisSpacing: 16,
+                      childAspectRatio: 1.1,
+                    ),
+                    itemCount: _filteredSurahs.length,
+                    itemBuilder: (context, index) {
+                      final item = _filteredSurahs[index];
+                      return _buildSurahCard(context, item, isDark);
+                    },
+                  ),
           ),
         ],
       ),

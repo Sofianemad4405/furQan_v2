@@ -9,6 +9,7 @@ import 'package:furqan/features/hadith/data/models/hadith_model.dart';
 import 'package:furqan/features/hadith/presentation/cubit/ahadith_cubit.dart';
 import 'package:furqan/features/hadith/presentation/cubit/ahadith_state.dart';
 import 'package:furqan/features/hadith/presentation/widgets/ahadith_theme.dart';
+import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 
 /// Screen displaying hadiths for a chapter
 class AhadithListScreen extends StatefulWidget {
@@ -234,6 +235,7 @@ class _HadithCard extends StatefulWidget {
 
 class _HadithCardState extends State<_HadithCard> {
   bool _showTranslation = false;
+  bool _isMarkedAsRead = false;
 
   void _copyHadith() {
     final text =
@@ -310,6 +312,40 @@ ${widget.hadith.textEn ?? ''}
                   ),
                 ),
                 const Spacer(),
+                // Mark as read button
+                GestureDetector(
+                  onTap: () {
+                    if (!_isMarkedAsRead) {
+                      setState(() => _isMarkedAsRead = true);
+                      context.read<UserProgressCubit>().recordHadithRead();
+                    }
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: _isMarkedAsRead
+                          ? AhadithTheme.primary
+                          : widget.isDark
+                              ? Colors.white.withValues(alpha: 0.1)
+                              : Colors.grey.shade200,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(
+                      _isMarkedAsRead
+                          ? Icons.check_rounded
+                          : Icons.check_circle_outline_rounded,
+                      size: 16,
+                      color: _isMarkedAsRead
+                          ? Colors.white
+                          : widget.isDark
+                              ? Colors.white
+                              : Colors.black87,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
                 // Copy button
                 GestureDetector(
                   onTap: _copyHadith,
@@ -371,7 +407,7 @@ ${widget.hadith.textEn ?? ''}
                       _showTranslation
                           ? 'ahadith_hide_translation'.tr()
                           : 'ahadith_show_translation'.tr(),
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: AhadithTheme.primary,

@@ -1,8 +1,8 @@
 import 'dart:developer';
-import 'package:furqan/core/dumb/stats/data/models/monthly_stats.dart';
-import 'package:furqan/core/dumb/stats/data/models/weekly_stats.dart';
-import 'package:furqan/core/dumb/stats/domain/repo/stats_repo.dart';
-import 'package:furqan/features/home/presentation/models/today_stats.dart';
+import 'package:furqan/features/stats/data/models/monthly_stats.dart';
+import 'package:furqan/features/stats/data/models/weekly_stats.dart';
+import 'package:furqan/features/stats/domain/repo/stats_repo.dart';
+import 'package:furqan/features/home/data/models/today_stats.dart';
 import '../databases/app_data_base.dart';
 import '../databases/daos/user_progress_dao.dart';
 import '../databases/daos/user_daily_progress_dao.dart';
@@ -54,6 +54,7 @@ class LocalStatsRepository implements StatsRepository {
         duasRecited: progress.duasAndAzkar,
         azkarDone: progress.duasAndAzkar,
         listeningMinutes: progress.listeningMinutes.toInt(),
+        ahadithRead: progress.ahadithRead,
         surahsCompletedIds: monthlySurahsIds.toList(),
         challengesCompletedIds: monthlyChallengesIds.toList(),
       );

@@ -1,4 +1,4 @@
-import 'package:furqan/core/dumb/reading/data/data_source/local/reading_local_data_source.dart';
+import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source.dart';
 import '../../domain/models/tafsir_models.dart';
 import '../../domain/repositories/tafsir_repository.dart';
 import '../datasources/tafsir_local_data_source.dart';
