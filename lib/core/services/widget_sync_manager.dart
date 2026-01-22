@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/services/widget_sync_service.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_state.dart';
-import 'package:furqan/features/home/presentation/screens/prayer_times/presentation/cubit/prayer_times_cubit.dart';
+import 'package:furqan/features/prayer_times/presentation/cubit/prayer_times_cubit.dart';
 
 class WidgetSyncManager {
   static StreamSubscription? _progressSub;

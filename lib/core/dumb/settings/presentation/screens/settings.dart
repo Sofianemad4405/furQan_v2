@@ -1,0 +1,1478 @@
+import 'dart:developer';
+import 'dart:io';
+
+import 'package:easy_localization/easy_localization.dart';
+import 'package:furqan/core/utils/responsive_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/features/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
+import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source.dart';
+import 'package:furqan/features/reading/data/data_source/remote/liked_ayahs_remote_data_source.dart';
+import 'package:furqan/features/reading/domain/repo/reading_repo.dart';
+import 'package:furqan/features/settings/data/models/liked_ayah_display.dart';
+import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_cubit.dart';
+import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_state.dart';
+import 'package:furqan/features/settings/presentation/screens/edit_profile_view.dart';
+import 'package:furqan/features/settings/presentation/widgets/downloaded_ayah_card.dart';
+import 'package:furqan/features/settings/presentation/widgets/islamic_ayah_card.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:furqan/core/utils/localization_utils.dart';
+
+import 'package:furqan/features/settings/presentation/widgets/mini_stat.dart';
+import 'package:furqan/features/settings/presentation/widgets/tab_button.dart';
+import 'package:furqan/features/settings/presentation/widgets/section_title.dart';
+import 'package:furqan/features/settings/presentation/widgets/switch_row.dart';
+import 'package:furqan/features/settings/presentation/widgets/settings_divider.dart';
+import 'package:furqan/features/settings/presentation/widgets/quick_action_btn.dart';
+import 'package:furqan/features/settings/presentation/widgets/dialogs/feedback_dialog.dart';
+import 'package:furqan/features/settings/presentation/widgets/dialogs/rate_dialog.dart';
+// Commented out: About FurQan dialog import
+// import 'package:furqan/core/dumb/settings/presentation/widgets/dialogs/about_dialog.dart'
+//     as settings_dialogs;
+import 'package:furqan/features/settings/presentation/widgets/dialogs/privacy_dialog.dart';
+import 'package:furqan/features/settings/presentation/widgets/dialogs/delete_account_dialog.dart';
+import 'package:furqan/core/services/prefs.dart';
+import 'package:furqan/core/themes/cubit/theme_cubit.dart';
+import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
+import 'package:furqan/core/user_progress/presentation/cubit/user_progress_state.dart';
+import 'package:get/get_navigation/src/routes/default_route.dart';
+
+class SettingsScreen extends StatefulWidget {
+  final VoidCallback toggleTheme;
+  final String fontSize;
+  final Function(String) onFontSizeChanged;
+
+  const SettingsScreen({
+    super.key,
+    required this.toggleTheme,
+    required this.fontSize,
+    required this.onFontSizeChanged,
+  });
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  // Navigation State
+  String _activeTab = 'general'; // 'general', 'liked', or 'downloaded'
+
+  String? userName;
+  String? userPhoto;
+  String? userEmail;
+  String? userBio;
+  Map<String, String> reciters = {};
+  final AudioPlayer _audioPlayer = AudioPlayer();
+
+  // Liked Ayahs Data
+  List<LikedAyahDisplay> _likedAyahs = [];
+  bool _isLoadingLikedAyahs = false;
+  final GlobalKey<AnimatedListState> _likedAyahsListKey =
+      GlobalKey<AnimatedListState>();
+
+  // Downloaded Verses Data
+  List<LikedAyahDisplay> _downloadedVerses = [];
+  bool _isLoadingDownloaded = false;
+
+  Future<void> _getUserData() async {
+    final prefs = sl<Prefs>();
+    final nameEn = prefs.nameEn;
+    final nameAr = prefs.nameAr;
+    final photo = prefs.photo;
+    final email = prefs.email;
+    final bio = prefs.bio;
+
+    // Determine which name to use based on locale
+    final locale = Intl.getCurrentLocale();
+    final isArabic = locale.startsWith('ar');
+
+    // Use Arabic name if in Arabic locale and it exists, otherwise use English name
+    String? displayName;
+    if (isArabic && nameAr != null && nameAr.isNotEmpty) {
+      displayName = nameAr;
+    } else if (nameEn != null && nameEn.isNotEmpty) {
+      displayName = nameEn;
+    } else if (nameAr != null && nameAr.isNotEmpty) {
+      displayName = nameAr;
+    } else {
+      displayName = prefs.name; // Fallback to old name if exists
+    }
+
+    if (mounted) {
+      setState(() {
+        userName = displayName;
+        userPhoto = photo;
+        userEmail = email;
+        userBio = bio;
+      });
+    }
+  }
+
+  Future<void> _refreshData() async {
+    await _getUserData();
+    await _loadLikedAyahs();
+    await _loadDownloadedVerses();
+    if (mounted) {
+      context.read<SettingsCubit>().loadSettings();
+    }
+  }
+
+  Future<void> _loadLikedAyahs() async {
+    if (_isLoadingLikedAyahs) return;
+
+    setState(() {
+      _isLoadingLikedAyahs = true;
+    });
+
+    try {
+      final likedAyahsDataSource = sl<LikedAyahsRemoteDataSource>();
+      final readingLocalDataSource = sl<ReadingLocalDataSource>();
+
+      // Get the liked ayahs map: {"1": [1, 5, 10], "2": [3, 7]}
+      final likedMap = await likedAyahsDataSource.getLikedAyahs();
+
+      final List<LikedAyahDisplay> displayList = [];
+
+      // For each surah with liked ayahs
+      for (final entry in likedMap.entries) {
+        final surahIndex = entry.key;
+        final verseNumbers = entry.value;
+
+        if (verseNumbers.isEmpty) continue;
+
+        try {
+          // Get the surah data
+          final surah = await readingLocalDataSource.getSurah(surahIndex);
+
+          // For each liked verse in this surah
+          for (final verseNumber in verseNumbers) {
+            // Find the verse in the surah
+            final verse = surah.verses.firstWhere(
+              (v) => v.verseNumber == verseNumber,
+              orElse: () => surah.verses.first,
+            );
+
+            // Get surah meta forname
+            final allMeta = await readingLocalDataSource.getAllSurahMeta();
+            final surahMeta = allMeta.firstWhere(
+              (m) => int.parse(m.index) == int.parse(surahIndex),
+              orElse: () => allMeta.first,
+            );
+
+            displayList.add(
+              LikedAyahDisplay(
+                surahIndex: surahIndex,
+                surahName: surahMeta.titleEn,
+                surahNameAr: surahMeta.titleAr,
+                verseNumber: verseNumber,
+                text: verse.text,
+                translation: verse.translation,
+              ),
+            );
+          }
+        } catch (e) {
+          log('Error loading surah $surahIndex: $e');
+        }
+      }
+
+      // Sort by surah index, then by verse number
+      displayList.sort((a, b) {
+        final surahCompare = int.parse(
+          a.surahIndex,
+        ).compareTo(int.parse(b.surahIndex));
+        if (surahCompare != 0) return surahCompare;
+        return a.verseNumber.compareTo(b.verseNumber);
+      });
+
+      setState(() {
+        _likedAyahs = displayList;
+        _isLoadingLikedAyahs = false;
+      });
+    } catch (e) {
+      log('Error loading liked ayahs: $e');
+      setState(() {
+        _isLoadingLikedAyahs = false;
+      });
+    }
+  }
+
+  Future<void> _loadDownloadedVerses() async {
+    if (_isLoadingDownloaded) return;
+
+    setState(() {
+      _isLoadingDownloaded = true;
+    });
+
+    try {
+      final cacheDataSource = sl<ReadingCacheDataSource>();
+      final readingLocalDataSource = sl<ReadingLocalDataSource>();
+
+      final cachedVerses = await cacheDataSource.listCachedVerses();
+      final List<LikedAyahDisplay> displayList = [];
+
+      for (final item in cachedVerses) {
+        try {
+          final surah = await readingLocalDataSource.getSurah(item.surahIndex);
+          final verse = surah.verses.firstWhere(
+            (v) => v.verseNumber == item.verseNumber,
+            orElse: () => surah.verses.first,
+          );
+
+          final allMeta = await readingLocalDataSource.getAllSurahMeta();
+          final surahMeta = allMeta.firstWhere(
+            (m) => int.parse(m.index) == int.parse(item.surahIndex),
+            orElse: () => allMeta.first,
+          );
+
+          displayList.add(
+            LikedAyahDisplay(
+              surahIndex: item.surahIndex,
+              surahName: surahMeta.titleEn,
+              surahNameAr: surahMeta.titleAr,
+              verseNumber: item.verseNumber,
+              text: verse.text,
+              translation: verse.translation,
+              reciterId: item.reciterId,
+            ),
+          );
+        } catch (e) {
+          log('Error loading cached verse: $e');
+        }
+      }
+
+      // Sort by surah index, then by verse number
+      displayList.sort((a, b) {
+        final surahCompare = int.parse(
+          a.surahIndex,
+        ).compareTo(int.parse(b.surahIndex));
+        if (surahCompare != 0) return surahCompare;
+        return a.verseNumber.compareTo(b.verseNumber);
+      });
+
+      setState(() {
+        _downloadedVerses = displayList;
+        _isLoadingDownloaded = false;
+      });
+    } catch (e) {
+      log('Error listing cached verses: $e');
+      setState(() {
+        _isLoadingDownloaded = false;
+      });
+    }
+  }
+
+  Future<void> _unlikeAyah(LikedAyahDisplay ayah) async {
+    try {
+      final likedAyahsDataSource = sl<LikedAyahsRemoteDataSource>();
+      await likedAyahsDataSource.toggleAyahLike(
+        surahIndex: ayah.surahIndex,
+        verseNumber: ayah.verseNumber,
+      );
+
+      // Find the index of the ayah to remove
+      final index = _likedAyahs.indexWhere(
+        (a) =>
+            a.surahIndex == ayah.surahIndex &&
+            a.verseNumber == ayah.verseNumber,
+      );
+
+      if (index != -1) {
+        // Remove with animation
+        final removedAyah = _likedAyahs[index];
+        _likedAyahs.removeAt(index);
+
+        _likedAyahsListKey.currentState?.removeItem(index, (
+          context,
+          animation,
+        ) {
+          return _buildAnimatedAyahCard(removedAyah, animation);
+        }, duration: const Duration(milliseconds: 400));
+      }
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('settings_ayah_unliked'.tr()),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: const Color(0xFF6366F1),
+          ),
+        );
+      }
+    } catch (e) {
+      log('Error unliking ayah: $e');
+    }
+  }
+
+  Future<void> _removeDownloadedVerse(LikedAyahDisplay ayah) async {
+    try {
+      await sl<ReadingRepository>().removeVerseAudio(
+        ayah.surahIndex,
+        ayah.verseNumber,
+        reciterId: ayah.reciterId,
+      );
+
+      setState(() {
+        _downloadedVerses.removeWhere(
+          (v) =>
+              v.surahIndex == ayah.surahIndex &&
+              v.verseNumber == ayah.verseNumber &&
+              v.reciterId == ayah.reciterId,
+        );
+      });
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('settings_ayah_removed_download'.tr()),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: const Color(0xFF10B981),
+          ),
+        );
+      }
+    } catch (e) {
+      log('Error removing downloaded verse: $e');
+    }
+  }
+
+  Future<void> _removeAllDownloadedVerses() async {
+    if (_downloadedVerses.isEmpty) return;
+
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
+        title: Text(
+          'settings_remove_all_downloads_title'.tr(),
+          style: TextStyle(
+            color: isDark ? Colors.white : Colors.black,
+            fontFamily: context.locale.languageCode == 'ar'
+                ? 'IBM Plex Sans Arabic'
+                : null,
+          ),
+        ),
+        content: Text(
+          'settings_remove_all_downloads_message'.tr(),
+          style: TextStyle(
+            color: isDark ? Colors.blueGrey[200] : Colors.black87,
+            fontFamily: context.locale.languageCode == 'ar'
+                ? 'IBM Plex Sans Arabic'
+                : null,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(
+              'common_cancel'.tr(),
+              style: TextStyle(
+                fontFamily: context.locale.languageCode == 'ar'
+                    ? 'IBM Plex Sans Arabic'
+                    : null,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              'settings_remove_all'.tr(),
+              style: TextStyle(
+                color: Colors.red,
+                fontFamily: context.locale.languageCode == 'ar'
+                    ? 'IBM Plex Sans Arabic'
+                    : null,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    try {
+      for (final ayah in List.from(_downloadedVerses)) {
+        await sl<ReadingRepository>().removeVerseAudio(
+          ayah.surahIndex,
+          ayah.verseNumber,
+          reciterId: ayah.reciterId,
+        );
+      }
+
+      setState(() {
+        _downloadedVerses.clear();
+      });
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('settings_all_downloads_removed'.tr()),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: const Color(0xFF10B981),
+          ),
+        );
+      }
+    } catch (e) {
+      log('Error removing all downloaded verses: $e');
+    }
+  }
+
+  Future<void> _removeAllLikedAyahs() async {
+    if (_likedAyahs.isEmpty) return;
+
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
+        title: Text(
+          'settings_remove_all_liked_title'.tr(),
+          style: TextStyle(
+            color: isDark ? Colors.white : Colors.black,
+            fontFamily: context.locale.languageCode == 'ar'
+                ? 'IBM Plex Sans Arabic'
+                : null,
+          ),
+        ),
+        content: Text(
+          'settings_remove_all_liked_message'.tr(),
+          style: TextStyle(
+            color: isDark ? Colors.blueGrey[200] : Colors.black87,
+            fontFamily: context.locale.languageCode == 'ar'
+                ? 'IBM Plex Sans Arabic'
+                : null,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(
+              'common_cancel'.tr(),
+              style: TextStyle(
+                fontFamily: context.locale.languageCode == 'ar'
+                    ? 'IBM Plex Sans Arabic'
+                    : null,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              'settings_remove_all'.tr(),
+              style: TextStyle(
+                color: Colors.red,
+                fontFamily: context.locale.languageCode == 'ar'
+                    ? 'IBM Plex Sans Arabic'
+                    : null,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    try {
+      final likedAyahsDataSource = sl<LikedAyahsRemoteDataSource>();
+      for (final ayah in List.from(_likedAyahs)) {
+        await likedAyahsDataSource.toggleAyahLike(
+          surahIndex: ayah.surahIndex,
+          verseNumber: ayah.verseNumber,
+        );
+      }
+
+      setState(() {
+        _likedAyahs.clear();
+      });
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('settings_all_liked_removed'.tr()),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: const Color(0xFF6366F1),
+          ),
+        );
+      }
+    } catch (e) {
+      log('Error removing all liked ayahs: $e');
+    }
+  }
+
+  Widget _buildAnimatedAyahCard(
+    LikedAyahDisplay ayah,
+    Animation<double> animation,
+  ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return SlideTransition(
+      position: Tween<Offset>(
+        begin: Offset.zero,
+        end: const Offset(-1.0, 0.0),
+      ).animate(CurvedAnimation(parent: animation, curve: Curves.easeInOut)),
+      child: FadeTransition(
+        opacity: animation,
+        child: SizeTransition(
+          sizeFactor: animation,
+          child: IslamicAyahCard(
+            ayah: ayah,
+            isDark: isDark,
+            onToggleExpand: () {},
+            onUnlike: () {},
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _navigateToProfileEdit(
+    bool isDark,
+    Color textColor,
+    Color subTextColor,
+    Color cardColor,
+    Color borderColor,
+  ) async {
+    final userState = context.read<UserProgressCubit>().state;
+    String? name = userName;
+    String? email = userEmail;
+    String? bio = userBio;
+    String? photo = userPhoto;
+    int streak = 0;
+    int ayahs = 0;
+    int surahs = 0;
+
+    // Use stored values or progress values if available
+    if (userState.progress != null) {
+      streak = userState.progress!.bestStreak;
+      ayahs = userState.progress!.totalAyahsRead;
+      surahs = userState.progress!.totalSurahsRead;
+    }
+
+    await Navigator.of(context).push(
+      GetPageRoute(
+        page: () => EditProfileView(
+          isDark: isDark,
+          textColor: textColor,
+          subTextColor: subTextColor,
+          cardColor: cardColor,
+          borderColor: borderColor,
+          onCancel: () {},
+          onSave: () {},
+          userPhoto: photo,
+          userName: name,
+          userEmail: email,
+          userBio: bio,
+          streak: streak,
+          ayahs: ayahs,
+          surahs: surahs,
+        ),
+      ),
+    );
+
+    // Refresh user data when returning from edit profile
+    await _getUserData();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _getUserData();
+    _loadLikedAyahs();
+    _loadDownloadedVerses();
+  }
+
+  @override
+  void dispose() {
+    _audioPlayer.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final responsive = Responsive(context);
+    // Determine colors based on theme passed from parent
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final subTextColor =
+        (isDark ? Colors.blueGrey[400] : Colors.blueGrey[500]) ??
+        Colors.blueGrey;
+    final cardColor = isDark
+        ? const Color(0xFF0F172A).withValues(alpha: 0.5)
+        : Colors.white;
+    final borderColor = isDark
+        ? Colors.white.withValues(alpha: 0.05)
+        : Colors.black.withValues(alpha: 0.05);
+
+    final isArabic = context.locale.languageCode == 'ar';
+
+    return Scaffold(
+      extendBody: true,
+      backgroundColor: Colors.transparent,
+      body: Padding(
+        padding: EdgeInsets.symmetric(horizontal: responsive.sp(24)),
+        child: _activeTab == 'general'
+            ? _buildGeneralTab(
+                isDark,
+                textColor,
+                subTextColor,
+                cardColor,
+                borderColor,
+                isArabic,
+              )
+            : _activeTab == 'liked'
+            ? _buildLikedTab(
+                isDark,
+                textColor,
+                subTextColor,
+                cardColor,
+                borderColor,
+                isArabic,
+              )
+            : _buildDownloadedTab(
+                isDark,
+                textColor,
+                subTextColor,
+                cardColor,
+                borderColor,
+                isArabic,
+              ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(
+    bool isDark,
+    Color textColor,
+    bool isArabic,
+    Responsive responsive,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(height: responsive.sp(24)),
+        // Title
+        Text(
+          'settings_title'.tr(),
+          style: TextStyle(
+            fontSize: responsive.fontSize(28),
+            fontWeight: FontWeight.bold,
+            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+            color: textColor,
+          ),
+        ),
+        SizedBox(height: responsive.sp(24)),
+
+        // Custom Tab Bar
+        Container(
+          padding: EdgeInsets.all(responsive.sp(4)),
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF1E293B) : Colors.grey[200],
+            borderRadius: BorderRadius.circular(responsive.radius(16)),
+          ),
+          child: Row(
+            children: [
+              TabButton(
+                label: 'settings_tabs_general'.tr(),
+                isActive: _activeTab == 'general',
+                isDark: isDark,
+                onTap: () => setState(() => _activeTab = 'general'),
+              ),
+              TabButton(
+                label: 'settings_tabs_liked'.tr(),
+                isActive: _activeTab == 'liked',
+                isDark: isDark,
+                onTap: () => setState(() => _activeTab = 'liked'),
+              ),
+              TabButton(
+                label: 'settings_tabs_downloaded'.tr(),
+                isActive: _activeTab == 'downloaded',
+                isDark: isDark,
+                onTap: () => setState(() => _activeTab = 'downloaded'),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: responsive.sp(24)),
+      ],
+    );
+  }
+
+  // --- TABS CONTENT ---
+
+  Widget _buildGeneralTab(
+    bool isDark,
+    Color textColor,
+    Color subTextColor,
+    Color cardColor,
+    Color borderColor,
+    bool isArabic,
+  ) {
+    final responsive = Responsive(context);
+    return RefreshIndicator(
+      onRefresh: _refreshData,
+      child: SingleChildScrollView(
+        child: Column(
+          key: const ValueKey('general'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header with title and tabs
+            _buildHeader(isDark, textColor, isArabic, responsive),
+            
+            // Profile Card with User Progress
+            BlocBuilder<UserProgressCubit, UserProgressState>(
+              builder: (context, userState) {
+                String? photo = userPhoto;
+                String? name = userName;
+                int streak = 0;
+                int ayahs = 0;
+                String readingSince = '';
+
+                streak = userState.progress?.currentStreak ?? 0;
+                ayahs = userState.progress?.totalAyahsRead ?? 0;
+
+                final monthKeys = [
+                  'month_jan',
+                  'month_feb',
+                  'month_mar',
+                  'month_apr',
+                  'month_may',
+                  'month_jun',
+                  'month_jul',
+                  'month_aug',
+                  'month_sep',
+                  'month_oct',
+                  'month_nov',
+                  'month_dec',
+                ];
+                final monthIndex =
+                    (userState.progress?.createdAt.month ?? 1) - 1;
+                final monthName = monthKeys[monthIndex].tr();
+                final year = localizeNumber(
+                  userState.progress?.createdAt.year ?? 2024,
+                  context,
+                );
+
+                readingSince = 'settings_reading_since'.tr(
+                  namedArgs: {'date': '$monthName $year'},
+                );
+
+                return GestureDetector(
+                  onTap: () => _navigateToProfileEdit(
+                    isDark,
+                    textColor,
+                    subTextColor,
+                    cardColor,
+                    borderColor,
+                  ),
+                  child: Container(
+                    padding: EdgeInsets.all(responsive.sp(20)),
+                    decoration: BoxDecoration(
+                      gradient: isDark
+                          ? const LinearGradient(
+                              colors: [Color(0xFF312E81), Color(0xFF0F172A)],
+                            )
+                          : const LinearGradient(
+                              colors: [Colors.white, Colors.white],
+                            ),
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(responsive.radius(24)),
+                        topRight: Radius.circular(responsive.radius(8)),
+                        bottomLeft: Radius.circular(responsive.radius(8)),
+                        bottomRight: Radius.circular(responsive.radius(24)),
+                      ),
+                      border: Border.all(color: borderColor),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.05),
+                          blurRadius: responsive.sp(10),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: responsive.sp(56),
+                              height: responsive.sp(56),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: const Color(0xFF10B981),
+                                  width: responsive.sp(2),
+                                ),
+                                color: (photo == null || photo.isEmpty)
+                                    ? const Color(0xFF10B981)
+                                    : null,
+                                image: (photo != null && photo.isNotEmpty)
+                                    ? DecorationImage(
+                                        image:
+                                            (photo.startsWith('/') ||
+                                                photo.startsWith('file://'))
+                                            ? FileImage(
+                                                    File(
+                                                      photo.replaceFirst(
+                                                        'file://',
+                                                        '',
+                                                      ),
+                                                    ),
+                                                  )
+                                                  as ImageProvider
+                                            : NetworkImage(photo),
+                                        fit: BoxFit.cover,
+                                      )
+                                    : null,
+                              ),
+                              child: (photo == null || photo.isEmpty)
+                                  ? Center(
+                                      child: Text(
+                                        (name != null && name.isNotEmpty)
+                                            ? name.substring(0, 1).toUpperCase()
+                                            : 'U',
+                                        style: TextStyle(
+                                          fontSize: responsive.fontSize(24),
+                                          fontWeight: FontWeight.bold,
+                                          fontFamily: isArabic
+                                              ? 'IBM Plex Sans Arabic'
+                                              : null,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    )
+                                  : null,
+                            ),
+                            SizedBox(width: responsive.sp(16)),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    name ?? 'common_user'.tr(),
+                                    style: TextStyle(
+                                      fontSize: responsive.fontSize(18),
+                                      fontWeight: FontWeight.bold,
+                                      fontFamily: isArabic
+                                          ? 'IBM Plex Sans Arabic'
+                                          : null,
+                                      color: textColor,
+                                    ),
+                                  ),
+                                  Text(
+                                    readingSince,
+                                    style: TextStyle(
+                                      fontSize: responsive.fontSize(12),
+                                      fontFamily: isArabic
+                                          ? 'IBM Plex Sans Arabic'
+                                          : null,
+                                      color: subTextColor,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              size: responsive.iconSize(16),
+                              color: subTextColor,
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: responsive.sp(16)),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: MiniStat(
+                                icon: Icons.local_fire_department_rounded,
+                                label: 'settings_streak_days'.tr(
+                                  namedArgs: {
+                                    'count': localizeNumber(streak, context),
+                                  },
+                                ),
+                                color: Colors.orange,
+                                isDark: isDark,
+                              ),
+                            ),
+                            SizedBox(width: responsive.sp(12)),
+                            Expanded(
+                              child: MiniStat(
+                                icon: Icons.star_rounded,
+                                label: 'settings_ayahs_count'.tr(
+                                  namedArgs: {
+                                    'count': localizeNumber(ayahs, context),
+                                  },
+                                ),
+                                color: Colors.amber,
+                                isDark: isDark,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+            SizedBox(height: responsive.sp(32)),
+
+            // Preferences Section with BlocBuilder
+            BlocBuilder<SettingsCubit, SettingsState>(
+              builder: (context, settingsState) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SectionTitle(
+                      title: 'settings_preferences'.tr().toUpperCase(),
+                      color: subTextColor,
+                    ),
+                    Container(
+                      padding: EdgeInsets.all(responsive.sp(16)),
+                      decoration: BoxDecoration(
+                        color: cardColor,
+                        borderRadius: BorderRadius.circular(responsive.radius(20)),
+                        border: Border.all(color: borderColor),
+                      ),
+                      child: Column(
+                        children: [
+                          SwitchRow(
+                            label: 'settings_appearance_dark_mode'.tr(),
+                            value: isDark,
+                            onChanged: (v) =>
+                                context.read<ThemeCubit>().toggleTheme(),
+                            isDark: isDark,
+                          ),
+                          SettingsDivider(isDark: isDark),
+                          SwitchRow(
+                            label: 'settings_audio_language_auto_play_next'
+                                .tr(),
+                            value: settingsState.preferences.autoPlay,
+                            onChanged: (v) => context
+                                .read<SettingsCubit>()
+                                .updatePreferences(autoPlay: v),
+                            isDark: isDark,
+                          ),
+                          SettingsDivider(isDark: isDark),
+                          SwitchRow(
+                            label: 'settings_audio_language_show_translation'
+                                .tr(),
+                            value: settingsState.preferences.showTranslation,
+                            onChanged: (v) => context
+                                .read<SettingsCubit>()
+                                .updatePreferences(showTranslation: v),
+                            isDark: isDark,
+                          ),
+                          SettingsDivider(isDark: isDark),
+                          SwitchRow(
+                            label: 'settings_background_animations'.tr(),
+                            value: sl<Prefs>().animationsEnabled,
+                            onChanged: (v) {
+                              sl<Prefs>().saveAnimationsEnabled(v);
+                              setState(() {}); // Trigger rebuild
+                            },
+                            isDark: isDark,
+                          ),
+                          SettingsDivider(isDark: isDark),
+                          SwitchRow(
+                            label: 'settings_background_decorations'.tr(),
+                            value: sl<Prefs>().decorationsEnabled,
+                            onChanged: (v) {
+                              sl<Prefs>().saveDecorationsEnabled(v);
+                              setState(() {}); // Trigger rebuild
+                            },
+                            isDark: isDark,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+            SizedBox(height: responsive.sp(24)),
+
+            // Notifications Section with BlocBuilder
+            BlocBuilder<SettingsCubit, SettingsState>(
+              builder: (context, settingsState) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SectionTitle(
+                      title: 'settings_notifications'.tr().toUpperCase(),
+                      color: subTextColor,
+                    ),
+                    Container(
+                      padding: EdgeInsets.all(responsive.sp(16)),
+                      decoration: BoxDecoration(
+                        color: cardColor,
+                        borderRadius: BorderRadius.circular(responsive.radius(20)),
+                        border: Border.all(color: borderColor),
+                      ),
+                      child: Column(
+                        children: [
+                          SwitchRow(
+                            label: 'settings_notifications_prayer_reminders'
+                                .tr(),
+                            value:
+                                settingsState.preferences.prayerNotifications,
+                            onChanged: (v) => context
+                                .read<SettingsCubit>()
+                                .updatePreferences(prayerNotifications: v),
+                            isDark: isDark,
+                          ),
+                          SettingsDivider(isDark: isDark),
+                          SwitchRow(
+                            label: 'settings_notifications_reading_reminders'
+                                .tr(),
+                            value:
+                                settingsState.preferences.readingNotifications,
+                            onChanged: (v) => context
+                                .read<SettingsCubit>()
+                                .updatePreferences(readingNotifications: v),
+                            isDark: isDark,
+                          ),
+                          SettingsDivider(isDark: isDark),
+                          SwitchRow(
+                            label: 'settings_notifications_challenge_updates'
+                                .tr(),
+                            value: settingsState
+                                .preferences
+                                .dailyChallengesNotifications,
+                            onChanged: (v) =>
+                                context.read<SettingsCubit>().updatePreferences(
+                                  dailyChallengesNotifications: v,
+                                ),
+                            isDark: isDark,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+            SizedBox(height: responsive.sp(24)),
+
+            // Quick Actions Grid
+            SectionTitle(
+              title: 'settings_quick_actions_title'.tr().toUpperCase(),
+              color: subTextColor,
+            ),
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: responsive.sp(12),
+              crossAxisSpacing: responsive.sp(12),
+              childAspectRatio: 2.2,
+              children: [
+                QuickActionBtn(
+                  label: 'settings_quick_actions_liked_ayahs'.tr(),
+                  icon: Icons.favorite_rounded,
+                  gradient: const [Colors.pinkAccent, Colors.pink],
+                  onTap: () => setState(() => _activeTab = 'liked'),
+                ),
+                QuickActionBtn(
+                  label: 'settings_quick_actions_feedback'.tr(),
+                  icon: Icons.chat_bubble_rounded,
+                  gradient: const [Colors.blue, Colors.lightBlue],
+                  onTap: () => showFeedbackDialog(context, isDark),
+                ),
+                QuickActionBtn(
+                  label: 'settings_quick_actions_rate_app'.tr(),
+                  icon: Icons.star_rounded,
+                  gradient: const [Colors.amber, Colors.orange],
+                  onTap: () => showRateDialog(context, isDark),
+                ),
+                QuickActionBtn(
+                  label: 'settings_quick_actions_privacy'.tr(),
+                  icon: Icons.shield_rounded,
+                  gradient: const [Colors.teal, Colors.tealAccent],
+                  onTap: () => showPrivacyDialog(context, isDark),
+                ),
+                QuickActionBtn(
+                  label: 'settings_delete_account'.tr(),
+                  icon: Icons.delete_forever_rounded,
+                  gradient: const [Colors.red, Colors.redAccent],
+                  onTap: () => showDeleteAccountDialog(
+                    context,
+                    isDark,
+                    onThemeChanged: widget.toggleTheme,
+                  ),
+                ),
+                // Commented out: About FurQan section
+                // QuickActionBtn(
+                //   label: 'settings_quick_actions_about'.tr(),
+                //   icon: Icons.info_rounded,
+                //   gradient: const [Colors.indigo, Colors.purple],
+                //   onTap: () =>
+                //       settings_dialogs.showAboutDialog(context, isDark),
+                // ),
+              ],
+            ),
+            // Extra spacing for quick actions to breathe
+            SizedBox(height: responsive.sp(40)),
+            // App version footer
+            Center(
+              child: Text(
+                'settings_app_version'.tr(),
+                style: TextStyle(
+                  fontSize: responsive.fontSize(12),
+                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                  color: subTextColor.withValues(alpha: 0.6),
+                ),
+              ),
+            ),
+            SizedBox(height: responsive.sp(8)),
+            Center(
+              child: Text(
+                'settings_made_with_love'.tr(),
+                style: TextStyle(
+                  fontSize: responsive.fontSize(11),
+                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                  color: subTextColor.withValues(alpha: 0.5),
+                ),
+              ),
+            ),
+            // Bottom spacing for nav bar
+            SizedBox(height: responsive.sp(120)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLikedTab(
+    bool isDark,
+    Color textColor,
+    Color subTextColor,
+    Color cardColor,
+    Color borderColor,
+    bool isArabic,
+  ) {
+    final responsive = Responsive(context);
+    // Show loading state
+    if (_isLoadingLikedAyahs) {
+      return SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildHeader(isDark, textColor, isArabic, responsive),
+            Center(
+              child: Padding(
+                padding: EdgeInsets.only(top: responsive.sp(60)),
+                child: Column(
+                  children: [
+                    CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        isDark ? const Color(0xFF10B981) : const Color(0xFF047857),
+                      ),
+                    ),
+                    SizedBox(height: responsive.sp(16)),
+                    Text(
+                      'settings_loading_liked_ayahs'.tr(),
+                      style: TextStyle(fontSize: responsive.fontSize(12), color: subTextColor),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // Show empty state
+    if (_likedAyahs.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: _refreshData,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeader(isDark, textColor, isArabic, responsive),
+              Center(
+                child: Padding(
+                  padding: EdgeInsets.only(top: responsive.sp(60)),
+                  child: Column(
+                    children: [
+                      // Beautiful empty state with Islamic touch
+                      Container(
+                        padding: EdgeInsets.all(responsive.sp(24)),
+                        decoration: BoxDecoration(
+                          gradient: isDark
+                              ? LinearGradient(
+                                  colors: [
+                                    const Color(0xFF10B981).withValues(alpha: 0.1),
+                                    const Color(0xFFD4AF37).withValues(alpha: 0.05),
+                                  ],
+                                )
+                              : const LinearGradient(
+                                  colors: [Color(0xFFF0FDF4), Color(0xFFFFFBEB)],
+                                ),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.favorite_border_rounded,
+                          size: responsive.iconSize(64),
+                          color: isDark
+                              ? const Color(0xFF10B981)
+                              : const Color(0xFF059669),
+                        ),
+                      ),
+                      SizedBox(height: responsive.sp(24)),
+                      Text(
+                        'settings_liked_ayahs_empty_title'.tr(),
+                        style: TextStyle(
+                          fontSize: responsive.fontSize(20),
+                          fontWeight: FontWeight.bold,
+                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                          color: textColor,
+                        ),
+                      ),
+                      SizedBox(height: responsive.sp(8)),
+                      Text(
+                        'settings_liked_ayahs_empty_message'.tr(),
+                        style: TextStyle(
+                          fontSize: responsive.fontSize(14),
+                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                          color: subTextColor,
+                        ),
+                      ),
+                      SizedBox(height: responsive.sp(8)),
+                      Text(
+                        'settings_liked_ayahs_hint'.tr(),
+                        style: TextStyle(
+                          fontSize: responsive.fontSize(12),
+                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                          color: subTextColor.withValues(alpha: 0.7),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    // Show liked ayahs list
+    return RefreshIndicator(
+      onRefresh: _refreshData,
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          // Header
+          SliverToBoxAdapter(
+            child: _buildHeader(isDark, textColor, isArabic, responsive),
+          ),
+          // Remove All button
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: responsive.sp(12)),
+              child: Align(
+                alignment: isArabic ? Alignment.centerLeft : Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: _removeAllLikedAyahs,
+                  icon: Icon(
+                    Icons.delete_sweep_rounded,
+                    size: responsive.iconSize(18),
+                    color: Colors.red[400],
+                  ),
+                  label: Text(
+                    'settings_remove_all'.tr(),
+                    style: TextStyle(
+                      color: Colors.red[400],
+                      fontSize: responsive.fontSize(13),
+                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          // List of liked ayahs
+          SliverPadding(
+            padding: EdgeInsets.only(bottom: responsive.sp(120)),
+            sliver: SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  final ayah = _likedAyahs[index];
+                  return IslamicAyahCard(
+                    ayah: ayah,
+                    isDark: isDark,
+                    onToggleExpand: () {
+                      setState(() {
+                        ayah.isExpanded = !ayah.isExpanded;
+                      });
+                    },
+                    onUnlike: () => _unlikeAyah(ayah),
+                  );
+                },
+                childCount: _likedAyahs.length,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDownloadedTab(
+    bool isDark,
+    Color textColor,
+    Color subTextColor,
+    Color cardColor,
+    Color borderColor,
+    bool isArabic,
+  ) {
+    final responsive = Responsive(context);
+    if (_isLoadingDownloaded) {
+      return SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildHeader(isDark, textColor, isArabic, responsive),
+            Center(
+              child: Padding(
+                padding: EdgeInsets.only(top: responsive.sp(60)),
+                child: Column(
+                  children: [
+                    CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        isDark ? const Color(0xFF10B981) : const Color(0xFF047857),
+                      ),
+                    ),
+                    SizedBox(height: responsive.sp(16)),
+                    Text(
+                      'settings_loading_downloaded'.tr(),
+                      style: TextStyle(fontSize: responsive.fontSize(12), color: subTextColor),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (_downloadedVerses.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: _refreshData,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeader(isDark, textColor, isArabic, responsive),
+              Center(
+                child: Padding(
+                  padding: EdgeInsets.only(top: responsive.sp(60)),
+                  child: Column(
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(responsive.sp(24)),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? const Color(0xFF10B981).withValues(alpha: 0.1)
+                              : const Color(0xFFF0FDF4),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.download_for_offline_rounded,
+                          size: responsive.iconSize(64),
+                          color: isDark
+                              ? const Color(0xFF10B981)
+                              : const Color(0xFF059669),
+                        ),
+                      ),
+                      SizedBox(height: responsive.sp(24)),
+                      Text(
+                        'settings_downloaded_empty_title'.tr(),
+                        style: TextStyle(
+                          fontSize: responsive.fontSize(20),
+                          fontWeight: FontWeight.bold,
+                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                          color: textColor,
+                        ),
+                      ),
+                      SizedBox(height: responsive.sp(8)),
+                      Text(
+                        'settings_downloaded_empty_message'.tr(),
+                        style: TextStyle(
+                          fontSize: responsive.fontSize(14),
+                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                          color: subTextColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return RefreshIndicator(
+      onRefresh: _refreshData,
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          // Header
+          SliverToBoxAdapter(
+            child: _buildHeader(isDark, textColor, isArabic, responsive),
+          ),
+          // Remove All button
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: responsive.sp(12)),
+              child: Align(
+                alignment: isArabic ? Alignment.centerLeft : Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: _removeAllDownloadedVerses,
+                  icon: Icon(
+                    Icons.delete_sweep_rounded,
+                    size: responsive.iconSize(18),
+                    color: Colors.red[400],
+                  ),
+                  label: Text(
+                    'settings_remove_all'.tr(),
+                    style: TextStyle(
+                      color: Colors.red[400],
+                      fontSize: responsive.fontSize(13),
+                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          // List of downloaded ayahs
+          SliverPadding(
+            padding: EdgeInsets.only(bottom: responsive.sp(120)),
+            sliver: SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  final ayah = _downloadedVerses[index];
+                  return DownloadedAyahCard(
+                    ayah: ayah,
+                    isDark: isDark,
+                    player: _audioPlayer,
+                    onDelete: () => _removeDownloadedVerse(ayah),
+                  );
+                },
+                childCount: _downloadedVerses.length,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -71,6 +71,10 @@ class LocalUserProgressRepository implements UserProgressRepository {
           await _handleListeningTime(payload as ListeningTimePayload);
           isMeaningfulActivity = true;
           break;
+        case 'hadith_read':
+          await _handleHadithRead(payload as CountPayload);
+          isMeaningfulActivity = true;
+          break;
         case 'read_quran':
         case 'prayer':
         case 'fasting':
@@ -361,6 +365,27 @@ class LocalUserProgressRepository implements UserProgressRepository {
         listeningMinutes: Value(daily.listeningMinutes + p.minutes),
         surahsListenedIds: Value(listenedDailySurahs),
         surahsListened: Value(dailyListenedMap),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  Future<void> _handleHadithRead(CountPayload p) async {
+    final progress = await _userProgressDao.getOrCreateProgress(_userId);
+
+    await _userProgressDao.updateProgress(
+      _userId,
+      UserProgressTableCompanion(
+        ahadithRead: Value(progress.ahadithRead + p.count),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+
+    final daily = await _dailyProgressDao.getOrCreateTodayProgress(_userId);
+    await _dailyProgressDao.updateTodayProgress(
+      _userId,
+      UserDailyProgressTableCompanion(
+        ahadithRead: Value(daily.ahadithRead + p.count),
         updatedAt: Value(DateTime.now()),
       ),
     );

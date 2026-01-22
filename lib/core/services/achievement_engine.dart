@@ -148,15 +148,10 @@ class AchievementEngine {
       case 'uniqueSurahsRead':
         currentValue = progress.uniqueSurahsRead;
         break;
-      case 'totalDhikr':
-        currentValue = progress.totalDhikr != 0
-            ? progress.totalDhikr
-            : progress.duasAndAzkar;
-        break;
-      case 'totalDuas':
-        currentValue = progress.totalDuas != 0
-            ? progress.totalDuas
-            : progress.duasAndAzkar;
+      case 'totalAzkarAndDuas':
+        // Combined metric: sum of totalDhikr + totalDuas, or fallback to legacy duasAndAzkar
+        final combined = progress.totalDhikr + progress.totalDuas;
+        currentValue = combined != 0 ? combined : progress.duasAndAzkar;
         break;
       case 'challengesCompleted':
         currentValue = progress.challengesCompleted;

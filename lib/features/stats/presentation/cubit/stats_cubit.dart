@@ -1,49 +1,126 @@
-// import 'package:bloc/bloc.dart';
-// import 'package:equatable/equatable.dart';
-// import 'package:furqan/core/services/prefs.dart';
-// import 'package:furqan/features/stats/data/models/achievement.dart';
-// import 'package:furqan/features/stats/data/models/user_achievement.dart';
-// import 'package:furqan/features/stats/data/models/weekly_progress.dart';
-// import 'package:furqan/features/user_data/controller/user_data_controller.dart';
+import 'dart:developer';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/features/stats/data/enums/stats_enums.dart';
+import '../../domain/repo/stats_repo.dart';
+import 'stats_state.dart';
 
-// part 'stats_state.dart';
+export 'stats_state.dart';
+export 'package:furqan/features/stats/data/enums/stats_enums.dart';
 
-// class StatsCubit extends Cubit<StatsState> {
-//   StatsCubit(this._userDataController, this.prefs)
-//     : userId = prefs.userId,
-//       super(StatsInitial());
-//   final UserDataController _userDataController;
-//   final Prefs prefs;
-//   String? userId;
+import 'package:furqan/core/services/achievement_engine.dart';
 
-//   void init() {
-//     _loadStats();
-//   }
+class StatsCubit extends Cubit<StatsState> {
+  final StatsRepository _repo;
+  final AchievementEngine _achievementEngine;
 
-//   Future<void> refresh() async {
-//     await _loadStats();
-//   }
+  StatsCubit(this._repo, this._achievementEngine) : super(StatsState.initial());
 
-//   Future<void> _loadStats() async {
-//     emit(StatsLoading());
-//     try {
-//       final achievements = await _userDataController.getAchievementsMetaData();
-//       final userAchievements = await _userDataController.getUserAchievements(
-//         userId!,
-//       );
-//       final weeklyProgress = await _userDataController.getUserWeeklyProgress(
-//         userId!,
-//       );
-//       emit(
-//         StatsLoaded(
-//           userAchievements: userAchievements,
-//           achievements: achievements,
-//           weeklyProgress: weeklyProgress,
-//         ),
-//       );
-//     } catch (e) {
-//       emit(StatsError(error: "ususus ${e.toString()}"));
-//       throw Exception('Failed to load achievements: ${e.toString()}');
-//     }
-//   }
-// }
+  Future<void> loadStats() async {
+    emit(state.copyWith(isLoading: true, error: null));
+
+    try {
+      final monthly = await _repo.getMonthlyStats();
+
+      // Check for newly unlocked achievements to celebrate
+      final newAchievements = await _achievementEngine
+          .getNewlyUnlockedAchievements();
+
+      emit(
+        state.copyWith(
+          isLoading: false,
+          monthlyStats: monthly,
+          newAchievements: newAchievements,
+        ),
+      );
+    } catch (e) {
+      log('🔴 Error loading stats: $e');
+      String errorMessage = 'errors_general';
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('network_error')) {
+        errorMessage = 'errors_network';
+      }
+      emit(state.copyWith(isLoading: false, error: errorMessage));
+    }
+  }
+
+  Future<void> acknowledgeCelebrations() async {
+    await _achievementEngine.acknowledgeCelebrations();
+    emit(state.copyWith(newAchievements: []));
+  }
+
+  Future<void> changePeriod(StatsPeriod period) async {
+    if (state.period == period) return;
+
+    emit(state.copyWith(period: period));
+
+    try {
+      switch (period) {
+        case StatsPeriod.last7Days:
+          if (state.last7Days.isEmpty) {
+            emit(state.copyWith(isLoading: true));
+            final data = await _repo.getLast7DaysStats();
+            emit(state.copyWith(isLoading: false, last7Days: data));
+          }
+          break;
+
+        case StatsPeriod.weekly:
+          if (state.weeklyStats.isEmpty) {
+            emit(state.copyWith(isLoading: true));
+            final data = await _repo.getMonthlyWeeklyStats();
+            emit(state.copyWith(isLoading: false, weeklyStats: data));
+          }
+          break;
+
+        case StatsPeriod.monthly:
+          // monthly stats already loaded
+          break;
+
+        case StatsPeriod.specificDate:
+          // Handled separately via loadStatsByDate
+          break;
+      }
+    } catch (e) {
+      log('🔴 Error changing stats period: $e');
+      String errorMessage = 'errors_general';
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('network_error')) {
+        errorMessage = 'errors_network';
+      }
+      emit(state.copyWith(isLoading: false, error: errorMessage));
+    }
+  }
+
+  Future<void> loadStatsByDate(DateTime date) async {
+    emit(
+      state.copyWith(
+        isLoading: true,
+        period: StatsPeriod.specificDate,
+        selectedDate: date,
+      ),
+    );
+
+    try {
+      final stats = await _repo.getStatsByDate(date);
+      emit(state.copyWith(isLoading: false, dateStats: stats));
+    } catch (e) {
+      log('🔴 Error loading stats by date: $e');
+      String errorMessage = 'errors_general';
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('network_error')) {
+        errorMessage = 'errors_network';
+      }
+      emit(state.copyWith(isLoading: false, error: errorMessage));
+    }
+  }
+
+  /// Change the metric displayed in charts
+  void changeChartMetric(ChartMetric metric) {
+    if (state.selectedMetric == metric) return;
+    emit(state.copyWith(selectedMetric: metric));
+  }
+
+  /// Reset cubit state for logout/account switch
+  void reset() {
+    emit(StatsState.initial());
+  }
+}

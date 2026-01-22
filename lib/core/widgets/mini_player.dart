@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
-import 'package:furqan/dumb/listening/presentation/screens/listening_session.dart';
+import 'package:furqan/features/listening/presentation/screens/listening_session.dart';
 
 /// A persistent mini-player that shows at the bottom of the app when audio is playing
 /// 

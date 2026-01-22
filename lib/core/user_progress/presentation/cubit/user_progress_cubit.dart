@@ -31,6 +31,21 @@ class UserProgressCubit extends Cubit<UserProgressState> {
     try {
       final progress = await _repo.getUserProgress();
       emit(state.copyWith(progress: progress, isLoading: false));
+      
+      // Log user progress on load
+      log('📊 [UserProgress] ═══════════════════════════════════════');
+      log('📊 userId: ${progress.userId}');
+      log('📊 surahsReadIds: ${progress.surahsReadIds.length} surahs');
+      log('📊 surahsListenedIds: ${progress.surahsListenedIds.length} surahs');
+      log('📊 duasAndAzkar: ${progress.duasAndAzkar}');
+      log('📊 ahadithRead: ${progress.ahadithRead}');
+      log('📊 readingTime: ${progress.readingTime} minutes');
+      log('📊 listeningMinutes: ${progress.listeningMinutes} minutes');
+      log('📊 currentStreak: ${progress.currentStreak}');
+      log('📊 bestStreak: ${progress.bestStreak}');
+      log('📊 lastActivityDate: ${progress.lastActivityDate}');
+      log('📊 ayahsRead: ${progress.ayahsRead.entries.fold<int>(0, (sum, e) => sum + e.value.length)} ayahs');
+      log('📊 ═══════════════════════════════════════════════════════');
     } catch (e) {
       log('🔴 Error loading user progress: $e');
       String errorMessage = 'errors_general';
@@ -126,6 +141,19 @@ class UserProgressCubit extends Cubit<UserProgressState> {
       );
     } catch (e) {
       log('🔴 Error recording listening time: $e');
+    }
+  }
+
+  /// Record hadith read
+  Future<void> recordHadithRead() async {
+    try {
+      log('🟡 [UserProgressCubit.recordHadithRead] incrementing ahadithRead by 1');
+      await _repo.applyUserActivity(
+        activityType: 'hadith_read',
+        payload: CountPayload(count: 1),
+      );
+    } catch (e) {
+      log('🔴 Error recording hadith read: $e');
     }
   }
 
