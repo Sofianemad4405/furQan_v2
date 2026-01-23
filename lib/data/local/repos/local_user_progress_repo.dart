@@ -83,9 +83,8 @@ class LocalUserProgressRepository implements UserProgressRepository {
         case 'memorization':
         case 'social':
         case 'behavior':
-          // These are mainly manual activities from challenges
-          final count = (payload as CountPayload).count;
-          await _updateChallengeProgressByType(activityType, count);
+          // These are manual activities - challenges are now independent
+          // and updated only from the daily challenges page
           isMeaningfulActivity = true;
           break;
         default:
@@ -202,11 +201,7 @@ class LocalUserProgressRepository implements UserProgressRepository {
       ),
     );
 
-    // 3. Update Challenges (if any relate to reading ayahs/pages)
-    // We could check for 'read_quran' type challenges here.
-    // For now, let's keep it simple: any Ayah read increments 'read_quran' progress by 1
-    // if the challenge seems to be about Ayah counts.
-    await _updateChallengeProgressByType('read_quran', 1);
+    // Challenges are now independent - no automatic updates from activities
   }
 
   Future<void> _handleFinishSurah(FinishSurahPayload p) async {
@@ -247,8 +242,7 @@ class LocalUserProgressRepository implements UserProgressRepository {
       ),
     );
 
-    // Update 'read_quran' challenges
-    await _updateChallengeProgressByType('read_quran', 1);
+    // Challenges are now independent - no automatic updates from activities
   }
 
   Future<void> _handleDuasAndAzkar(CountPayload p) async {
@@ -272,9 +266,7 @@ class LocalUserProgressRepository implements UserProgressRepository {
       ),
     );
 
-    // Update 'dhikr' and 'dua' challenges
-    await _updateChallengeProgressByType('dhikr', p.count);
-    await _updateChallengeProgressByType('dua', p.count);
+    // Challenges are now independent - no automatic updates from activities
   }
 
   Future<void> _handleReadingTime(ReadingTimePayload p) async {
@@ -389,36 +381,6 @@ class LocalUserProgressRepository implements UserProgressRepository {
         updatedAt: Value(DateTime.now()),
       ),
     );
-  }
-
-  Future<void> _updateChallengeProgressByType(
-    String type,
-    int increment,
-  ) async {
-    try {
-      final challenges = await _challengesDao.getTodayChallenges(_userId);
-      for (final challenge in challenges) {
-        if (challenge.type == type && challenge.progress < challenge.target) {
-          final newProgress = (challenge.progress + increment).clamp(
-            0,
-            challenge.target,
-          );
-          await _challengesDao.updateChallengeProgress(
-            _userId,
-            challenge.challengeId,
-            newProgress,
-          );
-
-          // If just completed, maybe add reward to hassanat
-          if (newProgress == challenge.target &&
-              challenge.progress < challenge.target) {
-            await _rewardUser(challenge.challengeId, challenge.reward);
-          }
-        }
-      }
-    } catch (e) {
-      log('🔴 Error updating challenge progress from activity: $e');
-    }
   }
 
   Future<void> _rewardUser(int challengeId, int reward) async {

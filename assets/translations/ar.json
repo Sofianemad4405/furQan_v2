@@ -89,6 +89,7 @@
     "search_no_results_title": "لم يتم العثور على نتائج",
     "search_no_results_subtitle": "لم يتم العثور على آيات لـ \"{keyword}\"",
     "search_loading": "جاري البحث...",
+    "search_searching": "جاري البحث في القرآن...",
     "search_results_count": "{count} آية موجودة",
     "search_ayah_number": "الآية {number}",
     "search_juz": "الجزء {juz}",
@@ -800,7 +801,7 @@
     "streak_tip_3": "ابدأ صغيراً وابنِ تدريجياً",
     "streak_tip_4": "استمع للتلاوات أثناء التنقل",
     "streak_tip_5": "ركز على الفهم، لا القراءة فقط",
-
+    "daily_challenge_tip_independent": "تحديات اليوم مستقلة. يتم تحديث التقدم فقط من صفحة تحديات اليوم.",
     "streak_activity_read": "قراءة آيات القرآن",
     "streak_activity_listen": "الاستماع للتلاوات",
     "streak_activity_complete": "إكمال سورة",

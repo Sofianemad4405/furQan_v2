@@ -121,7 +121,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 3,
     "title_ar": "أكمل 3 سور",
     "description_ar": "اقرأ أي 3 سور اليوم",
-    "type": "read_quran",
     "reward": 100,
   },
   {
@@ -132,7 +131,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "اقرأ آية الكرسي",
     "description_ar": "اقرأ آية الكرسي مرة اليوم",
-    "type": "read_quran",
     "reward": 50,
   },
   {
@@ -143,7 +141,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "اقرأ جزءًا واحدًا",
     "description_ar": "أكمل قراءة جزء كامل من القرآن",
-    "type": "read_quran",
     "reward": 500,
   },
   {
@@ -154,7 +151,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "اقرأ سورة يس",
     "description_ar": "اقرأ سورة يس كاملة",
-    "type": "read_quran",
     "reward": 200,
   },
   {
@@ -165,7 +161,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "اقرأ سورة الملك",
     "description_ar": "اقرأ سورة الملك هذه الليلة",
-    "type": "read_quran",
     "reward": 150,
   },
   {
@@ -176,7 +171,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 2,
     "title_ar": "اقرأ صفحتين من القرآن",
     "description_ar": "اقرأ على الأقل صفحتين اليوم",
-    "type": "read_quran",
     "reward": 80,
   },
   {
@@ -187,7 +181,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "اقرأ سورة الكهف",
     "description_ar": "اقرأ سورة الكهف اليوم",
-    "type": "read_quran",
     "reward": 300,
   },
   {
@@ -198,7 +191,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 10,
     "title_ar": "اقرأ الإخلاص 10 مرات",
     "description_ar": "اقرأ سورة الإخلاص عشر مرات",
-    "type": "read_quran",
     "reward": 100,
   },
   {
@@ -209,7 +201,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 3,
     "title_ar": "اقرأ الفلق",
     "description_ar": "اقرأ سورة الفلق ثلاث مرات",
-    "type": "read_quran",
     "reward": 60,
   },
   {
@@ -220,7 +211,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 3,
     "title_ar": "اقرأ الناس",
     "description_ar": "اقرأ سورة الناس ثلاث مرات",
-    "type": "read_quran",
     "reward": 60,
   },
   {
@@ -231,7 +221,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 7,
     "title_ar": "اقرأ الفاتحة 7 مرات",
     "description_ar": "اقرأ سورة الفاتحة سبع مرات",
-    "type": "read_quran",
     "reward": 70,
   },
   {
@@ -242,7 +231,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 5,
     "title_ar": "اقرأ 5 آيات",
     "description_ar": "اقرأ أي 5 آيات من القرآن",
-    "type": "read_quran",
     "reward": 50,
   },
   {
@@ -253,7 +241,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "اقرأ سورة البقرة",
     "description_ar": "اقرأ سورة البقرة كاملة",
-    "type": "read_quran",
     "reward": 1000,
   },
   {
@@ -264,7 +251,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "اقرأ سورة آل عمران",
     "description_ar": "اقرأ سورة آل عمران",
-    "type": "read_quran",
     "reward": 400,
   },
   // Dhikr Challenges
@@ -276,7 +262,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 100,
     "title_ar": "100 تسبيحة",
     "description_ar": "قل سبحان الله 100 مرة",
-    "type": "dhikr",
     "reward": 50,
   },
   {
@@ -287,7 +272,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 50,
     "title_ar": "الصلاة على النبي",
     "description_ar": "صلّ على النبي 50 مرة",
-    "type": "dhikr",
     "reward": 50,
   },
   {
@@ -298,7 +282,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "أذكار المساء",
     "description_ar": "أكمل قراءة أذكار المساء",
-    "type": "dhikr",
     "reward": 70,
   },
   {
@@ -309,7 +292,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "أذكار الصباح",
     "description_ar": "أكمل قراءة أذكار الصباح",
-    "type": "dhikr",
     "reward": 70,
   },
   {
@@ -320,7 +302,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 33,
     "title_ar": "قل الحمد لله",
     "description_ar": "قل الحمد لله 33 مرة",
-    "type": "dhikr",
     "reward": 33,
   },
   {
@@ -331,7 +312,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 34,
     "title_ar": "قل الله أكبر",
     "description_ar": "قل الله أكبر 34 مرة",
-    "type": "dhikr",
     "reward": 34,
   },
   {
@@ -342,7 +322,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 33,
     "title_ar": "قل سبحان الله",
     "description_ar": "قل سبحان الله 33 مرة",
-    "type": "dhikr",
     "reward": 33,
   },
   {
@@ -353,7 +332,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 100,
     "title_ar": "قل التسبيح 100 مرة",
     "description_ar": "قل سبحان الله وبحمده 100 مرة",
-    "type": "dhikr",
     "reward": 100,
   },
   {
@@ -364,7 +342,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 100,
     "title_ar": "استغفر 100 مرة",
     "description_ar": "قل أستغفر الله 100 مرة",
-    "type": "dhikr",
     "reward": 100,
   },
   {
@@ -375,7 +352,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 100,
     "title_ar": "لا إله إلا الله 100 مرة",
     "description_ar": "قل لا إله إلا الله 100 مرة",
-    "type": "dhikr",
     "reward": 100,
   },
   {
@@ -386,7 +362,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "أذكار النوم",
     "description_ar": "اقرأ أذكار النوم قبل النوم",
-    "type": "dhikr",
     "reward": 50,
   },
   {
@@ -397,7 +372,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "أذكار بعد الصلاة",
     "description_ar": "أكمل أذكار بعد الصلاة",
-    "type": "dhikr",
     "reward": 30,
   },
   // Duas Challenges
@@ -409,7 +383,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 5,
     "title_ar": "أدعية الصباح",
     "description_ar": "اقرأ 5 أدعية من أدعية الصباح",
-    "type": "dua",
     "reward": 50,
   },
   {
@@ -420,7 +393,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 5,
     "title_ar": "أدعية المساء",
     "description_ar": "اقرأ 5 أدعية من أدعية المساء",
-    "type": "dua",
     "reward": 50,
   },
   {
@@ -431,7 +403,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "تعلم دعاء جديد",
     "description_ar": "اقرأ دعاء جديد من القائمة",
-    "type": "dua",
     "reward": 30,
   },
   {
@@ -442,7 +413,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "ادعُ لأحد",
     "description_ar": "قم بالدعاء لشخص اليوم",
-    "type": "dua",
     "reward": 20,
   },
   {
@@ -453,7 +423,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "ادعُ لوالديك",
     "description_ar": "ادعُ لوالديك اليوم",
-    "type": "dua",
     "reward": 50,
   },
   {
@@ -464,7 +433,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 10,
     "title_ar": "دعاء المغفرة",
     "description_ar": "اطلب المغفرة من الله 10 مرات",
-    "type": "dua",
     "reward": 30,
   },
   {
@@ -475,7 +443,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "دعاء الطعام",
     "description_ar": "قل دعاء الطعام اليوم",
-    "type": "dua",
     "reward": 10,
   },
   {
@@ -486,7 +453,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "دعاء بعد الطعام",
     "description_ar": "احمد الله بعد الطعام",
-    "type": "dua",
     "reward": 10,
   },
   // Prayer Challenges
@@ -498,7 +464,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 5,
     "title_ar": "أدِّ الصلوات الخمس",
     "description_ar": "أكمل جميع الصلوات المفروضة",
-    "type": "prayer",
     "reward": 200,
   },
   {
@@ -509,7 +474,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 2,
     "title_ar": "صلِّ ركعتين سنة",
     "description_ar": "صلِّ ركعتين من السنة",
-    "type": "prayer",
     "reward": 100,
   },
   {
@@ -520,7 +484,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "صلِّ الفجر في وقتها",
     "description_ar": "صلِّ صلاة الفجر في وقتها",
-    "type": "prayer",
     "reward": 150,
   },
   {
@@ -531,7 +494,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 2,
     "title_ar": "صلِّ التهجد",
     "description_ar": "صلِّ ركعتين في الليل",
-    "type": "prayer",
     "reward": 300,
   },
   {
@@ -542,7 +504,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 2,
     "title_ar": "صلِّ الضحى",
     "description_ar": "صلِّ صلاة الضحى في الصباح",
-    "type": "prayer",
     "reward": 100,
   },
   {
@@ -553,7 +514,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "صلِّ الوتر",
     "description_ar": "صلِّ صلاة الوتر بعد العشاء",
-    "type": "prayer",
     "reward": 50,
   },
   // Fasting Challenges
@@ -565,7 +525,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "صُم اليوم",
     "description_ar": "صيام تطوّع اليوم",
-    "type": "fasting",
     "reward": 1000,
   },
   {
@@ -576,7 +535,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "صُم يوم الاثنين",
     "description_ar": "صم يوم الاثنين",
-    "type": "fasting",
     "reward": 500,
   },
   {
@@ -587,7 +545,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "صُم يوم الخميس",
     "description_ar": "صم يوم الخميس",
-    "type": "fasting",
     "reward": 500,
   },
   {
@@ -598,7 +555,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "صُم الأيام البيض",
     "description_ar": "صم في 13 أو 14 أو 15 من الشهر",
-    "type": "fasting",
     "reward": 700,
   },
   // Charity Challenges
@@ -610,7 +566,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "قدّم صدقة",
     "description_ar": "قدّم أي صدقة اليوم",
-    "type": "charity",
     "reward": 500,
   },
   {
@@ -621,7 +576,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "اسقِ أحدًا",
     "description_ar": "أعطِ ماءً لشخص ما",
-    "type": "charity",
     "reward": 100,
   },
   {
@@ -632,7 +586,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "أطعم شخصًا",
     "description_ar": "شارك الطعام مع أحد",
-    "type": "charity",
     "reward": 200,
   },
   {
@@ -643,7 +596,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "ساعد محتاجًا",
     "description_ar": "ساعد شخصًا محتاجًا",
-    "type": "charity",
     "reward": 300,
   },
   // Learning Challenges
@@ -655,7 +607,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "اقرأ تفسير آية",
     "description_ar": "اقرأ تفسير آية واحدة",
-    "type": "learning",
     "reward": 50,
   },
   {
@@ -666,7 +617,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "احفظ آية",
     "description_ar": "احفظ آية من القرآن",
-    "type": "memorization",
     "reward": 200,
   },
   {
@@ -677,7 +627,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "تعلم حديثًا",
     "description_ar": "اقرأ وافهم حديثًا واحدًا",
-    "type": "learning",
     "reward": 100,
   },
   {
@@ -688,7 +637,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "ادرس السيرة",
     "description_ar": "اقرأ عن حياة النبي لمدة 10 دقائق",
-    "type": "learning",
     "reward": 80,
   },
   {
@@ -699,7 +647,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "تعلم اسمًا من أسماء الله",
     "description_ar": "تعلم اسمًا من أسماء الله الحسنى",
-    "type": "learning",
     "reward": 50,
   },
   {
@@ -710,7 +657,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "راجع حفظك",
     "description_ar": "راجع الآيات المحفوظة سابقًا",
-    "type": "memorization",
     "reward": 100,
   },
   // Social/Behavior Challenges
@@ -722,7 +668,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "ساعد شخصًا اليوم",
     "description_ar": "قم بفعل خير اليوم",
-    "type": "behavior",
     "reward": 100,
   },
   {
@@ -733,7 +678,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "تجنّب الغيبة",
     "description_ar": "تدرّب على عدم الغيبة اليوم",
-    "type": "behavior",
     "reward": 50,
   },
   {
@@ -744,7 +688,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "اتصل بأحد الأقارب",
     "description_ar": "حافظ على صلة الرحم اليوم",
-    "type": "social",
     "reward": 50,
   },
   {
@@ -755,7 +698,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 3,
     "title_ar": "3 أفعال خير",
     "description_ar": "قم بثلاثة أفعال خير صغيرة",
-    "type": "behavior",
     "reward": 150,
   },
   {
@@ -766,7 +708,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "ابتسم لشخص",
     "description_ar": "ارسم ابتسامة على وجه أحد اليوم",
-    "type": "behavior",
     "reward": 20,
   },
   {
@@ -777,7 +718,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "سامح شخصًا",
     "description_ar": "سامح أحدًا لوجه الله",
-    "type": "behavior",
     "reward": 500,
   },
   {
@@ -788,7 +728,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "زُر مريضًا",
     "description_ar": "زُر أو اتصل بشخص مريض",
-    "type": "social",
     "reward": 200,
   },
   {
@@ -799,7 +738,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "احترم والديك",
     "description_ar": "كن لطيفًا مع والديك اليوم",
-    "type": "behavior",
     "reward": 100,
   },
   {
@@ -810,7 +748,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "غض البصر",
     "description_ar": "تدرب على غض البصر اليوم",
-    "type": "behavior",
     "reward": 50,
   },
   {
@@ -821,7 +758,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "تحلَّ بالصبر",
     "description_ar": "تدرب على الصبر في موقف صعب",
-    "type": "behavior",
     "reward": 80,
   },
   {
@@ -832,7 +768,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "التزم بالصدق",
     "description_ar": "تكلم بالصدق فقط اليوم",
-    "type": "behavior",
     "reward": 60,
   },
   {
@@ -843,7 +778,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "تحكم بغضبك",
     "description_ar": "تدرب على التحكم بالغضب اليوم",
-    "type": "behavior",
     "reward": 100,
   },
   {
@@ -854,7 +788,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "تواضع",
     "description_ar": "تدرب على التواضع اليوم",
-    "type": "behavior",
     "reward": 70,
   },
   // Environmental/Physical Challenges
@@ -866,7 +799,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "نظف غرفتك",
     "description_ar": "حافظ على نظافة مكانك",
-    "type": "behavior",
     "reward": 40,
   },
   {
@@ -877,7 +809,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "ازرع شجرة",
     "description_ar": "ازرع أو اسقِ نبتة",
-    "type": "charity",
     "reward": 150,
   },
   {
@@ -888,7 +819,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "أزل الأذى عن الطريق",
     "description_ar": "أزل شيئًا ضارًا من الطريق",
-    "type": "charity",
     "reward": 50,
   },
   {
@@ -899,7 +829,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "وفر الماء",
     "description_ar": "كن واعيًا لاستخدام الماء",
-    "type": "behavior",
     "reward": 30,
   },
   // Family & Community
@@ -911,7 +840,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "حضر الفطور للعائلة",
     "description_ar": "حضر الإفطار لعائلتك",
-    "type": "social",
     "reward": 80,
   },
   {
@@ -922,7 +850,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "اقرأ لطفل",
     "description_ar": "اقرأ قصة إسلامية لطفل",
-    "type": "social",
     "reward": 100,
   },
   {
@@ -933,7 +860,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "علم شخصًا",
     "description_ar": "علم شخصًا شيئًا مفيدًا",
-    "type": "learning",
     "reward": 150,
   },
   {
@@ -944,7 +870,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "استمع لمحاضرة دينية",
     "description_ar": "استمع لمحاضرة إسلامية لمدة 15 دقيقة",
-    "type": "learning",
     "reward": 60,
   },
   {
@@ -955,7 +880,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "ادعُ للخير",
     "description_ar": "ادعُ شخصًا لفعل الخير",
-    "type": "social",
     "reward": 100,
   },
   {
@@ -966,7 +890,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "شارك العلم",
     "description_ar": "شارك معرفة إسلامية على الإنترنت",
-    "type": "social",
     "reward": 80,
   },
   // Additional Diverse Challenges
@@ -978,7 +901,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "توضأ بتمعن",
     "description_ar": "توضأ ببطء وتركيز",
-    "type": "prayer",
     "reward": 30,
   },
   {
@@ -989,7 +911,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 10,
     "title_ar": "قل البسملة كثيرًا",
     "description_ar": "قل بسم الله قبل كل فعل",
-    "type": "dhikr",
     "reward": 40,
   },
   {
@@ -1000,7 +921,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 10,
     "title_ar": "اشكر الله 10 مرات",
     "description_ar": "اشكر الله على نعمه",
-    "type": "dhikr",
     "reward": 40,
   },
   {
@@ -1011,7 +931,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "تأمل في يومك",
     "description_ar": "تفكر في أفعالك قبل النوم",
-    "type": "behavior",
     "reward": 50,
   },
   {
@@ -1022,7 +941,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "اعقد النية للغد",
     "description_ar": "خطط لأعمال خير للغد",
-    "type": "behavior",
     "reward": 30,
   },
   {
@@ -1033,7 +951,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "ابتعد عن وسائل التواصل لساعة",
     "description_ar": "خذ استراحة من وسائل التواصل",
-    "type": "behavior",
     "reward": 60,
   },
   {
@@ -1044,7 +961,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "استمع للقرآن 15 دقيقة",
     "description_ar": "استمع لتلاوة القرآن",
-    "type": "read_quran",
     "reward": 70,
   },
   {
@@ -1055,7 +971,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "قدم صدقة جارية",
     "description_ar": "قم بصدقة جارية (شارك علمًا)",
-    "type": "charity",
     "reward": 300,
   },
   {
@@ -1066,7 +981,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 5,
     "title_ar": "ألقِ السلام",
     "description_ar": "ألقِ السلام على 5 أشخاص",
-    "type": "social",
     "reward": 40,
   },
   {
@@ -1077,7 +991,6 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "target": 1,
     "title_ar": "اطلب العلم",
     "description_ar": "تعلم شيئًا جديدًا عن الإسلام",
-    "type": "learning",
     "reward": 100,
   },
 ];

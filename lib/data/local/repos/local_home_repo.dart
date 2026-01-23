@@ -133,7 +133,7 @@ class LocalHomeRepository implements HomeRepository {
             descriptionEn: Value(t['description'] ?? t['description_en'] ?? ''),
             descriptionAr: Value(t['description_ar'] ?? ''),
             icon: Value(t['icon'] ?? '📖'),
-            type: t['type'] ?? 'generic',
+            type: 'independent', // Always set to 'independent' for backward compatibility
             target: t['target'] ?? 1,
             reward: Value(t['reward'] ?? 50),
             progress: const Value(0), // Explicitly set progress to 0

@@ -323,7 +323,7 @@ Future<void> setupUserDependencies(String userId) async {
   );
 
   sl.registerFactory<HomeCubit>(
-    () => HomeCubit(sl<HomeRepository>(), sl<UserProgressRepository>()),
+    () => HomeCubit(sl<HomeRepository>()),
   );
 
   sl.registerLazySingleton<StatsCubit>(

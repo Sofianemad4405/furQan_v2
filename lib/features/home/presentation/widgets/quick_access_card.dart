@@ -30,7 +30,7 @@ class _QuickAccessCardState extends State<QuickAccessCard> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: widget.isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: widget.isDark
                 ? Colors.white.withValues(alpha: 0.05)
