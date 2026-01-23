@@ -102,7 +102,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
 
   // Stream subscription to listen for AudioCubit state changes (surah changes from media controls)
   StreamSubscription<AudioState>? _audioCubitSubscription;
-  final prefs=sl<Prefs>();
+  final prefs = sl<Prefs>();
   @override
   void initState() {
     super.initState();
@@ -142,7 +142,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         await _loadSavedReciter();
       }
     });
-    
+
     log("anannn ${widget.initialReciter?.name}");
 
     log("this is the surah name in arabic $_currentSurahNameArabic");
@@ -367,8 +367,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     final defaultReciterId = prefs.listeningModeDefaultReciter;
     if (mounted && _selectedReciter != null && _selectedMoshaf != null) {
       setState(() {
-        _isDefaultReciter =
-            _selectedReciter!.id == defaultReciterId ;
+        _isDefaultReciter = _selectedReciter!.id == defaultReciterId;
       });
     }
   }
@@ -386,28 +385,26 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       //   targetMoshafId = prefs.getInt('last_moshaf_id');
       // }
 
-        final reciter = await _dataSource.getReciterById(targetReciterId);
-        if (reciter != null && mounted) {
-          setState(() {
-            _selectedReciter = reciter;
-          });
+      final reciter = await _dataSource.getReciterById(targetReciterId);
+      if (reciter != null && mounted) {
+        setState(() {
+          _selectedReciter = reciter;
+        });
 
-
-          // Fallback to first available moshaf
-          if (_selectedMoshaf == null) {
-            final availableMoshafs = reciter.getMoshafsWithSurah(
-              _currentSurahNumber,
-            );
-            if (availableMoshafs.isNotEmpty) {
-              _selectedMoshaf = availableMoshafs.first;
-            }
+        // Fallback to first available moshaf
+        if (_selectedMoshaf == null) {
+          final availableMoshafs = reciter.getMoshafsWithSurah(
+            _currentSurahNumber,
+          );
+          if (availableMoshafs.isNotEmpty) {
+            _selectedMoshaf = availableMoshafs.first;
           }
+        }
 
-          if (_selectedMoshaf != null) {
-            await _loadAudio();
-            await _checkIfDefault();
-          }
-        
+        if (_selectedMoshaf != null) {
+          await _loadAudio();
+          await _checkIfDefault();
+        }
       }
     } catch (e) {
       debugPrint('Error loading saved reciter: $e');
@@ -678,13 +675,20 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     );
 
     if (selectedSurah != null && selectedSurah != _currentSurahNumber) {
+      log("Surah selected: $selectedSurah");
+
+      // Stop current audio first before any changes
+      await _audioCubit.stop();
+
       // Keep current reciter, just check if surah is available
       if (_selectedMoshaf != null &&
           _selectedMoshaf!.isSurahAvailable(selectedSurah)) {
+        log("Loading surah $selectedSurah with current moshaf");
         _updateSurahMetadata(selectedSurah);
-        await _audioCubit.stop();
-        await _loadAudio();
-        await _audioCubit.play();
+        final loaded = await _loadAudio();
+        if (loaded) {
+          await _audioCubit.play();
+        }
         if (mounted) setState(() {});
       } else if (_selectedReciter != null) {
         // Check if any other moshaf from this reciter has the surah
@@ -694,9 +698,10 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         if (availableMoshafs.isNotEmpty) {
           _selectedMoshaf = availableMoshafs.first;
           _updateSurahMetadata(selectedSurah);
-          await _audioCubit.stop();
-          await _loadAudio();
-          await _audioCubit.play();
+          final loaded = await _loadAudio();
+          if (loaded) {
+            await _audioCubit.play();
+          }
           if (mounted) setState(() {});
         } else {
           // Show snackbar that surah is not available for this reciter

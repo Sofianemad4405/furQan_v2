@@ -52,10 +52,10 @@ Future<void> main() async {
 
   // Schedule daily challenge reminders (9am, 3pm, 9pm, 3am)
   await notificationService.scheduleDailyChallengeReminders();
-  
+
   // Schedule reading reminders (12pm, 6pm)
   await notificationService.scheduleReadingReminders();
-  
+
   // 🧪 TEST: Send immediate test notification to verify notifications work
   // await notificationService.showAllPrayerNotificationsNow();
   // log('🧪 TEST: Sent all prayer notifications immediately for testing');
@@ -66,7 +66,7 @@ Future<void> main() async {
   // Initialize audio cubit before running app for proper first-time audio handling
   final audioCubit = AudioCubit();
   await audioCubit.init();
-  
+
   runApp(
     EasyLocalization(
       supportedLocales: const [Locale('en'), Locale('ar')],
@@ -76,7 +76,7 @@ Future<void> main() async {
         providers: [
           // Global audio player cubit (pre-initialized)
           BlocProvider.value(value: audioCubit),
-          
+
           // Core theme and localization cubits
           BlocProvider(create: (context) => sl<ThemeCubit>()..init()),
           BlocProvider(create: (context) => sl<LocaleCubit>()..init(context)),

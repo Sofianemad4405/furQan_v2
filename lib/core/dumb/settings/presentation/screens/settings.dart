@@ -551,21 +551,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     await Navigator.of(context).push(
       GetPageRoute(
-        page: () => EditProfileView(
-          isDark: isDark,
-          textColor: textColor,
-          subTextColor: subTextColor,
-          cardColor: cardColor,
-          borderColor: borderColor,
-          onCancel: () {},
-          onSave: () {},
-          userPhoto: photo,
-          userName: name,
-          userEmail: email,
-          userBio: bio,
-          streak: streak,
-          ayahs: ayahs,
-          surahs: surahs,
+        page: () => Scaffold(
+          body: EditProfileView(
+            isDark: isDark,
+            textColor: textColor,
+            subTextColor: subTextColor,
+            cardColor: cardColor,
+            borderColor: borderColor,
+            onCancel: () {},
+            onSave: () {},
+            userPhoto: photo,
+            userName: name,
+            userEmail: email,
+            userBio: bio,
+            streak: streak,
+            ayahs: ayahs,
+            surahs: surahs,
+          ),
         ),
       ),
     );
@@ -718,7 +720,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           children: [
             // Header with title and tabs
             _buildHeader(isDark, textColor, isArabic, responsive),
-            
+
             // Profile Card with User Progress
             BlocBuilder<UserProgressCubit, UserProgressState>(
               builder: (context, userState) {
@@ -777,8 +779,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                       borderRadius: BorderRadius.only(
                         topLeft: Radius.circular(responsive.radius(24)),
-                        topRight: Radius.circular(responsive.radius(8)),
-                        bottomLeft: Radius.circular(responsive.radius(8)),
+                        // topRight: Radius.circular(responsive.radius(8)),
+                        // bottomLeft: Radius.circular(responsive.radius(8)),
                         bottomRight: Radius.circular(responsive.radius(24)),
                       ),
                       border: Border.all(color: borderColor),
@@ -930,7 +932,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       padding: EdgeInsets.all(responsive.sp(16)),
                       decoration: BoxDecoration(
                         color: cardColor,
-                        borderRadius: BorderRadius.circular(responsive.radius(20)),
+                        borderRadius: BorderRadius.circular(
+                          responsive.radius(20),
+                        ),
                         border: Border.all(color: borderColor),
                       ),
                       child: Column(
@@ -1005,7 +1009,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       padding: EdgeInsets.all(responsive.sp(16)),
                       decoration: BoxDecoration(
                         color: cardColor,
-                        borderRadius: BorderRadius.circular(responsive.radius(20)),
+                        borderRadius: BorderRadius.circular(
+                          responsive.radius(20),
+                        ),
                         border: Border.all(color: borderColor),
                       ),
                       child: Column(
@@ -1165,13 +1171,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   children: [
                     CircularProgressIndicator(
                       valueColor: AlwaysStoppedAnimation<Color>(
-                        isDark ? const Color(0xFF10B981) : const Color(0xFF047857),
+                        isDark
+                            ? const Color(0xFF10B981)
+                            : const Color(0xFF047857),
                       ),
                     ),
                     SizedBox(height: responsive.sp(16)),
                     Text(
                       'settings_loading_liked_ayahs'.tr(),
-                      style: TextStyle(fontSize: responsive.fontSize(12), color: subTextColor),
+                      style: TextStyle(
+                        fontSize: responsive.fontSize(12),
+                        color: subTextColor,
+                      ),
                     ),
                   ],
                 ),
@@ -1204,12 +1215,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           gradient: isDark
                               ? LinearGradient(
                                   colors: [
-                                    const Color(0xFF10B981).withValues(alpha: 0.1),
-                                    const Color(0xFFD4AF37).withValues(alpha: 0.05),
+                                    const Color(
+                                      0xFF10B981,
+                                    ).withValues(alpha: 0.1),
+                                    const Color(
+                                      0xFFD4AF37,
+                                    ).withValues(alpha: 0.05),
                                   ],
                                 )
                               : const LinearGradient(
-                                  colors: [Color(0xFFF0FDF4), Color(0xFFFFFBEB)],
+                                  colors: [
+                                    Color(0xFFF0FDF4),
+                                    Color(0xFFFFFBEB),
+                                  ],
                                 ),
                           shape: BoxShape.circle,
                         ),
@@ -1274,7 +1292,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Padding(
               padding: EdgeInsets.only(bottom: responsive.sp(12)),
               child: Align(
-                alignment: isArabic ? Alignment.centerLeft : Alignment.centerRight,
+                alignment: isArabic
+                    ? Alignment.centerLeft
+                    : Alignment.centerRight,
                 child: TextButton.icon(
                   onPressed: _removeAllLikedAyahs,
                   icon: Icon(
@@ -1298,22 +1318,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
           SliverPadding(
             padding: EdgeInsets.only(bottom: responsive.sp(120)),
             sliver: SliverList(
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final ayah = _likedAyahs[index];
-                  return IslamicAyahCard(
-                    ayah: ayah,
-                    isDark: isDark,
-                    onToggleExpand: () {
-                      setState(() {
-                        ayah.isExpanded = !ayah.isExpanded;
-                      });
-                    },
-                    onUnlike: () => _unlikeAyah(ayah),
-                  );
-                },
-                childCount: _likedAyahs.length,
-              ),
+              delegate: SliverChildBuilderDelegate((context, index) {
+                final ayah = _likedAyahs[index];
+                return IslamicAyahCard(
+                  ayah: ayah,
+                  isDark: isDark,
+                  onToggleExpand: () {
+                    setState(() {
+                      ayah.isExpanded = !ayah.isExpanded;
+                    });
+                  },
+                  onUnlike: () => _unlikeAyah(ayah),
+                );
+              }, childCount: _likedAyahs.length),
             ),
           ),
         ],
@@ -1343,13 +1360,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   children: [
                     CircularProgressIndicator(
                       valueColor: AlwaysStoppedAnimation<Color>(
-                        isDark ? const Color(0xFF10B981) : const Color(0xFF047857),
+                        isDark
+                            ? const Color(0xFF10B981)
+                            : const Color(0xFF047857),
                       ),
                     ),
                     SizedBox(height: responsive.sp(16)),
                     Text(
                       'settings_loading_downloaded'.tr(),
-                      style: TextStyle(fontSize: responsive.fontSize(12), color: subTextColor),
+                      style: TextStyle(
+                        fontSize: responsive.fontSize(12),
+                        color: subTextColor,
+                      ),
                     ),
                   ],
                 ),
@@ -1433,7 +1455,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Padding(
               padding: EdgeInsets.only(bottom: responsive.sp(12)),
               child: Align(
-                alignment: isArabic ? Alignment.centerLeft : Alignment.centerRight,
+                alignment: isArabic
+                    ? Alignment.centerLeft
+                    : Alignment.centerRight,
                 child: TextButton.icon(
                   onPressed: _removeAllDownloadedVerses,
                   icon: Icon(
@@ -1457,18 +1481,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
           SliverPadding(
             padding: EdgeInsets.only(bottom: responsive.sp(120)),
             sliver: SliverList(
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final ayah = _downloadedVerses[index];
-                  return DownloadedAyahCard(
-                    ayah: ayah,
-                    isDark: isDark,
-                    player: _audioPlayer,
-                    onDelete: () => _removeDownloadedVerse(ayah),
-                  );
-                },
-                childCount: _downloadedVerses.length,
-              ),
+              delegate: SliverChildBuilderDelegate((context, index) {
+                final ayah = _downloadedVerses[index];
+                return DownloadedAyahCard(
+                  ayah: ayah,
+                  isDark: isDark,
+                  player: _audioPlayer,
+                  onDelete: () => _removeDownloadedVerse(ayah),
+                );
+              }, childCount: _downloadedVerses.length),
             ),
           ),
         ],

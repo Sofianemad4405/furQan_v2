@@ -90,6 +90,7 @@
     "search_no_results_title": "No Results Found",
     "search_no_results_subtitle": "No verses found for \"{keyword}\"",
     "search_loading": "Searching...",
+    "search_searching": "Searching the Quran...",
     "search_results_count": "{count} verses found",
     "search_ayah_number": "Ayah {number}",
     "search_juz": "Juz {juz}",
@@ -802,6 +803,7 @@
     "streak_tip_3": "Start small and build gradually",
     "streak_tip_4": "Listen to recitations while commuting",
     "streak_tip_5": "Focus on understanding, not just reading",
+    "daily_challenge_tip_independent": "Daily challenges are independent. Progress is only updated from the Daily Challenges page.",
 
     "streak_activity_read": "Reading Quran ayahs",
     "streak_activity_listen": "Listening to recitations",
