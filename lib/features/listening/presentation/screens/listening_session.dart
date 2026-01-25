@@ -904,6 +904,135 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                   )
                 : LayoutBuilder(
                     builder: (context, constraints) {
+                      final isLandscape =
+                          MediaQuery.of(context).orientation ==
+                          Orientation.landscape;
+                      if (isLandscape) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 32),
+                          child: SizedBox(
+                            height: constraints.maxHeight,
+                            child: Row(
+                              children: [
+                                // Left: Player Card (smaller)
+                                Expanded(
+                                  flex: 4,
+                                  child: SingleChildScrollView(
+                                    child: Column(
+                                      children: [
+                                        _buildTopBar(isDark, isArabic),
+                                        _buildPlayerCard(
+                                          isDark,
+                                          isArabic,
+                                          reciterName,
+                                          isLandscape: true,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 32),
+                                // Right: Controls + Metadata
+                                Expanded(
+                                  flex: 5,
+                                  child: SingleChildScrollView(
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        const Gap(40),
+                                        _buildMetadataChips(isDark),
+                                        const Gap(20),
+                                        // Progress & Controls moved here for landscape
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 20,
+                                          ),
+                                          child: Column(
+                                            children: [
+                                              Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
+                                                children: [
+                                                  Text(
+                                                    _formatTime(
+                                                      _currentPosition,
+                                                    ),
+                                                    style: const TextStyle(
+                                                      fontFamily: 'monospace',
+                                                      fontSize: 12,
+                                                      color: Colors.grey,
+                                                    ),
+                                                  ),
+                                                  Text(
+                                                    _formatTime(
+                                                      _currentSurahDuration ??
+                                                          Duration.zero,
+                                                    ),
+                                                    style: const TextStyle(
+                                                      fontFamily: 'monospace',
+                                                      fontSize: 12,
+                                                      color: Colors.grey,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                              const SizedBox(height: 8),
+                                              SliderTheme(
+                                                data: SliderThemeData(
+                                                  trackHeight: 4,
+                                                  thumbShape:
+                                                      const RoundSliderThumbShape(
+                                                        enabledThumbRadius: 6,
+                                                      ),
+                                                  activeTrackColor: const Color(
+                                                    0xFF059669,
+                                                  ),
+                                                  inactiveTrackColor: isDark
+                                                      ? Colors.white10
+                                                      : Colors.black12,
+                                                  thumbColor: const Color(
+                                                    0xFF059669,
+                                                  ),
+                                                  overlayColor: const Color(
+                                                    0xFF059669,
+                                                  ).withValues(alpha: 0.2),
+                                                ),
+                                                child: Slider(
+                                                  value: _currentPosition
+                                                      .inSeconds
+                                                      .toDouble(),
+                                                  min: 0,
+                                                  max:
+                                                      (_currentSurahDuration
+                                                                  ?.inSeconds ??
+                                                              1)
+                                                          .toDouble(),
+                                                  onChanged: (v) {
+                                                    _audioCubit.seek(
+                                                      Duration(
+                                                        seconds: v.toInt(),
+                                                      ),
+                                                    );
+                                                  },
+                                                ),
+                                              ),
+                                              const SizedBox(height: 24),
+                                              _buildControls(isDark),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }
+
                       return SingleChildScrollView(
                         child: ConstrainedBox(
                           constraints: BoxConstraints(
@@ -917,6 +1046,75 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                               // Main Player Card
                               _buildPlayerCard(isDark, isArabic, reciterName),
                               const Gap(24),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 20,
+                                ),
+                                child: Column(
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          _formatTime(_currentPosition),
+                                          style: const TextStyle(
+                                            fontFamily: 'monospace',
+                                            fontSize: 12,
+                                            color: Colors.grey,
+                                          ),
+                                        ),
+                                        Text(
+                                          _formatTime(
+                                            _currentSurahDuration ??
+                                                Duration.zero,
+                                          ),
+                                          style: const TextStyle(
+                                            fontFamily: 'monospace',
+                                            fontSize: 12,
+                                            color: Colors.grey,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 8),
+                                    SliderTheme(
+                                      data: SliderThemeData(
+                                        trackHeight: 4,
+                                        thumbShape: const RoundSliderThumbShape(
+                                          enabledThumbRadius: 6,
+                                        ),
+                                        activeTrackColor: const Color(
+                                          0xFF059669,
+                                        ),
+                                        inactiveTrackColor: isDark
+                                            ? Colors.white10
+                                            : Colors.black12,
+                                        thumbColor: const Color(0xFF059669),
+                                        overlayColor: const Color(
+                                          0xFF059669,
+                                        ).withValues(alpha: 0.2),
+                                      ),
+                                      child: Slider(
+                                        value: _currentPosition.inSeconds
+                                            .toDouble(),
+                                        min: 0,
+                                        max:
+                                            (_currentSurahDuration?.inSeconds ??
+                                                    1)
+                                                .toDouble(),
+                                        onChanged: (v) {
+                                          _audioCubit.seek(
+                                            Duration(seconds: v.toInt()),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                    const SizedBox(height: 24),
+                                    _buildControls(isDark),
+                                  ],
+                                ),
+                              ),
                               // Metadata Chips
                               _buildMetadataChips(isDark),
                             ],
@@ -975,23 +1173,36 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     );
   }
 
-  Widget _buildPlayerCard(bool isDark, bool isArabic, String reciterName) {
+  Widget _buildPlayerCard(
+    bool isDark,
+    bool isArabic,
+    String reciterName, {
+    bool isLandscape = false,
+  }) {
+    final horizontalMargin = isLandscape ? 10.0 : 24.0;
+    final horizontalPadding = isLandscape ? 10.0 : 20.0;
+    final verticalPadding = isLandscape ? 12.0 : 32.0;
+    final borderRadius = isLandscape ? 20.0 : 40.0;
+
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 24),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
+      margin: EdgeInsets.symmetric(horizontal: horizontalMargin),
+      padding: EdgeInsets.symmetric(
+        horizontal: horizontalPadding,
+        vertical: verticalPadding,
+      ),
       decoration: BoxDecoration(
         color: isDark
             ? const Color(0xFF0F172A).withValues(alpha: 0.6)
             : Colors.white.withValues(alpha: 0.9),
-        borderRadius: BorderRadius.circular(40),
+        borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(
           color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.white,
         ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.15),
-            blurRadius: 30,
-            offset: const Offset(0, 10),
+            blurRadius: isLandscape ? 15 : 30,
+            offset: Offset(0, isLandscape ? 5 : 10),
           ),
         ],
       ),
@@ -1036,8 +1247,8 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                   ),
                 ),
                 Container(
-                  width: 140,
-                  height: 140,
+                  width: isLandscape ? 100 : 140,
+                  height: isLandscape ? 100 : 140,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: Colors.black.withValues(alpha: 0.3),
@@ -1226,53 +1437,55 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
               ),
             ),
           ),
-          const SizedBox(height: 24),
 
-          // Progress
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                _formatTime(_currentPosition),
-                style: const TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: 12,
-                  color: Colors.grey,
+          if (!isLandscape) ...[
+            const SizedBox(height: 24),
+            // Progress
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  _formatTime(_currentPosition),
+                  style: const TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 12,
+                    color: Colors.grey,
+                  ),
                 ),
-              ),
-              Text(
-                _formatTime(_currentSurahDuration ?? Duration.zero),
-                style: const TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: 12,
-                  color: Colors.grey,
+                Text(
+                  _formatTime(_currentSurahDuration ?? Duration.zero),
+                  style: const TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 12,
+                    color: Colors.grey,
+                  ),
                 ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            SliderTheme(
+              data: SliderThemeData(
+                trackHeight: 4,
+                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+                activeTrackColor: const Color(0xFF059669),
+                inactiveTrackColor: isDark ? Colors.white10 : Colors.black12,
+                thumbColor: const Color(0xFF059669),
+                overlayColor: const Color(0xFF059669).withValues(alpha: 0.2),
               ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          SliderTheme(
-            data: SliderThemeData(
-              trackHeight: 4,
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-              activeTrackColor: const Color(0xFF059669),
-              inactiveTrackColor: isDark ? Colors.white10 : Colors.black12,
-              thumbColor: const Color(0xFF059669),
-              overlayColor: const Color(0xFF059669).withValues(alpha: 0.2),
+              child: Slider(
+                value: _currentPosition.inSeconds.toDouble(),
+                min: 0,
+                max: (_currentSurahDuration?.inSeconds ?? 1).toDouble(),
+                onChanged: (v) {
+                  _audioCubit.seek(Duration(seconds: v.toInt()));
+                },
+              ),
             ),
-            child: Slider(
-              value: _currentPosition.inSeconds.toDouble(),
-              min: 0,
-              max: (_currentSurahDuration?.inSeconds ?? 1).toDouble(),
-              onChanged: (v) {
-                _audioCubit.seek(Duration(seconds: v.toInt()));
-              },
-            ),
-          ),
-          const SizedBox(height: 24),
+            const SizedBox(height: 24),
 
-          // Controls
-          _buildControls(isDark),
+            // Controls
+            _buildControls(isDark),
+          ],
         ],
       ),
     );

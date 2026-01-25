@@ -13,6 +13,7 @@ class SearchResultCard extends StatefulWidget {
   final bool isDark;
   final VoidCallback onTap;
   final String? searchQuery;
+  final bool isCompact;
 
   const SearchResultCard({
     super.key,
@@ -20,6 +21,7 @@ class SearchResultCard extends StatefulWidget {
     required this.isDark,
     required this.onTap,
     this.searchQuery,
+    this.isCompact = false,
   });
 
   @override
@@ -36,7 +38,10 @@ class _SearchResultCardState extends State<SearchResultCard> {
   void initState() {
     super.initState();
     _player = AudioPlayer();
-    GlobalAudioManager().registerPlayer(_player, 'search_${widget.ayah.number}');
+    GlobalAudioManager().registerPlayer(
+      _player,
+      'search_${widget.ayah.number}',
+    );
   }
 
   @override
@@ -54,8 +59,10 @@ class _SearchResultCardState extends State<SearchResultCard> {
       setState(() => _isLoading = true);
       try {
         // Stop all other audio sources first (single audio source rule)
-        await GlobalAudioManager().stopAllExcept('search_${widget.ayah.number}');
-        
+        await GlobalAudioManager().stopAllExcept(
+          'search_${widget.ayah.number}',
+        );
+
         logger.log(
           '🎵 Fetching audio for surah ${widget.ayah.surah.number}, ayah ${widget.ayah.numberInSurah}',
         );
@@ -137,18 +144,22 @@ class _SearchResultCardState extends State<SearchResultCard> {
 
       // Add text before match
       if (index > start) {
-        spans.add(TextSpan(text: text.substring(start, index), style: baseStyle));
+        spans.add(
+          TextSpan(text: text.substring(start, index), style: baseStyle),
+        );
       }
 
       // Add highlighted match
-      spans.add(TextSpan(
-        text: text.substring(index, index + query.length),
-        style: baseStyle.copyWith(
-          backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.3),
-          color: widget.isDark ? Colors.white : Colors.black,
-          fontWeight: FontWeight.bold,
+      spans.add(
+        TextSpan(
+          text: text.substring(index, index + query.length),
+          style: baseStyle.copyWith(
+            backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.3),
+            color: widget.isDark ? Colors.white : Colors.black,
+            fontWeight: FontWeight.bold,
+          ),
         ),
-      ));
+      );
 
       start = index + query.length;
     }
@@ -163,117 +174,221 @@ class _SearchResultCardState extends State<SearchResultCard> {
   @override
   Widget build(BuildContext context) {
     final isArabic = context.locale.languageCode == 'ar';
+    final isCompact = widget.isCompact;
 
+    // For compact/landscape mode, use a much simpler card
+    if (isCompact) {
+      return _buildCompactCard(isArabic);
+    }
+
+    // Full card for portrait mode
+    return _buildFullCard(isArabic);
+  }
+
+  /// Compact card for landscape grid - minimal height, no overflow
+  Widget _buildCompactCard(bool isArabic) {
     return GestureDetector(
       onTap: widget.onTap,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: widget.isDark
-                ? [const Color(0xFF1E293B), const Color(0xFF0F172A)]
-                : [Colors.white, const Color(0xFFF8FAFC)],
-          ),
-          borderRadius: BorderRadius.circular(20),
+          color: widget.isDark ? const Color(0xFF1E293B) : Colors.white,
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: widget.isDark
-                ? Colors.white.withValues(alpha: 0.1)
-                : const Color(0xFF10B981).withValues(alpha: 0.2),
-            width: 1.5,
+                ? Colors.white.withValues(alpha: 0.05)
+                : const Color(0xFF10B981).withValues(alpha: 0.1),
+          ),
+        ),
+        child: Row(
+          children: [
+            // Surah number circle
+            Container(
+              width: 36,
+              height: 36,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFF10B981), Color(0xFF059669)],
+                ),
+                shape: BoxShape.circle,
+              ),
+              child: Center(
+                child: Text(
+                  widget.ayah.surah.number.toString(),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            // Surah info
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    isArabic
+                        ? widget.ayah.surah.name
+                        : widget.ayah.surah.englishName,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                      color: widget.isDark ? Colors.white : Colors.black87,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'search_ayah_number'.tr(
+                      namedArgs: {
+                        'number': widget.ayah.numberInSurah.toString(),
+                      },
+                    ),
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                      color: widget.isDark ? Colors.white60 : Colors.black54,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            // Play button
+            GestureDetector(
+              onTap: _togglePlayPause,
+              child: Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: _isPlaying
+                      ? const Color(0xFFEF4444)
+                      : const Color(0xFF10B981),
+                  shape: BoxShape.circle,
+                ),
+                child: Center(
+                  child: _isLoading
+                      ? const SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.white,
+                            ),
+                          ),
+                        )
+                      : Icon(
+                          _isPlaying ? Icons.pause : Icons.play_arrow,
+                          color: Colors.white,
+                          size: 18,
+                        ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Full card for portrait mode
+  Widget _buildFullCard(bool isArabic) {
+    return GestureDetector(
+      onTap: widget.onTap,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        decoration: BoxDecoration(
+          color: widget.isDark ? const Color(0xFF1E293B) : Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: widget.isDark
+                ? Colors.white.withValues(alpha: 0.05)
+                : const Color(0xFF10B981).withValues(alpha: 0.1),
+            width: 1.0,
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF10B981).withValues(alpha: 0.1),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
+              color: const Color(0xFF10B981).withValues(alpha: 0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
               // Header with Surah info and play button
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Expanded(
-                    child: Row(
-                      children: [
-                        // Decorative circle with surah number
-                        Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFF10B981), Color(0xFF059669)],
-                            ),
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(
-                                  0xFF10B981,
-                                ).withValues(alpha: 0.3),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: Center(
-                            child: Text(
-                              widget.ayah.surah.number.toString(),
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 18,
-                              ),
-                            ),
-                          ),
+                  // Surah number circle
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [Color(0xFF10B981), Color(0xFF059669)],
+                      ),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Center(
+                      child: Text(
+                        widget.ayah.surah.number.toString(),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
                         ),
-                        const SizedBox(width: 12),
-                        // Surah name and ayah number
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                isArabic
-                                    ? widget.ayah.surah.name
-                                    : widget.ayah.surah.englishName,
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  fontFamily: isArabic
-                                      ? 'IBM Plex Sans Arabic'
-                                      : null,
-                                  color: widget.isDark
-                                      ? Colors.white
-                                      : Colors.black87,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              Text(
-                                'search_ayah_number'.tr(
-                                  namedArgs: {
-                                    'number': widget.ayah.numberInSurah
-                                        .toString(),
-                                  },
-                                ),
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontFamily: isArabic
-                                      ? 'IBM Plex Sans Arabic'
-                                      : null,
-                                  color: widget.isDark
-                                      ? Colors.white60
-                                      : Colors.black54,
-                                ),
-                              ),
-                            ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  // Surah info
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          isArabic
+                              ? widget.ayah.surah.name
+                              : widget.ayah.surah.englishName,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            fontFamily: isArabic
+                                ? 'IBM Plex Sans Arabic'
+                                : null,
+                            color: widget.isDark
+                                ? Colors.white
+                                : Colors.black87,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          'search_ayah_number'.tr(
+                            namedArgs: {
+                              'number': widget.ayah.numberInSurah.toString(),
+                            },
+                          ),
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontFamily: isArabic
+                                ? 'IBM Plex Sans Arabic'
+                                : null,
+                            color: widget.isDark
+                                ? Colors.white60
+                                : Colors.black54,
                           ),
                         ),
                       ],
@@ -283,20 +398,12 @@ class _SearchResultCardState extends State<SearchResultCard> {
                   GestureDetector(
                     onTap: _togglePlayPause,
                     child: Container(
-                      width: 44,
-                      height: 44,
+                      width: 36,
+                      height: 36,
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: _isPlaying
-                              ? [
-                                  const Color(0xFFEF4444),
-                                  const Color(0xFFDC2626),
-                                ]
-                              : [
-                                  const Color(0xFF10B981),
-                                  const Color(0xFF059669),
-                                ],
-                        ),
+                        color: _isPlaying
+                            ? const Color(0xFFEF4444)
+                            : const Color(0xFF10B981),
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
@@ -304,8 +411,8 @@ class _SearchResultCardState extends State<SearchResultCard> {
                                 (_isPlaying
                                         ? const Color(0xFFEF4444)
                                         : const Color(0xFF10B981))
-                                    .withValues(alpha: 0.4),
-                            blurRadius: 8,
+                                    .withValues(alpha: 0.2),
+                            blurRadius: 6,
                             offset: const Offset(0, 2),
                           ),
                         ],
@@ -313,8 +420,8 @@ class _SearchResultCardState extends State<SearchResultCard> {
                       child: Center(
                         child: _isLoading
                             ? const SizedBox(
-                                width: 20,
-                                height: 20,
+                                width: 16,
+                                height: 16,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
                                   valueColor: AlwaysStoppedAnimation<Color>(
@@ -325,18 +432,18 @@ class _SearchResultCardState extends State<SearchResultCard> {
                             : Icon(
                                 _isPlaying ? Icons.pause : Icons.play_arrow,
                                 color: Colors.white,
-                                size: 24,
+                                size: 20,
                               ),
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
 
               // Ayah text
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: widget.isDark
                       ? Colors.white.withValues(alpha: 0.05)
@@ -352,18 +459,18 @@ class _SearchResultCardState extends State<SearchResultCard> {
                   widget.ayah.text,
                   TextStyle(
                     fontFamily: 'Amiri',
-                    fontSize: 22,
-                    height: 2.0,
+                    fontSize: 20,
+                    height: 1.8,
                     color: widget.isDark ? Colors.white : Colors.black87,
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
 
-              // Metadata row (always visible)
+              // Metadata row
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: 6,
+                runSpacing: 6,
                 children: [
                   _buildMetadataChip(
                     'search_juz'.tr(
@@ -388,11 +495,10 @@ class _SearchResultCardState extends State<SearchResultCard> {
 
               // Show more section
               if (_showMore) ...[
-                const SizedBox(height: 12),
-                // Additional metadata
+                const SizedBox(height: 10),
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: 6,
+                  runSpacing: 6,
                   children: [
                     _buildMetadataChip(
                       'search_manzil'.tr(
@@ -422,7 +528,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
               ],
 
               // Show more/less button
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               GestureDetector(
                 onTap: () => setState(() => _showMore = !_showMore),
                 child: Row(
@@ -433,7 +539,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
                           ? 'search_show_less'.tr()
                           : 'search_show_more'.tr(),
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 12,
                         fontWeight: FontWeight.w600,
                         fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                         color: const Color(0xFF10B981),
@@ -444,7 +550,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
                       _showMore
                           ? Icons.keyboard_arrow_up
                           : Icons.keyboard_arrow_down,
-                      size: 18,
+                      size: 16,
                       color: const Color(0xFF10B981),
                     ),
                   ],

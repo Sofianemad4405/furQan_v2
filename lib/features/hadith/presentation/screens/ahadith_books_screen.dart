@@ -120,26 +120,37 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
   }
 
   Widget _buildBooksGrid(List<BookModel> books, String locale) {
-    return GridView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        childAspectRatio: 1.0,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-      ),
-      itemCount: books.length,
-      itemBuilder: (context, index) {
-        final book = books[index];
-        final gradient = AhadithTheme.getGradientForBook(book.id);
-        final icon = AhadithTheme.getIconForBook(book.id);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isLandscape = constraints.maxWidth > constraints.maxHeight;
+        final crossAxisCount = isLandscape ? 4 : 2;
+        final childAspectRatio = isLandscape ? 1.2 : 1.0;
+        final spacing = isLandscape ? 10.0 : 12.0;
+        final padding = isLandscape ? 12.0 : 16.0;
 
-        return _BookCard(
-          book: book,
-          gradient: gradient,
-          icon: icon,
-          locale: locale,
-          onTap: () => widget.onSelect(book, index),
+        return GridView.builder(
+          padding: EdgeInsets.fromLTRB(padding, padding, padding, 100),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: crossAxisCount,
+            childAspectRatio: childAspectRatio,
+            crossAxisSpacing: spacing,
+            mainAxisSpacing: spacing,
+          ),
+          itemCount: books.length,
+          itemBuilder: (context, index) {
+            final book = books[index];
+            final gradient = AhadithTheme.getGradientForBook(book.id);
+            final icon = AhadithTheme.getIconForBook(book.id);
+
+            return _BookCard(
+              book: book,
+              gradient: gradient,
+              icon: icon,
+              locale: locale,
+              isCompact: isLandscape,
+              onTap: () => widget.onSelect(book, index),
+            );
+          },
         );
       },
     );
@@ -191,6 +202,7 @@ class _BookCard extends StatelessWidget {
   final IconData icon;
   final String locale;
   final VoidCallback onTap;
+  final bool isCompact;
 
   const _BookCard({
     required this.book,
@@ -198,16 +210,25 @@ class _BookCard extends StatelessWidget {
     required this.icon,
     required this.locale,
     required this.onTap,
+    this.isCompact = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    // Compact sizing for landscape
+    final borderRadius = isCompact ? 16.0 : 20.0;
+    final padding = isCompact ? 12.0 : 16.0;
+    final iconContainerSize = isCompact ? 32.0 : 40.0;
+    final iconSize = isCompact ? 16.0 : 20.0;
+    final titleFontSize = isCompact ? 12.0 : 14.0;
+    final countFontSize = isCompact ? 9.0 : 10.0;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(borderRadius),
           gradient: LinearGradient(
             colors: gradient,
             begin: Alignment.topLeft,
@@ -218,31 +239,31 @@ class _BookCard extends StatelessWidget {
           children: [
             // Background Icon
             Positioned(
-              right: -20,
-              bottom: -20,
+              right: isCompact ? -15 : -20,
+              bottom: isCompact ? -15 : -20,
               child: Icon(
                 icon,
-                size: 100,
+                size: isCompact ? 70 : 100,
                 color: Colors.white.withValues(alpha: 0.1),
               ),
             ),
 
             // Content
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(padding),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Icon container
                   Container(
-                    width: 40,
-                    height: 40,
+                    width: iconContainerSize,
+                    height: iconContainerSize,
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(isCompact ? 10 : 12),
                     ),
                     child: Center(
-                      child: Icon(icon, size: 20, color: Colors.white),
+                      child: Icon(icon, size: iconSize, color: Colors.white),
                     ),
                   ),
 
@@ -252,7 +273,7 @@ class _BookCard extends StatelessWidget {
                   Text(
                     book.getTitle(locale),
                     style: AhadithTheme.mainFont.copyWith(
-                      fontSize: 14,
+                      fontSize: titleFontSize,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
                       height: 1.3,
@@ -261,13 +282,13 @@ class _BookCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
 
-                  const SizedBox(height: 8),
+                  SizedBox(height: isCompact ? 6 : 8),
 
                   // Hadith count
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isCompact ? 6 : 8,
+                      vertical: isCompact ? 3 : 4,
                     ),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.2),
@@ -278,16 +299,20 @@ class _BookCard extends StatelessWidget {
                       children: [
                         Icon(
                           Icons.format_list_numbered_rounded,
-                          size: 12,
+                          size: isCompact ? 10 : 12,
                           color: Colors.white.withValues(alpha: 0.9),
                         ),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${book.hadithCount} ${'ahadith_hadiths'.tr()}',
-                          style: AhadithTheme.mainFont.copyWith(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white.withValues(alpha: 0.9),
+                        SizedBox(width: isCompact ? 3 : 4),
+                        Flexible(
+                          child: Text(
+                            '${book.hadithCount} ${'ahadith_hadiths'.tr()}',
+                            style: AhadithTheme.mainFont.copyWith(
+                              fontSize: countFontSize,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white.withValues(alpha: 0.9),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],

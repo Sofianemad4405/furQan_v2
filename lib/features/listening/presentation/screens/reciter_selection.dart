@@ -127,15 +127,25 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
     required Color subTextColor,
     required Color borderColor,
   }) {
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
+    final searchPadding = isLandscape ? 8.0 : 16.0;
+    final gridCrossAxisCount = isLandscape ? 3 : 2;
+    final gridAspectRatio = isLandscape ? 1.0 : 0.65;
+
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
+        toolbarHeight: isLandscape ? 40 : kToolbarHeight,
         leading: IconButton(
           icon: Icon(
-            !isArabic ? Icons.arrow_forward_ios_rounded : Icons.arrow_back_ios_new_rounded,
+            !isArabic
+                ? Icons.arrow_forward_ios_rounded
+                : Icons.arrow_back_ios_new_rounded,
             color: textColor,
+            size: isLandscape ? 18 : 24,
           ),
           onPressed: () => Navigator.pop(context),
         ),
@@ -144,6 +154,7 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
           style: TextStyle(
             color: textColor,
             fontFamily: "IBM Plex Sans Arabic",
+            fontSize: isLandscape ? 14 : 20,
           ),
         ),
         centerTitle: true,
@@ -156,12 +167,16 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
               children: [
                 // Search Bar
                 Padding(
-                  padding: const EdgeInsets.all(16.0),
+                  padding: EdgeInsets.all(searchPadding),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isLandscape ? 8 : 16,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.transparent,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(
+                        isLandscape ? 10 : 16,
+                      ),
                       border: Border.all(
                         color: widget.isDark
                             ? const Color(0xFF10B981).withValues(alpha: 0.3)
@@ -172,19 +187,27 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
                       style: TextStyle(
                         color: textColor,
                         fontFamily: "IBM Plex Sans Arabic",
+                        fontSize: isLandscape ? 12 : 14,
                       ),
                       decoration: InputDecoration(
                         focusedBorder: InputBorder.none,
                         filled: false,
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.search,
-                          color: Color(0xFF10B981),
+                          color: const Color(0xFF10B981),
+                          size: isLandscape ? 18 : 24,
                         ),
                         border: InputBorder.none,
                         hintText: isArabic
                             ? "ابحث عن الشيخ..."
                             : "Search Sheikh...",
-                        hintStyle: TextStyle(color: subTextColor),
+                        hintStyle: TextStyle(
+                          color: subTextColor,
+                          fontSize: isLandscape ? 11 : 14,
+                        ),
+                        contentPadding: EdgeInsets.symmetric(
+                          vertical: isLandscape ? 8 : 12,
+                        ),
                       ),
                       onChanged: _filterReciters,
                     ),
@@ -193,7 +216,7 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
 
                 // Results count and view toggle
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  padding: EdgeInsets.symmetric(horizontal: searchPadding),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -203,18 +226,20 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
                             : "${_filteredReciters.length} Reciters",
                         style: TextStyle(
                           color: subTextColor,
-                          fontSize: 12,
+                          fontSize: isLandscape ? 10 : 12,
                           fontFamily: "IBM Plex Sans Arabic",
                         ),
                       ),
                       // View toggle buttons
                       Container(
-                        padding: const EdgeInsets.all(4),
+                        padding: EdgeInsets.all(isLandscape ? 2 : 4),
                         decoration: BoxDecoration(
                           color: widget.isDark
                               ? Colors.white.withValues(alpha: 0.05)
                               : Colors.grey.shade100,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(
+                            isLandscape ? 8 : 12,
+                          ),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -228,7 +253,7 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
                               },
                               textColor: textColor,
                             ),
-                            const SizedBox(width: 4),
+                            SizedBox(width: isLandscape ? 2 : 4),
                             _buildViewToggleButton(
                               icon: Icons.grid_view_rounded,
                               isSelected: _isGridView,
@@ -245,7 +270,7 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
                   ),
                 ),
 
-                const SizedBox(height: 8),
+                SizedBox(height: isLandscape ? 4 : 8),
 
                 // Reciters Grid or List
                 Expanded(
@@ -254,6 +279,9 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
                           isArabic: isArabic,
                           textColor: textColor,
                           subTextColor: subTextColor,
+                          isLandscape: isLandscape,
+                          crossAxisCount: gridCrossAxisCount,
+                          aspectRatio: gridAspectRatio,
                         )
                       : _buildListView(
                           isArabic: isArabic,
@@ -261,6 +289,7 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
                           textColor: textColor,
                           subTextColor: subTextColor,
                           borderColor: borderColor,
+                          isLandscape: isLandscape,
                         ),
                 ),
               ],
@@ -280,9 +309,7 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: isSelected
-              ? const Color(0xFF10B981)
-              : Colors.transparent,
+          color: isSelected ? const Color(0xFF10B981) : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Icon(
@@ -300,11 +327,17 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
     required Color textColor,
     required Color subTextColor,
     required Color borderColor,
+    bool isLandscape = false,
   }) {
+    final horizontalPadding = isLandscape ? 8.0 : 16.0;
+    final verticalPadding = isLandscape ? 4.0 : 8.0;
+    final cardHeight = isLandscape ? 70.0 : 100.0;
+    final cardMargin = isLandscape ? 6.0 : 12.0;
+
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 8,
+      padding: EdgeInsets.symmetric(
+        horizontal: horizontalPadding,
+        vertical: verticalPadding,
       ),
       itemCount: _filteredReciters.length,
       itemBuilder: (context, index) {
@@ -457,14 +490,23 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
     required bool isArabic,
     required Color textColor,
     required Color subTextColor,
+    bool isLandscape = false,
+    int crossAxisCount = 2,
+    double aspectRatio = 0.65,
   }) {
+    final spacing = isLandscape ? 6.0 : 12.0;
+    final horizontalPadding = isLandscape ? 8.0 : 16.0;
+
     return GridView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        childAspectRatio: 0.65,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
+      padding: EdgeInsets.symmetric(
+        horizontal: horizontalPadding,
+        vertical: isLandscape ? 4 : 8,
+      ),
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: crossAxisCount,
+        childAspectRatio: aspectRatio,
+        crossAxisSpacing: spacing,
+        mainAxisSpacing: spacing,
       ),
       itemCount: _filteredReciters.length,
       itemBuilder: (context, index) {
@@ -474,6 +516,7 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
           isArabic: isArabic,
           textColor: textColor,
           subTextColor: subTextColor,
+          isLandscape: isLandscape,
         );
       },
     );
@@ -484,6 +527,7 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
     required bool isArabic,
     required Color textColor,
     required Color subTextColor,
+    bool isLandscape = false,
   }) {
     final primaryName = isArabic ? reciter.nameAr : reciter.name;
     final secondaryName = isArabic ? reciter.name : reciter.nameAr;
@@ -635,10 +679,7 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: color.withValues(alpha: 0.5),
-          width: 1,
-        ),
+        border: Border.all(color: color.withValues(alpha: 0.5), width: 1),
       ),
       child: Text(
         text,

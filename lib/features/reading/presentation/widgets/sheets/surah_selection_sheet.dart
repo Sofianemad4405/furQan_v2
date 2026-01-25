@@ -69,13 +69,21 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
+
+    // Use almost full screen in landscape for better scrolling
+    final sheetHeight = isLandscape
+        ? MediaQuery.of(context).size.height * 0.95
+        : MediaQuery.of(context).size.height * 0.7;
+    final borderRadius = isLandscape ? 16.0 : 24.0;
 
     return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(borderRadius)),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
         child: Container(
-          height: MediaQuery.of(context).size.height * 0.7,
+          height: sheetHeight,
           decoration: BoxDecoration(
             gradient: isDark
                 ? LinearGradient(
@@ -91,104 +99,59 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                     end: Alignment.bottomRight,
                     colors: [
                       Colors.white.withValues(alpha: 0.95),
-                      Colors.grey.shade50.withValues(alpha: 0.98),
+                      Colors.white.withValues(alpha: 0.98),
                     ],
                   ),
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-            border: Border.all(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.1)
-                  : Colors.grey.shade300,
-              width: 1.5,
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(borderRadius),
+            ),
+            border: Border(
+              top: BorderSide(
+                color: isDark
+                    ? Colors.white10
+                    : Colors.black.withValues(alpha: 0.05),
+                width: 1,
+              ),
             ),
           ),
           child: Column(
             children: [
-              // Handle bar
-              Container(
-                margin: const EdgeInsets.only(top: 12),
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: isDark ? Colors.white24 : Colors.grey.shade400,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-
               // Header
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 20, 16, 16),
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
                 child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF059669), Color(0xFF10B981)],
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF059669).withValues(alpha: 0.3),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: const Icon(
-                        Icons.menu_book_rounded,
-                        color: Colors.white,
-                        size: 24,
+                    Text(
+                      'reading_select_surah'.tr(),
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        fontFamily: context.locale.languageCode == 'ar'
+                            ? 'IBM Plex Sans Arabic'
+                            : null,
+                        color: isDark ? Colors.white : const Color(0xFF0F172A),
                       ),
                     ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'reading_surah_selection_title'.tr(),
-                            style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              color: isDark
-                                  ? Colors.white
-                                  : const Color(0xFF0F172A),
-                            ),
+                    Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(50),
+                        onTap: () => Navigator.pop(context),
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: isDark
+                                ? Colors.white.withValues(alpha: 0.05)
+                                : Colors.black.withValues(alpha: 0.05),
+                            shape: BoxShape.circle,
                           ),
-                          Text(
-                            'reading_surah_selection_count'.tr(
-                              namedArgs: {
-                                'count': _localizeNumber(
-                                  '${widget.surahs.length}',
-                                  context,
-                                ),
-                              },
-                            ),
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: isDark
-                                  ? Colors.grey.shade400
-                                  : Colors.grey.shade600,
-                            ),
+                          child: Icon(
+                            Icons.close_rounded,
+                            color: isDark
+                                ? Colors.grey.shade400
+                                : Colors.grey.shade700,
                           ),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.05)
-                            : Colors.grey.shade200,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: IconButton(
-                        onPressed: () => Navigator.pop(context),
-                        icon: Icon(
-                          Icons.close_rounded,
-                          color: isDark
-                              ? Colors.grey.shade400
-                              : Colors.grey.shade700,
                         ),
                       ),
                     ),
@@ -293,7 +256,8 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                           ],
                         ),
                       )
-                    : ListView.separated(
+                    : !isLandscape
+                    ? ListView.separated(
                         padding: const EdgeInsets.all(16),
                         itemCount: _filteredSurahs.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 8),
@@ -303,244 +267,248 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                           final isCurrentSurah =
                               widget.currentSurahIndex == surahNumber;
 
-                          return Material(
-                            color: Colors.transparent,
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(12),
-
-                              onTap: () {
-                                Navigator.pop(context, surahNumber);
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  gradient: isCurrentSurah
-                                      ? LinearGradient(
-                                          begin: Alignment.topLeft,
-                                          end: Alignment.bottomRight,
-                                          colors: isDark
-                                              ? [
-                                                  const Color(
-                                                    0xFF059669,
-                                                  ).withValues(alpha: 0.2),
-                                                  const Color(
-                                                    0xFF10B981,
-                                                  ).withValues(alpha: 0.1),
-                                                ]
-                                              : [
-                                                  const Color(
-                                                    0xFF10B981,
-                                                  ).withValues(alpha: 0.15),
-                                                  const Color(
-                                                    0xFF059669,
-                                                  ).withValues(alpha: 0.08),
-                                                ],
-                                        )
-                                      : isDark
-                                      ? LinearGradient(
-                                          begin: Alignment.topLeft,
-                                          end: Alignment.bottomRight,
-                                          colors: [
-                                            Colors.white.withValues(alpha: 0.06),
-                                            Colors.white.withValues(alpha: 0.02),
-                                          ],
-                                        )
-                                      : LinearGradient(
-                                          begin: Alignment.topLeft,
-                                          end: Alignment.bottomRight,
-                                          colors: [
-                                            Colors.white,
-                                            Colors.grey.shade50,
-                                          ],
-                                        ),
-                                  borderRadius: BorderRadius.circular(12),
-
-                                  border: Border.all(
-                                    color: isCurrentSurah
-                                        ? const Color(0xFF10B981)
-                                        : isDark
-                                        ? Colors.white.withValues(alpha: 0.08)
-                                        : Colors.grey.shade200,
-                                    width: isCurrentSurah ? 2 : 1,
-                                  ),
-                                ),
-                                child: Row(
-                                  children: [
-                                    // Surah Number
-                                    Container(
-                                      width: 40,
-                                      height: 40,
-                                      decoration: BoxDecoration(
-                                        gradient: LinearGradient(
-                                          begin: Alignment.topLeft,
-                                          end: Alignment.bottomRight,
-                                          colors: isCurrentSurah
-                                              ? [
-                                                  const Color(0xFF059669),
-                                                  const Color(0xFF10B981),
-                                                ]
-                                              : isDark
-                                              ? [
-                                                  const Color(
-                                                    0xFF059669,
-                                                  ).withValues(alpha: 0.2),
-                                                  const Color(
-                                                    0xFF10B981,
-                                                  ).withValues(alpha: 0.1),
-                                                ]
-                                              : [
-                                                  const Color(
-                                                    0xFF10B981,
-                                                  ).withValues(alpha: 0.15),
-                                                  const Color(
-                                                    0xFF059669,
-                                                  ).withValues(alpha: 0.08),
-                                                ],
-                                        ),
-                                        borderRadius: BorderRadius.circular(12),
-
-                                        border: Border.all(
-                                          color: const Color(
-                                            0xFF10B981,
-                                          ).withValues(alpha: 0.3),
-                                        ),
-                                      ),
-                                      child: Center(
-                                        child: Text(
-                                          _localizeNumber(
-                                            '$surahNumber',
-                                            context,
-                                          ),
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 14,
-                                            color: isCurrentSurah
-                                                ? Colors.white
-                                                : const Color(0xFF059669),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-
-                                    // Surah Info
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Row(
-                                            children: [
-                                              Text(
-                                                surah.title,
-                                                style: TextStyle(
-                                                  fontWeight: FontWeight.bold,
-                                                  fontSize: 15,
-                                                  color: isDark
-                                                      ? Colors.white
-                                                      : const Color(0xFF0F172A),
-                                                ),
-                                              ),
-                                              if (isCurrentSurah) ...[
-                                                const SizedBox(width: 8),
-                                                Container(
-                                                  padding:
-                                                      const EdgeInsets.symmetric(
-                                                        horizontal: 6,
-                                                        vertical: 2,
-                                                      ),
-                                                  decoration: BoxDecoration(
-                                                    color: const Color(
-                                                      0xFF059669,
-                                                    ),
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          12,
-                                                        ),
-                                                  ),
-                                                  child: Text(
-                                                    'reading_surah_selection_current'
-                                                        .tr(),
-                                                    style: const TextStyle(
-                                                      fontSize: 9,
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                      color: Colors.white,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ],
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Row(
-                                            children: [
-                                              Flexible(
-                                                child: Text(
-                                                  surah.titleEn,
-                                                  style: TextStyle(
-                                                    fontSize: 11,
-                                                    color: isDark
-                                                        ? Colors.grey.shade400
-                                                        : Colors.grey.shade700,
-                                                  ),
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                ),
-                                              ),
-                                              const SizedBox(width: 6),
-                                              Icon(
-                                                Icons.circle,
-                                                size: 3,
-                                                color: isDark
-                                                    ? Colors.grey.shade600
-                                                    : Colors.grey.shade400,
-                                              ),
-                                              const SizedBox(width: 6),
-                                              Text(
-                                                'reading_surah_selection_ayahs'
-                                                    .tr(
-                                                      namedArgs: {
-                                                        'count':
-                                                            _localizeNumber(
-                                                              '${surah.count}',
-                                                              context,
-                                                            ),
-                                                      },
-                                                    ),
-                                                style: TextStyle(
-                                                  fontSize: 11,
-                                                  color: isDark
-                                                      ? Colors.grey.shade500
-                                                      : Colors.grey.shade600,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-
-                                    // Arabic Name
-                                    Text(
-                                      surah.titleAr,
-                                      style: TextStyle(
-                                        fontFamily: 'Amiri',
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w600,
-                                        color: isCurrentSurah
-                                            ? const Color(0xFF059669)
-                                            : const Color(0xFF10B981),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                          return _buildSurahItem(
+                            surah: surah,
+                            surahNumber: surahNumber,
+                            isCurrentSurah: isCurrentSurah,
+                            isDark: isDark,
+                            isLandscape: isLandscape,
+                          );
+                        },
+                      )
+                    : GridView.builder(
+                        padding: const EdgeInsets.all(16),
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 3,
+                              childAspectRatio: 2.5,
+                              crossAxisSpacing: 12,
+                              mainAxisSpacing: 12,
                             ),
+                        itemCount: _filteredSurahs.length,
+                        itemBuilder: (ctx, index) {
+                          final surah = _filteredSurahs[index];
+                          final surahNumber = widget.surahs.indexOf(surah) + 1;
+                          final isCurrentSurah =
+                              widget.currentSurahIndex == surahNumber;
+
+                          return _buildSurahItem(
+                            surah: surah,
+                            surahNumber: surahNumber,
+                            isCurrentSurah: isCurrentSurah,
+                            isDark: isDark,
+                            isLandscape: isLandscape,
                           );
                         },
                       ),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSurahItem({
+    required SurahMeta surah,
+    required int surahNumber,
+    required bool isCurrentSurah,
+    required bool isDark,
+    required bool isLandscape,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () {
+          Navigator.pop(context, surahNumber);
+        },
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            gradient: isCurrentSurah
+                ? LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: isDark
+                        ? [
+                            const Color(0xFF059669).withValues(alpha: 0.2),
+                            const Color(0xFF10B981).withValues(alpha: 0.1),
+                          ]
+                        : [
+                            const Color(0xFF10B981).withValues(alpha: 0.15),
+                            const Color(0xFF059669).withValues(alpha: 0.08),
+                          ],
+                  )
+                : isDark
+                ? LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Colors.white.withValues(alpha: 0.06),
+                      Colors.white.withValues(alpha: 0.02),
+                    ],
+                  )
+                : LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Colors.white, Colors.grey.shade50],
+                  ),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isCurrentSurah
+                  ? const Color(0xFF10B981)
+                  : isDark
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : Colors.grey.shade200,
+              width: isCurrentSurah ? 2 : 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              // Surah Number
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: isCurrentSurah
+                        ? [const Color(0xFF059669), const Color(0xFF10B981)]
+                        : isDark
+                        ? [
+                            const Color(0xFF059669).withValues(alpha: 0.2),
+                            const Color(0xFF10B981).withValues(alpha: 0.1),
+                          ]
+                        : [
+                            const Color(0xFF10B981).withValues(alpha: 0.15),
+                            const Color(0xFF059669).withValues(alpha: 0.08),
+                          ],
+                  ),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: const Color(0xFF10B981).withValues(alpha: 0.3),
+                  ),
+                ),
+                child: Center(
+                  child: Text(
+                    _localizeNumber('$surahNumber', context),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                      color: isCurrentSurah
+                          ? Colors.white
+                          : const Color(0xFF059669),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+
+              // Surah Info
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            surah.title,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                              color: isDark
+                                  ? Colors.white
+                                  : const Color(0xFF0F172A),
+                            ),
+                          ),
+                        ),
+                        if (isCurrentSurah) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF059669),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              'reading_surah_selection_current'.tr(),
+                              style: const TextStyle(
+                                fontSize: 9,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    if (!isLandscape) const SizedBox(height: 2),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            surah.titleEn,
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: isDark
+                                  ? Colors.grey.shade400
+                                  : Colors.grey.shade700,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Icon(
+                          Icons.circle,
+                          size: 3,
+                          color: isDark
+                              ? Colors.grey.shade600
+                              : Colors.grey.shade400,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          'reading_surah_selection_ayahs'.tr(
+                            namedArgs: {
+                              'count': _localizeNumber(
+                                '${surah.count}',
+                                context,
+                              ),
+                            },
+                          ),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: isDark
+                                ? Colors.grey.shade500
+                                : Colors.grey.shade600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+              // Arabic Name
+              if (!isLandscape || MediaQuery.of(context).size.width > 800)
+                Text(
+                  surah.titleAr,
+                  style: TextStyle(
+                    fontFamily: 'Amiri',
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: isCurrentSurah
+                        ? const Color(0xFF059669)
+                        : const Color(0xFF10B981),
+                  ),
+                ),
             ],
           ),
         ),

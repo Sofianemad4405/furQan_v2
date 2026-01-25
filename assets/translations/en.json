@@ -104,7 +104,7 @@
     "search_hizb": "Hizb {hizb}",
     "search_sajda": "Sajda",
     "search_exact_match": "Exact Match",
-    "// ---- Quran ----": "",
+    
     "quran_translation": "Translation",
     "// ---- Home ----": "",
     "home_welcome": "Welcome",
@@ -413,7 +413,6 @@
     "stats_duas_recited": "Duas Recited",
     "stats_dhikr_count": "Dhikr Count",
     "stats_duas_azkar": "Duas & Azkar",
-    "stats_ahadith_read": "Ahadith Read",
     "ahadith_title": "Ahadith",
     "ahadith_subtitle": "The Sunnah of Prophet ﷺ",
     "ahadith_hadiths": "Hadiths",

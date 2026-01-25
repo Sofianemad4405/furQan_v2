@@ -8,6 +8,7 @@ import 'package:gap/gap.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_state.dart';
+import 'package:furqan/features/home/data/models/daily_challenge_view.dart';
 import 'package:furqan/features/home/presentation/views/today_challenge_list_view.dart';
 import 'package:furqan/features/home/presentation/widgets/greeting_user.dart';
 import 'package:furqan/features/home/presentation/widgets/quick_access_grid.dart';
@@ -164,7 +165,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
       );
 
       log('✅ Prayer notifications scheduled from home');
-      
+
       // 🧪 TEST MODE: Send test notifications every minute for debugging
       // Remove this block after testing is complete
       // await notificationService.scheduleTestPrayerNotificationsEveryMinute(
@@ -362,7 +363,10 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                       Text(
                         'errors_try_again'.tr(),
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: responsive.fontSize(14), color: subTextColor),
+                        style: TextStyle(
+                          fontSize: responsive.fontSize(14),
+                          color: subTextColor,
+                        ),
                       ),
                       Gap(responsive.sp(32)),
                       ElevatedButton.icon(
@@ -380,7 +384,9 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                             vertical: responsive.sp(16),
                           ),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(responsive.radius(16)),
+                            borderRadius: BorderRadius.circular(
+                              responsive.radius(16),
+                            ),
                           ),
                           elevation: 0,
                         ),
@@ -404,142 +410,301 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
               return const SizedBox.shrink();
             }
 
-            return Stack(
-              children: [
-                // 2. Content
-                SafeArea(
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(
-                      responsive.sp(24),
-                      responsive.sp(24),
-                      responsive.sp(24),
-                      responsive.sp(120),
+            // Landscape-aware layout
+            final isLandscape = responsive.isLandscape;
+
+            return SafeArea(
+              child: isLandscape
+                  ? _buildLandscapeLayout(
+                      responsive: responsive,
+                      isDark: isDark,
+                      textColor: textColor,
+                      subTextColor: subTextColor,
+                      progress: progress,
+                      streak: streak,
+                      challenges: challenges,
+                    )
+                  : _buildPortraitLayout(
+                      responsive: responsive,
+                      isDark: isDark,
+                      textColor: textColor,
+                      subTextColor: subTextColor,
+                      progress: progress,
+                      streak: streak,
+                      challenges: challenges,
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // --- Greeting Section ---
-                        GreetingUser(
-                          userPhoto: userPhoto,
-                          userName: userName,
-                          textColor: textColor,
-                          subTextColor: subTextColor,
-                        ),
-                        SizedBox(height: responsive.sp(24)),
-
-                        // --- Week Days Row ---
-                        WeekRow(
-                          isDark: isDark,
-                          days: consts.days,
-                          currentWeekday: DateTime.now().weekday,
-                          textColor: textColor,
-                          subColor: subTextColor ?? Colors.red,
-                        ),
-                        SizedBox(height: responsive.sp(32)),
-
-                        // --- Stats Cards (With Corner Borders) ---
-                        StatsCardsRow(
-                          isDark: isDark,
-                          context: context,
-                          values: [
-                            progress.totalAyahsRead.toString(),
-                            progress.totalSurahsRead.toString(),
-                            progress.readingMinutes.toString(),
-                          ],
-                        ),
-                        SizedBox(height: responsive.sp(32)),
-
-                        // --- Today's Challenges Preview ---
-                        TodayChallengesPreview(
-                          textColor: textColor,
-                          onNavigateToChallenges: widget.onNavigateToChallenges,
-                        ),
-                        SizedBox(height: responsive.sp(16)),
-
-                        // --- Today's Challenges List ---
-                        if (challenges.isEmpty)
-                          Center(
-                            child: Column(
-                              children: [
-                                Text(
-                                  'errors_network'.tr(),
-                                  style: TextStyle(color: subTextColor),
-                                ),
-                                Gap(responsive.sp(8)),
-                                TextButton.icon(
-                                  onPressed: () =>
-                                      context.read<HomeCubit>().loadHome(),
-                                  icon: const Icon(Icons.refresh_rounded),
-                                  label: Text('common_retry'.tr()),
-                                  style: TextButton.styleFrom(
-                                    foregroundColor: const Color(0xFF059669),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          )
-                        else
-                          TodayChallengesList(
-                            onNavigateToChallenges:
-                                widget.onNavigateToChallenges,
-                            dailyChallenges: challenges,
-                          ),
-                        SizedBox(height: responsive.sp(32)),
-
-                        // --- Streak Card ---
-                        StreakCard(
-                          isDark: isDark,
-                          streak: streak,
-                          maxStreak:
-                              context
-                                  .watch<UserProgressCubit>()
-                                  .state
-                                  .progress
-                                  ?.bestStreak ??
-                              0,
-                          lastActivityDate:
-                              context
-                                  .watch<UserProgressCubit>()
-                                  .state
-                                  .progress
-                                  ?.lastActivityDate,
-                        ),
-                        SizedBox(height: responsive.sp(32)),
-
-                        // --- TEST: Notifications Section ---
-                        // NotificationsSection(
-                        //   isDark: isDark,
-                        //   notificationsPrayer: true,
-                        //   notificationsReading: true,
-                        //   notificationsChallenges: true,
-                        //   onNotificationsPrayerChanged: (v) {},
-                        //   onNotificationsReadingChanged: (v) {},
-                        //   onNotificationsChallengesChanged: (v) {},
-                        // ),
-                        // SizedBox(height: responsive.sp(32)),
-
-                        // --- Quick Access Grid ---
-                        GridView.count(
-                          crossAxisCount: responsive.gridColumns(),
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          mainAxisSpacing: responsive.sp(12),
-                          crossAxisSpacing: responsive.sp(12),
-                          childAspectRatio: responsive.cardAspectRatio(),
-                          children: quickAccessCards(
-                            isDark,
-                            context,
-                            nextPrayer: nextPrayerDisplay ?? '',
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
             );
           },
         ),
+      ),
+    );
+  }
+
+  /// Portrait layout - vertical scroll with all content stacked
+  Widget _buildPortraitLayout({
+    required Responsive responsive,
+    required bool isDark,
+    required Color textColor,
+    required Color? subTextColor,
+    required dynamic progress,
+    required int streak,
+    required List<DailyChallengeView> challenges,
+  }) {
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        responsive.sp(24),
+        responsive.sp(24),
+        responsive.sp(24),
+        responsive.sp(120),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // --- Greeting Section ---
+          GreetingUser(
+            userPhoto: userPhoto,
+            userName: userName,
+            textColor: textColor,
+            subTextColor: subTextColor,
+          ),
+          SizedBox(height: responsive.sp(24)),
+
+          // --- Week Days Row ---
+          WeekRow(
+            isDark: isDark,
+            days: consts.days,
+            currentWeekday: DateTime.now().weekday,
+            textColor: textColor,
+            subColor: subTextColor ?? Colors.red,
+          ),
+          SizedBox(height: responsive.sp(32)),
+
+          // --- Stats Cards ---
+          StatsCardsRow(
+            isDark: isDark,
+            context: context,
+            values: [
+              progress.totalAyahsRead.toString(),
+              progress.totalSurahsRead.toString(),
+              progress.readingMinutes.toString(),
+            ],
+          ),
+          SizedBox(height: responsive.sp(32)),
+
+          // --- Today's Challenges Preview ---
+          TodayChallengesPreview(
+            textColor: textColor,
+            onNavigateToChallenges: widget.onNavigateToChallenges,
+          ),
+          SizedBox(height: responsive.sp(16)),
+
+          // --- Today's Challenges List ---
+          if (challenges.isEmpty)
+            Center(
+              child: Column(
+                children: [
+                  Text(
+                    'errors_network'.tr(),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: subTextColor),
+                  ),
+                  Gap(responsive.sp(8)),
+                  TextButton.icon(
+                    onPressed: () => context.read<HomeCubit>().loadHome(),
+                    icon: const Icon(Icons.refresh_rounded),
+                    label: Text('common_retry'.tr()),
+                    style: TextButton.styleFrom(
+                      foregroundColor: const Color(0xFF059669),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            TodayChallengesList(
+              onNavigateToChallenges: widget.onNavigateToChallenges,
+              dailyChallenges: challenges,
+            ),
+          SizedBox(height: responsive.sp(32)),
+
+          // --- Streak Card ---
+          StreakCard(
+            isDark: isDark,
+            streak: streak,
+            maxStreak:
+                context.watch<UserProgressCubit>().state.progress?.bestStreak ??
+                0,
+            lastActivityDate: context
+                .watch<UserProgressCubit>()
+                .state
+                .progress
+                ?.lastActivityDate,
+          ),
+          SizedBox(height: responsive.sp(32)),
+
+          // --- Quick Access Grid (max 2 columns for wide cards) ---
+          GridView.count(
+            crossAxisCount: 2, // Keep 2 columns for wide cards
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: responsive.sp(12),
+            crossAxisSpacing: responsive.sp(12),
+            childAspectRatio: 1.2,
+            children: quickAccessCards(
+              isDark,
+              context,
+              nextPrayer: nextPrayerDisplay ?? '',
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Landscape layout - two-column layout to minimize vertical scrolling
+  Widget _buildLandscapeLayout({
+    required Responsive responsive,
+    required bool isDark,
+    required Color textColor,
+    required Color? subTextColor,
+    required dynamic progress,
+    required int streak,
+    required List<DailyChallengeView> challenges,
+  }) {
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: responsive.sp(16),
+        vertical: responsive.sp(8),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // LEFT COLUMN: Greeting, Stats, Streak
+          Expanded(
+            flex: 1,
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // --- Greeting Section ---
+                  GreetingUser(
+                    userPhoto: userPhoto,
+                    userName: userName,
+                    textColor: textColor,
+                    subTextColor: subTextColor,
+                  ),
+                  SizedBox(height: responsive.sp(16)),
+
+                  // --- Week Days Row (compact) ---
+                  WeekRow(
+                    isDark: isDark,
+                    days: consts.days,
+                    currentWeekday: DateTime.now().weekday,
+                    textColor: textColor,
+                    subColor: subTextColor ?? Colors.red,
+                  ),
+                  SizedBox(height: responsive.sp(16)),
+
+                  // --- Stats Cards ---
+                  StatsCardsRow(
+                    isDark: isDark,
+                    context: context,
+                    values: [
+                      progress.totalAyahsRead.toString(),
+                      progress.totalSurahsRead.toString(),
+                      progress.readingMinutes.toString(),
+                    ],
+                  ),
+                  SizedBox(height: responsive.sp(16)),
+
+                  // --- Streak Card ---
+                  StreakCard(
+                    isDark: isDark,
+                    streak: streak,
+                    maxStreak:
+                        context
+                            .watch<UserProgressCubit>()
+                            .state
+                            .progress
+                            ?.bestStreak ??
+                        0,
+                    lastActivityDate: context
+                        .watch<UserProgressCubit>()
+                        .state
+                        .progress
+                        ?.lastActivityDate,
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          SizedBox(width: responsive.sp(16)),
+
+          // RIGHT COLUMN: Challenges, Quick Access
+          Expanded(
+            flex: 1,
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // --- Today's Challenges Preview ---
+                  TodayChallengesPreview(
+                    textColor: textColor,
+                    onNavigateToChallenges: widget.onNavigateToChallenges,
+                  ),
+                  SizedBox(height: responsive.sp(8)),
+
+                  // --- Today's Challenges List ---
+                  if (challenges.isEmpty)
+                    Center(
+                      child: Column(
+                        children: [
+                          Text(
+                            'errors_network'.tr(),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: subTextColor),
+                          ),
+                          TextButton.icon(
+                            onPressed: () =>
+                                context.read<HomeCubit>().loadHome(),
+                            icon: const Icon(Icons.refresh_rounded, size: 16),
+                            label: Text('common_retry'.tr()),
+                            style: TextButton.styleFrom(
+                              foregroundColor: const Color(0xFF059669),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  else
+                    TodayChallengesList(
+                      onNavigateToChallenges: widget.onNavigateToChallenges,
+                      dailyChallenges: challenges,
+                    ),
+                  SizedBox(height: responsive.sp(16)),
+
+                  // --- Quick Access Grid (2 columns max) ---
+                  GridView.count(
+                    crossAxisCount: 2,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: responsive.sp(8),
+                    crossAxisSpacing: responsive.sp(8),
+                    childAspectRatio: 1.4, // Wider in landscape
+                    children: quickAccessCards(
+                      isDark,
+                      context,
+                      nextPrayer: nextPrayerDisplay ?? '',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

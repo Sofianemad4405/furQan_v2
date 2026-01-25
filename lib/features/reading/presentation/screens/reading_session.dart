@@ -73,19 +73,19 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
 
   Future<void> _handleAudioCompleted() async {
     if (!mounted) return;
-    
+
     final prefs = sl<Prefs>();
     if (!prefs.autoPlay) return;
-    
+
     final readingCubit = context.read<ReadingCubit>();
     final currentState = readingCubit.state;
     final surah = currentState.surah;
-    
+
     if (surah == null) return;
-    
+
     final currentIndex = currentState.currentVerseIndex;
     final nextIndex = currentIndex + 1;
-    
+
     // Check if we have more verses
     if (nextIndex < surah.verses.length) {
       // Navigate to next ayah
@@ -94,17 +94,17 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
       );
-      
+
       // Play next ayah audio after a short delay
       await Future.delayed(const Duration(milliseconds: 400));
       if (!mounted) return;
-      
+
       final verse = surah.verses[nextIndex];
       final verseAudio = await readingCubit.getVerseAudio(
         surah.index,
         verse.verseNumber,
       );
-      
+
       if (verseAudio != null && verseAudio.path.isNotEmpty) {
         // Stop all other audio before playing
         await GlobalAudioManager().stopAllExcept('reading_session');
@@ -273,7 +273,9 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
 
   /// Get localized surah name from _surahs list
   String _getLocalizedSurahName(String fallbackName) {
-    if (_surahs.isEmpty || _currentSurahIndex < 1 || _currentSurahIndex > _surahs.length) {
+    if (_surahs.isEmpty ||
+        _currentSurahIndex < 1 ||
+        _currentSurahIndex > _surahs.length) {
       return fallbackName;
     }
     final surahMeta = _surahs[_currentSurahIndex - 1];
@@ -285,6 +287,13 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final responsive = Responsive(context);
+    final isLandscape = responsive.isLandscape;
+
+    // Use fixed smaller values in landscape to prevent scaling
+    final horizontalPadding = isLandscape ? 12.0 : responsive.sp(20);
+    final verticalPadding = isLandscape ? 6.0 : responsive.sp(10);
+    final titleFontSize = isLandscape ? 10.0 : responsive.fontSize(12);
+    final surahFontSize = isLandscape ? 14.0 : responsive.fontSize(16);
 
     return PopScope(
       canPop: false,
@@ -359,8 +368,8 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                       // Top Bar
                       Padding(
                         padding: EdgeInsets.symmetric(
-                          horizontal: responsive.sp(20),
-                          vertical: responsive.sp(10),
+                          horizontal: horizontalPadding,
+                          vertical: verticalPadding,
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -378,123 +387,260 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                 }
                               },
                               responsive,
+                              isLandscape: isLandscape,
                             ),
-                            Column(
-                              children: [
-                                Text(
-                                  'reading_reading_mode'.tr(),
-                                  style: TextStyle(
-                                    fontSize: responsive.fontSize(12),
-                                    color: isDark
-                                        ? Colors.white54
-                                        : Colors.black54,
+                            Flexible(
+                              child: Column(
+                                children: [
+                                  Text(
+                                    'reading_reading_mode'.tr(),
+                                    style: TextStyle(
+                                      fontSize: titleFontSize,
+                                      color: isDark
+                                          ? Colors.white54
+                                          : Colors.black54,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                ),
-                                Text(
-                                  _getLocalizedSurahName(surah.name),
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: responsive.fontSize(16),
-                                    color: isDark ? Colors.white : Colors.black,
+                                  Text(
+                                    _getLocalizedSurahName(surah.name),
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: surahFontSize,
+                                      color: isDark
+                                          ? Colors.white
+                                          : Colors.black,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                             _circleBtn(
                               Icons.more_horiz_rounded,
                               isDark,
                               () => _showPreferencesSheet(context, isDark),
                               responsive,
+                              isLandscape: isLandscape,
                             ),
                           ],
                         ),
                       ),
 
-                      // Stats Row
-                      Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: responsive.sp(20),
-                          vertical: responsive.sp(10),
-                        ),
-                        child: Row(
-                          children: [
-                            _statChip(
-                              Icons.timer_outlined,
-                              _localizeNumber(_formattedTime, context),
-                              'reading_stat_time'.tr(),
-                              isDark,
-                              responsive,
-                            ),
-                            SizedBox(width: responsive.sp(10)),
-                            _statChip(
-                              Icons.menu_book_rounded,
-                              _localizeNumber("$_sessionAyahs", context),
-                              'reading_stat_ayahs'.tr(),
-                              isDark,
-                              responsive,
-                            ),
-                            SizedBox(width: responsive.sp(10)),
-                            _statChip(
-                              Icons.star_border_rounded,
-                              _localizeNumber("$_sessionHassanat", context),
-                              'reading_stat_hasanat'.tr(),
-                              isDark,
-                              responsive,
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      Gap(responsive.sp(20)),
-
-                      // Swipeable PageView for verses
+                      // Main Content
                       Expanded(
-                        child: PageView.builder(
-                          controller: _pageController,
-                          itemCount: surah.verses.length,
-                          onPageChanged: (index) async {
-                            // Report previous verse as completed
-                            final prevIndex = context
-                                .read<ReadingCubit>()
-                                .state
-                                .currentVerseIndex;
-                            if (index != prevIndex) {
-                              _reportActivity(prevIndex);
-                            }
+                        child: isLandscape
+                            ? Row(
+                                children: [
+                                  // Ayah Card (Left)
+                                  Expanded(
+                                    flex: 3,
+                                    child: PageView.builder(
+                                      controller: _pageController,
+                                      itemCount: surah.verses.length,
+                                      onPageChanged: (index) async {
+                                        final prevIndex = context
+                                            .read<ReadingCubit>()
+                                            .state
+                                            .currentVerseIndex;
+                                        if (index != prevIndex) {
+                                          _reportActivity(prevIndex);
+                                        }
+                                        await _player.stop();
+                                        if (mounted) {
+                                          context
+                                              .read<ReadingCubit>()
+                                              .goToVerse(index);
+                                        }
+                                      },
+                                      itemBuilder: (context, index) {
+                                        return SingleChildScrollView(
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 24.0,
+                                            ),
+                                            child: AyahCard(
+                                              verseNumber: index + 1,
+                                              player: _player,
+                                              openSheet:
+                                                  _openSurahSelectionSheet,
+                                              toggleAyahToLikes: () {
+                                                context
+                                                    .read<ReadingCubit>()
+                                                    .toggleLike();
+                                              },
+                                              surahIndex: _currentSurahIndex,
+                                              localizedSurahName:
+                                                  _getLocalizedSurahName(
+                                                    surah.name,
+                                                  ),
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                  // Stats (Right Side)
+                                  Container(
+                                    width: 200,
+                                    padding: const EdgeInsets.only(
+                                      right: 16,
+                                      left: 8,
+                                      top: 16,
+                                    ),
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        _statChip(
+                                          Icons.timer_outlined,
+                                          _localizeNumber(
+                                            _formattedTime,
+                                            context,
+                                          ),
+                                          'reading_stat_time'.tr(),
+                                          isDark,
+                                          responsive,
+                                          isLandscape: isLandscape,
+                                        ),
+                                        const SizedBox(height: 16),
+                                        _statChip(
+                                          Icons.menu_book_rounded,
+                                          _localizeNumber(
+                                            "$_sessionAyahs",
+                                            context,
+                                          ),
+                                          'reading_stat_ayahs'.tr(),
+                                          isDark,
+                                          responsive,
+                                          isLandscape: isLandscape,
+                                        ),
+                                        const SizedBox(height: 16),
+                                        _statChip(
+                                          Icons.star_border_rounded,
+                                          _localizeNumber(
+                                            "$_sessionHassanat",
+                                            context,
+                                          ),
+                                          'reading_stat_hasanat'.tr(),
+                                          isDark,
+                                          responsive,
+                                          isLandscape: isLandscape,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : Column(
+                                children: [
+                                  // Stats Row
+                                  Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: responsive.sp(20),
+                                      vertical: responsive.sp(10),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        _statChip(
+                                          Icons.timer_outlined,
+                                          _localizeNumber(
+                                            _formattedTime,
+                                            context,
+                                          ),
+                                          'reading_stat_time'.tr(),
+                                          isDark,
+                                          responsive,
+                                          isLandscape: isLandscape,
+                                        ),
+                                        SizedBox(width: responsive.sp(10)),
+                                        _statChip(
+                                          Icons.menu_book_rounded,
+                                          _localizeNumber(
+                                            "$_sessionAyahs",
+                                            context,
+                                          ),
+                                          'reading_stat_ayahs'.tr(),
+                                          isDark,
+                                          responsive,
+                                          isLandscape: isLandscape,
+                                        ),
+                                        SizedBox(width: responsive.sp(10)),
+                                        _statChip(
+                                          Icons.star_border_rounded,
+                                          _localizeNumber(
+                                            "$_sessionHassanat",
+                                            context,
+                                          ),
+                                          'reading_stat_hasanat'.tr(),
+                                          isDark,
+                                          responsive,
+                                          isLandscape: isLandscape,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
 
-                            // Stop audio when swiping
-                            await _player.stop();
-                            if (mounted) {
-                              context.read<ReadingCubit>().goToVerse(index);
-                            }
-                          },
-                          itemBuilder: (context, index) {
-                            return SingleChildScrollView(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 0,
-                                ),
-                                child: AyahCard(
-                                  verseNumber: index + 1,
-                                  player: _player,
-                                  openSheet: _openSurahSelectionSheet,
-                                  toggleAyahToLikes: () {
-                                    context.read<ReadingCubit>().toggleLike();
-                                  },
-                                  surahIndex: _currentSurahIndex,
-                                  localizedSurahName: _getLocalizedSurahName(surah.name),
-                                ),
+                                  Gap(responsive.sp(20)),
+
+                                  // Swipeable PageView for verses
+                                  Expanded(
+                                    child: PageView.builder(
+                                      controller: _pageController,
+                                      itemCount: surah.verses.length,
+                                      onPageChanged: (index) async {
+                                        final prevIndex = context
+                                            .read<ReadingCubit>()
+                                            .state
+                                            .currentVerseIndex;
+                                        if (index != prevIndex) {
+                                          _reportActivity(prevIndex);
+                                        }
+                                        await _player.stop();
+                                        if (mounted) {
+                                          context
+                                              .read<ReadingCubit>()
+                                              .goToVerse(index);
+                                        }
+                                      },
+                                      itemBuilder: (context, index) {
+                                        return SingleChildScrollView(
+                                          child: Padding(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: responsive.sp(20),
+                                            ),
+                                            child: AyahCard(
+                                              verseNumber: index + 1,
+                                              player: _player,
+                                              openSheet:
+                                                  _openSurahSelectionSheet,
+                                              toggleAyahToLikes: () {
+                                                context
+                                                    .read<ReadingCubit>()
+                                                    .toggleLike();
+                                              },
+                                              surahIndex: _currentSurahIndex,
+                                              localizedSurahName:
+                                                  _getLocalizedSurahName(
+                                                    surah.name,
+                                                  ),
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ],
                               ),
-                            );
-                          },
-                        ),
                       ),
 
                       // Bottom Nav
                       Padding(
                         padding: EdgeInsets.symmetric(
-                          horizontal: responsive.sp(40),
-                          vertical: responsive.sp(24),
+                          horizontal: isLandscape ? 20.0 : responsive.sp(40),
+                          vertical: isLandscape ? 8.0 : responsive.sp(24),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -515,24 +661,33 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                 }
                               },
                               responsive,
+                              isLandscape: isLandscape,
                             ),
-                            Text(
-                              'reading_ayah_of'.tr(
-                                namedArgs: {
-                                  'ayah': _localizeNumber(
-                                    '$currentVerseIndex',
-                                    context,
-                                  ),
-                                  'total': _localizeNumber(
-                                    '${surah.verses.length - 1}',
-                                    context,
-                                  ),
-                                },
-                              ),
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: responsive.fontSize(14),
-                                color: isDark ? Colors.white54 : Colors.black54,
+                            Flexible(
+                              child: Text(
+                                'reading_ayah_of'.tr(
+                                  namedArgs: {
+                                    'ayah': _localizeNumber(
+                                      '$currentVerseIndex',
+                                      context,
+                                    ),
+                                    'total': _localizeNumber(
+                                      '${surah.verses.length - 1}',
+                                      context,
+                                    ),
+                                  },
+                                ),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: isLandscape
+                                      ? 12.0
+                                      : responsive.fontSize(14),
+                                  color: isDark
+                                      ? Colors.white54
+                                      : Colors.black54,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                             _circleBtn(
@@ -551,11 +706,12 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                 }
                               },
                               responsive,
+                              isLandscape: isLandscape,
                             ),
                           ],
                         ),
                       ),
-                      Gap(responsive.sp(20)),
+                      Gap(isLandscape ? 8.0 : responsive.sp(20)),
                     ],
                   ),
                 );
@@ -567,13 +723,28 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     );
   }
 
-  Widget _statChip(IconData icon, String val, String label, bool isDark, Responsive responsive) {
+  Widget _statChip(
+    IconData icon,
+    String val,
+    String label,
+    bool isDark,
+    Responsive responsive, {
+    bool isLandscape = false,
+  }) {
+    // Fixed smaller values in landscape
+    final verticalPadding = isLandscape ? 6.0 : responsive.sp(12);
+    final borderRadius = isLandscape ? 10.0 : responsive.radius(16);
+    final iconSize = isLandscape ? 14.0 : responsive.iconSize(18);
+    final valFontSize = isLandscape ? 10.0 : responsive.fontSize(13);
+    final labelFontSize = isLandscape ? 8.0 : responsive.fontSize(10);
+    final spacing = isLandscape ? 2.0 : responsive.sp(4);
+
     return Expanded(
       child: Container(
-        padding: EdgeInsets.symmetric(vertical: responsive.sp(12)),
+        padding: EdgeInsets.symmetric(vertical: verticalPadding),
         decoration: BoxDecoration(
           color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
-          borderRadius: BorderRadius.circular(responsive.radius(16)),
+          borderRadius: BorderRadius.circular(borderRadius),
           border: Border.all(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.05)
@@ -581,23 +752,28 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
           ),
         ),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: responsive.iconSize(18), color: const Color(0xFF059669)),
-            SizedBox(height: responsive.sp(4)),
+            Icon(icon, size: iconSize, color: const Color(0xFF059669)),
+            SizedBox(height: spacing),
             Text(
               val,
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                fontSize: responsive.fontSize(13),
+                fontSize: valFontSize,
                 color: isDark ? Colors.white : Colors.black,
               ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
             Text(
               label,
               style: TextStyle(
-                fontSize: responsive.fontSize(10),
+                fontSize: labelFontSize,
                 color: isDark ? Colors.white38 : Colors.black38,
               ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),
@@ -605,18 +781,27 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     );
   }
 
-  Widget _circleBtn(IconData icon, bool isDark, VoidCallback onTap, Responsive responsive) {
+  Widget _circleBtn(
+    IconData icon,
+    bool isDark,
+    VoidCallback onTap,
+    Responsive responsive, {
+    bool isLandscape = false,
+  }) {
+    final padding = isLandscape ? 6.0 : responsive.sp(10);
+    final iconSize = isLandscape ? 16.0 : responsive.iconSize(20);
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: EdgeInsets.all(responsive.sp(10)),
+        padding: EdgeInsets.all(padding),
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.white,
         ),
         child: Icon(
           icon,
-          size: responsive.iconSize(20),
+          size: iconSize,
           color: isDark ? Colors.white : Colors.black87,
         ),
       ),
@@ -631,127 +816,161 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
       backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       builder: (sheetContext) {
-        return StatefulBuilder(
-          builder: (sheetContext, setSheetState) {
-            return Container(
-              padding: EdgeInsets.all(responsive.sp(24)),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'common_settings'.tr(),
-                    style: TextStyle(
-                      fontSize: responsive.fontSize(20),
-                      fontWeight: FontWeight.bold,
-                      color: isDark ? Colors.white : Colors.black,
-                    ),
-                  ),
-                  SizedBox(height: responsive.sp(24)),
-                  // Reciter Selection Button
-                  BlocBuilder<ReadingCubit, ReadingState>(
-                    builder: (context, state) {
-                      final currentReciter = state.currentReciter;
-                      final isArabic = context.locale.languageCode == 'ar';
-                      return GestureDetector(
-                        onTap: () {
-                          Navigator.pop(sheetContext);
-                          _showReciterSelectionSheet(context, isDark);
-                        },
-                        child: Container(
-                          padding: EdgeInsets.symmetric(horizontal: responsive.sp(16), vertical: responsive.sp(12)),
-                          decoration: BoxDecoration(
-                            color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade100,
-                            borderRadius: BorderRadius.circular(responsive.radius(12)),
+        return Align(
+          alignment: Alignment.bottomCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: StatefulBuilder(
+              builder: (sheetContext, setSheetState) {
+                return SingleChildScrollView(
+                  // Added ScrollView to prevent overflow
+                  child: Container(
+                    padding: EdgeInsets.all(responsive.sp(24)),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'common_settings'.tr(),
+                          style: TextStyle(
+                            fontSize: responsive.fontSize(20),
+                            fontWeight: FontWeight.bold,
+                            color: isDark ? Colors.white : Colors.black,
                           ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: responsive.sp(40),
-                                height: responsive.sp(40),
+                        ),
+                        SizedBox(height: responsive.sp(24)),
+                        // Reciter Selection Button
+                        BlocBuilder<ReadingCubit, ReadingState>(
+                          builder: (context, state) {
+                            final currentReciter = state.currentReciter;
+                            final isArabic =
+                                context.locale.languageCode == 'ar';
+                            return GestureDetector(
+                              onTap: () {
+                                Navigator.pop(sheetContext);
+                                _showReciterSelectionSheet(context, isDark);
+                              },
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: responsive.sp(16),
+                                  vertical: responsive.sp(12),
+                                ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF059669).withValues(alpha: 0.2),
-                                  shape: BoxShape.circle,
+                                  color: isDark
+                                      ? Colors.white.withValues(alpha: 0.05)
+                                      : Colors.grey.shade100,
+                                  borderRadius: BorderRadius.circular(
+                                    responsive.radius(12),
+                                  ),
                                 ),
-                                child: Icon(
-                                  Icons.headphones_rounded,
-                                  color: const Color(0xFF059669),
-                                  size: responsive.iconSize(20),
-                                ),
-                              ),
-                              SizedBox(width: responsive.sp(16)),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                child: Row(
                                   children: [
-                                    Text(
-                                      'reading_select_reciter'.tr(),
-                                      style: TextStyle(
-                                        color: isDark ? Colors.white : Colors.black,
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: responsive.fontSize(14),
+                                    Container(
+                                      width: responsive.sp(40),
+                                      height: responsive.sp(40),
+                                      decoration: BoxDecoration(
+                                        color: const Color(
+                                          0xFF059669,
+                                        ).withValues(alpha: 0.2),
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Icon(
+                                        Icons.headphones_rounded,
+                                        color: const Color(0xFF059669),
+                                        size: responsive.iconSize(20),
                                       ),
                                     ),
-                                    SizedBox(height: responsive.sp(2)),
-                                    Text(
-                                      isArabic 
-                                        ? (currentReciter?.nameAr ?? 'Unknown')
-                                        : (currentReciter?.nameEn ?? 'Unknown'),
-                                      style: TextStyle(
-                                        fontSize: responsive.fontSize(12),
-                                        color: isDark ? Colors.white54 : Colors.black54,
+                                    SizedBox(width: responsive.sp(16)),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'reading_select_reciter'.tr(),
+                                            style: TextStyle(
+                                              color: isDark
+                                                  ? Colors.white
+                                                  : Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: responsive.fontSize(14),
+                                            ),
+                                          ),
+                                          SizedBox(height: responsive.sp(2)),
+                                          Text(
+                                            isArabic
+                                                ? (currentReciter?.nameAr ??
+                                                      'Unknown')
+                                                : (currentReciter?.nameEn ??
+                                                      'Unknown'),
+                                            style: TextStyle(
+                                              fontSize: responsive.fontSize(12),
+                                              color: isDark
+                                                  ? Colors.white54
+                                                  : Colors.black54,
+                                            ),
+                                          ),
+                                        ],
                                       ),
+                                    ),
+                                    Icon(
+                                      Icons.arrow_forward_ios_rounded,
+                                      size: responsive.iconSize(16),
+                                      color: isDark
+                                          ? Colors.white54
+                                          : Colors.black54,
                                     ),
                                   ],
                                 ),
                               ),
-                              Icon(
-                                Icons.arrow_forward_ios_rounded,
-                                size: responsive.iconSize(16),
-                                color: isDark ? Colors.white54 : Colors.black54,
-                              ),
-                            ],
-                          ),
+                            );
+                          },
                         ),
-                      );
-                    },
+                        SizedBox(height: responsive.sp(16)),
+                        _buildPreferenceSwitch(
+                          icon: Icons.translate_rounded,
+                          title: 'settings_show_translation'.tr(),
+                          value: prefs.showTranslation,
+                          isDark: isDark,
+                          responsive: responsive,
+                          onChanged: (val) {
+                            setSheetState(() {
+                              prefs.saveShowTranslation(val);
+                            });
+                            // Sync with SettingsCubit
+                            context.read<SettingsCubit>().updatePreferences(
+                              showTranslation: val,
+                            );
+                            setState(
+                              () {},
+                            ); // Rebuild screen to update AyahCards
+                          },
+                        ),
+                        SizedBox(height: responsive.sp(16)),
+                        _buildPreferenceSwitch(
+                          icon: Icons.skip_next_rounded,
+                          title: 'settings_auto_play'.tr(),
+                          value: prefs.autoPlay,
+                          isDark: isDark,
+                          responsive: responsive,
+                          onChanged: (val) {
+                            setSheetState(() {
+                              prefs.saveAutoPlay(val);
+                            });
+                            // Sync with SettingsCubit
+                            context.read<SettingsCubit>().updatePreferences(
+                              autoPlay: val,
+                            );
+                          },
+                        ),
+                        SizedBox(height: responsive.sp(24)),
+                      ],
+                    ),
                   ),
-                  SizedBox(height: responsive.sp(16)),
-                  _buildPreferenceSwitch(
-                    icon: Icons.translate_rounded,
-                    title: 'settings_show_translation'.tr(),
-                    value: prefs.showTranslation,
-                    isDark: isDark,
-                    responsive: responsive,
-                    onChanged: (val) {
-                      setSheetState(() {
-                        prefs.saveShowTranslation(val);
-                      });
-                      // Sync with SettingsCubit
-                      context.read<SettingsCubit>().updatePreferences(showTranslation: val);
-                      setState(() {}); // Rebuild screen to update AyahCards
-                    },
-                  ),
-                  SizedBox(height: responsive.sp(16)),
-                  _buildPreferenceSwitch(
-                    icon: Icons.skip_next_rounded,
-                    title: 'settings_auto_play'.tr(),
-                    value: prefs.autoPlay,
-                    isDark: isDark,
-                    responsive: responsive,
-                    onChanged: (val) {
-                      setSheetState(() {
-                        prefs.saveAutoPlay(val);
-                      });
-                      // Sync with SettingsCubit
-                      context.read<SettingsCubit>().updatePreferences(autoPlay: val);
-                    },
-                  ),
-                  SizedBox(height: responsive.sp(24)),
-                ],
-              ),
-            );
-          },
+                );
+              },
+            ),
+          ),
         );
       },
     );
@@ -761,23 +980,27 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     const reciters = RecitationLocalDataSource.availableReciters;
     final isArabic = context.locale.languageCode == 'ar';
     final responsive = Responsive(context);
-    
+
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (sheetContext) {
         return ClipRRect(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(responsive.radius(24))),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(responsive.radius(24)),
+          ),
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
             child: Container(
               height: MediaQuery.of(context).size.height * 0.7,
               decoration: BoxDecoration(
-                color: isDark 
-                  ? const Color(0xFF1E293B).withValues(alpha: 0.95) 
-                  : Colors.white.withValues(alpha: 0.95),
-                borderRadius: BorderRadius.vertical(top: Radius.circular(responsive.radius(24))),
+                color: isDark
+                    ? const Color(0xFF1E293B).withValues(alpha: 0.95)
+                    : Colors.white.withValues(alpha: 0.95),
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(responsive.radius(24)),
+                ),
               ),
               child: Column(
                 children: [
@@ -803,7 +1026,9 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                   ),
                   SizedBox(height: responsive.sp(8)),
                   Text(
-                    'reading_reciters_count'.tr(namedArgs: {'count': '${reciters.length}'}),
+                    'reading_reciters_count'.tr(
+                      namedArgs: {'count': '${reciters.length}'},
+                    ),
                     style: TextStyle(
                       fontSize: responsive.fontSize(14),
                       color: isDark ? Colors.white54 : Colors.black54,
@@ -815,34 +1040,49 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                     child: BlocBuilder<ReadingCubit, ReadingState>(
                       builder: (context, state) {
                         return ListView.builder(
-                          padding: EdgeInsets.symmetric(horizontal: responsive.sp(16)),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: responsive.sp(16),
+                          ),
                           itemCount: reciters.length,
                           itemBuilder: (context, index) {
                             final reciter = reciters[index];
-                            final isSelected = state.currentReciterId == reciter.id;
-                            
+                            final isSelected =
+                                state.currentReciterId == reciter.id;
+
                             return GestureDetector(
                               onTap: () {
-                                context.read<ReadingCubit>().setReciter(reciter.id);
+                                context.read<ReadingCubit>().setReciter(
+                                  reciter.id,
+                                );
                                 // Stop current audio when changing reciter
                                 _player.stop();
-                              setState(() {
-                                
-                                
-                              });
+                                setState(() {});
                                 Navigator.pop(sheetContext);
                               },
                               child: Container(
-                                margin: EdgeInsets.only(bottom: responsive.sp(8)),
+                                margin: EdgeInsets.only(
+                                  bottom: responsive.sp(8),
+                                ),
                                 padding: EdgeInsets.all(responsive.sp(12)),
                                 decoration: BoxDecoration(
                                   color: isSelected
-                                    ? const Color(0xFF059669).withValues(alpha: 0.15)
-                                    : (isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade100),
-                                  borderRadius: BorderRadius.circular(responsive.radius(12)),
+                                      ? const Color(
+                                          0xFF059669,
+                                        ).withValues(alpha: 0.15)
+                                      : (isDark
+                                            ? Colors.white.withValues(
+                                                alpha: 0.05,
+                                              )
+                                            : Colors.grey.shade100),
+                                  borderRadius: BorderRadius.circular(
+                                    responsive.radius(12),
+                                  ),
                                   border: isSelected
-                                    ? Border.all(color: const Color(0xFF059669), width: 1.5)
-                                    : null,
+                                      ? Border.all(
+                                          color: const Color(0xFF059669),
+                                          width: 1.5,
+                                        )
+                                      : null,
                                 ),
                                 child: Row(
                                   children: [
@@ -854,21 +1094,25 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                         shape: BoxShape.circle,
                                         color: _getAvatarColor(index),
                                         border: Border.all(
-                                          color: isSelected 
-                                            ? const Color(0xFF059669) 
-                                            : Colors.grey.withValues(alpha: 0.3),
+                                          color: isSelected
+                                              ? const Color(0xFF059669)
+                                              : Colors.grey.withValues(
+                                                  alpha: 0.3,
+                                                ),
                                           width: 2,
                                         ),
                                       ),
                                       child: Center(
                                         child: Text(
-                                          isArabic 
-                                            ? reciter.nameAr.substring(0, 1)
-                                            : reciter.nameEn.substring(0, 1),
+                                          isArabic
+                                              ? reciter.nameAr.substring(0, 1)
+                                              : reciter.nameEn.substring(0, 1),
                                           style: TextStyle(
                                             fontSize: responsive.fontSize(20),
                                             fontWeight: FontWeight.bold,
-                                            color: isDark ? Colors.white : Colors.black87,
+                                            color: isDark
+                                                ? Colors.white
+                                                : Colors.black87,
                                           ),
                                         ),
                                       ),
@@ -877,14 +1121,19 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                     // Name and style
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            isArabic ? reciter.nameAr : reciter.nameEn,
+                                            isArabic
+                                                ? reciter.nameAr
+                                                : reciter.nameEn,
                                             style: TextStyle(
                                               fontSize: responsive.fontSize(16),
                                               fontWeight: FontWeight.w600,
-                                              color: isDark ? Colors.white : Colors.black,
+                                              color: isDark
+                                                  ? Colors.white
+                                                  : Colors.black,
                                             ),
                                           ),
                                           SizedBox(height: responsive.sp(2)),
@@ -892,7 +1141,9 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                             reciter.style,
                                             style: TextStyle(
                                               fontSize: responsive.fontSize(12),
-                                              color: isDark ? Colors.white54 : Colors.black54,
+                                              color: isDark
+                                                  ? Colors.white54
+                                                  : Colors.black54,
                                             ),
                                           ),
                                         ],
@@ -901,7 +1152,9 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                     // Checkmark
                                     if (isSelected)
                                       Container(
-                                        padding: EdgeInsets.all(responsive.sp(4)),
+                                        padding: EdgeInsets.all(
+                                          responsive.sp(4),
+                                        ),
                                         decoration: const BoxDecoration(
                                           color: Color(0xFF059669),
                                           shape: BoxShape.circle,
@@ -955,14 +1208,23 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     required ValueChanged<bool> onChanged,
   }) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: responsive.sp(16), vertical: responsive.sp(8)),
+      padding: EdgeInsets.symmetric(
+        horizontal: responsive.sp(16),
+        vertical: responsive.sp(8),
+      ),
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade100,
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.05)
+            : Colors.grey.shade100,
         borderRadius: BorderRadius.circular(responsive.radius(12)),
       ),
       child: Row(
         children: [
-          Icon(icon, color: const Color(0xFF059669), size: responsive.iconSize(24)),
+          Icon(
+            icon,
+            color: const Color(0xFF059669),
+            size: responsive.iconSize(24),
+          ),
           SizedBox(width: responsive.sp(16)),
           Expanded(
             child: Text(
