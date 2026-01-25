@@ -18,7 +18,6 @@ import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart';
 import 'package:furqan/features/reading/presentation/cubit/reading_state.dart';
 import 'package:furqan/features/reading/presentation/screens/mushaf_text_view_screen.dart';
 import 'package:furqan/features/reading/presentation/screens/reading_session.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 enum ModeType { reading, listening, pages }
 
@@ -73,30 +72,30 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
     bool isDark,
   ) async {
     // final prefs = await SharedPreferences.getInstance();
-    final prefs=sl<Prefs>();
+    final prefs = sl<Prefs>();
     // Use the correct key that matches what landing page saves
     final defaultReciterId = prefs.listeningModeDefaultReciter;
 
-      final dataSource = sl<RecitersDataSource>();
-      final reciter = await dataSource.getReciterById(defaultReciterId);
+    final dataSource = sl<RecitersDataSource>();
+    final reciter = await dataSource.getReciterById(defaultReciterId);
 
-      if (reciter != null && mounted) {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => RecitationSelectionPage(
-              reciter: reciter,
-              currentSurahNumber: widget.surahNumber,
-              surahName: _surahMeta?.title ?? widget.surahName,
-              surahNameArabic: _surahMeta?.titleAr ?? widget.surahName,
-              revelationPlace: _surahMeta?.place ?? 'Meccan',
-              totalAyahs: totalAyahs,
-              isDark: isDark,
-            ),
+    if (reciter != null && mounted) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => RecitationSelectionPage(
+            reciter: reciter,
+            currentSurahNumber: widget.surahNumber,
+            surahName: _surahMeta?.title ?? widget.surahName,
+            surahNameArabic: _surahMeta?.titleAr ?? widget.surahName,
+            revelationPlace: _surahMeta?.place ?? 'Meccan',
+            totalAyahs: totalAyahs,
+            isDark: isDark,
           ),
-        );
-        return;
-      }
+        ),
+      );
+      return;
+    }
 
     // No default reciter set, navigate to ReciterSelectionPage
     if (mounted) {
@@ -120,6 +119,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final responsive = Responsive(context);
+    final isLandscape = responsive.isLandscape;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -154,105 +154,219 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                   return const SizedBox.expand();
                 }
 
-                // final surah = state.surah!; // No longer needed directly here
-
                 return SafeArea(
-                  child: SingleChildScrollView(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(vertical: responsive.sp(24)),
-                      child: Column(
-                        children: [
-                          SizedBox(height: responsive.sp(60)),
-
-                          // Question prompt
-                          Padding(
-                            padding: EdgeInsets.symmetric(horizontal: responsive.sp(24)),
-                            child: Column(
-                              children: [
-                                Text(
-                                  'reading_mode_question'.tr(),
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: responsive.fontSize(24),
-                                    fontWeight: FontWeight.w500,
-                                    color: isDark
-                                        ? Colors.grey[400]
-                                        : Colors.grey[700],
-                                  ),
-                                ),
-                                SizedBox(height: responsive.sp(8)),
-                                Text(
-                                  _surahMeta != null
-                                      ? (context.locale.languageCode == 'ar'
-                                          ? _surahMeta!.titleAr
-                                          : _surahMeta!.title) // Use transliteration (Yunus) not translation (Jonah)
-                                      : widget.surahName,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: responsive.fontSize(32),
-                                    fontWeight: FontWeight.bold,
-                                    color: isDark ? Colors.white : Colors.black,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-
-                          SizedBox(height: responsive.sp(48)),
-
-                          // Centered mode cards
-                          Padding(
-                            padding: EdgeInsets.symmetric(horizontal: responsive.sp(24)),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                _buildModeCard(
-                                  context: context,
-                                  mode: ModeType.reading,
-                                  title: 'reading_reading_mode'.tr(),
-                                  subtitle: 'reading_mode_read_subtitle'.tr(),
-                                  icon: Icons.menu_book_rounded,
-                                  highlight: false,
-                                  isDark: isDark,
-                                  responsive: responsive,
-                                ),
-                                SizedBox(height: responsive.sp(16)),
-                                _buildModeCard(
-                                  context: context,
-                                  mode: ModeType.listening,
-                                  title: 'reading_listening_mode'.tr(),
-                                  subtitle: 'reading_mode_listen_subtitle'.tr(),
-                                  icon: Icons.headphones_rounded,
-                                  highlight: false,
-                                  isDark: isDark,
-                                  responsive: responsive,
-                                ),
-                                SizedBox(height: responsive.sp(16)),
-                                _buildModeCard(
-                                  context: context,
-                                  mode: ModeType.pages,
-                                  title: 'reading_pages_mode'.tr(),
-                                  subtitle: 'reading_mode_pages_subtitle'.tr(),
-                                  icon: Icons.auto_stories_rounded,
-                                  highlight: false,
-                                  isDark: isDark,
-                                  responsive: responsive,
-                                ),
-                              ],
-                            ),
-                          ),
-                          SizedBox(height: responsive.sp(40)),
-                        ],
-                      ),
-                    ),
-                  ),
+                  child: isLandscape
+                      ? _buildLandscapeLayout(
+                          context,
+                          state,
+                          isDark,
+                          responsive,
+                        )
+                      : _buildPortraitLayout(
+                          context,
+                          state,
+                          isDark,
+                          responsive,
+                        ),
                 );
               },
             ),
           ),
-
-         ],
+        ],
       ),
+    );
+  }
+
+  Widget _buildPortraitLayout(
+    BuildContext context,
+    ReadingState state,
+    bool isDark,
+    Responsive responsive,
+  ) {
+    return SingleChildScrollView(
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: responsive.sp(24)),
+        child: Column(
+          children: [
+            SizedBox(height: responsive.sp(60)),
+            // Question prompt
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: responsive.sp(24)),
+              child: Column(
+                children: [
+                  Text(
+                    'reading_mode_question'.tr(),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: responsive.fontSize(24),
+                      fontWeight: FontWeight.w500,
+                      color: isDark ? Colors.grey[400] : Colors.grey[700],
+                    ),
+                  ),
+                  SizedBox(height: responsive.sp(8)),
+                  Text(
+                    _surahMeta != null
+                        ? (context.locale.languageCode == 'ar'
+                              ? _surahMeta!.titleAr
+                              : _surahMeta!.title)
+                        : widget.surahName,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: responsive.fontSize(32),
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? Colors.white : Colors.black,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: responsive.sp(48)),
+            // Mode cards
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: responsive.sp(24)),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildModeCard(
+                    context: context,
+                    mode: ModeType.reading,
+                    title: 'reading_reading_mode'.tr(),
+                    subtitle: 'reading_mode_read_subtitle'.tr(),
+                    icon: Icons.menu_book_rounded,
+                    highlight: false,
+                    isDark: isDark,
+                    responsive: responsive,
+                    isLandscape: false,
+                  ),
+                  SizedBox(height: responsive.sp(16)),
+                  _buildModeCard(
+                    context: context,
+                    mode: ModeType.listening,
+                    title: 'reading_listening_mode'.tr(),
+                    subtitle: 'reading_mode_listen_subtitle'.tr(),
+                    icon: Icons.headphones_rounded,
+                    highlight: false,
+                    isDark: isDark,
+                    responsive: responsive,
+                    isLandscape: false,
+                  ),
+                  SizedBox(height: responsive.sp(16)),
+                  _buildModeCard(
+                    context: context,
+                    mode: ModeType.pages,
+                    title: 'reading_pages_mode'.tr(),
+                    subtitle: 'reading_mode_pages_subtitle'.tr(),
+                    icon: Icons.auto_stories_rounded,
+                    highlight: false,
+                    isDark: isDark,
+                    responsive: responsive,
+                    isLandscape: false,
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: responsive.sp(40)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLandscapeLayout(
+    BuildContext context,
+    ReadingState state,
+    bool isDark,
+    Responsive responsive,
+  ) {
+    return Row(
+      children: [
+        // Left side: Title
+        Expanded(
+          flex: 1,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'reading_mode_question'.tr(),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: isDark ? Colors.grey[400] : Colors.grey[700],
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  _surahMeta != null
+                      ? (context.locale.languageCode == 'ar'
+                            ? _surahMeta!.titleAr
+                            : _surahMeta!.title)
+                      : widget.surahName,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? Colors.white : Colors.black,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ),
+        // Right side: Mode cards (scrollable)
+        Expanded(
+          flex: 2,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildModeCard(
+                  context: context,
+                  mode: ModeType.reading,
+                  title: 'reading_reading_mode'.tr(),
+                  subtitle: 'reading_mode_read_subtitle'.tr(),
+                  icon: Icons.menu_book_rounded,
+                  highlight: false,
+                  isDark: isDark,
+                  responsive: responsive,
+                  isLandscape: true,
+                ),
+                const SizedBox(height: 8),
+                _buildModeCard(
+                  context: context,
+                  mode: ModeType.listening,
+                  title: 'reading_listening_mode'.tr(),
+                  subtitle: 'reading_mode_listen_subtitle'.tr(),
+                  icon: Icons.headphones_rounded,
+                  highlight: false,
+                  isDark: isDark,
+                  responsive: responsive,
+                  isLandscape: true,
+                ),
+                const SizedBox(height: 8),
+                _buildModeCard(
+                  context: context,
+                  mode: ModeType.pages,
+                  title: 'reading_pages_mode'.tr(),
+                  subtitle: 'reading_mode_pages_subtitle'.tr(),
+                  icon: Icons.auto_stories_rounded,
+                  highlight: false,
+                  isDark: isDark,
+                  responsive: responsive,
+                  isLandscape: true,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -265,7 +379,18 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
     required bool highlight,
     required bool isDark,
     required Responsive responsive,
+    required bool isLandscape,
   }) {
+    // Use fixed smaller sizes in landscape to prevent scaling
+    final padding = isLandscape ? 12.0 : responsive.sp(20);
+    final iconPadding = isLandscape ? 8.0 : responsive.sp(12);
+    final iconSize = isLandscape ? 20.0 : responsive.iconSize(24);
+    final titleFontSize = isLandscape ? 14.0 : responsive.fontSize(16);
+    final subtitleFontSize = isLandscape ? 11.0 : responsive.fontSize(12);
+    final borderRadius = isLandscape ? 12.0 : responsive.radius(20);
+    final iconBorderRadius = isLandscape ? 8.0 : responsive.radius(12);
+    final spacing = isLandscape ? 10.0 : responsive.sp(16);
+
     return InkWell(
       onTap: () async {
         final state = context.read<ReadingCubit>().state;
@@ -284,11 +409,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
         } else if (mode == ModeType.listening) {
           final surah = state.surah!;
           // Check if default reciter is set
-          await _navigateToListening(
-            context,
-            surah.count,
-            isDark,
-          );
+          await _navigateToListening(context, surah.count, isDark);
         } else if (mode == ModeType.pages) {
           // Navigate to Mushaf Text View
           Navigator.push(
@@ -306,7 +427,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
         }
       },
       child: Container(
-        padding: EdgeInsets.all(responsive.sp(20)),
+        padding: EdgeInsets.all(padding),
         decoration: BoxDecoration(
           color: isDark
               ? (highlight
@@ -315,7 +436,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
               : (highlight
                     ? const Color(0xFF059669).withValues(alpha: 0.05)
                     : Colors.white),
-          borderRadius: BorderRadius.circular(responsive.radius(20)),
+          borderRadius: BorderRadius.circular(borderRadius),
           border: Border.all(
             color: highlight
                 ? const Color(0xFF059669)
@@ -328,22 +449,22 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
         child: Row(
           children: [
             Container(
-              padding: EdgeInsets.all(responsive.sp(12)),
+              padding: EdgeInsets.all(iconPadding),
               decoration: BoxDecoration(
                 color: isDark
                     ? const Color(0xFF1E293B)
                     : const Color(0xFFF1F5F9),
-                borderRadius: BorderRadius.circular(responsive.radius(12)),
+                borderRadius: BorderRadius.circular(iconBorderRadius),
               ),
               child: Icon(
                 icon,
-                size: responsive.iconSize(24),
+                size: iconSize,
                 color: highlight
                     ? const Color(0xFF059669)
                     : (isDark ? Colors.white54 : Colors.black54),
               ),
             ),
-            SizedBox(width: responsive.sp(16)),
+            SizedBox(width: spacing),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -352,18 +473,22 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                     title,
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      fontSize: responsive.fontSize(16),
+                      fontSize: titleFontSize,
                       color: isDark ? Colors.white : Colors.black,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   Text(
                     subtitle,
                     style: TextStyle(
-                      fontSize: responsive.fontSize(12),
+                      fontSize: subtitleFontSize,
                       color: isDark
                           ? Colors.blueGrey[300]
                           : Colors.blueGrey[500],
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),

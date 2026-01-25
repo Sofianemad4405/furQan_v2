@@ -165,7 +165,7 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
       } else {
         // Stop all other audio sources first (single audio source rule)
         await GlobalAudioManager().stopAllExcept('zikr_counter');
-        
+
         if (_audioPlayer.processingState == ProcessingState.idle ||
             _audioPlayer.processingState == ProcessingState.completed) {
           debugPrint('🔗 [ZikrCounter] Setting URL: $audioUrl');
@@ -190,12 +190,11 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
       newPosition < Duration.zero ? Duration.zero : newPosition,
     );
   }
+
   //increase audio player (the reverse of rewind)
   Future<void> _fastForward() async {
     final newPosition = _position + const Duration(seconds: 10);
-    await _audioPlayer.seek(
-      newPosition > _duration ? _duration : newPosition,
-    );
+    await _audioPlayer.seek(newPosition > _duration ? _duration : newPosition);
   }
 
   String _formatDuration(Duration duration) {
@@ -210,6 +209,7 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
     final isCompleted = count >= widget.zikr.repeatCount;
     final isExceeded = count > widget.zikr.repeatCount;
     final responsive = Responsive(context);
+    final isLandscape = responsive.isLandscape;
 
     return PopScope(
       canPop: false,
@@ -221,41 +221,19 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
         body: Stack(
           children: [
             SafeArea(
-              child: Column(
-                children: [
-                  _buildHeader(isDark, responsive),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: responsive.sp(20)),
-                        child: Column(
-                          children: [
-                            SizedBox(height: responsive.sp(16)),
-                            _buildArabicCard(isDark, responsive),
-                            SizedBox(height: responsive.sp(24)),
-                            _buildAudioControls(isDark, responsive),
-                            SizedBox(height: responsive.sp(40)),
-                            _buildCounter(isDark, isCompleted, isExceeded, responsive),
-                            SizedBox(height: responsive.sp(16)),
-                            Text(
-                              'azkar_tap_to_count'.tr(),
-                              style: AzkarTheme.mainFont.copyWith(
-                                fontSize: responsive.fontSize(12),
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 2,
-                                color: AzkarTheme.textSec,
-                              ),
-                            ),
-                            SizedBox(height: responsive.sp(20)),
-                            if (count > 0) _buildResetButton(isDark, responsive),
-                            SizedBox(height: responsive.sp(40)),
-                          ],
-                        ),
-                      ),
+              child: isLandscape
+                  ? _buildLandscapeLayout(
+                      isDark,
+                      isCompleted,
+                      isExceeded,
+                      responsive,
+                    )
+                  : _buildPortraitLayout(
+                      isDark,
+                      isCompleted,
+                      isExceeded,
+                      responsive,
                     ),
-                  ),
-                ],
-              ),
             ),
             // Confetti overlay
             Align(
@@ -282,6 +260,207 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildPortraitLayout(
+    bool isDark,
+    bool isCompleted,
+    bool isExceeded,
+    Responsive responsive,
+  ) {
+    return Column(
+      children: [
+        _buildHeader(isDark, responsive),
+        Expanded(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: responsive.sp(20)),
+              child: Column(
+                children: [
+                  SizedBox(height: responsive.sp(16)),
+                  _buildArabicCard(isDark, responsive, false),
+                  SizedBox(height: responsive.sp(24)),
+                  _buildAudioControls(isDark, responsive),
+                  SizedBox(height: responsive.sp(40)),
+                  _buildCounter(
+                    isDark,
+                    isCompleted,
+                    isExceeded,
+                    responsive,
+                    false,
+                  ),
+                  SizedBox(height: responsive.sp(16)),
+                  Text(
+                    'azkar_tap_to_count'.tr(),
+                    style: AzkarTheme.mainFont.copyWith(
+                      fontSize: responsive.fontSize(12),
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 2,
+                      color: AzkarTheme.textSec,
+                    ),
+                  ),
+                  SizedBox(height: responsive.sp(20)),
+                  if (count > 0) _buildResetButton(isDark, responsive, false),
+                  SizedBox(height: responsive.sp(40)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLandscapeLayout(
+    bool isDark,
+    bool isCompleted,
+    bool isExceeded,
+    Responsive responsive,
+  ) {
+    return Row(
+      children: [
+        // Left side - Header, Arabic card, Audio controls
+        Expanded(
+          flex: 3,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              children: [
+                _buildCompactHeader(isDark, responsive),
+                const SizedBox(height: 8),
+                Expanded(child: _buildArabicCard(isDark, responsive, true)),
+                const SizedBox(height: 12),
+                _buildCompactAudioControls(isDark, responsive),
+              ],
+            ),
+          ),
+        ),
+        // Right side - Counter
+        Expanded(
+          flex: 2,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _buildCounter(
+                  isDark,
+                  isCompleted,
+                  isExceeded,
+                  responsive,
+                  true,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'azkar_tap_to_count'.tr(),
+                  style: AzkarTheme.mainFont.copyWith(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 1,
+                    color: AzkarTheme.textSec,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                if (count > 0) _buildResetButton(isDark, responsive, true),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCompactHeader(bool isDark, Responsive responsive) {
+    return Row(
+      children: [
+        GestureDetector(
+          onTap: widget.onBack,
+          child: Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.1)
+                  : Colors.black.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(
+              Icons.arrow_back,
+              color: isDark ? Colors.white : Colors.black87,
+              size: 18,
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            widget.category.title,
+            style: AzkarTheme.mainFont.copyWith(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: isDark ? Colors.white : Colors.black87,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCompactAudioControls(bool isDark, Responsive responsive) {
+    return Row(
+      children: [
+        // Progress slider
+        Expanded(
+          child: SliderTheme(
+            data: SliderThemeData(
+              trackHeight: 2,
+              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 4),
+              overlayShape: const RoundSliderOverlayShape(overlayRadius: 10),
+              activeTrackColor: AzkarTheme.emerald,
+              inactiveTrackColor: isDark
+                  ? Colors.white.withValues(alpha: 0.1)
+                  : Colors.grey.shade300,
+              thumbColor: AzkarTheme.emerald,
+              overlayColor: AzkarTheme.emerald.withValues(alpha: 0.2),
+            ),
+            child: Slider(
+              value: _duration.inMilliseconds > 0
+                  ? (_position.inMilliseconds / _duration.inMilliseconds).clamp(
+                      0.0,
+                      1.0,
+                    )
+                  : 0.0,
+              onChanged: (value) async {
+                final newPosition = Duration(
+                  milliseconds: (value * _duration.inMilliseconds).toInt(),
+                );
+                await _audioPlayer.seek(newPosition);
+              },
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        // Play button
+        GestureDetector(
+          onTap: _togglePlay,
+          child: Container(
+            width: 36,
+            height: 36,
+            decoration: const BoxDecoration(
+              color: AzkarTheme.emerald,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              _isPlaying ? Icons.pause : Icons.play_arrow,
+              color: Colors.white,
+              size: 20,
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -333,28 +512,40 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
     );
   }
 
-  Widget _buildArabicCard(bool isDark, Responsive responsive) {
+  Widget _buildArabicCard(
+    bool isDark,
+    Responsive responsive, [
+    bool isCompact = false,
+  ]) {
+    final padding = isCompact ? 12.0 : responsive.sp(24);
+    final fontSize = isCompact ? 16.0 : responsive.fontSize(24);
+    final lineHeight = isCompact ? 1.6 : 2.0;
+
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(responsive.sp(24)),
+      padding: EdgeInsets.all(padding),
       decoration: BoxDecoration(
         color: isDark ? AzkarTheme.cardDark : Colors.white,
-        borderRadius: BorderRadius.circular(responsive.radius(20)),
+        borderRadius: BorderRadius.circular(
+          isCompact ? 12 : responsive.radius(20),
+        ),
         border: Border.all(
           color: isDark
               ? Colors.white.withValues(alpha: 0.05)
               : Colors.black.withValues(alpha: 0.05),
         ),
       ),
-      child: Text(
-        widget.zikr.arabicText,
-        style: AzkarTheme.arabicFont.copyWith(
-          fontSize: responsive.fontSize(24),
-          height: 2.0,
-          color: isDark ? Colors.white : Colors.black87,
+      child: SingleChildScrollView(
+        child: Text(
+          widget.zikr.arabicText,
+          style: AzkarTheme.arabicFont.copyWith(
+            fontSize: fontSize,
+            height: lineHeight,
+            color: isDark ? Colors.white : Colors.black87,
+          ),
+          textAlign: TextAlign.right,
+          textDirection: ui.TextDirection.rtl,
         ),
-        textAlign: TextAlign.right,
-        textDirection: ui.TextDirection.rtl,
       ),
     );
   }
@@ -452,13 +643,28 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
                 color: isDark ? Colors.white70 : Colors.black54,
                 size: responsive.iconSize(28),
               ),
-            ), ],
+            ),
+          ],
         ),
       ],
     );
   }
 
-  Widget _buildCounter(bool isDark, bool isCompleted, bool isExceeded, Responsive responsive) {
+  Widget _buildCounter(
+    bool isDark,
+    bool isCompleted,
+    bool isExceeded,
+    Responsive responsive, [
+    bool isCompact = false,
+  ]) {
+    final size = isCompact ? 120.0 : responsive.sp(180);
+    final countFontSize = isCompact ? 36.0 : responsive.fontSize(56);
+    final targetFontSize = isCompact ? 10.0 : responsive.fontSize(12);
+    final checkIconSize = isCompact ? 32.0 : responsive.iconSize(48);
+    final borderWidth = isCompact
+        ? 3.0
+        : (isCompleted || isExceeded ? responsive.sp(4) : responsive.sp(3));
+
     Color borderColor;
     if (isExceeded) {
       borderColor = Colors.amber;
@@ -475,20 +681,17 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
       child: ScaleTransition(
         scale: _scaleAnimation,
         child: Container(
-          width: responsive.sp(180),
-          height: responsive.sp(180),
+          width: size,
+          height: size,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: isDark ? AzkarTheme.cardDark : Colors.white,
-            border: Border.all(
-              color: borderColor,
-              width: isCompleted || isExceeded ? responsive.sp(4) : responsive.sp(3),
-            ),
+            border: Border.all(color: borderColor, width: borderWidth),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.1),
-                blurRadius: responsive.sp(20),
-                offset: Offset(0, responsive.sp(5)),
+                blurRadius: isCompact ? 10 : responsive.sp(20),
+                offset: Offset(0, isCompact ? 3 : responsive.sp(5)),
               ),
             ],
           ),
@@ -499,26 +702,26 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
                 Icon(
                   Icons.check_circle,
                   color: AzkarTheme.emerald,
-                  size: responsive.iconSize(48),
+                  size: checkIconSize,
                 )
               else
                 Text(
                   "$count",
                   style: AzkarTheme.mainFont.copyWith(
-                    fontSize: responsive.fontSize(56),
+                    fontSize: countFontSize,
                     fontWeight: FontWeight.w300,
                     color: isExceeded
                         ? Colors.amber
                         : (isDark ? Colors.white : Colors.black87),
                   ),
                 ),
-              SizedBox(height: responsive.sp(4)),
+              SizedBox(height: isCompact ? 2 : responsive.sp(4)),
               Text(
                 "${'azkar_target'.tr()}: ${widget.zikr.repeatCount}",
                 style: AzkarTheme.mainFont.copyWith(
-                  fontSize: responsive.fontSize(12),
+                  fontSize: targetFontSize,
                   fontWeight: FontWeight.w500,
-                  letterSpacing: 1,
+                  letterSpacing: isCompact ? 0.5 : 1,
                   color: AzkarTheme.textSec,
                 ),
               ),
@@ -529,26 +732,39 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
     );
   }
 
-  Widget _buildResetButton(bool isDark, Responsive responsive) {
+  Widget _buildResetButton(
+    bool isDark,
+    Responsive responsive, [
+    bool isCompact = false,
+  ]) {
     return GestureDetector(
       onTap: _reset,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: responsive.sp(24), vertical: responsive.sp(12)),
+        padding: EdgeInsets.symmetric(
+          horizontal: isCompact ? 16 : responsive.sp(24),
+          vertical: isCompact ? 8 : responsive.sp(12),
+        ),
         decoration: BoxDecoration(
           color: isDark
               ? Colors.white.withValues(alpha: 0.1)
               : Colors.black.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(responsive.radius(20)),
+          borderRadius: BorderRadius.circular(
+            isCompact ? 12 : responsive.radius(20),
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.refresh, size: responsive.iconSize(16), color: AzkarTheme.textSec),
-            SizedBox(width: responsive.sp(8)),
+            Icon(
+              Icons.refresh,
+              size: isCompact ? 14 : responsive.iconSize(16),
+              color: AzkarTheme.textSec,
+            ),
+            SizedBox(width: isCompact ? 6 : responsive.sp(8)),
             Text(
               'azkar_reset'.tr(),
               style: AzkarTheme.mainFont.copyWith(
-                fontSize: responsive.fontSize(14),
+                fontSize: isCompact ? 12 : responsive.fontSize(14),
                 color: AzkarTheme.textSec,
               ),
             ),

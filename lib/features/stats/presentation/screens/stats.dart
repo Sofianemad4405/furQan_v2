@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'dart:developer';
-import 'package:furqan/core/utils/responsive_ui.dart' hide Gap;
+import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/features/reading/domain/entities/surah_meta.dart';
 import 'package:furqan/features/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
 import 'package:furqan/core/di/get_it_service.dart';
@@ -549,6 +549,17 @@ class _StatsView extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isArabic = context.locale.languageCode == 'ar';
     final responsive = Responsive(context);
+    final isLandscape = responsive.isLandscape;
+
+    // Fixed smaller values for landscape
+    final horizontalPadding = isLandscape ? 12.0 : responsive.sp(24);
+    final verticalPadding = isLandscape ? 6.0 : responsive.sp(24);
+    final bottomPadding = isLandscape ? 12.0 : responsive.sp(120);
+    final headerFontSize = isLandscape ? 16.0 : responsive.fontSize(28);
+    final subtitleFontSize = isLandscape ? 10.0 : responsive.fontSize(14);
+    final sectionSpacing = isLandscape ? 10.0 : responsive.sp(32);
+    final gridSpacing = isLandscape ? 6.0 : responsive.sp(12);
+    final gridAspectRatio = isLandscape ? 1.2 : 1.4;
 
     return BlocBuilder<StatsCubit, StatsState>(
       builder: (context, state) {
@@ -573,7 +584,7 @@ class _StatsView extends StatelessWidget {
               'label': _getDayLabel(context, point.date),
               'val': maxValue > 0 ? value / maxValue : 0.0,
               'active': _isToday(point.date),
-              'isEmpty': value == 0, // Show faded bar when no data
+              'isEmpty': value == 0,
             };
           }).toList();
         } else if (state.period == StatsPeriod.weekly &&
@@ -588,7 +599,7 @@ class _StatsView extends StatelessWidget {
               'label': point.label,
               'val': maxValue > 0 ? value / maxValue : 0.0,
               'active': _isCurrentWeek(point.weekStart),
-              'isEmpty': value == 0, // Show faded bar when no data
+              'isEmpty': value == 0,
             };
           }).toList();
         }
@@ -601,46 +612,54 @@ class _StatsView extends StatelessWidget {
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.fromLTRB(
-              responsive.sp(24),
-              responsive.sp(24),
-              responsive.sp(24),
-              responsive.sp(120),
+              horizontalPadding,
+              verticalPadding,
+              horizontalPadding,
+              bottomPadding,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const Gap(20),
                 // Header
                 Text(
                   'stats_your_progress'.tr(),
                   style: TextStyle(
-                    fontSize: responsive.fontSize(28),
+                    fontSize: headerFontSize,
                     fontWeight: FontWeight.bold,
                     fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 Text(
                   'stats_track_journey'.tr(),
                   style: TextStyle(
-                    fontSize: responsive.fontSize(14),
+                    fontSize: subtitleFontSize,
                     fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                SizedBox(height: responsive.sp(32)),
+                SizedBox(height: sectionSpacing),
 
-                // 1. Overview Grid
+                // 1. Overview Grid - uses landscape-aware values
                 LayoutBuilder(
                   builder: (context, constraints) {
-                    final crossAxisCount = constraints.maxWidth > 400 ? 3 : 2;
+                    // In landscape, use 4 columns; otherwise 2-3 based on width
+                    final crossAxisCount = isLandscape
+                        ? 4
+                        : (constraints.maxWidth > 400 ? 3 : 2);
 
                     return GridView.count(
                       crossAxisCount: crossAxisCount,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      mainAxisSpacing: responsive.sp(12),
-                      crossAxisSpacing: responsive.sp(12),
-                      childAspectRatio: 1.4,
+                      mainAxisSpacing: gridSpacing,
+                      crossAxisSpacing: gridSpacing,
+                      childAspectRatio: gridAspectRatio,
                       children: [
                         StatCard(
                           title: localizeNumber(
@@ -728,7 +747,7 @@ class _StatsView extends StatelessWidget {
                     );
                   },
                 ),
-                SizedBox(height: responsive.sp(32)),
+                SizedBox(height: sectionSpacing),
 
                 // 2. Completion Section
                 SectionHeader(
@@ -736,7 +755,7 @@ class _StatsView extends StatelessWidget {
                   icon: Icons.check_circle_outline,
                   color: Colors.blue,
                 ),
-                SizedBox(height: responsive.sp(16)),
+                SizedBox(height: isLandscape ? 8.0 : responsive.sp(16)),
                 Column(
                   children: [
                     CompletionItem(
@@ -781,16 +800,18 @@ class _StatsView extends StatelessWidget {
                     ),
                   ],
                 ),
-                SizedBox(height: responsive.sp(32)),
+                SizedBox(height: sectionSpacing),
 
                 // 3. Activity Chart
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    SectionHeader(
-                      title: 'stats_activity'.tr(),
-                      icon: Icons.trending_up_rounded,
-                      color: Colors.blue,
+                    Flexible(
+                      child: SectionHeader(
+                        title: 'stats_activity'.tr(),
+                        icon: Icons.trending_up_rounded,
+                        color: Colors.blue,
+                      ),
                     ),
                     // Chart Toggles + Date Picker
                     Container(
@@ -799,7 +820,7 @@ class _StatsView extends StatelessWidget {
                             ? const Color(0xFF1E293B)
                             : Colors.grey.shade200,
                         borderRadius: BorderRadius.circular(
-                          responsive.radius(12),
+                          isLandscape ? 8.0 : responsive.radius(12),
                         ),
                         border: Border.all(
                           color: isDark
@@ -807,7 +828,9 @@ class _StatsView extends StatelessWidget {
                               : Colors.grey.shade300,
                         ),
                       ),
-                      padding: EdgeInsets.all(responsive.sp(4)),
+                      padding: EdgeInsets.all(
+                        isLandscape ? 3.0 : responsive.sp(4),
+                      ),
                       child: Row(
                         children: [
                           _buildPeriodToggle(
@@ -854,19 +877,21 @@ class _StatsView extends StatelessWidget {
                             },
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 200),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: isLandscape ? 6.0 : 10,
+                                vertical: isLandscape ? 3.0 : 4,
                               ),
                               decoration: BoxDecoration(
                                 color: state.period == StatsPeriod.specificDate
                                     ? const Color(0xFF475569)
                                     : Colors.transparent,
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(
+                                  isLandscape ? 8.0 : 12,
+                                ),
                               ),
                               child: Icon(
                                 Icons.calendar_today,
-                                size: 14,
+                                size: isLandscape ? 10.0 : 14,
                                 color: state.period == StatsPeriod.specificDate
                                     ? Colors.white
                                     : Colors.grey,
@@ -878,12 +903,14 @@ class _StatsView extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: isLandscape ? 8.0 : 16.0),
                 Container(
-                  height: state.period == StatsPeriod.specificDate ? null : 200,
-                  padding: const EdgeInsets.all(24),
+                  height: state.period == StatsPeriod.specificDate
+                      ? null
+                      : (isLandscape ? 120.0 : 200),
+                  padding: EdgeInsets.all(isLandscape ? 10.0 : 24),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(isLandscape ? 8.0 : 12),
                     gradient: isDark
                         ? LinearGradient(
                             begin: Alignment.topLeft,
@@ -957,7 +984,7 @@ class _StatsView extends StatelessWidget {
                           }).toList(),
                         ),
                 ),
-                const SizedBox(height: 32),
+                SizedBox(height: sectionSpacing),
 
                 // 4. Achievements Grid
                 SectionHeader(
@@ -965,13 +992,13 @@ class _StatsView extends StatelessWidget {
                   icon: Icons.emoji_events_outlined,
                   color: Colors.amber,
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: isLandscape ? 8.0 : 16.0),
                 AchievementsGrid(
                   isDark: isDark,
                   onAchievementTap: (ctx, title, sub, icon, col) =>
                       _showInfoDialog(ctx, title, sub, icon, col, null),
                 ),
-                const SizedBox(height: 32),
+                SizedBox(height: sectionSpacing),
 
                 // 5. Summary Cards
                 Row(
@@ -1050,23 +1077,28 @@ class _StatsView extends StatelessWidget {
   ) {
     final isActive = currentPeriod == period;
     final isArabic = context.locale.languageCode == 'ar';
+    final isLandscape = responsive.isLandscape;
+
+    // Fixed smaller values in landscape
+    final paddingH = isLandscape ? 8.0 : responsive.sp(12);
+    final paddingV = isLandscape ? 3.0 : responsive.sp(4);
+    final borderRadius = isLandscape ? 8.0 : responsive.radius(12);
+    final fontSize = isLandscape ? 9.0 : responsive.fontSize(10);
+
     return GestureDetector(
       onTap: () => context.read<StatsCubit>().changePeriod(period),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: EdgeInsets.symmetric(
-          horizontal: responsive.sp(12),
-          vertical: responsive.sp(4),
-        ),
+        padding: EdgeInsets.symmetric(horizontal: paddingH, vertical: paddingV),
         decoration: BoxDecoration(
           color: isActive ? const Color(0xFF475569) : Colors.transparent,
-          borderRadius: BorderRadius.circular(responsive.radius(12)),
+          borderRadius: BorderRadius.circular(borderRadius),
         ),
         child: Text(
           label,
           style: TextStyle(
             color: isActive ? Colors.white : Colors.grey,
-            fontSize: responsive.fontSize(10),
+            fontSize: fontSize,
             fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
             fontWeight: FontWeight.w600,
           ),

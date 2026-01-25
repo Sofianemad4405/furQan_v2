@@ -103,7 +103,7 @@
     "search_hizb": "الحزب {hizb}",
     "search_sajda": "سجدة",
     "search_exact_match": "تطابق تام",
-    "// ---- Quran ----": "",
+    
     "quran_translation": "الترجمة",
     "// ---- Home ----": "",
     "home_welcome": "مرحباً",
@@ -440,7 +440,6 @@
     "stats_azkar_done_desc": "لقد أتممت {count} من الأذكار.",
     "stats_azkar_duas": "الأذكار والأدعية",
     "stats_azkar_duas_desc": "لقد أتممت {count} من الأذكار والأدعية.",
-    "stats_ahadith_read": "الأحاديث المقروءة",
     "stats_ahadith_read_desc": "لقد قرأت {count} من الأحاديث.",
     "stats_loading": "جاري تحميل الإحصائيات...",
     "stats_for_date": "إحصائيات {date}",

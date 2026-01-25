@@ -56,6 +56,8 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final size = MediaQuery.of(context).size;
+    final isLandscape = size.width > size.height;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -63,17 +65,125 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
         children: [
           const Positioned.fill(child: AnimatedBackground()),
           SafeArea(
-            child: Column(
-              children: [
-                _buildHeader(context, isDark),
-                const Spacer(),
-                _buildPlayerCard(isDark),
-                const Spacer(flex: 2),
-              ],
-            ),
+            child: isLandscape
+                ? _buildLandscapeLayout(isDark)
+                : _buildPortraitLayout(isDark),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildPortraitLayout(bool isDark) {
+    return Column(
+      children: [
+        _buildHeader(context, isDark),
+        const Spacer(),
+        _buildPlayerCard(isDark),
+        const Spacer(flex: 2),
+      ],
+    );
+  }
+
+  Widget _buildLandscapeLayout(bool isDark) {
+    return Row(
+      children: [
+        // Left side - Surah info and artwork
+        Expanded(
+          flex: 2,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _buildCompactHeader(context, isDark),
+                const Spacer(),
+                // Compact artwork
+                Container(
+                  width: 80,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF059669).withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: const Color(0xFF059669).withValues(alpha: 0.2),
+                      width: 3,
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.headphones_rounded,
+                    size: 40,
+                    color: Color(0xFF059669),
+                  ),
+                ),
+                const Gap(16),
+                Text(
+                  widget.audio.name,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const Gap(4),
+                Text(
+                  widget.surahNameArabic,
+                  style: const TextStyle(
+                    fontFamily: 'Amiri',
+                    fontSize: 14,
+                    color: Color(0xFF059669),
+                  ),
+                ),
+                const Spacer(),
+              ],
+            ),
+          ),
+        ),
+        // Right side - Controls
+        Expanded(
+          flex: 3,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _buildProgressBar(isDark),
+                const Gap(24),
+                _buildControls(),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCompactHeader(BuildContext context, bool isDark) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.start,
+      children: [
+        IconButton(
+          onPressed: () => Navigator.pop(context),
+          icon: Icon(
+            Icons.expand_more_rounded,
+            color: isDark ? Colors.white : Colors.black,
+            size: 24,
+          ),
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints(),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          'tafsir_playing'.tr(),
+          style: TextStyle(
+            fontSize: 10,
+            fontWeight: FontWeight.w500,
+            color: isDark ? Colors.white54 : Colors.black54,
+          ),
+        ),
+      ],
     );
   }
 
@@ -111,7 +221,7 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
               ),
             ],
           ),
-          const SizedBox(width: 48), // Spacer for balance
+          const SizedBox(width: 48),
         ],
       ),
     );

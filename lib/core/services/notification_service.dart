@@ -1,6 +1,6 @@
 import 'dart:developer';
 import 'dart:io';
-import 'package:flutter/foundation.dart';
+
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz_data;
@@ -26,11 +26,19 @@ class NotificationService {
   static const String _readingChannelId = 'reading_reminders';
 
   // Notification IDs
+  // Notification IDs for 5 minutes BEFORE prayer
   static const int _fajrNotificationId = 1;
   static const int _dhuhrNotificationId = 2;
   static const int _asrNotificationId = 3;
   static const int _maghribNotificationId = 4;
   static const int _ishaNotificationId = 5;
+
+  // Notification IDs for AT prayer time
+  static const int _fajrAtTimeNotificationId = 11;
+  static const int _dhuhrAtTimeNotificationId = 12;
+  static const int _asrAtTimeNotificationId = 13;
+  static const int _maghribAtTimeNotificationId = 14;
+  static const int _ishaAtTimeNotificationId = 15;
 
   static const int _challenge9amId = 101;
   static const int _challenge6pmId = 102;
@@ -45,8 +53,7 @@ class NotificationService {
       'prayer_notifications_enabled';
   static const String _challengeRemindersEnabledKey =
       'challenge_reminders_enabled';
-  static const String _readingRemindersEnabledKey =
-      'reading_reminders_enabled';
+  static const String _readingRemindersEnabledKey = 'reading_reminders_enabled';
 
   bool _isInitialized = false;
 
@@ -56,7 +63,7 @@ class NotificationService {
 
     // Initialize timezone data
     tz_data.initializeTimeZones();
-    
+
     // Set local timezone based on device offset
     // This is a fallback since we don't have flutter_native_timezone
     _setLocalTimezone();
@@ -134,22 +141,22 @@ class NotificationService {
     try {
       final now = DateTime.now();
       final offset = now.timeZoneOffset;
-      
+
       // Find a timezone that matches the device's offset
       // Priority: common timezones first
       final possibleTimezones = [
-        'Africa/Cairo',      // UTC+2/+3
-        'Asia/Riyadh',       // UTC+3
-        'Asia/Dubai',        // UTC+4
-        'Asia/Karachi',      // UTC+5
-        'Asia/Kolkata',      // UTC+5:30
-        'Asia/Jakarta',      // UTC+7
+        'Africa/Cairo', // UTC+2/+3
+        'Asia/Riyadh', // UTC+3
+        'Asia/Dubai', // UTC+4
+        'Asia/Karachi', // UTC+5
+        'Asia/Kolkata', // UTC+5:30
+        'Asia/Jakarta', // UTC+7
         'Asia/Kuala_Lumpur', // UTC+8
-        'Europe/London',     // UTC+0/+1
-        'America/New_York',  // UTC-5/-4
+        'Europe/London', // UTC+0/+1
+        'America/New_York', // UTC-5/-4
         'America/Los_Angeles', // UTC-8/-7
       ];
-      
+
       for (final tzName in possibleTimezones) {
         try {
           final location = tz.getLocation(tzName);
@@ -163,10 +170,12 @@ class NotificationService {
           // Timezone not found, continue
         }
       }
-      
+
       // Fallback: use device offset to create a fixed offset timezone
       // Default to UTC if no match found
-      log('⚠️ No matching timezone found for offset: $offset. Using device local time.');
+      log(
+        '⚠️ No matching timezone found for offset: $offset. Using device local time.',
+      );
     } catch (e) {
       log('❌ Error setting timezone: $e');
     }
@@ -192,18 +201,20 @@ class NotificationService {
           .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin
           >();
-      
+
       // Request notification permission (Android 13+)
       final notificationResult = await androidPlugin
           ?.requestNotificationsPermission();
-      
+
       // Request exact alarm permission (Android 12+)
       // This is needed for scheduled notifications to fire at exact times
       final exactAlarmResult = await androidPlugin
           ?.requestExactAlarmsPermission();
-      
-      log('📱 Notification permission: $notificationResult, Exact alarm: $exactAlarmResult');
-      
+
+      log(
+        '📱 Notification permission: $notificationResult, Exact alarm: $exactAlarmResult',
+      );
+
       return (notificationResult ?? true) && (exactAlarmResult ?? true);
     }
     return true;
@@ -236,42 +247,52 @@ class NotificationService {
 
     final now = DateTime.now();
 
-    // Schedule each prayer notification
+    // Schedule each prayer notification (both 5 min before AND at prayer time)
     await _schedulePrayerNotification(
-      id: _fajrNotificationId,
+      idBefore: _fajrNotificationId,
+      idAtTime: _fajrAtTimeNotificationId,
       prayerName: isArabic ? 'الفجر' : 'Fajr',
+      prayerKey: 'fajr',
       timeString: fajr,
       now: now,
       isArabic: isArabic,
     );
 
     await _schedulePrayerNotification(
-      id: _dhuhrNotificationId,
+      idBefore: _dhuhrNotificationId,
+      idAtTime: _dhuhrAtTimeNotificationId,
       prayerName: isArabic ? 'الظهر' : 'Dhuhr',
+      prayerKey: 'dhuhr',
       timeString: dhuhr,
       now: now,
       isArabic: isArabic,
     );
 
     await _schedulePrayerNotification(
-      id: _asrNotificationId,
+      idBefore: _asrNotificationId,
+      idAtTime: _asrAtTimeNotificationId,
       prayerName: isArabic ? 'العصر' : 'Asr',
+      prayerKey: 'asr',
       timeString: asr,
       now: now,
       isArabic: isArabic,
     );
 
     await _schedulePrayerNotification(
-      id: _maghribNotificationId,
+      idBefore: _maghribNotificationId,
+      idAtTime: _maghribAtTimeNotificationId,
       prayerName: isArabic ? 'المغرب' : 'Maghrib',
+      prayerKey: 'maghrib',
       timeString: maghrib,
       now: now,
       isArabic: isArabic,
     );
 
     await _schedulePrayerNotification(
-      id: _ishaNotificationId,
+      idBefore: _ishaNotificationId,
+      idAtTime: _ishaAtTimeNotificationId,
       prayerName: isArabic ? 'العشاء' : 'Isha',
+      prayerKey: 'isha',
       timeString: isha,
       now: now,
       isArabic: isArabic,
@@ -280,24 +301,23 @@ class NotificationService {
     log('✅ Prayer notifications scheduled');
   }
 
-  /// Get the localized notification message for a specific prayer
-  /// These messages are sent 5 minutes BEFORE prayer time to remind users
-  Map<String, String> _getPrayerNotificationMessage(
-    String prayerKey,
-    bool isArabic,
-  ) {
+  /// Get the localized notification message for 5 MINUTES BEFORE prayer time
+  Map<String, String> _getPrayerBeforeMessage(String prayerKey, bool isArabic) {
     final messages = {
       'fajr': {
         'ar_title': 'صلاة الفجر قريبة 🌅',
-        'ar_body': 'باقي ٥ دقائق على الأذان، جهّز نفسك للصلاة وابدأ يومك بنور 🤍',
+        'ar_body':
+            'باقي ٥ دقائق على الأذان، جهّز نفسك للصلاة وابدأ يومك بنور 🤍',
         'en_title': 'Fajr is Near 🌅',
-        'en_body': '5 minutes until Fajr. Prepare yourself and start your day with light.',
+        'en_body':
+            '5 minutes until Fajr. Prepare yourself and start your day with light.',
       },
       'dhuhr': {
         'ar_title': 'صلاة الظهر قريبة ☀️',
         'ar_body': 'باقي ٥ دقائق على الأذان، خذ استراحة وارجع لربك 🙏',
         'en_title': 'Dhuhr is Near ☀️',
-        'en_body': '5 minutes until Dhuhr. Take a break and return to your Lord.',
+        'en_body':
+            '5 minutes until Dhuhr. Take a break and return to your Lord.',
       },
       'asr': {
         'ar_title': 'صلاة العصر قريبة 🌤️',
@@ -313,33 +333,106 @@ class NotificationService {
       },
       'isha': {
         'ar_title': 'صلاة العشاء قريبة 🌙',
-        'ar_body': 'باقي ٥ دقائق على الأذان، اختم يومك بالصلاة وتوكل على الله 🤲',
+        'ar_body':
+            'باقي ٥ دقائق على الأذان، اختم يومك بالصلاة وتوكل على الله 🤲',
         'en_title': 'Isha is Near 🌙',
-        'en_body': '5 minutes until Isha. End your day with prayer and trust in Allah.',
+        'en_body':
+            '5 minutes until Isha. End your day with prayer and trust in Allah.',
       },
     };
 
-    final prayerMessages = messages[prayerKey.toLowerCase()] ??
+    final prayerMessages =
+        messages[prayerKey.toLowerCase()] ??
         {
-          'ar_title': 'حان وقت الصلاة',
-          'ar_body': 'حان الآن وقت الصلاة',
-          'en_title': 'Prayer Time',
-          'en_body': "It's time for prayer",
+          'ar_title': 'الصلاة قريبة',
+          'ar_body': 'باقي ٥ دقائق على الصلاة',
+          'en_title': 'Prayer is Near',
+          'en_body': '5 minutes until prayer time.',
         };
 
     return {
       'title': isArabic
           ? prayerMessages['ar_title']!
           : prayerMessages['en_title']!,
-      'body':
-          isArabic ? prayerMessages['ar_body']! : prayerMessages['en_body']!,
+      'body': isArabic
+          ? prayerMessages['ar_body']!
+          : prayerMessages['en_body']!,
     };
   }
 
-  /// Schedule a single prayer notification (5 minutes before prayer time)
+  /// Get the localized notification message for AT prayer time
+  Map<String, String> _getPrayerAtTimeMessage(String prayerKey, bool isArabic) {
+    final messages = {
+      'fajr': {
+        'ar_title': 'حان وقت صلاة الفجر 🕌',
+        'ar_body': 'الله أكبر! حيّ على الصلاة، حيّ على الفلاح 🤲',
+        'en_title': 'Fajr Prayer Time 🕌',
+        'en_body':
+            'Allahu Akbar! It\'s time for Fajr prayer. Come to prayer, come to success.',
+      },
+      'dhuhr': {
+        'ar_title': 'حان وقت صلاة الظهر ☀️',
+        'ar_body': 'الله أكبر! حيّ على الصلاة، حيّ على الفلاح 🤲',
+        'en_title': 'Dhuhr Prayer Time ☀️',
+        'en_body':
+            'Allahu Akbar! It\'s time for Dhuhr prayer. Come to prayer, come to success.',
+      },
+      'asr': {
+        'ar_title': 'حان وقت صلاة العصر 🌤️',
+        'ar_body': 'الله أكبر! حيّ على الصلاة، حيّ على الفلاح 🤲',
+        'en_title': 'Asr Prayer Time 🌤️',
+        'en_body':
+            'Allahu Akbar! It\'s time for Asr prayer. Come to prayer, come to success.',
+      },
+      'maghrib': {
+        'ar_title': 'حان وقت صلاة المغرب 🌅',
+        'ar_body': 'الله أكبر! حيّ على الصلاة، حيّ على الفلاح 🤲',
+        'en_title': 'Maghrib Prayer Time 🌅',
+        'en_body':
+            'Allahu Akbar! It\'s time for Maghrib prayer. Come to prayer, come to success.',
+      },
+      'isha': {
+        'ar_title': 'حان وقت صلاة العشاء 🌙',
+        'ar_body': 'الله أكبر! حيّ على الصلاة، حيّ على الفلاح 🤲',
+        'en_title': 'Isha Prayer Time 🌙',
+        'en_body':
+            'Allahu Akbar! It\'s time for Isha prayer. Come to prayer, come to success.',
+      },
+    };
+
+    final prayerMessages =
+        messages[prayerKey.toLowerCase()] ??
+        {
+          'ar_title': 'حان وقت الصلاة',
+          'ar_body': 'الله أكبر! حيّ على الصلاة 🤲',
+          'en_title': 'Prayer Time',
+          'en_body': 'Allahu Akbar! It\'s time for prayer.',
+        };
+
+    return {
+      'title': isArabic
+          ? prayerMessages['ar_title']!
+          : prayerMessages['en_title']!,
+      'body': isArabic
+          ? prayerMessages['ar_body']!
+          : prayerMessages['en_body']!,
+    };
+  }
+
+  /// Legacy method for compatibility - returns "before" message
+  Map<String, String> _getPrayerNotificationMessage(
+    String prayerKey,
+    bool isArabic,
+  ) {
+    return _getPrayerBeforeMessage(prayerKey, isArabic);
+  }
+
+  /// Schedule prayer notifications (5 minutes before AND at prayer time)
   Future<void> _schedulePrayerNotification({
-    required int id,
+    required int idBefore,
+    required int idAtTime,
     required String prayerName,
+    required String prayerKey,
     required String timeString,
     required DateTime now,
     required bool isArabic,
@@ -354,41 +447,64 @@ class NotificationService {
       final minute = int.tryParse(parts[1]);
       if (hour == null || minute == null) return;
 
-      // Calculate notification time (5 minutes BEFORE prayer time)
+      // Calculate actual prayer time
       var prayerTime = DateTime(now.year, now.month, now.day, hour, minute);
-      var notificationTime = prayerTime.subtract(const Duration(minutes: 5));
 
-      // If notification time has passed, schedule for tomorrow
-      if (notificationTime.isBefore(now)) {
-        notificationTime = notificationTime.add(const Duration(days: 1));
+      // Schedule notification 5 minutes BEFORE prayer time
+      var beforeTime = prayerTime.subtract(const Duration(minutes: 5));
+      if (beforeTime.isBefore(now)) {
+        beforeTime = beforeTime.add(const Duration(days: 1));
       }
 
-      // Get localized notification message
-      final message = _getPrayerNotificationMessage(prayerName, isArabic);
-
+      final beforeMessage = _getPrayerBeforeMessage(prayerKey, isArabic);
       await _scheduleNotification(
-        id: id,
-        title: message['title']!,
-        body: message['body']!,
-        scheduledDate: notificationTime,
+        id: idBefore,
+        title: beforeMessage['title']!,
+        body: beforeMessage['body']!,
+        scheduledDate: beforeTime,
         channelId: _prayerChannelId,
-        payload: 'prayer_$prayerName',
+        payload: 'prayer_before_$prayerKey',
+      );
+      log(
+        '📅 Scheduled $prayerName notification for $beforeTime (5 min before prayer)',
       );
 
-      log('📅 Scheduled $prayerName notification for $notificationTime (5 min before prayer)');
+      // Schedule notification AT prayer time
+      var atTime = prayerTime;
+      if (atTime.isBefore(now)) {
+        atTime = atTime.add(const Duration(days: 1));
+      }
+
+      final atTimeMessage = _getPrayerAtTimeMessage(prayerKey, isArabic);
+      await _scheduleNotification(
+        id: idAtTime,
+        title: atTimeMessage['title']!,
+        body: atTimeMessage['body']!,
+        scheduledDate: atTime,
+        channelId: _prayerChannelId,
+        payload: 'prayer_at_$prayerKey',
+      );
+      log('📅 Scheduled $prayerName notification for $atTime (at prayer time)');
     } catch (e) {
-      log('❌ Error scheduling $prayerName notification: $e');
+      log('❌ Error scheduling $prayerName notifications: $e');
     }
   }
 
-  /// Cancel all prayer notifications
+  /// Cancel all prayer notifications (both before and at-time)
   Future<void> cancelPrayerNotifications() async {
+    // Cancel 5 min before notifications
     await _notifications.cancel(_fajrNotificationId);
     await _notifications.cancel(_dhuhrNotificationId);
     await _notifications.cancel(_asrNotificationId);
     await _notifications.cancel(_maghribNotificationId);
     await _notifications.cancel(_ishaNotificationId);
-    log('🔕 Prayer notifications cancelled');
+    // Cancel at-time notifications
+    await _notifications.cancel(_fajrAtTimeNotificationId);
+    await _notifications.cancel(_dhuhrAtTimeNotificationId);
+    await _notifications.cancel(_asrAtTimeNotificationId);
+    await _notifications.cancel(_maghribAtTimeNotificationId);
+    await _notifications.cancel(_ishaAtTimeNotificationId);
+    log('🔕 Prayer notifications cancelled (before + at-time)');
   }
 
   /// Enable/disable prayer notifications
@@ -580,31 +696,39 @@ class NotificationService {
   }
 
   /// Get reading reminder messages
-  Map<String, String> _getReadingReminderMessage(String timeOfDay, bool isArabic) {
+  Map<String, String> _getReadingReminderMessage(
+    String timeOfDay,
+    bool isArabic,
+  ) {
     final messages = [
       {
         'ar_title': '📖 وقت القراءة',
-        'ar_body': 'خذ لحظة لقراءة القرآن الكريم، فإنه نور لقلبك وشفاء لروحك 🌟',
+        'ar_body':
+            'خذ لحظة لقراءة القرآن الكريم، فإنه نور لقلبك وشفاء لروحك 🌟',
         'en_title': '📖 Reading Time',
-        'en_body': 'Take a moment to read the Holy Quran. It is light for your heart and healing for your soul 🌟',
+        'en_body':
+            'Take a moment to read the Holy Quran. It is light for your heart and healing for your soul 🌟',
       },
       {
         'ar_title': '📚 لا تنسَ وردك اليومي',
         'ar_body': 'اقرأ ولو آية واحدة، فخير الأعمال أدومها وإن قل 💫',
         'en_title': '📚 Don\'t Forget Your Daily Portion',
-        'en_body': 'Read even one verse. The best deeds are those done consistently, even if small 💫',
+        'en_body':
+            'Read even one verse. The best deeds are those done consistently, even if small 💫',
       },
       {
         'ar_title': '🕌 القرآن ينتظرك',
         'ar_body': 'افتح المصحف واقرأ، فالقرآن يشفع لصاحبه يوم القيامة 🤲',
         'en_title': '🕌 The Quran Awaits You',
-        'en_body': 'Open the Mushaf and read. The Quran will intercede for its companion on the Day of Judgment 🤲',
+        'en_body':
+            'Open the Mushaf and read. The Quran will intercede for its companion on the Day of Judgment 🤲',
       },
       {
         'ar_title': '✨ رسالة قرآنية',
         'ar_body': 'أفضل ما تقضي به وقتك هو تلاوة كتاب الله، ابدأ الآن 📖',
         'en_title': '✨ Quranic Reminder',
-        'en_body': 'The best way to spend your time is reciting the Book of Allah. Start now 📖',
+        'en_body':
+            'The best way to spend your time is reciting the Book of Allah. Start now 📖',
       },
     ];
 
@@ -638,7 +762,9 @@ class NotificationService {
         payload: 'reading_reminder_$timeOfDay',
       );
 
-      log('📅 Scheduled reading reminder for $hour:${minute.toString().padLeft(2, '0')}');
+      log(
+        '📅 Scheduled reading reminder for $hour:${minute.toString().padLeft(2, '0')}',
+      );
     } catch (e) {
       log('❌ Error scheduling reading reminder: $e');
     }
@@ -795,18 +921,20 @@ class NotificationService {
   /// This sends all 5 prayer notifications right now, spaced 10 seconds apart
   Future<void> sendTestPrayerNotificationsNow({bool isArabic = false}) async {
     log('🧪 Sending test prayer notifications NOW...');
-    
+
     final prayers = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
-    final prayerNames = isArabic 
+    final prayerNames = isArabic
         ? ['الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء']
         : ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
-    
+
     for (int i = 0; i < prayers.length; i++) {
       final message = _getPrayerNotificationMessage(prayers[i], isArabic);
-      
+
       // Schedule each notification 10 seconds apart starting now
-      final scheduledTime = DateTime.now().add(Duration(seconds: 10 + (i * 15)));
-      
+      final scheduledTime = DateTime.now().add(
+        Duration(seconds: 10 + (i * 15)),
+      );
+
       await _scheduleNotification(
         id: 900 + i, // Use different IDs for test
         title: message['title']!,
@@ -815,36 +943,40 @@ class NotificationService {
         channelId: _prayerChannelId,
         payload: 'test_prayer_${prayers[i]}',
       );
-      
-      log('📅 Test ${prayerNames[i]} notification scheduled for $scheduledTime');
+
+      log(
+        '📅 Test ${prayerNames[i]} notification scheduled for $scheduledTime',
+      );
     }
-    
+
     log('✅ All test prayer notifications scheduled (10 sec apart)');
   }
 
   /// Schedule prayer notifications every minute for testing
   /// Each prayer will fire 1 minute apart
-  Future<void> scheduleTestPrayerNotificationsEveryMinute({bool isArabic = false}) async {
+  Future<void> scheduleTestPrayerNotificationsEveryMinute({
+    bool isArabic = false,
+  }) async {
     log('🧪 Scheduling prayer notifications every minute for testing...');
-    
+
     // Cancel existing test notifications first
     for (int i = 0; i < 5; i++) {
       await _notifications.cancel(800 + i);
     }
-    
+
     final prayers = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
-    final prayerNames = isArabic 
+    final prayerNames = isArabic
         ? ['الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء']
         : ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
-    
+
     final now = DateTime.now();
-    
+
     for (int i = 0; i < prayers.length; i++) {
       final message = _getPrayerNotificationMessage(prayers[i], isArabic);
-      
+
       // Schedule each notification 1 minute apart
       final scheduledTime = now.add(Duration(minutes: i + 1));
-      
+
       await _scheduleNotification(
         id: 800 + i, // Use different IDs for minute test
         title: '🧪 TEST: ${message['title']!}',
@@ -853,22 +985,26 @@ class NotificationService {
         channelId: _prayerChannelId,
         payload: 'test_minute_${prayers[i]}',
       );
-      
-      log('📅 Test ${prayerNames[i]} notification scheduled for $scheduledTime (in ${i + 1} min)');
+
+      log(
+        '📅 Test ${prayerNames[i]} notification scheduled for $scheduledTime (in ${i + 1} min)',
+      );
     }
-    
-    log('✅ Test prayer notifications scheduled (1 min apart): ${now.add(const Duration(minutes: 1))} to ${now.add(const Duration(minutes: 5))}');
+
+    log(
+      '✅ Test prayer notifications scheduled (1 min apart): ${now.add(const Duration(minutes: 1))} to ${now.add(const Duration(minutes: 5))}',
+    );
   }
 
   /// Show immediate notification for each prayer (for debugging)
   Future<void> showAllPrayerNotificationsNow({bool isArabic = false}) async {
     log('🧪 Showing all prayer notifications NOW...');
-    
+
     final prayers = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
-    
+
     for (int i = 0; i < prayers.length; i++) {
       final message = _getPrayerNotificationMessage(prayers[i], isArabic);
-      
+
       const androidDetails = AndroidNotificationDetails(
         _prayerChannelId,
         'Prayer Times',
@@ -888,20 +1024,20 @@ class NotificationService {
         android: androidDetails,
         iOS: iosDetails,
       );
-      
+
       await _notifications.show(
-        700 + i, 
-        message['title']!, 
-        message['body']!, 
+        700 + i,
+        message['title']!,
+        message['body']!,
         notificationDetails,
       );
-      
+
       log('🔔 Sent immediate ${prayers[i]} notification');
-      
+
       // Small delay between notifications
       await Future.delayed(const Duration(milliseconds: 500));
     }
-    
+
     log('✅ All prayer notifications sent immediately');
   }
 

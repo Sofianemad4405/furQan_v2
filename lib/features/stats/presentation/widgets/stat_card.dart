@@ -44,12 +44,17 @@ class StatCard extends StatelessWidget {
             Positioned(
               right: -10,
               top: -10,
-              child: Icon(icon, size: 60, color: Colors.white.withValues(alpha: 0.1)),
+              child: Icon(
+                icon,
+                size: 60,
+                color: Colors.white.withValues(alpha: 0.1),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.all(12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -91,11 +96,15 @@ class StatCard extends StatelessWidget {
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
                     style: const TextStyle(color: Colors.white54, fontSize: 10),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),

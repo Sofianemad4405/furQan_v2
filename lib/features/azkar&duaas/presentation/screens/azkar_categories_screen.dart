@@ -69,7 +69,7 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
       } else {
         // Stop all other audio sources first (single audio source rule)
         await GlobalAudioManager().stopAllExcept('azkar_categories');
-        
+
         debugPrint('▶️ [AzkarCategories] Starting audio playback...');
         setState(() {
           _playingIndex = index;
@@ -178,7 +178,11 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
     }).toList();
   }
 
-  Widget _buildHeader(BuildContext context, bool isDark, Responsive responsive) {
+  Widget _buildHeader(
+    BuildContext context,
+    bool isDark,
+    Responsive responsive,
+  ) {
     return Container(
       padding: EdgeInsets.fromLTRB(
         responsive.sp(20),
@@ -270,7 +274,11 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
               color: AzkarTheme.textSec,
               fontSize: responsive.fontSize(14),
             ),
-            prefixIcon: Icon(Icons.search, color: AzkarTheme.textSec, size: responsive.iconSize(20)),
+            prefixIcon: Icon(
+              Icons.search,
+              color: AzkarTheme.textSec,
+              size: responsive.iconSize(20),
+            ),
             suffixIcon: _searchQuery.isNotEmpty
                 ? GestureDetector(
                     onTap: () {
@@ -327,7 +335,17 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
     );
   }
 
-  Widget _buildCategoriesGrid(List<AzkarCategoryEntity> categories, Responsive responsive) {
+  Widget _buildCategoriesGrid(
+    List<AzkarCategoryEntity> categories,
+    Responsive responsive,
+  ) {
+    final isLandscape = responsive.isLandscape;
+    final crossAxisCount = isLandscape
+        ? 4
+        : responsive.gridColumns(mobile: 2, tablet: 3, desktop: 4);
+    final childAspectRatio = isLandscape ? 1.1 : 1.0;
+    final spacing = isLandscape ? 10.0 : responsive.sp(12);
+
     return GridView.builder(
       padding: EdgeInsets.fromLTRB(
         responsive.sp(16),
@@ -336,10 +354,10 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
         responsive.sp(100),
       ),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: responsive.gridColumns(mobile: 2, tablet: 3, desktop: 4),
-        crossAxisSpacing: responsive.sp(12),
-        mainAxisSpacing: responsive.sp(12),
-        childAspectRatio: 1.0,
+        crossAxisCount: crossAxisCount,
+        crossAxisSpacing: spacing,
+        mainAxisSpacing: spacing,
+        childAspectRatio: childAspectRatio,
       ),
       itemCount: categories.length,
       itemBuilder: (context, index) {
@@ -357,6 +375,7 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
           onTap: () => widget.onSelect(category),
           onPlayTap: () => _playAudio(index, category.audioUrl),
           responsive: responsive,
+          isCompact: isLandscape,
         );
       },
     );
@@ -367,7 +386,11 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.error_outline, size: responsive.iconSize(48), color: Colors.red),
+          Icon(
+            Icons.error_outline,
+            size: responsive.iconSize(48),
+            color: Colors.red,
+          ),
           SizedBox(height: responsive.sp(16)),
           Text(
             'azkar_error_loading'.tr(),
@@ -410,6 +433,7 @@ class _CategoryGridCard extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onPlayTap;
   final Responsive responsive;
+  final bool isCompact;
 
   const _CategoryGridCard({
     required this.category,
@@ -420,16 +444,27 @@ class _CategoryGridCard extends StatelessWidget {
     required this.onTap,
     required this.onPlayTap,
     required this.responsive,
+    this.isCompact = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    // Compact sizing for landscape
+    final borderRadius = isCompact ? 14.0 : responsive.radius(20);
+    final padding = isCompact ? 12.0 : responsive.sp(16);
+    final iconContainerSize = isCompact ? 36.0 : responsive.sp(48);
+    final iconSize = isCompact ? 20.0 : responsive.iconSize(26);
+    final titleFontSize = isCompact ? 12.0 : responsive.fontSize(14);
+    final countFontSize = isCompact ? 10.0 : responsive.fontSize(12);
+    final playButtonSize = isCompact ? 28.0 : responsive.sp(32);
+    final playIconSize = isCompact ? 16.0 : responsive.iconSize(18);
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(responsive.radius(20)),
+          borderRadius: BorderRadius.circular(borderRadius),
           gradient: LinearGradient(
             colors: gradient,
             begin: Alignment.topLeft,
@@ -438,8 +473,8 @@ class _CategoryGridCard extends StatelessWidget {
           boxShadow: [
             BoxShadow(
               color: gradient.first.withValues(alpha: 0.3),
-              blurRadius: responsive.sp(12),
-              offset: Offset(0, responsive.sp(4)),
+              blurRadius: isCompact ? 8 : responsive.sp(12),
+              offset: Offset(0, isCompact ? 3 : responsive.sp(4)),
             ),
           ],
         ),
@@ -447,31 +482,33 @@ class _CategoryGridCard extends StatelessWidget {
           children: [
             // Background Icon
             Positioned(
-              right: responsive.sp(-15),
-              bottom: responsive.sp(-15),
+              right: isCompact ? -10 : responsive.sp(-15),
+              bottom: isCompact ? -10 : responsive.sp(-15),
               child: Icon(
                 icon,
-                size: responsive.iconSize(90),
+                size: isCompact ? 60 : responsive.iconSize(90),
                 color: Colors.white.withValues(alpha: 0.15),
               ),
             ),
 
             // Content
             Padding(
-              padding: EdgeInsets.all(responsive.sp(16)),
+              padding: EdgeInsets.all(padding),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Icon Container
                   Container(
-                    width: responsive.sp(48),
-                    height: responsive.sp(48),
+                    width: iconContainerSize,
+                    height: iconContainerSize,
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.25),
-                      borderRadius: BorderRadius.circular(responsive.radius(14)),
+                      borderRadius: BorderRadius.circular(
+                        isCompact ? 10 : responsive.radius(14),
+                      ),
                     ),
                     child: Center(
-                      child: Icon(icon, size: responsive.iconSize(26), color: Colors.white),
+                      child: Icon(icon, size: iconSize, color: Colors.white),
                     ),
                   ),
                   const Spacer(),
@@ -480,7 +517,7 @@ class _CategoryGridCard extends StatelessWidget {
                   Text(
                     category.title,
                     style: AzkarTheme.mainFont.copyWith(
-                      fontSize: responsive.fontSize(14),
+                      fontSize: titleFontSize,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
                       height: 1.2,
@@ -488,7 +525,7 @@ class _CategoryGridCard extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  SizedBox(height: responsive.sp(8)),
+                  SizedBox(height: isCompact ? 6 : responsive.sp(8)),
 
                   // Bottom Row: Count & Play Button
                   Row(
@@ -497,17 +534,19 @@ class _CategoryGridCard extends StatelessWidget {
                       if (category.itemCount > 0)
                         Container(
                           padding: EdgeInsets.symmetric(
-                            horizontal: responsive.sp(8),
-                            vertical: responsive.sp(4),
+                            horizontal: isCompact ? 6 : responsive.sp(8),
+                            vertical: isCompact ? 3 : responsive.sp(4),
                           ),
                           decoration: BoxDecoration(
                             color: Colors.white.withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(responsive.radius(8)),
+                            borderRadius: BorderRadius.circular(
+                              isCompact ? 6 : responsive.radius(8),
+                            ),
                           ),
                           child: Text(
                             '${category.itemCount}',
                             style: AzkarTheme.mainFont.copyWith(
-                              fontSize: responsive.fontSize(12),
+                              fontSize: countFontSize,
                               fontWeight: FontWeight.w600,
                               color: Colors.white,
                             ),
@@ -520,18 +559,22 @@ class _CategoryGridCard extends StatelessWidget {
                       GestureDetector(
                         onTap: onPlayTap,
                         child: Container(
-                          width: responsive.sp(32),
-                          height: responsive.sp(32),
+                          width: playButtonSize,
+                          height: playButtonSize,
                           decoration: BoxDecoration(
                             color: isPlaying
                                 ? Colors.white
                                 : Colors.white.withValues(alpha: 0.25),
-                            borderRadius: BorderRadius.circular(responsive.radius(10)),
+                            borderRadius: BorderRadius.circular(
+                              isCompact ? 8 : responsive.radius(10),
+                            ),
                           ),
                           child: Icon(
-                            isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                            isPlaying
+                                ? Icons.pause_rounded
+                                : Icons.play_arrow_rounded,
                             color: isPlaying ? gradient.first : Colors.white,
-                            size: responsive.iconSize(18),
+                            size: playIconSize,
                           ),
                         ),
                       ),
@@ -545,7 +588,9 @@ class _CategoryGridCard extends StatelessWidget {
                       height: responsive.sp(3),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.3),
-                        borderRadius: BorderRadius.circular(responsive.radius(2)),
+                        borderRadius: BorderRadius.circular(
+                          responsive.radius(2),
+                        ),
                       ),
                       child: FractionallySizedBox(
                         alignment: Alignment.centerLeft,
@@ -553,7 +598,9 @@ class _CategoryGridCard extends StatelessWidget {
                         child: Container(
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(responsive.radius(2)),
+                            borderRadius: BorderRadius.circular(
+                              responsive.radius(2),
+                            ),
                           ),
                         ),
                       ),

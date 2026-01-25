@@ -84,14 +84,21 @@ class _AchievementsGridState extends State<AchievementsGrid> {
           );
         }
 
+        // Landscape detection
+        final isLandscape =
+            MediaQuery.of(context).orientation == Orientation.landscape;
+        final crossAxisCount = isLandscape ? 4 : 2;
+        final spacing = isLandscape ? 6.0 : 12.0;
+        final aspectRatio = isLandscape ? 1.8 : 1.15;
+
         return GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 1.15, // Increased to give more height
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: crossAxisCount,
+            mainAxisSpacing: spacing,
+            crossAxisSpacing: spacing,
+            childAspectRatio: aspectRatio,
           ),
           itemCount: achievements.length,
           itemBuilder: (context, index) {
@@ -170,9 +177,10 @@ class _AchievementsGridState extends State<AchievementsGrid> {
                   opacity: unlocked ? 1.0 : 0.6,
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(10),
+                        padding: EdgeInsets.all(isLandscape ? 6 : 10),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: unlocked
@@ -185,12 +193,14 @@ class _AchievementsGridState extends State<AchievementsGrid> {
                         ),
                         child: Text(
                           unlocked ? achievement.icon : '🔒',
-                          style: const TextStyle(fontSize: 24),
+                          style: TextStyle(fontSize: isLandscape ? 16 : 24),
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      SizedBox(height: isLandscape ? 4 : 8),
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: isLandscape ? 4 : 10,
+                        ),
                         child: Text(
                           title,
                           textAlign: TextAlign.center,
@@ -199,25 +209,27 @@ class _AchievementsGridState extends State<AchievementsGrid> {
                           style: TextStyle(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.bold,
-                            fontSize: 13,
+                            fontSize: isLandscape ? 10 : 13,
                             fontFamily: 'IBM Plex Sans Arabic',
                           ),
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      SizedBox(height: isLandscape ? 2 : 4),
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: isLandscape ? 4 : 10,
+                        ),
                         child: Text(
                           description,
                           textAlign: TextAlign.center,
-                          maxLines: 2,
+                          maxLines: isLandscape ? 1 : 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: Theme.of(context)
                                 .colorScheme
                                 .onSurfaceVariant
                                 .withValues(alpha: 0.8),
-                            fontSize: 10,
+                            fontSize: isLandscape ? 8 : 10,
                             fontFamily: 'IBM Plex Sans Arabic',
                           ),
                         ),

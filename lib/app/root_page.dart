@@ -13,11 +13,12 @@ import 'package:furqan/features/stats/presentation/screens/stats.dart';
 import 'package:furqan/features/search/presentation/screens/search_screen.dart';
 import 'package:furqan/features/search/presentation/cubit/search_cubit.dart';
 import 'package:furqan/core/widgets/whatsapp_mini_player.dart';
+import 'package:furqan/core/widgets/adaptive_navigation.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/di/get_it_service.dart';
-import 'package:furqan/core/widgets/custom_nav_bar.dart';
 import 'package:furqan/core/widgets/app_bar.dart';
 import 'package:furqan/core/services/widget_sync_manager.dart';
+import 'package:furqan/core/utils/responsive_ui.dart';
 import '../features/home/presentation/screens/daily_challenges.dart';
 
 class RootPage extends StatefulWidget {
@@ -39,7 +40,15 @@ class _RootPageState extends State<RootPage> {
       key: _navKeys[index],
       observers: [_RouteObserver(() => _refresh())],
       onGenerateRoute: (settings) {
-        return MaterialPageRoute(builder: (_) => child);
+        // Use PageRouteBuilder with opaque: false to allow the animated background
+        // to show through on all child pages
+        return PageRouteBuilder(
+          opaque: false,
+          pageBuilder: (context, animation, secondaryAnimation) => child,
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            return child;
+          },
+        );
       },
     );
   }
@@ -65,113 +74,94 @@ class _RootPageState extends State<RootPage> {
 
   @override
   Widget build(BuildContext context) {
+    final responsive = Responsive(context);
+
     return BlocBuilder<LocaleCubit, Locale>(
       builder: (context, localeState) {
+        // Build the page content (IndexedStack with all pages)
+        final pageContent = IndexedStack(
+          index: _currentIndex,
+          children: [
+            _buildOffstageNavigator(
+              0,
+              HomeLandingScreen(
+                onNavigateToChallenges: () {
+                  final homeState = context.read<HomeCubit>().state;
+                  if (!homeState.isLoading) {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) {
+                          return DailyChallengesScreen(
+                            onBack: () {
+                              Navigator.pop(context);
+                            },
+                          );
+                        },
+                      ),
+                    );
+                  }
+                },
+              ),
+            ),
+            _buildOffstageNavigator(1, const ReadingLandingScreen()),
+            _buildOffstageNavigator(
+              2,
+              BlocProvider(
+                create: (_) => sl<SearchCubit>(),
+                child: const SearchScreen(),
+              ),
+            ),
+            _buildOffstageNavigator(3, const StatsPage()),
+            _buildOffstageNavigator(
+              4,
+              SettingsScreen(
+                toggleTheme: () {},
+                fontSize: 'MEDIUM',
+                onFontSizeChanged: (String p1) {},
+              ),
+            ),
+          ],
+        );
+
         return Stack(
           children: [
             // Animated background (Shooting stars for dark, Floating particles for light)
             const Positioned.fill(child: AnimatedBackground()),
-            // Scaffold on top
+            // Main scaffold with adaptive navigation
             Scaffold(
               backgroundColor: Colors.transparent,
-              appBar: ModernAppBar(
-                title: "FurQan",
-                currentLanguage: localeState.languageCode,
-                onLanguageChanged: (value) {
-                  log(value);
-                  context.read<LocaleCubit>().changeLocale(context, value);
-                },
-              ),
-              extendBody: true,
-              body: Column(
-                children: [
-                  // WhatsApp-style mini player at TOP (below AppBar, above content)
-                  // When visible, it pushes content down. When hidden, space collapses.
-                  const WhatsAppMiniPlayer(),
-                  // Main content (takes remaining space)
-                  Expanded(
-                    child: Stack(
-                      children: [
-                        // Main content
-                        IndexedStack(
-                          index: _currentIndex,
-                          children: [
-                            _buildOffstageNavigator(
-                              0,
-                              HomeLandingScreen(
-                                onNavigateToChallenges: () {
-                                  final homeState = context
-                                      .read<HomeCubit>()
-                                      .state;
-                                  if (!homeState.isLoading) {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) {
-                                          return DailyChallengesScreen(
-                                            onBack: () {
-                                              Navigator.pop(context);
-                                            },
-                                          );
-                                        },
-                                      ),
-                                    );
-                                  }
-                                },
-                              ),
-                            ),
-                            _buildOffstageNavigator(
-                              1,
-                              const ReadingLandingScreen(),
-                            ),
-                            _buildOffstageNavigator(
-                              2,
-                              BlocProvider(
-                                create: (_) => sl<SearchCubit>(),
-                                child: const SearchScreen(),
-                              ),
-                            ),
-                            _buildOffstageNavigator(3, const StatsPage()),
-                            _buildOffstageNavigator(
-                              4,
-                              SettingsScreen(
-                                toggleTheme: () {},
-                                fontSize: 'MEDIUM',
-                                onFontSizeChanged: (String p1) {},
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              floatingActionButtonLocation:
-                  FloatingActionButtonLocation.centerFloat,
-              floatingActionButton: Transform.translate(
-                offset: const Offset(0, 10),
-                child: SizedBox(
-                  height: 80,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: GlassBottomNavigation(
-                      activeTab: TabType.values[_currentIndex],
-                      onTabChange: (TabType tab) {
-                        if (_currentIndex == tab.index) {
-                          _navKeys[tab.index].currentState!.popUntil(
-                            (route) => route.isFirst,
-                          );
-                        } else {
-                          setState(() {
-                            _currentIndex = tab.index;
-                          });
-                        }
+              appBar: responsive.isLandscape || responsive.isTablet
+                  ? null // No AppBar in landscape/tablet - more space for content
+                  : ModernAppBar(
+                      title: "FurQan",
+                      currentLanguage: localeState.languageCode,
+                      onLanguageChanged: (value) {
+                        log(value);
+                        context.read<LocaleCubit>().changeLocale(
+                          context,
+                          value,
+                        );
                       },
-                      currentIndex: _currentIndex,
                     ),
-                  ),
-                ),
+              extendBody: true,
+              body: AdaptiveNavigation(
+                currentIndex: _currentIndex,
+                onTabChanged: (index) {
+                  if (_currentIndex == index) {
+                    _navKeys[index].currentState!.popUntil(
+                      (route) => route.isFirst,
+                    );
+                  } else {
+                    setState(() {
+                      _currentIndex = index;
+                    });
+                  }
+                },
+                content: pageContent,
+                // Mini player is handled by AdaptiveNavigation in landscape mode
+                // In portrait mode, it shows at the top
+                miniPlayer: const WhatsAppMiniPlayer(),
               ),
             ),
           ],

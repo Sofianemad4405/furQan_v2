@@ -408,7 +408,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('settings_all_downloads_removed'.tr(),style: const TextStyle(color: Colors.white),),
+            content: Text(
+              'settings_all_downloads_removed'.tr(),
+              style: const TextStyle(color: Colors.white),
+            ),
             behavior: SnackBarBehavior.floating,
             backgroundColor: const Color(0xFF10B981),
           ),
@@ -551,26 +554,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
 
     await Navigator.of(context).push(
-      GetPageRoute(
-        page: () => EditProfileView(
-          isDark: isDark,
-          textColor: textColor,
-          subTextColor: subTextColor,
-          cardColor: cardColor,
-          borderColor: borderColor,
-          onCancel: () {},
-          onSave: () {},
-          userPhoto: photo,
-          userName: name,
-          userEmail: email,
-          userBio: bio,
-          streak: streak,
-          ayahs: ayahs,
-          surahs: surahs,
+      MaterialPageRoute(
+        builder: (context) => Scaffold(
+          body: EditProfileView(
+            isDark: isDark,
+            textColor: textColor,
+            subTextColor: subTextColor,
+            cardColor: cardColor,
+            borderColor: borderColor,
+            onCancel: () {},
+            onSave: () {},
+            userPhoto: photo,
+            userName: name,
+            userEmail: email,
+            userBio: bio,
+            streak: streak,
+            ayahs: ayahs,
+            surahs: surahs,
+          ),
         ),
       ),
     );
-
     // Refresh user data when returning from edit profile
     await _getUserData();
   }
@@ -650,28 +654,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
     bool isArabic,
     Responsive responsive,
   ) {
+    final isLandscape = responsive.isLandscape;
+    final titleSize = isLandscape ? 20.0 : responsive.fontSize(28);
+    final topPadding = isLandscape ? 12.0 : responsive.sp(24);
+    final tabPadding = isLandscape ? 3.0 : responsive.sp(4);
+    final tabRadius = isLandscape ? 12.0 : responsive.radius(16);
+    final bottomSpacing = isLandscape ? 12.0 : responsive.sp(24);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(height: responsive.sp(24)),
+        SizedBox(height: topPadding),
         // Title
         Text(
           'settings_title'.tr(),
           style: TextStyle(
-            fontSize: responsive.fontSize(28),
+            fontSize: titleSize,
             fontWeight: FontWeight.bold,
             fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
             color: textColor,
           ),
         ),
-        SizedBox(height: responsive.sp(24)),
+        SizedBox(height: isLandscape ? 12 : responsive.sp(24)),
 
         // Custom Tab Bar
         Container(
-          padding: EdgeInsets.all(responsive.sp(4)),
+          padding: EdgeInsets.all(tabPadding),
           decoration: BoxDecoration(
             color: isDark ? const Color(0xFF1E293B) : Colors.grey[200],
-            borderRadius: BorderRadius.circular(responsive.radius(16)),
+            borderRadius: BorderRadius.circular(tabRadius),
           ),
           child: Row(
             children: [
@@ -680,23 +691,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 isActive: _activeTab == 'general',
                 isDark: isDark,
                 onTap: () => setState(() => _activeTab = 'general'),
+                isCompact: isLandscape,
               ),
               TabButton(
                 label: 'settings_tabs_liked'.tr(),
                 isActive: _activeTab == 'liked',
                 isDark: isDark,
                 onTap: () => setState(() => _activeTab = 'liked'),
+                isCompact: isLandscape,
               ),
               TabButton(
                 label: 'settings_tabs_downloaded'.tr(),
                 isActive: _activeTab == 'downloaded',
                 isDark: isDark,
                 onTap: () => setState(() => _activeTab = 'downloaded'),
+                isCompact: isLandscape,
               ),
             ],
           ),
         ),
-        SizedBox(height: responsive.sp(24)),
+        SizedBox(height: bottomSpacing),
       ],
     );
   }
@@ -712,6 +726,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     bool isArabic,
   ) {
     final responsive = Responsive(context);
+    final isLandscape = responsive.isLandscape;
+
     return RefreshIndicator(
       onRefresh: _refreshData,
       child: SingleChildScrollView(
@@ -721,7 +737,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           children: [
             // Header with title and tabs
             _buildHeader(isDark, textColor, isArabic, responsive),
-            
+
             // Profile Card with User Progress
             BlocBuilder<UserProgressCubit, UserProgressState>(
               builder: (context, userState) {
@@ -760,7 +776,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   namedArgs: {'date': '$monthName $year'},
                 );
 
-                return GestureDetector(
+                final profileCard = GestureDetector(
                   onTap: () => _navigateToProfileEdit(
                     isDark,
                     textColor,
@@ -778,11 +794,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           : const LinearGradient(
                               colors: [Colors.white, Colors.white],
                             ),
-                      borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(responsive.radius(24)),
-                        topRight: Radius.circular(responsive.radius(8)),
-                        bottomLeft: Radius.circular(responsive.radius(8)),
-                        bottomRight: Radius.circular(responsive.radius(24)),
+                      borderRadius: BorderRadius.circular(
+                        responsive.radius(24),
                       ),
                       border: Border.all(color: borderColor),
                       boxShadow: [
@@ -915,145 +928,63 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
                 );
-              },
-            ),
-            SizedBox(height: responsive.sp(32)),
 
-            // Preferences Section with BlocBuilder
-            BlocBuilder<SettingsCubit, SettingsState>(
-              builder: (context, settingsState) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SectionTitle(
-                      title: 'settings_preferences'.tr().toUpperCase(),
-                      color: subTextColor,
-                    ),
-                    Container(
-                      padding: EdgeInsets.all(responsive.sp(16)),
-                      decoration: BoxDecoration(
-                        color: cardColor,
-                        borderRadius: BorderRadius.circular(responsive.radius(20)),
-                        border: Border.all(color: borderColor),
-                      ),
-                      child: Column(
+                if (isLandscape) {
+                  return Column(
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          SwitchRow(
-                            label: 'settings_appearance_dark_mode'.tr(),
-                            value: isDark,
-                            onChanged: (v) =>
-                                context.read<ThemeCubit>().toggleTheme(),
-                            isDark: isDark,
-                          ),
-                          SettingsDivider(isDark: isDark),
-                          SwitchRow(
-                            label: 'settings_audio_language_auto_play_next'
-                                .tr(),
-                            value: settingsState.preferences.autoPlay,
-                            onChanged: (v) => context
-                                .read<SettingsCubit>()
-                                .updatePreferences(autoPlay: v),
-                            isDark: isDark,
-                          ),
-                          SettingsDivider(isDark: isDark),
-                          SwitchRow(
-                            label: 'settings_audio_language_show_translation'
-                                .tr(),
-                            value: settingsState.preferences.showTranslation,
-                            onChanged: (v) => context
-                                .read<SettingsCubit>()
-                                .updatePreferences(showTranslation: v),
-                            isDark: isDark,
-                          ),
-                          SettingsDivider(isDark: isDark),
-                          SwitchRow(
-                            label: 'settings_background_animations'.tr(),
-                            value: sl<Prefs>().animationsEnabled,
-                            onChanged: (v) {
-                              sl<Prefs>().saveAnimationsEnabled(v);
-                              setState(() {}); // Trigger rebuild
-                            },
-                            isDark: isDark,
-                          ),
-                          SettingsDivider(isDark: isDark),
-                          SwitchRow(
-                            label: 'settings_background_decorations'.tr(),
-                            value: sl<Prefs>().decorationsEnabled,
-                            onChanged: (v) {
-                              sl<Prefs>().saveDecorationsEnabled(v);
-                              setState(() {}); // Trigger rebuild
-                            },
-                            isDark: isDark,
+                          Expanded(flex: 1, child: profileCard),
+                          SizedBox(width: responsive.sp(16)),
+                          Expanded(
+                            flex: 1,
+                            child: _buildPreferencesSection(
+                              isDark,
+                              cardColor,
+                              borderColor,
+                              responsive,
+                              subTextColor,
+                            ),
                           ),
                         ],
                       ),
-                    ),
-                  ],
-                );
+                      SizedBox(height: responsive.sp(24)),
+                      _buildNotificationsSection(
+                        isDark,
+                        cardColor,
+                        borderColor,
+                        responsive,
+                        subTextColor,
+                      ),
+                    ],
+                  );
+                } else {
+                  return Column(
+                    children: [
+                      profileCard,
+                      SizedBox(height: responsive.sp(32)),
+                      _buildPreferencesSection(
+                        isDark,
+                        cardColor,
+                        borderColor,
+                        responsive,
+                        subTextColor,
+                      ),
+                      SizedBox(height: responsive.sp(24)),
+                      _buildNotificationsSection(
+                        isDark,
+                        cardColor,
+                        borderColor,
+                        responsive,
+                        subTextColor,
+                      ),
+                    ],
+                  );
+                }
               },
             ),
-            SizedBox(height: responsive.sp(24)),
 
-            // Notifications Section with BlocBuilder
-            BlocBuilder<SettingsCubit, SettingsState>(
-              builder: (context, settingsState) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SectionTitle(
-                      title: 'settings_notifications'.tr().toUpperCase(),
-                      color: subTextColor,
-                    ),
-                    Container(
-                      padding: EdgeInsets.all(responsive.sp(16)),
-                      decoration: BoxDecoration(
-                        color: cardColor,
-                        borderRadius: BorderRadius.circular(responsive.radius(20)),
-                        border: Border.all(color: borderColor),
-                      ),
-                      child: Column(
-                        children: [
-                          SwitchRow(
-                            label: 'settings_notifications_prayer_reminders'
-                                .tr(),
-                            value:
-                                settingsState.preferences.prayerNotifications,
-                            onChanged: (v) => context
-                                .read<SettingsCubit>()
-                                .updatePreferences(prayerNotifications: v),
-                            isDark: isDark,
-                          ),
-                          SettingsDivider(isDark: isDark),
-                          SwitchRow(
-                            label: 'settings_notifications_reading_reminders'
-                                .tr(),
-                            value:
-                                settingsState.preferences.readingNotifications,
-                            onChanged: (v) => context
-                                .read<SettingsCubit>()
-                                .updatePreferences(readingNotifications: v),
-                            isDark: isDark,
-                          ),
-                          SettingsDivider(isDark: isDark),
-                          SwitchRow(
-                            label: 'settings_notifications_challenge_updates'
-                                .tr(),
-                            value: settingsState
-                                .preferences
-                                .dailyChallengesNotifications,
-                            onChanged: (v) =>
-                                context.read<SettingsCubit>().updatePreferences(
-                                  dailyChallengesNotifications: v,
-                                ),
-                            isDark: isDark,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
             SizedBox(height: responsive.sp(24)),
 
             // Quick Actions Grid
@@ -1062,7 +993,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               color: subTextColor,
             ),
             GridView.count(
-              crossAxisCount: 2,
+              crossAxisCount: isLandscape ? 4 : 2,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               mainAxisSpacing: responsive.sp(12),
@@ -1103,14 +1034,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     onThemeChanged: widget.toggleTheme,
                   ),
                 ),
-                // Commented out: About FurQan section
-                // QuickActionBtn(
-                //   label: 'settings_quick_actions_about'.tr(),
-                //   icon: Icons.info_rounded,
-                //   gradient: const [Colors.indigo, Colors.purple],
-                //   onTap: () =>
-                //       settings_dialogs.showAboutDialog(context, isDark),
-                // ),
               ],
             ),
             // Extra spacing for quick actions to breathe
@@ -1145,6 +1068,145 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  Widget _buildPreferencesSection(
+    bool isDark,
+    Color cardColor,
+    Color borderColor,
+    Responsive responsive,
+    Color subTextColor,
+  ) {
+    return BlocBuilder<SettingsCubit, SettingsState>(
+      builder: (context, settingsState) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SectionTitle(
+              title: 'settings_preferences'.tr().toUpperCase(),
+              color: subTextColor,
+            ),
+            Container(
+              padding: EdgeInsets.all(responsive.sp(16)),
+              decoration: BoxDecoration(
+                color: cardColor,
+                borderRadius: BorderRadius.circular(responsive.radius(20)),
+                border: Border.all(color: borderColor),
+              ),
+              child: Column(
+                children: [
+                  SwitchRow(
+                    label: 'settings_appearance_dark_mode'.tr(),
+                    value: isDark,
+                    onChanged: (v) => context.read<ThemeCubit>().toggleTheme(),
+                    isDark: isDark,
+                  ),
+                  SettingsDivider(isDark: isDark),
+                  SwitchRow(
+                    label: 'settings_audio_language_auto_play_next'.tr(),
+                    value: settingsState.preferences.autoPlay,
+                    onChanged: (v) => context
+                        .read<SettingsCubit>()
+                        .updatePreferences(autoPlay: v),
+                    isDark: isDark,
+                  ),
+                  SettingsDivider(isDark: isDark),
+                  SwitchRow(
+                    label: 'settings_audio_language_show_translation'.tr(),
+                    value: settingsState.preferences.showTranslation,
+                    onChanged: (v) => context
+                        .read<SettingsCubit>()
+                        .updatePreferences(showTranslation: v),
+                    isDark: isDark,
+                  ),
+                  SettingsDivider(isDark: isDark),
+                  SwitchRow(
+                    label: 'settings_background_animations'.tr(),
+                    value: sl<Prefs>().animationsEnabled,
+                    onChanged: (v) {
+                      sl<Prefs>().saveAnimationsEnabled(v);
+                      setState(() {}); // Trigger rebuild
+                    },
+                    isDark: isDark,
+                  ),
+                  SettingsDivider(isDark: isDark),
+                  SwitchRow(
+                    label: 'settings_background_decorations'.tr(),
+                    value: sl<Prefs>().decorationsEnabled,
+                    onChanged: (v) {
+                      sl<Prefs>().saveDecorationsEnabled(v);
+                      setState(() {}); // Trigger rebuild
+                    },
+                    isDark: isDark,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildNotificationsSection(
+    bool isDark,
+    Color cardColor,
+    Color borderColor,
+    Responsive responsive,
+    Color subTextColor,
+  ) {
+    return BlocBuilder<SettingsCubit, SettingsState>(
+      builder: (context, settingsState) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SectionTitle(
+              title: 'settings_notifications'.tr().toUpperCase(),
+              color: subTextColor,
+            ),
+            Container(
+              padding: EdgeInsets.all(responsive.sp(16)),
+              decoration: BoxDecoration(
+                color: cardColor,
+                borderRadius: BorderRadius.circular(responsive.radius(20)),
+                border: Border.all(color: borderColor),
+              ),
+              child: Column(
+                children: [
+                  SwitchRow(
+                    label: 'settings_notifications_prayer_reminders'.tr(),
+                    value: settingsState.preferences.prayerNotifications,
+                    onChanged: (v) => context
+                        .read<SettingsCubit>()
+                        .updatePreferences(prayerNotifications: v),
+                    isDark: isDark,
+                  ),
+                  SettingsDivider(isDark: isDark),
+                  SwitchRow(
+                    label: 'settings_notifications_reading_reminders'.tr(),
+                    value: settingsState.preferences.readingNotifications,
+                    onChanged: (v) => context
+                        .read<SettingsCubit>()
+                        .updatePreferences(readingNotifications: v),
+                    isDark: isDark,
+                  ),
+                  SettingsDivider(isDark: isDark),
+                  SwitchRow(
+                    label: 'settings_notifications_challenge_updates'.tr(),
+                    value:
+                        settingsState.preferences.dailyChallengesNotifications,
+                    onChanged: (v) => context
+                        .read<SettingsCubit>()
+                        .updatePreferences(dailyChallengesNotifications: v),
+                    isDark: isDark,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   Widget _buildLikedTab(
     bool isDark,
     Color textColor,
@@ -1168,13 +1230,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   children: [
                     CircularProgressIndicator(
                       valueColor: AlwaysStoppedAnimation<Color>(
-                        isDark ? const Color(0xFF10B981) : const Color(0xFF047857),
+                        isDark
+                            ? const Color(0xFF10B981)
+                            : const Color(0xFF047857),
                       ),
                     ),
                     SizedBox(height: responsive.sp(16)),
                     Text(
                       'settings_loading_liked_ayahs'.tr(),
-                      style: TextStyle(fontSize: responsive.fontSize(12), color: subTextColor),
+                      style: TextStyle(
+                        fontSize: responsive.fontSize(12),
+                        color: subTextColor,
+                      ),
                     ),
                   ],
                 ),
@@ -1207,12 +1274,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           gradient: isDark
                               ? LinearGradient(
                                   colors: [
-                                    const Color(0xFF10B981).withValues(alpha: 0.1),
-                                    const Color(0xFFD4AF37).withValues(alpha: 0.05),
+                                    const Color(
+                                      0xFF10B981,
+                                    ).withValues(alpha: 0.1),
+                                    const Color(
+                                      0xFFD4AF37,
+                                    ).withValues(alpha: 0.05),
                                   ],
                                 )
                               : const LinearGradient(
-                                  colors: [Color(0xFFF0FDF4), Color(0xFFFFFBEB)],
+                                  colors: [
+                                    Color(0xFFF0FDF4),
+                                    Color(0xFFFFFBEB),
+                                  ],
                                 ),
                           shape: BoxShape.circle,
                         ),
@@ -1277,7 +1351,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Padding(
               padding: EdgeInsets.only(bottom: responsive.sp(12)),
               child: Align(
-                alignment: isArabic ? Alignment.centerLeft : Alignment.centerRight,
+                alignment: isArabic
+                    ? Alignment.centerLeft
+                    : Alignment.centerRight,
                 child: TextButton.icon(
                   onPressed: _removeAllLikedAyahs,
                   icon: Icon(
@@ -1301,22 +1377,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
           SliverPadding(
             padding: EdgeInsets.only(bottom: responsive.sp(120)),
             sliver: SliverList(
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final ayah = _likedAyahs[index];
-                  return IslamicAyahCard(
-                    ayah: ayah,
-                    isDark: isDark,
-                    onToggleExpand: () {
-                      setState(() {
-                        ayah.isExpanded = !ayah.isExpanded;
-                      });
-                    },
-                    onUnlike: () => _unlikeAyah(ayah),
-                  );
-                },
-                childCount: _likedAyahs.length,
-              ),
+              delegate: SliverChildBuilderDelegate((context, index) {
+                final ayah = _likedAyahs[index];
+                return IslamicAyahCard(
+                  ayah: ayah,
+                  isDark: isDark,
+                  onToggleExpand: () {
+                    setState(() {
+                      ayah.isExpanded = !ayah.isExpanded;
+                    });
+                  },
+                  onUnlike: () => _unlikeAyah(ayah),
+                );
+              }, childCount: _likedAyahs.length),
             ),
           ),
         ],
@@ -1346,13 +1419,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   children: [
                     CircularProgressIndicator(
                       valueColor: AlwaysStoppedAnimation<Color>(
-                        isDark ? const Color(0xFF10B981) : const Color(0xFF047857),
+                        isDark
+                            ? const Color(0xFF10B981)
+                            : const Color(0xFF047857),
                       ),
                     ),
                     SizedBox(height: responsive.sp(16)),
                     Text(
                       'settings_loading_downloaded'.tr(),
-                      style: TextStyle(fontSize: responsive.fontSize(12), color: subTextColor),
+                      style: TextStyle(
+                        fontSize: responsive.fontSize(12),
+                        color: subTextColor,
+                      ),
                     ),
                   ],
                 ),
@@ -1436,7 +1514,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Padding(
               padding: EdgeInsets.only(bottom: responsive.sp(12)),
               child: Align(
-                alignment: isArabic ? Alignment.centerLeft : Alignment.centerRight,
+                alignment: isArabic
+                    ? Alignment.centerLeft
+                    : Alignment.centerRight,
                 child: TextButton.icon(
                   onPressed: _removeAllDownloadedVerses,
                   icon: Icon(
@@ -1460,18 +1540,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
           SliverPadding(
             padding: EdgeInsets.only(bottom: responsive.sp(120)),
             sliver: SliverList(
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final ayah = _downloadedVerses[index];
-                  return DownloadedAyahCard(
-                    ayah: ayah,
-                    isDark: isDark,
-                    player: _audioPlayer,
-                    onDelete: () => _removeDownloadedVerse(ayah),
-                  );
-                },
-                childCount: _downloadedVerses.length,
-              ),
+              delegate: SliverChildBuilderDelegate((context, index) {
+                final ayah = _downloadedVerses[index];
+                return DownloadedAyahCard(
+                  ayah: ayah,
+                  isDark: isDark,
+                  player: _audioPlayer,
+                  onDelete: () => _removeDownloadedVerse(ayah),
+                );
+              }, childCount: _downloadedVerses.length),
             ),
           ),
         ],
