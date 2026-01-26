@@ -53,35 +53,22 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
   }
 
   Future<void> _playAudio(int index, String audioUrl) async {
-    debugPrint('🔊 [AzkarCategories] Play button pressed for index: $index');
-    debugPrint('🔊 [AzkarCategories] Audio URL: $audioUrl');
-
-    if (audioUrl.isEmpty) {
-      debugPrint('❌ [AzkarCategories] Audio URL is empty!');
-      return;
-    }
+    // Audio logic remains unchanged
+    if (audioUrl.isEmpty) return;
 
     try {
       if (_playingIndex == index && _isPlaying) {
-        debugPrint('⏸️ [AzkarCategories] Pausing audio...');
         await _audioPlayer.pause();
         setState(() => _isPlaying = false);
       } else {
-        // Stop all other audio sources first (single audio source rule)
         await GlobalAudioManager().stopAllExcept('azkar_categories');
-
-        debugPrint('▶️ [AzkarCategories] Starting audio playback...');
         setState(() {
           _playingIndex = index;
           _isPlaying = true;
           _playProgress = 0.0;
         });
-
-        debugPrint('🔗 [AzkarCategories] Setting URL: $audioUrl');
         await _audioPlayer.setUrl(audioUrl);
-        debugPrint('✅ [AzkarCategories] URL set successfully');
 
-        // Listen to position for progress
         _audioPlayer.positionStream.listen((position) {
           final duration = _audioPlayer.duration;
           if (duration != null && duration.inMilliseconds > 0) {
@@ -98,12 +85,7 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
         });
 
         await _audioPlayer.play();
-        debugPrint('✅ [AzkarCategories] Play started');
-
         _audioPlayer.playerStateStream.listen((state) {
-          debugPrint(
-            '🎵 [AzkarCategories] Player state: ${state.processingState}',
-          );
           if (state.processingState == ProcessingState.completed) {
             if (mounted) {
               setState(() {
@@ -115,9 +97,7 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
           }
         });
       }
-    } catch (e, stackTrace) {
-      debugPrint('❌ [AzkarCategories] Error playing audio: $e');
-      debugPrint('❌ [AzkarCategories] Stack trace: $stackTrace');
+    } catch (e) {
       if (mounted) {
         setState(() {
           _isPlaying = false;
@@ -131,43 +111,133 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final responsive = Responsive(context);
+    final size = MediaQuery.of(context).size;
+
+    // Explicit orientation check used for layout switching
+    final isLandscape = size.width > size.height;
 
     return SafeArea(
-      child: Column(
-        children: [
-          _buildHeader(context, isDark, responsive),
-          _buildSearchBar(isDark, responsive),
-          Expanded(
-            child: BlocBuilder<AzkarCubit, AzkarState>(
-              builder: (context, state) {
-                if (state is AzkarCategoriesLoading) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: AzkarTheme.emerald),
-                  );
-                }
-
-                if (state is AzkarCategoriesLoaded) {
-                  final filteredCategories = _filterCategories(
-                    state.categories,
-                  );
-                  if (filteredCategories.isEmpty) {
-                    return _buildEmptySearchState(isDark, responsive);
-                  }
-                  return _buildCategoriesGrid(filteredCategories, responsive);
-                }
-
-                if (state is AzkarError) {
-                  return _buildErrorWidget(state.message, responsive);
-                }
-
-                return const SizedBox.shrink();
-              },
-            ),
-          ),
-        ],
-      ),
+      bottom: false, // Handle bottom padding manually in lists
+      child: isLandscape
+          ? _buildLandscapeLayout(context, isDark, responsive, isLandscape)
+          : _buildPortraitLayout(context, isDark, responsive, isLandscape),
     );
   }
+
+  // --- Layouts ---
+
+  /// Original vertical layout
+  Widget _buildPortraitLayout(
+    BuildContext context,
+    bool isDark,
+    Responsive responsive,
+    bool isLandscape,
+  ) {
+    return Column(
+      children: [
+        _buildHeader(context, isDark, responsive, isLandscape),
+        _buildSearchBar(isDark, responsive, false),
+        Expanded(child: _buildContentArea(isDark, responsive, false)),
+      ],
+    );
+  }
+
+  /// Split-screen landscape layout
+  Widget _buildLandscapeLayout(
+    BuildContext context,
+    bool isDark,
+    Responsive responsive,
+    bool isLandscape,
+  ) {
+    final size = MediaQuery.of(context).size;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Left Side: Context & Navigation
+        SizedBox(
+          width: size.width * 0.35, // Fixed 35% width for navigation
+          child: Center(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.only(left: responsive.sp(8)),
+                    child: _buildHeader(context, isDark, responsive, isLandscape),
+                  ),
+                  _buildSearchBar(isDark, responsive, true),
+                  SizedBox(height: responsive.sp(20)),
+                  // Decorative divider hint
+                  Center(
+                    child: Container(
+                      width: responsive.sp(40),
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? Colors.white10
+                            : Colors.black.withOpacity(0.05),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: responsive.sp(20)),
+                ],
+              ),
+            ),
+          ),
+        ),
+
+        // Vertical Divider
+        Container(
+          width: 1,
+          height: double.infinity,
+          color: isDark ? Colors.white10 : Colors.black.withOpacity(0.05),
+        ),
+
+        // Right Side: Grid Content
+        Expanded(child: _buildContentArea(isDark, responsive, true)),
+      ],
+    );
+  }
+
+  /// Shared content area (The Grid / Loading / Error states)
+  Widget _buildContentArea(
+    bool isDark,
+    Responsive responsive,
+    bool isLandscape,
+  ) {
+    return BlocBuilder<AzkarCubit, AzkarState>(
+      builder: (context, state) {
+        if (state is AzkarCategoriesLoading) {
+          return const Center(
+            child: CircularProgressIndicator(color: AzkarTheme.emerald),
+          );
+        }
+
+        if (state is AzkarCategoriesLoaded) {
+          final filteredCategories = _filterCategories(state.categories);
+          if (filteredCategories.isEmpty) {
+            return _buildEmptySearchState(isDark, responsive);
+          }
+          return _buildCategoriesGrid(
+            filteredCategories,
+            responsive,
+            isLandscape,
+          );
+        }
+
+        if (state is AzkarError) {
+          return _buildErrorWidget(state.message, responsive);
+        }
+
+        return const SizedBox.shrink();
+      },
+    );
+  }
+
+  // --- Logic & Components ---
 
   List<AzkarCategoryEntity> _filterCategories(
     List<AzkarCategoryEntity> categories,
@@ -182,6 +252,7 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
     BuildContext context,
     bool isDark,
     Responsive responsive,
+    bool isLandscape,
   ) {
     return Container(
       padding: EdgeInsets.fromLTRB(
@@ -196,8 +267,8 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
             GestureDetector(
               onTap: widget.onBack,
               child: Container(
-                width: responsive.sp(40),
-                height: responsive.sp(40),
+                width: responsive.sp(isLandscape ? 20 : 40),
+                height: responsive.sp(isLandscape ? 20 : 40),
                 decoration: BoxDecoration(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.1)
@@ -207,7 +278,7 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
                 child: Icon(
                   Icons.arrow_back,
                   color: isDark ? Colors.white : Colors.black87,
-                  size: responsive.iconSize(20),
+                  size: responsive.iconSize(isLandscape ? 10 : 20),
                 ),
               ),
             ),
@@ -216,11 +287,13 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize:
+                  MainAxisSize.min, // Important for landscape alignment
               children: [
                 Text(
                   'azkar_title'.tr(),
                   style: AzkarTheme.mainFont.copyWith(
-                    fontSize: responsive.fontSize(24),
+                    fontSize: responsive.fontSize(isLandscape ? 16 : 24),
                     fontWeight: FontWeight.bold,
                     color: isDark ? Colors.white : Colors.black87,
                   ),
@@ -228,7 +301,7 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
                 Text(
                   'azkar_source'.tr(),
                   style: AzkarTheme.mainFont.copyWith(
-                    fontSize: responsive.fontSize(12),
+                    fontSize: responsive.fontSize(isLandscape ? 10 : 12),
                     color: AzkarTheme.textSec,
                   ),
                 ),
@@ -240,7 +313,7 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
     );
   }
 
-  Widget _buildSearchBar(bool isDark, Responsive responsive) {
+  Widget _buildSearchBar(bool isDark, Responsive responsive, bool isLandscape) {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         responsive.sp(20),
@@ -249,88 +322,60 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
         responsive.sp(16),
       ),
       child: Container(
-        height: responsive.sp(48),
+        height: responsive.sp(
+          isLandscape ? 32 : 48,
+        ), // Slightly tighter in landscape
         decoration: BoxDecoration(
           color: isDark
               ? Colors.white.withValues(alpha: 0.08)
               : Colors.black.withValues(alpha: 0.04),
           borderRadius: BorderRadius.circular(responsive.radius(14)),
-          border: Border.all(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.1)
-                : Colors.black.withValues(alpha: 0.08),
-          ),
+          // border: Border.all(
+          //   color: isDark
+          //       ? Colors.white.withValues(alpha: 0.1)
+          //       : Colors.black.withValues(alpha: 0.08),
+          // ),
         ),
-        child: TextField(
-          controller: _searchController,
-          onChanged: (value) => setState(() => _searchQuery = value),
-          style: AzkarTheme.mainFont.copyWith(
-            color: isDark ? Colors.white : Colors.black87,
-            fontSize: responsive.fontSize(14),
-          ),
-          decoration: InputDecoration(
-            hintText: 'azkar_search'.tr(),
-            hintStyle: AzkarTheme.mainFont.copyWith(
-              color: AzkarTheme.textSec,
-              fontSize: responsive.fontSize(14),
-            ),
-            prefixIcon: Icon(
-              Icons.search,
-              color: AzkarTheme.textSec,
-              size: responsive.iconSize(20),
-            ),
-            suffixIcon: _searchQuery.isNotEmpty
-                ? GestureDetector(
-                    onTap: () {
-                      _searchController.clear();
-                      setState(() => _searchQuery = '');
-                    },
-                    child: Icon(
-                      Icons.close,
-                      color: AzkarTheme.textSec,
-                      size: responsive.iconSize(18),
-                    ),
-                  )
-                : null,
-            border: InputBorder.none,
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: responsive.sp(16),
-              vertical: responsive.sp(14),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEmptySearchState(bool isDark, Responsive responsive) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.search_off_rounded,
-            size: responsive.iconSize(64),
-            color: AzkarTheme.textSec.withValues(alpha: 0.5),
-          ),
-          SizedBox(height: responsive.sp(16)),
-          Text(
-            'azkar_no_results'.tr(),
+        child: Center(
+          child: TextField(
+            controller: _searchController,
+            onChanged: (value) => setState(() => _searchQuery = value),
             style: AzkarTheme.mainFont.copyWith(
-              fontSize: responsive.fontSize(18),
-              fontWeight: FontWeight.w600,
               color: isDark ? Colors.white : Colors.black87,
-            ),
-          ),
-          SizedBox(height: responsive.sp(8)),
-          Text(
-            'azkar_try_different_search'.tr(),
-            style: AzkarTheme.mainFont.copyWith(
               fontSize: responsive.fontSize(14),
-              color: AzkarTheme.textSec,
+            ),
+            decoration: InputDecoration(
+              hintText: 'azkar_search'.tr(),
+              hintStyle: AzkarTheme.mainFont.copyWith(
+                color: AzkarTheme.textSec,
+                fontSize: responsive.fontSize(12),
+              ),
+              prefixIcon: Icon(
+                Icons.search,
+                color: AzkarTheme.textSec,
+                size: responsive.iconSize(20),
+              ),
+              suffixIcon: _searchQuery.isNotEmpty
+                  ? GestureDetector(
+                      onTap: () {
+                        _searchController.clear();
+                        setState(() => _searchQuery = '');
+                      },
+                      child: Icon(
+                        Icons.close,
+                        color: AzkarTheme.textSec,
+                        size: responsive.iconSize(18),
+                      ),
+                    )
+                  : null,
+              border: InputBorder.none,
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: responsive.sp(16),
+                vertical: responsive.sp(14),
+              ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -338,18 +383,25 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
   Widget _buildCategoriesGrid(
     List<AzkarCategoryEntity> categories,
     Responsive responsive,
+    bool isLandscape,
   ) {
-    final isLandscape = responsive.isLandscape;
+    // Landscape Mode: 4 columns
+    // Portrait Mode: 2 (mobile) to 4 (desktop)
     final crossAxisCount = isLandscape
         ? 4
         : responsive.gridColumns(mobile: 2, tablet: 3, desktop: 4);
-    final childAspectRatio = isLandscape ? 1.1 : 1.0;
-    final spacing = isLandscape ? 10.0 : responsive.sp(12);
+
+    final childAspectRatio = isLandscape ? 0.7 : 1.0;
+
+    // In landscape, we use slightly tighter spacing to fit more content vertically
+    final spacing = isLandscape ? responsive.sp(10) : responsive.sp(12);
 
     return GridView.builder(
       padding: EdgeInsets.fromLTRB(
         responsive.sp(16),
-        0,
+        isLandscape
+            ? responsive.sp(16)
+            : 0, // Top padding needed in landscape (no header above)
         responsive.sp(16),
         responsive.sp(100),
       ),
@@ -375,9 +427,44 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
           onTap: () => widget.onSelect(category),
           onPlayTap: () => _playAudio(index, category.audioUrl),
           responsive: responsive,
-          isCompact: isLandscape,
+          isCompact:
+              isLandscape, // Enables the compact visual style for landscape cards
         );
       },
+    );
+  }
+
+  Widget _buildEmptySearchState(bool isDark, Responsive responsive) {
+    return Center(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.search_off_rounded,
+              size: responsive.iconSize(64),
+              color: AzkarTheme.textSec.withValues(alpha: 0.5),
+            ),
+            SizedBox(height: responsive.sp(16)),
+            Text(
+              'azkar_no_results'.tr(),
+              style: AzkarTheme.mainFont.copyWith(
+                fontSize: responsive.fontSize(18),
+                fontWeight: FontWeight.w600,
+                color: isDark ? Colors.white : Colors.black87,
+              ),
+            ),
+            SizedBox(height: responsive.sp(8)),
+            Text(
+              'azkar_try_different_search'.tr(),
+              style: AzkarTheme.mainFont.copyWith(
+                fontSize: responsive.fontSize(14),
+                color: AzkarTheme.textSec,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -449,7 +536,7 @@ class _CategoryGridCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Compact sizing for landscape
+    // Compact sizing logic ensures landscape cards don't look "blown up"
     final borderRadius = isCompact ? 14.0 : responsive.radius(20);
     final padding = isCompact ? 12.0 : responsive.sp(16);
     final iconContainerSize = isCompact ? 36.0 : responsive.sp(48);

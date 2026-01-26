@@ -366,18 +366,23 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
             if (state is PrayerTimesLoaded) {
               // If location is not available, show only the location card centered
               if (!hasLocation) {
-                return Padding(
-                  padding: EdgeInsets.all(responsive.sp(24)),
-                  child: Column(
-                    children: [
-                      _buildHeader(isDark, responsive),
-                      VGap(responsive.sp(20)),
-                      _buildLocationCard(
-                        isDark,
-                        state.prayerResponseEntity.timezone,
-                        responsive,
+                return Center(
+                  child: SingleChildScrollView(
+                    child: Padding(
+                      padding: EdgeInsets.all(responsive.sp(24)),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _buildHeader(isDark, responsive),
+                          VGap(responsive.sp(20)),
+                          _buildLocationCard(
+                            isDark,
+                            state.prayerResponseEntity.timezone,
+                            responsive,
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 );
               }
@@ -386,46 +391,58 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               final isLandscape = responsive.isLandscape;
 
               if (isLandscape) {
-                // LANDSCAPE LAYOUT - Left/Right split
+                // LANDSCAPE LAYOUT - Compact & Fixed
                 return Padding(
-                  padding: EdgeInsets.all(responsive.sp(12)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24.0,
+                    vertical: 8.0,
+                  ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Left column - Header, Location, Next Prayer
+                      // Left column - Summary
                       Expanded(
-                        flex: 2,
+                        flex: 5, // Slightly less width for summary
                         child: SingleChildScrollView(
                           child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               _buildHeader(isDark, responsive),
-                              VGap(responsive.sp(12)),
+                              const SizedBox(height: 12),
                               if (_prayerTimes != null)
                                 _buildLocationCard(
                                   isDark,
                                   state.prayerResponseEntity.timezone,
                                   responsive,
                                 ),
-                              VGap(responsive.sp(12)),
+                              const SizedBox(height: 12),
                               if (_nextPrayer != null)
                                 _buildNextPrayerCard(isDark, responsive),
-                              VGap(responsive.sp(12)),
-                              if (_prayerTimes != null)
-                                _buildQuoteCard(isDark, responsive),
                             ],
                           ),
                         ),
                       ),
-                      SizedBox(width: responsive.sp(12)),
-                      // Right column - Prayer Times List
+                      const SizedBox(width: 20),
+                      // Right column - Prayer Times List & Quote
                       Expanded(
-                        flex: 3,
+                        flex: 6, // Slightly more width for list
                         child: _prayerTimes != null
-                            ? ListView(
-                                padding: EdgeInsets.zero,
+                            ? Column(
                                 children: [
-                                  _buildPrayerTimesList(isDark, responsive),
-                                  VGap(responsive.sp(20)),
+                                  Expanded(
+                                    child: ListView(
+                                      padding: EdgeInsets.zero,
+                                      children: [
+                                        _buildPrayerTimesList(
+                                          isDark,
+                                          responsive,
+                                        ),
+                                        const SizedBox(height: 12),
+                                        _buildQuoteCard(isDark, responsive),
+                                        const SizedBox(height: 12),
+                                      ],
+                                    ),
+                                  ),
                                 ],
                               )
                             : const SizedBox.shrink(),
@@ -486,6 +503,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   }
 
   Widget _buildHeader(bool isDark, Responsive responsive) {
+    final isLandscape = responsive.isLandscape;
     return FadeTransition(
       opacity: _animationController,
       child: Row(
@@ -494,7 +512,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
             onPressed: () => Navigator.of(context).pop(),
             icon: Icon(
               Icons.arrow_back,
-              size: responsive.iconSize(24),
+              // Landscape: Fixed small size, Portrait: scaled
+              size: isLandscape ? 22 : responsive.iconSize(24),
               color: isDark ? const Color(0xFF6EE7B7) : const Color(0xFF047857),
             ),
           ),
@@ -508,7 +527,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                   child: Text(
                     'navigation_prayer_times'.tr(),
                     style: TextStyle(
-                      fontSize: responsive.fontSize(24),
+                      // Landscape: Fixed small size
+                      fontSize: isLandscape ? 18 : responsive.fontSize(24),
                       fontWeight: FontWeight.bold,
                       color: isDark
                           ? const Color(0xFF6EE7B7)
@@ -519,7 +539,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                 Text(
                   '${'common_today'.tr()} • ${DateFormat('EEEE, MMMM d', context.locale.toString()).format(DateTime.now())}',
                   style: TextStyle(
-                    fontSize: responsive.fontSize(14),
+                    fontSize: isLandscape ? 12 : responsive.fontSize(14),
                     color: isDark
                         ? const Color(0xFF34D399)
                         : const Color(0xFF059669),
@@ -532,7 +552,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
           ),
           IconButton(
             onPressed: () async {
-              // Refresh everything - coordinates, address, and prayer times
               await _loadCoordinates();
               await _loadAddress();
               _loadPrayerTimes();
@@ -542,7 +561,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               duration: const Duration(seconds: 1),
               child: Icon(
                 Icons.refresh,
-                size: responsive.iconSize(24),
+                size: isLandscape ? 22 : responsive.iconSize(24),
                 color: isDark
                     ? const Color(0xFF6EE7B7)
                     : const Color(0xFF047857),
@@ -559,7 +578,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     String timezone,
     Responsive responsive,
   ) {
-    // Location is available if we have at least city (index 1) and it's not the error message
+    final isLandscape = responsive.isLandscape;
     final bool hasLocation =
         _userAddress != null &&
         _userAddress!.length >= 2 &&
@@ -577,9 +596,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
             ),
           ),
       child: Container(
+        // Compact padding in landscape
         padding: EdgeInsets.symmetric(
-          horizontal: responsive.sp(20),
-          vertical: responsive.sp(16),
+          horizontal: isLandscape ? 12 : responsive.sp(20),
+          vertical: isLandscape ? 8 : responsive.sp(16),
         ),
         decoration: BoxDecoration(
           color: isDark
@@ -596,22 +616,14 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       : const Color(0xFFF59E0B).withValues(alpha: 0.2)),
             width: 1.5,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: hasLocation
-                  ? const Color(0xFF10B981).withValues(alpha: 0.1)
-                  : const Color(0xFFF59E0B).withValues(alpha: 0.1),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-            ),
-          ],
         ),
         child: hasLocation
             ? Row(
                 children: [
-                  // Location icon with gradient background
                   Container(
-                    padding: EdgeInsets.all(responsive.sp(12)),
+                    padding: EdgeInsets.all(
+                      isLandscape ? 8 : responsive.sp(12),
+                    ),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         begin: Alignment.topLeft,
@@ -621,21 +633,15 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       borderRadius: BorderRadius.circular(
                         responsive.radius(14),
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF10B981).withValues(alpha: 0.4),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
                     ),
                     child: Icon(
                       Icons.location_on_rounded,
                       color: Colors.white,
-                      size: responsive.iconSize(24),
+                      // Smaller icon in landscape
+                      size: isLandscape ? 18 : responsive.iconSize(24),
                     ),
                   ),
-                  SizedBox(width: responsive.sp(16)),
+                  SizedBox(width: isLandscape ? 12 : responsive.sp(16)),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -645,7 +651,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                           style: TextStyle(
                             color: isDark ? Colors.white : Colors.black87,
                             fontWeight: FontWeight.bold,
-                            fontSize: responsive.fontSize(18),
+                            // Smaller font in landscape
+                            fontSize: isLandscape
+                                ? 15
+                                : responsive.fontSize(18),
                           ),
                         ),
                         SizedBox(height: responsive.sp(4)),
@@ -653,17 +662,24 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                           children: [
                             Icon(
                               Icons.access_time_rounded,
-                              size: responsive.iconSize(14),
+                              size: isLandscape ? 12 : responsive.iconSize(14),
                               color: isDark
                                   ? const Color(0xFF6EE7B7)
                                   : const Color(0xFF059669),
                             ),
                             SizedBox(width: responsive.sp(4)),
-                            Text(
-                              timezone,
-                              style: TextStyle(
-                                color: isDark ? Colors.white60 : Colors.black54,
-                                fontSize: responsive.fontSize(13),
+                            Flexible(
+                              child: Text(
+                                timezone,
+                                style: TextStyle(
+                                  color: isDark
+                                      ? Colors.white60
+                                      : Colors.black54,
+                                  fontSize: isLandscape
+                                      ? 11
+                                      : responsive.fontSize(13),
+                                ),
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                             if ((_userAddress?.length ?? 0) > 2) ...[
@@ -671,8 +687,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                                 margin: EdgeInsets.symmetric(
                                   horizontal: responsive.sp(8),
                                 ),
-                                width: responsive.sp(4),
-                                height: responsive.sp(4),
+                                width: 4,
+                                height: 4,
                                 decoration: BoxDecoration(
                                   color: isDark
                                       ? Colors.white30
@@ -680,14 +696,16 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                                   shape: BoxShape.circle,
                                 ),
                               ),
-                              Expanded(
+                              Flexible(
                                 child: Text(
                                   _userAddress![2] ?? '',
                                   style: TextStyle(
                                     color: isDark
                                         ? Colors.white60
                                         : Colors.black54,
-                                    fontSize: responsive.fontSize(13),
+                                    fontSize: isLandscape
+                                        ? 11
+                                        : responsive.fontSize(13),
                                   ),
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -698,9 +716,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       ],
                     ),
                   ),
-                  // Status indicator
                   Container(
-                    padding: EdgeInsets.all(responsive.sp(8)),
+                    padding: EdgeInsets.all(isLandscape ? 4 : responsive.sp(8)),
                     decoration: BoxDecoration(
                       color: const Color(0xFF10B981).withValues(alpha: 0.15),
                       shape: BoxShape.circle,
@@ -708,106 +725,50 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                     child: Icon(
                       Icons.check_circle_rounded,
                       color: const Color(0xFF10B981),
-                      size: responsive.iconSize(20),
+                      size: isLandscape ? 16 : responsive.iconSize(20),
                     ),
                   ),
                 ],
               )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            : Row(
                 children: [
-                  Row(
-                    children: [
-                      // Warning icon with gradient background
-                      Container(
-                        padding: EdgeInsets.all(responsive.sp(12)),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [Color(0xFFF59E0B), Color(0xFFEF4444)],
-                          ),
-                          borderRadius: BorderRadius.circular(
-                            responsive.radius(14),
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(
-                                0xFFF59E0B,
-                              ).withValues(alpha: 0.4),
-                              blurRadius: 12,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Icon(
-                          Icons.location_off_rounded,
-                          color: Colors.white,
-                          size: responsive.iconSize(24),
-                        ),
-                      ),
-                      SizedBox(width: responsive.sp(16)),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'prayer_location_access_required'.tr(),
-                              style: TextStyle(
-                                color: isDark ? Colors.white : Colors.black87,
-                                fontWeight: FontWeight.bold,
-                                fontSize: responsive.fontSize(16),
-                              ),
-                            ),
-                            SizedBox(height: responsive.sp(4)),
-                            Text(
-                              'prayer_enable_location_message'.tr(),
-                              style: TextStyle(
-                                color: isDark ? Colors.white60 : Colors.black54,
-                                fontSize: responsive.fontSize(13),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                  Container(
+                    padding: EdgeInsets.all(
+                      isLandscape ? 8 : responsive.sp(12),
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF59E0B).withValues(alpha: 0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.location_off_rounded,
+                      color: const Color(0xFFF59E0B),
+                      size: isLandscape ? 18 : responsive.iconSize(24),
+                    ),
                   ),
-                  SizedBox(height: responsive.sp(16)),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: () async {
-                        await _loadCoordinates();
-                        await _loadAddress();
-                        // Reload prayer times with new coordinates
-                        if (userPosition != null) {
-                          _loadPrayerTimes();
-                        }
-                      },
-                      icon: Icon(
-                        Icons.my_location_rounded,
-                        size: responsive.iconSize(18),
+                  SizedBox(width: isLandscape ? 12 : responsive.sp(16)),
+                  Expanded(
+                    child: Text(
+                      'prayer_location_unavailable'.tr(),
+                      style: TextStyle(
+                        color: isDark ? Colors.white70 : Colors.black87,
+                        fontSize: isLandscape ? 14 : responsive.fontSize(16),
+                        fontWeight: FontWeight.w500,
                       ),
-                      label: Text(
-                        'prayer_enable_location_button'.tr(),
-                        style: TextStyle(
-                          fontFamily: "IBM Plex Sans Arabic",
-                          fontWeight: FontWeight.w600,
-                          fontSize: responsive.fontSize(14),
-                        ),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFF59E0B),
-                        foregroundColor: Colors.white,
-                        padding: EdgeInsets.symmetric(
-                          vertical: responsive.sp(14),
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            responsive.radius(14),
-                          ),
-                        ),
-                        elevation: 0,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () async {
+                      await _loadCoordinates();
+                      await _loadAddress();
+                      _loadPrayerTimes();
+                    },
+                    child: Text(
+                      'common_retry'.tr(),
+                      style: TextStyle(
+                        color: const Color(0xFFF59E0B),
+                        fontWeight: FontWeight.bold,
+                        fontSize: isLandscape ? 12 : responsive.fontSize(14),
                       ),
                     ),
                   ),
@@ -818,6 +779,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   }
 
   Widget _buildNextPrayerCard(bool isDark, Responsive responsive) {
+    final isLandscape = responsive.isLandscape;
+
     return SlideTransition(
       position: Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero)
           .animate(
@@ -862,15 +825,15 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
           borderRadius: BorderRadius.circular(responsive.radius(24)),
           child: Stack(
             children: [
-              // Decorative background patterns
+              // Decorative backgrounds - Scaled down for landscape
               Positioned(
                 top: -30,
                 right: -30,
                 child: Opacity(
                   opacity: 0.1,
                   child: Container(
-                    width: responsive.sp(120),
-                    height: responsive.sp(120),
+                    width: isLandscape ? 80 : responsive.sp(120),
+                    height: isLandscape ? 80 : responsive.sp(120),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(color: Colors.white, width: 2),
@@ -884,8 +847,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                 child: Opacity(
                   opacity: 0.08,
                   child: Container(
-                    width: responsive.sp(140),
-                    height: responsive.sp(140),
+                    width: isLandscape ? 100 : responsive.sp(140),
+                    height: isLandscape ? 100 : responsive.sp(140),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(color: Colors.white, width: 2),
@@ -893,248 +856,186 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                   ),
                 ),
               ),
-              // Star decorations
+              // Stars
               Positioned(
                 top: 20,
                 left: 20,
                 child: Icon(
                   Icons.star,
                   color: const Color(0xFFD4AF37).withValues(alpha: 0.6),
-                  size: responsive.iconSize(16),
-                ),
-              ),
-              Positioned(
-                top: 40,
-                right: 40,
-                child: Icon(
-                  Icons.star,
-                  color: const Color(0xFFD4AF37).withValues(alpha: 0.4),
-                  size: responsive.iconSize(12),
-                ),
-              ),
-              Positioned(
-                bottom: 30,
-                right: 20,
-                child: Icon(
-                  Icons.star,
-                  color: const Color(0xFFD4AF37).withValues(alpha: 0.5),
-                  size: responsive.iconSize(14),
+                  size: isLandscape ? 12 : responsive.iconSize(16),
                 ),
               ),
 
               // Main content
-              Padding(
-                padding: EdgeInsets.all(responsive.sp(24)),
-                child: Column(
-                  children: [
-                    // Top ornament line
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        _buildOrnamentLine(responsive.sp(40)),
-                        SizedBox(width: responsive.sp(12)),
-                        Icon(
-                          Icons.star,
-                          color: const Color(0xFFD4AF37),
-                          size: responsive.iconSize(10),
+              Center(
+                child: Padding(
+                  padding: EdgeInsets.all(
+                    // Much smaller padding in landscape
+                    isLandscape ? 16 : responsive.sp(24),
+                  ),
+                  child: Column(
+                    children: [
+                      SizedBox(height: isLandscape ? 4 : responsive.sp(16)),
+                      // Mosque icon
+                      Container(
+                        padding: EdgeInsets.all(
+                          isLandscape ? 10 : responsive.sp(16),
                         ),
-                        SizedBox(width: responsive.sp(12)),
-                        _buildOrnamentLine(responsive.sp(40), flip: true),
-                      ],
-                    ),
-                    SizedBox(height: responsive.sp(16)),
-
-                    // Mosque icon with glow
-                    Container(
-                      padding: EdgeInsets.all(responsive.sp(16)),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.white.withValues(alpha: 0.15),
-                        border: Border.all(
-                          color: const Color(0xFFD4AF37).withValues(alpha: 0.5),
-                          width: 2,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.15),
+                          border: Border.all(
                             color: const Color(
                               0xFFD4AF37,
-                            ).withValues(alpha: 0.3),
-                            blurRadius: 20,
+                            ).withValues(alpha: 0.5),
+                            width: 2,
                           ),
-                        ],
-                      ),
-                      child: SvgPicture.asset(
-                        "assets/svgs/mosque-svgrepo-com.svg",
-                        height: responsive.sp(40),
-                        width: responsive.sp(40),
-                        colorFilter: const ColorFilter.mode(
-                          Colors.white,
-                          BlendMode.srcIn,
+                        ),
+                        child: SvgPicture.asset(
+                          "assets/svgs/mosque-svgrepo-com.svg",
+                          // Smaller icon in landscape
+                          height: isLandscape ? 28 : responsive.sp(40),
+                          width: isLandscape ? 28 : responsive.sp(40),
+                          colorFilter: const ColorFilter.mode(
+                            Colors.white,
+                            BlendMode.srcIn,
+                          ),
                         ),
                       ),
-                    ),
-                    SizedBox(height: responsive.sp(16)),
+                      SizedBox(height: isLandscape ? 8 : responsive.sp(16)),
 
-                    // "Next Prayer" label
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: responsive.sp(16),
-                        vertical: responsive.sp(6),
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(
-                          responsive.radius(20),
+                      // "Next Prayer" label
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: isLandscape ? 10 : responsive.sp(16),
+                          vertical: isLandscape ? 4 : responsive.sp(6),
                         ),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.3),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(
+                            responsive.radius(20),
+                          ),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.3),
+                          ),
+                        ),
+                        child: Text(
+                          'prayer_next'.tr().toUpperCase(),
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.9),
+                            fontSize: isLandscape ? 9 : responsive.fontSize(11),
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 2,
+                          ),
                         ),
                       ),
-                      child: Text(
-                        'prayer_next'.tr().toUpperCase(),
+                      SizedBox(height: isLandscape ? 8 : responsive.sp(12)),
+
+                      // Prayer name
+                      Text(
+                        _nextPrayer!.name,
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.9),
-                          fontSize: responsive.fontSize(11),
+                          color: Colors.white,
+                          // Drastically reduced font size for landscape
+                          fontSize: isLandscape ? 20 : responsive.fontSize(28),
                           fontWeight: FontWeight.bold,
-                          letterSpacing: 2,
+                          fontFamily: 'IBM Plex Sans Arabic',
                         ),
                       ),
-                    ),
-                    SizedBox(height: responsive.sp(12)),
+                      SizedBox(height: isLandscape ? 4 : responsive.sp(8)),
 
-                    // Prayer name
-                    Text(
-                      _nextPrayer!.name,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: responsive.fontSize(28),
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'IBM Plex Sans Arabic',
-                      ),
-                    ),
-                    SizedBox(height: responsive.sp(8)),
-
-                    // Time display with ornament
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: responsive.sp(24),
-                          height: responsive.sp(2),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                Colors.transparent,
-                                const Color(0xFFD4AF37).withValues(alpha: 0.8),
-                              ],
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: responsive.sp(12)),
-                        Flexible(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              _formatTime12Hour(
-                                _nextPrayer!.time,
-                                localize: true,
-                              ),
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: responsive.fontSize(28),
-                                fontWeight: FontWeight.bold,
-                                fontFamily: 'monospace',
-                                shadows: [
-                                  Shadow(
-                                    color: Colors.black.withValues(alpha: 0.3),
-                                    blurRadius: 8,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: responsive.sp(12)),
-                        Container(
-                          width: responsive.sp(24),
-                          height: responsive.sp(2),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                const Color(0xFFD4AF37).withValues(alpha: 0.8),
-                                Colors.transparent,
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: responsive.sp(12)),
-
-                    // Countdown badge
-                    Container(
-                      constraints: BoxConstraints(maxWidth: responsive.sp(200)),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: responsive.sp(16),
-                        vertical: responsive.sp(8),
-                      ),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            const Color(0xFFD4AF37).withValues(alpha: 0.3),
-                            const Color(0xFFD4AF37).withValues(alpha: 0.1),
-                          ],
-                        ),
-                        borderRadius: BorderRadius.circular(
-                          responsive.radius(30),
-                        ),
-                        border: Border.all(
-                          color: const Color(0xFFD4AF37).withValues(alpha: 0.5),
-                        ),
-                      ),
-                      child: Row(
+                      // Time display
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            Icons.timer_outlined,
-                            color: const Color(0xFFD4AF37),
-                            size: responsive.iconSize(16),
-                          ),
-                          SizedBox(width: responsive.sp(6)),
                           Flexible(
-                            child: Text(
-                              '${'prayer_in'.tr()} ${_nextPrayer!.remaining}',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: responsive.fontSize(12),
-                                fontWeight: FontWeight.w600,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                _formatTime12Hour(
+                                  _nextPrayer!.time,
+                                  localize: true,
+                                ),
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  // Smaller time font
+                                  fontSize: isLandscape
+                                      ? 22
+                                      : responsive.fontSize(28),
+                                  fontWeight: FontWeight.bold,
+                                  fontFamily: 'monospace',
+                                  shadows: [
+                                    Shadow(
+                                      color: Colors.black.withValues(
+                                        alpha: 0.3,
+                                      ),
+                                      blurRadius: 8,
+                                    ),
+                                  ],
+                                ),
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
                       ),
-                    ),
-                    SizedBox(height: responsive.sp(12)),
+                      SizedBox(height: isLandscape ? 8 : responsive.sp(12)),
 
-                    // Bottom ornament line
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        _buildOrnamentLine(responsive.sp(40)),
-                        SizedBox(width: responsive.sp(12)),
-                        Icon(
-                          Icons.star,
-                          color: const Color(0xFFD4AF37),
-                          size: responsive.iconSize(10),
+                      // Countdown badge
+                      Container(
+                        constraints: BoxConstraints(
+                          maxWidth: responsive.sp(200),
                         ),
-                        SizedBox(width: responsive.sp(12)),
-                        _buildOrnamentLine(responsive.sp(40), flip: true),
-                      ],
-                    ),
-                  ],
+                        padding: EdgeInsets.symmetric(
+                          horizontal: isLandscape ? 12 : responsive.sp(16),
+                          vertical: isLandscape ? 4 : responsive.sp(8),
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              const Color(0xFFD4AF37).withValues(alpha: 0.3),
+                              const Color(0xFFD4AF37).withValues(alpha: 0.1),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(
+                            responsive.radius(30),
+                          ),
+                          border: Border.all(
+                            color: const Color(
+                              0xFFD4AF37,
+                            ).withValues(alpha: 0.5),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.timer_outlined,
+                              color: const Color(0xFFD4AF37),
+                              size: isLandscape ? 12 : responsive.iconSize(16),
+                            ),
+                            SizedBox(width: responsive.sp(6)),
+                            Flexible(
+                              child: Text(
+                                '${'prayer_in'.tr()} ${_nextPrayer!.remaining}',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: isLandscape
+                                      ? 10
+                                      : responsive.fontSize(12),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: isLandscape ? 8 : 0),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -1236,6 +1137,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         final index = entry.key;
         final prayer = entry.value;
         final status = _getPrayerStatus(prayer.name, prayer.time);
+        final isLandscape = responsive.isLandscape;
 
         return SlideTransition(
           position:
@@ -1253,7 +1155,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                 ),
               ),
           child: Padding(
-            padding: EdgeInsets.only(bottom: responsive.sp(12)),
+            // Reduced spacing in landscape
+            padding: EdgeInsets.only(
+              bottom: isLandscape ? 8 : responsive.sp(12),
+            ),
             child: _buildPrayerCard(prayer, status, isDark, responsive),
           ),
         );
@@ -1269,12 +1174,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   ) {
     final isNext = status == PrayerStatus.next;
     final isPassed = status == PrayerStatus.passed;
+    final isLandscape = responsive.isLandscape;
 
     // Islamic-styled prayer tile
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: responsive.sp(16),
-        vertical: responsive.sp(14),
+        horizontal: isLandscape ? 12 : responsive.sp(16),
+        vertical: isLandscape ? 8 : responsive.sp(14),
       ),
       decoration: BoxDecoration(
         gradient: isNext
@@ -1313,15 +1219,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                     : Colors.grey.shade200),
           width: isNext ? 2 : 1,
         ),
-        boxShadow: isNext
-            ? [
-                BoxShadow(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.2),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
-                ),
-              ]
-            : null,
       ),
       child: Row(
         children: [
@@ -1329,8 +1226,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
           Stack(
             children: [
               Container(
-                width: responsive.sp(50),
-                height: responsive.sp(50),
+                width: isLandscape ? 36 : responsive.sp(50),
+                height: isLandscape ? 36 : responsive.sp(50),
                 decoration: BoxDecoration(
                   gradient: isNext
                       ? const LinearGradient(
@@ -1359,16 +1256,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                         : Colors.transparent,
                     width: 1.5,
                   ),
-                  boxShadow: isNext
-                      ? [
-                          BoxShadow(
-                            color: const Color(
-                              0xFF10B981,
-                            ).withValues(alpha: 0.3),
-                            blurRadius: 8,
-                          ),
-                        ]
-                      : null,
                 ),
                 child: Icon(
                   prayer.icon,
@@ -1377,16 +1264,15 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       : isPassed
                       ? (isDark ? Colors.grey.shade500 : Colors.grey.shade500)
                       : (isDark ? Colors.white60 : Colors.grey.shade600),
-                  size: responsive.iconSize(24),
+                  size: isLandscape ? 20 : responsive.iconSize(24),
                 ),
               ),
-              // Passed checkmark
               if (isPassed)
                 Positioned(
                   right: -2,
                   bottom: -2,
                   child: Container(
-                    padding: EdgeInsets.all(responsive.sp(3)),
+                    padding: EdgeInsets.all(isLandscape ? 2 : responsive.sp(3)),
                     decoration: BoxDecoration(
                       color: isDark
                           ? Colors.grey.shade700
@@ -1400,18 +1286,17 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                     child: Icon(
                       Icons.check,
                       color: Colors.white,
-                      size: responsive.iconSize(10),
+                      size: isLandscape ? 8 : responsive.iconSize(10),
                     ),
                   ),
                 ),
-              // Next prayer indicator dot
               if (isNext)
                 Positioned(
                   right: -3,
                   top: -3,
                   child: Container(
-                    width: responsive.sp(14),
-                    height: responsive.sp(14),
+                    width: isLandscape ? 10 : responsive.sp(14),
+                    height: isLandscape ? 10 : responsive.sp(14),
                     decoration: BoxDecoration(
                       color: const Color(0xFFD4AF37),
                       shape: BoxShape.circle,
@@ -1419,18 +1304,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                         color: isDark ? const Color(0xFF064E3B) : Colors.white,
                         width: 2,
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFFD4AF37).withValues(alpha: 0.5),
-                          blurRadius: 6,
-                        ),
-                      ],
                     ),
                   ),
                 ),
             ],
           ),
-          SizedBox(width: responsive.sp(16)),
+          SizedBox(width: isLandscape ? 12 : responsive.sp(16)),
 
           // Prayer name and description
           Expanded(
@@ -1441,9 +1320,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                   prayer.name,
                   style: TextStyle(
                     fontWeight: isNext ? FontWeight.bold : FontWeight.w600,
+                    // Smaller font in landscape
                     fontSize: isNext
-                        ? responsive.fontSize(18)
-                        : responsive.fontSize(16),
+                        ? (isLandscape ? 16 : responsive.fontSize(18))
+                        : (isLandscape ? 14 : responsive.fontSize(16)),
                     fontFamily: 'IBM Plex Sans Arabic',
                     color: isNext
                         ? (isDark
@@ -1458,7 +1338,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                 Text(
                   prayer.description,
                   style: TextStyle(
-                    fontSize: responsive.fontSize(12),
+                    fontSize: isLandscape ? 10 : responsive.fontSize(12),
                     color: isPassed
                         ? (isDark ? Colors.grey.shade600 : Colors.grey.shade500)
                         : (isDark ? Colors.white54 : Colors.grey.shade600),
@@ -1472,12 +1352,11 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              // Time with decorative background for next prayer
               Container(
                 padding: isNext
                     ? EdgeInsets.symmetric(
-                        horizontal: responsive.sp(12),
-                        vertical: responsive.sp(6),
+                        horizontal: isLandscape ? 8 : responsive.sp(12),
+                        vertical: isLandscape ? 4 : responsive.sp(6),
                       )
                     : EdgeInsets.zero,
                 decoration: isNext
@@ -1499,9 +1378,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                 child: Text(
                   _formatTime12Hour(prayer.time, localize: true),
                   style: TextStyle(
+                    // Smaller font in landscape
                     fontSize: isNext
-                        ? responsive.fontSize(20)
-                        : responsive.fontSize(17),
+                        ? (isLandscape ? 16 : responsive.fontSize(20))
+                        : (isLandscape ? 14 : responsive.fontSize(17)),
                     fontWeight: isNext ? FontWeight.bold : FontWeight.w600,
                     fontFamily: 'monospace',
                     color: isNext
@@ -1512,19 +1392,16 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                         ? (isDark ? Colors.grey.shade600 : Colors.grey.shade500)
                         : (isDark ? Colors.white70 : Colors.black87),
                     decoration: isPassed ? TextDecoration.lineThrough : null,
-                    decorationColor: isDark
-                        ? Colors.grey.shade600
-                        : Colors.grey.shade400,
                   ),
                 ),
               ),
-              SizedBox(height: responsive.sp(6)),
+              SizedBox(height: isLandscape ? 4 : responsive.sp(6)),
 
               // Status badge
               Container(
                 padding: EdgeInsets.symmetric(
-                  horizontal: responsive.sp(10),
-                  vertical: responsive.sp(4),
+                  horizontal: isLandscape ? 8 : responsive.sp(10),
+                  vertical: isLandscape ? 2 : responsive.sp(4),
                 ),
                 decoration: BoxDecoration(
                   gradient: isNext
@@ -1555,7 +1432,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       Icon(
                         Icons.timer_outlined,
                         color: Colors.white,
-                        size: responsive.iconSize(12),
+                        size: isLandscape ? 10 : responsive.iconSize(12),
                       ),
                       SizedBox(width: responsive.sp(4)),
                     ] else if (isPassed) ...[
@@ -1564,7 +1441,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                         color: isDark
                             ? Colors.grey.shade500
                             : Colors.grey.shade600,
-                        size: responsive.iconSize(12),
+                        size: isLandscape ? 10 : responsive.iconSize(12),
                       ),
                       SizedBox(width: responsive.sp(4)),
                     ],
@@ -1575,7 +1452,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                           ? 'prayer_passed'.tr()
                           : 'prayer_upcoming'.tr(),
                       style: TextStyle(
-                        fontSize: responsive.fontSize(10),
+                        fontSize: isLandscape ? 9 : responsive.fontSize(10),
                         fontWeight: FontWeight.w600,
                         color: isNext
                             ? Colors.white
@@ -1597,6 +1474,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   }
 
   Widget _buildQuoteCard(bool isDark, Responsive responsive) {
+    final isLandscape = responsive.isLandscape;
     final primaryGreen = isDark
         ? const Color(0xFF10B981)
         : const Color(0xFF047857);
@@ -1612,8 +1490,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
           ),
       child: Container(
         padding: EdgeInsets.symmetric(
-          horizontal: responsive.sp(24),
-          vertical: responsive.sp(28),
+          horizontal: isLandscape ? 12 : responsive.sp(24),
+          vertical: isLandscape ? 12 : responsive.sp(28),
         ),
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -1638,107 +1516,26 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                 : primaryGreen.withValues(alpha: 0.2),
             width: 1,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: primaryGreen.withValues(alpha: isDark ? 0.15 : 0.1),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-            ),
-          ],
         ),
         child: Column(
           children: [
-            // Decorative top element
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
-                  Icons.star,
-                  size: responsive.iconSize(8),
-                  color: goldAccent.withValues(alpha: 0.6),
-                ),
-                SizedBox(width: responsive.sp(8)),
-                Container(
-                  width: responsive.sp(40),
-                  height: responsive.sp(1),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        Colors.transparent,
-                        goldAccent.withValues(alpha: 0.5),
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                ),
-                SizedBox(width: responsive.sp(12)),
-                // Main spiritual icon - hands raised in dua
-                Container(
-                  padding: EdgeInsets.all(responsive.sp(14)),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: isDark
-                          ? [
-                              goldAccent.withValues(alpha: 0.25),
-                              goldAccent.withValues(alpha: 0.05),
-                            ]
-                          : [
-                              goldAccent.withValues(alpha: 0.20),
-                              goldAccent.withValues(alpha: 0.05),
-                            ],
-                    ),
-                    border: Border.all(
-                      color: goldAccent.withValues(alpha: 0.3),
-                      width: 1.5,
-                    ),
-                  ),
-                  child: Icon(
-                    Icons.mosque_rounded,
-                    size: responsive.iconSize(28),
-                    color: isDark
-                        ? goldAccent
-                        : goldAccent.withValues(alpha: 0.9),
-                  ),
-                ),
-                SizedBox(width: responsive.sp(12)),
-                Container(
-                  width: responsive.sp(40),
-                  height: responsive.sp(1),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        Colors.transparent,
-                        goldAccent.withValues(alpha: 0.5),
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                ),
-                SizedBox(width: responsive.sp(8)),
-                Icon(
-                  Icons.star,
-                  size: responsive.iconSize(8),
-                  color: goldAccent.withValues(alpha: 0.6),
+                  Icons.mosque_rounded,
+                  size: isLandscape ? 20 : responsive.iconSize(28),
+                  color: isDark
+                      ? goldAccent
+                      : goldAccent.withValues(alpha: 0.9),
                 ),
               ],
             ),
-            SizedBox(height: responsive.sp(20)),
-            // Opening quotation mark
-            Text(
-              '❝',
-              style: TextStyle(
-                fontSize: responsive.fontSize(24),
-                color: goldAccent.withValues(alpha: 0.5),
-                height: 0.5,
-              ),
-            ),
-            SizedBox(height: responsive.sp(8)),
-            // Quote text
+            SizedBox(height: isLandscape ? 6 : responsive.sp(20)),
             Text(
               'prayer_quote_verse'.tr(),
               style: TextStyle(
-                fontSize: responsive.fontSize(15),
+                fontSize: isLandscape ? 13 : responsive.fontSize(15),
                 fontStyle: FontStyle.italic,
                 color: isDark
                     ? Colors.white.withValues(alpha: 0.85)
@@ -1747,50 +1544,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                 letterSpacing: 0.2,
               ),
               textAlign: TextAlign.center,
-            ),
-            SizedBox(height: responsive.sp(8)),
-            // Closing quotation mark
-            Text(
-              '❞',
-              style: TextStyle(
-                fontSize: responsive.fontSize(24),
-                color: goldAccent.withValues(alpha: 0.5),
-                height: 0.5,
-              ),
-            ),
-            SizedBox(height: responsive.sp(12)),
-            // Reference with decorative line
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: responsive.sp(24),
-                  height: responsive.sp(0.5),
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.2)
-                      : Colors.black.withValues(alpha: 0.15),
-                ),
-                SizedBox(width: responsive.sp(12)),
-                Text(
-                  'prayer_quote_reference'.tr(),
-                  style: TextStyle(
-                    fontSize: responsive.fontSize(12),
-                    fontWeight: FontWeight.w500,
-                    color: isDark
-                        ? primaryGreen.withValues(alpha: 0.9)
-                        : primaryGreen,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-                SizedBox(width: responsive.sp(12)),
-                Container(
-                  width: responsive.sp(24),
-                  height: responsive.sp(0.5),
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.2)
-                      : Colors.black.withValues(alpha: 0.15),
-                ),
-              ],
             ),
           ],
         ),

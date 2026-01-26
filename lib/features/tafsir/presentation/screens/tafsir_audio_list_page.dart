@@ -13,72 +13,91 @@ class TafsirAudioListPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isArabic = context.locale.languageCode == 'ar';
 
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Stack(
         children: [
           const Positioned.fill(child: AnimatedBackground()),
-          SafeArea(
-            child: Column(
-              children: [
-                _buildHeader(context, isDark),
-                Expanded(
-                  child: ListView.builder(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 12,
+          CustomScrollView(
+            slivers: [
+              SliverAppBar(
+                backgroundColor: Colors.transparent,
+                leading: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: CircleAvatar(
+                    backgroundColor: isDark
+                        ? Colors.white.withValues(alpha: 0.1)
+                        : Colors.white.withValues(alpha: 0.8),
+                    child: BackButton(
+                      color: isDark ? Colors.white : Colors.black,
                     ),
-                    itemCount: groupedSurah.audios.length,
-                    itemBuilder: (context, index) {
-                      final audio = groupedSurah.audios[index];
-                      return _buildAudioTile(context, audio, isDark, index + 1);
-                    },
                   ),
                 ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context, bool isDark) {
-    return Padding(
-      padding: const EdgeInsets.all(24.0),
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: () => Navigator.pop(context),
-            icon: Icon(
-              Icons.arrow_back_ios_new_rounded,
-              color: isDark ? Colors.white : Colors.black,
-            ),
-          ),
-          const Gap(12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  groupedSurah.suraNameArabic,
-                  style: const TextStyle(
-                    fontFamily: 'Amiri',
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF059669),
+                expandedHeight: 140,
+                pinned: true,
+                stretch: true,
+                flexibleSpace: FlexibleSpaceBar(
+                  centerTitle: true,
+                  expandedTitleScale: 1.5,
+                  titlePadding: const EdgeInsets.only(bottom: 16),
+                  title: Text(
+                    isArabic
+                        ? groupedSurah.suraNameArabic
+                        : groupedSurah.suraName,
+                    style: TextStyle(
+                      fontFamily: isArabic ? 'Amiri' : null,
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? Colors.white : Colors.black,
+                      fontSize: 18, // Scales up
+                    ),
+                  ),
+                  background: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          isDark
+                              ? Colors.black.withValues(alpha: 0.7)
+                              : Colors.white.withValues(alpha: 0.7),
+                          Colors.transparent,
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-                Text(
-                  'tafsir_audio_list'.tr(),
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: isDark ? Colors.white54 : Colors.black54,
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Column(
+                    children: [
+                      Text(
+                        'tafsir_audio_list'.tr(),
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: isDark ? Colors.white54 : Colors.black54,
+                          letterSpacing: 1.2,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const Gap(16),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                sliver: SliverList(
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    final audio = groupedSurah.audios[index];
+                    return _buildAudioTile(context, audio, isDark, index + 1);
+                  }, childCount: groupedSurah.audios.length),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -91,6 +110,8 @@ class TafsirAudioListPage extends StatelessWidget {
     bool isDark,
     int index,
   ) {
+    final title = _localizeAudioTitle(context, audio.name);
+
     return GestureDetector(
       onTap: () {
         Navigator.push(
@@ -115,6 +136,13 @@ class TafsirAudioListPage extends StatelessWidget {
           border: Border.all(
             color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.white,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
         child: Row(
           children: [
@@ -138,7 +166,7 @@ class TafsirAudioListPage extends StatelessWidget {
             const Gap(16),
             Expanded(
               child: Text(
-                audio.name,
+                title,
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
@@ -146,14 +174,43 @@ class TafsirAudioListPage extends StatelessWidget {
                 ),
               ),
             ),
-            const Icon(
-              Icons.play_circle_fill_rounded,
-              color: Color(0xFF059669),
-              size: 32,
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xFF059669).withValues(alpha: 0.1),
+              ),
+              child: const Icon(
+                Icons.play_arrow_rounded,
+                color: Color(0xFF059669),
+                size: 24,
+              ),
             ),
           ],
         ),
       ),
     );
+  }
+
+  String _localizeAudioTitle(BuildContext context, String arabicTitle) {
+    if (context.locale.languageCode == 'ar') return arabicTitle;
+
+    // "سورة ... كاملة" -> "Complete Surah"
+    if (arabicTitle.contains('كاملة')) {
+      return "Complete Surah";
+    }
+
+    // "سورة ... الايات من X الى Y" -> "Verses X - Y"
+    final rangeRegex = RegExp(r'(\d+)\s+الى\s+(\d+)');
+    final match = rangeRegex.firstMatch(arabicTitle);
+    if (match != null) {
+      return "Verses ${match.group(1)} - ${match.group(2)}";
+    }
+
+    // Fallback?
+    // "سورة البقرة" in arabicTitle -> groupedSurah.suraName (English)
+    // But arabicTitle has "الايات..." too.
+    // If I couldn't parse range or "Complete", I return original.
+    return arabicTitle;
   }
 }

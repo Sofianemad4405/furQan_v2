@@ -1,8 +1,12 @@
+import 'dart:ui';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/themes/cubit/locale_cubit.dart';
+import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/features/tafsir/domain/models/tafsir_models.dart';
 import 'package:furqan/features/tafsir/presentation/screens/tafsir_audio_list_page.dart';
-import 'package:gap/gap.dart';
 
 class TafsirSurahSelectionSheet extends StatefulWidget {
   final TafsirCollection collection;
@@ -57,244 +61,696 @@ class _TafsirSurahSelectionSheetState extends State<TafsirSurahSelectionSheet> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final size = MediaQuery.of(context).size;
-    final isLandscape = size.width > size.height;
 
-    // Adaptive values for landscape
-    final sheetHeight = isLandscape ? size.height * 0.95 : size.height * 0.8;
-    final gridColumns = isLandscape ? 4 : 2;
-    final childAspectRatio = isLandscape ? 1.3 : 1.1;
-    final headerPadding = isLandscape ? 16.0 : 24.0;
-    final titleFontSize = isLandscape ? 20.0 : 24.0;
-    final searchHeight = isLandscape ? 44.0 : 48.0;
+    return OrientationBuilder(
+      builder: (context, orientation) {
+        final isLandscape = orientation == Orientation.landscape;
+        final sheetHeight = isLandscape
+            ? size.height * 0.95
+            : size.height * 0.85;
 
-    return Container(
-      height: sheetHeight,
-      constraints: BoxConstraints(
-        maxWidth: isLandscape ? 900 : double.infinity,
-      ),
-      padding: const EdgeInsets.only(top: 12),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(40)),
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 40,
-            height: 4,
+        // Glassmorphism-style background
+        return BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+          child: Container(
+            height: sheetHeight,
+            width: isLandscape ? size.width * 0.9 : double.infinity,
+            margin: isLandscape
+                ? const EdgeInsets.symmetric(horizontal: 24, vertical: 12)
+                : null,
             decoration: BoxDecoration(
-              color: isDark ? Colors.white24 : Colors.black12,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          Gap(isLandscape ? 12 : 24),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: headerPadding),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'tafsir_select_surah'.tr(),
-                  style: TextStyle(
-                    fontSize: titleFontSize,
-                    fontWeight: FontWeight.bold,
-                  ),
+              color: isDark
+                  ? const Color(0xFF0F172A).withValues(alpha: 0.95)
+                  : Colors.white.withValues(alpha: 0.98),
+              borderRadius: BorderRadius.vertical(
+                top: const Radius.circular(32),
+                bottom: isLandscape ? const Radius.circular(32) : Radius.zero,
+              ),
+              border: Border.all(
+                color: isDark
+                    ? Colors.white10
+                    : Colors.black.withValues(alpha: 0.05),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.2),
+                  blurRadius: 30,
+                  offset: const Offset(0, -10),
                 ),
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded),
+              ],
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                // Handle for Portrait
+                if (!isLandscape)
+                  Center(
+                    child: Container(
+                      margin: const EdgeInsets.only(top: 12, bottom: 8),
+                      width: 48,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: isDark ? Colors.white24 : Colors.grey[300],
+                        borderRadius: BorderRadius.circular(2.5),
+                      ),
+                    ),
+                  ),
+
+                Expanded(
+                  child: isLandscape
+                      ? _buildLandscapeLayout(context, isDark)
+                      : _buildPortraitLayout(context, isDark),
                 ),
               ],
             ),
           ),
-          Gap(isLandscape ? 8 : 16),
-          // Search field
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: headerPadding),
-            child: SizedBox(
-              height: searchHeight,
-              child: TextField(
-                controller: _searchController,
-                decoration: InputDecoration(
-                  hintText: 'search_surah'.tr(),
-                  prefixIcon: Icon(
-                    Icons.search_rounded,
-                    color: isDark ? Colors.white54 : Colors.black45,
-                    size: isLandscape ? 20 : 24,
-                  ),
-                  suffixIcon: _searchController.text.isNotEmpty
-                      ? IconButton(
-                          onPressed: () {
-                            _searchController.clear();
-                          },
-                          icon: Icon(
-                            Icons.clear_rounded,
-                            color: isDark ? Colors.white54 : Colors.black45,
-                            size: isLandscape ? 18 : 20,
-                          ),
-                        )
-                      : null,
-                  filled: true,
-                  fillColor: isDark
-                      ? Colors.white.withValues(alpha: 0.05)
-                      : Colors.black.withValues(alpha: 0.03),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: BorderSide.none,
-                  ),
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: isLandscape ? 10 : 14,
+        );
+      },
+    );
+  }
+
+  // ===========================================================================
+  // 📱 PORTRAIT LAYOUT
+  // ===========================================================================
+  Widget _buildPortraitLayout(BuildContext context, bool isDark) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildHeader(context, isDark, isCompact: false),
+              const SizedBox(height: 24),
+              _buildSearchBar(isDark),
+            ],
+          ),
+        ),
+        Expanded(
+          child: _filteredSurahs.isEmpty
+              ? _buildEmptyState(isDark)
+              : ListView.separated(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  itemCount: _filteredSurahs.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) => _buildPortraitSurahCard(
+                    context,
+                    _filteredSurahs[index],
+                    isDark,
                   ),
                 ),
-                style: TextStyle(
-                  color: isDark ? Colors.white : Colors.black87,
-                  fontSize: isLandscape ? 14 : 16,
-                ),
+        ),
+      ],
+    );
+  }
+
+  // ===========================================================================
+  // 💻 LANDSCAPE LAYOUT
+  // ===========================================================================
+  Widget _buildLandscapeLayout(BuildContext context, bool isDark) {
+    return Row(
+      children: [
+        // Sidebar
+        Container(
+          width: 320,
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: isDark
+                ? Colors.black.withValues(alpha: 0.2)
+                : Colors.grey[50],
+            border: Border(
+              right: BorderSide(
+                color: isDark ? Colors.white10 : Colors.grey[200]!,
               ),
             ),
           ),
-          Gap(isLandscape ? 8 : 16),
-          Expanded(
-            child: _filteredSurahs.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeader(context, isDark, isCompact: true),
+              const Spacer(),
+              _buildSearchBar(isDark),
+              const SizedBox(height: 24),
+              _buildStats(isDark),
+              const SizedBox(height: 24),
+              // THEME & LOCALE TOGGLES
+              _buildLandscapeToggles(context, isDark),
+              const Spacer(),
+            ],
+          ),
+        ),
+        // Grid Content
+        Expanded(
+          child: _filteredSurahs.isEmpty
+              ? _buildEmptyState(isDark)
+              : GridView.builder(
+                  padding: const EdgeInsets.all(24),
+                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 260,
+                    childAspectRatio: 2.5,
+                    crossAxisSpacing: 16,
+                    mainAxisSpacing: 16,
+                  ),
+                  itemCount: _filteredSurahs.length,
+                  itemBuilder: (context, index) => _buildLandscapeSurahCard(
+                    context,
+                    _filteredSurahs[index],
+                    isDark,
+                  ),
+                ),
+        ),
+      ],
+    );
+  }
+
+  // ===========================================================================
+  // 🧩 COMPONENTS
+  // ===========================================================================
+
+  Widget _buildLandscapeToggles(BuildContext context, bool isDark) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: isDark ? Colors.white10 : Colors.grey[200]!),
+        boxShadow: isDark
+            ? []
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.02),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          // Theme Toggle
+          BlocBuilder<ThemeCubit, ThemeMode>(
+            builder: (context, state) {
+              final isDarkMode = state == ThemeMode.dark;
+              return Tooltip(
+                message: 'Toggle Theme',
+                child: InkWell(
+                  onTap: () => context.read<ThemeCubit>().toggleTheme(),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isDarkMode
+                          ? const Color(0xFF0F172A)
+                          : Colors.amber.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: isDarkMode
+                            ? Colors.white10
+                            : Colors.amber.withValues(alpha: 0.2),
+                      ),
+                    ),
+                    child: Row(
                       children: [
                         Icon(
-                          Icons.search_off_rounded,
-                          size: isLandscape ? 48 : 64,
-                          color: isDark ? Colors.white24 : Colors.black26,
+                          isDarkMode
+                              ? Icons.dark_mode_rounded
+                              : Icons.light_mode_rounded,
+                          size: 20,
+                          color: isDarkMode
+                              ? Colors.blue[200]
+                              : Colors.amber[700],
                         ),
-                        Gap(isLandscape ? 8 : 16),
+                        const SizedBox(width: 8),
                         Text(
-                          'search_no_results'.tr(),
+                          isDarkMode ? "Dark" : "Light",
                           style: TextStyle(
-                            fontSize: isLandscape ? 14 : 16,
-                            color: isDark ? Colors.white54 : Colors.black54,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: isDarkMode
+                                ? Colors.blue[200]
+                                : Colors.amber[800],
                           ),
                         ),
                       ],
                     ),
-                  )
-                : GridView.builder(
-                    padding: EdgeInsets.all(headerPadding),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: gridColumns,
-                      crossAxisSpacing: isLandscape ? 12 : 16,
-                      mainAxisSpacing: isLandscape ? 12 : 16,
-                      childAspectRatio: childAspectRatio,
-                    ),
-                    itemCount: _filteredSurahs.length,
-                    itemBuilder: (context, index) {
-                      final item = _filteredSurahs[index];
-                      return _buildSurahCard(
-                        context,
-                        item,
-                        isDark,
-                        isLandscape,
-                      );
-                    },
                   ),
+                ),
+              );
+            },
+          ),
+
+          Container(
+            width: 1,
+            height: 24,
+            color: isDark ? Colors.white24 : Colors.grey[300],
+          ),
+
+          // Language Toggle
+          BlocBuilder<LocaleCubit, Locale>(
+            builder: (context, locale) {
+              final isArabic = locale.languageCode == 'ar';
+              return Tooltip(
+                message: 'Switch Language',
+                child: InkWell(
+                  onTap: () =>
+                      context.read<LocaleCubit>().toggleLocale(context),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF059669).withValues(alpha: 0.15)
+                          : const Color(0xFF059669).withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: const Color(0xFF059669).withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.language_rounded,
+                          size: 20,
+                          color: Color(0xFF059669),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          isArabic ? "عربي" : "ENG",
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF059669),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
         ],
       ),
     );
   }
 
-  Widget _buildSurahCard(
+  Widget _buildHeader(
     BuildContext context,
-    GroupedSurahTafsir item,
-    bool isDark,
-    bool isLandscape,
-  ) {
-    // Compact sizes for landscape
-    final borderRadius = isLandscape ? 16.0 : 24.0;
-    final padding = isLandscape ? 12.0 : 16.0;
-    final arabicFontSize = isLandscape ? 16.0 : 20.0;
-    final englishFontSize = isLandscape ? 12.0 : 14.0;
-    final badgeFontSize = isLandscape ? 9.0 : 10.0;
-
-    return GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => TafsirAudioListPage(groupedSurah: item),
-          ),
-        );
-      },
-      child: Container(
-        decoration: BoxDecoration(
-          color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
-          borderRadius: BorderRadius.circular(borderRadius),
-          border: Border.all(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.1)
-                : Colors.black.withValues(alpha: 0.05),
-          ),
-          boxShadow: isDark
-              ? []
-              : [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.03),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-        ),
-        padding: EdgeInsets.all(padding),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              item.suraNameArabic,
-              style: TextStyle(
-                fontFamily: 'Amiri',
-                fontSize: arabicFontSize,
-                fontWeight: FontWeight.bold,
-                color: const Color(0xFF059669),
-              ),
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            Gap(isLandscape ? 2 : 4),
-            Text(
-              item.suraName,
-              style: TextStyle(
-                fontSize: englishFontSize,
-                fontWeight: FontWeight.w500,
-                color: isDark
-                    ? Colors.white70
-                    : Colors.black.withValues(alpha: 0.8),
-              ),
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            Gap(isLandscape ? 4 : 8),
-            Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: isLandscape ? 8 : 10,
-                vertical: isLandscape ? 3 : 4,
-              ),
-              decoration: BoxDecoration(
-                color: const Color(0xFF059669).withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                'tafsir_audios_count'.tr(args: [item.count.toString()]),
+    bool isDark, {
+    required bool isCompact,
+  }) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'tafsir_select_surah'.tr(),
                 style: TextStyle(
-                  fontSize: badgeFontSize,
-                  fontWeight: FontWeight.bold,
-                  color: const Color(0xFF059669),
+                  fontSize: isCompact ? 22 : 26,
+                  fontWeight: FontWeight.w800,
+                  color: isDark ? Colors.white : const Color(0xFF1F2937),
+                  letterSpacing: -0.5,
+                  fontFamily: context.locale.languageCode == 'ar'
+                      ? 'IBM Plex Sans Arabic'
+                      : null,
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF059669).withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: const Color(0xFF059669).withValues(alpha: 0.2),
+                  ),
+                ),
+                child: Text(
+                  widget.collection.name,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xFF059669),
+                    fontWeight: FontWeight.w600,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
         ),
+        IconButton(
+          onPressed: () => Navigator.pop(context),
+          style: IconButton.styleFrom(
+            backgroundColor: isDark ? Colors.white10 : Colors.grey[200],
+            shape: const CircleBorder(),
+            padding: const EdgeInsets.all(8),
+          ),
+          icon: Icon(
+            Icons.close_rounded,
+            size: 20,
+            color: isDark ? Colors.white70 : Colors.black54,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSearchBar(bool isDark) {
+    return Container(
+      height: 52,
+      decoration: BoxDecoration(
+        color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: isDark ? Colors.white10 : Colors.grey[200]!),
+        boxShadow: isDark
+            ? []
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.03),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+      ),
+      child: TextField(
+        controller: _searchController,
+        style: TextStyle(
+          color: isDark ? Colors.white : Colors.black,
+          fontWeight: FontWeight.w500,
+        ),
+        decoration: InputDecoration(
+          hintText: 'search_surah'.tr(),
+          hintStyle: TextStyle(color: isDark ? Colors.white38 : Colors.black38),
+          prefixIcon: Icon(
+            Icons.search_rounded,
+            color: isDark ? Colors.white38 : Colors.black38,
+            size: 22,
+          ),
+          suffixIcon: _searchController.text.isNotEmpty
+              ? IconButton(
+                  icon: Icon(
+                    Icons.clear_rounded,
+                    size: 18,
+                    color: isDark ? Colors.white38 : Colors.black38,
+                  ),
+                  onPressed: () => _searchController.clear(),
+                )
+              : null,
+          border: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 20,
+            vertical: 14,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStats(bool isDark) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey[100],
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.library_books_rounded,
+              size: 20,
+              color: Color(0xFF059669),
+            ),
+          ),
+          const SizedBox(width: 16),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${_filteredSurahs.length}',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : Colors.black87,
+                ),
+              ),
+              Text(
+                'common_surahs'.tr(),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: isDark ? Colors.white54 : Colors.black54,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyState(bool isDark) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.search_off_rounded,
+            size: 64,
+            color: isDark ? Colors.white10 : Colors.black12,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'search_no_results'.tr(),
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+              color: isDark ? Colors.white38 : Colors.black38,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPortraitSurahCard(
+    BuildContext context,
+    GroupedSurahTafsir surah,
+    bool isDark,
+  ) {
+    return Container(
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: isDark
+            ? []
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.03),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.05)
+              : Colors.transparent,
+        ),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => _navigateToAudioList(context, surah),
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? const Color(0xFF059669).withValues(alpha: 0.15)
+                        : const Color(0xFF059669).withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Center(
+                    child: Text(
+                      surah.suraId.toString(),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF059669),
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        surah.suraName,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: isDark
+                              ? Colors.white
+                              : const Color(0xFF1F2937),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.audiotrack_rounded,
+                            size: 14,
+                            color: isDark ? Colors.white38 : Colors.black38,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            'tafsir_audios_count'.tr(
+                              args: [surah.count.toString()],
+                            ),
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: isDark ? Colors.white54 : Colors.black54,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Text(
+                  surah.suraNameArabic,
+                  style: TextStyle(
+                    fontFamily: 'Amiri',
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: isDark
+                        ? const Color(0xFF059669).withValues(alpha: 0.8)
+                        : const Color(0xFF059669),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLandscapeSurahCard(
+    BuildContext context,
+    GroupedSurahTafsir surah,
+    bool isDark,
+  ) {
+    return Container(
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: isDark
+            ? []
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => _navigateToAudioList(context, surah),
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF059669).withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Center(
+                    child: Text(
+                      surah.suraId.toString(),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF059669),
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        surah.suraName,
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                          color: isDark
+                              ? Colors.white
+                              : const Color(0xFF1F2937),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        surah.suraNameArabic,
+                        style: TextStyle(
+                          fontFamily: 'Amiri',
+                          fontSize: 12,
+                          color: isDark ? Colors.white54 : Colors.black54,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _navigateToAudioList(BuildContext context, GroupedSurahTafsir surah) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => TafsirAudioListPage(groupedSurah: surah),
       ),
     );
   }

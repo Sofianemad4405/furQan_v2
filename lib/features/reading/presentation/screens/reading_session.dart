@@ -46,7 +46,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
   bool _surahWasChanged = false; // Track if surah was changed
   final Set<int> _readVerseIndices = {};
   int _lastReportedSeconds = 0;
-  int _sessionHassanat = 0;
+
   int _sessionAyahs = 0;
   bool _surahCompleted = false;
   StreamSubscription<PlayerState>? _playerStateSubscription;
@@ -151,7 +151,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     setState(() {
       _seconds = 0;
       _lastReportedSeconds = 0;
-      _sessionHassanat = 0;
+
       _sessionAyahs = 0;
       _surahCompleted = false;
       _readVerseIndices.clear();
@@ -187,9 +187,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
       // Calculate hassanat based on Arabic letters only
       // The RPC will calculate: letters_count * 10
       final lettersCount = countArabicLetters(verse.text);
-      final hassanat = lettersCount;
 
-      _sessionHassanat += hassanat;
       _sessionAyahs += 1;
 
       // Report ayah read - RPC will update BOTH tables with hassanat
@@ -490,46 +488,83 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                       left: 8,
                                       top: 16,
                                     ),
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        _statChip(
-                                          Icons.timer_outlined,
-                                          _localizeNumber(
-                                            _formattedTime,
-                                            context,
+                                    child: SingleChildScrollView(
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          _statChip(
+                                            Icons.timer_outlined,
+                                            _localizeNumber(
+                                              _formattedTime,
+                                              context,
+                                            ),
+                                            'reading_stat_time'.tr(),
+                                            isDark,
+                                            responsive,
+                                            isLandscape: isLandscape,
+                                            useExpanded: false,
                                           ),
-                                          'reading_stat_time'.tr(),
-                                          isDark,
-                                          responsive,
-                                          isLandscape: isLandscape,
-                                        ),
-                                        const SizedBox(height: 16),
-                                        _statChip(
-                                          Icons.menu_book_rounded,
-                                          _localizeNumber(
-                                            "$_sessionAyahs",
-                                            context,
+                                          const SizedBox(height: 16),
+                                          _statChip(
+                                            Icons.menu_book_rounded,
+                                            _localizeNumber(
+                                              "$_sessionAyahs",
+                                              context,
+                                            ),
+                                            'reading_stat_ayahs'.tr(),
+                                            isDark,
+                                            responsive,
+                                            isLandscape: isLandscape,
+                                            useExpanded: false,
                                           ),
-                                          'reading_stat_ayahs'.tr(),
-                                          isDark,
-                                          responsive,
-                                          isLandscape: isLandscape,
-                                        ),
-                                        const SizedBox(height: 16),
-                                        _statChip(
-                                          Icons.star_border_rounded,
-                                          _localizeNumber(
-                                            "$_sessionHassanat",
-                                            context,
+                                          const SizedBox(height: 16),
+                                          Builder(
+                                            builder: (context) {
+                                              final progress =
+                                                  (currentVerseIndex + 1) /
+                                                  surah.verses.length;
+                                              final isArabic =
+                                                  context.locale.languageCode ==
+                                                  'ar';
+                                              String message;
+                                              if (progress >= 1.0) {
+                                                message = isArabic
+                                                    ? "أتممت السورة"
+                                                    : "Completed";
+                                              } else if (progress >= 0.8) {
+                                                message = isArabic
+                                                    ? "انت على وشك الانتهاء"
+                                                    : "Almost Done";
+                                              } else if (progress >= 0.5) {
+                                                message = isArabic
+                                                    ? "انتصفت السورة"
+                                                    : "Halfway There";
+                                              } else if (progress >= 0.2) {
+                                                message = isArabic
+                                                    ? "استمر في القراءة"
+                                                    : "Keep Going";
+                                              } else {
+                                                message = isArabic
+                                                    ? "بداية موفقة"
+                                                    : "Good Start";
+                                              }
+
+                                              return _statChip(
+                                                Icons.trending_up_rounded,
+                                                "${(progress * 100).toInt()}%",
+                                                message,
+                                                isDark,
+                                                responsive,
+                                                isLandscape: isLandscape,
+                                                useExpanded: false,
+                                              );
+                                            },
                                           ),
-                                          'reading_stat_hasanat'.tr(),
-                                          isDark,
-                                          responsive,
-                                          isLandscape: isLandscape,
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -568,16 +603,46 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                           isLandscape: isLandscape,
                                         ),
                                         SizedBox(width: responsive.sp(10)),
-                                        _statChip(
-                                          Icons.star_border_rounded,
-                                          _localizeNumber(
-                                            "$_sessionHassanat",
-                                            context,
-                                          ),
-                                          'reading_stat_hasanat'.tr(),
-                                          isDark,
-                                          responsive,
-                                          isLandscape: isLandscape,
+                                        Builder(
+                                          builder: (context) {
+                                            final progress =
+                                                (currentVerseIndex + 1) /
+                                                surah.verses.length;
+                                            final isArabic =
+                                                context.locale.languageCode ==
+                                                'ar';
+                                            String message;
+                                            if (progress >= 1.0) {
+                                              message = isArabic
+                                                  ? "أتممت السورة"
+                                                  : "Completed";
+                                            } else if (progress >= 0.8) {
+                                              message = isArabic
+                                                  ? "انت على وشك الانتهاء"
+                                                  : "Almost Done";
+                                            } else if (progress >= 0.5) {
+                                              message = isArabic
+                                                  ? "انتصفت السورة"
+                                                  : "Halfway There";
+                                            } else if (progress >= 0.2) {
+                                              message = isArabic
+                                                  ? "استمر في القراءة"
+                                                  : "Keep Going";
+                                            } else {
+                                              message = isArabic
+                                                  ? "بداية موفقة"
+                                                  : "Good Start";
+                                            }
+
+                                            return _statChip(
+                                              Icons.trending_up_rounded,
+                                              "${(progress * 100).toInt()}%",
+                                              message,
+                                              isDark,
+                                              responsive,
+                                              isLandscape: isLandscape,
+                                            );
+                                          },
                                         ),
                                       ],
                                     ),
@@ -730,6 +795,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     bool isDark,
     Responsive responsive, {
     bool isLandscape = false,
+    bool useExpanded = true,
   }) {
     // Fixed smaller values in landscape
     final verticalPadding = isLandscape ? 6.0 : responsive.sp(12);
@@ -739,24 +805,26 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     final labelFontSize = isLandscape ? 8.0 : responsive.fontSize(10);
     final spacing = isLandscape ? 2.0 : responsive.sp(4);
 
-    return Expanded(
-      child: Container(
-        padding: EdgeInsets.symmetric(vertical: verticalPadding),
-        decoration: BoxDecoration(
-          color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
-          borderRadius: BorderRadius.circular(borderRadius),
-          border: Border.all(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.05)
-                : Colors.grey.withValues(alpha: 0.2),
-          ),
+    final child = Container(
+      width: useExpanded ? null : double.infinity,
+      padding: EdgeInsets.symmetric(vertical: verticalPadding),
+      decoration: BoxDecoration(
+        color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
+        borderRadius: BorderRadius.circular(borderRadius),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.05)
+              : Colors.grey.withValues(alpha: 0.2),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: iconSize, color: const Color(0xFF059669)),
-            SizedBox(height: spacing),
-            Text(
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: iconSize, color: const Color(0xFF059669)),
+          SizedBox(height: spacing),
+          Flexible(
+            child: Text(
               val,
               style: TextStyle(
                 fontWeight: FontWeight.bold,
@@ -766,7 +834,9 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            Text(
+          ),
+          Flexible(
+            child: Text(
               label,
               style: TextStyle(
                 fontSize: labelFontSize,
@@ -775,10 +845,15 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
+
+    if (useExpanded) {
+      return Expanded(child: child);
+    }
+    return child;
   }
 
   Widget _circleBtn(
@@ -811,159 +886,210 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
   void _showPreferencesSheet(BuildContext context, bool isDark) {
     final prefs = sl<Prefs>();
     final responsive = Responsive(context);
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
+
+    // Fixed sizes for landscape to prevent scaling up
+    final double padding = isLandscape ? 24.0 : responsive.sp(24);
+    final double titleSize = isLandscape ? 18.0 : responsive.fontSize(20);
+    final double iconContainerSize = isLandscape ? 40.0 : responsive.sp(40);
+    final double iconSize = isLandscape ? 20.0 : responsive.iconSize(20);
+    final double fontSizeMain = isLandscape ? 14.0 : responsive.fontSize(14);
+    final double fontSizeSub = isLandscape ? 12.0 : responsive.fontSize(12);
+
     showModalBottomSheet(
       context: context,
       backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      isScrollControlled: true,
       builder: (sheetContext) {
         return Align(
           alignment: Alignment.bottomCenter,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 600),
+            constraints: BoxConstraints(
+              // Constrain width in landscape so it looks like a centered panel
+              maxWidth: isLandscape ? 600 : double.infinity,
+              maxHeight: MediaQuery.of(context).size.height * 0.85,
+            ),
             child: StatefulBuilder(
               builder: (sheetContext, setSheetState) {
-                return SingleChildScrollView(
-                  // Added ScrollView to prevent overflow
-                  child: Container(
-                    padding: EdgeInsets.all(responsive.sp(24)),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'common_settings'.tr(),
-                          style: TextStyle(
-                            fontSize: responsive.fontSize(20),
-                            fontWeight: FontWeight.bold,
-                            color: isDark ? Colors.white : Colors.black,
+                // 1. Reciter Card Component
+                final reciterWidget = BlocBuilder<ReadingCubit, ReadingState>(
+                  builder: (context, state) {
+                    final currentReciter = state.currentReciter;
+                    final isArabic = context.locale.languageCode == 'ar';
+                    return GestureDetector(
+                      onTap: () {
+                        Navigator.pop(sheetContext);
+                        _showReciterSelectionSheet(context, isDark);
+                      },
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: isLandscape ? 16 : responsive.sp(16),
+                          vertical: isLandscape ? 12 : responsive.sp(12),
+                        ),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.05)
+                              : Colors.grey.shade100,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: isDark
+                                ? Colors.white.withValues(alpha: 0.05)
+                                : Colors.transparent,
                           ),
                         ),
-                        SizedBox(height: responsive.sp(24)),
-                        // Reciter Selection Button
-                        BlocBuilder<ReadingCubit, ReadingState>(
-                          builder: (context, state) {
-                            final currentReciter = state.currentReciter;
-                            final isArabic =
-                                context.locale.languageCode == 'ar';
-                            return GestureDetector(
-                              onTap: () {
-                                Navigator.pop(sheetContext);
-                                _showReciterSelectionSheet(context, isDark);
-                              },
-                              child: Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: responsive.sp(16),
-                                  vertical: responsive.sp(12),
-                                ),
-                                decoration: BoxDecoration(
-                                  color: isDark
-                                      ? Colors.white.withValues(alpha: 0.05)
-                                      : Colors.grey.shade100,
-                                  borderRadius: BorderRadius.circular(
-                                    responsive.radius(12),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: iconContainerSize,
+                              height: iconContainerSize,
+                              decoration: BoxDecoration(
+                                color: const Color(
+                                  0xFF059669,
+                                ).withValues(alpha: 0.2),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.headphones_rounded,
+                                color: const Color(0xFF059669),
+                                size: iconSize,
+                              ),
+                            ),
+                            SizedBox(
+                              width: isLandscape ? 16 : responsive.sp(16),
+                            ),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    'reading_select_reciter'.tr(),
+                                    style: TextStyle(
+                                      color: isDark
+                                          ? Colors.white
+                                          : Colors.black,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: fontSizeMain,
+                                    ),
                                   ),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      width: responsive.sp(40),
-                                      height: responsive.sp(40),
-                                      decoration: BoxDecoration(
-                                        color: const Color(
-                                          0xFF059669,
-                                        ).withValues(alpha: 0.2),
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Icon(
-                                        Icons.headphones_rounded,
-                                        color: const Color(0xFF059669),
-                                        size: responsive.iconSize(20),
-                                      ),
-                                    ),
-                                    SizedBox(width: responsive.sp(16)),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            'reading_select_reciter'.tr(),
-                                            style: TextStyle(
-                                              color: isDark
-                                                  ? Colors.white
-                                                  : Colors.black,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: responsive.fontSize(14),
-                                            ),
-                                          ),
-                                          SizedBox(height: responsive.sp(2)),
-                                          Text(
-                                            isArabic
-                                                ? (currentReciter?.nameAr ??
-                                                      'Unknown')
-                                                : (currentReciter?.nameEn ??
-                                                      'Unknown'),
-                                            style: TextStyle(
-                                              fontSize: responsive.fontSize(12),
-                                              color: isDark
-                                                  ? Colors.white54
-                                                  : Colors.black54,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    Icon(
-                                      Icons.arrow_forward_ios_rounded,
-                                      size: responsive.iconSize(16),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    isArabic
+                                        ? (currentReciter?.nameAr ?? 'Unknown')
+                                        : (currentReciter?.nameEn ?? 'Unknown'),
+                                    style: TextStyle(
+                                      fontSize: fontSizeSub,
                                       color: isDark
                                           ? Colors.white54
                                           : Colors.black54,
                                     ),
-                                  ],
-                                ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
                               ),
-                            );
-                          },
+                            ),
+                            Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              size: isLandscape ? 16 : responsive.iconSize(16),
+                              color: isDark ? Colors.white54 : Colors.black54,
+                            ),
+                          ],
                         ),
-                        SizedBox(height: responsive.sp(16)),
-                        _buildPreferenceSwitch(
-                          icon: Icons.translate_rounded,
-                          title: 'settings_show_translation'.tr(),
-                          value: prefs.showTranslation,
-                          isDark: isDark,
-                          responsive: responsive,
-                          onChanged: (val) {
-                            setSheetState(() {
-                              prefs.saveShowTranslation(val);
-                            });
-                            // Sync with SettingsCubit
-                            context.read<SettingsCubit>().updatePreferences(
-                              showTranslation: val,
-                            );
-                            setState(
-                              () {},
-                            ); // Rebuild screen to update AyahCards
-                          },
+                      ),
+                    );
+                  },
+                );
+
+                // 2. Switches List Component
+                final switchesList = [
+                  _buildPreferenceSwitch(
+                    icon: Icons.translate_rounded,
+                    title: 'settings_show_translation'.tr(),
+                    value: prefs.showTranslation,
+                    isDark: isDark,
+                    responsive: responsive,
+                    onChanged: (val) {
+                      setSheetState(() => prefs.saveShowTranslation(val));
+                      context.read<SettingsCubit>().updatePreferences(
+                        showTranslation: val,
+                      );
+                      setState(() {});
+                    },
+                  ),
+                  SizedBox(height: isLandscape ? 12 : responsive.sp(16)),
+                  _buildPreferenceSwitch(
+                    icon: Icons.skip_next_rounded,
+                    title: 'settings_auto_play'.tr(),
+                    value: prefs.autoPlay,
+                    isDark: isDark,
+                    responsive: responsive,
+                    onChanged: (val) {
+                      setSheetState(() => prefs.saveAutoPlay(val));
+                      context.read<SettingsCubit>().updatePreferences(
+                        autoPlay: val,
+                      );
+                    },
+                  ),
+                ];
+
+                return SingleChildScrollView(
+                  child: Container(
+                    padding: EdgeInsets.fromLTRB(
+                      padding,
+                      padding,
+                      padding,
+                      padding + 20,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Drag Handle
+                        Center(
+                          child: Container(
+                            width: 40,
+                            height: 4,
+                            margin: const EdgeInsets.only(bottom: 20),
+                            decoration: BoxDecoration(
+                              color: isDark ? Colors.white24 : Colors.grey[300],
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
                         ),
-                        SizedBox(height: responsive.sp(16)),
-                        _buildPreferenceSwitch(
-                          icon: Icons.skip_next_rounded,
-                          title: 'settings_auto_play'.tr(),
-                          value: prefs.autoPlay,
-                          isDark: isDark,
-                          responsive: responsive,
-                          onChanged: (val) {
-                            setSheetState(() {
-                              prefs.saveAutoPlay(val);
-                            });
-                            // Sync with SettingsCubit
-                            context.read<SettingsCubit>().updatePreferences(
-                              autoPlay: val,
-                            );
-                          },
+                        Text(
+                          'common_settings'.tr(),
+                          style: TextStyle(
+                            fontSize: titleSize,
+                            fontWeight: FontWeight.bold,
+                            color: isDark ? Colors.white : Colors.black,
+                          ),
                         ),
-                        SizedBox(height: responsive.sp(24)),
+                        SizedBox(height: isLandscape ? 16 : responsive.sp(24)),
+
+                        if (isLandscape)
+                          // LANDSCAPE: Side-by-side layout
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(child: reciterWidget),
+                              const SizedBox(width: 16),
+                              Expanded(child: Column(children: switchesList)),
+                            ],
+                          )
+                        else
+                          // PORTRAIT: Vertical Stack
+                          Column(
+                            children: [
+                              reciterWidget,
+                              SizedBox(height: responsive.sp(16)),
+                              ...switchesList,
+                            ],
+                          ),
                       ],
                     ),
                   ),
@@ -980,201 +1106,242 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     const reciters = RecitationLocalDataSource.availableReciters;
     final isArabic = context.locale.languageCode == 'ar';
     final responsive = Responsive(context);
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
+
+    // Fixed sizes for landscape to prevent scaling up
+    final double padding = isLandscape ? 24.0 : responsive.sp(16);
+    final double titleSize = isLandscape ? 20.0 : responsive.fontSize(20);
+    final double avatarSize = isLandscape ? 48.0 : responsive.sp(50);
+    final double fontSizeName = isLandscape ? 16.0 : responsive.fontSize(16);
+    final double fontSizeStyle = isLandscape ? 12.0 : responsive.fontSize(12);
 
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (sheetContext) {
-        return ClipRRect(
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(responsive.radius(24)),
-          ),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-            child: Container(
-              height: MediaQuery.of(context).size.height * 0.7,
-              decoration: BoxDecoration(
-                color: isDark
-                    ? const Color(0xFF1E293B).withValues(alpha: 0.95)
-                    : Colors.white.withValues(alpha: 0.95),
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(responsive.radius(24)),
-                ),
+        return Align(
+          alignment: Alignment.bottomCenter,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: isLandscape ? 600 : double.infinity,
+              maxHeight: MediaQuery.of(context).size.height * 0.7,
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(responsive.radius(24)),
               ),
-              child: Column(
-                children: [
-                  // Handle
-                  Container(
-                    margin: EdgeInsets.only(top: responsive.sp(12)),
-                    width: responsive.sp(40),
-                    height: responsive.sp(4),
-                    decoration: BoxDecoration(
-                      color: Colors.grey.withValues(alpha: 0.3),
-                      borderRadius: BorderRadius.circular(responsive.radius(2)),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? const Color(0xFF1E293B).withValues(alpha: 0.95)
+                        : Colors.white.withValues(alpha: 0.95),
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(responsive.radius(24)),
                     ),
                   ),
-                  SizedBox(height: responsive.sp(16)),
-                  // Title
-                  Text(
-                    'reading_select_reciter'.tr(),
-                    style: TextStyle(
-                      fontSize: responsive.fontSize(20),
-                      fontWeight: FontWeight.bold,
-                      color: isDark ? Colors.white : Colors.black,
-                    ),
-                  ),
-                  SizedBox(height: responsive.sp(8)),
-                  Text(
-                    'reading_reciters_count'.tr(
-                      namedArgs: {'count': '${reciters.length}'},
-                    ),
-                    style: TextStyle(
-                      fontSize: responsive.fontSize(14),
-                      color: isDark ? Colors.white54 : Colors.black54,
-                    ),
-                  ),
-                  SizedBox(height: responsive.sp(16)),
-                  // Reciter list
-                  Expanded(
-                    child: BlocBuilder<ReadingCubit, ReadingState>(
-                      builder: (context, state) {
-                        return ListView.builder(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: responsive.sp(16),
+                  child: Column(
+                    children: [
+                      // Handle
+                      Container(
+                        margin: EdgeInsets.only(
+                          top: isLandscape ? 12 : responsive.sp(12),
+                        ),
+                        width: isLandscape ? 40 : responsive.sp(40),
+                        height: isLandscape ? 4 : responsive.sp(4),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.withValues(alpha: 0.3),
+                          borderRadius: BorderRadius.circular(
+                            responsive.radius(2),
                           ),
-                          itemCount: reciters.length,
-                          itemBuilder: (context, index) {
-                            final reciter = reciters[index];
-                            final isSelected =
-                                state.currentReciterId == reciter.id;
-
-                            return GestureDetector(
-                              onTap: () {
-                                context.read<ReadingCubit>().setReciter(
-                                  reciter.id,
-                                );
-                                // Stop current audio when changing reciter
-                                _player.stop();
-                                setState(() {});
-                                Navigator.pop(sheetContext);
-                              },
-                              child: Container(
-                                margin: EdgeInsets.only(
-                                  bottom: responsive.sp(8),
-                                ),
-                                padding: EdgeInsets.all(responsive.sp(12)),
-                                decoration: BoxDecoration(
-                                  color: isSelected
-                                      ? const Color(
-                                          0xFF059669,
-                                        ).withValues(alpha: 0.15)
-                                      : (isDark
-                                            ? Colors.white.withValues(
-                                                alpha: 0.05,
-                                              )
-                                            : Colors.grey.shade100),
-                                  borderRadius: BorderRadius.circular(
-                                    responsive.radius(12),
-                                  ),
-                                  border: isSelected
-                                      ? Border.all(
-                                          color: const Color(0xFF059669),
-                                          width: 1.5,
-                                        )
-                                      : null,
-                                ),
-                                child: Row(
-                                  children: [
-                                    // Avatar
-                                    Container(
-                                      width: responsive.sp(50),
-                                      height: responsive.sp(50),
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: _getAvatarColor(index),
-                                        border: Border.all(
-                                          color: isSelected
-                                              ? const Color(0xFF059669)
-                                              : Colors.grey.withValues(
-                                                  alpha: 0.3,
-                                                ),
-                                          width: 2,
-                                        ),
-                                      ),
-                                      child: Center(
-                                        child: Text(
-                                          isArabic
-                                              ? reciter.nameAr.substring(0, 1)
-                                              : reciter.nameEn.substring(0, 1),
-                                          style: TextStyle(
-                                            fontSize: responsive.fontSize(20),
-                                            fontWeight: FontWeight.bold,
-                                            color: isDark
-                                                ? Colors.white
-                                                : Colors.black87,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(width: responsive.sp(16)),
-                                    // Name and style
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            isArabic
-                                                ? reciter.nameAr
-                                                : reciter.nameEn,
-                                            style: TextStyle(
-                                              fontSize: responsive.fontSize(16),
-                                              fontWeight: FontWeight.w600,
-                                              color: isDark
-                                                  ? Colors.white
-                                                  : Colors.black,
-                                            ),
-                                          ),
-                                          SizedBox(height: responsive.sp(2)),
-                                          Text(
-                                            reciter.style,
-                                            style: TextStyle(
-                                              fontSize: responsive.fontSize(12),
-                                              color: isDark
-                                                  ? Colors.white54
-                                                  : Colors.black54,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    // Checkmark
-                                    if (isSelected)
-                                      Container(
-                                        padding: EdgeInsets.all(
-                                          responsive.sp(4),
-                                        ),
-                                        decoration: const BoxDecoration(
-                                          color: Color(0xFF059669),
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: Icon(
-                                          Icons.check,
-                                          color: Colors.white,
-                                          size: responsive.iconSize(16),
-                                        ),
-                                      ),
-                                  ],
-                                ),
+                        ),
+                      ),
+                      SizedBox(height: isLandscape ? 16 : responsive.sp(16)),
+                      // Title
+                      Text(
+                        'reading_select_reciter'.tr(),
+                        style: TextStyle(
+                          fontSize: titleSize,
+                          fontWeight: FontWeight.bold,
+                          color: isDark ? Colors.white : Colors.black,
+                        ),
+                      ),
+                      SizedBox(height: isLandscape ? 8 : responsive.sp(8)),
+                      Text(
+                        'reading_reciters_count'.tr(
+                          namedArgs: {'count': '${reciters.length}'},
+                        ),
+                        style: TextStyle(
+                          fontSize: isLandscape ? 14 : responsive.fontSize(14),
+                          color: isDark ? Colors.white54 : Colors.black54,
+                        ),
+                      ),
+                      SizedBox(height: isLandscape ? 16 : responsive.sp(16)),
+                      // Reciter list
+                      Expanded(
+                        child: BlocBuilder<ReadingCubit, ReadingState>(
+                          builder: (context, state) {
+                            return ListView.builder(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: padding,
                               ),
+                              itemCount: reciters.length,
+                              itemBuilder: (context, index) {
+                                final reciter = reciters[index];
+                                final isSelected =
+                                    state.currentReciterId == reciter.id;
+
+                                return GestureDetector(
+                                  onTap: () {
+                                    context.read<ReadingCubit>().setReciter(
+                                      reciter.id,
+                                    );
+                                    // Stop current audio when changing reciter
+                                    _player.stop();
+                                    setState(() {});
+                                    Navigator.pop(sheetContext);
+                                  },
+                                  child: Container(
+                                    margin: EdgeInsets.only(
+                                      bottom: isLandscape
+                                          ? 8
+                                          : responsive.sp(8),
+                                    ),
+                                    padding: EdgeInsets.all(
+                                      isLandscape ? 12 : responsive.sp(12),
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: isSelected
+                                          ? const Color(
+                                              0xFF059669,
+                                            ).withValues(alpha: 0.15)
+                                          : (isDark
+                                                ? Colors.white.withValues(
+                                                    alpha: 0.05,
+                                                  )
+                                                : Colors.grey.shade100),
+                                      borderRadius: BorderRadius.circular(
+                                        responsive.radius(12),
+                                      ),
+                                      border: isSelected
+                                          ? Border.all(
+                                              color: const Color(0xFF059669),
+                                              width: 1.5,
+                                            )
+                                          : null,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        // Avatar
+                                        Container(
+                                          width: avatarSize,
+                                          height: avatarSize,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: _getAvatarColor(index),
+                                            border: Border.all(
+                                              color: isSelected
+                                                  ? const Color(0xFF059669)
+                                                  : Colors.grey.withValues(
+                                                      alpha: 0.3,
+                                                    ),
+                                              width: 2,
+                                            ),
+                                          ),
+                                          child: Center(
+                                            child: Text(
+                                              isArabic
+                                                  ? reciter.nameAr.substring(
+                                                      0,
+                                                      1,
+                                                    )
+                                                  : reciter.nameEn.substring(
+                                                      0,
+                                                      1,
+                                                    ),
+                                              style: TextStyle(
+                                                fontSize: isLandscape
+                                                    ? 20
+                                                    : responsive.fontSize(20),
+                                                fontWeight: FontWeight.bold,
+                                                color: isDark
+                                                    ? Colors.white
+                                                    : Colors.black87,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        SizedBox(
+                                          width: isLandscape
+                                              ? 16
+                                              : responsive.sp(16),
+                                        ),
+                                        // Name and style
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                isArabic
+                                                    ? reciter.nameAr
+                                                    : reciter.nameEn,
+                                                style: TextStyle(
+                                                  fontSize: fontSizeName,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: isDark
+                                                      ? Colors.white
+                                                      : Colors.black,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                reciter.style,
+                                                style: TextStyle(
+                                                  fontSize: fontSizeStyle,
+                                                  color: isDark
+                                                      ? Colors.white54
+                                                      : Colors.black54,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        // Checkmark
+                                        if (isSelected)
+                                          Container(
+                                            padding: EdgeInsets.all(
+                                              isLandscape
+                                                  ? 4
+                                                  : responsive.sp(4),
+                                            ),
+                                            decoration: const BoxDecoration(
+                                              color: Color(0xFF059669),
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: Icon(
+                                              Icons.check,
+                                              color: Colors.white,
+                                              size: isLandscape
+                                                  ? 16
+                                                  : responsive.iconSize(16),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
                             );
                           },
-                        );
-                      },
-                    ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           ),
