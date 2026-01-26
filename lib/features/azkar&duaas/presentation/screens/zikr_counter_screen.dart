@@ -518,7 +518,7 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
     bool isCompact = false,
   ]) {
     final padding = isCompact ? 12.0 : responsive.sp(24);
-    final fontSize = isCompact ? 16.0 : responsive.fontSize(24);
+    final fontSize = isCompact ? 20.0 : responsive.fontSize(24);
     final lineHeight = isCompact ? 1.6 : 2.0;
 
     return Container(

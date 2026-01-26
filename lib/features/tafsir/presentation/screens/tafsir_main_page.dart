@@ -134,7 +134,7 @@ class _TafsirMainPageState extends State<TafsirMainPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        collection.name,
+                        (collection.name as String).tr(),
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,

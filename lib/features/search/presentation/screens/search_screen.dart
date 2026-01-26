@@ -683,25 +683,27 @@ class _SearchScreenState extends State<SearchScreen> {
     final fontSize = isLandscape ? 12.0 : responsive.fontSize(16);
 
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            width: lottieSize,
-            height: lottieSize,
-            child: Lottie.asset('assets/lottie/Quran.json', repeat: true),
-          ),
-          SizedBox(height: spacing),
-          Text(
-            'search_searching'.tr(),
-            style: TextStyle(
-              fontSize: fontSize,
-              fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white70 : Colors.grey.shade700,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: lottieSize,
+              height: lottieSize,
+              child: Lottie.asset('assets/lottie/Quran.json', repeat: true),
             ),
-          ),
-        ],
+            SizedBox(height: spacing),
+            Text(
+              'search_searching'.tr(),
+              style: TextStyle(
+                fontSize: fontSize,
+                fontWeight: FontWeight.w600,
+                color: isDark ? Colors.white70 : Colors.grey.shade700,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

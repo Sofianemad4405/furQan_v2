@@ -37,7 +37,6 @@ import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_state.dart';
-import 'package:get/get_navigation/src/routes/default_route.dart';
 
 class SettingsScreen extends StatefulWidget {
   final VoidCallback toggleTheme;

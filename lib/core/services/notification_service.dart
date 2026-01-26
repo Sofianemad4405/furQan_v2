@@ -137,47 +137,109 @@ class NotificationService {
   }
 
   /// Set local timezone based on device's current offset
+  /// Set local timezone based on device's current offset
   void _setLocalTimezone() {
     try {
       final now = DateTime.now();
       final offset = now.timeZoneOffset;
 
-      // Find a timezone that matches the device's offset
-      // Priority: common timezones first
-      final possibleTimezones = [
-        'Africa/Cairo', // UTC+2/+3
-        'Asia/Riyadh', // UTC+3
-        'Asia/Dubai', // UTC+4
-        'Asia/Karachi', // UTC+5
-        'Asia/Kolkata', // UTC+5:30
-        'Asia/Jakarta', // UTC+7
-        'Asia/Kuala_Lumpur', // UTC+8
-        'Europe/London', // UTC+0/+1
-        'America/New_York', // UTC-5/-4
-        'America/Los_Angeles', // UTC-8/-7
-      ];
+      // try to get the timezone name from the device
+      // if not available, we will find a timezone with the same offset
+      // we can't get the exact location but we can get the correct time
 
-      for (final tzName in possibleTimezones) {
+      // Map of offsets (in hours) to a representative timezone
+      final Map<int, String> offsetTimezones = {
+        -12: 'Etc/GMT+12',
+        -11: 'Pacific/Midway',
+        -10: 'Pacific/Honolulu',
+        -9: 'America/Anchorage',
+        -8: 'America/Los_Angeles',
+        -7: 'America/Denver',
+        -6: 'America/Chicago',
+        -5: 'America/New_York',
+        -4: 'America/Halifax',
+        -3: 'America/Sao_Paulo',
+        -2: 'Atlantic/South_Georgia',
+        -1: 'Atlantic/Azores',
+        0: 'Europe/London',
+        1: 'Europe/Paris',
+        2: 'Africa/Cairo',
+        3: 'Asia/Riyadh',
+        4: 'Asia/Dubai',
+        5: 'Asia/Karachi',
+        6: 'Asia/Dhaka',
+        7: 'Asia/Bangkok',
+        8: 'Asia/Singapore',
+        9: 'Asia/Tokyo',
+        10: 'Australia/Sydney',
+        11: 'Pacific/Guadalcanal',
+        12: 'Pacific/Auckland',
+        13: 'Pacific/Apia',
+        14: 'Pacific/Kiritimati',
+      };
+
+      // Handle half-hour offsets (e.g. India, Iran) by approximate name check or manual list
+      // 3.5 -> Iran, 4.5 -> Afghanistan, 5.5 -> India, 5.75 -> Nepal, 6.5 -> Myanmar
+      // 9.5 -> Darwin, 3.5 -> Tehran (UTC+3:30 is 210 min)
+
+      final offsetHours = offset.inHours;
+      final offsetMinutes = offset.inMinutes.remainder(60).abs();
+
+      String? foundTimezone;
+
+      if (offsetMinutes == 30) {
+        if (offsetHours == 3)
+          foundTimezone = 'Asia/Tehran';
+        else if (offsetHours == 4)
+          foundTimezone = 'Asia/Kabul';
+        else if (offsetHours == 5)
+          foundTimezone = 'Asia/Kolkata';
+        else if (offsetHours == 6)
+          foundTimezone = 'Asia/Yangon';
+        else if (offsetHours == 9)
+          foundTimezone = 'Australia/Darwin';
+      } else if (offsetMinutes == 45) {
+        if (offsetHours == 5)
+          foundTimezone = 'Asia/Kathmandu';
+        else if (offsetHours == 8)
+          foundTimezone = 'Australia/Eucla';
+      } else {
+        foundTimezone = offsetTimezones[offsetHours];
+      }
+
+      // If we found a candidate, try to load it
+      if (foundTimezone != null) {
         try {
-          final location = tz.getLocation(tzName);
-          final tzNow = tz.TZDateTime.now(location);
-          if (tzNow.timeZoneOffset == offset) {
-            tz.setLocalLocation(location);
-            log('🌍 Timezone set to: $tzName (offset: $offset)');
-            return;
-          }
-        } catch (_) {
-          // Timezone not found, continue
+          final location = tz.getLocation(foundTimezone);
+          tz.setLocalLocation(location);
+          log(
+            '🌍 Timezone set to: $foundTimezone (offset: ${offset.inHours}h ${offsetMinutes}m)',
+          );
+          return;
+        } catch (e) {
+          log('⚠️ Could not load timezone $foundTimezone: $e');
         }
       }
 
-      // Fallback: use device offset to create a fixed offset timezone
-      // Default to UTC if no match found
-      log(
-        '⚠️ No matching timezone found for offset: $offset. Using device local time.',
-      );
+      // Fallback: Use the first location that matches the offset
+      final locations = tz.timeZoneDatabase.locations;
+      for (final loc in locations.values) {
+        if (loc.currentTimeZone.offset == offset.inMilliseconds) {
+          tz.setLocalLocation(loc);
+          log('🌍 Timezone set to fallback: ${loc.name}');
+          return;
+        }
+      }
+
+      // Final Fallback to UTC
+      tz.setLocalLocation(tz.getLocation('UTC'));
+      log('⚠️ No matching timezone found. Defaulting to UTC.');
     } catch (e) {
       log('❌ Error setting timezone: $e');
+      // Ensure we at least have UTC
+      try {
+        tz.setLocalLocation(tz.getLocation('UTC'));
+      } catch (_) {}
     }
   }
 

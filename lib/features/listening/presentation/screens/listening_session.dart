@@ -439,26 +439,26 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       if (!success) return false;
 
       // Load saved position for this surah
-      final prefs = await SharedPreferences.getInstance();
-      final positionKey = 'surah_${_currentSurahNumber}_position';
-      int? savedPosition;
-      try {
-        // Try to get as int first
-        savedPosition = prefs.getInt(positionKey);
-      } catch (e) {
-        // If it was saved as string, try to parse it
-        final stringValue = prefs.getString(positionKey);
-        if (stringValue != null) {
-          savedPosition = int.tryParse(stringValue);
-          // Fix the stored value for future
-          if (savedPosition != null) {
-            await prefs.setInt(positionKey, savedPosition);
-          }
-        }
-      }
-      if (savedPosition != null && savedPosition > 0) {
-        await _audioCubit.seek(Duration(seconds: savedPosition));
-      }
+      // final prefs = await SharedPreferences.getInstance();
+      // final positionKey = 'surah_${_currentSurahNumber}_position';
+      // int? savedPosition;
+      // try {
+      //   // Try to get as int first
+      //   savedPosition = prefs.getInt(positionKey);
+      // } catch (e) {
+      //   // If it was saved as string, try to parse it
+      //   final stringValue = prefs.getString(positionKey);
+      //   if (stringValue != null) {
+      //     savedPosition = int.tryParse(stringValue);
+      //     // Fix the stored value for future
+      //     if (savedPosition != null) {
+      //       await prefs.setInt(positionKey, savedPosition);
+      //     }
+      //   }
+      // }
+      // if (savedPosition != null && savedPosition > 0) {
+      //   await _audioCubit.seek(Duration(seconds: savedPosition));
+      // }
       return true;
     } catch (e) {
       debugPrint('❌ Failed to load audio: $e');
@@ -932,6 +932,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                                   ),
                                 ),
                                 const SizedBox(width: 32),
+
                                 // Right: Controls + Metadata
                                 Expanded(
                                   flex: 5,
@@ -1046,75 +1047,78 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                               // Main Player Card
                               _buildPlayerCard(isDark, isArabic, reciterName),
                               const Gap(24),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 20,
-                                ),
-                                child: Column(
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(
-                                          _formatTime(_currentPosition),
-                                          style: const TextStyle(
-                                            fontFamily: 'monospace',
-                                            fontSize: 12,
-                                            color: Colors.grey,
+                              if (isLandscape)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 20,
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            _formatTime(_currentPosition),
+                                            style: const TextStyle(
+                                              fontFamily: 'monospace',
+                                              fontSize: 12,
+                                              color: Colors.grey,
+                                            ),
                                           ),
-                                        ),
-                                        Text(
-                                          _formatTime(
-                                            _currentSurahDuration ??
-                                                Duration.zero,
+                                          Text(
+                                            _formatTime(
+                                              _currentSurahDuration ??
+                                                  Duration.zero,
+                                            ),
+                                            style: const TextStyle(
+                                              fontFamily: 'monospace',
+                                              fontSize: 12,
+                                              color: Colors.grey,
+                                            ),
                                           ),
-                                          style: const TextStyle(
-                                            fontFamily: 'monospace',
-                                            fontSize: 12,
-                                            color: Colors.grey,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 8),
-                                    SliderTheme(
-                                      data: SliderThemeData(
-                                        trackHeight: 4,
-                                        thumbShape: const RoundSliderThumbShape(
-                                          enabledThumbRadius: 6,
-                                        ),
-                                        activeTrackColor: const Color(
-                                          0xFF059669,
-                                        ),
-                                        inactiveTrackColor: isDark
-                                            ? Colors.white10
-                                            : Colors.black12,
-                                        thumbColor: const Color(0xFF059669),
-                                        overlayColor: const Color(
-                                          0xFF059669,
-                                        ).withValues(alpha: 0.2),
+                                        ],
                                       ),
-                                      child: Slider(
-                                        value: _currentPosition.inSeconds
-                                            .toDouble(),
-                                        min: 0,
-                                        max:
-                                            (_currentSurahDuration?.inSeconds ??
-                                                    1)
-                                                .toDouble(),
-                                        onChanged: (v) {
-                                          _audioCubit.seek(
-                                            Duration(seconds: v.toInt()),
-                                          );
-                                        },
+                                      const SizedBox(height: 8),
+                                      SliderTheme(
+                                        data: SliderThemeData(
+                                          trackHeight: 4,
+                                          thumbShape:
+                                              const RoundSliderThumbShape(
+                                                enabledThumbRadius: 6,
+                                              ),
+                                          activeTrackColor: const Color(
+                                            0xFF059669,
+                                          ),
+                                          inactiveTrackColor: isDark
+                                              ? Colors.white10
+                                              : Colors.black12,
+                                          thumbColor: const Color(0xFF059669),
+                                          overlayColor: const Color(
+                                            0xFF059669,
+                                          ).withValues(alpha: 0.2),
+                                        ),
+                                        child: Slider(
+                                          value: _currentPosition.inSeconds
+                                              .toDouble(),
+                                          min: 0,
+                                          max:
+                                              (_currentSurahDuration
+                                                          ?.inSeconds ??
+                                                      1)
+                                                  .toDouble(),
+                                          onChanged: (v) {
+                                            _audioCubit.seek(
+                                              Duration(seconds: v.toInt()),
+                                            );
+                                          },
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(height: 24),
-                                    _buildControls(isDark),
-                                  ],
+                                      const SizedBox(height: 24),
+                                      _buildControls(isDark),
+                                    ],
+                                  ),
                                 ),
-                              ),
                               // Metadata Chips
                               _buildMetadataChips(isDark),
                             ],

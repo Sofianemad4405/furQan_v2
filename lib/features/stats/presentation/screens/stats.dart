@@ -85,24 +85,38 @@ class _StatsView extends StatelessWidget {
     final isArabic = context.locale.languageCode == 'ar';
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final responsive = Responsive(context);
+    final isLandscape = responsive.isLandscape;
 
     showDialog(
       context: context,
       builder: (context) {
         return Center(
           child: Container(
-            margin: EdgeInsets.symmetric(horizontal: responsive.sp(24)),
-            width: MediaQuery.of(context).size.width * 0.9,
+            margin: EdgeInsets.symmetric(
+              horizontal: isLandscape ? responsive.wp(10) : responsive.sp(24),
+              vertical: isLandscape ? responsive.hp(5) : responsive.sp(24),
+            ),
+            width: isLandscape
+                ? MediaQuery.of(context).size.width * 0.6
+                : MediaQuery.of(context).size.width * 0.85,
+            constraints: BoxConstraints(
+              maxHeight:
+                  MediaQuery.of(context).size.height *
+                  (isLandscape ? 0.85 : 0.7),
+            ),
             child: Material(
               color: isDark ? const Color(0xFF0F172A) : Colors.white,
-              borderRadius: BorderRadius.circular(responsive.radius(12)),
+              borderRadius: BorderRadius.circular(responsive.radius(16)),
               elevation: 24,
               child: Padding(
-                padding: EdgeInsets.all(responsive.sp(24)),
+                padding: EdgeInsets.all(
+                  isLandscape ? responsive.sp(16) : responsive.sp(24),
+                ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Header
                     Row(
                       children: [
                         Container(
@@ -118,37 +132,42 @@ class _StatsView extends StatelessWidget {
                           child: Icon(
                             Icons.menu_book_rounded,
                             color: const Color(0xFF059669),
-                            size: responsive.iconSize(20),
+                            size: responsive.iconSize(isLandscape ? 18 : 22),
                           ),
                         ),
                         SizedBox(width: responsive.sp(12)),
-                        Text(
-                          ayahsRead != null
-                              ? 'stats_ayahs_read'.tr()
-                              : 'stats_surahs_read'.tr(),
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: responsive.fontSize(18),
-                            color: isDark ? Colors.white : Colors.black,
-                            fontFamily: isArabic
-                                ? 'IBM Plex Sans Arabic'
-                                : null,
+                        Expanded(
+                          child: Text(
+                            ayahsRead != null
+                                ? 'stats_ayahs_read'.tr()
+                                : 'stats_surahs_read'.tr(),
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: responsive.fontSize(
+                                isLandscape ? 16 : 18,
+                              ),
+                              color: isDark ? Colors.white : Colors.black,
+                              fontFamily: isArabic
+                                  ? 'IBM Plex Sans Arabic'
+                                  : null,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],
                     ),
-                    SizedBox(height: responsive.sp(20)),
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxHeight: MediaQuery.of(context).size.height * 0.4,
-                      ),
+                    SizedBox(height: responsive.vsp(isLandscape ? 12 : 20)),
+
+                    // List Content
+                    Flexible(
                       child: ListView.separated(
                         shrinkWrap: true,
                         itemCount: ayahsRead != null
                             ? ayahsRead.length
                             : surahIds.length,
                         separatorBuilder: (_, __) =>
-                            SizedBox(height: responsive.sp(8)),
+                            SizedBox(height: responsive.vsp(8)),
                         itemBuilder: (context, index) {
                           if (ayahsRead != null) {
                             final entry = ayahsRead[index];
@@ -162,7 +181,10 @@ class _StatsView extends StatelessWidget {
                                 : 'common_surah'.tr();
 
                             return Container(
-                              padding: EdgeInsets.all(responsive.sp(12)),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: responsive.sp(12),
+                                vertical: responsive.vsp(10),
+                              ),
                               decoration: BoxDecoration(
                                 color: isDark
                                     ? Colors.white.withValues(alpha: 0.03)
@@ -202,7 +224,10 @@ class _StatsView extends StatelessWidget {
                               .where((s) => int.tryParse(s.index) == id)
                               .firstOrNull;
                           return Container(
-                            padding: EdgeInsets.all(responsive.sp(12)),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: responsive.sp(12),
+                              vertical: responsive.vsp(10),
+                            ),
                             decoration: BoxDecoration(
                               color: isDark
                                   ? Colors.white.withValues(alpha: 0.03)
@@ -243,6 +268,8 @@ class _StatsView extends StatelessWidget {
                                           ? 'IBM Plex Sans Arabic'
                                           : null,
                                     ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                                 Icon(
@@ -256,14 +283,16 @@ class _StatsView extends StatelessWidget {
                         },
                       ),
                     ),
-                    SizedBox(height: responsive.sp(20)),
+                    SizedBox(height: responsive.vsp(isLandscape ? 12 : 20)),
+
+                    // Close Button
                     SizedBox(
                       width: double.infinity,
                       child: TextButton(
                         onPressed: () => Navigator.pop(context),
                         style: TextButton.styleFrom(
                           padding: EdgeInsets.symmetric(
-                            vertical: responsive.sp(12),
+                            vertical: responsive.vsp(12),
                           ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(
@@ -295,227 +324,264 @@ class _StatsView extends StatelessWidget {
     final isArabic = context.locale.languageCode == 'ar';
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final responsive = Responsive(context);
+    final isLandscape = responsive.isLandscape;
 
     showDialog(
       context: context,
       builder: (context) {
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: EdgeInsets.symmetric(horizontal: responsive.sp(16)),
-          child: Container(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.of(context).size.height * 0.7,
+        return Center(
+          child: Dialog(
+            backgroundColor: Colors.transparent,
+            insetPadding: EdgeInsets.symmetric(
+              horizontal: responsive.sp(isLandscape ? 32 : 16),
             ),
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF0F172A) : Colors.white,
-              borderRadius: BorderRadius.circular(responsive.radius(24)),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Header with gradient
-                Container(
-                  margin: EdgeInsets.all(responsive.sp(16)),
-                  padding: EdgeInsets.all(responsive.sp(20)),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        Colors.orange.withValues(alpha: 0.2),
-                        Colors.amber.withValues(alpha: 0.1),
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
+            child: Container(
+              width: isLandscape
+                  ? MediaQuery.of(context).size.width * 0.6
+                  : double.infinity,
+              constraints: BoxConstraints(
+                maxHeight:
+                    MediaQuery.of(context).size.height *
+                    (isLandscape ? 0.85 : 0.7),
+              ),
+              decoration: BoxDecoration(
+                color: isDark ? const Color(0xFF0F172A) : Colors.white,
+                borderRadius: BorderRadius.circular(responsive.radius(24)),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Header with gradient
+                  Container(
+                    margin: EdgeInsets.all(
+                      responsive.sp(isLandscape ? 12 : 16),
                     ),
-                    borderRadius: BorderRadius.circular(responsive.radius(20)),
-                    border: Border.all(
-                      color: Colors.orange.withValues(alpha: 0.3),
+                    padding: EdgeInsets.all(
+                      responsive.sp(isLandscape ? 12 : 20),
                     ),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: EdgeInsets.all(responsive.sp(12)),
-                        decoration: BoxDecoration(
-                          color: Colors.orange.withValues(alpha: 0.2),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.emoji_events_rounded,
-                          color: Colors.orange,
-                          size: responsive.iconSize(28),
-                        ),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          Colors.orange.withValues(alpha: 0.2),
+                          Colors.amber.withValues(alpha: 0.1),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
                       ),
-                      SizedBox(width: responsive.sp(16)),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'stats_challenges_done'.tr(),
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: responsive.fontSize(18),
-                                color: isDark ? Colors.white : Colors.black87,
-                                fontFamily: isArabic
-                                    ? 'IBM Plex Sans Arabic'
-                                    : null,
-                              ),
-                            ),
-                            SizedBox(height: responsive.sp(4)),
-                            Text(
-                              isArabic
-                                  ? '${challengeIds.length} تحديات مكتملة'
-                                  : '${challengeIds.length} challenges completed',
-                              style: TextStyle(
-                                fontSize: responsive.fontSize(13),
-                                color: isDark ? Colors.white60 : Colors.black54,
-                                fontFamily: isArabic
-                                    ? 'IBM Plex Sans Arabic'
-                                    : null,
-                              ),
-                            ),
-                          ],
-                        ),
+                      borderRadius: BorderRadius.circular(
+                        responsive.radius(20),
                       ),
-                    ],
-                  ),
-                ),
-                // Challenge list
-                Flexible(
-                  child: ListView.builder(
-                    shrinkWrap: true,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: responsive.sp(16),
+                      border: Border.all(
+                        color: Colors.orange.withValues(alpha: 0.3),
+                      ),
                     ),
-                    itemCount: challengeIds.length,
-                    itemBuilder: (context, index) {
-                      final id = challengeIds[index];
-                      final template = kDailyChallengesTemplates
-                          .where((t) => t['id'] == id)
-                          .firstOrNull;
-                      return Container(
-                        margin: EdgeInsets.only(bottom: responsive.sp(12)),
-                        padding: EdgeInsets.all(responsive.sp(16)),
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? Colors.white.withValues(alpha: 0.05)
-                              : Colors.grey.shade50,
-                          borderRadius: BorderRadius.circular(
-                            responsive.radius(16),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(
+                            responsive.sp(isLandscape ? 8 : 12),
                           ),
-                          border: Border.all(
-                            color: isDark
-                                ? Colors.white.withValues(alpha: 0.08)
-                                : Colors.grey.shade200,
+                          decoration: BoxDecoration(
+                            color: Colors.orange.withValues(alpha: 0.2),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.emoji_events_rounded,
+                            color: Colors.orange,
+                            size: responsive.iconSize(isLandscape ? 20 : 28),
                           ),
                         ),
-                        child: Row(
-                          children: [
-                            // Icon with background
-                            Container(
-                              width: responsive.sp(44),
-                              height: responsive.sp(44),
-                              decoration: BoxDecoration(
-                                color: Colors.orange.withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(
-                                  responsive.radius(12),
-                                ),
-                              ),
-                              alignment: Alignment.center,
-                              child: template != null
-                                  ? Icon(
-                                      getChallengeIcon(
-                                        template['icon'] as String,
-                                      ).icon,
-                                      color: getChallengeIcon(
-                                        template['icon'] as String,
-                                      ).color,
-                                      size: responsive.iconSize(22),
-                                    )
-                                  : Icon(
-                                      Icons.star_rounded,
-                                      color: Colors.orange,
-                                      size: responsive.iconSize(22),
-                                    ),
-                            ),
-                            SizedBox(width: responsive.sp(14)),
-                            // Title
-                            Expanded(
-                              child: Text(
-                                (template != null
-                                        ? (isArabic
-                                              ? template['title_ar']
-                                              : template['title'])
-                                        : "${'stats_challenges_done'.tr()} #$id") ??
-                                    "",
+                        SizedBox(width: responsive.sp(16)),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'stats_challenges_done'.tr(),
                                 style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: responsive.fontSize(
+                                    isLandscape ? 16 : 18,
+                                  ),
                                   color: isDark ? Colors.white : Colors.black87,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: responsive.fontSize(14),
                                   fontFamily: isArabic
                                       ? 'IBM Plex Sans Arabic'
                                       : null,
                                 ),
                               ),
-                            ),
-                            // Checkmark
-                            Container(
-                              padding: EdgeInsets.all(responsive.sp(6)),
-                              decoration: BoxDecoration(
-                                color: const Color(
-                                  0xFF10B981,
-                                ).withValues(alpha: 0.15),
-                                shape: BoxShape.circle,
+                              if (!isLandscape)
+                                SizedBox(height: responsive.sp(4)),
+                              Text(
+                                isArabic
+                                    ? '${challengeIds.length} تحديات مكتملة'
+                                    : '${challengeIds.length} challenges completed',
+                                style: TextStyle(
+                                  fontSize: responsive.fontSize(13),
+                                  color: isDark
+                                      ? Colors.white60
+                                      : Colors.black54,
+                                  fontFamily: isArabic
+                                      ? 'IBM Plex Sans Arabic'
+                                      : null,
+                                ),
                               ),
-                              child: Icon(
-                                Icons.check_rounded,
-                                color: const Color(0xFF10B981),
-                                size: responsive.iconSize(16),
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                // Bottom button with safe area
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    responsive.sp(16),
-                    responsive.sp(8),
-                    responsive.sp(16),
-                    responsive.sp(16),
-                  ),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () => Navigator.pop(context),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.orange,
-                        foregroundColor: Colors.white,
-                        padding: EdgeInsets.symmetric(
-                          vertical: responsive.sp(16),
-                        ),
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            responsive.radius(14),
+                            ],
                           ),
                         ),
+                      ],
+                    ),
+                  ),
+
+                  // Challenge list
+                  Flexible(
+                    child: ListView.builder(
+                      shrinkWrap: true,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: responsive.sp(isLandscape ? 12 : 16),
                       ),
-                      child: Text(
-                        'common_close'.tr(),
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: responsive.fontSize(15),
-                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                      itemCount: challengeIds.length,
+                      itemBuilder: (context, index) {
+                        final id = challengeIds[index];
+                        final template = kDailyChallengesTemplates
+                            .where((t) => t['id'] == id)
+                            .firstOrNull;
+                        return Container(
+                          margin: EdgeInsets.only(
+                            bottom: responsive.vsp(isLandscape ? 8 : 12),
+                          ),
+                          padding: EdgeInsets.all(
+                            responsive.sp(isLandscape ? 10 : 16),
+                          ),
+                          decoration: BoxDecoration(
+                            color: isDark
+                                ? Colors.white.withValues(alpha: 0.05)
+                                : Colors.grey.shade50,
+                            borderRadius: BorderRadius.circular(
+                              responsive.radius(16),
+                            ),
+                            border: Border.all(
+                              color: isDark
+                                  ? Colors.white.withValues(alpha: 0.08)
+                                  : Colors.grey.shade200,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              // Icon with background
+                              Container(
+                                width: responsive.sp(isLandscape ? 36 : 44),
+                                height: responsive.sp(isLandscape ? 36 : 44),
+                                decoration: BoxDecoration(
+                                  color: Colors.orange.withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(
+                                    responsive.radius(12),
+                                  ),
+                                ),
+                                alignment: Alignment.center,
+                                child: template != null
+                                    ? Icon(
+                                        getChallengeIcon(
+                                          template['icon'] as String,
+                                        ).icon,
+                                        color: getChallengeIcon(
+                                          template['icon'] as String,
+                                        ).color,
+                                        size: responsive.iconSize(
+                                          isLandscape ? 18 : 22,
+                                        ),
+                                      )
+                                    : Icon(
+                                        Icons.star_rounded,
+                                        color: Colors.orange,
+                                        size: responsive.iconSize(
+                                          isLandscape ? 18 : 22,
+                                        ),
+                                      ),
+                              ),
+                              SizedBox(width: responsive.sp(14)),
+                              // Title
+                              Expanded(
+                                child: Text(
+                                  (template != null
+                                          ? (isArabic
+                                                ? template['title_ar']
+                                                : template['title'])
+                                          : "${'stats_challenges_done'.tr()} #$id") ??
+                                      "",
+                                  style: TextStyle(
+                                    color: isDark
+                                        ? Colors.white
+                                        : Colors.black87,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: responsive.fontSize(14),
+                                    fontFamily: isArabic
+                                        ? 'IBM Plex Sans Arabic'
+                                        : null,
+                                  ),
+                                ),
+                              ),
+                              // Checkmark
+                              Container(
+                                padding: EdgeInsets.all(responsive.sp(6)),
+                                decoration: BoxDecoration(
+                                  color: const Color(
+                                    0xFF10B981,
+                                  ).withValues(alpha: 0.15),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  Icons.check_rounded,
+                                  color: const Color(0xFF10B981),
+                                  size: responsive.iconSize(16),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+
+                  // Bottom button with safe area
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      responsive.sp(isLandscape ? 12 : 16),
+                      responsive.sp(isLandscape ? 4 : 8),
+                      responsive.sp(isLandscape ? 12 : 16),
+                      responsive.sp(isLandscape ? 8 : 16),
+                    ),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () => Navigator.pop(context),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.orange,
+                          foregroundColor: Colors.white,
+                          padding: EdgeInsets.symmetric(
+                            vertical: responsive.vsp(isLandscape ? 12 : 16),
+                          ),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              responsive.radius(14),
+                            ),
+                          ),
+                        ),
+                        child: Text(
+                          'common_close'.tr(),
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: responsive.fontSize(15),
+                            fontFamily: isArabic
+                                ? 'IBM Plex Sans Arabic'
+                                : null,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );
@@ -684,10 +750,10 @@ class _StatsView extends StatelessWidget {
                         StatCard(
                           title: isArabic
                               ? _formatArabicReadingTime(
-                                  monthlyStats?.formattedTotalTime ?? '0h',
+                                  monthlyStats?.formattedReadingTime ?? '0h',
                                   context,
                                 )
-                              : (monthlyStats?.formattedTotalTime ?? '0h'),
+                              : monthlyStats?.formattedReadingTime ?? '0h',
                           subtitle: 'stats_reading_time'.tr(),
                           icon: Icons.access_time_rounded,
                           gradientColors: const [
