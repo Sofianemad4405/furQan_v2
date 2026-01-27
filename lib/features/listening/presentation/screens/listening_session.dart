@@ -87,11 +87,6 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
   bool _isDefaultReciter = false;
   List<SurahMeta> _surahs = [];
 
-  // Tracking listening time
-  Timer? _trackingTimer;
-  int _secondsListened = 0;
-  int _lastReportedSeconds = 0;
-
   // Animation for surahNo
   late AnimationController _surahNoAnimationController;
   late Animation<double> _surahNoSlideAnimation;
@@ -110,7 +105,6 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     _initializeState();
     _initializeAnimation();
     _fetchSurahs();
-    _startTrackingTimer();
     log("anannn ${widget.initialReciter}");
 
     // Setup player listeners after first frame (when context is available)
@@ -176,38 +170,6 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       }
     } catch (e) {
       log('🔴 Error syncing from AudioCubit: $e');
-    }
-  }
-
-  void _startTrackingTimer() {
-    _trackingTimer?.cancel();
-    _trackingTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_isPlayerPlaying) {
-        if (mounted) {
-          setState(() {
-            _secondsListened++;
-          });
-          if (_secondsListened - _lastReportedSeconds >= 1) {
-            _reportListeningActivity();
-          }
-        }
-      }
-    });
-  }
-
-  void _reportListeningActivity() {
-    final diff = _secondsListened - _lastReportedSeconds;
-    if (diff <= 0) return;
-
-    _lastReportedSeconds = _secondsListened;
-    final minutesToAdd = diff / 60.0;
-
-    if (mounted && _selectedReciter != null) {
-      context.read<UserProgressCubit>().recordListeningTime(
-        minutes: minutesToAdd,
-        surahId: _currentSurahNumber,
-        reciterName: _selectedReciter!.name,
-      );
     }
   }
 
@@ -822,8 +784,6 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
 
   @override
   void dispose() {
-    _reportListeningActivity();
-    _trackingTimer?.cancel();
     _audioCubitSubscription?.cancel();
     // _saveProgress();
     // Don't dispose the player - it's global and should keep playing

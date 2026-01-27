@@ -1,10 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/features/tafsir/presentation/screens/tafsir_surah_selection_sheet.dart';
 import 'package:gap/gap.dart';
 import '../cubit/tafsir_cubit.dart';
 import '../cubit/tafsir_state.dart';
-import 'tafsir_surah_selection_sheet.dart';
 
 class TafsirMainPage extends StatefulWidget {
   const TafsirMainPage({super.key});

@@ -6,12 +6,11 @@ import 'package:just_audio/just_audio.dart';
 import 'package:equatable/equatable.dart';
 import 'package:furqan/core/services/media_artwork_generator.dart';
 import 'package:furqan/core/services/global_audio_manager.dart';
+import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
 
 /// Type of audio content being played
-enum AudioType {
-  quran,
-  tafsir,
-}
+enum AudioType { quran, tafsir }
 
 /// State for the global audio player
 class AudioState extends Equatable {
@@ -76,7 +75,8 @@ class AudioState extends Equatable {
       duration: duration ?? this.duration,
       currentSurahNumber: currentSurahNumber ?? this.currentSurahNumber,
       currentSurahName: currentSurahName ?? this.currentSurahName,
-      currentSurahNameArabic: currentSurahNameArabic ?? this.currentSurahNameArabic,
+      currentSurahNameArabic:
+          currentSurahNameArabic ?? this.currentSurahNameArabic,
       reciterName: reciterName ?? this.reciterName,
       audioUrl: audioUrl ?? this.audioUrl,
       hasAudio: hasAudio ?? this.hasAudio,
@@ -90,32 +90,32 @@ class AudioState extends Equatable {
 
   @override
   List<Object?> get props => [
-        isPlaying,
-        isLoading,
-        position,
-        duration,
-        currentSurahNumber,
-        currentSurahName,
-        currentSurahNameArabic,
-        reciterName,
-        audioUrl,
-        hasAudio,
-        reciterId,
-        moshafId,
-        moshafServer,
-        audioType,
-        tafsirTitle,
-      ];
+    isPlaying,
+    isLoading,
+    position,
+    duration,
+    currentSurahNumber,
+    currentSurahName,
+    currentSurahNameArabic,
+    reciterName,
+    audioUrl,
+    hasAudio,
+    reciterId,
+    moshafId,
+    moshafServer,
+    audioType,
+    tafsirTitle,
+  ];
 }
 
 /// Quran Audio Handler for system media controls
 class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   final AudioPlayer _player = AudioPlayer();
-  
+
   StreamSubscription<Duration>? _positionSubscription;
   StreamSubscription<Duration?>? _durationSubscription;
   StreamSubscription<PlayerState>? _playerStateSubscription;
-  
+
   AudioPlayer get player => _player;
 
   // Callbacks for skip actions
@@ -128,9 +128,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
 
   Future<void> _init() async {
     _positionSubscription = _player.positionStream.listen((position) {
-      playbackState.add(playbackState.value.copyWith(
-        updatePosition: position,
-      ));
+      playbackState.add(playbackState.value.copyWith(updatePosition: position));
     });
 
     _durationSubscription = _player.durationStream.listen((duration) {
@@ -151,30 +149,32 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     final playing = _player.playing;
     final processingState = _player.processingState;
 
-    playbackState.add(PlaybackState(
-      controls: [
-        MediaControl.skipToPrevious,
-        playing ? MediaControl.pause : MediaControl.play,
-        MediaControl.stop,
-        MediaControl.skipToNext,
-      ],
-      systemActions: const {
-        MediaAction.seek,
-        MediaAction.seekForward,
-        MediaAction.seekBackward,
-        MediaAction.play,
-        MediaAction.pause,
-        MediaAction.stop,
-        MediaAction.skipToNext,
-        MediaAction.skipToPrevious,
-      },
-      androidCompactActionIndices: const [0, 1, 3],
-      processingState: _mapProcessingState(processingState),
-      playing: playing,
-      updatePosition: _player.position,
-      bufferedPosition: _player.bufferedPosition,
-      speed: _player.speed,
-    ));
+    playbackState.add(
+      PlaybackState(
+        controls: [
+          MediaControl.skipToPrevious,
+          playing ? MediaControl.pause : MediaControl.play,
+          MediaControl.stop,
+          MediaControl.skipToNext,
+        ],
+        systemActions: const {
+          MediaAction.seek,
+          MediaAction.seekForward,
+          MediaAction.seekBackward,
+          MediaAction.play,
+          MediaAction.pause,
+          MediaAction.stop,
+          MediaAction.skipToNext,
+          MediaAction.skipToPrevious,
+        },
+        androidCompactActionIndices: const [0, 1, 3],
+        processingState: _mapProcessingState(processingState),
+        playing: playing,
+        updatePosition: _player.position,
+        bufferedPosition: _player.bufferedPosition,
+        speed: _player.speed,
+      ),
+    );
   }
 
   AudioProcessingState _mapProcessingState(ProcessingState state) {
@@ -202,7 +202,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   }) async {
     // Generate artwork with surah number
     final artUri = await _generateSurahArtwork(surahNumber);
-    
+
     final item = MediaItem(
       id: 'surah_$surahNumber',
       album: 'FurQan - Quran',
@@ -243,10 +243,12 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   @override
   Future<void> stop() async {
     await _player.stop();
-    playbackState.add(playbackState.value.copyWith(
-      processingState: AudioProcessingState.idle,
-      playing: false,
-    ));
+    playbackState.add(
+      playbackState.value.copyWith(
+        processingState: AudioProcessingState.idle,
+        playing: false,
+      ),
+    );
   }
 
   @override
@@ -288,7 +290,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
 /// Global audio cubit that manages audio playback with system notification controls
 class AudioCubit extends Cubit<AudioState> {
   QuranAudioHandler? _handler;
-  
+
   StreamSubscription<PlayerState>? _playerStateSubscription;
   StreamSubscription<Duration>? _positionSubscription;
   StreamSubscription<Duration?>? _durationSubscription;
@@ -301,18 +303,24 @@ class AudioCubit extends Cubit<AudioState> {
   AudioPlayer? get player => _handler?.player;
   QuranAudioHandler? get handler => _handler;
 
+  // Background listening tracking
+  Timer? _listeningTimer;
+  int _accumulatedSeconds = 0;
+  static const int _trackingInterval = 10; // Report every 10 seconds
+
   AudioCubit() : super(const AudioState());
 
   /// Initialize the audio service - call this at app startup
   Future<void> init() async {
     if (_handler != null) return;
-    
+
     _handler = await AudioService.init<QuranAudioHandler>(
       builder: () => QuranAudioHandler(),
       config: AudioServiceConfig(
         androidNotificationChannelId: 'com.furqan.quran.audio',
         androidNotificationChannelName: 'Quran Audio',
-        androidNotificationChannelDescription: 'Audio playback for Quran recitation',
+        androidNotificationChannelDescription:
+            'Audio playback for Quran recitation',
         androidNotificationOngoing: false,
         androidStopForegroundOnPause: true,
         androidNotificationIcon: 'drawable/ic_notification',
@@ -322,7 +330,7 @@ class AudioCubit extends Cubit<AudioState> {
     );
 
     _setupListeners();
-    
+
     // Register with GlobalAudioManager for single audio source enforcement
     GlobalAudioManager().registerStopCallback('audio_cubit', () async {
       await stop();
@@ -334,11 +342,21 @@ class AudioCubit extends Cubit<AudioState> {
     if (player == null) return;
 
     _playerStateSubscription = player.playerStateStream.listen((playerState) {
-      emit(state.copyWith(
-        isPlaying: playerState.playing,
-        isLoading: playerState.processingState == ProcessingState.loading ||
-            playerState.processingState == ProcessingState.buffering,
-      ));
+      emit(
+        state.copyWith(
+          isPlaying: playerState.playing,
+          isLoading:
+              playerState.processingState == ProcessingState.loading ||
+              playerState.processingState == ProcessingState.buffering,
+        ),
+      );
+
+      // Manage tracking timer based on playing state
+      if (playerState.playing) {
+        _startTracking();
+      } else {
+        _stopTracking();
+      }
     });
 
     _positionSubscription = player.positionStream.listen((position) {
@@ -372,10 +390,10 @@ class AudioCubit extends Cubit<AudioState> {
     bool autoPlay = false,
   }) async {
     if (_handler == null) await init();
-    
+
     // Stop all other audio sources before playing
     await GlobalAudioManager().stopAllExcept('audio_cubit');
-    
+
     // If a load is in progress, wait for it to complete first
     // This serializes all load operations to prevent "Platform player already exists" error
     if (_loadCompleter != null && !_loadCompleter!.isCompleted) {
@@ -391,48 +409,50 @@ class AudioCubit extends Cubit<AudioState> {
         return false;
       }
     }
-    
+
     // Create a new completer for this load operation
     _loadCompleter = Completer<void>();
     _targetSurahNumber = surahNumber;
-    
+
     // Set up skip callbacks
     _handler?.onSkipToNext = () => skipToNextSurah();
     _handler?.onSkipToPrevious = () => skipToPreviousSurah();
-    
+
     try {
-      emit(state.copyWith(
-        isLoading: true,
-        audioType: AudioType.quran,
-        currentSurahNumber: surahNumber,
-        currentSurahName: surahName,
-        currentSurahNameArabic: surahNameArabic,
-        reciterName: reciterName,
-        audioUrl: audioUrl,
-        hasAudio: true,
-        moshafServer: moshafServer,
-        reciterId: reciterId,
-        moshafId: moshafId,
-        tafsirTitle: null,
-      ));
+      emit(
+        state.copyWith(
+          isLoading: true,
+          audioType: AudioType.quran,
+          currentSurahNumber: surahNumber,
+          currentSurahName: surahName,
+          currentSurahNameArabic: surahNameArabic,
+          reciterName: reciterName,
+          audioUrl: audioUrl,
+          hasAudio: true,
+          moshafServer: moshafServer,
+          reciterId: reciterId,
+          moshafId: moshafId,
+          tafsirTitle: null,
+        ),
+      );
 
       // Stop current playback and wait for player to be ready
       if (_handler!.player.playing) {
         await _handler!.player.stop();
       }
-      
+
       // Small delay to ensure platform player is properly disposed
       await Future.delayed(const Duration(milliseconds: 50));
-      
+
       // Check if target changed during the delay (rapid button presses)
       if (_targetSurahNumber != surahNumber) {
         _loadCompleter?.complete();
         emit(state.copyWith(isLoading: false));
         return false;
       }
-      
+
       await _handler!.player.setUrl(audioUrl);
-      
+
       // Update notification with surah info
       await _handler!.updateMediaInfo(
         surahNumber: surahNumber,
@@ -441,11 +461,10 @@ class AudioCubit extends Cubit<AudioState> {
         reciterName: reciterName,
         duration: _handler!.player.duration,
       );
-      
-      emit(state.copyWith(
-        isLoading: false,
-        duration: _handler!.player.duration,
-      ));
+
+      emit(
+        state.copyWith(isLoading: false, duration: _handler!.player.duration),
+      );
 
       if (autoPlay) {
         await _handler!.play();
@@ -472,49 +491,51 @@ class AudioCubit extends Cubit<AudioState> {
     bool autoPlay = true,
   }) async {
     if (_handler == null) await init();
-    
+
     // Stop all other audio sources before playing
     await GlobalAudioManager().stopAllExcept('audio_cubit');
-    
+
     // If a load is in progress, wait for it
     if (_loadCompleter != null && !_loadCompleter!.isCompleted) {
       try {
         await _loadCompleter!.future;
       } catch (_) {}
     }
-    
+
     _loadCompleter = Completer<void>();
-    
+
     // Disable skip callbacks for tafsir (no next/prev for tafsir)
     _handler?.onSkipToNext = null;
     _handler?.onSkipToPrevious = null;
-    
+
     try {
-      emit(state.copyWith(
-        isLoading: true,
-        audioType: AudioType.tafsir,
-        currentSurahNumber: surahNumber,
-        currentSurahName: surahName,
-        currentSurahNameArabic: surahNameArabic,
-        reciterName: title, // Use title as reciter name for display
-        tafsirTitle: title,
-        audioUrl: audioUrl,
-        hasAudio: true,
-        // Clear quran-specific fields
-        moshafServer: null,
-        reciterId: null,
-        moshafId: null,
-      ));
+      emit(
+        state.copyWith(
+          isLoading: true,
+          audioType: AudioType.tafsir,
+          currentSurahNumber: surahNumber,
+          currentSurahName: surahName,
+          currentSurahNameArabic: surahNameArabic,
+          reciterName: title, // Use title as reciter name for display
+          tafsirTitle: title,
+          audioUrl: audioUrl,
+          hasAudio: true,
+          // Clear quran-specific fields
+          moshafServer: null,
+          reciterId: null,
+          moshafId: null,
+        ),
+      );
 
       // Stop current playback
       if (_handler!.player.playing) {
         await _handler!.player.stop();
       }
-      
+
       await Future.delayed(const Duration(milliseconds: 50));
-      
+
       await _handler!.player.setUrl(audioUrl);
-      
+
       // Update notification with tafsir info
       await _handler!.updateMediaInfo(
         surahNumber: surahNumber,
@@ -523,11 +544,10 @@ class AudioCubit extends Cubit<AudioState> {
         reciterName: title,
         duration: _handler!.player.duration,
       );
-      
-      emit(state.copyWith(
-        isLoading: false,
-        duration: _handler!.player.duration,
-      ));
+
+      emit(
+        state.copyWith(isLoading: false, duration: _handler!.player.duration),
+      );
 
       if (autoPlay) {
         await _handler!.play();
@@ -547,16 +567,16 @@ class AudioCubit extends Cubit<AudioState> {
   Future<void> skipToNextSurah() async {
     if (state.currentSurahNumber >= 114) return;
     if (state.moshafServer == null) return;
-    
+
     final nextSurah = state.currentSurahNumber + 1;
     final paddedNumber = nextSurah.toString().padLeft(3, '0');
     final newUrl = '${state.moshafServer}$paddedNumber.mp3';
-    
+
     // Get surah name from a simple lookup (we'll use basic names)
     final surahNames = _getSurahNames();
     final surahName = surahNames[nextSurah - 1]['en'] ?? 'Surah $nextSurah';
     final surahNameArabic = surahNames[nextSurah - 1]['ar'] ?? '';
-    
+
     await loadSurah(
       audioUrl: newUrl,
       surahNumber: nextSurah,
@@ -574,16 +594,16 @@ class AudioCubit extends Cubit<AudioState> {
   Future<void> skipToPreviousSurah() async {
     if (state.currentSurahNumber <= 1) return;
     if (state.moshafServer == null) return;
-    
+
     final prevSurah = state.currentSurahNumber - 1;
     final paddedNumber = prevSurah.toString().padLeft(3, '0');
     final newUrl = '${state.moshafServer}$paddedNumber.mp3';
-    
+
     // Get surah name from a simple lookup
     final surahNames = _getSurahNames();
     final surahName = surahNames[prevSurah - 1]['en'] ?? 'Surah $prevSurah';
     final surahNameArabic = surahNames[prevSurah - 1]['ar'] ?? '';
-    
+
     await loadSurah(
       audioUrl: newUrl,
       surahNumber: prevSurah,
@@ -739,16 +759,18 @@ class AudioCubit extends Cubit<AudioState> {
   /// Stop audio and clear state
   Future<void> stop() async {
     await _handler?.stop();
-    emit(state.copyWith(
-      isPlaying: false,
-      position: Duration.zero,
-      hasAudio: false,
-      currentSurahNumber: 0,
-      currentSurahName: '',
-      currentSurahNameArabic: '',
-      reciterName: '',
-      audioUrl: null,
-    ));
+    emit(
+      state.copyWith(
+        isPlaying: false,
+        position: Duration.zero,
+        hasAudio: false,
+        currentSurahNumber: 0,
+        currentSurahName: '',
+        currentSurahNameArabic: '',
+        reciterName: '',
+        audioUrl: null,
+      ),
+    );
   }
 
   /// Seek to position
@@ -774,6 +796,58 @@ class AudioCubit extends Cubit<AudioState> {
     _playerStateSubscription?.cancel();
     _positionSubscription?.cancel();
     _durationSubscription?.cancel();
+    _stopTracking();
     return super.close();
+  }
+
+  /// Start background tracking timer
+  void _startTracking() {
+    if (_listeningTimer?.isActive ?? false) return;
+
+    _listeningTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      _accumulatedSeconds++;
+      if (_accumulatedSeconds >= _trackingInterval) {
+        _reportListeningTime();
+      }
+    });
+  }
+
+  /// Stop background tracking timer and report remaining time
+  void _stopTracking() {
+    _listeningTimer?.cancel();
+    _listeningTimer = null;
+    if (_accumulatedSeconds > 0) {
+      _reportListeningTime();
+    }
+  }
+
+  /// Report accumulated listening time to repository
+  Future<void> _reportListeningTime() async {
+    if (_accumulatedSeconds == 0) return;
+    if (!state.hasAudio) {
+      _accumulatedSeconds = 0;
+      return;
+    }
+
+    final minutes = _accumulatedSeconds / 60.0;
+    final surahId = state.currentSurahNumber;
+    final reciterName = state.reciterName;
+
+    // Reset counter immediately to avoid double counting if async op is slow
+    _accumulatedSeconds = 0;
+
+    try {
+      final repo = sl<UserProgressRepository>();
+      await repo.applyUserActivity(
+        activityType: 'listening_time',
+        payload: ListeningTimePayload(
+          minutes: minutes,
+          surahId: surahId,
+          reciterName: reciterName,
+        ),
+      );
+    } catch (e) {
+      debugPrint('Error reporting listening time: $e');
+    }
   }
 }

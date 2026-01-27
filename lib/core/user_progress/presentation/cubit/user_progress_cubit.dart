@@ -31,7 +31,7 @@ class UserProgressCubit extends Cubit<UserProgressState> {
     try {
       final progress = await _repo.getUserProgress();
       emit(state.copyWith(progress: progress, isLoading: false));
-      
+
       // Log user progress on load
       log('📊 [UserProgress] ═══════════════════════════════════════');
       log('📊 userId: ${progress.userId}');
@@ -44,7 +44,9 @@ class UserProgressCubit extends Cubit<UserProgressState> {
       log('📊 currentStreak: ${progress.currentStreak}');
       log('📊 bestStreak: ${progress.bestStreak}');
       log('📊 lastActivityDate: ${progress.lastActivityDate}');
-      log('📊 ayahsRead: ${progress.ayahsRead.entries.fold<int>(0, (sum, e) => sum + e.value.length)} ayahs');
+      log(
+        '📊 ayahsRead: ${progress.ayahsRead.entries.fold<int>(0, (sum, e) => sum + e.value.length)} ayahs',
+      );
       log('📊 ═══════════════════════════════════════════════════════');
     } catch (e) {
       log('🔴 Error loading user progress: $e');
@@ -77,6 +79,17 @@ class UserProgressCubit extends Cubit<UserProgressState> {
       );
     } catch (e) {
       log('🔴 Error recording ayah read: $e');
+    }
+  }
+
+  /// Record reading multiple ayahs (batch)
+  Future<void> readAyahs(List<ReadAyahPayload> ayahs) async {
+    if (ayahs.isEmpty) return;
+    try {
+      log('🟡 [UserProgressCubit.readAyahs] count: ${ayahs.length}');
+      await _repo.reportAyahsRead(ayahs);
+    } catch (e) {
+      log('🔴 Error recording ayahs batch read: $e');
     }
   }
 
@@ -147,7 +160,9 @@ class UserProgressCubit extends Cubit<UserProgressState> {
   /// Record hadith read
   Future<void> recordHadithRead() async {
     try {
-      log('🟡 [UserProgressCubit.recordHadithRead] incrementing ahadithRead by 1');
+      log(
+        '🟡 [UserProgressCubit.recordHadithRead] incrementing ahadithRead by 1',
+      );
       await _repo.applyUserActivity(
         activityType: 'hadith_read',
         payload: CountPayload(count: 1),
