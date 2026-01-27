@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -48,10 +49,16 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
   final PageController _pageController = PageController();
   bool _surahCompleted = false;
   final Set<int> _visitedPages = {};
+  int _lastPageViewIndex = 0;
+  // Cache for pages data to access it during callbacks
+  List<List<MushafTextAyah>>? _cachedPages;
+  bool _cachedIsLandscape = false;
+  late final UserProgressCubit _userProgressCubit;
 
   @override
   void initState() {
     super.initState();
+    _userProgressCubit = context.read<UserProgressCubit>();
     _visitedPages.add(0);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final surahNumber = widget.initialSurahNumber ?? 1;
@@ -66,10 +73,72 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
 
   @override
   void dispose() {
+    // Report verses on the last page viewed before leaving
+    if (_cachedPages != null) {
+      _processReadAyahs(_cachedPages!, _lastPageViewIndex, _cachedIsLandscape);
+    }
     endReadingSession();
     _scrollController.dispose();
     _pageController.dispose();
     super.dispose();
+  }
+
+  /// Marks ayahs on the specified page index as read
+  void _processReadAyahs(
+    List<List<MushafTextAyah>> pages,
+    int pageIndex,
+    bool isLandscape,
+  ) {
+    if (pageIndex < 0) return;
+
+    final List<MushafTextAyah> ayahsToMark = [];
+
+    if (isLandscape) {
+      // Landscape: Map PageView index to two potential pages
+      final rightPageIndex = pageIndex * 2;
+      final leftPageIndex = pageIndex * 2 + 1;
+
+      if (rightPageIndex < pages.length) {
+        ayahsToMark.addAll(pages[rightPageIndex]);
+      }
+      if (leftPageIndex < pages.length) {
+        ayahsToMark.addAll(pages[leftPageIndex]);
+      }
+    } else {
+      // Portrait: 1-to-1 mapping
+      if (pageIndex < pages.length) {
+        ayahsToMark.addAll(pages[pageIndex]);
+      }
+    }
+
+    if (ayahsToMark.isEmpty) return;
+
+    // Use the captured cubit reference to avoid context issues in dispose/deactivated state
+    final userProgress = _userProgressCubit;
+    final List<ReadAyahPayload> payloads = [];
+
+    for (final ayah in ayahsToMark) {
+      // Calculate letters count (approximate by removing whitespace)
+      final lettersCount = ayah.arabicText
+          .replaceAll(RegExp(r'\s+'), '')
+          .length;
+
+      payloads.add(
+        ReadAyahPayload(
+          surahId: ayah.surahNumber,
+          ayahId: ayah.ayahNumber,
+          lettersCount: lettersCount,
+        ),
+      );
+    }
+
+    if (payloads.isNotEmpty) {
+      userProgress.readAyahs(payloads);
+    }
+
+    dev.log(
+      '✅ Marked ${ayahsToMark.length} ayahs as read from page view index $pageIndex',
+    );
   }
 
   @override
@@ -110,19 +179,12 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
                       children: [
                         _buildAppBar(context, isDark, state, responsive),
                         Expanded(
-                          child: state.readingMode == MushafReadingMode.scroll
-                              ? _buildScrollContent(
-                                  context,
-                                  state,
-                                  isDark,
-                                  responsive,
-                                )
-                              : _buildPagesContent(
-                                  context,
-                                  state,
-                                  isDark,
-                                  isLandscape,
-                                ),
+                          child: _buildPagesContent(
+                            context,
+                            state,
+                            isDark,
+                            isLandscape,
+                          ),
                         ),
                       ],
                     ),
@@ -172,11 +234,6 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
               ),
             ),
           const Spacer(),
-          _ReadingModeToggle(
-            currentMode: state.readingMode,
-            isDark: isDark,
-            onToggle: () => context.read<MushafTextCubit>().toggleReadingMode(),
-          ),
           IconButton(
             icon: Icon(
               Icons.text_decrease,
@@ -196,34 +253,6 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
     );
   }
 
-  // --- SCROLL MODE ---
-  Widget _buildScrollContent(
-    BuildContext context,
-    MushafTextState state,
-    bool isDark,
-    Responsive responsive,
-  ) {
-    final surah = state.currentSurah!;
-    return SingleChildScrollView(
-      controller: _scrollController,
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-      child: Center(
-        child: ConstrainedBox(
-          // Prevent text from getting too wide on tablets
-          constraints: const BoxConstraints(maxWidth: 600),
-          child: _SurahSection(
-            surah: surah,
-            isDark: isDark,
-            fontSize: state.fontSize,
-            selectedAyah: state.selectedAyah,
-            onAyahSelected: (ayah) =>
-                context.read<MushafTextCubit>().selectAyah(ayah),
-          ),
-        ),
-      ),
-    );
-  }
-
   // --- PAGED MODE ---
   Widget _buildPagesContent(
     BuildContext context,
@@ -238,6 +267,10 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
       isLandscape,
     );
 
+    // Cache for dispose() access
+    _cachedPages = allPages;
+    _cachedIsLandscape = isLandscape;
+
     final int itemCount = isLandscape
         ? (allPages.length / 2).ceil()
         : allPages.length;
@@ -251,6 +284,10 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
               controller: _pageController,
               itemCount: itemCount,
               onPageChanged: (index) {
+                // Mark verses from the PREVIOUS page as read
+                _processReadAyahs(allPages, _lastPageViewIndex, isLandscape);
+                _lastPageViewIndex = index;
+
                 final actualPageIndex = isLandscape ? index * 2 : index;
 
                 context.read<MushafTextCubit>().setCurrentPage(actualPageIndex);
@@ -520,78 +557,6 @@ class _PageContent extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _ReadingModeToggle extends StatelessWidget {
-  final MushafReadingMode currentMode;
-  final bool isDark;
-  final VoidCallback onToggle;
-
-  const _ReadingModeToggle({
-    required this.currentMode,
-    required this.isDark,
-    required this.onToggle,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return IconButton(
-      icon: Icon(
-        currentMode == MushafReadingMode.scroll
-            ? Icons.auto_stories_rounded
-            : Icons.view_stream_rounded,
-        color: const Color(0xFF059669),
-        size: 20,
-      ),
-      onPressed: onToggle,
-    );
-  }
-}
-
-class _SurahSection extends StatelessWidget {
-  final MushafTextSurah surah;
-  final bool isDark;
-  final double fontSize;
-  final MushafTextAyah? selectedAyah;
-  final Function(MushafTextAyah) onAyahSelected;
-
-  const _SurahSection({
-    required this.surah,
-    required this.isDark,
-    required this.fontSize,
-    required this.selectedAyah,
-    required this.onAyahSelected,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        MushafSurahHeader(surah: surah, isDark: isDark),
-        if (surah.surahNumber != 9 && surah.surahNumber != 1)
-          MushafBasmala(isDark: isDark, fontSize: fontSize),
-        const SizedBox(height: 16),
-        _AyahSelectableText(
-          surah: surah,
-          isDark: isDark,
-          fontSize: fontSize,
-          selectedAyah: selectedAyah,
-          onAyahSelected: onAyahSelected,
-        ),
-        const SizedBox(height: 32),
-        Text(
-          'صَدَقَ اللَّهُ الْعَظِيمُ',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontFamily: 'Amiri',
-            fontSize: fontSize,
-            color: isDark ? const Color(0xFFD4AF37) : const Color(0xFF1A4D2E),
-          ),
-        ),
-        const SizedBox(height: 50),
-      ],
     );
   }
 }
@@ -960,7 +925,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
                       isArabic: isArabic,
                     ),
                   ),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton.icon(
@@ -971,7 +936,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
                         );
                         if (sheetContext.mounted) Navigator.pop(sheetContext);
                       },
-                      icon: Icon(Icons.share, size: 20),
+                      icon: const Icon(Icons.share, size: 20),
                       label: Text('mushaf_share_as_card'.tr()),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF059669),

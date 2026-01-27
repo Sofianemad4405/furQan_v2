@@ -53,6 +53,10 @@ class LocalUserProgressRepository implements UserProgressRepository {
           await _handleReadAyah(payload as ReadAyahPayload);
           isMeaningfulActivity = true;
           break;
+        case 'read_ayahs':
+          await _handleReadAyahs(payload as ReadAyahsPayload);
+          isMeaningfulActivity = true;
+          break;
         case 'finish_surah':
           await _handleFinishSurah(payload as FinishSurahPayload);
           isMeaningfulActivity = true;
@@ -108,10 +112,12 @@ class LocalUserProgressRepository implements UserProgressRepository {
   Future<void> _updateStreakOnActivity() async {
     try {
       final progress = await _userProgressDao.getOrCreateProgress(_userId);
-      
+
       // Convert lastActivityDate from Unix timestamp to DateTime
       final lastActiveDate = progress.lastActivityDate != null
-          ? DateTime.fromMillisecondsSinceEpoch(progress.lastActivityDate! * 1000)
+          ? DateTime.fromMillisecondsSinceEpoch(
+              progress.lastActivityDate! * 1000,
+            )
           : null;
 
       final result = _streakService.calculateStreakOnActivity(
@@ -121,8 +127,10 @@ class LocalUserProgressRepository implements UserProgressRepository {
       );
 
       if (result.wasUpdated) {
-        log('🔥 [Streak] Updating streak: ${progress.currentStreak} → ${result.currentStreak}');
-        
+        log(
+          '🔥 [Streak] Updating streak: ${progress.currentStreak} → ${result.currentStreak}',
+        );
+
         // Update longestStreak if new best
         final newLongestStreak = result.bestStreak > progress.longestStreak
             ? result.bestStreak
@@ -202,6 +210,76 @@ class LocalUserProgressRepository implements UserProgressRepository {
     );
 
     // Challenges are now independent - no automatic updates from activities
+  }
+
+  Future<void> _handleReadAyahs(ReadAyahsPayload p) async {
+    if (p.ayahs.isEmpty) return;
+
+    // 1. Update Cumulative Progress
+    final progress = await _userProgressDao.getOrCreateProgress(_userId);
+    final currentAyahs = Map<String, List<int>>.from(progress.ayahsRead);
+    final currentSurahs = List<int>.from(progress.surahsReadIds);
+    int newAyahsCount = 0;
+
+    for (final ayah in p.ayahs) {
+      final surahId = ayah.surahId.toString();
+      final surahAyahs = currentAyahs[surahId] ?? [];
+
+      if (!surahAyahs.contains(ayah.ayahId)) {
+        surahAyahs.add(ayah.ayahId);
+        currentAyahs[surahId] = surahAyahs;
+        newAyahsCount++;
+      }
+
+      if (!currentSurahs.contains(ayah.surahId)) {
+        currentSurahs.add(ayah.surahId);
+      }
+    }
+
+    if (newAyahsCount > 0) {
+      await _userProgressDao.updateProgress(
+        _userId,
+        UserProgressTableCompanion(
+          ayahsRead: Value(currentAyahs),
+          totalAyahsRead: Value(progress.totalAyahsRead + newAyahsCount),
+          surahsReadIds: Value(currentSurahs),
+          updatedAt: Value(DateTime.now()),
+        ),
+      );
+    }
+
+    // 2. Update Daily Progress
+    final daily = await _dailyProgressDao.getOrCreateTodayProgress(_userId);
+    final currentDailyAyahs = Map<String, List<int>>.from(daily.ayahsRead);
+    final currentDailySurahs = List<int>.from(daily.surahsReadIds);
+    bool dailyChanged = false;
+
+    for (final ayah in p.ayahs) {
+      final surahId = ayah.surahId.toString();
+      final dailySurahAyahs = currentDailyAyahs[surahId] ?? [];
+
+      if (!dailySurahAyahs.contains(ayah.ayahId)) {
+        dailySurahAyahs.add(ayah.ayahId);
+        currentDailyAyahs[surahId] = dailySurahAyahs;
+        dailyChanged = true;
+      }
+
+      if (!currentDailySurahs.contains(ayah.surahId)) {
+        currentDailySurahs.add(ayah.surahId);
+        dailyChanged = true;
+      }
+    }
+
+    if (dailyChanged) {
+      await _dailyProgressDao.updateTodayProgress(
+        _userId,
+        UserDailyProgressTableCompanion(
+          ayahsRead: Value(currentDailyAyahs),
+          surahsReadIds: Value(currentDailySurahs),
+          updatedAt: Value(DateTime.now()),
+        ),
+      );
+    }
   }
 
   Future<void> _handleFinishSurah(FinishSurahPayload p) async {
@@ -300,18 +378,19 @@ class LocalUserProgressRepository implements UserProgressRepository {
 
   Future<void> _handleListeningTime(ListeningTimePayload p) async {
     final progress = await _userProgressDao.getOrCreateProgress(_userId);
-    
+
     // Update old surahsListenedIds list (for backward compatibility)
     final listenedSurahs = List<int>.from(progress.surahsListenedIds);
     if (!listenedSurahs.contains(p.surahId)) {
       listenedSurahs.add(p.surahId);
     }
-    
+
     // Update new surahsListened map (reciterName -> [surahIds])
     final listenedMap = Map<String, List<int>>.from(
       (progress.surahsListened as Map<String, dynamic>?)?.map(
-        (key, value) => MapEntry(key, List<int>.from(value as List)),
-      ) ?? {},
+            (key, value) => MapEntry(key, List<int>.from(value as List)),
+          ) ??
+          {},
     );
     if (!listenedMap.containsKey(p.reciterName)) {
       listenedMap[p.reciterName] = [];
@@ -331,18 +410,19 @@ class LocalUserProgressRepository implements UserProgressRepository {
     );
 
     final daily = await _dailyProgressDao.getOrCreateTodayProgress(_userId);
-    
+
     // Update old daily surahsListenedIds list (for backward compatibility)
     final listenedDailySurahs = List<int>.from(daily.surahsListenedIds);
     if (!listenedDailySurahs.contains(p.surahId)) {
       listenedDailySurahs.add(p.surahId);
     }
-    
+
     // Update new daily surahsListened map
     final dailyListenedMap = Map<String, List<int>>.from(
       (daily.surahsListened as Map<String, dynamic>?)?.map(
-        (key, value) => MapEntry(key, List<int>.from(value as List)),
-      ) ?? {},
+            (key, value) => MapEntry(key, List<int>.from(value as List)),
+          ) ??
+          {},
     );
     if (!dailyListenedMap.containsKey(p.reciterName)) {
       dailyListenedMap[p.reciterName] = [];

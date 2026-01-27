@@ -24,6 +24,17 @@ class ReadAyahPayload implements ActivityPayload {
   };
 }
 
+class ReadAyahsPayload implements ActivityPayload {
+  final List<ReadAyahPayload> ayahs;
+
+  ReadAyahsPayload({required this.ayahs});
+
+  @override
+  Map<String, dynamic> toJson() => {
+    'ayahs': ayahs.map((e) => e.toJson()).toList(),
+  };
+}
+
 class FinishSurahPayload implements ActivityPayload {
   final int surahId;
 
@@ -115,6 +126,14 @@ extension UserProgressRepositoryExtensions on UserProgressRepository {
         ayahId: ayahId,
         lettersCount: lettersCount,
       ),
+    );
+  }
+
+  /// Convenience method to report multiple ayahs were read (batch)
+  Future<void> reportAyahsRead(List<ReadAyahPayload> ayahs) {
+    return applyUserActivity(
+      activityType: 'read_ayahs',
+      payload: ReadAyahsPayload(ayahs: ayahs),
     );
   }
 }

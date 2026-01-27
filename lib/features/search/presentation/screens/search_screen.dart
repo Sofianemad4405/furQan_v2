@@ -134,14 +134,24 @@ class _SearchScreenState extends State<SearchScreen> {
     return Column(
       children: [
         _buildHeader(isDark, isArabic, responsive, false),
-        _buildSearchBar(isDark, isArabic, responsive, false),
-        SizedBox(height: responsive.sp(12)),
-        _buildExactSearchToggle(isDark, isArabic, responsive, false),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: responsive.sp(24)),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: _buildCompactSearchBar(isDark, isArabic, responsive),
+              ),
+              const SizedBox(width: 8),
+              _buildVerticalExactSearchToggle(isDark, isArabic),
+            ],
+          ),
+        ),
         SizedBox(height: responsive.sp(8)),
         Expanded(
           child: _buildResultsContent(isDark, isArabic, responsive, false),
         ),
-        SizedBox(height: responsive.sp(70)),
+        SizedBox(height: responsive.sp(90)),
       ],
     );
   }
@@ -219,7 +229,7 @@ class _SearchScreenState extends State<SearchScreen> {
     Responsive responsive,
   ) {
     return Container(
-      height: 40,
+      height: 48,
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -294,6 +304,68 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   /// Compact exact search toggle for landscape
+
+  /// Vertical exact search toggle (Icon top, Text bottom)
+  Widget _buildVerticalExactSearchToggle(bool isDark, bool isArabic) {
+    return GestureDetector(
+      onTap: () {
+        setState(() => _exactSearch = !_exactSearch);
+        final query = _searchController.text.trim();
+        if (query.isNotEmpty && query.length >= 2) {
+          context.read<SearchCubit>().search(query, exactSearch: _exactSearch);
+        }
+      },
+      child: Container(
+        height: 48,
+        width: 48,
+        decoration: BoxDecoration(
+          color: _exactSearch
+              ? const Color(0xFF10B981)
+              : (isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: _exactSearch
+                ? Colors.transparent
+                : (isDark
+                      ? Colors.white.withValues(alpha: 0.1)
+                      : Colors.grey.shade300),
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              _exactSearch
+                  ? Icons.filter_list_off_rounded
+                  : Icons.filter_list_rounded,
+              size: 16,
+              color: _exactSearch
+                  ? Colors.white
+                  : (isDark ? Colors.white70 : Colors.grey.shade600),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              'search_exact_match'.tr(),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 8,
+                fontWeight: FontWeight.w600,
+                height: 1,
+                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                color: _exactSearch
+                    ? Colors.white
+                    : (isDark ? Colors.white70 : Colors.grey.shade600),
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Compact exact search toggle for landscape
   Widget _buildCompactExactSearchToggle(bool isDark, bool isArabic) {
     return GestureDetector(
       onTap: () {
@@ -303,53 +375,36 @@ class _SearchScreenState extends State<SearchScreen> {
           context.read<SearchCubit>().search(query, exactSearch: _exactSearch);
         }
       },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        decoration: BoxDecoration(
-          gradient: _exactSearch
-              ? const LinearGradient(
-                  colors: [Color(0xFF10B981), Color(0xFF059669)],
-                )
-              : null,
-          color: _exactSearch
-              ? null
-              : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.white),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
+      child: Tooltip(
+        message: 'search_exact_match'.tr(),
+        child: Container(
+          height: 40,
+          width: 40,
+          decoration: BoxDecoration(
             color: _exactSearch
-                ? Colors.transparent
+                ? const Color(0xFF10B981)
                 : (isDark
-                      ? Colors.white.withValues(alpha: 0.15)
-                      : const Color(0xFF10B981).withValues(alpha: 0.3)),
-            width: 1,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              _exactSearch ? Icons.check_circle_rounded : Icons.circle_outlined,
-              size: 12,
+                      ? Colors.white.withValues(alpha: 0.05)
+                      : Colors.white),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
               color: _exactSearch
-                  ? Colors.white
-                  : (isDark ? Colors.white60 : const Color(0xFF10B981)),
+                  ? Colors.transparent
+                  : (isDark
+                        ? Colors.white.withValues(alpha: 0.1)
+                        : Colors.grey.shade300),
             ),
-            const SizedBox(width: 4),
-            Text(
-              'search_exact_match'.tr(),
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                color: _exactSearch
-                    ? Colors.white
-                    : (isDark
-                          ? Colors.white.withValues(alpha: 0.8)
-                          : const Color(0xFF0F172A)),
-              ),
-            ),
-          ],
+          ),
+          child: Icon(
+            // Use filter icon to signify 'filtering', or checkmark when active
+            _exactSearch
+                ? Icons.filter_list_off_rounded
+                : Icons.filter_list_rounded,
+            size: 20,
+            color: _exactSearch
+                ? Colors.white
+                : (isDark ? Colors.white70 : Colors.grey.shade600),
+          ),
         ),
       ),
     );
@@ -454,217 +509,6 @@ class _SearchScreenState extends State<SearchScreen> {
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSearchBar(
-    bool isDark,
-    bool isArabic,
-    Responsive responsive,
-    bool isLandscape,
-  ) {
-    // Fixed smaller values in landscape
-    final horizontalPadding = isLandscape ? 16.0 : responsive.sp(24);
-    final iconSize = isLandscape ? 18.0 : responsive.iconSize(22);
-    final fontSize = isLandscape ? 13.0 : responsive.fontSize(15);
-    final verticalPadding = isLandscape ? 10.0 : responsive.sp(16);
-    final borderRadius = isLandscape ? 16.0 : responsive.radius(20);
-    final innerSpacing = isLandscape ? 10.0 : responsive.sp(12);
-
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: isDark
-                ? [const Color(0xFF1E293B), const Color(0xFF334155)]
-                : [Colors.white, Colors.grey.shade50],
-          ),
-          borderRadius: BorderRadius.circular(borderRadius),
-          border: Border.all(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.1)
-                : const Color(0xFF10B981).withValues(alpha: 0.3),
-            width: 1.5,
-          ),
-        ),
-        child: Row(
-          children: [
-            SizedBox(width: innerSpacing),
-            // Search icon
-            Icon(
-              Icons.search_rounded,
-              color: const Color(0xFF10B981),
-              size: iconSize,
-            ),
-            SizedBox(width: innerSpacing),
-            Expanded(
-              child: TextField(
-                controller: _searchController,
-                focusNode: _searchFocusNode,
-                onChanged: _onSearchChanged,
-                textInputAction: TextInputAction.search,
-                onSubmitted: (_) => _searchFocusNode.unfocus(),
-                style: TextStyle(
-                  fontSize: fontSize,
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                  color: isDark ? Colors.white : const Color(0xFF0F172A),
-                ),
-                decoration: InputDecoration(
-                  focusedBorder: InputBorder.none,
-                  filled: false,
-                  hintText: 'search_hint'.tr(),
-                  hintStyle: TextStyle(
-                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.4)
-                        : Colors.grey.shade500,
-                  ),
-                  border: InputBorder.none,
-                  contentPadding: EdgeInsets.symmetric(
-                    vertical: verticalPadding,
-                  ),
-                ),
-              ),
-            ),
-            if (_searchController.text.isNotEmpty)
-              GestureDetector(
-                onTap: () {
-                  _searchController.clear();
-                  context.read<SearchCubit>().clearSearch();
-                  setState(() {});
-                },
-                child: Container(
-                  padding: EdgeInsets.all(isLandscape ? 6.0 : responsive.sp(8)),
-                  margin: EdgeInsets.only(
-                    right: isLandscape ? 6.0 : responsive.sp(8),
-                  ),
-                  child: Icon(
-                    Icons.close_rounded,
-                    color: isDark ? Colors.white60 : Colors.grey.shade600,
-                    size: isLandscape ? 16.0 : responsive.iconSize(18),
-                  ),
-                ),
-              )
-            else
-              SizedBox(width: innerSpacing),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildExactSearchToggle(
-    bool isDark,
-    bool isArabic,
-    Responsive responsive,
-    bool isLandscape,
-  ) {
-    // Fixed smaller values in landscape
-    final horizontalPadding = isLandscape ? 16.0 : responsive.sp(24);
-    final buttonPaddingH = isLandscape ? 12.0 : responsive.sp(16);
-    final buttonPaddingV = isLandscape ? 8.0 : responsive.sp(10);
-    final borderRadius = isLandscape ? 20.0 : responsive.radius(25);
-    final iconSize = isLandscape ? 14.0 : responsive.iconSize(18);
-    final fontSize = isLandscape ? 11.0 : responsive.fontSize(13);
-
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          GestureDetector(
-            onTap: () {
-              setState(() => _exactSearch = !_exactSearch);
-              final query = _searchController.text.trim();
-              if (query.isNotEmpty && query.length >= 2) {
-                context.read<SearchCubit>().search(
-                  query,
-                  exactSearch: _exactSearch,
-                );
-              }
-            },
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOutCubic,
-              padding: EdgeInsets.symmetric(
-                horizontal: buttonPaddingH,
-                vertical: buttonPaddingV,
-              ),
-              decoration: BoxDecoration(
-                gradient: _exactSearch
-                    ? const LinearGradient(
-                        colors: [Color(0xFF10B981), Color(0xFF059669)],
-                      )
-                    : null,
-                color: _exactSearch
-                    ? null
-                    : (isDark
-                          ? Colors.white.withValues(alpha: 0.08)
-                          : Colors.white),
-                borderRadius: BorderRadius.circular(borderRadius),
-                border: Border.all(
-                  color: _exactSearch
-                      ? Colors.transparent
-                      : (isDark
-                            ? Colors.white.withValues(alpha: 0.15)
-                            : const Color(0xFF10B981).withValues(alpha: 0.3)),
-                  width: 1.5,
-                ),
-                boxShadow: _exactSearch
-                    ? [
-                        BoxShadow(
-                          color: const Color(0xFF10B981).withValues(alpha: 0.4),
-                          blurRadius: isLandscape ? 8.0 : responsive.sp(12),
-                          offset: Offset(
-                            0,
-                            isLandscape ? 2.0 : responsive.sp(4),
-                          ),
-                        ),
-                      ]
-                    : null,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 200),
-                    transitionBuilder: (child, animation) {
-                      return ScaleTransition(scale: animation, child: child);
-                    },
-                    child: Icon(
-                      _exactSearch
-                          ? Icons.check_circle_rounded
-                          : Icons.circle_outlined,
-                      key: ValueKey(_exactSearch),
-                      size: iconSize,
-                      color: _exactSearch
-                          ? Colors.white
-                          : (isDark ? Colors.white60 : const Color(0xFF10B981)),
-                    ),
-                  ),
-                  SizedBox(width: isLandscape ? 6.0 : responsive.sp(8)),
-                  Text(
-                    'search_exact_match'.tr(),
-                    style: TextStyle(
-                      fontSize: fontSize,
-                      fontWeight: FontWeight.w600,
-                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                      color: _exactSearch
-                          ? Colors.white
-                          : (isDark
-                                ? Colors.white.withValues(alpha: 0.8)
-                                : const Color(0xFF0F172A)),
-                    ),
-                  ),
-                ],
-              ),
             ),
           ),
         ],

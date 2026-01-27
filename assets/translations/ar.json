@@ -32,6 +32,8 @@
     "tafsir_select_surah": "اختر السورة",
     "tafsir_audio_list": "دروس التفسير",
     "tafsir_audios_count": "{} دروس",
+    "tafsir_available_surahs": "{count} سور متاحة",
+    "tafsir_available_surah_single": "سورة واحدة متاحة",
     "tafsir_playing": "يتم التشغيل الآن",
     "common_close": "إغلاق",
     "common_m": "د",

@@ -192,19 +192,19 @@ class _TafsirSurahSelectionSheetState extends State<TafsirSurahSelectionSheet> {
                   letterSpacing: -0.5,
                 ),
               ),
-              const Gap(4),
-              Text(
-                widget
-                    .collection
-                    .name, // Displaying collection name helps context
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: Color(0xFF059669), // Emerald Green
-                  fontWeight: FontWeight.w600,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              // const Gap(4),
+              // Text(
+              //   widget
+              //       .collection
+              //       .name, // Displaying collection name helps context
+              //   style: const TextStyle(
+              //     fontSize: 33,
+              //     color: Color(0xFF059669), // Emerald Green
+              //     fontWeight: FontWeight.w600,
+              //   ),
+              //   maxLines: 1,
+              //   overflow: TextOverflow.ellipsis,
+              // ),
             ],
           ),
         ),
@@ -297,27 +297,21 @@ class _TafsirSurahSelectionSheetState extends State<TafsirSurahSelectionSheet> {
       );
     }
 
-    return GridView.builder(
+    // LIST LAYOUT
+    return ListView.builder(
       padding: padding ?? const EdgeInsets.fromLTRB(24, 0, 24, 24),
-      // Use MaxCrossAxisExtent for "No Scaling" behavior.
-      // Cards stay approx 150px wide.
-      // In Portrait (360px width) -> 2 columns.
-      // In Landscape (800px width) -> 4-5 columns.
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 160,
-        childAspectRatio: 0.85, // Slightly taller for nice proportions
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-      ),
       itemCount: _filteredSurahs.length,
       itemBuilder: (context, index) {
         final item = _filteredSurahs[index];
-        return _buildSurahCard(context, item, isDark);
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: _buildSurahListTile(context, item, isDark),
+        );
       },
     );
   }
 
-  Widget _buildSurahCard(
+  Widget _buildSurahListTile(
     BuildContext context,
     GroupedSurahTafsir item,
     bool isDark,
@@ -332,88 +326,106 @@ class _TafsirSurahSelectionSheetState extends State<TafsirSurahSelectionSheet> {
         );
       },
       child: Container(
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
-          borderRadius: BorderRadius.circular(20),
+          color: isDark ? const Color(0xFF1E293B) : Colors.white,
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isDark
-                ? Colors.white.withValues(alpha: 0.08)
-                : Colors.black.withValues(alpha: 0.06),
+                ? Colors.white.withValues(alpha: 0.05)
+                : const Color(0xFFE2E8F0),
           ),
           boxShadow: isDark
               ? []
               : [
                   BoxShadow(
-                    color: const Color(0xFF059669).withValues(alpha: 0.04),
+                    color: Colors.black.withValues(alpha: 0.02),
                     blurRadius: 8,
-                    offset: const Offset(0, 4),
+                    offset: const Offset(0, 2),
                   ),
                 ],
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+        child: Row(
           children: [
-            // Decorative Circle for Arabic Text
+            // Number container
             Container(
-              width: 56,
-              height: 56,
+              width: 44,
+              height: 44,
               decoration: BoxDecoration(
                 color: isDark
-                    ? const Color(0xFF059669).withValues(alpha: 0.15)
-                    : const Color(0xFF059669).withValues(alpha: 0.08),
+                    ? Colors.white.withValues(alpha: 0.05)
+                    : const Color(0xFFF1F5F9),
+                image: const DecorationImage(
+                  image: AssetImage('assets/images/surah_border.png'),
+                  fit: BoxFit.contain,
+                  opacity: 0.4,
+                ),
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
               child: Text(
-                item.suraNameArabic,
-                style: const TextStyle(
-                  fontFamily: 'Amiri', // Ensure this font is in pubspec
-                  fontSize: 20,
+                item.suraId.toString(),
+                style: TextStyle(
+                  fontSize: 15,
                   fontWeight: FontWeight.bold,
-                  height: 1.5, // Fix clipping for Arabic fonts
-                  color: Color(0xFF059669),
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ),
-            const Gap(10),
-
-            // English Name
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Text(
-                item.suraName,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white : Colors.black87,
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-
-            const Gap(6),
-
-            // Count Badge
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? Colors.white10
-                    : Colors.black.withValues(alpha: 0.04),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                'tafsir_audios_count'.tr(args: [item.count.toString()]),
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w500,
-                  color: isDark ? Colors.white54 : Colors.black54,
+                  color: isDark ? Colors.white70 : const Color(0xFF64748B),
                 ),
               ),
             ),
+            const SizedBox(width: 16),
+
+            // Name Section
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.suraName,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: isDark ? Colors.white : const Color(0xFF0F172A),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.audiotrack_rounded,
+                        size: 13,
+                        color: isDark
+                            ? const Color(0xFF10B981)
+                            : const Color(0xFF059669),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'tafsir_audios_count'.tr(args: [item.count.toString()]),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: isDark
+                              ? Colors.white54
+                              : const Color(0xFF64748B),
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+
+            // Arabic Name (big)
+            Text(
+              item.suraNameArabic,
+              style: const TextStyle(
+                fontFamily: 'Amiri',
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                height: 1.2,
+                color: Color(0xFF10B981),
+              ),
+            ),
+            const SizedBox(width: 8),
           ],
         ),
       ),

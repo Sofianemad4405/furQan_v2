@@ -357,7 +357,7 @@ class _StatsView extends StatelessWidget {
                       responsive.sp(isLandscape ? 12 : 16),
                     ),
                     padding: EdgeInsets.all(
-                      responsive.sp(isLandscape ? 12 : 20),
+                      responsive.sp(isLandscape ? 10 : 20),
                     ),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
@@ -401,7 +401,7 @@ class _StatsView extends StatelessWidget {
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: responsive.fontSize(
-                                    isLandscape ? 16 : 18,
+                                    isLandscape ? 12 : 18,
                                   ),
                                   color: isDark ? Colors.white : Colors.black87,
                                   fontFamily: isArabic
@@ -416,7 +416,7 @@ class _StatsView extends StatelessWidget {
                                     ? '${challengeIds.length} تحديات مكتملة'
                                     : '${challengeIds.length} challenges completed',
                                 style: TextStyle(
-                                  fontSize: responsive.fontSize(13),
+                                  fontSize: responsive.fontSize(10),
                                   color: isDark
                                       ? Colors.white60
                                       : Colors.black54,
@@ -450,7 +450,7 @@ class _StatsView extends StatelessWidget {
                             bottom: responsive.vsp(isLandscape ? 8 : 12),
                           ),
                           padding: EdgeInsets.all(
-                            responsive.sp(isLandscape ? 10 : 16),
+                            responsive.sp(isLandscape ? 6 : 16),
                           ),
                           decoration: BoxDecoration(
                             color: isDark
@@ -469,8 +469,8 @@ class _StatsView extends StatelessWidget {
                             children: [
                               // Icon with background
                               Container(
-                                width: responsive.sp(isLandscape ? 36 : 44),
-                                height: responsive.sp(isLandscape ? 36 : 44),
+                                width: responsive.sp(isLandscape ? 24 : 44),
+                                height: responsive.sp(isLandscape ? 24 : 44),
                                 decoration: BoxDecoration(
                                   color: Colors.orange.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(
@@ -513,7 +513,9 @@ class _StatsView extends StatelessWidget {
                                         ? Colors.white
                                         : Colors.black87,
                                     fontWeight: FontWeight.w600,
-                                    fontSize: responsive.fontSize(14),
+                                    fontSize: responsive.fontSize(
+                                      isLandscape ? 10 : 14,
+                                    ),
                                     fontFamily: isArabic
                                         ? 'IBM Plex Sans Arabic'
                                         : null,
@@ -532,7 +534,7 @@ class _StatsView extends StatelessWidget {
                                 child: Icon(
                                   Icons.check_rounded,
                                   color: const Color(0xFF10B981),
-                                  size: responsive.iconSize(16),
+                                  size: responsive.iconSize(12),
                                 ),
                               ),
                             ],
@@ -571,7 +573,7 @@ class _StatsView extends StatelessWidget {
                           'common_close'.tr(),
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            fontSize: responsive.fontSize(15),
+                            fontSize: responsive.fontSize(12),
                             fontFamily: isArabic
                                 ? 'IBM Plex Sans Arabic'
                                 : null,
@@ -686,7 +688,7 @@ class _StatsView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Gap(20),
+                if (isLandscape) const Gap(20),
                 // Header
                 Text(
                   'stats_your_progress'.tr(),

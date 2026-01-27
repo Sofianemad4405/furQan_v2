@@ -33,6 +33,8 @@
     "tafsir_select_surah": "Select Surah",
     "tafsir_audio_list": "Tafsir Audios",
     "tafsir_audios_count": "{} Audios",
+    "tafsir_available_surahs": "{count} Surahs Available",
+    "tafsir_available_surah_single": "1 Surah Available",
     "tafsir_playing": "Now Playing",
     "common_close": "Close",
     "common_m": "m",
