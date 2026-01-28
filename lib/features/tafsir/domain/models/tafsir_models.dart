@@ -4,6 +4,7 @@ class TafsirAudio extends Equatable {
   final int id;
   final int tafsirId;
   final String name;
+  final String? nameEn;
   final String url;
   final int suraId;
 
@@ -11,6 +12,7 @@ class TafsirAudio extends Equatable {
     required this.id,
     required this.tafsirId,
     required this.name,
+    this.nameEn,
     required this.url,
     required this.suraId,
   });
@@ -20,6 +22,7 @@ class TafsirAudio extends Equatable {
       id: json['id'] as int,
       tafsirId: json['tafsir_id'] as int,
       name: json['name'] as String,
+      nameEn: json['nameEn'] as String?,
       url: json['url'] as String,
       suraId: json['sura_id'] as int,
     );

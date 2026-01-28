@@ -486,7 +486,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
             values: [
               progress.totalAyahsRead.toString(),
               progress.totalSurahsRead.toString(),
-              progress.readingMinutes.toString(),
+              _formatDuration(progress.readingTime + progress.listeningMinutes),
             ],
           ),
           SizedBox(height: responsive.sp(32)),
@@ -613,7 +613,9 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                     values: [
                       progress.totalAyahsRead.toString(),
                       progress.totalSurahsRead.toString(),
-                      progress.readingMinutes.toString(),
+                      _formatDuration(
+                        progress.readingTime + progress.listeningMinutes,
+                      ),
                     ],
                   ),
                   SizedBox(height: responsive.sp(16)),
@@ -707,5 +709,29 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
         ],
       ),
     );
+  }
+
+  /// Helper to format duration into "Xm Ys" format
+  /// Helper to format duration into "Xh Ym" or "Ym" format (no seconds)
+  String _formatDuration(double totalMinutes) {
+    if (totalMinutes < 1)
+      return '0${context.locale.languageCode == 'ar' ? 'د' : 'm'}';
+
+    final int minutes = totalMinutes.round();
+    final int h = minutes ~/ 60;
+    final int m = minutes % 60;
+
+    final isArabic = context.locale.languageCode == 'ar';
+    final hLabel = isArabic ? 'س' : 'h';
+    final mLabel = isArabic ? 'د' : 'm';
+
+    if (h > 0) {
+      if (m > 0) {
+        return '$h$hLabel $m$mLabel';
+      }
+      return '$h$hLabel';
+    } else {
+      return '$m$mLabel';
+    }
   }
 }

@@ -13,6 +13,7 @@ import 'package:furqan/features/reading/data/data_source/remote/liked_ayahs_remo
 import 'package:furqan/features/reading/data/data_source/remote/liked_ayahs_remote_data_source_impl.dart';
 import 'package:furqan/features/reading/data/data_source/remote/reading_remote_data_source_abstract.dart';
 import 'package:furqan/features/reading/data/data_source/remote/reading_remote_data_sourcec_impl.dart';
+import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/features/reading/data/repos/reading_repo_impl.dart';
 import 'package:furqan/features/reading/domain/repo/reading_repo.dart';
 import 'package:furqan/features/reading/data/data_source/local/liked_ayahs_local_data_source_impl.dart';
@@ -102,6 +103,9 @@ Future<void> init() async {
   sl.registerLazySingleton(() => sl<DioFactory>().getDio());
   sl.registerLazySingleton<SupabaseClient>(() => Supabase.instance.client);
 
+  // Singleton Audio Controller (Global)
+  sl.registerLazySingleton<AudioCubit>(() => AudioCubit());
+
   // ========================================
   // LOCAL DATABASE (SQLite with Drift)
   // ========================================
@@ -125,7 +129,7 @@ Future<void> init() async {
   sl.registerLazySingleton<PrayerTimesClient>(
     () => PrayerTimesClient(sl<DioFactory>().getDio()),
   );
-  
+
   // Local Search Data Source (offline Quran search)
   sl.registerLazySingleton<LocalSearchDataSource>(
     () => LocalSearchDataSource(sl<AppDatabase>()),
@@ -159,12 +163,12 @@ Future<void> init() async {
   sl.registerLazySingleton<ReadingLocalDataSource>(
     () => ReadingLocalDataSourceImpl(),
   );
-  
+
   // Recitation Local Data Source (offline verse audio URLs from SQLite)
   sl.registerLazySingleton<RecitationLocalDataSource>(
     () => RecitationLocalDataSource(),
   );
-  
+
   sl.registerLazySingleton<ReadingRemoteDataSource>(
     () => ReadingRemoteDataSourceImpl(sl<RecitationLocalDataSource>()),
   );
@@ -205,13 +209,10 @@ Future<void> init() async {
   );
 
   // Mushaf Text View feature
-  sl.registerLazySingleton<MushafTextRepository>(
-    () => MushafTextRepository(),
-  );
+  sl.registerLazySingleton<MushafTextRepository>(() => MushafTextRepository());
   sl.registerFactory<MushafTextCubit>(
     () => MushafTextCubit(repository: sl<MushafTextRepository>()),
   );
-
 
   // Settings repositories
 
@@ -231,7 +232,6 @@ Future<void> init() async {
     ),
   );
   sl.registerLazySingleton<AuthCubit>(() => AuthCubit());
-
 
   sl.registerLazySingleton<PrayerTimesCubit>(() => PrayerTimesCubit());
   sl.registerFactory<SearchCubit>(() => SearchCubit(sl<SearchRepository>()));
@@ -322,9 +322,7 @@ Future<void> setupUserDependencies(String userId) async {
     () => UserProgressCubit(sl<UserProgressRepository>()),
   );
 
-  sl.registerFactory<HomeCubit>(
-    () => HomeCubit(sl<HomeRepository>()),
-  );
+  sl.registerFactory<HomeCubit>(() => HomeCubit(sl<HomeRepository>()));
 
   sl.registerLazySingleton<StatsCubit>(
     () => StatsCubit(sl<StatsRepository>(), sl<AchievementEngine>()),
@@ -338,11 +336,9 @@ Future<void> setupUserDependencies(String userId) async {
   sl.registerLazySingleton<ToggleVerseLikeUseCase>(
     () => ToggleVerseLikeUseCase(sl<LikedAyahsRemoteDataSource>()),
   );
-  //register reciter datasource 
+  //register reciter datasource
   // RecitersDataSource
-  sl.registerLazySingleton<RecitersDataSource>(
-    () => RecitersDataSource(),
-  );
+  sl.registerLazySingleton<RecitersDataSource>(() => RecitersDataSource());
 }
 
 Future<void> setupLocator() async {

@@ -63,8 +63,8 @@ Future<void> main() async {
   // Background initialization for Hadith database (will be handled by wrapper)
   // Audio Service will be initialized lazily when needed
 
-  // Initialize audio cubit before running app for proper first-time audio handling
-  final audioCubit = AudioCubit();
+  // Initialize audio cubit (Singleton) before running app
+  final audioCubit = sl<AudioCubit>();
   await audioCubit.init();
 
   runApp(
@@ -74,7 +74,7 @@ Future<void> main() async {
       fallbackLocale: const Locale('en'),
       child: MultiBlocProvider(
         providers: [
-          // Global audio player cubit (pre-initialized)
+          // Global audio player cubit (Singleton from DI)
           BlocProvider.value(value: audioCubit),
 
           // Core theme and localization cubits
