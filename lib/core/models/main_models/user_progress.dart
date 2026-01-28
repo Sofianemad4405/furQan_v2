@@ -1,5 +1,5 @@
 /// Represents the user's cumulative progress across all time.
-/// Maps to the `user_progress` table in Supabase.
+/// Maps to the `user_progress` table.
 class UserProgress {
   final String userId;
 
@@ -144,7 +144,7 @@ Map<String, List<int>> _parseAyahsRead(dynamic value) {
   return {};
 }
 
-/// Parse integer arrays from Supabase (which can be null, empty, or actual arrays)
+/// Parse integer arrays from Local DB (which can be null, empty, or actual arrays)
 List<int> _parseIntList(dynamic value) {
   if (value == null) return [];
   if (value is List) {

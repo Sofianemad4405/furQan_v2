@@ -1,7 +1,7 @@
-import 'package:furqan/features/reading/data/data_source/remote/liked_ayahs_remote_data_source.dart';
+import 'package:furqan/features/reading/data/data_source/local/liked_ayahs_data_source.dart';
 
 class ToggleVerseLikeUseCase {
-  final LikedAyahsRemoteDataSource repository;
+  final LikedAyahsDataSource repository;
 
   ToggleVerseLikeUseCase(this.repository);
 
