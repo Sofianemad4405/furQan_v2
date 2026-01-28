@@ -355,11 +355,11 @@ class _TafsirSurahSelectionSheetState extends State<TafsirSurahSelectionSheet> {
                 color: isDark
                     ? Colors.white.withValues(alpha: 0.05)
                     : const Color(0xFFF1F5F9),
-                image: const DecorationImage(
-                  image: AssetImage('assets/images/surah_border.png'),
-                  fit: BoxFit.contain,
-                  opacity: 0.4,
-                ),
+                // image: const DecorationImage(
+                //   image: AssetImage('assets/images/surah_border.png'),
+                //   fit: BoxFit.contain,
+                //   opacity: 0.4,
+                // ),
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
