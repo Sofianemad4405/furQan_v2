@@ -1,9 +1,9 @@
-import 'package:furqan/features/reading/data/data_source/remote/liked_ayahs_remote_data_source.dart';
+import 'package:furqan/features/reading/data/data_source/local/liked_ayahs_data_source.dart';
 import 'package:furqan/data/local/databases/daos/user_progress_dao.dart';
 import 'package:furqan/data/local/databases/app_data_base.dart';
 import 'package:drift/drift.dart';
 
-class LikedAyahsLocalDataSourceImpl implements LikedAyahsRemoteDataSource {
+class LikedAyahsLocalDataSourceImpl implements LikedAyahsDataSource {
   final UserProgressDao userProgressDao;
   final String userId;
 

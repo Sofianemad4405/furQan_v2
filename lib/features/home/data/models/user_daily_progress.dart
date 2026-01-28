@@ -1,5 +1,5 @@
 /// Represents the user's daily progress.
-/// Maps to the `user_daily_progress` table in Supabase.
+/// Maps to the `user_daily_progress` table.
 class UserDailyProgress {
   /// Number of daily challenges completed today
   final int dailyChallengesCompleted;
@@ -142,7 +142,7 @@ Map<String, List<int>> _parseSurahsListened(dynamic value) {
   return {};
 }
 
-/// Parse integer arrays from Supabase
+/// Parse integer arrays from Local DB
 List<int> _parseIntList(dynamic value) {
   if (value == null) return [];
   if (value is List) {

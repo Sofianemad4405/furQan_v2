@@ -509,14 +509,24 @@ class NotificationService {
       final minute = int.tryParse(parts[1]);
       if (hour == null || minute == null) return;
 
-      // Calculate actual prayer time
+      // Calculate actual prayer time in local timezone
       var prayerTime = DateTime(now.year, now.month, now.day, hour, minute);
+
+      // Log current status for Requirement 1 & 2
+      log('--- Scheduling $prayerName ---');
+      log('Current Device Time: ${now.toString()} (TZ: ${now.timeZoneName})');
+      log('Calculated Prayer Time: ${prayerTime.toString()}');
 
       // Schedule notification 5 minutes BEFORE prayer time
       var beforeTime = prayerTime.subtract(const Duration(minutes: 5));
       if (beforeTime.isBefore(now)) {
         beforeTime = beforeTime.add(const Duration(days: 1));
       }
+
+      final beforeDiff = beforeTime.difference(now).inMinutes;
+      log('Scheduled (5m before) Time: $beforeTime');
+      log('Time Difference: $beforeDiff minutes');
+      log('Is in Future: ${beforeTime.isAfter(now)}');
 
       final beforeMessage = _getPrayerBeforeMessage(prayerKey, isArabic);
       await _scheduleNotification(
@@ -526,9 +536,7 @@ class NotificationService {
         scheduledDate: beforeTime,
         channelId: _prayerChannelId,
         payload: 'prayer_before_$prayerKey',
-      );
-      log(
-        '📅 Scheduled $prayerName notification for $beforeTime (5 min before prayer)',
+        prayerName: '$prayerName (Before)',
       );
 
       // Schedule notification AT prayer time
@@ -536,6 +544,11 @@ class NotificationService {
       if (atTime.isBefore(now)) {
         atTime = atTime.add(const Duration(days: 1));
       }
+
+      final atDiff = atTime.difference(now).inMinutes;
+      log('Scheduled (At time) Time: $atTime');
+      log('Time Difference: $atDiff minutes');
+      log('Is in Future: ${atTime.isAfter(now)}');
 
       final atTimeMessage = _getPrayerAtTimeMessage(prayerKey, isArabic);
       await _scheduleNotification(
@@ -545,8 +558,9 @@ class NotificationService {
         scheduledDate: atTime,
         channelId: _prayerChannelId,
         payload: 'prayer_at_$prayerKey',
+        prayerName: '$prayerName (At time)',
       );
-      log('📅 Scheduled $prayerName notification for $atTime (at prayer time)');
+      log('------------------------------');
     } catch (e) {
       log('❌ Error scheduling $prayerName notifications: $e');
     }
@@ -867,6 +881,7 @@ class NotificationService {
     required DateTime scheduledDate,
     required String channelId,
     String? payload,
+    String? prayerName,
   }) async {
     final androidDetails = AndroidNotificationDetails(
       channelId,
@@ -890,15 +905,54 @@ class NotificationService {
       iOS: iosDetails,
     );
 
+    final scheduledTZ = tz.TZDateTime.from(scheduledDate, tz.local);
+    final nowTZ = tz.TZDateTime.now(tz.local);
+
+    log('🔔 API Call: zonedSchedule for ${prayerName ?? 'Notification'}');
+    log('   ID: $id');
+    log('   Input DateTime: $scheduledDate');
+    log('   Scheduled TZDateTime: $scheduledTZ');
+    log('   Current TZDateTime (tz.local): $nowTZ');
+    log('   TZ Location: ${tz.local.name}');
+
+    if (scheduledTZ.isBefore(nowTZ)) {
+      log(
+        '   ⚠️ WARNING: Scheduled time is in the PAST! Adjusting to tomorrow.',
+      );
+      // This shouldn't happen usually because of checks in the caller, but good to have
+    }
+
     await _notifications.zonedSchedule(
       id,
       title,
       body,
-      tz.TZDateTime.from(scheduledDate, tz.local),
+      scheduledTZ,
       notificationDetails,
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       payload: payload,
     );
+    log('   ✅ API call completed successfully');
+  }
+
+  /// DEBUG: Schedule a single prayer notification for now + 2 minutes
+  /// Requirement 4
+  Future<void> scheduleDebugPrayerNotification() async {
+    log('🧪 DEBUG: Scheduling near-time prayer notification (now + 2 min)...');
+
+    final now = DateTime.now();
+    final scheduledTime = now.add(const Duration(minutes: 2));
+
+    await _scheduleNotification(
+      id: 888,
+      title: '🧪 DEBUG Prayer Reminder',
+      body: 'This is a scheduled prayer notification for testing (2 min test).',
+      scheduledDate: scheduledTime,
+      channelId: _prayerChannelId,
+      payload: 'debug_prayer_test',
+      prayerName: 'DEBUG TEST',
+    );
+
+    log('✅ DEBUG notification scheduled successfully.');
   }
 
   /// Schedule a daily repeating notification

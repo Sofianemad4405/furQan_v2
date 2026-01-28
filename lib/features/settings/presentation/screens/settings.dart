@@ -9,12 +9,14 @@ import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:furqan/features/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
 import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source.dart';
-import 'package:furqan/features/reading/data/data_source/remote/liked_ayahs_remote_data_source.dart';
+import 'package:furqan/features/reading/data/data_source/local/liked_ayahs_data_source.dart';
+
 import 'package:furqan/features/reading/domain/repo/reading_repo.dart';
 import 'package:furqan/features/settings/data/models/liked_ayah_display.dart';
 import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_cubit.dart';
 import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_state.dart';
 import 'package:furqan/features/settings/presentation/screens/edit_profile_view.dart';
+import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/features/settings/presentation/widgets/downloaded_ayah_card.dart';
 import 'package:furqan/features/settings/presentation/widgets/islamic_ayah_card.dart';
 import 'package:just_audio/just_audio.dart';
@@ -126,7 +128,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     });
 
     try {
-      final likedAyahsDataSource = sl<LikedAyahsRemoteDataSource>();
+      final likedAyahsDataSource = sl<LikedAyahsDataSource>();
       final readingLocalDataSource = sl<ReadingLocalDataSource>();
 
       // Get the liked ayahs map: {"1": [1, 5, 10], "2": [3, 7]}
@@ -264,7 +266,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _unlikeAyah(LikedAyahDisplay ayah) async {
     try {
-      final likedAyahsDataSource = sl<LikedAyahsRemoteDataSource>();
+      final likedAyahsDataSource = sl<LikedAyahsDataSource>();
       await likedAyahsDataSource.toggleAyahLike(
         surahIndex: ayah.surahIndex,
         verseNumber: ayah.verseNumber,
@@ -478,7 +480,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (confirmed != true) return;
 
     try {
-      final likedAyahsDataSource = sl<LikedAyahsRemoteDataSource>();
+      final likedAyahsDataSource = sl<LikedAyahsDataSource>();
       for (final ayah in List.from(_likedAyahs)) {
         await likedAyahsDataSource.toggleAyahLike(
           surahIndex: ayah.surahIndex,
@@ -944,6 +946,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               borderColor,
                               responsive,
                               subTextColor,
+                              isArabic,
                             ),
                           ),
                         ],
@@ -969,6 +972,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         borderColor,
                         responsive,
                         subTextColor,
+                        isArabic,
                       ),
                       SizedBox(height: responsive.sp(24)),
                       _buildNotificationsSection(
@@ -1027,11 +1031,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   label: 'settings_delete_account'.tr(),
                   icon: Icons.delete_forever_rounded,
                   gradient: const [Colors.red, Colors.redAccent],
-                  onTap: () => showDeleteAccountDialog(
-                    context,
-                    isDark,
-                    onThemeChanged: widget.toggleTheme,
-                  ),
+                  onTap: () => showDeleteAccountDialog(context, isDark),
                 ),
               ],
             ),
@@ -1073,6 +1073,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Color borderColor,
     Responsive responsive,
     Color subTextColor,
+    bool isArabic,
   ) {
     return BlocBuilder<SettingsCubit, SettingsState>(
       builder: (context, settingsState) {
@@ -1092,6 +1093,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               child: Column(
                 children: [
+                  _buildLanguageSelector(isDark, isArabic),
+                  SettingsDivider(isDark: isDark),
                   SwitchRow(
                     label: 'settings_appearance_dark_mode'.tr(),
                     value: isDark,
@@ -1551,6 +1554,116 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildLanguageSelector(bool isDark, bool isArabic) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            'settings_language'.tr(),
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+              color: isDark ? Colors.blueGrey[200] : Colors.blueGrey[800],
+            ),
+          ),
+          _buildTwoStateLanguageSwitch(isDark, isArabic),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTwoStateLanguageSwitch(bool isDark, bool isArabic) {
+    const activeColor = Color(0xFF10B981); // Emerald green
+
+    return GestureDetector(
+      onTap: () {
+        context.read<LocaleCubit>().toggleLocale(context);
+      },
+      child: Container(
+        height: 36,
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.08)
+              : Colors.black.withValues(alpha: 0.04),
+          border: Border.all(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.12)
+                : Colors.black.withValues(alpha: 0.08),
+            width: 1,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // English Option
+            _buildLanguageOption(
+              label: 'EN',
+              isSelected: !isArabic,
+              isDark: isDark,
+              activeColor: activeColor,
+            ),
+            const SizedBox(width: 4),
+            // Arabic Option
+            _buildLanguageOption(
+              label: 'عربي',
+              isSelected: isArabic,
+              isDark: isDark,
+              activeColor: activeColor,
+              isArabic: true,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLanguageOption({
+    required String label,
+    required bool isSelected,
+    required bool isDark,
+    required Color activeColor,
+    bool isArabic = false,
+  }) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOutCubic,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      height: 28,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        color: isSelected ? activeColor : Colors.transparent,
+        boxShadow: isSelected
+            ? [
+                BoxShadow(
+                  color: activeColor.withValues(alpha: 0.3),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ]
+            : null,
+      ),
+      child: Center(
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: isArabic ? 13 : 11,
+            fontWeight: FontWeight.bold,
+            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+            color: isSelected
+                ? Colors.white
+                : (isDark
+                      ? Colors.white.withValues(alpha: 0.5)
+                      : Colors.black.withValues(alpha: 0.5)),
+          ),
+        ),
       ),
     );
   }
