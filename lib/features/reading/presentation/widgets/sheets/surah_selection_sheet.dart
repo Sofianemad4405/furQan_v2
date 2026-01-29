@@ -453,7 +453,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                     if (!isLandscape) const SizedBox(height: 2),
                     Row(
                       children: [
-                        Flexible(
+                        Expanded(
                           child: Text(
                             surah.titleEn,
                             style: TextStyle(
@@ -474,20 +474,23 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                               : Colors.grey.shade400,
                         ),
                         const SizedBox(width: 6),
-                        Text(
-                          'reading_surah_selection_ayahs'.tr(
-                            namedArgs: {
-                              'count': _localizeNumber(
-                                '${surah.count}',
-                                context,
-                              ),
-                            },
-                          ),
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: isDark
-                                ? Colors.grey.shade500
-                                : Colors.grey.shade600,
+                        Flexible(
+                          child: Text(
+                            'reading_surah_selection_ayahs'.tr(
+                              namedArgs: {
+                                'count': _localizeNumber(
+                                  '${surah.count}',
+                                  context,
+                                ),
+                              },
+                            ),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: isDark
+                                  ? Colors.grey.shade500
+                                  : Colors.grey.shade600,
+                            ),
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],
@@ -498,15 +501,18 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
 
               // Arabic Name
               if (!isLandscape || MediaQuery.of(context).size.width > 800)
-                Text(
-                  surah.titleAr,
-                  style: TextStyle(
-                    fontFamily: 'Amiri',
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: isCurrentSurah
-                        ? const Color(0xFF059669)
-                        : const Color(0xFF10B981),
+                Flexible(
+                  child: Text(
+                    surah.titleAr,
+                    style: TextStyle(
+                      fontFamily: 'Amiri',
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: isCurrentSurah
+                          ? const Color(0xFF059669)
+                          : const Color(0xFF10B981),
+                    ),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
             ],

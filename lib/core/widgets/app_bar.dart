@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
+import 'package:furqan/core/utils/responsive_ui.dart';
 
 /// Modern Glassmorphic App Bar for Quran App
 /// Matches the exact design from React/Tailwind ModernAppBar component
@@ -37,7 +38,7 @@ class ModernAppBar extends StatefulWidget implements PreferredSizeWidget {
   });
 
   @override
-  Size get preferredSize => const Size.fromHeight(80);
+  Size get preferredSize => const Size.fromHeight(70);
 
   @override
   State<ModernAppBar> createState() => _ModernAppBarState();
@@ -89,8 +90,13 @@ class _ModernAppBarState extends State<ModernAppBar>
     return BlocBuilder<ThemeCubit, ThemeMode>(
       builder: (context, state) {
         final isDark = state == ThemeMode.dark;
+        // Assuming Responsive class is available
+        final responsive = Responsive(context);
+        final topPadding = responsive.isLandscape ? 8.0 : 32.0;
+        final appBarHeight = responsive.isLandscape ? 60.0 : 70.0;
+
         return Padding(
-          padding: const EdgeInsets.only(top: 32),
+          padding: EdgeInsets.only(top: topPadding),
           child: TweenAnimationBuilder<double>(
             duration: const Duration(milliseconds: 500),
             tween: Tween(begin: 0.0, end: 1.0),
@@ -102,7 +108,7 @@ class _ModernAppBarState extends State<ModernAppBar>
               );
             },
             child: Container(
-              height: 80,
+              height: appBarHeight,
               decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(
@@ -125,7 +131,7 @@ class _ModernAppBarState extends State<ModernAppBar>
                       _buildSparkles(),
 
                       // Main Content
-                      _buildContent(isDark),
+                      _buildContent(isDark, responsive),
                     ],
                   ),
                 ),
@@ -232,9 +238,13 @@ class _ModernAppBarState extends State<ModernAppBar>
     );
   }
 
-  Widget _buildContent(bool isDark) {
+  Widget _buildContent(bool isDark, Responsive responsive) {
+    final isLandscape = responsive.isLandscape;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      padding: EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: isLandscape ? 4 : 12,
+      ),
       child: Row(
         children: [
           // Logo Section
@@ -252,11 +262,11 @@ class _ModernAppBarState extends State<ModernAppBar>
               child: Row(
                 children: [
                   // Logo
-                  _buildLogo(),
+                  _buildLogo(isLandscape),
                   const SizedBox(width: 16),
 
                   // Title
-                  _buildTitle(isDark),
+                  _buildTitle(isDark, isLandscape),
                 ],
               ),
             ),
@@ -291,22 +301,22 @@ class _ModernAppBarState extends State<ModernAppBar>
     );
   }
 
-  Widget _buildLogo() {
+  Widget _buildLogo(bool isLandscape) {
     return GestureDetector(
       onTap: widget.onMenuClick,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
         child: Image.asset(
           'assets/images/logoo.png',
-          width: 60,
-          height: 60,
+          width: isLandscape ? 40 : 50,
+          height: isLandscape ? 40 : 50,
           fit: BoxFit.cover,
         ),
       ),
     );
   }
 
-  Widget _buildTitle(bool isDark) {
+  Widget _buildTitle(bool isDark, bool isLandscape) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -314,23 +324,24 @@ class _ModernAppBarState extends State<ModernAppBar>
         Text(
           'home_app_bar_title'.tr(),
           style: TextStyle(
-            fontSize: 20,
+            fontSize: isLandscape ? 16 : 18,
             fontWeight: FontWeight.bold,
             color: isDark
                 ? const Color(0xFFE5E7EB) // gray-200
                 : const Color(0xFF1F2937), // gray-800
           ),
         ),
-        Text(
-          'home_app_bar_subtitle'.tr(),
-          style: TextStyle(
-            fontSize: 9,
-            fontWeight: FontWeight.w500,
-            color: isDark
-                ? const Color(0xFF9CA3AF) // gray-400
-                : const Color(0xFF4B5563), // gray-600
+        if (!isLandscape)
+          Text(
+            'home_app_bar_subtitle'.tr(),
+            style: TextStyle(
+              fontSize: 9,
+              fontWeight: FontWeight.w500,
+              color: isDark
+                  ? const Color(0xFF9CA3AF) // gray-400
+                  : const Color(0xFF4B5563), // gray-600
+            ),
           ),
-        ),
       ],
     );
   }
@@ -421,8 +432,8 @@ class _ModernAppBarState extends State<ModernAppBar>
             color: isSelected
                 ? Colors.white
                 : (isDark
-                    ? Colors.white.withValues(alpha: 0.5)
-                    : Colors.black.withValues(alpha: 0.5)),
+                      ? Colors.white.withValues(alpha: 0.5)
+                      : Colors.black.withValues(alpha: 0.5)),
           ),
           child: Text(label),
         ),

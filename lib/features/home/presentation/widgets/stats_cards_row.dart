@@ -343,7 +343,12 @@ class StatsCardsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(children: statsCards(isDark, context, values, _showStatDialog));
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: statsCards(isDark, context, values, _showStatDialog),
+      ),
+    );
   }
 }
 

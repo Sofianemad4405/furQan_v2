@@ -9,10 +9,10 @@ import 'package:furqan/features/reading/data/data_source/cashing/reading_cashe_d
 import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source.dart';
 import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source_impl.dart';
 import 'package:furqan/features/reading/data/data_source/local/recitation_local_data_source.dart';
-import 'package:furqan/features/reading/data/data_source/remote/liked_ayahs_remote_data_source.dart';
-import 'package:furqan/features/reading/data/data_source/remote/liked_ayahs_remote_data_source_impl.dart';
+import 'package:furqan/features/reading/data/data_source/local/liked_ayahs_data_source.dart';
 import 'package:furqan/features/reading/data/data_source/remote/reading_remote_data_source_abstract.dart';
 import 'package:furqan/features/reading/data/data_source/remote/reading_remote_data_sourcec_impl.dart';
+import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/features/reading/data/repos/reading_repo_impl.dart';
 import 'package:furqan/features/reading/domain/repo/reading_repo.dart';
 import 'package:furqan/features/reading/data/data_source/local/liked_ayahs_local_data_source_impl.dart';
@@ -56,7 +56,6 @@ import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:http/http.dart' as http;
 
 // Achievement Engine import
@@ -100,7 +99,9 @@ Future<void> init() async {
   // Core Services
   sl.registerLazySingleton<DioFactory>(() => DioFactory());
   sl.registerLazySingleton(() => sl<DioFactory>().getDio());
-  sl.registerLazySingleton<SupabaseClient>(() => Supabase.instance.client);
+
+  // Singleton Audio Controller (Global)
+  sl.registerLazySingleton<AudioCubit>(() => AudioCubit());
 
   // ========================================
   // LOCAL DATABASE (SQLite with Drift)
@@ -125,7 +126,7 @@ Future<void> init() async {
   sl.registerLazySingleton<PrayerTimesClient>(
     () => PrayerTimesClient(sl<DioFactory>().getDio()),
   );
-  
+
   // Local Search Data Source (offline Quran search)
   sl.registerLazySingleton<LocalSearchDataSource>(
     () => LocalSearchDataSource(sl<AppDatabase>()),
@@ -159,12 +160,12 @@ Future<void> init() async {
   sl.registerLazySingleton<ReadingLocalDataSource>(
     () => ReadingLocalDataSourceImpl(),
   );
-  
+
   // Recitation Local Data Source (offline verse audio URLs from SQLite)
   sl.registerLazySingleton<RecitationLocalDataSource>(
     () => RecitationLocalDataSource(),
   );
-  
+
   sl.registerLazySingleton<ReadingRemoteDataSource>(
     () => ReadingRemoteDataSourceImpl(sl<RecitationLocalDataSource>()),
   );
@@ -173,10 +174,6 @@ Future<void> init() async {
   );
   sl.registerLazySingleton<ReadingCacheDataSource>(
     () => ReadingCacheDataSourceImpl(sl<Directory>()),
-  );
-
-  sl.registerLazySingleton<LikedAyahsRemoteDataSource>(
-    () => LikedAyahsRemoteDataSourceImpl(sl<SupabaseClient>()),
   );
 
   sl.registerLazySingleton<ReadingRepository>(
@@ -200,20 +197,25 @@ Future<void> init() async {
     () => GetAllSurahMetaUseCase(sl<ReadingRepository>()),
   );
 
+  // ToggleVerseLikeUseCase relies on LikedAyahsDataSource which is setup in setupUserDependencies
+  // We'll move the initial registration here to satisfy first initialization
+  // but it will be overridden in setupUserDependencies with the correct userId
+  sl.registerLazySingleton<LikedAyahsDataSource>(
+    () => LikedAyahsLocalDataSourceImpl(
+      UserProgressDao(sl<AppDatabase>()),
+      'local_user',
+    ),
+  );
+
   sl.registerLazySingleton<ToggleVerseLikeUseCase>(
-    () => ToggleVerseLikeUseCase(sl<LikedAyahsRemoteDataSource>()),
+    () => ToggleVerseLikeUseCase(sl<LikedAyahsDataSource>()),
   );
 
   // Mushaf Text View feature
-  sl.registerLazySingleton<MushafTextRepository>(
-    () => MushafTextRepository(),
-  );
+  sl.registerLazySingleton<MushafTextRepository>(() => MushafTextRepository());
   sl.registerFactory<MushafTextCubit>(
     () => MushafTextCubit(repository: sl<MushafTextRepository>()),
   );
-
-
-  // Settings repositories
 
   // Settings profile repository (LOCAL for fully local app)
   sl.registerLazySingleton<ProfileSettingsRepository>(
@@ -231,7 +233,6 @@ Future<void> init() async {
     ),
   );
   sl.registerLazySingleton<AuthCubit>(() => AuthCubit());
-
 
   sl.registerLazySingleton<PrayerTimesCubit>(() => PrayerTimesCubit());
   sl.registerFactory<SearchCubit>(() => SearchCubit(sl<SearchRepository>()));
@@ -279,8 +280,8 @@ Future<void> setupUserDependencies(String userId) async {
   if (sl.isRegistered<StatsCubit>()) {
     sl.unregister<StatsCubit>();
   }
-  if (sl.isRegistered<LikedAyahsRemoteDataSource>()) {
-    sl.unregister<LikedAyahsRemoteDataSource>();
+  if (sl.isRegistered<LikedAyahsDataSource>()) {
+    sl.unregister<LikedAyahsDataSource>();
   }
   if (sl.isRegistered<ToggleVerseLikeUseCase>()) {
     sl.unregister<ToggleVerseLikeUseCase>();
@@ -322,27 +323,23 @@ Future<void> setupUserDependencies(String userId) async {
     () => UserProgressCubit(sl<UserProgressRepository>()),
   );
 
-  sl.registerFactory<HomeCubit>(
-    () => HomeCubit(sl<HomeRepository>()),
-  );
+  sl.registerFactory<HomeCubit>(() => HomeCubit(sl<HomeRepository>()));
 
   sl.registerLazySingleton<StatsCubit>(
     () => StatsCubit(sl<StatsRepository>(), sl<AchievementEngine>()),
   );
 
   // Liked Ayahs Local Data Source
-  sl.registerLazySingleton<LikedAyahsRemoteDataSource>(
+  sl.registerLazySingleton<LikedAyahsDataSource>(
     () => LikedAyahsLocalDataSourceImpl(userProgressDao, userId),
   );
 
   sl.registerLazySingleton<ToggleVerseLikeUseCase>(
-    () => ToggleVerseLikeUseCase(sl<LikedAyahsRemoteDataSource>()),
+    () => ToggleVerseLikeUseCase(sl<LikedAyahsDataSource>()),
   );
-  //register reciter datasource 
+  //register reciter datasource
   // RecitersDataSource
-  sl.registerLazySingleton<RecitersDataSource>(
-    () => RecitersDataSource(),
-  );
+  sl.registerLazySingleton<RecitersDataSource>(() => RecitersDataSource());
 }
 
 Future<void> setupLocator() async {
