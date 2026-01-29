@@ -28,7 +28,8 @@ class _StatCardState extends State<StatCard> {
     return GestureDetector(
       onTap: widget.onTap,
       child: Container(
-        height: 85,
+        constraints: const BoxConstraints(minHeight: 85),
+        padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(
           color: widget.isDark
               ? widget.color.withValues(alpha: 0.1)
@@ -62,12 +63,15 @@ class _StatCardState extends State<StatCard> {
                 child: Icon(widget.icon, size: 16, color: widget.color),
               ),
               const SizedBox(height: 6),
-              Text(
-                widget.value.localizedDigits(context),
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
-                  color: widget.isDark ? Colors.white : Colors.black87,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  widget.value.localizedDigits(context),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                    color: widget.isDark ? Colors.white : Colors.black87,
+                  ),
                 ),
               ),
               const SizedBox(height: 2),

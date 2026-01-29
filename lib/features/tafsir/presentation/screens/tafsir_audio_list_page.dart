@@ -110,7 +110,7 @@ class TafsirAudioListPage extends StatelessWidget {
     bool isDark,
     int index,
   ) {
-    final title = _localizeAudioTitle(context, audio.name);
+    final title = _localizeAudioTitle(context, audio);
 
     return GestureDetector(
       onTap: () {
@@ -168,10 +168,12 @@ class TafsirAudioListPage extends StatelessWidget {
               child: Text(
                 title,
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: 14, // Slightly smaller to fit long titles
                   fontWeight: FontWeight.w500,
                   color: isDark ? Colors.white : Colors.black87,
                 ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
             Container(
@@ -192,25 +194,8 @@ class TafsirAudioListPage extends StatelessWidget {
     );
   }
 
-  String _localizeAudioTitle(BuildContext context, String arabicTitle) {
-    if (context.locale.languageCode == 'ar') return arabicTitle;
-
-    // "سورة ... كاملة" -> "Complete Surah"
-    if (arabicTitle.contains('كاملة')) {
-      return "Complete Surah";
-    }
-
-    // "سورة ... الايات من X الى Y" -> "Verses X - Y"
-    final rangeRegex = RegExp(r'(\d+)\s+الى\s+(\d+)');
-    final match = rangeRegex.firstMatch(arabicTitle);
-    if (match != null) {
-      return "Verses ${match.group(1)} - ${match.group(2)}";
-    }
-
-    // Fallback?
-    // "سورة البقرة" in arabicTitle -> groupedSurah.suraName (English)
-    // But arabicTitle has "الايات..." too.
-    // If I couldn't parse range or "Complete", I return original.
-    return arabicTitle;
+  String _localizeAudioTitle(BuildContext context, TafsirAudio audio) {
+    if (context.locale.languageCode == 'ar') return audio.name;
+    return audio.nameEn ?? audio.name;
   }
 }

@@ -129,7 +129,7 @@ class ReadingCubit extends Cubit<ReadingState> {
     // Emit updated state immediately for UI
     emit(state.copyWith(surah: updatedSurah));
 
-    // 2️⃣ sync مع Supabase
+    // 2️⃣ sync مع Local DB
     await toggleVerseLikeUseCase(
       surahIndex: surah.index,
       verseNumber: verseNumber,
@@ -139,7 +139,9 @@ class ReadingCubit extends Cubit<ReadingState> {
   /// جلب صوت آية
   /// Note: verseNumber should be 1-indexed (matching audio file naming: 001.mp3, 002.mp3, etc.)
   Future<VerseAudio?> getVerseAudio(String surahIndex, int verseNumber) async {
-    dev.log('🎵 getVerseAudio called: surah=$surahIndex, verse=$verseNumber, reciter=${state.currentReciterId}');
+    dev.log(
+      '🎵 getVerseAudio called: surah=$surahIndex, verse=$verseNumber, reciter=${state.currentReciterId}',
+    );
     dev.log(
       '🎵 Current state: surah=${state.surah?.index}, currentVerse=${state.currentVerse}',
     );
@@ -151,7 +153,7 @@ class ReadingCubit extends Cubit<ReadingState> {
 
     try {
       final audio = await getVerseAudioUseCase(
-        surahIndex, 
+        surahIndex,
         verseNumber,
         reciterId: state.currentReciterId,
       );

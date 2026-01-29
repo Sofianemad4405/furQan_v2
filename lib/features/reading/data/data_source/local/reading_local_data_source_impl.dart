@@ -2,13 +2,12 @@ import 'dart:convert';
 import 'dart:developer';
 import 'package:flutter/services.dart';
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/features/reading/data/data_source/local/liked_ayahs_data_source.dart';
 import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source.dart';
 import 'package:furqan/features/reading/data/models/surah_meta_model.dart';
 import 'package:furqan/features/reading/data/models/surah_model.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ReadingLocalDataSourceImpl implements ReadingLocalDataSource {
-  final supabase = sl<SupabaseClient>();
   @override
   Future<SurahModel> getSurah(String surahIndex) async {
     // Convert to int to remove leading zeros (e.g., "002" -> "2")
@@ -17,7 +16,6 @@ class ReadingLocalDataSourceImpl implements ReadingLocalDataSource {
     // Load Arabic text
     final jsonString = await rootBundle.loadString(
       'assets/quran/surah/surah_$surahNumber.json',
-      //assets/quran/surah/surah_1.json
     );
 
     // Load English translation
@@ -27,6 +25,8 @@ class ReadingLocalDataSourceImpl implements ReadingLocalDataSource {
 
     final Map<String, dynamic> jsonMap = json.decode(jsonString);
     final Map<String, dynamic> translationMap = json.decode(translationString);
+
+    // Fetch liked ayahs from local data source
     final likedAyahs = await _getLikedAyahsForSurah(surahIndex);
 
     return SurahModel.fromJson(
@@ -37,44 +37,23 @@ class ReadingLocalDataSourceImpl implements ReadingLocalDataSource {
   }
 
   Future<List<int>> _getLikedAyahsForSurah(String surahIndex) async {
-    final user = supabase.auth.currentUser;
-
-    if (user == null) {
+    try {
+      final likedAyahsMap = await sl<LikedAyahsDataSource>().getLikedAyahs();
+      return likedAyahsMap[surahIndex] ?? [];
+    } catch (e) {
+      log('🔴 Error fetching liked ayahs locally: $e');
       return [];
     }
-
-    final response = await supabase
-        .from('user_progress')
-        .select('liked_ayahs')
-        .eq('user_id', user.id)
-        .maybeSingle();
-
-    if (response == null) {
-      return [];
-    }
-
-    final Map<String, dynamic> likedMap = Map<String, dynamic>.from(
-      response['liked_ayahs'] ?? {},
-    );
-
-    final List<dynamic> ayahs = likedMap[surahIndex] ?? [];
-
-    return ayahs.cast<int>();
   }
-  // Note: getVerseAudio has been removed - audio is now fetched from Supabase storage
-  // See: reading_remote_data_sourcec_impl.dart
 
   @override
   Future<List<SurahMetaModel>> getAllSurahMeta() async {
     try {
       final jsonString = await rootBundle.loadString('assets/quran/surah.json');
-      // assets/quran/surah.json
-
       final List list = json.decode(jsonString);
-
       return list.map((e) => SurahMetaModel.fromJson(e)).toList();
     } on Exception catch (e) {
-      log("papa ${e.toString()}");
+      log("Error loading surah meta: ${e.toString()}");
       return [];
     }
   }

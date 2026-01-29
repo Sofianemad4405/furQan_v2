@@ -21,22 +21,24 @@ import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart'
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:furqan/features/reading/domain/entities/surah_base_entity.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
+
   // Initialize Hive
   await Hive.initFlutter();
   Hive.registerAdapter(SurahBaseEntityAdapter());
   await Hive.openBox<SurahBaseEntity>('surahs');
 
-  await dotenv.load();
-  await Supabase.initialize(
-    url: dotenv.env['SUPABASE_URL']!,
-    anonKey: dotenv.env['SUPABASE_ANON_KEY']!,
-  );
+  // Load environment variables (kept for other services if needed)
+  try {
+    await dotenv.load();
+  } catch (e) {
+    log('⚠️ Could not load .env file');
+  }
 
+  // Initialize main app services (DI)
   await init();
   await setupLocator();
 
@@ -50,21 +52,12 @@ Future<void> main() async {
   final permissionGranted = await notificationService.requestPermissions();
   log('🔔 Notification permissions granted: $permissionGranted');
 
-  // Schedule daily challenge reminders (9am, 3pm, 9pm, 3am)
+  // Schedule background reminders
   await notificationService.scheduleDailyChallengeReminders();
-
-  // Schedule reading reminders (12pm, 6pm)
   await notificationService.scheduleReadingReminders();
 
-  // 🧪 TEST: Send immediate test notification to verify notifications work
-  // await notificationService.showAllPrayerNotificationsNow();
-  // log('🧪 TEST: Sent all prayer notifications immediately for testing');
-
-  // Background initialization for Hadith database (will be handled by wrapper)
-  // Audio Service will be initialized lazily when needed
-
-  // Initialize audio cubit before running app for proper first-time audio handling
-  final audioCubit = AudioCubit();
+  // Initialize audio cubit (Singleton) before running app
+  final audioCubit = sl<AudioCubit>();
   await audioCubit.init();
 
   runApp(
@@ -74,7 +67,7 @@ Future<void> main() async {
       fallbackLocale: const Locale('en'),
       child: MultiBlocProvider(
         providers: [
-          // Global audio player cubit (pre-initialized)
+          // Global audio player cubit (Singleton from DI)
           BlocProvider.value(value: audioCubit),
 
           // Core theme and localization cubits
@@ -98,17 +91,3 @@ Future<void> main() async {
     ),
   );
 }
-
-// final supabase = Supabase.instance.client;
-
-// final globalChannel = supabase
-//     .channel('public:user_progress')
-//     .onPostgresChanges(
-//       event: PostgresChangeEvent.all,
-//       schema: 'public',
-//       table: 'user_progress',
-//       callback: (payload) {
-//         print('GLOBAL: change in user_progress => ${payload.newRecord}');
-//       },
-//     )
-//     .subscribe();
