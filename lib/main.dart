@@ -2,7 +2,6 @@ import 'dart:developer';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:furqan/app/furqan.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
@@ -30,13 +29,6 @@ Future<void> main() async {
   await Hive.initFlutter();
   Hive.registerAdapter(SurahBaseEntityAdapter());
   await Hive.openBox<SurahBaseEntity>('surahs');
-
-  // Load environment variables (kept for other services if needed)
-  try {
-    await dotenv.load();
-  } catch (e) {
-    log('⚠️ Could not load .env file');
-  }
 
   // Initialize main app services (DI)
   await init();

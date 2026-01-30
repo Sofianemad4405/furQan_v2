@@ -68,19 +68,93 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   Future<void> _initLocationService() async {
     final prefs = await SharedPreferences.getInstance();
     locationService = LocationService(prefs);
-    await _loadAddress();
+
+    // CACHE-FIRST: Load cached address immediately to prevent UI flicker
+    // This ensures the screen shows something meaningful right away
+    await _loadCachedAddress(prefs);
+
+    // THEN: Silently refresh location in the background
+    _refreshAddressInBackground();
+  }
+
+  /// Load cached address from SharedPreferences for instant display
+  Future<void> _loadCachedAddress(SharedPreferences prefs) async {
+    final cachedCity = prefs.getString('cached_user_city');
+    final cachedCountry = prefs.getString('cached_user_country');
+    final cachedTimezone = prefs.getString('cached_user_timezone');
+
+    if (cachedCity != null && cachedCity.isNotEmpty) {
+      // Use cached data - no flicker!
+      setState(() {
+        _userAddress = [cachedTimezone ?? '', cachedCity, cachedCountry ?? ''];
+      });
+    }
+    // If no cache, _userAddress stays null but we don't show error yet
+    // because we're about to fetch fresh location
+  }
+
+  /// Silently refresh the address in the background without showing loading state
+  Future<void> _refreshAddressInBackground() async {
+    try {
+      final address = await locationService.getUserAddress();
+      if (mounted && address != null && address.length >= 2) {
+        // Save to cache for next time
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('cached_user_city', address[1] ?? '');
+        if (address.length > 2) {
+          await prefs.setString('cached_user_country', address[2] ?? '');
+        }
+        if (address.isNotEmpty) {
+          await prefs.setString('cached_user_timezone', address[0] ?? '');
+        }
+
+        setState(() {
+          _userAddress = address;
+        });
+      } else if (mounted && _userAddress == null) {
+        // Only show error if we have no cached data AND fresh fetch failed
+        setState(() {
+          _userAddress = ['prayer_location_unavailable'.tr()];
+        });
+      }
+    } catch (e) {
+      log('Background location refresh failed: $e');
+      // Don't show error if we have cached data
+      if (mounted && _userAddress == null) {
+        setState(() {
+          _userAddress = ['prayer_location_unavailable'.tr()];
+        });
+      }
+    }
   }
 
   List<String?>? _userAddress;
+
+  /// Manual refresh triggered by user action (e.g., retry button)
+  /// This DOES show loading state since user explicitly requested refresh
   Future<void> _loadAddress() async {
     setState(() {
       _isLoading = true;
     });
     final address = await locationService.getUserAddress();
-    setState(() {
-      _userAddress = address ?? ['prayer_location_unavailable'.tr()];
-      _isLoading = false;
-    });
+    if (mounted) {
+      setState(() {
+        _userAddress = address ?? ['prayer_location_unavailable'.tr()];
+        _isLoading = false;
+      });
+
+      // Cache the result
+      if (address != null && address.length >= 2) {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('cached_user_city', address[1] ?? '');
+        if (address.length > 2) {
+          await prefs.setString('cached_user_country', address[2] ?? '');
+        }
+        if (address.isNotEmpty) {
+          await prefs.setString('cached_user_timezone', address[0] ?? '');
+        }
+      }
+    }
   }
 
   @override
@@ -1391,7 +1465,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                         : isPassed
                         ? (isDark ? Colors.grey.shade600 : Colors.grey.shade500)
                         : (isDark ? Colors.white70 : Colors.black87),
-                    decoration: isPassed ? TextDecoration.lineThrough : null,
+                    // decoration: isPassed ? TextDecoration.lineThrough : null,
                   ),
                 ),
               ),
