@@ -113,6 +113,8 @@ flutter:
     - assets/tafsir_sqlites/
     - assets/ayah_recitation_sqlites/
     - assets/data/
+    - assets/syllables/
+    - assets/topics/
     - assets/basmalah.mp3
     - .env
   # example:

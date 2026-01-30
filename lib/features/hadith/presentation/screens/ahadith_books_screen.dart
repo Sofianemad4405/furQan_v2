@@ -9,9 +9,15 @@ import 'package:furqan/features/hadith/presentation/widgets/ahadith_theme.dart';
 /// Screen displaying all hadith books/collections in a grid layout
 class AhadithBooksScreen extends StatefulWidget {
   final Function(BookModel, int) onSelect;
+  final VoidCallback onSearch;
   final VoidCallback? onBack;
 
-  const AhadithBooksScreen({super.key, required this.onSelect, this.onBack});
+  const AhadithBooksScreen({
+    super.key,
+    required this.onSelect,
+    required this.onSearch,
+    this.onBack,
+  });
 
   @override
   State<AhadithBooksScreen> createState() => _AhadithBooksScreenState();
@@ -112,6 +118,26 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
                   ),
                 ),
               ],
+            ),
+          ),
+          // Search Button
+          GestureDetector(
+            onTap: widget.onSearch,
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: const Color(0xFFD97706).withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: const Color(0xFFD97706).withValues(alpha: 0.2),
+                ),
+              ),
+              child: const Icon(
+                Icons.search_rounded,
+                color: Color(0xFFD97706),
+                size: 20,
+              ),
             ),
           ),
         ],

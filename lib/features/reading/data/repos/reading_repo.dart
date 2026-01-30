@@ -19,6 +19,8 @@ abstract class ReadingRepo {
   );
   Future<List<TafsirProviderEntity>> getTafsirProviders();
   Future<Map<String, String>> getAvailableReciters();
+  Future<String?> getTransliteration(int surahNo, int ayahNo);
+  Future<bool> getTransliterationAvailable();
 }
 
 class ReadingRepoImpl implements ReadingRepo {
@@ -90,5 +92,15 @@ class ReadingRepoImpl implements ReadingRepo {
       log("error in getAvailableReciters ${e.toString()}");
       return {};
     }
+  }
+
+  @override
+  Future<String?> getTransliteration(int surahNo, int ayahNo) async {
+    return await _dataSource.getTransliteration(surahNo, ayahNo);
+  }
+
+  @override
+  Future<bool> getTransliterationAvailable() async {
+    return await _dataSource.getTransliterationAvailable();
   }
 }

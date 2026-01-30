@@ -9,6 +9,7 @@ import 'package:furqan/features/reading/data/data_source/cashing/reading_cashe_d
 import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source.dart';
 import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source_impl.dart';
 import 'package:furqan/features/reading/data/data_source/local/recitation_local_data_source.dart';
+import 'package:furqan/features/reading/data/data_source/local/transliteration_local_data_source.dart';
 import 'package:furqan/features/reading/data/data_source/local/liked_ayahs_data_source.dart';
 import 'package:furqan/features/reading/data/data_source/remote/reading_remote_data_source_abstract.dart';
 import 'package:furqan/features/reading/data/data_source/remote/reading_remote_data_sourcec_impl.dart';
@@ -93,6 +94,12 @@ import 'package:furqan/features/search/presentation/cubit/search_cubit.dart';
 // Local Tafsir feature imports
 import 'package:furqan/features/reading/data/data_source/data/local_tafsir_data_source.dart';
 
+// Discover feature imports
+import 'package:furqan/features/discover/data/data_sources/discover_local_data_source.dart';
+import 'package:furqan/features/discover/data/repositories/topic_repository_impl.dart';
+import 'package:furqan/features/discover/domain/repositories/topic_repository.dart';
+import 'package:furqan/features/discover/presentation/cubit/discover_cubit.dart';
+
 final sl = GetIt.instance;
 
 Future<void> init() async {
@@ -137,9 +144,23 @@ Future<void> init() async {
     () => LocalTafsirDataSource(),
   );
 
+  // Transliteration Data Source
+  sl.registerLazySingleton<TransliterationLocalDataSource>(
+    () => TransliterationLocalDataSource(),
+  );
+
+  // Discover Data Source
+  sl.registerLazySingleton<DiscoverLocalDataSource>(
+    () => DiscoverLocalDataSource(),
+  );
+
   // Data Sources
   sl.registerLazySingleton<ReadingDataSource>(
-    () => ReadingDataSourceImpl(sl<ApiService>(), sl<LocalTafsirDataSource>()),
+    () => ReadingDataSourceImpl(
+      sl<ApiService>(),
+      sl<LocalTafsirDataSource>(),
+      sl<TransliterationLocalDataSource>(),
+    ),
   );
   sl.registerLazySingleton<PrayerTimesDataAbstract>(
     () => PrayerTimesImpl(sl<PrayerTimesClient>()),
@@ -155,6 +176,11 @@ Future<void> init() async {
 
   sl.registerLazySingleton<SearchRepository>(
     () => SearchRepository(sl<LocalSearchDataSource>()),
+  );
+
+  // Discover Repository
+  sl.registerLazySingleton<TopicRepository>(
+    () => TopicRepositoryImpl(sl<DiscoverLocalDataSource>()),
   );
   sl.registerLazySingleton<Box<bool>>(() => sl<Box<bool>>());
   sl.registerLazySingleton<ReadingLocalDataSource>(
@@ -236,6 +262,9 @@ Future<void> init() async {
 
   sl.registerLazySingleton<PrayerTimesCubit>(() => PrayerTimesCubit());
   sl.registerFactory<SearchCubit>(() => SearchCubit(sl<SearchRepository>()));
+
+  // Discover Cubit
+  sl.registerFactory<DiscoverCubit>(() => DiscoverCubit(sl<TopicRepository>()));
 
   // Tafsir Feature
   sl.registerLazySingleton<TafsirLocalDataSource>(

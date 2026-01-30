@@ -11,46 +11,66 @@ class MushafTextCubit extends Cubit<MushafTextState> {
 
   /// Loads a single surah for reading
   /// surahNumber is 1-indexed (1-114), will be converted to 0-indexed internally
-  Future<void> loadSurah({required int surahNumber, int? initialAyahNumber}) async {
+  Future<void> loadSurah({
+    required int surahNumber,
+    int? initialAyahNumber,
+  }) async {
     dev.log('🕌 MushafTextCubit: Loading surah $surahNumber...');
-    
-    emit(state.copyWith(
-      status: MushafTextStatus.loading,
-      initialSurahNumber: surahNumber,
-      initialAyahNumber: initialAyahNumber,
-    ));
+
+    emit(
+      state.copyWith(
+        status: MushafTextStatus.loading,
+        initialSurahNumber: surahNumber,
+        initialAyahNumber: initialAyahNumber,
+        highlightedAyahNumber:
+            initialAyahNumber, // Set highlight if starting from specific ayah
+      ),
+    );
 
     try {
       // Load all surahs to cache, then get the specific one
       final allSurahs = await repository.loadAllSurahs();
-      
+
       // Convert 1-indexed surah number to 0-indexed
       final surahIndex = surahNumber - 1;
-      
+
       if (surahIndex < 0 || surahIndex >= allSurahs.length) {
         throw Exception('Invalid surah number: $surahNumber');
       }
-      
+
       final surah = allSurahs[surahIndex];
-      dev.log('🕌 MushafTextCubit: Loaded surah ${surah.nameEnglish} with ${surah.totalAyahs} ayahs');
-      
-      emit(state.copyWith(
-        status: MushafTextStatus.loaded,
-        surahs: [surah], // Only the selected surah
-        currentSurah: surah,
-      ));
+      dev.log(
+        '🕌 MushafTextCubit: Loaded surah ${surah.nameEnglish} with ${surah.totalAyahs} ayahs',
+      );
+
+      emit(
+        state.copyWith(
+          status: MushafTextStatus.loaded,
+          surahs: [surah], // Only the selected surah
+          currentSurah: surah,
+        ),
+      );
     } catch (e, stack) {
       dev.log('🔴 MushafTextCubit Error: $e\n$stack');
-      emit(state.copyWith(
-        status: MushafTextStatus.error,
-        errorMessage: 'errors_general',
-      ));
+      emit(
+        state.copyWith(
+          status: MushafTextStatus.error,
+          errorMessage: 'errors_general',
+        ),
+      );
     }
+  }
+
+  /// Clears the highlighted ayah
+  void clearHighlight() {
+    emit(state.copyWith(clearHighlight: true));
   }
 
   /// Selects a single ayah for actions (copy, share, translation)
   void selectAyah(MushafTextAyah ayah) {
-    dev.log('🕌 MushafTextCubit: Selected ayah ${ayah.surahNumber}:${ayah.ayahNumber}');
+    dev.log(
+      '🕌 MushafTextCubit: Selected ayah ${ayah.surahNumber}:${ayah.ayahNumber}',
+    );
     emit(state.copyWith(selectedAyah: ayah));
   }
 

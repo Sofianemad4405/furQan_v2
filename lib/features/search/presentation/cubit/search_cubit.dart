@@ -23,6 +23,7 @@ class SearchLoadingMore extends SearchState {
   List<Object?> get props => [currentResults];
 }
 
+/// State for successful Quran search
 class SearchSuccess extends SearchState {
   final List<SearchAyah> results;
   final int totalCount;
@@ -70,6 +71,7 @@ class SearchCubit extends Cubit<SearchState> {
 
   SearchCubit(this.repository) : super(SearchInitial());
 
+  /// Search Quran
   Future<void> search(String keyword, {bool exactSearch = false}) async {
     if (keyword.trim().isEmpty) {
       emit(SearchInitial());
@@ -84,7 +86,7 @@ class SearchCubit extends Cubit<SearchState> {
     emit(SearchLoading());
 
     try {
-      logger.log('🔍 SEARCH REQUEST:');
+      logger.log('🔍 QURAN SEARCH REQUEST:');
       logger.log('  Keyword: "$keyword"');
       logger.log('  ExactSearch: $exactSearch');
       logger.log('  Limit: $_limit');
@@ -130,6 +132,7 @@ class SearchCubit extends Cubit<SearchState> {
     }
   }
 
+  /// Load more results (for pagination)
   Future<void> loadMore() async {
     if (state is! SearchSuccess || _lastKeyword == null) return;
 
@@ -139,7 +142,7 @@ class SearchCubit extends Cubit<SearchState> {
     emit(SearchLoadingMore(_allResults));
 
     try {
-      logger.log('📄 LOAD MORE:');
+      logger.log('📄 LOAD MORE QURAN:');
       logger.log('  Keyword: "$_lastKeyword"');
       logger.log('  Limit: $_limit');
       logger.log('  Offset: $_currentOffset');

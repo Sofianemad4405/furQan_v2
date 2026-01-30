@@ -115,6 +115,13 @@ class Prefs {
 
   bool get showTranslation => _prefs.getBool('show_translation') ?? true;
 
+  Future<void> saveShowTransliteration(bool value) async {
+    await _prefs.setBool('show_transliteration', value);
+  }
+
+  bool get showTransliteration =>
+      _prefs.getBool('show_transliteration') ?? true;
+
   Future<void> saveAutoPlay(bool value) async {
     await _prefs.setBool('auto_play', value);
   }

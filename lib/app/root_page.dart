@@ -10,8 +10,7 @@ import 'package:furqan/features/reading/presentation/screens/reading_landing.dar
 import 'package:furqan/features/settings/presentation/screens/settings.dart';
 import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_cubit.dart';
 import 'package:furqan/features/stats/presentation/screens/stats.dart';
-import 'package:furqan/features/search/presentation/screens/search_screen.dart';
-import 'package:furqan/features/search/presentation/cubit/search_cubit.dart';
+import 'package:furqan/features/search/presentation/screens/search_landing_screen.dart';
 import 'package:furqan/core/widgets/whatsapp_mini_player.dart';
 import 'package:furqan/core/widgets/adaptive_navigation.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
@@ -105,13 +104,7 @@ class _RootPageState extends State<RootPage> {
               ),
             ),
             _buildOffstageNavigator(1, const ReadingLandingScreen()),
-            _buildOffstageNavigator(
-              2,
-              BlocProvider(
-                create: (_) => sl<SearchCubit>(),
-                child: const SearchScreen(),
-              ),
-            ),
+            _buildOffstageNavigator(2, const SearchLandingScreen()),
             _buildOffstageNavigator(3, const StatsPage()),
             _buildOffstageNavigator(
               4,

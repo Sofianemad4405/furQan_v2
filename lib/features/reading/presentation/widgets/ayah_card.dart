@@ -1,5 +1,6 @@
 import 'dart:developer';
 import 'dart:ui';
+import 'package:furqan/features/reading/presentation/widgets/tafsir_provider_card.dart';
 
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
@@ -50,6 +51,7 @@ class _AyahCardState extends State<AyahCard> {
   String currentReciter = "";
   int reciterId = 1;
   bool hasChangedReciter = false;
+  String? _transliteration;
 
   // Download state
   bool _isDownloading = false;
@@ -64,6 +66,7 @@ class _AyahCardState extends State<AyahCard> {
     // Check if audio is already cached (without downloading)
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkIfAudioCached();
+      _fetchTransliteration();
     });
   }
 
@@ -75,8 +78,27 @@ class _AyahCardState extends State<AyahCard> {
       setState(() {
         _isDownloading = false;
         _isDownloaded = false;
+        _transliteration = null;
       });
       _checkIfAudioCached();
+      _fetchTransliteration();
+    }
+  }
+
+  Future<void> _fetchTransliteration() async {
+    try {
+      final repo = sl<ReadingRepo>();
+      final transliteration = await repo.getTransliteration(
+        widget.surahIndex,
+        widget.verseNumber,
+      );
+      if (mounted) {
+        setState(() {
+          _transliteration = transliteration;
+        });
+      }
+    } catch (e) {
+      log("Error fetching transliteration: $e");
     }
   }
 
@@ -489,9 +511,9 @@ class _AyahCardState extends State<AyahCard> {
                           itemCount: providers.length,
                           itemBuilder: (context, index) {
                             final provider = providers[index];
-                            return _TafsirProviderCard(
+                            return TafsirProviderCard(
                               provider: provider,
-                              surahNo: int.parse(surah.index),
+                              surahNo: int.parse(surah.index.toString()),
                               ayahNo: verse.verseNumber,
                               isDark: isDark,
                               readingRepo: readingRepo,
@@ -1199,6 +1221,34 @@ class _AyahCardState extends State<AyahCard> {
           );
         }
 
+        // 5. Transliteration
+        Widget buildTransliteration() {
+          return BlocBuilder<UserProgressCubit, UserProgressState>(
+            builder: (context, state) {
+              bool showTransliteration = true;
+              if (!state.isLoading) {
+                showTransliteration = sl<Prefs>().showTransliteration;
+              }
+              if (!showTransliteration || _transliteration == null) {
+                return const SizedBox.shrink();
+              }
+
+              return Text(
+                _transliteration!,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontStyle: FontStyle.italic,
+                  color: isDark
+                      ? const Color(0xFF10B981).withValues(alpha: 0.7)
+                      : const Color(0xFF0D9488),
+                  fontFamily: 'Outfit',
+                ),
+              );
+            },
+          );
+        }
+
         return Container(
           margin: EdgeInsets.symmetric(horizontal: isLandscape ? 0 : 8),
           constraints: BoxConstraints(
@@ -1265,6 +1315,10 @@ class _AyahCardState extends State<AyahCard> {
                                         : Colors.black12,
                                   ),
                                   const Gap(16),
+                                  buildTransliteration(),
+                                  if (sl<Prefs>().showTransliteration &&
+                                      _transliteration != null)
+                                    const Gap(8),
                                   buildTranslation(),
                                   const Gap(24),
                                   buildControls(),
@@ -1286,6 +1340,10 @@ class _AyahCardState extends State<AyahCard> {
                             color: isDark ? Colors.white10 : Colors.black12,
                           ),
                           const SizedBox(height: 16),
+                          buildTransliteration(),
+                          if (sl<Prefs>().showTransliteration &&
+                              _transliteration != null)
+                            const SizedBox(height: 8),
                           buildTranslation(),
                         ],
                       ),
@@ -1294,226 +1352,6 @@ class _AyahCardState extends State<AyahCard> {
           ),
         );
       },
-    );
-  }
-}
-
-/// Expandable Tafsir Provider Card
-class _TafsirProviderCard extends StatefulWidget {
-  final TafsirProviderEntity provider;
-  final int surahNo;
-  final int ayahNo;
-  final bool isDark;
-  final ReadingRepo readingRepo;
-
-  const _TafsirProviderCard({
-    required this.provider,
-    required this.surahNo,
-    required this.ayahNo,
-    required this.isDark,
-    required this.readingRepo,
-  });
-
-  @override
-  State<_TafsirProviderCard> createState() => _TafsirProviderCardState();
-}
-
-class _TafsirProviderCardState extends State<_TafsirProviderCard> {
-  bool _isExpanded = false;
-  VerseTafsirEntity? _tafsir;
-  bool _isLoading = false;
-  String? _error;
-
-  Future<void> _loadTafsir() async {
-    if (_tafsir != null || _isLoading) return;
-
-    setState(() {
-      _isLoading = true;
-      _error = null;
-    });
-
-    try {
-      final tafsir = await widget.readingRepo.getVerseTafsir(
-        widget.provider.id,
-        widget.surahNo,
-        widget.ayahNo,
-      );
-      setState(() {
-        _tafsir = tafsir;
-        _isLoading = false;
-      });
-    } catch (e) {
-      setState(() {
-        _error = e.toString();
-        _isLoading = false;
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _isExpanded = !_isExpanded;
-        });
-        if (_isExpanded) {
-          _loadTafsir();
-        }
-      },
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        decoration: BoxDecoration(
-          color: widget.isDark
-              ? Colors.white.withValues(alpha: 0.05)
-              : Colors.black.withValues(alpha: 0.03),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: _isExpanded
-                ? const Color(0xFFD4AF37).withValues(alpha: 0.4)
-                : Colors.transparent,
-          ),
-        ),
-        child: Column(
-          children: [
-            // Provider Header (tappable)
-            GestureDetector(
-              onTap: () {
-                setState(() {
-                  _isExpanded = !_isExpanded;
-                });
-                if (_isExpanded) {
-                  _loadTafsir();
-                }
-              },
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF10B981).withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Center(
-                        child: Icon(
-                          Icons.menu_book_rounded,
-                          color: Color(0xFF10B981),
-                          size: 20,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            widget.provider.name ?? 'Tafsir',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: widget.isDark
-                                  ? Colors.white
-                                  : Colors.black87,
-                            ),
-                          ),
-                          Text(
-                            widget.provider.language ?? '',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: widget.isDark
-                                  ? Colors.white54
-                                  : Colors.black45,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Icon(
-                      _isExpanded
-                          ? Icons.keyboard_arrow_up_rounded
-                          : Icons.keyboard_arrow_down_rounded,
-                      color: widget.isDark ? Colors.white38 : Colors.black38,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            // Expandable Content
-            AnimatedCrossFade(
-              duration: const Duration(milliseconds: 200),
-              crossFadeState: _isExpanded
-                  ? CrossFadeState.showSecond
-                  : CrossFadeState.showFirst,
-              firstChild: const SizedBox.shrink(),
-              secondChild: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                child: _isLoading
-                    ? const Padding(
-                        padding: EdgeInsets.all(20),
-                        child: Center(
-                          child: SizedBox(
-                            width: 24,
-                            height: 24,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                Color(0xFFD4AF37),
-                              ),
-                            ),
-                          ),
-                        ),
-                      )
-                    : _error != null
-                    ? Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Text(
-                          'Error loading tafsir',
-                          style: TextStyle(
-                            color: widget.isDark
-                                ? Colors.white54
-                                : Colors.black45,
-                          ),
-                        ),
-                      )
-                    : _tafsir != null
-                    ? Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: widget.isDark
-                              ? Colors.black.withValues(alpha: 0.2)
-                              : Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: const Color(
-                              0xFFD4AF37,
-                            ).withValues(alpha: 0.2),
-                          ),
-                        ),
-                        child: Text(
-                          _tafsir!.text,
-                          style: TextStyle(
-                            fontFamily: 'Amiri',
-                            fontSize: 16,
-                            height: 1.8,
-                            color: widget.isDark
-                                ? Colors.white
-                                : Colors.black87,
-                          ),
-                          textDirection: TextDirection.rtl,
-                        ),
-                      )
-                    : const SizedBox.shrink(),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

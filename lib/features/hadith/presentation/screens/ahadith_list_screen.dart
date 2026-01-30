@@ -328,8 +328,8 @@ ${widget.hadith.textEn ?? ''}
                       color: _isMarkedAsRead
                           ? AhadithTheme.primary
                           : widget.isDark
-                              ? Colors.white.withValues(alpha: 0.1)
-                              : Colors.grey.shade200,
+                          ? Colors.white.withValues(alpha: 0.1)
+                          : Colors.grey.shade200,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(
@@ -340,8 +340,8 @@ ${widget.hadith.textEn ?? ''}
                       color: _isMarkedAsRead
                           ? Colors.white
                           : widget.isDark
-                              ? Colors.white
-                              : Colors.black87,
+                          ? Colors.white
+                          : Colors.black87,
                     ),
                   ),
                 ),
@@ -445,6 +445,7 @@ ${widget.hadith.textEn ?? ''}
                               ? Colors.white70
                               : Colors.black54,
                         ),
+                        textDirection: ui.TextDirection.ltr,
                       ),
                       const SizedBox(height: 8),
                     ],
@@ -455,6 +456,7 @@ ${widget.hadith.textEn ?? ''}
                         color: widget.isDark ? Colors.white70 : Colors.black54,
                         height: 1.6,
                       ),
+                      textDirection: ui.TextDirection.ltr,
                     ),
                   ],
                 ),

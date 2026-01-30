@@ -5,4 +5,5 @@ class ConstantsImgs {
   static const String statsIcon = "assets/svgs/barchart3-icon.svg";
   static const String chatIcon = "assets/svgs/messagecircle-icon.svg";
   static const String settingsIcon = "assets/svgs/settings-icon.svg";
+  static const String discoverIcon = "assets/svgs/sparkles-icon.svg";
 }
