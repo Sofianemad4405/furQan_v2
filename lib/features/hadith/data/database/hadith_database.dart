@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:developer';
 import 'package:flutter/services.dart';
+import 'package:furqan/core/utils/arabic_normalizer.dart';
 import 'package:path/path.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
@@ -13,7 +14,7 @@ class HadithDatabase {
   HadithDatabase._init();
 
   /// Database version - increment when schema changes
-  static const int _dbVersion = 3;
+  static const int _dbVersion = 4;
 
   /// Key for tracking initialization status
   static const String _initKey = 'hadith_db_initialized_v$_dbVersion';
@@ -92,8 +93,10 @@ class HadithDatabase {
         chapter_id INTEGER NOT NULL,
         book_id INTEGER NOT NULL,
         arabic TEXT NOT NULL,
+        arabic_normalized TEXT,
         narrator_en TEXT,
         text_en TEXT,
+        text_en_normalized TEXT,
         FOREIGN KEY (book_id) REFERENCES books (id),
         FOREIGN KEY (chapter_id) REFERENCES chapters (id)
       )
@@ -106,6 +109,12 @@ class HadithDatabase {
     );
     await db.execute(
       'CREATE INDEX idx_hadiths_book_chapter ON hadiths (book_id, chapter_id)',
+    );
+    await db.execute(
+      'CREATE INDEX idx_hadiths_arabic_normalized ON hadiths (arabic_normalized)',
+    );
+    await db.execute(
+      'CREATE INDEX idx_hadiths_text_en_normalized ON hadiths (text_en_normalized)',
     );
 
     log('✅ [HadithDB] Database tables created successfully');
@@ -251,15 +260,23 @@ class HadithDatabase {
           for (int j = i; j < end; j++) {
             final hadith = hadiths[j];
             final english = hadith['english'] as Map<String, dynamic>?;
+            final arabicText = hadith['arabic'] ?? '';
+            final enText = english?['text'] ?? '';
+
+            // Normalize texts for search
+            final arabicNormalized = ArabicNormalizer.normalize(arabicText);
+            final enNormalized = enText.toLowerCase();
 
             batch.insert('hadiths', {
               'hadith_id': hadith['id'] ?? (j + 1),
               'id_in_book': hadith['idInBook'] ?? (j + 1),
               'chapter_id': hadith['chapterId'] ?? 1,
               'book_id': hadith['bookId'] ?? bookId,
-              'arabic': hadith['arabic'] ?? '',
+              'arabic': arabicText,
+              'arabic_normalized': arabicNormalized,
               'narrator_en': english?['narrator'] ?? '',
-              'text_en': english?['text'] ?? '',
+              'text_en': enText,
+              'text_en_normalized': enNormalized,
             });
           }
 

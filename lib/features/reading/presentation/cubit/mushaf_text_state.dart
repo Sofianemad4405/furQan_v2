@@ -18,6 +18,7 @@ class MushafTextState extends Equatable {
   final int? initialAyahNumber;
   final MushafReadingMode readingMode;
   final int currentPage; // For pages mode - which page in the surah
+  final int? highlightedAyahNumber; // For temporary highlighting from search
 
   const MushafTextState({
     this.status = MushafTextStatus.initial,
@@ -30,6 +31,7 @@ class MushafTextState extends Equatable {
     this.initialAyahNumber,
     this.readingMode = MushafReadingMode.scroll,
     this.currentPage = 0,
+    this.highlightedAyahNumber,
   });
 
   MushafTextState copyWith({
@@ -44,32 +46,40 @@ class MushafTextState extends Equatable {
     int? initialAyahNumber,
     MushafReadingMode? readingMode,
     int? currentPage,
+    int? highlightedAyahNumber,
+    bool clearHighlight = false,
   }) {
     return MushafTextState(
       status: status ?? this.status,
       surahs: surahs ?? this.surahs,
       currentSurah: currentSurah ?? this.currentSurah,
-      selectedAyah: clearSelectedAyah == true ? null : (selectedAyah ?? this.selectedAyah),
+      selectedAyah: clearSelectedAyah == true
+          ? null
+          : (selectedAyah ?? this.selectedAyah),
       fontSize: fontSize ?? this.fontSize,
       errorMessage: errorMessage ?? this.errorMessage,
       initialSurahNumber: initialSurahNumber ?? this.initialSurahNumber,
       initialAyahNumber: initialAyahNumber ?? this.initialAyahNumber,
       readingMode: readingMode ?? this.readingMode,
       currentPage: currentPage ?? this.currentPage,
+      highlightedAyahNumber: clearHighlight
+          ? null
+          : (highlightedAyahNumber ?? this.highlightedAyahNumber),
     );
   }
 
   @override
   List<Object?> get props => [
-        status,
-        surahs,
-        currentSurah,
-        selectedAyah,
-        fontSize,
-        errorMessage,
-        initialSurahNumber,
-        initialAyahNumber,
-        readingMode,
-        currentPage,
-      ];
+    status,
+    surahs,
+    currentSurah,
+    selectedAyah,
+    fontSize,
+    errorMessage,
+    initialSurahNumber,
+    initialAyahNumber,
+    readingMode,
+    currentPage,
+    highlightedAyahNumber,
+  ];
 }

@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'package:furqan/core/utils/arabic_normalizer.dart';
 import 'package:furqan/features/hadith/data/database/hadith_database.dart';
 import 'package:furqan/features/hadith/data/models/book_model.dart';
 import 'package:furqan/features/hadith/data/models/chapter_model.dart';
@@ -212,16 +213,33 @@ class HadithDao {
     if (query.trim().isEmpty) return [];
 
     final db = await database;
-    final searchQuery = query.trim();
-    final searchPattern = '%$searchQuery%';
+    final trimmedQuery = query.trim();
 
-    log('🔍 [HadithDao] Searching for: $searchQuery');
+    // Normalize query based on language
+    final isArabic = ArabicNormalizer.containsArabic(trimmedQuery);
+    final normalizedQuery = isArabic
+        ? ArabicNormalizer.normalize(trimmedQuery)
+        : trimmedQuery.toLowerCase();
 
-    String where = '(arabic LIKE ? OR text_en LIKE ? OR narrator_en LIKE ?)';
-    List<dynamic> whereArgs = [searchPattern, searchPattern, searchPattern];
+    final searchPattern = '%$normalizedQuery%';
+
+    log(
+      '🔍 [HadithDao] Searching for: $trimmedQuery (normalized: $normalizedQuery)',
+    );
+
+    String where;
+    if (isArabic) {
+      where = 'arabic_normalized LIKE ?';
+    } else {
+      where =
+          '(text_en_normalized LIKE ? OR narrator_en LIKE ?)'; // narrator_en might not be normalized yet but we can search it
+    }
+
+    List<dynamic> whereArgs = [searchPattern];
+    if (!isArabic) whereArgs.add(searchPattern); // for narrator_en
 
     if (bookId != null) {
-      where = 'book_id = ? AND $where';
+      where = 'book_id = ? AND ($where)';
       whereArgs = [bookId, ...whereArgs];
     }
 
@@ -242,23 +260,29 @@ class HadithDao {
     if (query.trim().isEmpty) return 0;
 
     final db = await database;
-    final searchPattern = '%${query.trim()}%';
+    final trimmedQuery = query.trim();
+    final isArabic = ArabicNormalizer.containsArabic(trimmedQuery);
+    final normalizedQuery = isArabic
+        ? ArabicNormalizer.normalize(trimmedQuery)
+        : trimmedQuery.toLowerCase();
+
+    final searchPattern = '%$normalizedQuery%';
 
     String sql;
     List<dynamic> args;
 
+    String whereClause = isArabic
+        ? 'arabic_normalized LIKE ?'
+        : '(text_en_normalized LIKE ? OR narrator_en LIKE ?)';
+
     if (bookId != null) {
-      sql = '''
-        SELECT COUNT(*) FROM hadiths
-        WHERE book_id = ? AND (arabic LIKE ? OR text_en LIKE ? OR narrator_en LIKE ?)
-      ''';
-      args = [bookId, searchPattern, searchPattern, searchPattern];
+      sql = 'SELECT COUNT(*) FROM hadiths WHERE book_id = ? AND ($whereClause)';
+      args = [bookId, searchPattern];
+      if (!isArabic) args.add(searchPattern);
     } else {
-      sql = '''
-        SELECT COUNT(*) FROM hadiths
-        WHERE arabic LIKE ? OR text_en LIKE ? OR narrator_en LIKE ?
-      ''';
-      args = [searchPattern, searchPattern, searchPattern];
+      sql = 'SELECT COUNT(*) FROM hadiths WHERE $whereClause';
+      args = [searchPattern];
+      if (!isArabic) args.add(searchPattern);
     }
 
     final result = await db.rawQuery(sql, args);
