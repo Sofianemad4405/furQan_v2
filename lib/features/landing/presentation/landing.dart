@@ -53,7 +53,23 @@ class _LandingPageState extends State<LandingPage> {
     super.initState();
     _loadReciters();
     _isDark = sl<Prefs>().themeMode == "dark";
-    _selectedLang = Intl.getCurrentLocale().split('_')[0];
+    // Note: _selectedLang will be properly initialized in didChangeDependencies
+    // when context is available. Default to 'en' for now.
+    _selectedLang = 'en';
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // FIX: Read the ACTUAL locale from EasyLocalization context
+    // This is the single source of truth, avoiding sync issues with Intl
+    final currentLocale = context.locale.languageCode;
+    if (_selectedLang != currentLocale) {
+      setState(() {
+        _selectedLang = currentLocale;
+      });
+      _loadReciters(); // Reload reciters in correct language
+    }
   }
 
   Future<void> _loadReciters() async {
@@ -155,7 +171,7 @@ class _LandingPageState extends State<LandingPage> {
       await prefs.saveLanguage(_selectedLang == 'en' ? 'english' : 'arabic');
       await prefs.saveArabicFont('amiri'); // Force default
       await prefs.saveLandingShown(true); // Save landing shown flag LAST
-      
+
       // Update LocaleCubit to sync locale immediately (saves to prefs and updates EasyLocalization)
       if (mounted) {
         await context.read<LocaleCubit>().changeLocale(context, _selectedLang);
@@ -430,7 +446,9 @@ class _LandingPageState extends State<LandingPage> {
   Widget _buildReciterStep() {
     final isArabic = _selectedLang == 'ar';
     final textColor = _isDark ? Colors.white : Colors.black;
-    final subTextColor = _isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+    final subTextColor = _isDark
+        ? const Color(0xFF94A3B8)
+        : const Color(0xFF64748B);
 
     return Column(
       children: [
@@ -453,7 +471,10 @@ class _LandingPageState extends State<LandingPage> {
                 style: TextStyle(color: _isDark ? Colors.white : Colors.black),
                 decoration: InputDecoration(
                   hintText: "landing_search_reciter".tr(),
-                  prefixIcon: const Icon(Icons.search, color: Color(0xFF10B981)),
+                  prefixIcon: const Icon(
+                    Icons.search,
+                    color: Color(0xFF10B981),
+                  ),
                   filled: true,
                   fillColor: _isDark ? Colors.white10 : Colors.grey.shade100,
                   border: OutlineInputBorder(
@@ -512,8 +533,16 @@ class _LandingPageState extends State<LandingPage> {
         ),
         Expanded(
           child: _isGridView
-              ? _buildReciterGridView(isArabic: isArabic, textColor: textColor, subTextColor: subTextColor)
-              : _buildReciterListView(isArabic: isArabic, textColor: textColor, subTextColor: subTextColor),
+              ? _buildReciterGridView(
+                  isArabic: isArabic,
+                  textColor: textColor,
+                  subTextColor: subTextColor,
+                )
+              : _buildReciterListView(
+                  isArabic: isArabic,
+                  textColor: textColor,
+                  subTextColor: subTextColor,
+                ),
         ),
       ],
     ).animate().fadeIn();

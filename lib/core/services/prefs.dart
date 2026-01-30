@@ -19,7 +19,8 @@ class Prefs {
   static const _keyThemeMode = 'theme_mode';
   static const _keyLocale = 'locale';
   static const _keyReadingModeDefaultReciter = 'reading_mode_default_reciter';
-  static const _keyListeningModeDefaultReciter = 'listening_mode_default_reciter';
+  static const _keyListeningModeDefaultReciter =
+      'listening_mode_default_reciter';
   static const _keyIsLandingShown = 'is_landing_shown';
   static const _keyNameAr = 'user_name_ar';
   static const _keyNameEn = 'user_name_en';
@@ -164,8 +165,9 @@ class Prefs {
   String get arabicFont => _prefs.getString('arabic_font') ?? 'amiri';
 
   // Animation settings with live updates
+  // DEFAULT: false - animations are disabled by default for a calm first experience
   static final ValueNotifier<bool> animationsNotifier = ValueNotifier<bool>(
-    true,
+    false,
   );
 
   Future<void> saveAnimationsEnabled(bool value) async {
@@ -173,7 +175,7 @@ class Prefs {
     animationsNotifier.value = value; // Notify listeners immediately
   }
 
-  bool get animationsEnabled => _prefs.getBool('animations_enabled') ?? true;
+  bool get animationsEnabled => _prefs.getBool('animations_enabled') ?? false;
 
   /// Initialize the animations notifier with the stored value
   void initAnimationsNotifier() {
@@ -181,8 +183,9 @@ class Prefs {
   }
 
   // Background decorations settings with live updates
+  // DEFAULT: false - decorations are disabled by default for a clean first experience
   static final ValueNotifier<bool> decorationsNotifier = ValueNotifier<bool>(
-    true,
+    false,
   );
 
   Future<void> saveDecorationsEnabled(bool value) async {
@@ -190,7 +193,7 @@ class Prefs {
     decorationsNotifier.value = value; // Notify listeners immediately
   }
 
-  bool get decorationsEnabled => _prefs.getBool('decorations_enabled') ?? true;
+  bool get decorationsEnabled => _prefs.getBool('decorations_enabled') ?? false;
 
   /// Initialize the decorations notifier with the stored value
   void initDecorationsNotifier() {
