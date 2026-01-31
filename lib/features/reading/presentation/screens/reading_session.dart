@@ -57,7 +57,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     super.initState();
     _player = AudioPlayer();
     _currentSurahIndex = widget.surahIndex;
-    _pageController = PageController();
+    _pageController = PageController(initialPage: widget.initialAyahIndex ?? 0);
     _startTimer();
     _loadSurahs();
     _setupAutoPlayListener();

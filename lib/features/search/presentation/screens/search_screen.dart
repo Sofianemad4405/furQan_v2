@@ -9,6 +9,7 @@ import 'package:furqan/features/search/presentation/cubit/search_cubit.dart';
 import 'package:furqan/features/search/presentation/widgets/search_result_card.dart';
 import 'package:furqan/features/reading/presentation/screens/mode_selection.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
+import 'package:furqan/core/services/global_audio_manager.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -484,6 +485,9 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   void _navigateToAyah(dynamic ayah, bool isArabic) {
+    // Stop any playing audio before navigating
+    GlobalAudioManager().stopAll();
+
     if (context.mounted) {
       Navigator.of(context, rootNavigator: true).push(
         MaterialPageRoute(

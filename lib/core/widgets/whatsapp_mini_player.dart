@@ -217,7 +217,7 @@ class WhatsAppMiniPlayer extends StatelessWidget {
     // Check if playing tafsir audio
     if (state.audioType == AudioType.tafsir) {
       // Navigate to TafsirListenPage for tafsir audio
-      Navigator.push(
+      Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(
           builder: (context) => TafsirListenPage(
@@ -233,6 +233,7 @@ class WhatsAppMiniPlayer extends StatelessWidget {
             surahNumber: state.currentSurahNumber,
           ),
         ),
+        (route) => route.isFirst,
       );
     } else {
       // Navigate to ListeningSessionScreen for Quran audio

@@ -14,6 +14,7 @@ import 'package:furqan/features/azkar&duaas/domain/entities/zikr_item_entity.dar
 import 'package:furqan/features/azkar&duaas/presentation/widgets/azkar_theme.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
+import 'package:furqan/core/services/audio_cubit.dart';
 
 /// Screen for counting zikr repetitions with audio playback
 class ZikrCounterScreen extends StatefulWidget {
@@ -40,13 +41,7 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
     with SingleTickerProviderStateMixin {
   int count = 0;
   bool _hasCompletedOnce = false;
-  final AudioPlayer _audioPlayer = AudioPlayer();
-  bool _isPlaying = false;
-  Duration _position = Duration.zero;
-  Duration _duration = Duration.zero;
-  StreamSubscription<Duration>? _positionSubscription;
-  StreamSubscription<Duration?>? _durationSubscription;
-  StreamSubscription<PlayerState>? _playerStateSubscription;
+
   late ConfettiController _confettiController;
   late AnimationController _scaleController;
   late Animation<double> _scaleAnimation;
@@ -62,51 +57,14 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
       vsync: this,
     );
     _scaleAnimation = Tween<double>(
-      begin: 1.0,
       end: 1.15,
     ).animate(CurvedAnimation(parent: _scaleController, curve: Curves.easeOut));
-    GlobalAudioManager().registerPlayer(_audioPlayer, 'zikr_counter');
-    _initAudio();
   }
 
-  Future<void> _initAudio() async {
-    debugPrint('🎵 [ZikrCounter] Initializing audio...');
-    debugPrint('🎵 [ZikrCounter] Zikr audioUrl: ${widget.zikr.audioUrl}');
-    debugPrint(
-      '🎵 [ZikrCounter] Category audioUrl: ${widget.category.audioUrl}',
-    );
 
-    _positionSubscription = _audioPlayer.positionStream.listen((pos) {
-      if (mounted) setState(() => _position = pos);
-    });
-
-    _durationSubscription = _audioPlayer.durationStream.listen((dur) {
-      if (mounted && dur != null) setState(() => _duration = dur);
-    });
-
-    _playerStateSubscription = _audioPlayer.playerStateStream.listen((state) {
-      debugPrint(
-        '🎵 [ZikrCounter] Player state changed: ${state.processingState}',
-      );
-      if (mounted) {
-        setState(() {
-          _isPlaying = state.playing;
-          if (state.processingState == ProcessingState.completed) {
-            _isPlaying = false;
-            _position = Duration.zero;
-          }
-        });
-      }
-    });
-  }
 
   @override
   void dispose() {
-    _positionSubscription?.cancel();
-    _durationSubscription?.cancel();
-    _playerStateSubscription?.cancel();
-    GlobalAudioManager().unregisterPlayer('zikr_counter');
-    _audioPlayer.dispose();
     _confettiController.dispose();
     _scaleController.dispose();
     super.dispose();
@@ -151,51 +109,38 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
 
   Future<void> _togglePlay() async {
     final audioUrl = _audioUrl;
-    debugPrint('🔊 [ZikrCounter] Play button pressed');
-    debugPrint('🔊 [ZikrCounter] Audio URL: $audioUrl');
+    if (audioUrl.isEmpty) return;
 
-    if (audioUrl.isEmpty) {
-      debugPrint('❌ [ZikrCounter] Audio URL is empty!');
-      return;
-    }
+    final cubit = context.read<AudioCubit>();
+    final state = cubit.state;
 
-    try {
-      if (_isPlaying) {
-        debugPrint('⏸️ [ZikrCounter] Pausing audio...');
-        await _audioPlayer.pause();
-      } else {
-        // Stop all other audio sources first (single audio source rule)
-        await GlobalAudioManager().stopAllExcept('zikr_counter');
+    // Check if we are already playing this audio
+    final isCurrentAudio = state.audioUrl == audioUrl && 
+                           state.audioType == AudioType.adhkar;
 
-        if (_audioPlayer.processingState == ProcessingState.idle ||
-            _audioPlayer.processingState == ProcessingState.completed) {
-          debugPrint('🔗 [ZikrCounter] Setting URL: $audioUrl');
-          await _audioPlayer.setUrl(audioUrl);
-          debugPrint(
-            '✅ [ZikrCounter] URL set successfully, duration: ${_audioPlayer.duration}',
-          );
-        }
-        debugPrint('▶️ [ZikrCounter] Starting playback...');
-        await _audioPlayer.play();
-        debugPrint('✅ [ZikrCounter] Play started');
-      }
-    } catch (e, stackTrace) {
-      debugPrint('❌ [ZikrCounter] Error playing audio: $e');
-      debugPrint('❌ [ZikrCounter] Stack trace: $stackTrace');
+    if (isCurrentAudio && state.isPlaying) {
+      await cubit.pause();
+    } else if (isCurrentAudio && !state.isPlaying) {
+      await cubit.play();
+    } else {
+      // Load and play
+      await cubit.loadAdhkar(
+        audioUrl: audioUrl,
+        title: 'Zikr', // Use generic title or extract short text
+        category: widget.category.title,
+        autoPlay: true,
+      );
     }
   }
 
   Future<void> _rewind() async {
-    final newPosition = _position - const Duration(seconds: 10);
-    await _audioPlayer.seek(
-      newPosition < Duration.zero ? Duration.zero : newPosition,
-    );
+    final cubit = context.read<AudioCubit>();
+    await cubit.seekBackward();
   }
 
-  //increase audio player (the reverse of rewind)
   Future<void> _fastForward() async {
-    final newPosition = _position + const Duration(seconds: 10);
-    await _audioPlayer.seek(newPosition > _duration ? _duration : newPosition);
+    final cubit = context.read<AudioCubit>();
+    await cubit.seekForward();
   }
 
   String _formatDuration(Duration duration) {
@@ -400,57 +345,69 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
   }
 
   Widget _buildCompactAudioControls(bool isDark, Responsive responsive) {
-    return Row(
-      children: [
-        // Progress slider
-        Expanded(
-          child: SliderTheme(
-            data: SliderThemeData(
-              trackHeight: 2,
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 4),
-              overlayShape: const RoundSliderOverlayShape(overlayRadius: 10),
-              activeTrackColor: AzkarTheme.emerald,
-              inactiveTrackColor: isDark
-                  ? Colors.white.withValues(alpha: 0.1)
-                  : Colors.grey.shade300,
-              thumbColor: AzkarTheme.emerald,
-              overlayColor: AzkarTheme.emerald.withValues(alpha: 0.2),
+    return BlocBuilder<AudioCubit, AudioState>(
+      builder: (context, state) {
+        final isCurrentAudio = state.audioUrl == _audioUrl && 
+                               state.audioType == AudioType.adhkar;
+        final position = isCurrentAudio ? state.position : Duration.zero;
+        final duration = isCurrentAudio ? (state.duration ?? Duration.zero) : Duration.zero;
+        final isPlaying = isCurrentAudio && state.isPlaying;
+
+        return Row(
+          children: [
+            // Progress slider
+            Expanded(
+              child: SliderTheme(
+                data: SliderThemeData(
+                  trackHeight: 2,
+                  thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 4),
+                  overlayShape: const RoundSliderOverlayShape(overlayRadius: 10),
+                  activeTrackColor: AzkarTheme.emerald,
+                  inactiveTrackColor: isDark
+                      ? Colors.white.withValues(alpha: 0.1)
+                      : Colors.grey.shade300,
+                  thumbColor: AzkarTheme.emerald,
+                  overlayColor: AzkarTheme.emerald.withValues(alpha: 0.2),
+                ),
+                child: Slider(
+                  value: duration.inMilliseconds > 0
+                      ? (position.inMilliseconds / duration.inMilliseconds).clamp(
+                          0.0,
+                          1.0,
+                        )
+                      : 0.0,
+                  onChanged: (value) async {
+                    if (isCurrentAudio) {
+                      final newPosition = Duration(
+                        milliseconds: (value * duration.inMilliseconds).toInt(),
+                      );
+                      await context.read<AudioCubit>().seek(newPosition);
+                    }
+                  },
+                ),
+              ),
             ),
-            child: Slider(
-              value: _duration.inMilliseconds > 0
-                  ? (_position.inMilliseconds / _duration.inMilliseconds).clamp(
-                      0.0,
-                      1.0,
-                    )
-                  : 0.0,
-              onChanged: (value) async {
-                final newPosition = Duration(
-                  milliseconds: (value * _duration.inMilliseconds).toInt(),
-                );
-                await _audioPlayer.seek(newPosition);
-              },
+            const SizedBox(width: 8),
+            // Play button
+            GestureDetector(
+              onTap: _togglePlay,
+              child: Container(
+                width: 36,
+                height: 36,
+                decoration: const BoxDecoration(
+                  color: AzkarTheme.emerald,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  isPlaying ? Icons.pause : Icons.play_arrow,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
             ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        // Play button
-        GestureDetector(
-          onTap: _togglePlay,
-          child: Container(
-            width: 36,
-            height: 36,
-            decoration: const BoxDecoration(
-              color: AzkarTheme.emerald,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              _isPlaying ? Icons.pause : Icons.play_arrow,
-              color: Colors.white,
-              size: 20,
-            ),
-          ),
-        ),
-      ],
+          ],
+        );
+      },
     );
   }
 
@@ -530,104 +487,125 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
   }
 
   Widget _buildAudioControls(bool isDark, Responsive responsive) {
-    return Column(
-      children: [
-        Row(
+    return BlocBuilder<AudioCubit, AudioState>(
+      builder: (context, state) {
+        final isCurrentAudio = state.audioUrl == _audioUrl && 
+                               state.audioType == AudioType.adhkar;
+        final position = isCurrentAudio ? state.position : Duration.zero;
+        final duration = isCurrentAudio ? (state.duration ?? Duration.zero) : Duration.zero;
+        final isPlaying = isCurrentAudio && state.isPlaying;
+
+        return Column(
           children: [
-            Text(
-              _formatDuration(_position),
-              style: AzkarTheme.mainFont.copyWith(
-                fontSize: responsive.fontSize(12),
-                color: AzkarTheme.textSec,
-              ),
-            ),
-            SizedBox(width: responsive.sp(12)),
-            Expanded(
-              child: SliderTheme(
-                data: SliderThemeData(
-                  trackHeight: responsive.sp(3),
-                  thumbShape: RoundSliderThumbShape(
-                    enabledThumbRadius: responsive.sp(6),
+            Row(
+              children: [
+                Text(
+                  _formatDuration(position),
+                  style: AzkarTheme.mainFont.copyWith(
+                    fontSize: responsive.fontSize(12),
+                    color: AzkarTheme.textSec,
                   ),
-                  overlayShape: RoundSliderOverlayShape(
-                    overlayRadius: responsive.sp(14),
+                ),
+                SizedBox(width: responsive.sp(12)),
+                Expanded(
+                  child: SliderTheme(
+                    data: SliderThemeData(
+                      trackHeight: responsive.sp(3),
+                      thumbShape: RoundSliderThumbShape(
+                        enabledThumbRadius: responsive.sp(6),
+                      ),
+                      overlayShape: RoundSliderOverlayShape(
+                        overlayRadius: responsive.sp(14),
+                      ),
+                      activeTrackColor: AzkarTheme.emerald,
+                      inactiveTrackColor: isDark
+                          ? Colors.white.withValues(alpha: 0.1)
+                          : Colors.grey.shade300,
+                      thumbColor: AzkarTheme.emerald,
+                      overlayColor: AzkarTheme.emerald.withValues(alpha: 0.2),
+                    ),
+                    child: Slider(
+                      value: duration.inMilliseconds > 0
+                          ? (position.inMilliseconds / duration.inMilliseconds)
+                                .clamp(0.0, 1.0)
+                          : 0.0,
+                      onChanged: (value) async {
+                        if (isCurrentAudio) {
+                          final newPosition = Duration(
+                            milliseconds: (value * duration.inMilliseconds).toInt(),
+                          );
+                          await context.read<AudioCubit>().seek(newPosition);
+                        }
+                      },
+                    ),
                   ),
-                  activeTrackColor: AzkarTheme.emerald,
-                  inactiveTrackColor: isDark
-                      ? Colors.white.withValues(alpha: 0.1)
-                      : Colors.grey.shade300,
-                  thumbColor: AzkarTheme.emerald,
-                  overlayColor: AzkarTheme.emerald.withValues(alpha: 0.2),
                 ),
-                child: Slider(
-                  value: _duration.inMilliseconds > 0
-                      ? (_position.inMilliseconds / _duration.inMilliseconds)
-                            .clamp(0.0, 1.0)
-                      : 0.0,
-                  onChanged: (value) async {
-                    final newPosition = Duration(
-                      milliseconds: (value * _duration.inMilliseconds).toInt(),
-                    );
-                    await _audioPlayer.seek(newPosition);
-                  },
+                SizedBox(width: responsive.sp(12)),
+                Text(
+                  duration.inMilliseconds > 0
+                      ? _formatDuration(duration)
+                      : "0:00",
+                  style: AzkarTheme.mainFont.copyWith(
+                    fontSize: responsive.fontSize(12),
+                    color: AzkarTheme.textSec,
+                  ),
                 ),
-              ),
+              ],
             ),
-            SizedBox(width: responsive.sp(12)),
-            Text(
-              _duration.inMilliseconds > 0
-                  ? _formatDuration(_duration)
-                  : "0:00",
-              style: AzkarTheme.mainFont.copyWith(
-                fontSize: responsive.fontSize(12),
-                color: AzkarTheme.textSec,
-              ),
+            SizedBox(height: responsive.sp(16)),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                GestureDetector(
+                  onTap: _rewind,
+                  child: Icon(
+                    Icons.replay_10,
+                    color: isDark ? Colors.white70 : Colors.black54,
+                    size: responsive.iconSize(28),
+                  ),
+                ),
+                SizedBox(width: responsive.sp(32)),
+                // Main Play Button
+                GestureDetector(
+                  onTap: _togglePlay,
+                  child: Container(
+                    width: responsive.sp(64),
+                    height: responsive.sp(64),
+                    decoration: BoxDecoration(
+                      color: AzkarTheme.emerald,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: AzkarTheme.emerald.withValues(alpha: 0.3),
+                          blurRadius: 15,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Icon(
+                      isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                      color: Colors.white,
+                      size: responsive.iconSize(32),
+                    ),
+                  ),
+                ),
+                SizedBox(width: responsive.sp(32)),
+                GestureDetector(
+                  onTap: _fastForward,
+                  child: Icon(
+                    Icons.forward_10,
+                    color: isDark ? Colors.white70 : Colors.black54,
+                    size: responsive.iconSize(28),
+                  ),
+                ),
+              ],
             ),
           ],
-        ),
-        SizedBox(height: responsive.sp(16)),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            GestureDetector(
-              onTap: _rewind,
-              child: Icon(
-                Icons.replay_10,
-                color: isDark ? Colors.white70 : Colors.black54,
-                size: responsive.iconSize(28),
-              ),
-            ),
-            SizedBox(width: responsive.sp(32)),
-            GestureDetector(
-              onTap: _togglePlay,
-              child: Container(
-                width: responsive.sp(56),
-                height: responsive.sp(56),
-                decoration: const BoxDecoration(
-                  color: AzkarTheme.emerald,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  _isPlaying ? Icons.pause : Icons.play_arrow,
-                  color: Colors.white,
-                  size: responsive.iconSize(32),
-                ),
-              ),
-            ),
-            SizedBox(width: responsive.sp(32)),
-            GestureDetector(
-              onTap: _fastForward,
-              child: Icon(
-                Icons.forward_10,
-                color: isDark ? Colors.white70 : Colors.black54,
-                size: responsive.iconSize(28),
-              ),
-            ),
-          ],
-        ),
-      ],
+        );
+      },
     );
   }
+
 
   Widget _buildCounter(
     bool isDark,
