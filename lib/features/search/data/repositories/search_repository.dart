@@ -6,6 +6,7 @@ class SearchRepository {
 
   SearchRepository(this.localSearchDataSource);
 
+  /// Search Quran ayahs
   Future<SearchResponse> search({
     required String keyword,
     bool exactSearch = false,

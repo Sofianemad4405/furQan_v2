@@ -567,7 +567,8 @@ class NotificationService {
   }
 
   /// Cancel all prayer notifications (both before and at-time)
-  Future<void> cancelPrayerNotifications() async {
+  /// Set [logAsCancelled] to true only when user explicitly disables notifications
+  Future<void> cancelPrayerNotifications({bool logAsCancelled = false}) async {
     // Cancel 5 min before notifications
     await _notifications.cancel(_fajrNotificationId);
     await _notifications.cancel(_dhuhrNotificationId);
@@ -580,7 +581,9 @@ class NotificationService {
     await _notifications.cancel(_asrAtTimeNotificationId);
     await _notifications.cancel(_maghribAtTimeNotificationId);
     await _notifications.cancel(_ishaAtTimeNotificationId);
-    log('🔕 Prayer notifications cancelled (before + at-time)');
+    if (logAsCancelled) {
+      log('🔕 Prayer notifications cancelled (disabled by user)');
+    }
   }
 
   /// Enable/disable prayer notifications
@@ -589,7 +592,7 @@ class NotificationService {
     await prefs.setBool(_prayerNotificationsEnabledKey, enabled);
 
     if (!enabled) {
-      await cancelPrayerNotifications();
+      await cancelPrayerNotifications(logAsCancelled: true);
     }
   }
 
@@ -710,11 +713,14 @@ class NotificationService {
   }
 
   /// Cancel all challenge reminder notifications
-  Future<void> cancelChallengeReminders() async {
+  /// Set [logAsCancelled] to true only when user explicitly disables notifications
+  Future<void> cancelChallengeReminders({bool logAsCancelled = false}) async {
     await _notifications.cancel(_challenge9amId);
     await _notifications.cancel(_challenge6pmId);
     await _notifications.cancel(_challenge9pmId);
-    log('🔕 Challenge reminders cancelled');
+    if (logAsCancelled) {
+      log('🔕 Challenge reminders cancelled (disabled by user)');
+    }
   }
 
   /// Enable/disable challenge reminders
@@ -723,7 +729,7 @@ class NotificationService {
     await prefs.setBool(_challengeRemindersEnabledKey, enabled);
 
     if (!enabled) {
-      await cancelChallengeReminders();
+      await cancelChallengeReminders(logAsCancelled: true);
     }
   }
 
@@ -847,10 +853,13 @@ class NotificationService {
   }
 
   /// Cancel all reading reminder notifications
-  Future<void> cancelReadingReminders() async {
+  /// Set [logAsCancelled] to true only when user explicitly disables notifications
+  Future<void> cancelReadingReminders({bool logAsCancelled = false}) async {
     await _notifications.cancel(_reading12pmId);
     await _notifications.cancel(_reading6pmId);
-    log('🔕 Reading reminders cancelled');
+    if (logAsCancelled) {
+      log('🔕 Reading reminders cancelled (disabled by user)');
+    }
   }
 
   /// Enable/disable reading reminders
@@ -859,7 +868,7 @@ class NotificationService {
     await prefs.setBool(_readingRemindersEnabledKey, enabled);
 
     if (!enabled) {
-      await cancelReadingReminders();
+      await cancelReadingReminders(logAsCancelled: true);
     }
   }
 

@@ -1,14 +1,14 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
-import 'package:lottie/lottie.dart';
+import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/features/search/presentation/cubit/search_cubit.dart';
 import 'package:furqan/features/search/presentation/widgets/search_result_card.dart';
 import 'package:furqan/features/reading/presentation/screens/mode_selection.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
-import 'dart:developer' as logger;
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -28,12 +28,6 @@ class _SearchScreenState extends State<SearchScreen> {
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
-
-    _searchFocusNode.addListener(() {
-      if (!_searchFocusNode.hasFocus) {
-        // Keyboard closed
-      }
-    });
   }
 
   @override
@@ -54,9 +48,6 @@ class _SearchScreenState extends State<SearchScreen> {
         _scrollController.position.maxScrollExtent * 0.8) {
       final state = context.read<SearchCubit>().state;
       if (state is SearchSuccess && state.hasMore) {
-        logger.log(
-          '📜 Triggering loadMore - current: ${state.results.length}/${state.totalCount}',
-        );
         context.read<SearchCubit>().loadMore();
       }
     }
@@ -66,13 +57,11 @@ class _SearchScreenState extends State<SearchScreen> {
     if (_debounce?.isActive ?? false) _debounce!.cancel();
 
     _debounce = Timer(const Duration(milliseconds: 500), () {
+      final cubit = context.read<SearchCubit>();
       if (query.trim().isEmpty) {
-        context.read<SearchCubit>().clearSearch();
+        cubit.clearSearch();
       } else if (query.trim().length >= 2) {
-        context.read<SearchCubit>().search(
-          query.trim(),
-          exactSearch: _exactSearch,
-        );
+        cubit.search(query.trim(), exactSearch: _exactSearch);
       }
     });
 
@@ -88,7 +77,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      resizeToAvoidBottomInset: false,
+      resizeToAvoidBottomInset: true,
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -112,6 +101,7 @@ class _SearchScreenState extends State<SearchScreen> {
           children: [
             const AnimatedBackground(),
             SafeArea(
+              bottom: false,
               child: GestureDetector(
                 onTap: () => _searchFocusNode.unfocus(),
                 child: isLandscape
@@ -125,38 +115,36 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  /// Portrait layout - vertical column with bottom padding for nav
   Widget _buildPortraitLayout(
     bool isDark,
     bool isArabic,
     Responsive responsive,
   ) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildHeader(isDark, isArabic, responsive, false),
+        SizedBox(height: responsive.sp(8)),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: responsive.sp(24)),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Expanded(
-                child: _buildCompactSearchBar(isDark, isArabic, responsive),
-              ),
-              const SizedBox(width: 8),
-              _buildVerticalExactSearchToggle(isDark, isArabic),
+              Expanded(child: _buildSearchBar(isDark, isArabic, responsive)),
+              const SizedBox(width: 12),
+              _buildExactSearchToggle(isDark, isArabic, false),
             ],
           ),
         ),
-        SizedBox(height: responsive.sp(8)),
+        SizedBox(height: responsive.sp(16)),
         Expanded(
           child: _buildResultsContent(isDark, isArabic, responsive, false),
         ),
-        SizedBox(height: responsive.sp(90)),
+        SizedBox(height: responsive.sp(20)),
       ],
     );
   }
 
-  /// Landscape layout - compact header with single row for search+toggle
   Widget _buildLandscapeLayout(
     bool isDark,
     bool isArabic,
@@ -164,57 +152,32 @@ class _SearchScreenState extends State<SearchScreen> {
   ) {
     return Column(
       children: [
-        // Compact header row with search bar and toggle
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.0),
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
           child: Row(
             children: [
-              // Title (compact)
-              Expanded(
-                flex: 1,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'search_title'.tr(),
-                      style: TextStyle(
-                        fontSize: 16.0,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                        color: isDark ? Colors.white : const Color(0xFF0F172A),
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    Text(
-                      'search_subtitle'.tr(),
-                      style: TextStyle(
-                        fontSize: 10.0,
-                        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.6)
-                            : Colors.grey.shade600,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              // Search bar (takes most space)
-              Expanded(
-                flex: 3,
-                child: _buildCompactSearchBar(isDark, isArabic, responsive),
+              AppBackButton(
+                onPressed: () => Navigator.of(context).pop(),
+                color: isDark ? Colors.white : const Color(0xFF0F172A),
+                size: 20,
               ),
               const SizedBox(width: 8),
-              // Exact search toggle (compact)
-              _buildCompactExactSearchToggle(isDark, isArabic),
+              Text(
+                'search_title'.tr(),
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                  color: isDark ? Colors.white : const Color(0xFF0F172A),
+                ),
+              ),
+              const SizedBox(width: 24),
+              Expanded(child: _buildSearchBar(isDark, isArabic, responsive)),
+              const SizedBox(width: 12),
+              _buildExactSearchToggle(isDark, isArabic, true),
             ],
           ),
         ),
-        // Results
         Expanded(
           child: _buildResultsContent(isDark, isArabic, responsive, true),
         ),
@@ -222,35 +185,86 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  /// Compact search bar for landscape
-  Widget _buildCompactSearchBar(
+  Widget _buildHeader(
     bool isDark,
     bool isArabic,
     Responsive responsive,
+    bool isLandscape,
   ) {
     return Container(
-      height: 48,
+      padding: EdgeInsets.fromLTRB(
+        responsive.sp(24),
+        responsive.sp(16),
+        responsive.sp(24),
+        responsive.sp(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              AppBackButton(
+                onPressed: () => Navigator.of(context).pop(),
+                color: isDark ? Colors.white : const Color(0xFF0F172A),
+                size: 20,
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'search_title'.tr(),
+                      style: TextStyle(
+                        fontSize: responsive.fontSize(22),
+                        fontWeight: FontWeight.bold,
+                        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                        color: isDark ? Colors.white : const Color(0xFF0F172A),
+                      ),
+                    ),
+                    Text(
+                      'search_subtitle'.tr(),
+                      style: TextStyle(
+                        fontSize: responsive.fontSize(12),
+                        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.6)
+                            : Colors.grey.shade600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSearchBar(bool isDark, bool isArabic, Responsive responsive) {
+    return Container(
+      height: 52,
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isDark
-              ? [const Color(0xFF1E293B), const Color(0xFF334155)]
-              : [Colors.white, Colors.grey.shade50],
-        ),
-        borderRadius: BorderRadius.circular(12),
+        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: isDark
               ? Colors.white.withValues(alpha: 0.1)
-              : const Color(0xFF10B981).withValues(alpha: 0.3),
-          width: 1,
+              : const Color(0xFF10B981).withValues(alpha: 0.2),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF10B981).withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         children: [
-          const SizedBox(width: 10),
-          const Icon(Icons.search_rounded, color: Color(0xFF10B981), size: 16),
-          const SizedBox(width: 8),
+          const SizedBox(width: 16),
+          const Icon(Icons.search_rounded, color: Color(0xFF10B981)),
+          const SizedBox(width: 12),
           Expanded(
             child: TextField(
               controller: _searchController,
@@ -258,159 +272,103 @@ class _SearchScreenState extends State<SearchScreen> {
               onChanged: _onSearchChanged,
               textInputAction: TextInputAction.search,
               onSubmitted: (_) => _searchFocusNode.unfocus(),
+              textDirection: isArabic
+                  ? ui.TextDirection.rtl
+                  : ui.TextDirection.ltr,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: 14,
                 fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                 color: isDark ? Colors.white : const Color(0xFF0F172A),
               ),
               decoration: InputDecoration(
                 focusedBorder: InputBorder.none,
+                enabledBorder: InputBorder.none,
                 filled: false,
                 hintText: 'search_hint'.tr(),
                 hintStyle: TextStyle(
-                  fontSize: 12,
+                  fontSize: 14,
                   fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.4)
-                      : Colors.grey.shade500,
+                      : Colors.grey.shade400,
                 ),
                 border: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(vertical: 10),
                 isDense: true,
               ),
             ),
           ),
           if (_searchController.text.isNotEmpty)
-            GestureDetector(
-              onTap: () {
+            IconButton(
+              onPressed: () {
                 _searchController.clear();
                 context.read<SearchCubit>().clearSearch();
                 setState(() {});
               },
-              child: Padding(
-                padding: const EdgeInsets.all(6),
-                child: Icon(
-                  Icons.close_rounded,
-                  color: isDark ? Colors.white60 : Colors.grey.shade600,
-                  size: 14,
-                ),
+              icon: Icon(
+                Icons.close_rounded,
+                size: 20,
+                color: isDark ? Colors.white60 : Colors.grey.shade600,
               ),
             )
           else
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
         ],
       ),
     );
   }
 
-  /// Compact exact search toggle for landscape
-
-  /// Vertical exact search toggle (Icon top, Text bottom)
-  Widget _buildVerticalExactSearchToggle(bool isDark, bool isArabic) {
-    return GestureDetector(
-      onTap: () {
-        setState(() => _exactSearch = !_exactSearch);
-        final query = _searchController.text.trim();
-        if (query.isNotEmpty && query.length >= 2) {
-          context.read<SearchCubit>().search(query, exactSearch: _exactSearch);
-        }
-      },
-      child: Container(
-        height: 48,
-        width: 48,
-        decoration: BoxDecoration(
-          color: _exactSearch
-              ? const Color(0xFF10B981)
-              : (isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: _exactSearch
-                ? Colors.transparent
-                : (isDark
-                      ? Colors.white.withValues(alpha: 0.1)
-                      : Colors.grey.shade300),
-          ),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              _exactSearch
-                  ? Icons.filter_list_off_rounded
-                  : Icons.filter_list_rounded,
-              size: 16,
-              color: _exactSearch
-                  ? Colors.white
-                  : (isDark ? Colors.white70 : Colors.grey.shade600),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              'search_exact_match'.tr(),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 8,
-                fontWeight: FontWeight.w600,
-                height: 1,
-                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                color: _exactSearch
-                    ? Colors.white
-                    : (isDark ? Colors.white70 : Colors.grey.shade600),
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// Compact exact search toggle for landscape
-  Widget _buildCompactExactSearchToggle(bool isDark, bool isArabic) {
-    return GestureDetector(
-      onTap: () {
-        setState(() => _exactSearch = !_exactSearch);
-        final query = _searchController.text.trim();
-        if (query.isNotEmpty && query.length >= 2) {
-          context.read<SearchCubit>().search(query, exactSearch: _exactSearch);
-        }
-      },
-      child: Tooltip(
-        message: 'search_exact_match'.tr(),
-        child: Container(
-          height: 40,
-          width: 40,
+  Widget _buildExactSearchToggle(bool isDark, bool isArabic, bool isLandscape) {
+    return Tooltip(
+      message: 'search_exact_match'.tr(),
+      child: GestureDetector(
+        onTap: () {
+          setState(() => _exactSearch = !_exactSearch);
+          final query = _searchController.text.trim();
+          if (query.isNotEmpty && query.length >= 2) {
+            context.read<SearchCubit>().search(
+              query,
+              exactSearch: _exactSearch,
+            );
+          }
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          width: 52,
+          height: 52,
           decoration: BoxDecoration(
             color: _exactSearch
                 ? const Color(0xFF10B981)
-                : (isDark
-                      ? Colors.white.withValues(alpha: 0.05)
-                      : Colors.white),
-            borderRadius: BorderRadius.circular(12),
+                : (isDark ? const Color(0xFF1E293B) : Colors.white),
+            borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: _exactSearch
-                  ? Colors.transparent
+                  ? const Color(0xFF059669)
                   : (isDark
                         ? Colors.white.withValues(alpha: 0.1)
-                        : Colors.grey.shade300),
+                        : const Color(0xFF10B981).withValues(alpha: 0.2)),
             ),
+            boxShadow: [
+              BoxShadow(
+                color: _exactSearch
+                    ? const Color(0xFF10B981).withValues(alpha: 0.3)
+                    : const Color(0xFF10B981).withValues(alpha: 0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
           child: Icon(
-            // Use filter icon to signify 'filtering', or checkmark when active
             _exactSearch
-                ? Icons.filter_list_off_rounded
-                : Icons.filter_list_rounded,
-            size: 20,
-            color: _exactSearch
-                ? Colors.white
-                : (isDark ? Colors.white70 : Colors.grey.shade600),
+                ? Icons.filter_alt_off_rounded
+                : Icons.filter_alt_rounded,
+            size: 22,
+            color: _exactSearch ? Colors.white : const Color(0xFF10B981),
           ),
         ),
       ),
     );
   }
 
-  /// Results content shared between layouts
   Widget _buildResultsContent(
     bool isDark,
     bool isArabic,
@@ -458,96 +416,33 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  Widget _buildHeader(
-    bool isDark,
-    bool isArabic,
-    Responsive responsive,
-    bool isLandscape,
-  ) {
-    // Fixed smaller values in landscape
-    final horizontalPadding = isLandscape ? 16.0 : responsive.sp(24);
-    final topPadding = isLandscape ? 8.0 : responsive.sp(16);
-    final bottomPadding = isLandscape ? 4.0 : responsive.sp(8);
-    final titleSize = isLandscape ? 18.0 : responsive.fontSize(24);
-    final subtitleSize = isLandscape ? 10.0 : responsive.fontSize(12);
-
-    return Container(
-      padding: EdgeInsets.fromLTRB(
-        horizontalPadding,
-        topPadding,
-        horizontalPadding,
-        bottomPadding,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'search_title'.tr(),
-                  style: TextStyle(
-                    fontSize: titleSize,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                    color: isDark ? Colors.white : const Color(0xFF0F172A),
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                SizedBox(height: isLandscape ? 2.0 : responsive.sp(4)),
-                Text(
-                  'search_subtitle'.tr(),
-                  style: TextStyle(
-                    fontSize: subtitleSize,
-                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.6)
-                        : Colors.grey.shade600,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildLoadingState(
     bool isDark,
     Responsive responsive,
     bool isLandscape,
   ) {
-    // Fixed smaller values in landscape
-    final lottieSize = isLandscape ? 60.0 : responsive.sp(100);
-    final spacing = isLandscape ? 12.0 : responsive.sp(24);
-    final fontSize = isLandscape ? 12.0 : responsive.fontSize(16);
-
     return Center(
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              width: lottieSize,
-              height: lottieSize,
-              child: Lottie.asset('assets/lottie/Quran.json', repeat: true),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          SizedBox(
+            width: 40,
+            height: 40,
+            child: CircularProgressIndicator(
+              color: const Color(0xFF10B981),
+              strokeWidth: 3,
             ),
-            SizedBox(height: spacing),
-            Text(
-              'search_searching'.tr(),
-              style: TextStyle(
-                fontSize: fontSize,
-                fontWeight: FontWeight.w600,
-                color: isDark ? Colors.white70 : Colors.grey.shade700,
-              ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'search_searching'.tr(),
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: isDark ? Colors.white70 : Colors.grey.shade700,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -560,66 +455,18 @@ class _SearchScreenState extends State<SearchScreen> {
     Responsive responsive,
     bool isLandscape,
   ) {
-    // Fixed smaller values in landscape
-    final horizontalPadding = isLandscape ? 12.0 : responsive.sp(24);
-    final verticalPadding = isLandscape ? 4.0 : responsive.sp(8);
-    final loaderPadding = isLandscape ? 8.0 : responsive.sp(16);
-    final loaderSize = isLandscape ? 40.0 : responsive.sp(60);
-
-    // Use list in landscape, not grid - prevents RenderFlex overflow
-    if (isLandscape) {
-      return ListView.builder(
-        controller: _scrollController,
-        padding: EdgeInsets.symmetric(
-          horizontal: horizontalPadding,
-          vertical: verticalPadding,
-        ),
-        itemCount: results.length + (isLoadingMore ? 1 : 0),
-        itemBuilder: (context, index) {
-          if (index == results.length) {
-            return Padding(
-              padding: EdgeInsets.all(loaderPadding),
-              child: Center(
-                child: SizedBox(
-                  width: loaderSize,
-                  height: loaderSize,
-                  child: Lottie.asset('assets/lottie/Quran.json', repeat: true),
-                ),
-              ),
-            );
-          }
-
-          final ayah = results[index];
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: SearchResultCard(
-              ayah: ayah,
-              isDark: isDark,
-              searchQuery: _searchController.text.trim(),
-              isCompact: true,
-              onTap: () => _navigateToAyah(ayah, isArabic),
-            ),
-          );
-        },
-      );
-    }
-
     return ListView.builder(
       controller: _scrollController,
-      padding: EdgeInsets.symmetric(
-        horizontal: horizontalPadding,
-        vertical: verticalPadding,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: responsive.sp(24), vertical: 8),
       itemCount: results.length + (isLoadingMore ? 1 : 0),
       itemBuilder: (context, index) {
         if (index == results.length) {
           return Padding(
-            padding: EdgeInsets.all(loaderPadding),
+            padding: const EdgeInsets.all(16.0),
             child: Center(
-              child: SizedBox(
-                width: loaderSize,
-                height: loaderSize,
-                child: Lottie.asset('assets/lottie/Quran.json', repeat: true),
+              child: CircularProgressIndicator(
+                color: const Color(0xFF10B981),
+                strokeWidth: 2,
               ),
             ),
           );
@@ -637,19 +484,14 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   void _navigateToAyah(dynamic ayah, bool isArabic) {
-    logger.log('🔍 Opening ModeSelectionScreen for:');
-    logger.log(
-      '  Surah: ${ayah.surah.number} - ${isArabic ? ayah.surah.name : ayah.surah.englishName}',
-    );
-    logger.log('  AyahIndex: ${ayah.numberInSurah}');
-
     if (context.mounted) {
       Navigator.of(context, rootNavigator: true).push(
         MaterialPageRoute(
           builder: (_) => ModeSelectionScreen(
             surahNumber: ayah.surah.number,
             surahName: isArabic ? ayah.surah.name : ayah.surah.englishName,
-            initialAyahIndex: ayah.numberInSurah,
+            // Convert from 1-indexed (API) to 0-indexed (array position)
+            initialAyahIndex: ayah.numberInSurah - 1,
           ),
         ),
       );
@@ -662,75 +504,44 @@ class _SearchScreenState extends State<SearchScreen> {
     Responsive responsive,
     bool isLandscape,
   ) {
-    // Use much smaller sizes in landscape to prevent overflow
-    final iconContainerSize = isLandscape ? 80.0 : responsive.sp(160);
-    final lottieSize = isLandscape ? 60.0 : responsive.sp(120);
-    final titleSize = isLandscape ? 16.0 : responsive.fontSize(22);
-    final subtitleSize = isLandscape ? 12.0 : responsive.fontSize(14);
-    final spacing = isLandscape ? 12.0 : responsive.sp(32);
-
     return Center(
       child: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(
-          horizontal: responsive.sp(24),
-          vertical: isLandscape ? 8 : responsive.sp(16),
-        ),
+        padding: EdgeInsets.symmetric(horizontal: responsive.sp(48)),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
           children: [
-            // Animated Quran Lottie
             Container(
-              width: iconContainerSize,
-              height: iconContainerSize,
+              width: 120,
+              height: 120,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    const Color(0xFF10B981).withValues(alpha: 0.15),
-                    const Color(0xFF10B981).withValues(alpha: 0.05),
-                    Colors.transparent,
-                  ],
-                ),
+                color: (const Color(0xFF10B981)).withValues(alpha: 0.1),
               ),
-              child: Center(
-                child: SizedBox(
-                  width: lottieSize,
-                  height: lottieSize,
-                  child: Lottie.asset('assets/lottie/Quran.json', repeat: true),
-                ),
+              child: Icon(
+                Icons.search_rounded,
+                size: 60,
+                color: const Color(0xFF10B981),
               ),
             ),
-            SizedBox(height: spacing),
+            const SizedBox(height: 24),
             Text(
               'search_empty_title'.tr(),
               style: TextStyle(
-                fontSize: titleSize,
+                fontSize: 22,
                 fontWeight: FontWeight.bold,
                 fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                 color: isDark ? Colors.white : const Color(0xFF0F172A),
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
-            SizedBox(height: isLandscape ? 6 : responsive.sp(12)),
-            Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: isLandscape ? 16 : responsive.sp(48),
-              ),
-              child: Text(
-                'search_empty_subtitle'.tr(),
-                textAlign: TextAlign.center,
-                maxLines: isLandscape ? 2 : 3,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: subtitleSize,
-                  height: 1.4,
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.6)
-                      : Colors.grey.shade600,
-                ),
+            const SizedBox(height: 12),
+            Text(
+              'search_empty_subtitle'.tr(),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                height: 1.4,
+                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                color: isDark ? Colors.white60 : Colors.grey.shade600,
               ),
             ),
           ],
@@ -739,40 +550,6 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  // Widget _buildTipChip(String text, bool isDark, Responsive responsive) {
-  //   return GestureDetector(
-  //     onTap: () {
-  //       _searchController.text = text;
-  //       _onSearchChanged(text);
-  //     },
-  //     child: Container(
-  //       padding: EdgeInsets.symmetric(
-  //         horizontal: responsive.sp(16),
-  //         vertical: responsive.sp(10),
-  //       ),
-  //       decoration: BoxDecoration(
-  //         color: isDark
-  //             ? Colors.white.withValues(alpha: 0.08)
-  //             : const Color(0xFF10B981).withValues(alpha: 0.1),
-  //         borderRadius: BorderRadius.circular(responsive.radius(20)),
-  //         border: Border.all(
-  //           color: isDark
-  //               ? Colors.white.withValues(alpha: 0.15)
-  //               : const Color(0xFF10B981).withValues(alpha: 0.3),
-  //         ),
-  //       ),
-  //       child: Text(
-  //         text,
-  //         style: TextStyle(
-  //           fontFamily: 'Amiri',
-  //           fontSize: responsive.fontSize(14),
-  //           color: isDark ? Colors.white70 : const Color(0xFF059669),
-  //         ),
-  //       ),
-  //     ),
-  //   );
-  // }
-
   Widget _buildNoResultsState(
     bool isDark,
     bool isArabic,
@@ -780,75 +557,32 @@ class _SearchScreenState extends State<SearchScreen> {
     Responsive responsive,
     bool isLandscape,
   ) {
-    final iconSize = isLandscape ? 40.0 : responsive.iconSize(72);
-    final iconPadding = isLandscape ? 16.0 : responsive.sp(32);
-    final titleSize = isLandscape ? 16.0 : responsive.fontSize(22);
-    final subtitleSize = isLandscape ? 12.0 : responsive.fontSize(14);
-
     return Center(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(
-          horizontal: responsive.sp(24),
-          vertical: isLandscape ? 8 : responsive.sp(16),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: EdgeInsets.all(iconPadding),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    Colors.orange.withValues(alpha: 0.15),
-                    Colors.orange.withValues(alpha: 0.05),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-              child: Icon(
-                Icons.search_off_rounded,
-                size: iconSize,
-                color: Colors.orange,
-              ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.search_off_rounded, size: 72, color: Colors.orange),
+          const SizedBox(height: 24),
+          Text(
+            'search_no_results_title'.tr(),
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+              color: isDark ? Colors.white : const Color(0xFF0F172A),
             ),
-            SizedBox(height: isLandscape ? 12 : responsive.sp(24)),
-            Text(
-              'search_no_results_title'.tr(),
-              style: TextStyle(
-                fontSize: titleSize,
-                fontWeight: FontWeight.bold,
-                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                color: isDark ? Colors.white : const Color(0xFF0F172A),
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'search_no_results_subtitle'.tr(namedArgs: {'keyword': keyword}),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 14,
+              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+              color: isDark ? Colors.white60 : Colors.grey.shade600,
             ),
-            SizedBox(height: isLandscape ? 6 : responsive.sp(12)),
-            Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: isLandscape ? 16 : responsive.sp(48),
-              ),
-              child: Text(
-                'search_no_results_subtitle'.tr(
-                  namedArgs: {'keyword': keyword},
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: subtitleSize,
-                  height: 1.4,
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.6)
-                      : Colors.grey.shade600,
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -861,110 +595,46 @@ class _SearchScreenState extends State<SearchScreen> {
     Responsive responsive,
     bool isLandscape,
   ) {
-    final iconSize = isLandscape ? 40.0 : responsive.iconSize(72);
-    final iconPadding = isLandscape ? 16.0 : responsive.sp(32);
-    final titleSize = isLandscape ? 14.0 : responsive.fontSize(18);
-    final buttonPaddingH = isLandscape ? 20.0 : responsive.sp(32);
-    final buttonPaddingV = isLandscape ? 10.0 : responsive.sp(14);
-
     return Center(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(
-          horizontal: responsive.sp(24),
-          vertical: isLandscape ? 8 : responsive.sp(16),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: EdgeInsets.all(iconPadding),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    Colors.red.withValues(alpha: 0.15),
-                    Colors.red.withValues(alpha: 0.05),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-              child: Icon(
-                isNetworkError
-                    ? Icons.wifi_off_rounded
-                    : Icons.error_outline_rounded,
-                size: iconSize,
-                color: Colors.red,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            isNetworkError
+                ? Icons.wifi_off_rounded
+                : Icons.error_outline_rounded,
+            size: 72,
+            color: Colors.red,
+          ),
+          const SizedBox(height: 24),
+          Text(
+            message.tr(),
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+              color: isDark ? Colors.white : const Color(0xFF0F172A),
+            ),
+          ),
+          const SizedBox(height: 24),
+          ElevatedButton(
+            onPressed: () {
+              final query = _searchController.text.trim();
+              if (query.isNotEmpty) {
+                context.read<SearchCubit>().search(query);
+              }
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF10B981),
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
               ),
             ),
-            SizedBox(height: isLandscape ? 12 : responsive.sp(24)),
-            Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: isLandscape ? 16 : responsive.sp(32),
-              ),
-              child: Text(
-                message.tr(),
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: titleSize,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                  color: isDark ? Colors.white : const Color(0xFF0F172A),
-                ),
-              ),
-            ),
-            SizedBox(height: isLandscape ? 12 : responsive.sp(24)),
-            GestureDetector(
-              onTap: () {
-                final query = _searchController.text.trim();
-                if (query.isNotEmpty) {
-                  context.read<SearchCubit>().search(query);
-                }
-              },
-              child: Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: buttonPaddingH,
-                  vertical: buttonPaddingV,
-                ),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF10B981), Color(0xFF059669)],
-                  ),
-                  borderRadius: BorderRadius.circular(responsive.radius(25)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF10B981).withValues(alpha: 0.4),
-                      blurRadius: responsive.sp(16),
-                      offset: Offset(0, responsive.sp(4)),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.refresh_rounded,
-                      color: Colors.white,
-                      size: isLandscape ? 16 : responsive.iconSize(20),
-                    ),
-                    SizedBox(width: isLandscape ? 6 : responsive.sp(8)),
-                    Text(
-                      'common_retry'.tr(),
-                      style: TextStyle(
-                        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: isLandscape ? 12.0 : responsive.fontSize(14),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
+            child: Text('common_retry'.tr()),
+          ),
+        ],
       ),
     );
   }

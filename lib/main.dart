@@ -2,12 +2,12 @@ import 'dart:developer';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:furqan/app/furqan.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/services/notification_service.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
+import 'package:furqan/core/services/storage_manager.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_cubit.dart';
 import 'package:furqan/features/stats/presentation/cubit/stats_cubit.dart';
@@ -31,13 +31,6 @@ Future<void> main() async {
   Hive.registerAdapter(SurahBaseEntityAdapter());
   await Hive.openBox<SurahBaseEntity>('surahs');
 
-  // Load environment variables (kept for other services if needed)
-  try {
-    await dotenv.load();
-  } catch (e) {
-    log('⚠️ Could not load .env file');
-  }
-
   // Initialize main app services (DI)
   await init();
   await setupLocator();
@@ -47,18 +40,40 @@ Future<void> main() async {
   sl<Prefs>().initDecorationsNotifier();
 
   // Initialize Notification Service
-  final notificationService = NotificationService();
-  await notificationService.initialize();
-  final permissionGranted = await notificationService.requestPermissions();
-  log('🔔 Notification permissions granted: $permissionGranted');
-
-  // Schedule background reminders
-  await notificationService.scheduleDailyChallengeReminders();
-  await notificationService.scheduleReadingReminders();
+  try {
+    final notificationService = NotificationService();
+    await notificationService.initialize();
+    // Non-blocking permission request
+    notificationService.requestPermissions().then((granted) {
+      log('🔔 Notification permissions granted: $granted');
+      notificationService.scheduleDailyChallengeReminders();
+      notificationService.scheduleReadingReminders();
+    });
+  } catch (e) {
+    log('❌ Notification Service initialization failed: $e');
+  }
 
   // Initialize audio cubit (Singleton) before running app
   final audioCubit = sl<AudioCubit>();
-  await audioCubit.init();
+  try {
+    await audioCubit.init();
+  } catch (e) {
+    log('❌ Audio Cubit initialization failed: $e');
+  }
+
+  // Automatic storage cleanup - runs in background
+  StorageManager.cleanAudioCacheIfNeeded()
+      .then((bytesFreed) {
+        if (bytesFreed > 0) {
+          log(
+            '🧹 Storage cleanup: freed ${(bytesFreed / 1024 / 1024).toStringAsFixed(1)} MB',
+          );
+        }
+      })
+      .catchError((e) {
+        log('❌ Storage cleanup failed: $e');
+        return null; // Return FutureOr<Null>
+      });
 
   runApp(
     EasyLocalization(

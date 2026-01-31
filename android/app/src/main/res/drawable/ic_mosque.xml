@@ -1,0 +1,33 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Mosque Icon - Semi-transparent emerald baked into colors -->
+    <path
+        android:fillColor="#B334D399"
+        android:pathData="M12,2C11.2,2 10.5,2.5 10.2,3.2L9,6H15L13.8,3.2C13.5,2.5 12.8,2 12,2Z"/>
+    <path
+        android:fillColor="#8034D399"
+        android:pathData="M6,8C6,6.9 6.9,6 8,6H16C17.1,6 18,6.9 18,8V10H6V8Z"/>
+    <path
+        android:fillColor="#9934D399"
+        android:pathData="M4,10H20V12H4V10Z"/>
+    <path
+        android:fillColor="#6634D399"
+        android:pathData="M5,12H19V20H5V12Z"/>
+    <path
+        android:fillColor="#E634D399"
+        android:pathData="M10,14H14V20H10V14Z"/>
+    <!-- Minarets -->
+    <path
+        android:fillColor="#8034D399"
+        android:pathData="M3,8L3,20L5,20L5,10L3,8Z"/>
+    <path
+        android:fillColor="#8034D399"
+        android:pathData="M21,8L21,20L19,20L19,10L21,8Z"/>
+    <!-- Crescent -->
+    <path
+        android:fillColor="#FF34D399"
+        android:pathData="M12,3.5C12.3,3.5 12.5,3.7 12.5,4C12.5,4.3 12.3,4.5 12,4.5C11.7,4.5 11.5,4.3 11.5,4C11.5,3.7 11.7,3.5 12,3.5Z"/>
+</vector>

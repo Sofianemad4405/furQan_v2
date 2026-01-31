@@ -498,7 +498,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                   ],
                 ),
               ),
-
+              const Spacer(),
               // Arabic Name
               if (!isLandscape || MediaQuery.of(context).size.width > 800)
                 Flexible(

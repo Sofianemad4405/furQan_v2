@@ -1,0 +1,399 @@
+import 'dart:async';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/utils/responsive_ui.dart';
+import 'package:furqan/features/prayer_times/presentation/cubit/prayer_times_cubit.dart';
+import 'package:furqan/features/prayer_times/presentation/screens/prayer_times_screen.dart';
+
+/// Compact Next Prayer Card that displays the upcoming prayer time
+/// Syncs with PrayerTimesCubit and auto-updates countdown every minute
+class NextPrayerCard extends StatefulWidget {
+  final bool isDark;
+
+  const NextPrayerCard({super.key, required this.isDark});
+
+  @override
+  State<NextPrayerCard> createState() => _NextPrayerCardState();
+}
+
+class _NextPrayerCardState extends State<NextPrayerCard> {
+  Timer? _countdownTimer;
+  String? _nextPrayerKey;
+  String? _nextPrayerTime;
+  int _remainingMinutes = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _startCountdownTimer();
+    // Calculate next prayer after first frame when context is available
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _calculateNextPrayer();
+    });
+  }
+
+  @override
+  void dispose() {
+    _countdownTimer?.cancel();
+    super.dispose();
+  }
+
+  void _startCountdownTimer() {
+    // Update every minute
+    _countdownTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (mounted) {
+        _calculateNextPrayer();
+      }
+    });
+  }
+
+  void _calculateNextPrayer() {
+    final state = context.read<PrayerTimesCubit>().state;
+    if (state is PrayerTimesLoaded) {
+      final timings = state.prayerResponseEntity.timings;
+      final now = DateTime.now();
+      final currentMinutes = now.hour * 60 + now.minute;
+
+      final prayers = [
+        {'key': 'prayer_fajr', 'time': timings.fajr},
+        {'key': 'prayer_dhuhr', 'time': timings.dhuhr},
+        {'key': 'prayer_asr', 'time': timings.asr},
+        {'key': 'prayer_maghrib', 'time': timings.maghrib},
+        {'key': 'prayer_isha', 'time': timings.isha},
+      ];
+
+      for (final prayer in prayers) {
+        final timeParts = (prayer['time'] as String).split(':');
+        final prayerMinutes =
+            int.parse(timeParts[0]) * 60 + int.parse(timeParts[1]);
+
+        if (prayerMinutes > currentMinutes) {
+          setState(() {
+            _nextPrayerKey = prayer['key'] as String;
+            _nextPrayerTime = prayer['time'] as String;
+            _remainingMinutes = prayerMinutes - currentMinutes;
+          });
+          return;
+        }
+      }
+
+      // If no prayer left today, show tomorrow's Fajr
+      final tomorrowMinutes =
+          (24 * 60) -
+          currentMinutes +
+          (int.parse(timings.fajr.split(':')[0]) * 60 +
+              int.parse(timings.fajr.split(':')[1]));
+      setState(() {
+        _nextPrayerKey = 'prayer_fajr';
+        _nextPrayerTime = timings.fajr;
+        _remainingMinutes = tomorrowMinutes;
+      });
+    }
+  }
+
+  String _formatCountdown() {
+    final h = _remainingMinutes ~/ 60;
+    final m = _remainingMinutes % 60;
+    final isArabic = context.locale.languageCode == 'ar';
+
+    final hLabel = isArabic ? 'س' : 'h';
+    final mLabel = isArabic ? 'د' : 'm';
+
+    if (h > 0) {
+      return '$h$hLabel ${m}$mLabel';
+    }
+    return '$m$mLabel';
+  }
+
+  Widget _buildPlaceholderCard(
+    BuildContext context,
+    Responsive responsive,
+    bool isArabic,
+    PrayerTimesState state,
+  ) {
+    final isLoading = state is PrayerTimesLoading;
+
+    return GestureDetector(
+      onTap: () {
+        Navigator.of(
+          context,
+          rootNavigator: true,
+        ).push(MaterialPageRoute(builder: (_) => const PrayerTimesScreen()));
+      },
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: responsive.sp(16),
+          vertical: responsive.sp(12),
+        ),
+        decoration: BoxDecoration(
+          color: widget.isDark
+              ? const Color(0xFF1E293B).withValues(alpha: 0.5)
+              : Colors.grey.shade100,
+          borderRadius: BorderRadius.circular(responsive.radius(12)),
+          border: Border.all(
+            color: widget.isDark
+                ? Colors.white.withValues(alpha: 0.05)
+                : Colors.grey.shade200,
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: responsive.sp(36),
+              height: responsive.sp(36),
+              decoration: BoxDecoration(
+                color: widget.isDark
+                    ? Colors.grey.shade800
+                    : Colors.grey.shade200,
+                borderRadius: BorderRadius.circular(responsive.radius(8)),
+              ),
+              child: Icon(
+                Icons.mosque_rounded,
+                size: responsive.iconSize(18),
+                color: widget.isDark ? Colors.white38 : Colors.grey.shade500,
+              ),
+            ),
+            SizedBox(width: responsive.sp(12)),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'home_next_prayer'.tr(),
+                    style: TextStyle(
+                      fontSize: responsive.fontSize(11),
+                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                      color: widget.isDark
+                          ? Colors.white38
+                          : Colors.grey.shade500,
+                    ),
+                  ),
+                  SizedBox(height: responsive.sp(2)),
+                  Text(
+                    isLoading
+                        ? 'common_loading'.tr()
+                        : 'prayer_tap_to_enable'.tr(),
+                    style: TextStyle(
+                      fontSize: responsive.fontSize(13),
+                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                      color: widget.isDark
+                          ? Colors.white60
+                          : Colors.grey.shade600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (isLoading)
+              SizedBox(
+                width: responsive.sp(16),
+                height: responsive.sp(16),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: widget.isDark ? Colors.white38 : Colors.grey.shade400,
+                ),
+              )
+            else
+              Icon(
+                isArabic
+                    ? Icons.arrow_back_ios_rounded
+                    : Icons.arrow_forward_ios_rounded,
+                size: responsive.iconSize(14),
+                color: widget.isDark ? Colors.white38 : Colors.grey.shade400,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final responsive = Responsive(context);
+    final isArabic = context.locale.languageCode == 'ar';
+
+    return BlocListener<PrayerTimesCubit, PrayerTimesState>(
+      listener: (context, state) {
+        if (state is PrayerTimesLoaded) {
+          _calculateNextPrayer();
+        }
+      },
+      child: BlocBuilder<PrayerTimesCubit, PrayerTimesState>(
+        builder: (context, state) {
+          // Show placeholder if prayer times aren't loaded
+          if (state is! PrayerTimesLoaded || _nextPrayerKey == null) {
+            return _buildPlaceholderCard(context, responsive, isArabic, state);
+          }
+
+          final prayerName = _nextPrayerKey!.tr();
+
+          return GestureDetector(
+            onTap: () {
+              Navigator.of(context, rootNavigator: true).push(
+                MaterialPageRoute(builder: (_) => const PrayerTimesScreen()),
+              );
+            },
+            child: Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: responsive.sp(16),
+                vertical: responsive.sp(12),
+              ),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: widget.isDark
+                      ? [
+                          const Color(0xFF1E3A5F).withValues(alpha: 0.6),
+                          const Color(0xFF0F172A).withValues(alpha: 0.8),
+                        ]
+                      : [const Color(0xFFF0FDF4), const Color(0xFFECFDF5)],
+                ),
+                borderRadius: BorderRadius.circular(responsive.radius(12)),
+                border: Border.all(
+                  color: widget.isDark
+                      ? const Color(0xFF10B981).withValues(alpha: 0.2)
+                      : const Color(0xFF10B981).withValues(alpha: 0.15),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF10B981).withValues(alpha: 0.08),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  // Prayer Icon
+                  Container(
+                    width: responsive.sp(36),
+                    height: responsive.sp(36),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF059669), Color(0xFF10B981)],
+                      ),
+                      borderRadius: BorderRadius.circular(responsive.radius(8)),
+                    ),
+                    child: Icon(
+                      Icons.mosque_rounded,
+                      size: responsive.iconSize(18),
+                      color: Colors.white,
+                    ),
+                  ),
+                  SizedBox(width: responsive.sp(12)),
+
+                  // Prayer Info
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'home_next_prayer'.tr(),
+                          style: TextStyle(
+                            fontSize: responsive.fontSize(11),
+                            fontFamily: isArabic
+                                ? 'IBM Plex Sans Arabic'
+                                : null,
+                            color: widget.isDark
+                                ? Colors.white60
+                                : Colors.grey.shade600,
+                          ),
+                        ),
+                        SizedBox(height: responsive.sp(2)),
+                        Text(
+                          prayerName,
+                          style: TextStyle(
+                            fontSize: responsive.fontSize(15),
+                            fontWeight: FontWeight.bold,
+                            fontFamily: isArabic
+                                ? 'IBM Plex Sans Arabic'
+                                : null,
+                            color: widget.isDark
+                                ? Colors.white
+                                : const Color(0xFF0F172A),
+                          ),
+                        ),
+                        if (_nextPrayerKey != null)
+                          Text(
+                            '${_nextPrayerKey}_benefit'.tr(),
+                            style: TextStyle(
+                              fontSize: responsive.fontSize(10),
+                              fontStyle: FontStyle.italic,
+                              fontFamily: isArabic
+                                  ? 'IBM Plex Sans Arabic'
+                                  : null,
+                              color: widget.isDark
+                                  ? Colors.white38
+                                  : Colors.grey.shade500,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                      ],
+                    ),
+                  ),
+
+                  // Time & Countdown
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (_nextPrayerTime != null)
+                        Text(
+                          _nextPrayerTime!,
+                          style: TextStyle(
+                            fontSize: responsive.fontSize(14),
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF10B981),
+                          ),
+                        ),
+                      SizedBox(height: responsive.sp(2)),
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: responsive.sp(8),
+                          vertical: responsive.sp(2),
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF10B981).withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(
+                            responsive.radius(4),
+                          ),
+                        ),
+                        child: Text(
+                          '${'prayer_in'.tr()} ${_formatCountdown()}',
+                          style: TextStyle(
+                            fontSize: responsive.fontSize(10),
+                            fontWeight: FontWeight.w500,
+                            fontFamily: isArabic
+                                ? 'IBM Plex Sans Arabic'
+                                : null,
+                            color: const Color(0xFF059669),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  SizedBox(width: responsive.sp(8)),
+
+                  // Arrow indicator
+                  Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: responsive.iconSize(14),
+                    color: widget.isDark
+                        ? Colors.white38
+                        : Colors.grey.shade400,
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

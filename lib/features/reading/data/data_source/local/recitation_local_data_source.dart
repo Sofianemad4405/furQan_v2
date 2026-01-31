@@ -84,8 +84,7 @@ class RecitationLocalDataSource {
       nameEn: 'Abdul Rahman Al-Sudais',
       nameAr: 'عبد الرحمن السديس',
       style: 'Murattal',
-      dbFileName:
-          'ayah-recitation-abdul-rahman-al-sudais-murattal-hafs-951.db',
+      dbFileName: 'ayah-recitation-abdul-rahman-al-sudais-murattal-hafs-951.db',
     ),
     LocalReciterInfo(
       id: 'mahmoud-khalil-al-husary',
@@ -129,7 +128,8 @@ class RecitationLocalDataSource {
       nameEn: 'Hani Ar-Rifai',
       nameAr: 'هاني الرفاعي',
       style: 'Murattal',
-      dbFileName: 'ayah-recitation-hani-ar-rifai-recitation-murattal-hafs-68.db',
+      dbFileName:
+          'ayah-recitation-hani-ar-rifai-recitation-murattal-hafs-68.db',
     ),
     LocalReciterInfo(
       id: 'mohamed-al-tablawi',
@@ -203,7 +203,8 @@ class RecitationLocalDataSource {
     if (needsCopy) {
       log('📦 Copying recitation database: ${reciter.dbFileName}');
       try {
-        final assetPath = 'assets/ayah_recitation_sqlites/${reciter.dbFileName}';
+        final assetPath =
+            'assets/ayah_recitation_sqlites/${reciter.dbFileName}';
         log('📦 Loading from asset: $assetPath');
         final ByteData data = await rootBundle.load(assetPath);
         log('📦 Asset loaded, size: ${data.lengthInBytes} bytes');
@@ -236,8 +237,10 @@ class RecitationLocalDataSource {
     required int ayahNumber,
   }) async {
     try {
-      log('🎵 getVerseAudioInfo called: reciter=$reciterId, surah=$surahNumber, ayah=$ayahNumber');
-      
+      log(
+        '🎵 getVerseAudioInfo called: reciter=$reciterId, surah=$surahNumber, ayah=$ayahNumber',
+      );
+
       // Handle Basmalah (verse 0) - use constant asset instead of database
       if (ayahNumber == 0) {
         log('🎵 Basmalah requested, returning constant asset');
@@ -249,7 +252,7 @@ class RecitationLocalDataSource {
           segments: null,
         );
       }
-      
+
       final db = await _ensureDatabaseReady(reciterId);
       log('✅ Database ready for reciter: $reciterId');
 
@@ -272,16 +275,22 @@ class RecitationLocalDataSource {
 
       if (results.isEmpty) {
         // Debug: try to see what's in the database
-        final allCount = await db.rawQuery('SELECT COUNT(*) as count FROM verses');
+        final allCount = await db.rawQuery(
+          'SELECT COUNT(*) as count FROM verses',
+        );
         log('📊 Total verses in database: ${allCount.first['count']}');
-        
+
         // Try a sample query
-        final sample = await db.rawQuery('SELECT audio_url FROM verses LIMIT 3');
+        final sample = await db.rawQuery(
+          'SELECT audio_url FROM verses LIMIT 3',
+        );
         for (var row in sample) {
           log('📊 Sample URL: ${row['audio_url']}');
         }
-        
-        log('❌ No audio found for surah $surahNumber ayah $ayahNumber with pattern $urlPattern');
+
+        log(
+          '❌ No audio found for surah $surahNumber ayah $ayahNumber with pattern $urlPattern',
+        );
         return null;
       }
 
@@ -303,7 +312,7 @@ class RecitationLocalDataSource {
         log('✅ Basmalah loaded successfully');
         return data.buffer.asUint8List();
       }
-      
+
       log('📥 Downloading audio from: $url');
       final response = await http.get(Uri.parse(url));
 
@@ -326,5 +335,90 @@ class RecitationLocalDataSource {
       await db.close();
     }
     _databases.clear();
+  }
+
+  /// Get list of downloaded (copied) reciter databases
+  Future<List<String>> getDownloadedReciters() async {
+    final documentsDir = await getApplicationDocumentsDirectory();
+    final dbDir = Directory(path.join(documentsDir.path, 'recitation_dbs'));
+    if (!await dbDir.exists()) return [];
+
+    final files = await dbDir
+        .list()
+        .where((e) => e.path.endsWith('.db'))
+        .toList();
+    return files.map((f) => path.basename(f.path)).toList();
+  }
+
+  /// Delete a specific reciter database to free storage
+  Future<bool> deleteReciterDatabase(String reciterId) async {
+    try {
+      final reciter = getReciterById(reciterId);
+      if (reciter == null) return false;
+
+      // Close database if open
+      if (_databases.containsKey(reciterId)) {
+        await _databases[reciterId]!.close();
+        _databases.remove(reciterId);
+      }
+
+      final documentsDir = await getApplicationDocumentsDirectory();
+      final dbPath = path.join(
+        documentsDir.path,
+        'recitation_dbs',
+        reciter.dbFileName,
+      );
+      final file = File(dbPath);
+
+      if (await file.exists()) {
+        await file.delete();
+        log('🗑️ Deleted reciter database: ${reciter.nameEn}');
+        return true;
+      }
+      return false;
+    } catch (e) {
+      log('❌ Failed to delete reciter database: $e');
+      return false;
+    }
+  }
+
+  /// Delete all downloaded reciter databases to free storage
+  Future<int> deleteAllDownloadedReciters() async {
+    int bytesFreed = 0;
+    final downloaded = await getDownloadedReciters();
+
+    final documentsDir = await getApplicationDocumentsDirectory();
+    final dbDir = Directory(path.join(documentsDir.path, 'recitation_dbs'));
+
+    for (final fileName in downloaded) {
+      final file = File(path.join(dbDir.path, fileName));
+      if (await file.exists()) {
+        bytesFreed += await file.length();
+        await file.delete();
+      }
+    }
+
+    // Close all open databases
+    await closeAll();
+
+    log(
+      '🧹 Freed ${(bytesFreed / 1024 / 1024).toStringAsFixed(1)} MB from reciter databases',
+    );
+    return bytesFreed;
+  }
+
+  /// Get storage size of downloaded reciters in bytes
+  Future<int> getDownloadedRecitersSize() async {
+    final documentsDir = await getApplicationDocumentsDirectory();
+    final dbDir = Directory(path.join(documentsDir.path, 'recitation_dbs'));
+    if (!await dbDir.exists()) return 0;
+
+    int size = 0;
+    await for (final entity in dbDir.list()) {
+      if (entity is File && entity.path.endsWith('.db')) {
+        size += await entity.length();
+      }
+    }
+    return size;
   }
 }

@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:furqan/core/services/global_audio_manager.dart';
+import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/features/azkar&duaas/domain/entities/azkar_category_entity.dart';
 import 'package:furqan/features/azkar&duaas/domain/entities/zikr_item_entity.dart';
 import 'package:furqan/features/azkar&duaas/presentation/widgets/azkar_theme.dart';
@@ -374,23 +375,12 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
   Widget _buildCompactHeader(bool isDark, Responsive responsive) {
     return Row(
       children: [
-        GestureDetector(
-          onTap: widget.onBack,
-          child: Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.1)
-                  : Colors.black.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(
-              Icons.arrow_back,
-              color: isDark ? Colors.white : Colors.black87,
-              size: 18,
-            ),
-          ),
+        AppBackButton(
+          contained: true,
+          onPressed: widget.onBack,
+          size: 18,
+          containerSize: 32,
+          containerBorderRadius: 8,
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -474,23 +464,12 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
       ),
       child: Row(
         children: [
-          GestureDetector(
-            onTap: widget.onBack,
-            child: Container(
-              width: responsive.sp(40),
-              height: responsive.sp(40),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.1)
-                    : Colors.black.withValues(alpha: 0.05),
-                borderRadius: BorderRadius.circular(responsive.radius(12)),
-              ),
-              child: Icon(
-                Icons.arrow_back,
-                color: isDark ? Colors.white : Colors.black87,
-                size: responsive.iconSize(20),
-              ),
-            ),
+          AppBackButton(
+            contained: true,
+            onPressed: widget.onBack,
+            size: responsive.iconSize(20),
+            containerSize: responsive.sp(40),
+            containerBorderRadius: responsive.radius(12),
           ),
           SizedBox(width: responsive.sp(16)),
           Expanded(
