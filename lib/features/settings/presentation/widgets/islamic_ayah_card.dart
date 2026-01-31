@@ -9,6 +9,7 @@ class IslamicAyahCard extends StatelessWidget {
   final bool isDark;
   final VoidCallback onToggleExpand;
   final VoidCallback onUnlike;
+  final VoidCallback? onTap;
 
   const IslamicAyahCard({
     super.key,
@@ -16,6 +17,7 @@ class IslamicAyahCard extends StatelessWidget {
     required this.isDark,
     required this.onToggleExpand,
     required this.onUnlike,
+    this.onTap,
   });
 
   @override
@@ -205,86 +207,89 @@ class IslamicAyahCard extends StatelessWidget {
                   const SizedBox(height: 20),
 
                   // Arabic Ayah text
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 20,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? Colors.black.withValues(alpha: 0.2)
-                          : Colors.white.withValues(alpha: 0.7),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: isDark
-                            ? const Color(0xFFD4AF37).withValues(alpha: 0.2)
-                            : const Color(0xFFD4AF37).withValues(alpha: 0.3),
+                  GestureDetector(
+                    onTap: onTap,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 20,
                       ),
-                    ),
-                    child: Column(
-                      children: [
-                        // Bismillah ornament
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            _buildOrnament(isDark),
-                            const SizedBox(width: 12),
-                            Icon(
-                              Icons.star,
-                              size: 8,
-                              color: isDark
-                                  ? const Color(
-                                      0xFFD4AF37,
-                                    ).withValues(alpha: 0.6)
-                                  : const Color(0xFFD4AF37),
-                            ),
-                            const SizedBox(width: 12),
-                            _buildOrnament(isDark, flip: true),
-                          ],
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? Colors.black.withValues(alpha: 0.2)
+                            : Colors.white.withValues(alpha: 0.7),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: isDark
+                              ? const Color(0xFFD4AF37).withValues(alpha: 0.2)
+                              : const Color(0xFFD4AF37).withValues(alpha: 0.3),
                         ),
-                        const SizedBox(height: 16),
-                        Text(
-                          ayah.text,
-                          textAlign: TextAlign.center,
-                          textDirection: ui.TextDirection.rtl,
-                          style: TextStyle(
-                            fontFamily: 'Amiri',
-                            fontSize: 24,
-                            height: 2.0,
-                            color: isDark ? Colors.white : Colors.black87,
-                            shadows: isDark
-                                ? [
-                                    Shadow(
-                                      color: Colors.black.withValues(
-                                        alpha: 0.3,
-                                      ),
-                                      blurRadius: 4,
-                                    ),
-                                  ]
-                                : null,
+                      ),
+                      child: Column(
+                        children: [
+                          // Bismillah ornament
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              _buildOrnament(isDark),
+                              const SizedBox(width: 12),
+                              Icon(
+                                Icons.star,
+                                size: 8,
+                                color: isDark
+                                    ? const Color(
+                                        0xFFD4AF37,
+                                      ).withValues(alpha: 0.6)
+                                    : const Color(0xFFD4AF37),
+                              ),
+                              const SizedBox(width: 12),
+                              _buildOrnament(isDark, flip: true),
+                            ],
                           ),
-                        ),
-                        const SizedBox(height: 16),
-                        // Bottom ornament
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            _buildOrnament(isDark),
-                            const SizedBox(width: 12),
-                            Icon(
-                              Icons.star,
-                              size: 8,
-                              color: isDark
-                                  ? const Color(
-                                      0xFFD4AF37,
-                                    ).withValues(alpha: 0.6)
-                                  : const Color(0xFFD4AF37),
+                          const SizedBox(height: 16),
+                          Text(
+                            ayah.text,
+                            textAlign: TextAlign.center,
+                            textDirection: ui.TextDirection.rtl,
+                            style: TextStyle(
+                              fontFamily: 'Amiri',
+                              fontSize: 24,
+                              height: 2.0,
+                              color: isDark ? Colors.white : Colors.black87,
+                              shadows: isDark
+                                  ? [
+                                      Shadow(
+                                        color: Colors.black.withValues(
+                                          alpha: 0.3,
+                                        ),
+                                        blurRadius: 4,
+                                      ),
+                                    ]
+                                  : null,
                             ),
-                            const SizedBox(width: 12),
-                            _buildOrnament(isDark, flip: true),
-                          ],
-                        ),
-                      ],
+                          ),
+                          const SizedBox(height: 16),
+                          // Bottom ornament
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              _buildOrnament(isDark),
+                              const SizedBox(width: 12),
+                              Icon(
+                                Icons.star,
+                                size: 8,
+                                color: isDark
+                                    ? const Color(
+                                        0xFFD4AF37,
+                                      ).withValues(alpha: 0.6)
+                                    : const Color(0xFFD4AF37),
+                              ),
+                              const SizedBox(width: 12),
+                              _buildOrnament(isDark, flip: true),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
 
@@ -336,7 +341,7 @@ class IslamicAyahCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 14,
                               height: 1.6,
-                              
+
                               color: isDark ? Colors.white70 : Colors.black54,
                             ),
                             textDirection: ui.TextDirection.ltr,

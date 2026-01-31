@@ -278,7 +278,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     }
     final surahMeta = _surahs[_currentSurahIndex - 1];
     final isArabic = context.locale.languageCode == 'ar';
-    return isArabic ? surahMeta.titleAr : surahMeta.titleEn;
+    return isArabic ? surahMeta.titleAr : surahMeta.title;
   }
 
   @override
@@ -467,7 +467,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                               toggleAyahToLikes: () {
                                                 context
                                                     .read<ReadingCubit>()
-                                                    .toggleLike();
+                                                    .toggleLike(index);
                                               },
                                               surahIndex: _currentSurahIndex,
                                               localizedSurahName:
@@ -684,7 +684,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                               toggleAyahToLikes: () {
                                                 context
                                                     .read<ReadingCubit>()
-                                                    .toggleLike();
+                                                    .toggleLike(index);
                                               },
                                               surahIndex: _currentSurahIndex,
                                               localizedSurahName:

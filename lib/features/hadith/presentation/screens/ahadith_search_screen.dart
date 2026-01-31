@@ -193,7 +193,9 @@ class _AhadithSearchScreenState extends State<AhadithSearchScreen> {
                   ? const EdgeInsets.symmetric(horizontal: 4)
                   : null,
               label: Text(
-                isAll ? 'all'.tr() : book!.getTitle(isArabic ? 'ar' : 'en'),
+                isAll
+                    ? 'ahadith_all_books'.tr()
+                    : book!.getTitle(isArabic ? 'ar' : 'en'),
                 style: TextStyle(
                   fontFamily: "IBM Plex Sans Arabic",
                   fontSize: isLandscape ? 11 : 12,
@@ -232,13 +234,20 @@ class _AhadithSearchScreenState extends State<AhadithSearchScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                SizedBox(
+                const SizedBox(
                   width: 80,
                   height: 80,
-                  child: Lottie.asset('assets/lottie/Quran.json', repeat: true),
+                  child: Icon(Icons.search),
                 ),
                 const SizedBox(height: 16),
-                Text('searching'.tr()),
+                Text(
+                  'ahadith_searching'.tr(),
+                  style: TextStyle(
+                    color: isDark ? Colors.white70 : Colors.black54,
+                    fontSize: 14,
+                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                  ),
+                ),
               ],
             ),
           );
@@ -246,7 +255,7 @@ class _AhadithSearchScreenState extends State<AhadithSearchScreen> {
 
         if (state is AhadithSearchResults) {
           if (state.results.isEmpty) {
-            return Center(child: Text('no_results'.tr()));
+            return _buildEmptyResults(isDark, isArabic, isLandscape);
           }
 
           return ListView.builder(
@@ -487,6 +496,75 @@ class _AhadithSearchScreenState extends State<AhadithSearchScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildEmptyResults(bool isDark, bool isArabic, bool isLandscape) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF1E293B) : Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.1)
+                  : const Color(0xFFD97706).withValues(alpha: 0.1),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.05),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: EdgeInsets.all(isLandscape ? 24 : 32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFD97706).withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.search_off_rounded,
+                    size: 48,
+                    color: Color(0xFFD97706),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  'ahadith_no_results'.tr(),
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                    color: isDark ? Colors.white : Colors.black87,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'ahadith_no_results_subtitle'.tr(),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                    color: isDark ? Colors.white38 : Colors.grey.shade600,
+                    height: 1.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -13,6 +13,7 @@ class LocalTafsirProviderInfo {
   final String id;
   final String fileName;
   final String name;
+  final String nameEn;
   final String author;
   final String language;
 
@@ -20,6 +21,7 @@ class LocalTafsirProviderInfo {
     required this.id,
     required this.fileName,
     required this.name,
+    required this.nameEn,
     required this.author,
     required this.language,
   });
@@ -28,6 +30,7 @@ class LocalTafsirProviderInfo {
     return TafsirProviderEntity(
       id: numericId,
       name: name,
+      nameEn: nameEn,
       language: language,
       author: author,
       bookName: name,
@@ -40,23 +43,10 @@ class LocalTafsirProviderInfo {
 const List<LocalTafsirProviderInfo> _availableTafsirs = [
   // Arabic Tafsirs
   LocalTafsirProviderInfo(
-    id: 'abu-bakr-jabir-al-jazairi',
-    fileName: 'abu-bakr-jabir-al-jazairi.db',
-    name: 'أيسر التفاسير',
-    author: 'أبو بكر الجزائري',
-    language: 'ar',
-  ),
-  LocalTafsirProviderInfo(
-    id: 'al-i-rab-al-muyassar',
-    fileName: 'al-i-rab-al-muyassar.db',
-    name: 'الإعراب الميسر',
-    author: 'محمد علي طه الدرة',
-    language: 'ar',
-  ),
-  LocalTafsirProviderInfo(
     id: 'ar-tafseer-al-qurtubi',
     fileName: 'ar-tafseer-al-qurtubi.db',
     name: 'تفسير القرطبي',
+    nameEn: 'Tafsir Al-Qurtubi',
     author: 'القرطبي',
     language: 'ar',
   ),
@@ -64,27 +54,15 @@ const List<LocalTafsirProviderInfo> _availableTafsirs = [
     id: 'ar-tafseer-al-saddi',
     fileName: 'ar-tafseer-al-saddi.db',
     name: 'تفسير السعدي',
+    nameEn: 'Tafsir Al-Saadi',
     author: 'عبد الرحمن السعدي',
-    language: 'ar',
-  ),
-  LocalTafsirProviderInfo(
-    id: 'ar-tafseer-tahrir-al-tanwir',
-    fileName: 'ar-tafseer-tahrir-al-tanwir.db',
-    name: 'التحرير والتنوير',
-    author: 'ابن عاشور',
-    language: 'ar',
-  ),
-  LocalTafsirProviderInfo(
-    id: 'ar-tafsir-al-baghawi',
-    fileName: 'ar-tafsir-al-baghawi.db',
-    name: 'تفسير البغوي',
-    author: 'البغوي',
     language: 'ar',
   ),
   LocalTafsirProviderInfo(
     id: 'ar-tafsir-al-tabari',
     fileName: 'ar-tafsir-al-tabari.db',
     name: 'تفسير الطبري',
+    nameEn: 'Tafsir Al-Tabari',
     author: 'ابن جرير الطبري',
     language: 'ar',
   ),
@@ -92,6 +70,7 @@ const List<LocalTafsirProviderInfo> _availableTafsirs = [
     id: 'ar-tafsir-ibn-kathir',
     fileName: 'ar-tafsir-ibn-kathir.db',
     name: 'تفسير ابن كثير',
+    nameEn: 'Tafsir Ibn Kathir (Arabic)',
     author: 'ابن كثير',
     language: 'ar',
   ),
@@ -99,59 +78,18 @@ const List<LocalTafsirProviderInfo> _availableTafsirs = [
     id: 'ar-tafsir-muyassar',
     fileName: 'ar-tafsir-muyassar.db',
     name: 'التفسير الميسر',
+    nameEn: 'Al-Tafsir Al-Muyassar',
     author: 'نخبة من العلماء',
     language: 'ar',
   ),
+  // English Tafsir
   LocalTafsirProviderInfo(
-    id: 'asseraj-fi-bayan-gharib-alquran',
-    fileName: 'asseraj-fi-bayan-gharib-alquran.db',
-    name: 'السراج في بيان غريب القرآن',
-    author: 'محمد بن عبد العزيز الخضيري',
-    language: 'ar',
-  ),
-  LocalTafsirProviderInfo(
-    id: 'i-rab-al-quran-li-al-darwish',
-    fileName: 'i-rab-al-quran-li-al-darwish.db',
-    name: 'إعراب القرآن',
-    author: 'محيي الدين الدرويش',
-    language: 'ar',
-  ),
-  LocalTafsirProviderInfo(
-    id: 'nazam-al-durar-al-biqa-i',
-    fileName: 'nazam-al-durar-al-biqa-i.db',
-    name: 'نظم الدرر في تناسب الآيات والسور',
-    author: 'البقاعي',
-    language: 'ar',
-  ),
-  LocalTafsirProviderInfo(
-    id: 'tafsir-as-saadi',
-    fileName: 'tafsir-as-saadi.db',
-    name: 'تفسير السعدي (نسخة بديلة)',
-    author: 'عبد الرحمن السعدي',
-    language: 'ar',
-  ),
-  LocalTafsirProviderInfo(
-    id: 'tafsir-ibn-abi-zamanin',
-    fileName: 'tafsir-ibn-abi-zamanin.db',
-    name: 'تفسير ابن أبي زمنين',
-    author: 'ابن أبي زمنين',
-    language: 'ar',
-  ),
-  // Russian Tafsir
-  LocalTafsirProviderInfo(
-    id: 'ru-tafsir-ibne-kahtir',
-    fileName: 'ru-tafsir-ibne-kahtir.db',
-    name: 'Тафсир Ибн Касир',
-    author: 'ابن كثير',
-    language: 'ru',
-  ),
-  // Albanian Tafsir
-  LocalTafsirProviderInfo(
-    id: 'sq-saadi',
-    fileName: 'sq-saadi.db',
-    name: 'Tefsiri i Saadit',
-    author: 'عبد الرحمن السعدي',
-    language: 'sq',
+    id: 'en-tafsir-ibn-kathir',
+    fileName: 'en-tafisr-ibn-kathir.db',
+    name: 'Tafsir Ibn Kathir',
+    nameEn: 'Tafsir Ibn Kathir (English)',
+    author: 'Ibn Kathir',
+    language: 'en',
   ),
 ];
 
