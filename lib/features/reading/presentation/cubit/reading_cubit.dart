@@ -104,14 +104,17 @@ class ReadingCubit extends Cubit<ReadingState> {
   }
 
   /// Toggle Like (Optimistic)
-  Future<void> toggleLike() async {
+  Future<void> toggleLike([int? index]) async {
     final surah = state.surah;
-    final verse = state.currentVerse;
+    if (surah == null) return;
 
-    if (surah == null || verse == null) return;
+    final verseIndex = index ?? state.currentVerseIndex;
 
-    final verseIndex = state.currentVerseIndex;
-    final verseNumber = verseIndex + 1;
+    if (verseIndex < 0 || verseIndex >= surah.verses.length) return;
+
+    final verse = surah.verses[verseIndex];
+    final verseNumber =
+        verse.verseNumber; // Use the actual verseNumber from entity
 
     // 1️⃣ optimistic update
     final updatedVerse = verse.copyWith(isLiked: !verse.isLiked);

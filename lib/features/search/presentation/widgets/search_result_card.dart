@@ -41,7 +41,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
   bool _tafsirLoading = false;
   VerseTafsirEntity? _tafsir;
   String? _tafsirError;
-  int _selectedTafsirId = 9; // Default: At-Tafsir al-Muyassar
+  int _selectedTafsirId = 5; // Default: At-Tafsir al-Muyassar (Updated ID)
   List<TafsirProviderEntity> _tafsirProviders = [];
 
   // Transliteration state
@@ -98,6 +98,15 @@ class _SearchResultCardState extends State<SearchResultCard> {
       if (mounted) {
         setState(() {
           _tafsirProviders = providers;
+          // Ensure selected ID is valid among available providers
+          if (_tafsirProviders.isNotEmpty &&
+              !_tafsirProviders.any((p) => p.id == _selectedTafsirId)) {
+            // Default to the first available provider or Muyassar if found
+            final defaultTafsir = _tafsirProviders.any((p) => p.id == 5)
+                ? 5
+                : _tafsirProviders.first.id;
+            _selectedTafsirId = defaultTafsir;
+          }
         });
       }
     } catch (e) {
@@ -528,15 +537,26 @@ class _SearchResultCardState extends State<SearchResultCard> {
               style: const TextStyle(color: Colors.red, fontSize: 13),
             )
           else if (_tafsir != null && _tafsir!.text.isNotEmpty)
-            Text(
-              _tafsir!.text,
-              textAlign: TextAlign.right,
-              textDirection: ui.TextDirection.rtl,
-              style: TextStyle(
-                fontSize: 15,
-                height: 1.6,
-                color: widget.isDark ? Colors.white70 : Colors.black87,
-              ),
+            Builder(
+              builder: (context) {
+                // Check if the current selected tafsir is English to set LTR
+                final isEnglishTafsir = _tafsirProviders.any(
+                  (p) => p.id == _selectedTafsirId && p.language == 'en',
+                );
+
+                return Text(
+                  _tafsir!.text,
+                  textAlign: isEnglishTafsir ? TextAlign.left : TextAlign.right,
+                  textDirection: isEnglishTafsir
+                      ? ui.TextDirection.ltr
+                      : ui.TextDirection.rtl,
+                  style: TextStyle(
+                    fontSize: 15,
+                    height: 1.6,
+                    color: widget.isDark ? Colors.white70 : Colors.black87,
+                  ),
+                );
+              },
             )
           else
             Padding(

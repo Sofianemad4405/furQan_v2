@@ -7,6 +7,7 @@ import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/services/notification_service.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
+import 'package:furqan/core/services/storage_manager.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_cubit.dart';
 import 'package:furqan/features/stats/presentation/cubit/stats_cubit.dart';
@@ -51,6 +52,16 @@ Future<void> main() async {
   // Initialize audio cubit (Singleton) before running app
   final audioCubit = sl<AudioCubit>();
   await audioCubit.init();
+
+  // Automatic storage cleanup - runs in background
+  // Cleans old audio cache if storage exceeds limits
+  StorageManager.cleanAudioCacheIfNeeded().then((bytesFreed) {
+    if (bytesFreed > 0) {
+      log(
+        '🧹 Storage cleanup: freed ${(bytesFreed / 1024 / 1024).toStringAsFixed(1)} MB',
+      );
+    }
+  });
 
   runApp(
     EasyLocalization(

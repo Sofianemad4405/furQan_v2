@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:furqan/core/entities/tafsir_entity.dart';
 import 'package:furqan/features/reading/data/repos/reading_repo.dart';
@@ -117,7 +118,10 @@ class _TafsirProviderCardState extends State<TafsirProviderCard> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            widget.provider.name ?? 'Tafsir',
+                            (context.locale.languageCode == 'en' &&
+                                    widget.provider.nameEn != null)
+                                ? widget.provider.nameEn!
+                                : widget.provider.name ?? 'Tafsir',
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,

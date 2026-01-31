@@ -13,6 +13,7 @@ import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_cubit.dart'
 import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_state.dart';
 import 'package:furqan/features/azkar&duaas/presentation/widgets/azkar_theme.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
+import 'package:confetti/confetti.dart';
 
 /// Screen displaying azkar items for a specific category
 class AzkarListScreen extends StatefulWidget {
@@ -283,10 +284,10 @@ class _ZikrCardState extends State<_ZikrCard>
   StreamSubscription<Duration?>? _durationSubscription;
   StreamSubscription<PlayerState>? _playerStateSubscription;
   late final String _playerId;
-
   // Animation
   late AnimationController _scaleController;
   late Animation<double> _scaleAnimation;
+  late ConfettiController _confettiController;
 
   @override
   void initState() {
@@ -301,6 +302,10 @@ class _ZikrCardState extends State<_ZikrCard>
     );
     _scaleAnimation = Tween<double>(begin: 1.0, end: 0.95).animate(
       CurvedAnimation(parent: _scaleController, curve: Curves.easeInOut),
+    );
+
+    _confettiController = ConfettiController(
+      duration: const Duration(seconds: 1),
     );
   }
 
@@ -334,6 +339,7 @@ class _ZikrCardState extends State<_ZikrCard>
     GlobalAudioManager().unregisterPlayer(_playerId);
     _audioPlayer.dispose();
     _scaleController.dispose();
+    _confettiController.dispose();
     super.dispose();
   }
 
@@ -351,26 +357,7 @@ class _ZikrCardState extends State<_ZikrCard>
     if (_count >= widget.zikr.repeatCount && !_hasCompletedOnce) {
       _hasCompletedOnce = true;
       HapticFeedback.heavyImpact();
-      // Show a snackbar celebration instead of confetti for inline experience
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Row(
-              children: [
-                const Icon(Icons.celebration, color: Colors.white),
-                const SizedBox(width: 12),
-                Text('azkar_completed'.tr()),
-              ],
-            ),
-            backgroundColor: AzkarTheme.emerald,
-            duration: const Duration(seconds: 2),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-        );
-      }
+      _confettiController.play();
     }
   }
 
@@ -499,35 +486,60 @@ class _ZikrCardState extends State<_ZikrCard>
         children: [
           // Progress indicator
           SizedBox(
-            width: responsive.sp(40),
-            height: responsive.sp(40),
+            width: responsive.sp(42),
+            height: responsive.sp(42),
             child: Stack(
+              clipBehavior: Clip.none,
               alignment: Alignment.center,
               children: [
-                CircularProgressIndicator(
-                  value: _counterProgress,
-                  strokeWidth: 3,
-                  backgroundColor: isDark
-                      ? Colors.white.withValues(alpha: 0.1)
-                      : Colors.grey.shade200,
-                  valueColor: AlwaysStoppedAnimation(
-                    _isCompleted ? AzkarTheme.emerald : widget.gradient.first,
+                // Inner padding to ensure stroke isn't cut off
+                Padding(
+                  padding: const EdgeInsets.all(2),
+                  child: CircularProgressIndicator(
+                    value: _counterProgress,
+                    strokeWidth: 3,
+                    backgroundColor: isDark
+                        ? Colors.white.withValues(alpha: 0.1)
+                        : Colors.grey.shade200,
+                    valueColor: AlwaysStoppedAnimation(
+                      _isCompleted ? AzkarTheme.emerald : widget.gradient.first,
+                    ),
                   ),
                 ),
-                _isCompleted
-                    ? Icon(
-                        Icons.check,
-                        color: AzkarTheme.emerald,
-                        size: responsive.iconSize(18),
-                      )
-                    : Text(
-                        '$_count',
-                        style: TextStyle(
-                          fontSize: responsive.fontSize(12),
-                          fontWeight: FontWeight.bold,
-                          color: isDark ? Colors.white : Colors.black87,
-                        ),
+                Text(
+                  '$_count',
+                  style: TextStyle(
+                    fontSize: responsive.fontSize(14),
+                    fontWeight: FontWeight.bold,
+                    color: _isCompleted
+                        ? AzkarTheme.emerald
+                        : (isDark ? Colors.white : Colors.black87),
+                  ),
+                ),
+                if (_isCompleted)
+                  Positioned(
+                    bottom: -1,
+                    right: -1,
+                    child: Container(
+                      padding: const EdgeInsets.all(1.5),
+                      decoration: BoxDecoration(
+                        color: isDark ? AzkarTheme.cardDark : Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.1),
+                            blurRadius: 4,
+                            spreadRadius: 0,
+                          ),
+                        ],
                       ),
+                      child: Icon(
+                        Icons.check_circle,
+                        color: AzkarTheme.emerald,
+                        size: responsive.iconSize(14),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -603,33 +615,49 @@ class _ZikrCardState extends State<_ZikrCard>
     return GestureDetector(
       onTap: _incrementCount,
       behavior: HitTestBehavior.opaque,
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.all(responsive.sp(16)),
-        child: Column(
-          children: [
-            // Arabic text
-            Text(
-              widget.zikr.arabicText,
-              style: AzkarTheme.arabicFont.copyWith(
-                fontSize: responsive.fontSize(20),
-                height: 1.8,
-                color: isDark ? Colors.white : Colors.black87,
-              ),
-              textAlign: TextAlign.right,
-              textDirection: ui.TextDirection.rtl,
+      child: Stack(
+        alignment: Alignment.topCenter,
+        children: [
+          ConfettiWidget(
+            confettiController: _confettiController,
+            blastDirectionality: BlastDirectionality.explosive,
+            shouldLoop: false,
+            colors: const [
+              AzkarTheme.emerald,
+              Colors.amber,
+              Colors.blue,
+              Colors.pink,
+            ],
+          ),
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.all(responsive.sp(16)),
+            child: Column(
+              children: [
+                // Arabic text
+                Text(
+                  widget.zikr.arabicText,
+                  style: AzkarTheme.arabicFont.copyWith(
+                    fontSize: responsive.fontSize(20),
+                    height: 1.8,
+                    color: isDark ? Colors.white : Colors.black87,
+                  ),
+                  textAlign: TextAlign.right,
+                  textDirection: ui.TextDirection.rtl,
+                ),
+                SizedBox(height: responsive.sp(8)),
+                // Subtle hint
+                Text(
+                  '✨ ${'azkar_tap_anywhere'.tr()}',
+                  style: TextStyle(
+                    fontSize: responsive.fontSize(11),
+                    color: isDark ? Colors.white38 : Colors.black26,
+                  ),
+                ),
+              ],
             ),
-            SizedBox(height: responsive.sp(8)),
-            // Subtle hint
-            Text(
-              '👆 ${'azkar_tap_anywhere'.tr()}',
-              style: TextStyle(
-                fontSize: responsive.fontSize(11),
-                color: isDark ? Colors.white38 : Colors.black26,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -752,12 +780,31 @@ class _ZikrCardState extends State<_ZikrCard>
               GestureDetector(
                 onTap: () =>
                     setState(() => _showTranslation = !_showTranslation),
-                child: Icon(
-                  _showTranslation
-                      ? Icons.keyboard_arrow_up
-                      : Icons.keyboard_arrow_down,
-                  color: AzkarTheme.textSec,
-                  size: responsive.iconSize(24),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (!_isPlaying) ...[
+                      Text(
+                        (_showTranslation
+                                ? 'azkar_hide_translation'
+                                : 'azkar_show_translation')
+                            .tr(),
+                        style: TextStyle(
+                          fontSize: responsive.fontSize(11),
+                          color: AzkarTheme.textSec,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      SizedBox(width: responsive.sp(4)),
+                    ],
+                    Icon(
+                      _showTranslation
+                          ? Icons.keyboard_arrow_up
+                          : Icons.keyboard_arrow_down,
+                      color: AzkarTheme.textSec,
+                      size: responsive.iconSize(24),
+                    ),
+                  ],
                 ),
               ),
             ],
