@@ -831,5 +831,26 @@
   "streak_activity_listen": "الاستماع للتلاوات",
   "streak_activity_complete": "إكمال سورة",
   "streak_activity_zikr": "الذكر والتسبيح",
-  "streak_activity_dua": "الدعاء"
+  "streak_activity_dua": "الدعاء",
+
+  "// ---- Storage Settings ----": "",
+  "settings_storage": "التخزين",
+  "settings_storage_overview": "نظرة عامة على التخزين",
+  "settings_total_storage": "المساحة المستخدمة",
+  "settings_databases": "قواعد البيانات",
+  "settings_audio_cache": "ذاكرة التخزين المؤقت للصوت",
+  "settings_clear_data": "مسح البيانات",
+  "settings_clear_data_description": "تحرير المساحة عن طريق مسح المحتوى المخزن مؤقتاً. سيتم إعادة تحميل البيانات عند الحاجة.",
+  "settings_clear_audio_cache": "مسح ذاكرة الصوت",
+  "settings_clear_audio_cache_desc": "إزالة تلاوات القرآن المحملة",
+  "settings_clear_audio_cache_confirm": "سيؤدي هذا إلى إزالة جميع ملفات الصوت المحملة. سيتم إعادة تحميلها عند الاستماع مرة أخرى.",
+  "settings_clear_tafsir": "مسح بيانات التفسير",
+  "settings_clear_tafsir_desc": "إزالة قواعد بيانات التفسير المحملة",
+  "settings_clear_tafsir_confirm": "سيؤدي هذا إلى إزالة جميع قواعد بيانات التفسير المحملة. سيتم إعادة تحميلها عند عرض التفسير.",
+  "settings_clear_reciters": "مسح بيانات القراء",
+  "settings_clear_reciters_desc": "إزالة قواعد بيانات القراء المحملة",
+  "settings_clear_reciters_confirm": "سيؤدي هذا إلى إزالة جميع قواعد بيانات القراء المحملة. سيتم إعادة تحميلها عند الحاجة.",
+  "settings_storage_info": "يتم تحميل قواعد البيانات عند استخدامها لأول مرة وتخزينها محلياً للوصول الأسرع. مسحها يحرر المساحة لكنه يتطلب إعادة التحميل.",
+  "cancel": "إلغاء",
+  "confirm": "تأكيد"
 }
