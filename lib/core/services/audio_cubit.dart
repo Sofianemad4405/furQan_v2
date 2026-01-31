@@ -10,7 +10,7 @@ import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
 
 /// Type of audio content being played
-enum AudioType { quran, tafsir }
+enum AudioType { quran, tafsir, adhkar }
 
 /// State for the global audio player
 class AudioState extends Equatable {
@@ -32,6 +32,9 @@ class AudioState extends Equatable {
   final AudioType audioType;
   // Tafsir-specific: audio title (lesson name)
   final String? tafsirTitle;
+  // Adhkar-specific
+  final String? adhkarTitle;
+  final String? adhkarCategory;
 
   const AudioState({
     this.isPlaying = false,
@@ -49,6 +52,8 @@ class AudioState extends Equatable {
     this.moshafServer,
     this.audioType = AudioType.quran,
     this.tafsirTitle,
+    this.adhkarTitle,
+    this.adhkarCategory,
   });
 
   AudioState copyWith({
@@ -67,6 +72,8 @@ class AudioState extends Equatable {
     String? moshafServer,
     AudioType? audioType,
     String? tafsirTitle,
+    String? adhkarTitle,
+    String? adhkarCategory,
   }) {
     return AudioState(
       isPlaying: isPlaying ?? this.isPlaying,
@@ -85,6 +92,8 @@ class AudioState extends Equatable {
       moshafServer: moshafServer ?? this.moshafServer,
       audioType: audioType ?? this.audioType,
       tafsirTitle: tafsirTitle ?? this.tafsirTitle,
+      adhkarTitle: adhkarTitle ?? this.adhkarTitle,
+      adhkarCategory: adhkarCategory ?? this.adhkarCategory,
     );
   }
 
@@ -105,6 +114,8 @@ class AudioState extends Equatable {
     moshafServer,
     audioType,
     tafsirTitle,
+    adhkarTitle,
+    adhkarCategory,
   ];
 }
 
@@ -213,6 +224,27 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
       displaySubtitle: reciterName,
       displayDescription: 'Surah $surahNumber - $surahNameEnglish',
       artUri: artUri,
+    );
+    mediaItem.add(item);
+  }
+
+  /// Update the media notification info for Adhkar
+  Future<void> updateAdhkarInfo({
+    required String title,
+    required String category,
+    Duration? duration,
+  }) async {
+    final item = MediaItem(
+      id: 'adhkar_${title.hashCode}',
+      album: 'FurQan - Adhkar',
+      title: title,
+      artist: category,
+      duration: duration ?? _player.duration,
+      displayTitle: title,
+      displaySubtitle: category,
+      displayDescription: category,
+      // Use app icon or generic art
+      artUri: null,
     );
     mediaItem.add(item);
   }
@@ -559,6 +591,85 @@ class AudioCubit extends Cubit<AudioState> {
       _loadCompleter?.completeError(e);
       emit(state.copyWith(isLoading: false));
       debugPrint('❌ Tafsir playback error: $e');
+      return false;
+    }
+  }
+
+  /// Load and play Adhkar audio
+  Future<bool> loadAdhkar({
+    required String audioUrl,
+    required String title,
+    required String category,
+    bool autoPlay = true,
+  }) async {
+    if (_handler == null) await init();
+
+    // Stop all other audio sources before playing
+    await GlobalAudioManager().stopAllExcept('audio_cubit');
+
+    // If a load is in progress, wait for it
+    if (_loadCompleter != null && !_loadCompleter!.isCompleted) {
+      try {
+        await _loadCompleter!.future;
+      } catch (_) {}
+    }
+
+    _loadCompleter = Completer<void>();
+
+    // Disable skip callbacks for adhkar
+    _handler?.onSkipToNext = null;
+    _handler?.onSkipToPrevious = null;
+
+    try {
+      emit(
+        state.copyWith(
+          isLoading: true,
+          audioType: AudioType.adhkar,
+          currentSurahNumber: 0,
+          currentSurahName: '',
+          currentSurahNameArabic: '',
+          reciterName: '',
+          tafsirTitle: null,
+          adhkarTitle: title,
+          adhkarCategory: category,
+          audioUrl: audioUrl,
+          hasAudio: true,
+          moshafServer: null,
+          reciterId: null,
+          moshafId: null,
+        ),
+      );
+
+      // Stop current playback
+      if (_handler!.player.playing) {
+        await _handler!.player.stop();
+      }
+
+      await Future.delayed(const Duration(milliseconds: 50));
+
+      await _handler!.player.setUrl(audioUrl);
+
+      // Update notification with adhkar info
+      await _handler!.updateAdhkarInfo(
+        title: title,
+        category: category,
+        duration: _handler!.player.duration,
+      );
+
+      emit(
+        state.copyWith(isLoading: false, duration: _handler!.player.duration),
+      );
+
+      if (autoPlay) {
+        await _handler!.play();
+      }
+
+      _loadCompleter?.complete();
+      return true;
+    } catch (e) {
+      _loadCompleter?.completeError(e);
+      emit(state.copyWith(isLoading: false));
+      debugPrint('❌ Adhkar playback error: $e');
       return false;
     }
   }

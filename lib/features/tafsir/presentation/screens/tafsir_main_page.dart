@@ -367,11 +367,6 @@ class _TafsirMainPageState extends State<TafsirMainPage> {
         'title': '114 Surahs Available',
         'title_ar': '١١٤ سورة متاحة',
       },
-      {
-        'icon': Icons.offline_pin_rounded,
-        'title': 'Stream Online',
-        'title_ar': 'بث مباشر',
-      },
     ];
 
     return Column(
