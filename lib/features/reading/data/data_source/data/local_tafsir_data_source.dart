@@ -211,6 +211,79 @@ class LocalTafsirDataSource {
     return db;
   }
 
+  /// Get list of downloaded (copied) tafsir databases
+  Future<List<String>> getDownloadedTafsirs() async {
+    final dbPath = await _getDatabasesPath();
+    final dir = Directory(dbPath);
+    if (!await dir.exists()) return [];
+
+    final files = await dir
+        .list()
+        .where((e) => e.path.endsWith('.db'))
+        .toList();
+    return files.map((f) => p.basename(f.path)).toList();
+  }
+
+  /// Delete a specific tafsir database to free storage
+  Future<bool> deleteTafsir(String fileName) async {
+    try {
+      // Close database if open
+      if (_openDatabases.containsKey(fileName)) {
+        await _openDatabases[fileName]!.close();
+        _openDatabases.remove(fileName);
+      }
+
+      final dbPath = await _getDatabasesPath();
+      final targetPath = p.join(dbPath, fileName);
+      final file = File(targetPath);
+
+      if (await file.exists()) {
+        await file.delete();
+        log('🗑️ Deleted tafsir database: $fileName');
+        return true;
+      }
+      return false;
+    } catch (e) {
+      log('❌ Failed to delete tafsir database $fileName: $e');
+      return false;
+    }
+  }
+
+  /// Delete all downloaded tafsir databases to free storage
+  Future<int> deleteAllDownloadedTafsirs() async {
+    int bytesFreed = 0;
+    final downloaded = await getDownloadedTafsirs();
+
+    for (final fileName in downloaded) {
+      final dbPath = await _getDatabasesPath();
+      final file = File(p.join(dbPath, fileName));
+      if (await file.exists()) {
+        bytesFreed += await file.length();
+      }
+      await deleteTafsir(fileName);
+    }
+
+    log(
+      '🧹 Freed ${(bytesFreed / 1024 / 1024).toStringAsFixed(1)} MB from tafsir databases',
+    );
+    return bytesFreed;
+  }
+
+  /// Get storage size of downloaded tafsirs in bytes
+  Future<int> getDownloadedTafsirsSize() async {
+    final dbPath = await _getDatabasesPath();
+    final dir = Directory(dbPath);
+    if (!await dir.exists()) return 0;
+
+    int size = 0;
+    await for (final entity in dir.list()) {
+      if (entity is File && entity.path.endsWith('.db')) {
+        size += await entity.length();
+      }
+    }
+    return size;
+  }
+
   /// Get list of available tafsir providers
   Future<List<TafsirProviderEntity>> getTafsirProviders() async {
     log('🔄 LocalTafsirDataSource: Getting local tafsir providers...');
@@ -242,7 +315,9 @@ class LocalTafsirDataSource {
       throw Exception('Tafsir with ID $tafseerId not found');
     }
 
-    log('🔄 LocalTafsirDataSource: Getting tafsir for $surahNo:$ayahNo from ${tafsirInfo.name}');
+    log(
+      '🔄 LocalTafsirDataSource: Getting tafsir for $surahNo:$ayahNo from ${tafsirInfo.name}',
+    );
 
     try {
       final db = await _openDatabase(tafsirInfo.fileName);

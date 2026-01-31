@@ -835,5 +835,26 @@
   "streak_activity_listen": "Listening to recitations",
   "streak_activity_complete": "Completing a surah",
   "streak_activity_zikr": "Zikr & dhikr",
-  "streak_activity_dua": "Making dua"
+  "streak_activity_dua": "Making dua",
+
+  "// ---- Storage Settings ----": "",
+  "settings_storage": "Storage",
+  "settings_storage_overview": "Storage Overview",
+  "settings_total_storage": "Total Storage Used",
+  "settings_databases": "Databases",
+  "settings_audio_cache": "Audio Cache",
+  "settings_clear_data": "Clear Data",
+  "settings_clear_data_description": "Free up space by clearing cached content. Data will be re-downloaded when needed.",
+  "settings_clear_audio_cache": "Clear Audio Cache",
+  "settings_clear_audio_cache_desc": "Remove downloaded Quran recitations",
+  "settings_clear_audio_cache_confirm": "This will remove all downloaded audio files. They will be re-downloaded when you listen again.",
+  "settings_clear_tafsir": "Clear Tafsir Data",
+  "settings_clear_tafsir_desc": "Remove downloaded tafsir databases",
+  "settings_clear_tafsir_confirm": "This will remove all downloaded tafsir databases. They will be re-downloaded when you view tafsir.",
+  "settings_clear_reciters": "Clear Reciter Data",
+  "settings_clear_reciters_desc": "Remove downloaded reciter databases",
+  "settings_clear_reciters_confirm": "This will remove all downloaded reciter databases. They will be re-downloaded when needed.",
+  "settings_storage_info": "Databases are downloaded when first used and cached locally for faster access. Clearing them frees storage but requires re-downloading.",
+  "cancel": "Cancel",
+  "confirm": "Confirm"
 }
