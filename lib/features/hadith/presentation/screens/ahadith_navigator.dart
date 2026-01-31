@@ -5,6 +5,7 @@ import 'package:furqan/features/hadith/data/models/chapter_model.dart';
 import 'package:furqan/features/hadith/presentation/screens/ahadith_books_screen.dart';
 import 'package:furqan/features/hadith/presentation/screens/ahadith_chapters_screen.dart';
 import 'package:furqan/features/hadith/presentation/screens/ahadith_list_screen.dart';
+import 'package:furqan/features/hadith/presentation/screens/ahadith_search_screen.dart';
 import 'package:furqan/features/hadith/presentation/widgets/ahadith_theme.dart';
 
 /// Main navigator for the Ahadith feature
@@ -22,9 +23,17 @@ class _AhadithNavigatorState extends State<AhadithNavigator> {
   BookModel? selectedBook;
   ChapterModel? selectedChapter;
   int selectedBookIndex = 0;
+  bool isSearching = false;
 
   @override
   Widget build(BuildContext context) {
+    // 4. Search Screen
+    if (isSearching) {
+      return AhadithSearchScreen(
+        onBack: () => setState(() => isSearching = false),
+      );
+    }
+
     // 3. Hadiths List Screen
     if (selectedChapter != null && selectedBook != null) {
       return AhadithListScreen(
@@ -59,6 +68,7 @@ class _AhadithNavigatorState extends State<AhadithNavigator> {
               selectedBookIndex = index;
             });
           },
+          onSearch: () => setState(() => isSearching = true),
           onBack: widget.onBack,
         ),
       ],

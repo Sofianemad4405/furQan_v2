@@ -4,6 +4,7 @@ class UserPreferences {
   final bool readingNotifications;
   final bool dailyChallengesNotifications;
   final bool showTranslation;
+  final bool showTransliteration;
   final bool autoPlay;
   final String language;
   final String themeMode;
@@ -26,6 +27,7 @@ class UserPreferences {
     required this.themeMode,
     required this.autoPlay,
     required this.showTranslation,
+    required this.showTransliteration,
     required this.fontSize,
     required this.defaultReciterId,
     required this.dailyChallengesNotifications,
@@ -40,6 +42,7 @@ class UserPreferences {
       themeMode: 'system',
       autoPlay: false,
       showTranslation: false,
+      showTransliteration: false,
       fontSize: 'medium',
       defaultReciterId: '1',
       dailyChallengesNotifications: true,
@@ -54,6 +57,7 @@ class UserPreferences {
     String? themeMode,
     bool? autoPlay,
     bool? showTranslation,
+    bool? showTransliteration,
     String? fontSize,
     String? defaultReciterId,
     bool? dailyChallengesNotifications,
@@ -66,6 +70,7 @@ class UserPreferences {
       themeMode: themeMode ?? this.themeMode,
       autoPlay: autoPlay ?? this.autoPlay,
       showTranslation: showTranslation ?? this.showTranslation,
+      showTransliteration: showTransliteration ?? this.showTransliteration,
       fontSize: fontSize ?? this.fontSize,
       defaultReciterId: defaultReciterId ?? this.defaultReciterId,
       dailyChallengesNotifications:

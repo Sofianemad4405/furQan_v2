@@ -53,7 +53,23 @@ class _LandingPageState extends State<LandingPage> {
     super.initState();
     _loadReciters();
     _isDark = sl<Prefs>().themeMode == "dark";
-    _selectedLang = Intl.getCurrentLocale().split('_')[0];
+    // Note: _selectedLang will be properly initialized in didChangeDependencies
+    // when context is available. Default to 'en' for now.
+    _selectedLang = 'en';
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // FIX: Read the ACTUAL locale from EasyLocalization context
+    // This is the single source of truth, avoiding sync issues with Intl
+    final currentLocale = context.locale.languageCode;
+    if (_selectedLang != currentLocale) {
+      setState(() {
+        _selectedLang = currentLocale;
+      });
+      _loadReciters(); // Reload reciters in correct language
+    }
   }
 
   Future<void> _loadReciters() async {
@@ -155,7 +171,7 @@ class _LandingPageState extends State<LandingPage> {
       await prefs.saveLanguage(_selectedLang == 'en' ? 'english' : 'arabic');
       await prefs.saveArabicFont('amiri'); // Force default
       await prefs.saveLandingShown(true); // Save landing shown flag LAST
-      
+
       // Update LocaleCubit to sync locale immediately (saves to prefs and updates EasyLocalization)
       if (mounted) {
         await context.read<LocaleCubit>().changeLocale(context, _selectedLang);
@@ -168,6 +184,10 @@ class _LandingPageState extends State<LandingPage> {
   @override
   Widget build(BuildContext context) {
     final bgColor = _isDark ? _slate950 : _slate50;
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
+    final bottomPadding = isLandscape ? 12.0 : 24.0;
+    final buttonVerticalPadding = isLandscape ? 10.0 : 16.0;
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -179,7 +199,7 @@ class _LandingPageState extends State<LandingPage> {
               value: (_currentStep + 1) / _totalSteps,
               backgroundColor: _isDark ? Colors.white10 : Colors.grey.shade200,
               valueColor: AlwaysStoppedAnimation<Color>(_emerald500),
-              minHeight: 6,
+              minHeight: isLandscape ? 4 : 6,
             ).animate().fadeIn(duration: 600.ms),
 
             Expanded(
@@ -195,9 +215,12 @@ class _LandingPageState extends State<LandingPage> {
               ),
             ),
 
-            // Bottom Navigation
+            // Bottom Navigation - Responsive
             Padding(
-              padding: const EdgeInsets.all(24),
+              padding: EdgeInsets.symmetric(
+                horizontal: bottomPadding,
+                vertical: bottomPadding / 2,
+              ),
               child: Row(
                 children: [
                   if (_currentStep > 0)
@@ -212,25 +235,29 @@ class _LandingPageState extends State<LandingPage> {
                           style: OutlinedButton.styleFrom(
                             side: BorderSide(color: _emerald500),
                             foregroundColor: _emerald500,
-                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            padding: EdgeInsets.symmetric(
+                              vertical: buttonVerticalPadding,
+                            ),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(
+                                isLandscape ? 12 : 16,
+                              ),
                             ),
                           ),
                           child: Text(
                             "common_previous".tr(),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: 'IBM Plex Sans Arabic',
                               fontWeight: FontWeight.bold,
-                              fontSize: 16,
+                              fontSize: isLandscape ? 14 : 16,
                             ),
                           ),
                         ),
                       ),
                     ),
-                  const Gap(8),
+                  if (_currentStep > 0) const Gap(8),
                   Expanded(
-                    flex: 2,
+                    flex: _currentStep > 0 ? 2 : 1,
                     child: ElevatedButton(
                       onPressed: _saveAndNext,
                       style: ElevatedButton.styleFrom(
@@ -238,19 +265,23 @@ class _LandingPageState extends State<LandingPage> {
                         foregroundColor: Colors.white,
                         elevation: 10,
                         shadowColor: _emerald500.withValues(alpha: 0.3),
-                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        padding: EdgeInsets.symmetric(
+                          vertical: buttonVerticalPadding,
+                        ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(
+                            isLandscape ? 12 : 16,
+                          ),
                         ),
                       ),
                       child: Text(
                         _currentStep == _totalSteps - 1
                             ? "landing_finish".tr()
                             : "common_next".tr(),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'IBM Plex Sans Arabic',
                           fontWeight: FontWeight.bold,
-                          fontSize: 16,
+                          fontSize: isLandscape ? 14 : 16,
                         ),
                       ),
                     ),
@@ -430,7 +461,9 @@ class _LandingPageState extends State<LandingPage> {
   Widget _buildReciterStep() {
     final isArabic = _selectedLang == 'ar';
     final textColor = _isDark ? Colors.white : Colors.black;
-    final subTextColor = _isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+    final subTextColor = _isDark
+        ? const Color(0xFF94A3B8)
+        : const Color(0xFF64748B);
 
     return Column(
       children: [
@@ -453,7 +486,10 @@ class _LandingPageState extends State<LandingPage> {
                 style: TextStyle(color: _isDark ? Colors.white : Colors.black),
                 decoration: InputDecoration(
                   hintText: "landing_search_reciter".tr(),
-                  prefixIcon: const Icon(Icons.search, color: Color(0xFF10B981)),
+                  prefixIcon: const Icon(
+                    Icons.search,
+                    color: Color(0xFF10B981),
+                  ),
                   filled: true,
                   fillColor: _isDark ? Colors.white10 : Colors.grey.shade100,
                   border: OutlineInputBorder(
@@ -512,8 +548,16 @@ class _LandingPageState extends State<LandingPage> {
         ),
         Expanded(
           child: _isGridView
-              ? _buildReciterGridView(isArabic: isArabic, textColor: textColor, subTextColor: subTextColor)
-              : _buildReciterListView(isArabic: isArabic, textColor: textColor, subTextColor: subTextColor),
+              ? _buildReciterGridView(
+                  isArabic: isArabic,
+                  textColor: textColor,
+                  subTextColor: subTextColor,
+                )
+              : _buildReciterListView(
+                  isArabic: isArabic,
+                  textColor: textColor,
+                  subTextColor: subTextColor,
+                ),
         ),
       ],
     ).animate().fadeIn();

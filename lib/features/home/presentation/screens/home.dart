@@ -14,6 +14,7 @@ import 'package:furqan/features/home/presentation/widgets/greeting_user.dart';
 import 'package:furqan/features/home/presentation/widgets/quick_access_grid.dart';
 import 'package:furqan/features/home/presentation/widgets/stats_cards_row.dart';
 import 'package:furqan/features/home/presentation/widgets/streak_card.dart';
+import 'package:furqan/features/home/presentation/widgets/next_prayer_card.dart';
 import 'package:furqan/features/home/presentation/widgets/today_challenges_preview.dart';
 import 'package:furqan/features/home/presentation/widgets/week_row.dart';
 import 'package:furqan/core/services/location_service.dart';
@@ -489,6 +490,10 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
               _formatDuration(progress.readingTime + progress.listeningMinutes),
             ],
           ),
+          SizedBox(height: responsive.sp(16)),
+
+          // --- Next Prayer Card ---
+          NextPrayerCard(isDark: isDark),
           SizedBox(height: responsive.sp(32)),
 
           // --- Today's Challenges Preview ---
@@ -618,6 +623,10 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                       ),
                     ],
                   ),
+                  SizedBox(height: responsive.sp(12)),
+
+                  // --- Next Prayer Card ---
+                  NextPrayerCard(isDark: isDark),
                   SizedBox(height: responsive.sp(16)),
 
                   // --- Streak Card ---

@@ -19,6 +19,7 @@ import 'package:furqan/features/settings/presentation/screens/edit_profile_view.
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/features/settings/presentation/widgets/downloaded_ayah_card.dart';
 import 'package:furqan/features/settings/presentation/widgets/islamic_ayah_card.dart';
+import 'package:furqan/features/reading/presentation/screens/mode_selection.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 
@@ -1390,6 +1391,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     });
                   },
                   onUnlike: () => _unlikeAyah(ayah),
+                  onTap: () {
+                    final surahIndex = int.parse(ayah.surahIndex);
+                    // Open Mode Selection for the liked ayah
+                    Navigator.of(context, rootNavigator: true).push(
+                      MaterialPageRoute(
+                        builder: (context) => ModeSelectionScreen(
+                          surahNumber: surahIndex,
+                          surahName: ayah.surahName,
+                          initialAyahIndex:
+                              ayah.verseNumber - 1, // 0-based index
+                        ),
+                      ),
+                    );
+                  },
                 );
               }, childCount: _likedAyahs.length),
             ),

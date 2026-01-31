@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/bgs/bgs.dart';
+import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/features/listening/data/datasources/reciters_data_source.dart';
 import 'package:furqan/features/listening/domain/entities/reciter.dart';
 import 'package:furqan/features/listening/presentation/screens/recitation_selection.dart';
@@ -139,15 +140,10 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         toolbarHeight: isLandscape ? 40 : kToolbarHeight,
-        leading: IconButton(
-          icon: Icon(
-            !isArabic
-                ? Icons.arrow_forward_ios_rounded
-                : Icons.arrow_back_ios_new_rounded,
-            color: textColor,
-            size: isLandscape ? 18 : 24,
-          ),
+        leading: AppBackButton(
           onPressed: () => Navigator.pop(context),
+          color: textColor,
+          size: isLandscape ? 18 : 20,
         ),
         title: Text(
           isArabic ? "اختر القارئ" : "Select Reciter",
