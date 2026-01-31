@@ -14,12 +14,12 @@ class HadithDatabase {
   HadithDatabase._init();
 
   /// Database version - increment when schema changes
-  static const int _dbVersion = 4;
+  static const int _dbVersion = 5;
 
   /// Key for tracking initialization status
   static const String _initKey = 'hadith_db_initialized_v$_dbVersion';
 
-  /// List of hadith collections to import
+  // Existing collections list...
   static const List<String> _collections = [
     'bukhari',
     'muslim',
@@ -77,7 +77,8 @@ class HadithDatabase {
         book_id INTEGER NOT NULL,
         title_ar TEXT NOT NULL,
         title_en TEXT NOT NULL,
-        FOREIGN KEY (book_id) REFERENCES books (id)
+        FOREIGN KEY (book_id) REFERENCES books (id),
+        UNIQUE(book_id, chapter_id)
       )
     ''');
 
@@ -98,7 +99,8 @@ class HadithDatabase {
         text_en TEXT,
         text_en_normalized TEXT,
         FOREIGN KEY (book_id) REFERENCES books (id),
-        FOREIGN KEY (chapter_id) REFERENCES chapters (id)
+        FOREIGN KEY (chapter_id) REFERENCES chapters (id),
+        UNIQUE(book_id, hadith_id)
       )
     ''');
 
@@ -132,9 +134,11 @@ class HadithDatabase {
       'DROP TABLE IF EXISTS hadiths_fts',
     ); // Remove old FTS table if exists
 
-    // Clear initialization flag
+    // Clear initialization flag for all previous versions to be safe
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('hadith_db_initialized_v$oldVersion');
+    for (int i = 1; i <= oldVersion; i++) {
+      await prefs.remove('hadith_db_initialized_v$i');
+    }
 
     // Recreate tables
     await _createDB(db, newVersion);
@@ -243,7 +247,7 @@ class HadithDatabase {
             'book_id': chapter['bookId'] ?? bookId,
             'title_ar': chapter['arabic'] ?? '',
             'title_en': chapter['english'] ?? '',
-          });
+          }, conflictAlgorithm: ConflictAlgorithm.ignore);
         }
         await chapterBatch.commit(noResult: true);
 
@@ -277,7 +281,7 @@ class HadithDatabase {
               'narrator_en': english?['narrator'] ?? '',
               'text_en': enText,
               'text_en_normalized': enNormalized,
-            });
+            }, conflictAlgorithm: ConflictAlgorithm.ignore);
           }
 
           await batch.commit(noResult: true);

@@ -58,7 +58,11 @@ class _RootPageState extends State<RootPage> {
     _loadUserProgress();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        WidgetSyncManager.initialize(context);
+        try {
+          WidgetSyncManager.initialize(context);
+        } catch (e) {
+          log('❌ WidgetSyncManager initialization failed: $e');
+        }
         // Load settings to sync profile picture
         context.read<SettingsCubit>().loadSettings();
       }

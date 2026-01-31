@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/features/listening/domain/entities/reciter.dart';
 import 'package:furqan/features/listening/presentation/screens/listening_session.dart';
 import 'package:furqan/features/listening/presentation/screens/reciter_selection.dart';
@@ -43,13 +44,14 @@ class RecitationSelectionPage extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: textColor),
-          onPressed: () => Navigator.pop(context),
-        ),
+        leading: AppBackButton(color: textColor),
         title: Text(
           "listening_select_recitation".tr(),
-          style: TextStyle(color: textColor, fontWeight: FontWeight.bold,fontFamily: "IBM Plex Sans Arabic"),
+          style: TextStyle(
+            color: textColor,
+            fontWeight: FontWeight.bold,
+            fontFamily: "IBM Plex Sans Arabic",
+          ),
         ),
         centerTitle: true,
       ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/features/hadith/data/models/book_model.dart';
 import 'package:furqan/features/hadith/data/models/chapter_model.dart';
 import 'package:furqan/features/hadith/data/models/hadith_model.dart';
@@ -100,24 +101,7 @@ class _AhadithListScreenState extends State<AhadithListScreen> {
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
       child: Row(
         children: [
-          GestureDetector(
-            onTap: widget.onBack,
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.1)
-                    : Colors.black.withValues(alpha: 0.05),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                Icons.arrow_back,
-                color: isDark ? Colors.white : Colors.black87,
-                size: 20,
-              ),
-            ),
-          ),
+          AppBackButton(contained: true, onPressed: widget.onBack),
           const SizedBox(width: 16),
           Expanded(
             child: Column(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:furqan/core/utils/responsive_ui.dart' hide Gap;
+import 'package:furqan/core/widgets/app_back_button.dart';
 // Required import for BackdropFilter
 import 'dart:ui';
 import 'dart:async';
@@ -261,9 +262,8 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                     padding: EdgeInsets.all(responsive.sp(16)),
                     child: Row(
                       children: [
-                        IconButton(
+                        AppBackButton(
                           onPressed: widget.onBack,
-                          icon: const Icon(Icons.arrow_back),
                           color: isDark ? Colors.grey[300] : Colors.grey[600],
                         ),
                         SizedBox(width: responsive.sp(8)),
@@ -284,7 +284,11 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                     child: Center(
                       child: SingleChildScrollView(
                         padding: EdgeInsets.all(responsive.sp(16)),
-                        child: _buildGlassContainer(context, isDark, responsive),
+                        child: _buildGlassContainer(
+                          context,
+                          isDark,
+                          responsive,
+                        ),
                       ),
                     ),
                   ),
@@ -341,7 +345,11 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
     );
   }
 
-  Widget _buildGlassContainer(BuildContext context, bool isDark, Responsive responsive) {
+  Widget _buildGlassContainer(
+    BuildContext context,
+    bool isDark,
+    Responsive responsive,
+  ) {
     return Container(
       constraints: BoxConstraints(maxWidth: responsive.sp(450)),
       decoration: BoxDecoration(
@@ -368,7 +376,12 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
         borderRadius: BorderRadius.circular(responsive.radius(24)),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-          child: Column(children: [_buildHeader(isDark, responsive), _buildForm(isDark, responsive)]),
+          child: Column(
+            children: [
+              _buildHeader(isDark, responsive),
+              _buildForm(isDark, responsive),
+            ],
+          ),
         ),
       ),
     );
@@ -680,7 +693,11 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.auto_awesome, size: responsive.iconSize(16), color: _emerald500),
+          Icon(
+            Icons.auto_awesome,
+            size: responsive.iconSize(16),
+            color: _emerald500,
+          ),
           SizedBox(width: responsive.sp(8)),
           Expanded(
             child: Text(
@@ -698,7 +715,10 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
 
   Widget _buildDemoHint(bool isDark, Responsive responsive) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: responsive.sp(16), vertical: responsive.sp(12)),
+      padding: EdgeInsets.symmetric(
+        horizontal: responsive.sp(16),
+        vertical: responsive.sp(12),
+      ),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(responsive.radius(12)),
         color: isDark

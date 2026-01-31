@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:furqan/core/services/global_audio_manager.dart';
+import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/features/azkar&duaas/domain/entities/azkar_category_entity.dart';
 import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_cubit.dart';
 import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_state.dart';
@@ -165,7 +166,12 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
                 children: [
                   Padding(
                     padding: EdgeInsets.only(left: responsive.sp(8)),
-                    child: _buildHeader(context, isDark, responsive, isLandscape),
+                    child: _buildHeader(
+                      context,
+                      isDark,
+                      responsive,
+                      isLandscape,
+                    ),
                   ),
                   _buildSearchBar(isDark, responsive, true),
                   SizedBox(height: responsive.sp(20)),
@@ -264,23 +270,12 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
       child: Row(
         children: [
           if (widget.onBack != null) ...[
-            GestureDetector(
-              onTap: widget.onBack,
-              child: Container(
-                width: responsive.sp(isLandscape ? 20 : 40),
-                height: responsive.sp(isLandscape ? 20 : 40),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.1)
-                      : Colors.black.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(responsive.radius(12)),
-                ),
-                child: Icon(
-                  Icons.arrow_back,
-                  color: isDark ? Colors.white : Colors.black87,
-                  size: responsive.iconSize(isLandscape ? 10 : 20),
-                ),
-              ),
+            AppBackButton(
+              contained: true,
+              onPressed: widget.onBack,
+              size: responsive.iconSize(isLandscape ? 10 : 20),
+              containerSize: responsive.sp(isLandscape ? 20 : 40),
+              containerBorderRadius: responsive.radius(12),
             ),
             SizedBox(width: responsive.sp(16)),
           ],

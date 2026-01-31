@@ -71,3 +71,9 @@
 -dontwarn com.google.errorprone.annotations.**
 -dontwarn java.lang.invoke.**
 -dontwarn sun.misc.**
+
+# ==================== Home Widgets ====================
+# Keep widget providers to prevent R8 from stripping them in release builds
+-keep class com.example.furqaaan.FurqanWidgetProvider { *; }
+-keep class com.example.furqaaan.ChallengesWidgetProvider { *; }
+

@@ -10,6 +10,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
+import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -294,15 +295,9 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
       padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Row(
         children: [
-          IconButton(
-            icon: Icon(
-              !isArabic
-                  ? Icons.arrow_forward_ios_rounded
-                  : Icons.arrow_back_ios_new_rounded,
-              color: isDark ? Colors.white : Colors.black,
-              size: 20,
-            ),
+          AppBackButton(
             onPressed: () => Navigator.pop(context),
+            color: isDark ? Colors.white : Colors.black,
           ),
           const Spacer(),
           if (surah != null)

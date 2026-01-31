@@ -184,6 +184,10 @@ class _LandingPageState extends State<LandingPage> {
   @override
   Widget build(BuildContext context) {
     final bgColor = _isDark ? _slate950 : _slate50;
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
+    final bottomPadding = isLandscape ? 12.0 : 24.0;
+    final buttonVerticalPadding = isLandscape ? 10.0 : 16.0;
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -195,7 +199,7 @@ class _LandingPageState extends State<LandingPage> {
               value: (_currentStep + 1) / _totalSteps,
               backgroundColor: _isDark ? Colors.white10 : Colors.grey.shade200,
               valueColor: AlwaysStoppedAnimation<Color>(_emerald500),
-              minHeight: 6,
+              minHeight: isLandscape ? 4 : 6,
             ).animate().fadeIn(duration: 600.ms),
 
             Expanded(
@@ -211,9 +215,12 @@ class _LandingPageState extends State<LandingPage> {
               ),
             ),
 
-            // Bottom Navigation
+            // Bottom Navigation - Responsive
             Padding(
-              padding: const EdgeInsets.all(24),
+              padding: EdgeInsets.symmetric(
+                horizontal: bottomPadding,
+                vertical: bottomPadding / 2,
+              ),
               child: Row(
                 children: [
                   if (_currentStep > 0)
@@ -228,25 +235,29 @@ class _LandingPageState extends State<LandingPage> {
                           style: OutlinedButton.styleFrom(
                             side: BorderSide(color: _emerald500),
                             foregroundColor: _emerald500,
-                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            padding: EdgeInsets.symmetric(
+                              vertical: buttonVerticalPadding,
+                            ),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(
+                                isLandscape ? 12 : 16,
+                              ),
                             ),
                           ),
                           child: Text(
                             "common_previous".tr(),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: 'IBM Plex Sans Arabic',
                               fontWeight: FontWeight.bold,
-                              fontSize: 16,
+                              fontSize: isLandscape ? 14 : 16,
                             ),
                           ),
                         ),
                       ),
                     ),
-                  const Gap(8),
+                  if (_currentStep > 0) const Gap(8),
                   Expanded(
-                    flex: 2,
+                    flex: _currentStep > 0 ? 2 : 1,
                     child: ElevatedButton(
                       onPressed: _saveAndNext,
                       style: ElevatedButton.styleFrom(
@@ -254,19 +265,23 @@ class _LandingPageState extends State<LandingPage> {
                         foregroundColor: Colors.white,
                         elevation: 10,
                         shadowColor: _emerald500.withValues(alpha: 0.3),
-                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        padding: EdgeInsets.symmetric(
+                          vertical: buttonVerticalPadding,
+                        ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(
+                            isLandscape ? 12 : 16,
+                          ),
                         ),
                       ),
                       child: Text(
                         _currentStep == _totalSteps - 1
                             ? "landing_finish".tr()
                             : "common_next".tr(),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'IBM Plex Sans Arabic',
                           fontWeight: FontWeight.bold,
-                          fontSize: 16,
+                          fontSize: isLandscape ? 14 : 16,
                         ),
                       ),
                     ),

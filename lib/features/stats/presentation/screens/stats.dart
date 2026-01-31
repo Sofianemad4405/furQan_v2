@@ -938,6 +938,7 @@ class _StatsView extends StatelessWidget {
                                 },
                               );
                               if (picked != null) {
+                                // ignore: use_build_context_synchronously
                                 context.read<StatsCubit>().loadStatsByDate(
                                   picked,
                                 );
@@ -1256,7 +1257,7 @@ class _StatsView extends StatelessWidget {
         _buildDateStatRow(
           context,
           'stats_reading_time'.tr(),
-          _formatReadingTime(dateStats.readingTimeMinutes.toInt(), context),
+          _formatReadingTime(dateStats.readingTimeMinutes, context),
           Icons.access_time,
           Colors.blue,
         ),
@@ -1377,14 +1378,22 @@ class _StatsView extends StatelessWidget {
     }
   }
 
-  String _formatReadingTime(int minutes, BuildContext context) {
-    if (minutes < 60) {
+  String _formatReadingTime(double minutes, BuildContext context) {
+    if (minutes < 1 && minutes > 0) {
+      // Show in seconds if less than 1 minute but greater than 0
+      final seconds = (minutes * 60).round();
+      return '${localizeNumber(seconds, context)} ${'common_s'.tr()}';
+    } else if (minutes < 60) {
       // Show in minutes if less than 60 minutes
-      return '${localizeNumber(minutes, context)} ${'common_min'.tr()}';
+      // Round to 1 decimal place for sub-minute precision
+      final displayMinutes = minutes < 10
+          ? double.parse(minutes.toStringAsFixed(1))
+          : minutes.round();
+      return '${localizeNumber(displayMinutes, context)} ${'common_min'.tr()}';
     } else {
       // Show in hours and minutes if 60 or more minutes
       final hours = minutes ~/ 60;
-      final remainingMinutes = minutes % 60;
+      final remainingMinutes = (minutes % 60).round();
 
       if (remainingMinutes == 0) {
         return '${localizeNumber(hours, context)} ${'prayer_h'.tr()}';

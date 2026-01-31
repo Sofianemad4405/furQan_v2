@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/global_audio_manager.dart';
+import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/features/reading/data/data_source/local/recitation_local_data_source.dart';
 import 'package:furqan/features/reading/domain/entities/surah_meta.dart';
@@ -372,10 +373,8 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            _circleBtn(
-                              Icons.arrow_back_ios_new_rounded,
-                              isDark,
-                              () {
+                            AppBackButton(
+                              onPressed: () {
                                 if (_surahWasChanged) {
                                   // Pop both ReadingSession and ModeSelection to avoid stale UI
                                   Navigator.of(context).pop();
@@ -384,8 +383,13 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                   Navigator.of(context).pop();
                                 }
                               },
-                              responsive,
-                              isLandscape: isLandscape,
+                              contained: true,
+                              containerSize: isLandscape
+                                  ? 32
+                                  : responsive.sp(40),
+                              containerBorderRadius: isLandscape ? 16 : 20,
+                              size: isLandscape ? 16 : responsive.iconSize(18),
+                              color: isDark ? Colors.white : Colors.black87,
                             ),
                             Flexible(
                               child: Column(
@@ -1007,7 +1011,8 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                   isDark: isDark,
                   responsive: responsive,
                   onChanged: (val) {
-                    setSheetState(() => prefs.saveShowTranslation(val));
+                    prefs.saveShowTranslation(val);
+                    setSheetState(() {});
                     context.read<SettingsCubit>().updatePreferences(
                       showTranslation: val,
                     );
@@ -1022,7 +1027,8 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                   isDark: isDark,
                   responsive: responsive,
                   onChanged: (val) {
-                    setSheetState(() => prefs.saveShowTransliteration(val));
+                    prefs.saveShowTransliteration(val);
+                    setSheetState(() {});
                     context.read<SettingsCubit>().updatePreferences(
                       showTransliteration: val,
                     );
@@ -1037,7 +1043,8 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                   isDark: isDark,
                   responsive: responsive,
                   onChanged: (val) {
-                    setSheetState(() => prefs.saveAutoPlay(val));
+                    prefs.saveAutoPlay(val);
+                    setSheetState(() {});
                     context.read<SettingsCubit>().updatePreferences(
                       autoPlay: val,
                     );
