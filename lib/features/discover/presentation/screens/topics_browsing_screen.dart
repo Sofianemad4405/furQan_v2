@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
+import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/features/discover/domain/entities/topic_entity.dart';
 import 'package:furqan/features/discover/presentation/cubit/discover_cubit.dart';
 import 'package:furqan/features/discover/presentation/cubit/discover_state.dart';
@@ -35,10 +36,7 @@ class _TopicsBrowsingScreenState extends State<TopicsBrowsingScreen> {
             'discover_topics_title'.tr(),
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded),
-            onPressed: () => Navigator.pop(context),
-          ),
+          leading: const AppBackButton(),
         ),
         body: Column(
           children: [

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/entities/surah_entity.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
+import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/features/discover/domain/entities/topic_entity.dart';
 import 'package:furqan/features/reading/data/repos/reading_repo.dart';
 import 'package:furqan/features/reading/presentation/screens/mushaf_text_view_screen.dart';
@@ -70,10 +71,7 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
           'discover_topic_details'.tr(),
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded),
-          onPressed: () => Navigator.pop(context),
-        ),
+        leading: const AppBackButton(),
       ),
       body: _isLoading
           ? const Center(

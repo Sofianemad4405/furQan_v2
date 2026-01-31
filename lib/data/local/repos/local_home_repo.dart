@@ -54,11 +54,49 @@ class LocalHomeRepository implements HomeRepository {
     required int newProgress,
   }) async {
     try {
+      // Get the current challenge to check if this completes it
+      final challenges = await _challengesDao.getTodayChallenges(_userId);
+      final challenge = challenges.firstWhere(
+        (c) => c.challengeId == challengeId,
+        orElse: () => throw Exception('Challenge not found'),
+      );
+
+      final wasCompleted = challenge.progress >= challenge.target;
+      final isNowCompleted = newProgress >= challenge.target;
+
+      // Update the challenge progress
       await _challengesDao.updateChallengeProgress(
         _userId,
         challengeId,
         newProgress,
       );
+
+      // If this is a new completion, update the daily progress table too
+      if (!wasCompleted && isNowCompleted) {
+        log('✅ Challenge $challengeId completed! Syncing to daily progress.');
+
+        final daily = await _dailyProgressDao.getOrCreateTodayProgress(_userId);
+        final completedChallenges = List<int>.from(
+          daily.completedChallengesIds,
+        );
+
+        if (!completedChallenges.contains(challengeId)) {
+          completedChallenges.add(challengeId);
+
+          await _dailyProgressDao.updateTodayProgress(
+            _userId,
+            UserDailyProgressTableCompanion(
+              dailyChallengesCompleted: Value(completedChallenges.length),
+              completedChallengesIds: Value(completedChallenges),
+              updatedAt: Value(DateTime.now()),
+            ),
+          );
+
+          log(
+            '✅ Daily progress updated: ${completedChallenges.length} challenges completed',
+          );
+        }
+      }
     } catch (e) {
       log('🔴 Error updating local challenge progress: $e');
     }
@@ -95,7 +133,7 @@ class LocalHomeRepository implements HomeRepository {
               e.day.month != today.month ||
               e.day.day != today.day,
         );
-    
+
     // Check if we have too many challenges (old bug created 6 instead of 3)
     final hasTooMany = existing.length > 3;
 
@@ -122,24 +160,24 @@ class LocalHomeRepository implements HomeRepository {
 
     final selectedTemplates = templates.take(3).toList();
 
-    final List<UserDailyChallengesTableCompanion> companions = selectedTemplates
-        .map((t) {
-          return UserDailyChallengesTableCompanion.insert(
-            userId: _userId,
-            day: today,
-            challengeId: t['id'],
-            titleEn: t['title'] ?? t['title_en'] ?? 'Challenge',
-            titleAr: t['title_ar'] ?? '',
-            descriptionEn: Value(t['description'] ?? t['description_en'] ?? ''),
-            descriptionAr: Value(t['description_ar'] ?? ''),
-            icon: Value(t['icon'] ?? '📖'),
-            type: 'independent', // Always set to 'independent' for backward compatibility
-            target: t['target'] ?? 1,
-            reward: Value(t['reward'] ?? 50),
-            progress: const Value(0), // Explicitly set progress to 0
-          );
-        })
-        .toList();
+    final List<UserDailyChallengesTableCompanion>
+    companions = selectedTemplates.map((t) {
+      return UserDailyChallengesTableCompanion.insert(
+        userId: _userId,
+        day: today,
+        challengeId: t['id'],
+        titleEn: t['title'] ?? t['title_en'] ?? 'Challenge',
+        titleAr: t['title_ar'] ?? '',
+        descriptionEn: Value(t['description'] ?? t['description_en'] ?? ''),
+        descriptionAr: Value(t['description_ar'] ?? ''),
+        icon: Value(t['icon'] ?? '📖'),
+        type:
+            'independent', // Always set to 'independent' for backward compatibility
+        target: t['target'] ?? 1,
+        reward: Value(t['reward'] ?? 50),
+        progress: const Value(0), // Explicitly set progress to 0
+      );
+    }).toList();
 
     await _challengesDao.createChallenges(companions);
   }
@@ -153,8 +191,9 @@ class LocalHomeRepository implements HomeRepository {
       surahsListenedIds: entry.surahsListenedIds,
       surahsListened: Map<String, List<int>>.from(
         (entry.surahsListened as Map<String, dynamic>?)?.map(
-          (key, value) => MapEntry(key, List<int>.from(value as List)),
-        ) ?? {},
+              (key, value) => MapEntry(key, List<int>.from(value as List)),
+            ) ??
+            {},
       ),
       duasAndAzkar: entry.duasAndAzkar,
       ahadithRead: entry.ahadithRead,

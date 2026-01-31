@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/features/hadith/data/models/book_model.dart';
 import 'package:furqan/features/hadith/data/models/hadith_model.dart';
 import 'package:furqan/features/hadith/presentation/cubit/ahadith_cubit.dart';
@@ -96,12 +97,7 @@ class _AhadithSearchScreenState extends State<AhadithSearchScreen> {
       ),
       child: Row(
         children: [
-          IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: widget.onBack,
-            padding: isLandscape ? EdgeInsets.zero : null,
-            constraints: isLandscape ? const BoxConstraints() : null,
-          ),
+          AppBackButton(onPressed: widget.onBack, size: isLandscape ? 18 : 20),
           SizedBox(width: isLandscape ? 8 : 8),
           Expanded(
             child: Container(

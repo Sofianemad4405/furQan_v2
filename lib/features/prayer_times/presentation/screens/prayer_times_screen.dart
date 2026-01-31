@@ -7,6 +7,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:furqan/core/entities/prayer_response_entity.dart';
 import 'package:furqan/core/services/location_service.dart';
 import 'package:furqan/core/services/notification_service.dart';
+import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/features/prayer_times/data/models/next_prayer_info.dart';
@@ -303,6 +304,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
             name: prayer.name,
             time: prayer.time,
             remaining: remaining,
+            key: prayer.key,
           );
         });
 
@@ -336,6 +338,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         time: _prayerTimes!.timings.fajr,
         remaining:
             '$hoursStr${'prayer_hours'.tr()} $minutesStr${'prayer_minutes'.tr()}',
+        key: 'prayer_fajr',
       );
     });
 
@@ -595,14 +598,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
       opacity: _animationController,
       child: Row(
         children: [
-          IconButton(
+          AppBackButton(
             onPressed: () => Navigator.of(context).pop(),
-            icon: Icon(
-              Icons.arrow_back,
-              // Landscape: Fixed small size, Portrait: scaled
-              size: isLandscape ? 22 : responsive.iconSize(24),
-              color: isDark ? const Color(0xFF6EE7B7) : const Color(0xFF047857),
-            ),
+            size: isLandscape ? 20 : responsive.iconSize(22),
+            color: isDark ? const Color(0xFF6EE7B7) : const Color(0xFF047857),
           ),
           Expanded(
             child: Column(
@@ -1120,7 +1119,52 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                           ],
                         ),
                       ),
-                      SizedBox(height: isLandscape ? 8 : 0),
+
+                      // Spiritual hadith - only show in portrait
+                      if (!isLandscape) ...[
+                        SizedBox(height: responsive.sp(16)),
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: responsive.sp(16),
+                            vertical: responsive.sp(12),
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.08),
+                            borderRadius: BorderRadius.circular(
+                              responsive.radius(16),
+                            ),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.1),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.format_quote_rounded,
+                                color: const Color(
+                                  0xFFD4AF37,
+                                ).withValues(alpha: 0.8),
+                                size: responsive.iconSize(20),
+                              ),
+                              SizedBox(width: responsive.sp(8)),
+                              Expanded(
+                                child: Text(
+                                  '${_nextPrayer!.key}_hadith'.tr(),
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.9),
+                                    fontSize: responsive.fontSize(12),
+                                    fontStyle: FontStyle.italic,
+                                    height: 1.4,
+                                  ),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      SizedBox(height: isLandscape ? 8 : responsive.sp(8)),
                     ],
                   ),
                 ),
@@ -1591,159 +1635,197 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
 
     showDialog(
       context: context,
-      builder: (context) => Dialog(
-        backgroundColor: Colors.transparent,
-        child: Container(
-          padding: EdgeInsets.all(responsive.sp(24)),
-          decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF0F172A) : Colors.white,
-            borderRadius: BorderRadius.circular(responsive.radius(24)),
-            border: Border.all(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.1)
-                  : primaryGreen.withValues(alpha: 0.1),
+      builder: (context) {
+        final size = MediaQuery.of(context).size;
+        final isDialogLandscape = size.width > size.height;
+
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          child: Container(
+            constraints: BoxConstraints(
+              maxWidth: isDialogLandscape ? 500 : 400,
+              maxHeight: isDialogLandscape
+                  ? size.height * 0.85
+                  : size.height * 0.7,
             ),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Header
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            padding: EdgeInsets.all(isDialogLandscape ? 16 : responsive.sp(24)),
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0xFF0F172A) : Colors.white,
+              borderRadius: BorderRadius.circular(responsive.radius(24)),
+              border: Border.all(
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.1)
+                    : primaryGreen.withValues(alpha: 0.1),
+              ),
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Expanded(
+                  // Header
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              prayer.name,
+                              style: TextStyle(
+                                fontSize: isDialogLandscape
+                                    ? 18
+                                    : responsive.fontSize(22),
+                                fontWeight: FontWeight.bold,
+                                color: isDark ? Colors.white : primaryGreen,
+                              ),
+                            ),
+                            Text(
+                              _formatTime12Hour(prayer.time, localize: true),
+                              style: TextStyle(
+                                fontSize: isDialogLandscape
+                                    ? 12
+                                    : responsive.fontSize(14),
+                                color: isDark ? Colors.white38 : Colors.black38,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => Navigator.pop(context),
+                        icon: Icon(
+                          Icons.close,
+                          size: isDialogLandscape
+                              ? 18
+                              : responsive.iconSize(20),
+                        ),
+                        color: isDark ? Colors.white30 : Colors.black26,
+                      ),
+                    ],
+                  ),
+                  Divider(
+                    height: isDialogLandscape ? 20 : responsive.sp(32),
+                    color: isDark
+                        ? Colors.white10
+                        : Colors.black.withValues(alpha: 0.05),
+                  ),
+
+                  // Benefit
+                  Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.all(
+                      isDialogLandscape ? 12 : responsive.sp(16),
+                    ),
+                    decoration: BoxDecoration(
+                      color: primaryGreen.withValues(alpha: 0.05),
+                      borderRadius: BorderRadius.circular(
+                        responsive.radius(12),
+                      ),
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          prayer.name,
+                          '${prayer.key}_benefit'.tr(),
                           style: TextStyle(
-                            fontSize: responsive.fontSize(22),
-                            fontWeight: FontWeight.bold,
-                            color: isDark ? Colors.white : primaryGreen,
-                          ),
-                        ),
-                        Text(
-                          _formatTime12Hour(prayer.time, localize: true),
-                          style: TextStyle(
-                            fontSize: responsive.fontSize(14),
-                            color: isDark ? Colors.white38 : Colors.black38,
+                            fontSize: isDialogLandscape
+                                ? 12
+                                : responsive.fontSize(14),
+                            fontWeight: FontWeight.w500,
+                            color: isDark ? Colors.white70 : Colors.black87,
+                            height: 1.5,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: Icon(Icons.close, size: responsive.iconSize(20)),
-                    color: isDark ? Colors.white30 : Colors.black26,
-                  ),
-                ],
-              ),
-              Divider(
-                height: responsive.sp(32),
-                color: isDark
-                    ? Colors.white10
-                    : Colors.black.withValues(alpha: 0.05),
-              ),
+                  SizedBox(height: isDialogLandscape ? 12 : responsive.sp(20)),
 
-              // Benefit
-              Container(
-                width: double.infinity,
-                padding: EdgeInsets.all(responsive.sp(16)),
-                decoration: BoxDecoration(
-                  color: primaryGreen.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(responsive.radius(12)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${prayer.key}_benefit'.tr(),
-                      style: TextStyle(
-                        fontSize: responsive.fontSize(14),
-                        fontWeight: FontWeight.w500,
-                        color: isDark ? Colors.white70 : Colors.black87,
-                        height: 1.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: responsive.sp(20)),
-
-              // Hadith
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+                  // Hadith
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
-                        Icons.format_quote_rounded,
-                        color: goldAccent,
-                        size: 20,
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.format_quote_rounded,
+                            color: goldAccent,
+                            size: isDialogLandscape ? 16 : 20,
+                          ),
+                          SizedBox(width: 8),
+                          Text(
+                            'prayer_hadith'.tr(),
+                            style: TextStyle(
+                              fontSize: isDialogLandscape
+                                  ? 10
+                                  : responsive.fontSize(12),
+                              fontWeight: FontWeight.bold,
+                              color: goldAccent,
+                            ),
+                          ),
+                        ],
                       ),
-                      SizedBox(width: 8),
+                      SizedBox(height: 8),
                       Text(
-                        'prayer_hadith'.tr(),
+                        '${prayer.key}_hadith'.tr(),
                         style: TextStyle(
-                          fontSize: responsive.fontSize(12),
-                          fontWeight: FontWeight.bold,
-                          color: goldAccent,
+                          fontSize: isDialogLandscape
+                              ? 12
+                              : responsive.fontSize(14),
+                          fontStyle: FontStyle.italic,
+                          color: isDark ? Colors.white60 : Colors.black54,
+                          height: 1.5,
+                        ),
+                      ),
+                      SizedBox(height: 8),
+                      Text(
+                        '${'prayer_hadith_source'.tr()}: ${'${prayer.key}_source'.tr()}',
+                        style: TextStyle(
+                          fontSize: isDialogLandscape
+                              ? 9
+                              : responsive.fontSize(10),
+                          color: isDark ? Colors.white24 : Colors.black26,
                         ),
                       ),
                     ],
                   ),
-                  SizedBox(height: 8),
-                  Text(
-                    '${prayer.key}_hadith'.tr(),
-                    style: TextStyle(
-                      fontSize: responsive.fontSize(14),
-                      fontStyle: FontStyle.italic,
-                      color: isDark ? Colors.white60 : Colors.black54,
-                      height: 1.5,
+                  SizedBox(height: isDialogLandscape ? 12 : responsive.sp(20)),
+
+                  // State Message
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isDialogLandscape ? 10 : responsive.sp(12),
+                      vertical: isDialogLandscape ? 6 : responsive.sp(8),
                     ),
-                  ),
-                  SizedBox(height: 8),
-                  Text(
-                    '${'prayer_hadith_source'.tr()}: ${'${prayer.key}_source'.tr()}',
-                    style: TextStyle(
-                      fontSize: responsive.fontSize(10),
-                      color: isDark ? Colors.white24 : Colors.black26,
+                    decoration: BoxDecoration(
+                      color: goldAccent.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(responsive.radius(8)),
+                      border: Border.all(
+                        color: goldAccent.withValues(alpha: 0.2),
+                      ),
+                    ),
+                    child: Text(
+                      stateMessage,
+                      style: TextStyle(
+                        fontSize: isDialogLandscape
+                            ? 10
+                            : responsive.fontSize(12),
+                        color: isDark
+                            ? goldAccent.withValues(alpha: 0.8)
+                            : Colors.brown,
+                        fontWeight: FontWeight.w500,
+                        height: 1.4,
+                      ),
+                      textAlign: TextAlign.center,
                     ),
                   ),
                 ],
               ),
-              SizedBox(height: responsive.sp(20)),
-
-              // State Message
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: responsive.sp(12),
-                  vertical: responsive.sp(8),
-                ),
-                decoration: BoxDecoration(
-                  color: goldAccent.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(responsive.radius(8)),
-                  border: Border.all(color: goldAccent.withValues(alpha: 0.2)),
-                ),
-                child: Text(
-                  stateMessage,
-                  style: TextStyle(
-                    fontSize: responsive.fontSize(12),
-                    color: isDark
-                        ? goldAccent.withValues(alpha: 0.8)
-                        : Colors.brown,
-                    fontWeight: FontWeight.w500,
-                    height: 1.4,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 

@@ -61,9 +61,6 @@ class _SearchResultCardState extends State<SearchResultCard> {
   }
 
   Future<void> _loadTransliteration() async {
-    final available = await sl<ReadingRepo>().getTransliterationAvailable();
-    if (!available) return;
-
     setState(() => _transliterationLoading = true);
     try {
       final transliteration = await sl<ReadingRepo>().getTransliteration(
@@ -649,10 +646,12 @@ class _SearchResultCardState extends State<SearchResultCard> {
             ),
           ),
           TextButton.icon(
-            onPressed: () {
+            onPressed: () async {
               final newShow = !sl<Prefs>().showTransliteration;
-              sl<Prefs>().saveShowTransliteration(newShow);
-              setState(() {});
+              await sl<Prefs>().saveShowTransliteration(newShow);
+              if (mounted) {
+                setState(() {});
+              }
             },
             icon: Icon(
               sl<Prefs>().showTransliteration

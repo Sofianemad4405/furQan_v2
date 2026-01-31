@@ -40,28 +40,40 @@ Future<void> main() async {
   sl<Prefs>().initDecorationsNotifier();
 
   // Initialize Notification Service
-  final notificationService = NotificationService();
-  await notificationService.initialize();
-  final permissionGranted = await notificationService.requestPermissions();
-  log('🔔 Notification permissions granted: $permissionGranted');
-
-  // Schedule background reminders
-  await notificationService.scheduleDailyChallengeReminders();
-  await notificationService.scheduleReadingReminders();
+  try {
+    final notificationService = NotificationService();
+    await notificationService.initialize();
+    // Non-blocking permission request
+    notificationService.requestPermissions().then((granted) {
+      log('🔔 Notification permissions granted: $granted');
+      notificationService.scheduleDailyChallengeReminders();
+      notificationService.scheduleReadingReminders();
+    });
+  } catch (e) {
+    log('❌ Notification Service initialization failed: $e');
+  }
 
   // Initialize audio cubit (Singleton) before running app
   final audioCubit = sl<AudioCubit>();
-  await audioCubit.init();
+  try {
+    await audioCubit.init();
+  } catch (e) {
+    log('❌ Audio Cubit initialization failed: $e');
+  }
 
   // Automatic storage cleanup - runs in background
-  // Cleans old audio cache if storage exceeds limits
-  StorageManager.cleanAudioCacheIfNeeded().then((bytesFreed) {
-    if (bytesFreed > 0) {
-      log(
-        '🧹 Storage cleanup: freed ${(bytesFreed / 1024 / 1024).toStringAsFixed(1)} MB',
-      );
-    }
-  });
+  StorageManager.cleanAudioCacheIfNeeded()
+      .then((bytesFreed) {
+        if (bytesFreed > 0) {
+          log(
+            '🧹 Storage cleanup: freed ${(bytesFreed / 1024 / 1024).toStringAsFixed(1)} MB',
+          );
+        }
+      })
+      .catchError((e) {
+        log('❌ Storage cleanup failed: $e');
+        return null; // Return FutureOr<Null>
+      });
 
   runApp(
     EasyLocalization(

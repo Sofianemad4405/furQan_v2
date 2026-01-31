@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
+import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/features/listening/data/datasources/reciters_data_source.dart';
 import 'package:furqan/features/listening/domain/entities/moshaf.dart';
@@ -1099,12 +1100,9 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          IconButton(
-            icon: Icon(
-              Icons.arrow_back_ios_new_rounded,
-              color: isDark ? Colors.white : Colors.black,
-            ),
+          AppBackButton(
             onPressed: () => Navigator.pop(context),
+            color: isDark ? Colors.white : Colors.black,
           ),
           Column(
             children: [

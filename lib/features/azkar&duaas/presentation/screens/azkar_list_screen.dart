@@ -7,6 +7,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart'; // For recording progress
+import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/features/azkar&duaas/domain/entities/azkar_category_entity.dart';
 import 'package:furqan/features/azkar&duaas/domain/entities/zikr_item_entity.dart';
 import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_cubit.dart';
@@ -126,23 +127,12 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
       ),
       child: Row(
         children: [
-          GestureDetector(
-            onTap: widget.onBack,
-            child: Container(
-              width: backButtonSize,
-              height: backButtonSize,
-              decoration: BoxDecoration(
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.1)
-                    : Colors.black.withValues(alpha: 0.05),
-                borderRadius: BorderRadius.circular(borderRadius),
-              ),
-              child: Icon(
-                Icons.arrow_back,
-                color: isDark ? Colors.white : Colors.black87,
-                size: iconSize,
-              ),
-            ),
+          AppBackButton(
+            contained: true,
+            onPressed: widget.onBack,
+            size: iconSize,
+            containerSize: backButtonSize,
+            containerBorderRadius: borderRadius,
           ),
           SizedBox(width: isLandscape ? 12 : responsive.sp(16)),
           Expanded(

@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/widgets/app_back_button.dart';
 
 import 'package:furqan/features/settings/presentation/widgets/text_field.dart';
 import 'package:furqan/features/settings/presentation/widgets/edit_stat.dart';
@@ -248,19 +249,9 @@ class _EditProfileViewState extends State<EditProfileView>
                 children: [
                   Row(
                     children: [
-                      GestureDetector(
-                        onTap: _isLoading ? null : _handleCancel,
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(color: widget.borderColor),
-                          ),
-                          child: Icon(
-                            Icons.arrow_back,
-                            color: widget.textColor,
-                          ),
-                        ),
+                      AppBackButton(
+                        onPressed: _isLoading ? null : _handleCancel,
+                        color: widget.textColor,
                       ),
                       const SizedBox(width: 16),
                       Text(

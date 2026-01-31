@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
+import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/features/search/presentation/cubit/search_cubit.dart';
 import 'package:furqan/features/search/presentation/widgets/search_result_card.dart';
 import 'package:furqan/features/reading/presentation/screens/mode_selection.dart';
@@ -100,6 +101,7 @@ class _SearchScreenState extends State<SearchScreen> {
           children: [
             const AnimatedBackground(),
             SafeArea(
+              bottom: false,
               child: GestureDetector(
                 onTap: () => _searchFocusNode.unfocus(),
                 child: isLandscape
@@ -126,10 +128,10 @@ class _SearchScreenState extends State<SearchScreen> {
         Padding(
           padding: EdgeInsets.symmetric(horizontal: responsive.sp(24)),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(child: _buildSearchBar(isDark, isArabic, responsive)),
-              const SizedBox(width: 8),
+              const SizedBox(width: 12),
               _buildExactSearchToggle(isDark, isArabic, false),
             ],
           ),
@@ -154,13 +156,10 @@ class _SearchScreenState extends State<SearchScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
           child: Row(
             children: [
-              IconButton(
+              AppBackButton(
                 onPressed: () => Navigator.of(context).pop(),
-                icon: Icon(
-                  Icons.arrow_back_ios_new_rounded,
-                  color: isDark ? Colors.white : const Color(0xFF0F172A),
-                  size: 20,
-                ),
+                color: isDark ? Colors.white : const Color(0xFF0F172A),
+                size: 20,
               ),
               const SizedBox(width: 8),
               Text(
@@ -204,13 +203,10 @@ class _SearchScreenState extends State<SearchScreen> {
         children: [
           Row(
             children: [
-              IconButton(
+              AppBackButton(
                 onPressed: () => Navigator.of(context).pop(),
-                icon: Icon(
-                  Icons.arrow_back_ios_new_rounded,
-                  color: isDark ? Colors.white : const Color(0xFF0F172A),
-                  size: 20,
-                ),
+                color: isDark ? Colors.white : const Color(0xFF0F172A),
+                size: 20,
               ),
               Expanded(
                 child: Column(
@@ -322,61 +318,52 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Widget _buildExactSearchToggle(bool isDark, bool isArabic, bool isLandscape) {
-    return GestureDetector(
-      onTap: () {
-        setState(() => _exactSearch = !_exactSearch);
-        final query = _searchController.text.trim();
-        if (query.isNotEmpty && query.length >= 2) {
-          context.read<SearchCubit>().search(query, exactSearch: _exactSearch);
-        }
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        height: isLandscape ? 32 : 52,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        decoration: BoxDecoration(
-          color: _exactSearch
-              ? const Color(0xFF10B981)
-              : (isDark
-                    ? Colors.white.withValues(alpha: 0.05)
-                    : Colors.grey.shade100),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
+    return Tooltip(
+      message: 'search_exact_match'.tr(),
+      child: GestureDetector(
+        onTap: () {
+          setState(() => _exactSearch = !_exactSearch);
+          final query = _searchController.text.trim();
+          if (query.isNotEmpty && query.length >= 2) {
+            context.read<SearchCubit>().search(
+              query,
+              exactSearch: _exactSearch,
+            );
+          }
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          width: 52,
+          height: 52,
+          decoration: BoxDecoration(
             color: _exactSearch
-                ? Colors.transparent
-                : (isDark
-                      ? Colors.white.withValues(alpha: 0.1)
-                      : Colors.grey.shade300),
-          ),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              _exactSearch
-                  ? Icons.filter_alt_off_rounded
-                  : Icons.filter_alt_rounded,
-              size: 16,
+                ? const Color(0xFF10B981)
+                : (isDark ? const Color(0xFF1E293B) : Colors.white),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
               color: _exactSearch
-                  ? Colors.white
-                  : (isDark ? Colors.white70 : Colors.grey.shade600),
+                  ? const Color(0xFF059669)
+                  : (isDark
+                        ? Colors.white.withValues(alpha: 0.1)
+                        : const Color(0xFF10B981).withValues(alpha: 0.2)),
             ),
-            const SizedBox(height: 4),
-            if (!isLandscape) ...[
-              const SizedBox(width: 6),
-              Text(
-                'search_exact_match'.tr(),
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                  color: _exactSearch
-                      ? Colors.white
-                      : (isDark ? Colors.white70 : Colors.grey.shade600),
-                ),
+            boxShadow: [
+              BoxShadow(
+                color: _exactSearch
+                    ? const Color(0xFF10B981).withValues(alpha: 0.3)
+                    : const Color(0xFF10B981).withValues(alpha: 0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
               ),
             ],
-          ],
+          ),
+          child: Icon(
+            _exactSearch
+                ? Icons.filter_alt_off_rounded
+                : Icons.filter_alt_rounded,
+            size: 22,
+            color: _exactSearch ? Colors.white : const Color(0xFF10B981),
+          ),
         ),
       ),
     );
@@ -503,7 +490,8 @@ class _SearchScreenState extends State<SearchScreen> {
           builder: (_) => ModeSelectionScreen(
             surahNumber: ayah.surah.number,
             surahName: isArabic ? ayah.surah.name : ayah.surah.englishName,
-            initialAyahIndex: ayah.numberInSurah,
+            // Convert from 1-indexed (API) to 0-indexed (array position)
+            initialAyahIndex: ayah.numberInSurah - 1,
           ),
         ),
       );
