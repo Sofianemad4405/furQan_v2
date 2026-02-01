@@ -96,60 +96,68 @@ class _TafsirSurahSelectionPageState extends State<TafsirSurahSelectionPage> {
           const Gap(8),
         ],
       ),
-      body: Column(
-        children: [
+      body: CustomScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        slivers: [
           // Search bar
-          Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: isLandscape ? 32 : 20,
-              vertical: 12,
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: isLandscape ? 32 : 20,
+                vertical: 12,
+              ),
+              child: _buildSearchBar(isDark, isArabic),
             ),
-            child: _buildSearchBar(isDark, isArabic),
           ),
 
           // Results count
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: isLandscape ? 32 : 20),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  _filteredSurahs.length == 1
-                      ? 'tafsir_available_surah_single'.tr()
-                      : 'tafsir_available_surahs'.tr(
-                          namedArgs: {
-                            'count': _filteredSurahs.length.toString(),
-                          },
-                        ),
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                    color: isDark ? Colors.white38 : Colors.black45,
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: isLandscape ? 32 : 20),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    _filteredSurahs.length == 1
+                        ? 'tafsir_available_surah_single'.tr()
+                        : 'tafsir_available_surahs'.tr(
+                            namedArgs: {
+                              'count': _filteredSurahs.length.toString(),
+                            },
+                          ),
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                      color: isDark ? Colors.white38 : Colors.black45,
+                    ),
                   ),
-                ),
-                Text(
-                  'tafsir_source'.tr(),
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                    color: const Color(0xFF059669),
-                    fontWeight: FontWeight.w600,
+                  Text(
+                    'tafsir_source'.tr(),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                      color: const Color(0xFF059669),
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-          const Gap(12),
+
+          const SliverToBoxAdapter(child: Gap(12)),
 
           // Content
-          Expanded(
-            child: _filteredSurahs.isEmpty
-                ? _buildEmptyState(isDark, isArabic)
-                : _isGridView
-                ? _buildGridView(isDark, isLandscape)
-                : _buildListView(isDark, isLandscape),
-          ),
+          if (_filteredSurahs.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: _buildEmptyState(isDark, isArabic),
+            )
+          else if (_isGridView)
+            _buildSliverGrid(isDark, isLandscape)
+          else
+            _buildSliverList(isDark, isLandscape),
         ],
       ),
     );
@@ -231,42 +239,44 @@ class _TafsirSurahSelectionPageState extends State<TafsirSurahSelectionPage> {
     );
   }
 
-  Widget _buildListView(bool isDark, bool isLandscape) {
-    return ListView.builder(
+  Widget _buildSliverList(bool isDark, bool isLandscape) {
+    return SliverPadding(
       padding: EdgeInsets.symmetric(
         horizontal: isLandscape ? 32 : 20,
         vertical: 8,
       ),
-      itemCount: _filteredSurahs.length,
-      itemBuilder: (context, index) {
-        final item = _filteredSurahs[index];
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: _buildSurahListTile(context, item, isDark),
-        );
-      },
+      sliver: SliverList(
+        delegate: SliverChildBuilderDelegate((context, index) {
+          final item = _filteredSurahs[index];
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _buildSurahListTile(context, item, isDark),
+          );
+        }, childCount: _filteredSurahs.length),
+      ),
     );
   }
 
-  Widget _buildGridView(bool isDark, bool isLandscape) {
+  Widget _buildSliverGrid(bool isDark, bool isLandscape) {
     final crossAxisCount = isLandscape ? 5 : 2;
 
-    return GridView.builder(
+    return SliverPadding(
       padding: EdgeInsets.symmetric(
         horizontal: isLandscape ? 32 : 20,
         vertical: 8,
       ),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: crossAxisCount,
-        mainAxisSpacing: isLandscape ? 8 : 12,
-        crossAxisSpacing: isLandscape ? 8 : 12,
-        childAspectRatio: isLandscape ? 1.6 : 1.2,
+      sliver: SliverGrid(
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: crossAxisCount,
+          mainAxisSpacing: isLandscape ? 8 : 12,
+          crossAxisSpacing: isLandscape ? 8 : 12,
+          childAspectRatio: isLandscape ? 1.6 : 1.2,
+        ),
+        delegate: SliverChildBuilderDelegate((context, index) {
+          final item = _filteredSurahs[index];
+          return _buildSurahGridCard(context, item, isDark, isLandscape);
+        }, childCount: _filteredSurahs.length),
       ),
-      itemCount: _filteredSurahs.length,
-      itemBuilder: (context, index) {
-        final item = _filteredSurahs[index];
-        return _buildSurahGridCard(context, item, isDark, isLandscape);
-      },
     );
   }
 
