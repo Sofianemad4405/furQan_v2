@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
-import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/features/listening/data/datasources/reciters_data_source.dart';
 import 'package:furqan/features/listening/domain/entities/moshaf.dart';
@@ -88,6 +87,11 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
   bool _isDefaultReciter = false;
   List<SurahMeta> _surahs = [];
 
+  // Tracking listening time
+  Timer? _trackingTimer;
+  int _secondsListened = 0;
+  int _lastReportedSeconds = 0;
+
   // Animation for surahNo
   late AnimationController _surahNoAnimationController;
   late Animation<double> _surahNoSlideAnimation;
@@ -98,7 +102,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
 
   // Stream subscription to listen for AudioCubit state changes (surah changes from media controls)
   StreamSubscription<AudioState>? _audioCubitSubscription;
-  final prefs = sl<Prefs>();
+  final prefs=sl<Prefs>();
   @override
   void initState() {
     super.initState();
@@ -106,7 +110,8 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     _initializeState();
     _initializeAnimation();
     _fetchSurahs();
-    log("anannn ${widget.initialReciter}");
+    _startTrackingTimer();
+    log("anansasann ${widget.initialReciter}");
 
     // Setup player listeners after first frame (when context is available)
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -137,7 +142,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         await _loadSavedReciter();
       }
     });
-
+    
     log("anannn ${widget.initialReciter?.name}");
 
     log("this is the surah name in arabic $_currentSurahNameArabic");
@@ -171,6 +176,38 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       }
     } catch (e) {
       log('🔴 Error syncing from AudioCubit: $e');
+    }
+  }
+
+  void _startTrackingTimer() {
+    _trackingTimer?.cancel();
+    _trackingTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_isPlayerPlaying) {
+        if (mounted) {
+          setState(() {
+            _secondsListened++;
+          });
+          if (_secondsListened - _lastReportedSeconds >= 1) {
+            _reportListeningActivity();
+          }
+        }
+      }
+    });
+  }
+
+  void _reportListeningActivity() {
+    final diff = _secondsListened - _lastReportedSeconds;
+    if (diff <= 0) return;
+
+    _lastReportedSeconds = _secondsListened;
+    final minutesToAdd = diff / 60.0;
+
+    if (mounted && _selectedReciter != null) {
+      context.read<UserProgressCubit>().recordListeningTime(
+        minutes: minutesToAdd,
+        surahId: _currentSurahNumber,
+        reciterName: _selectedReciter!.name,
+      );
     }
   }
 
@@ -330,7 +367,8 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     final defaultReciterId = prefs.listeningModeDefaultReciter;
     if (mounted && _selectedReciter != null && _selectedMoshaf != null) {
       setState(() {
-        _isDefaultReciter = _selectedReciter!.id == defaultReciterId;
+        _isDefaultReciter =
+            _selectedReciter!.id == defaultReciterId ;
       });
     }
   }
@@ -348,26 +386,28 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       //   targetMoshafId = prefs.getInt('last_moshaf_id');
       // }
 
-      final reciter = await _dataSource.getReciterById(targetReciterId);
-      if (reciter != null && mounted) {
-        setState(() {
-          _selectedReciter = reciter;
-        });
+        final reciter = await _dataSource.getReciterById(targetReciterId);
+        if (reciter != null && mounted) {
+          setState(() {
+            _selectedReciter = reciter;
+          });
 
-        // Fallback to first available moshaf
-        if (_selectedMoshaf == null) {
-          final availableMoshafs = reciter.getMoshafsWithSurah(
-            _currentSurahNumber,
-          );
-          if (availableMoshafs.isNotEmpty) {
-            _selectedMoshaf = availableMoshafs.first;
+
+          // Fallback to first available moshaf
+          if (_selectedMoshaf == null) {
+            final availableMoshafs = reciter.getMoshafsWithSurah(
+              _currentSurahNumber,
+            );
+            if (availableMoshafs.isNotEmpty) {
+              _selectedMoshaf = availableMoshafs.first;
+            }
           }
-        }
 
-        if (_selectedMoshaf != null) {
-          await _loadAudio();
-          await _checkIfDefault();
-        }
+          if (_selectedMoshaf != null) {
+            await _loadAudio();
+            await _checkIfDefault();
+          }
+        
       }
     } catch (e) {
       debugPrint('Error loading saved reciter: $e');
@@ -402,26 +442,26 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       if (!success) return false;
 
       // Load saved position for this surah
-      // final prefs = await SharedPreferences.getInstance();
-      // final positionKey = 'surah_${_currentSurahNumber}_position';
-      // int? savedPosition;
-      // try {
-      //   // Try to get as int first
-      //   savedPosition = prefs.getInt(positionKey);
-      // } catch (e) {
-      //   // If it was saved as string, try to parse it
-      //   final stringValue = prefs.getString(positionKey);
-      //   if (stringValue != null) {
-      //     savedPosition = int.tryParse(stringValue);
-      //     // Fix the stored value for future
-      //     if (savedPosition != null) {
-      //       await prefs.setInt(positionKey, savedPosition);
-      //     }
-      //   }
-      // }
-      // if (savedPosition != null && savedPosition > 0) {
-      //   await _audioCubit.seek(Duration(seconds: savedPosition));
-      // }
+      final prefs = await SharedPreferences.getInstance();
+      final positionKey = 'surah_${_currentSurahNumber}_position';
+      int? savedPosition;
+      try {
+        // Try to get as int first
+        savedPosition = prefs.getInt(positionKey);
+      } catch (e) {
+        // If it was saved as string, try to parse it
+        final stringValue = prefs.getString(positionKey);
+        if (stringValue != null) {
+          savedPosition = int.tryParse(stringValue);
+          // Fix the stored value for future
+          if (savedPosition != null) {
+            await prefs.setInt(positionKey, savedPosition);
+          }
+        }
+      }
+      if (savedPosition != null && savedPosition > 0) {
+        await _audioCubit.seek(Duration(seconds: savedPosition));
+      }
       return true;
     } catch (e) {
       debugPrint('❌ Failed to load audio: $e');
@@ -498,9 +538,14 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
   }
 
   void _updateSurahMetadata(int surahNumber) {
-    if (_surahs.isEmpty) return;
+    log("anannnann");
+    if (_surahs.isEmpty){
+    log("empty surahs");
+    return;
+    } 
     try {
       final meta = _surahs[surahNumber - 1];
+      log("metaaaa");
       setState(() {
         _currentSurahNumber = surahNumber;
         _currentSurahName = meta.title;
@@ -509,6 +554,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         _currentRevelationPlace = meta.place;
         _currentTotalAyahs = meta.count;
       });
+      log("message");
     } catch (e) {
       debugPrint('Error updating surah metadata: $e');
     }
@@ -638,20 +684,15 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     );
 
     if (selectedSurah != null && selectedSurah != _currentSurahNumber) {
-      log("Surah selected: $selectedSurah");
-
-      // Stop current audio first before any changes
-      await _audioCubit.stop();
-
+      log("ana zh2t");
       // Keep current reciter, just check if surah is available
       if (_selectedMoshaf != null &&
           _selectedMoshaf!.isSurahAvailable(selectedSurah)) {
-        log("Loading surah $selectedSurah with current moshaf");
+            log("ana t3bt");
         _updateSurahMetadata(selectedSurah);
-        final loaded = await _loadAudio();
-        if (loaded) {
-          await _audioCubit.play();
-        }
+        await _audioCubit.stop();
+        await _loadAudio();
+        await _audioCubit.play();
         if (mounted) setState(() {});
       } else if (_selectedReciter != null) {
         // Check if any other moshaf from this reciter has the surah
@@ -661,10 +702,9 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         if (availableMoshafs.isNotEmpty) {
           _selectedMoshaf = availableMoshafs.first;
           _updateSurahMetadata(selectedSurah);
-          final loaded = await _loadAudio();
-          if (loaded) {
-            await _audioCubit.play();
-          }
+          await _audioCubit.stop();
+          await _loadAudio();
+          await _audioCubit.play();
           if (mounted) setState(() {});
         } else {
           // Show snackbar that surah is not available for this reciter
@@ -785,6 +825,8 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
 
   @override
   void dispose() {
+    _reportListeningActivity();
+    _trackingTimer?.cancel();
     _audioCubitSubscription?.cancel();
     // _saveProgress();
     // Don't dispose the player - it's global and should keep playing
@@ -865,136 +907,6 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                   )
                 : LayoutBuilder(
                     builder: (context, constraints) {
-                      final isLandscape =
-                          MediaQuery.of(context).orientation ==
-                          Orientation.landscape;
-                      if (isLandscape) {
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 32),
-                          child: SizedBox(
-                            height: constraints.maxHeight,
-                            child: Row(
-                              children: [
-                                // Left: Player Card (smaller)
-                                Expanded(
-                                  flex: 4,
-                                  child: SingleChildScrollView(
-                                    child: Column(
-                                      children: [
-                                        _buildTopBar(isDark, isArabic),
-                                        _buildPlayerCard(
-                                          isDark,
-                                          isArabic,
-                                          reciterName,
-                                          isLandscape: true,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 32),
-
-                                // Right: Controls + Metadata
-                                Expanded(
-                                  flex: 5,
-                                  child: SingleChildScrollView(
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        const Gap(40),
-                                        _buildMetadataChips(isDark),
-                                        const Gap(20),
-                                        // Progress & Controls moved here for landscape
-                                        Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 20,
-                                          ),
-                                          child: Column(
-                                            children: [
-                                              Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceBetween,
-                                                children: [
-                                                  Text(
-                                                    _formatTime(
-                                                      _currentPosition,
-                                                    ),
-                                                    style: const TextStyle(
-                                                      fontFamily: 'monospace',
-                                                      fontSize: 12,
-                                                      color: Colors.grey,
-                                                    ),
-                                                  ),
-                                                  Text(
-                                                    _formatTime(
-                                                      _currentSurahDuration ??
-                                                          Duration.zero,
-                                                    ),
-                                                    style: const TextStyle(
-                                                      fontFamily: 'monospace',
-                                                      fontSize: 12,
-                                                      color: Colors.grey,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                              const SizedBox(height: 8),
-                                              SliderTheme(
-                                                data: SliderThemeData(
-                                                  trackHeight: 4,
-                                                  thumbShape:
-                                                      const RoundSliderThumbShape(
-                                                        enabledThumbRadius: 6,
-                                                      ),
-                                                  activeTrackColor: const Color(
-                                                    0xFF059669,
-                                                  ),
-                                                  inactiveTrackColor: isDark
-                                                      ? Colors.white10
-                                                      : Colors.black12,
-                                                  thumbColor: const Color(
-                                                    0xFF059669,
-                                                  ),
-                                                  overlayColor: const Color(
-                                                    0xFF059669,
-                                                  ).withValues(alpha: 0.2),
-                                                ),
-                                                child: Slider(
-                                                  value: _currentPosition
-                                                      .inSeconds
-                                                      .toDouble(),
-                                                  min: 0,
-                                                  max:
-                                                      (_currentSurahDuration
-                                                                  ?.inSeconds ??
-                                                              1)
-                                                          .toDouble(),
-                                                  onChanged: (v) {
-                                                    _audioCubit.seek(
-                                                      Duration(
-                                                        seconds: v.toInt(),
-                                                      ),
-                                                    );
-                                                  },
-                                                ),
-                                              ),
-                                              const SizedBox(height: 24),
-                                              _buildControls(isDark),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      }
-
                       return SingleChildScrollView(
                         child: ConstrainedBox(
                           constraints: BoxConstraints(
@@ -1008,78 +920,6 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                               // Main Player Card
                               _buildPlayerCard(isDark, isArabic, reciterName),
                               const Gap(24),
-                              if (isLandscape)
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 20,
-                                  ),
-                                  child: Column(
-                                    children: [
-                                      Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Text(
-                                            _formatTime(_currentPosition),
-                                            style: const TextStyle(
-                                              fontFamily: 'monospace',
-                                              fontSize: 12,
-                                              color: Colors.grey,
-                                            ),
-                                          ),
-                                          Text(
-                                            _formatTime(
-                                              _currentSurahDuration ??
-                                                  Duration.zero,
-                                            ),
-                                            style: const TextStyle(
-                                              fontFamily: 'monospace',
-                                              fontSize: 12,
-                                              color: Colors.grey,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 8),
-                                      SliderTheme(
-                                        data: SliderThemeData(
-                                          trackHeight: 4,
-                                          thumbShape:
-                                              const RoundSliderThumbShape(
-                                                enabledThumbRadius: 6,
-                                              ),
-                                          activeTrackColor: const Color(
-                                            0xFF059669,
-                                          ),
-                                          inactiveTrackColor: isDark
-                                              ? Colors.white10
-                                              : Colors.black12,
-                                          thumbColor: const Color(0xFF059669),
-                                          overlayColor: const Color(
-                                            0xFF059669,
-                                          ).withValues(alpha: 0.2),
-                                        ),
-                                        child: Slider(
-                                          value: _currentPosition.inSeconds
-                                              .toDouble(),
-                                          min: 0,
-                                          max:
-                                              (_currentSurahDuration
-                                                          ?.inSeconds ??
-                                                      1)
-                                                  .toDouble(),
-                                          onChanged: (v) {
-                                            _audioCubit.seek(
-                                              Duration(seconds: v.toInt()),
-                                            );
-                                          },
-                                        ),
-                                      ),
-                                      const SizedBox(height: 24),
-                                      _buildControls(isDark),
-                                    ],
-                                  ),
-                                ),
                               // Metadata Chips
                               _buildMetadataChips(isDark),
                             ],
@@ -1100,9 +940,12 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          AppBackButton(
+          IconButton(
+            icon: Icon(
+              Icons.arrow_back_ios_new_rounded,
+              color: isDark ? Colors.white : Colors.black,
+            ),
             onPressed: () => Navigator.pop(context),
-            color: isDark ? Colors.white : Colors.black,
           ),
           Column(
             children: [
@@ -1135,36 +978,23 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     );
   }
 
-  Widget _buildPlayerCard(
-    bool isDark,
-    bool isArabic,
-    String reciterName, {
-    bool isLandscape = false,
-  }) {
-    final horizontalMargin = isLandscape ? 10.0 : 24.0;
-    final horizontalPadding = isLandscape ? 10.0 : 20.0;
-    final verticalPadding = isLandscape ? 12.0 : 32.0;
-    final borderRadius = isLandscape ? 20.0 : 40.0;
-
+  Widget _buildPlayerCard(bool isDark, bool isArabic, String reciterName) {
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: horizontalMargin),
-      padding: EdgeInsets.symmetric(
-        horizontal: horizontalPadding,
-        vertical: verticalPadding,
-      ),
+      margin: const EdgeInsets.symmetric(horizontal: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
       decoration: BoxDecoration(
         color: isDark
             ? const Color(0xFF0F172A).withValues(alpha: 0.6)
             : Colors.white.withValues(alpha: 0.9),
-        borderRadius: BorderRadius.circular(borderRadius),
+        borderRadius: BorderRadius.circular(40),
         border: Border.all(
           color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.white,
         ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.15),
-            blurRadius: isLandscape ? 15 : 30,
-            offset: Offset(0, isLandscape ? 5 : 10),
+            blurRadius: 30,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
@@ -1209,8 +1039,8 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                   ),
                 ),
                 Container(
-                  width: isLandscape ? 100 : 140,
-                  height: isLandscape ? 100 : 140,
+                  width: 140,
+                  height: 140,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: Colors.black.withValues(alpha: 0.3),
@@ -1399,55 +1229,53 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
               ),
             ),
           ),
+          const SizedBox(height: 24),
 
-          if (!isLandscape) ...[
-            const SizedBox(height: 24),
-            // Progress
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  _formatTime(_currentPosition),
-                  style: const TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 12,
-                    color: Colors.grey,
-                  ),
+          // Progress
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                _formatTime(_currentPosition),
+                style: const TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 12,
+                  color: Colors.grey,
                 ),
-                Text(
-                  _formatTime(_currentSurahDuration ?? Duration.zero),
-                  style: const TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 12,
-                    color: Colors.grey,
-                  ),
+              ),
+              Text(
+                _formatTime(_currentSurahDuration ?? Duration.zero),
+                style: const TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 12,
+                  color: Colors.grey,
                 ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            SliderTheme(
-              data: SliderThemeData(
-                trackHeight: 4,
-                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-                activeTrackColor: const Color(0xFF059669),
-                inactiveTrackColor: isDark ? Colors.white10 : Colors.black12,
-                thumbColor: const Color(0xFF059669),
-                overlayColor: const Color(0xFF059669).withValues(alpha: 0.2),
               ),
-              child: Slider(
-                value: _currentPosition.inSeconds.toDouble(),
-                min: 0,
-                max: (_currentSurahDuration?.inSeconds ?? 1).toDouble(),
-                onChanged: (v) {
-                  _audioCubit.seek(Duration(seconds: v.toInt()));
-                },
-              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          SliderTheme(
+            data: SliderThemeData(
+              trackHeight: 4,
+              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+              activeTrackColor: const Color(0xFF059669),
+              inactiveTrackColor: isDark ? Colors.white10 : Colors.black12,
+              thumbColor: const Color(0xFF059669),
+              overlayColor: const Color(0xFF059669).withValues(alpha: 0.2),
             ),
-            const SizedBox(height: 24),
+            child: Slider(
+              value: _currentPosition.inSeconds.toDouble(),
+              min: 0,
+              max: (_currentSurahDuration?.inSeconds ?? 1).toDouble(),
+              onChanged: (v) {
+                _audioCubit.seek(Duration(seconds: v.toInt()));
+              },
+            ),
+          ),
+          const SizedBox(height: 24),
 
-            // Controls
-            _buildControls(isDark),
-          ],
+          // Controls
+          _buildControls(isDark),
         ],
       ),
     );
