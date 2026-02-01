@@ -43,6 +43,20 @@ class WidgetSyncManager {
     }
   }
 
+  /// Force a sync - call this after prayer times are successfully loaded
+  static void forceSync(BuildContext context) {
+    try {
+      final userProgressCubit = context.read<UserProgressCubit>();
+      final prayerTimesCubit = context.read<PrayerTimesCubit>();
+      final homeCubit = context.read<HomeCubit>();
+
+      _triggerSync(userProgressCubit.state, prayerTimesCubit.state);
+      _syncChallenges(homeCubit.state, context.locale.languageCode == 'ar');
+    } catch (e) {
+      debugPrint('WidgetSyncManager Force Sync Error: $e');
+    }
+  }
+
   static void _triggerSync(
     UserProgressState progressState,
     PrayerTimesState prayerState,

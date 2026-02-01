@@ -448,7 +448,7 @@
     "stats_listening_time": "Listening Time",
     "stats_listening_time_desc": "Total time spent listening to Quran recitations.",
     "stats_challenges_done": "Challenges Done",
-    "// ---- Reading ----": "",
+    
     "reading_reading_mode": "Reading Mode",
     "reading_listening_mode": "Listening Mode",
     "reading_read_complete_surah": "Read the complete Surah",
@@ -807,5 +807,10 @@
     "streak_activity_listen": "Listening to recitations",
     "streak_activity_complete": "Completing a surah",
     "streak_activity_zikr": "Zikr & dhikr",
-    "streak_activity_dua": "Making dua"
+    "streak_activity_dua": "Making dua",
+
+    "// ---- Reading ----": "",
+    "reading_completed": "I completed reading",
+    "reading_mark_complete": "Confirm reading completion",
+    "reading_surah_completed": "Surah completed successfully!"
 }

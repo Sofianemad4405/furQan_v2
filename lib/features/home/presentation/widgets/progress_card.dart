@@ -49,38 +49,47 @@ class _ProgressCardState extends State<ProgressCard> {
       child: Column(
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.isAllCompleted
-                        ? 'home_all_goals_achieved'.tr()
-                        : 'home_daily_progress'.tr(),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.isAllCompleted
+                          ? 'home_all_goals_achieved'.tr()
+                          : 'home_daily_progress'.tr(),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ),
-                  Text(
-                    'home_challenge_progress_format'.tr(
-                      namedArgs: {
-                        'current': localizeNumber(
-                          widget.completedCount,
-                          context,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        'home_challenge_progress_format'.tr(
+                          namedArgs: {
+                            'current': localizeNumber(
+                              widget.completedCount,
+                              context,
+                            ),
+                            'target': localizeNumber(
+                              widget.totalCount,
+                              context,
+                            ),
+                          },
                         ),
-                        'target': localizeNumber(widget.totalCount, context),
-                      },
+                        style: const TextStyle(
+                          fontSize: 32,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
-                    style: const TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 12),
               Container(
                 width: 60,
                 height: 60,

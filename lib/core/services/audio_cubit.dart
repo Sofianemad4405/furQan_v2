@@ -889,6 +889,28 @@ class AudioCubit extends Cubit<AudioState> {
     await _handler?.seek(position);
   }
 
+  /// Reset audio state completely - call this before loading new audio to prevent state leakage
+  Future<void> resetState() async {
+    // Stop current playback
+    await stop();
+
+    // Reset position immediately
+    emit(
+      const AudioState(
+        isPlaying: false,
+        isLoading: false,
+        position: Duration.zero,
+        duration: null,
+        currentSurahNumber: 0,
+        currentSurahName: '',
+        currentSurahNameArabic: '',
+        reciterName: '',
+        audioUrl: null,
+        hasAudio: false,
+      ),
+    );
+  }
+
   /// Seek forward by seconds
   Future<void> seekForward([int seconds = 10]) async {
     final newPosition = state.position + Duration(seconds: seconds);

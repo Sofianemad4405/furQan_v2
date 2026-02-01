@@ -46,7 +46,7 @@
       "reward_hasanat": 100,
       "unlock_rules": {
         "type": "cumulative",
-        "metric": "totalDhikr",
+        "metric": "totalAzkarAndDuas",
         "comparison": ">=",
         "value": 50
       }
@@ -80,7 +80,7 @@
       "reward_hasanat": 150,
       "unlock_rules": {
         "type": "count",
-        "metric": "totalDuas",
+        "metric": "totalAzkarAndDuas",
         "comparison": ">=",
         "value": 5
       }
@@ -195,7 +195,7 @@
       "reward_hasanat": 150,
       "unlock_rules": {
         "type": "cumulative",
-        "metric": "totalDhikr",
+        "metric": "totalAzkarAndDuas",
         "comparison": ">=",
         "value": 100
       }
@@ -229,7 +229,7 @@
       "reward_hasanat": 200,
       "unlock_rules": {
         "type": "count",
-        "metric": "totalDuas",
+        "metric": "totalAzkarAndDuas",
         "comparison": ">=",
         "value": 15
       }
@@ -344,7 +344,7 @@
       "reward_hasanat": 200,
       "unlock_rules": {
         "type": "cumulative",
-        "metric": "totalDhikr",
+        "metric": "totalAzkarAndDuas",
         "comparison": ">=",
         "value": 200
       }
@@ -378,7 +378,7 @@
       "reward_hasanat": 300,
       "unlock_rules": {
         "type": "count",
-        "metric": "totalDuas",
+        "metric": "totalAzkarAndDuas",
         "comparison": ">=",
         "value": 30
       }
@@ -493,7 +493,7 @@
       "reward_hasanat": 300,
       "unlock_rules": {
         "type": "cumulative",
-        "metric": "totalDhikr",
+        "metric": "totalAzkarAndDuas",
         "comparison": ">=",
         "value": 400
       }
@@ -527,7 +527,7 @@
       "reward_hasanat": 400,
       "unlock_rules": {
         "type": "count",
-        "metric": "totalDuas",
+        "metric": "totalAzkarAndDuas",
         "comparison": ">=",
         "value": 50
       }
@@ -588,7 +588,7 @@
           },
           {
             "type": "cumulative",
-            "metric": "totalDhikr",
+            "metric": "totalAzkarAndDuas",
             "comparison": ">=",
             "value": 500
           }
@@ -642,7 +642,7 @@
       "reward_hasanat": 400,
       "unlock_rules": {
         "type": "cumulative",
-        "metric": "totalDhikr",
+        "metric": "totalAzkarAndDuas",
         "comparison": ">=",
         "value": 700
       }
@@ -676,7 +676,7 @@
       "reward_hasanat": 500,
       "unlock_rules": {
         "type": "count",
-        "metric": "totalDuas",
+        "metric": "totalAzkarAndDuas",
         "comparison": ">=",
         "value": 80
       }
@@ -737,7 +737,7 @@
           },
           {
             "type": "count",
-            "metric": "totalDuas",
+            "metric": "totalAzkarAndDuas",
             "comparison": ">=",
             "value": 100
           }
@@ -791,7 +791,7 @@
       "reward_hasanat": 500,
       "unlock_rules": {
         "type": "cumulative",
-        "metric": "totalDhikr",
+        "metric": "totalAzkarAndDuas",
         "comparison": ">=",
         "value": 1000
       }
@@ -825,7 +825,7 @@
       "reward_hasanat": 600,
       "unlock_rules": {
         "type": "count",
-        "metric": "totalDuas",
+        "metric": "totalAzkarAndDuas",
         "comparison": ">=",
         "value": 120
       }
@@ -940,7 +940,7 @@
       "reward_hasanat": 600,
       "unlock_rules": {
         "type": "cumulative",
-        "metric": "totalDhikr",
+        "metric": "totalAzkarAndDuas",
         "comparison": ">=",
         "value": 1500
       }
@@ -974,7 +974,7 @@
       "reward_hasanat": 700,
       "unlock_rules": {
         "type": "count",
-        "metric": "totalDuas",
+        "metric": "totalAzkarAndDuas",
         "comparison": ">=",
         "value": 170
       }
@@ -1035,7 +1035,7 @@
           },
           {
             "type": "cumulative",
-            "metric": "totalDhikr",
+            "metric": "totalAzkarAndDuas",
             "comparison": ">=",
             "value": 2000
           }
@@ -1089,7 +1089,7 @@
       "reward_hasanat": 700,
       "unlock_rules": {
         "type": "cumulative",
-        "metric": "totalDhikr",
+        "metric": "totalAzkarAndDuas",
         "comparison": ">=",
         "value": 2000
       }
@@ -1123,7 +1123,7 @@
       "reward_hasanat": 800,
       "unlock_rules": {
         "type": "count",
-        "metric": "totalDuas",
+        "metric": "totalAzkarAndDuas",
         "comparison": ">=",
         "value": 230
       }
@@ -1184,7 +1184,7 @@
           },
           {
             "type": "count",
-            "metric": "totalDuas",
+            "metric": "totalAzkarAndDuas",
             "comparison": ">=",
             "value": 250
           }
@@ -1238,7 +1238,7 @@
       "reward_hasanat": 800,
       "unlock_rules": {
         "type": "cumulative",
-        "metric": "totalDhikr",
+        "metric": "totalAzkarAndDuas",
         "comparison": ">=",
         "value": 3000
       }
@@ -1272,7 +1272,7 @@
       "reward_hasanat": 900,
       "unlock_rules": {
         "type": "count",
-        "metric": "totalDuas",
+        "metric": "totalAzkarAndDuas",
         "comparison": ">=",
         "value": 300
       }
@@ -1387,7 +1387,7 @@
       "reward_hasanat": 900,
       "unlock_rules": {
         "type": "cumulative",
-        "metric": "totalDhikr",
+        "metric": "totalAzkarAndDuas",
         "comparison": ">=",
         "value": 4000
       }
@@ -1421,7 +1421,7 @@
       "reward_hasanat": 1000,
       "unlock_rules": {
         "type": "count",
-        "metric": "totalDuas",
+        "metric": "totalAzkarAndDuas",
         "comparison": ">=",
         "value": 400
       }
@@ -1482,7 +1482,7 @@
           },
           {
             "type": "cumulative",
-            "metric": "totalDhikr",
+            "metric": "totalAzkarAndDuas",
             "comparison": ">=",
             "value": 5000
           }
@@ -1536,7 +1536,7 @@
       "reward_hasanat": 1000,
       "unlock_rules": {
         "type": "cumulative",
-        "metric": "totalDhikr",
+        "metric": "totalAzkarAndDuas",
         "comparison": ">=",
         "value": 5000
       }
@@ -1570,7 +1570,7 @@
       "reward_hasanat": 1100,
       "unlock_rules": {
         "type": "count",
-        "metric": "totalDuas",
+        "metric": "totalAzkarAndDuas",
         "comparison": ">=",
         "value": 500
       }
@@ -1685,7 +1685,7 @@
       "reward_hasanat": 1300,
       "unlock_rules": {
         "type": "cumulative",
-        "metric": "totalDhikr",
+        "metric": "totalAzkarAndDuas",
         "comparison": ">=",
         "value": 10000
       }
@@ -1719,7 +1719,7 @@
       "reward_hasanat": 1300,
       "unlock_rules": {
         "type": "count",
-        "metric": "totalDuas",
+        "metric": "totalAzkarAndDuas",
         "comparison": ">=",
         "value": 1000
       }
@@ -1780,7 +1780,7 @@
           },
           {
             "type": "cumulative",
-            "metric": "totalDhikr",
+            "metric": "totalAzkarAndDuas",
             "comparison": ">=",
             "value": 15000
           },

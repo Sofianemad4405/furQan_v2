@@ -504,7 +504,7 @@
   "stats_listening_time": "وقت الاستماع",
   "stats_listening_time_desc": "إجمالي الوقت المستغرق في الاستماع إلى تلاوات القرآن.",
   "stats_challenges_done": "التحديات المكتملة",
-  "// ---- Reading ----": "",
+  
   "reading_reading_mode": "وضع القراءة",
   "tafsir_tabari": "الخلاصة من تفسير الطبري",
   "reading_listening_mode": "وضع الاستماع",
@@ -887,5 +887,10 @@
   "settings_storage_info": "يتم تحميل قواعد البيانات عند استخدامها لأول مرة وتخزينها محلياً للوصول الأسرع. مسحها يحرر المساحة لكنه يتطلب إعادة التحميل.",
   "settings_hide_translation": "إخفاء الترجمة",
   "cancel": "إلغاء",
-  "confirm": "تأكيد"
+  "confirm": "تأكيد",
+
+  "// ---- Reading ----": "",
+  "reading_completed": "أكملت القراءة",
+  "reading_mark_complete": "تأكيد إتمام القراءة",
+  "reading_surah_completed": "تم إكمال السورة بنجاح!"
 }
