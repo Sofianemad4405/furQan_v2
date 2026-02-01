@@ -59,19 +59,9 @@ class _SearchScreenState extends State<SearchScreen> {
 
     // Check for English characters
     final hasEnglish = RegExp(r'[a-zA-Z]').hasMatch(query);
-    if (hasEnglish) {
-      final isArabic = context.locale.languageCode == 'ar';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            isArabic
-                ? 'البحث متاح باللغة العربية فقط حالياً'
-                : 'Search is only available in Arabic currently',
-          ),
-          backgroundColor: Colors.redAccent,
-        ),
-      );
-      // Don't proceed with search
+    if (hasEnglish && query.trim().isNotEmpty) {
+      // Emit SearchNotSupported state instead of showing SnackBar
+      context.read<SearchCubit>().showNotSupported();
       return;
     }
 
@@ -420,6 +410,8 @@ class _SearchScreenState extends State<SearchScreen> {
             responsive,
             isLandscape,
           );
+        } else if (state is SearchNotSupported) {
+          return _buildNotSupportedState(isDark, isArabic, responsive, isLandscape);
         } else if (state is SearchError) {
           return _buildErrorState(
             isDark,
@@ -604,6 +596,50 @@ class _SearchScreenState extends State<SearchScreen> {
               fontSize: 14,
               fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
               color: isDark ? Colors.white60 : Colors.grey.shade600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNotSupportedState(
+    bool isDark,
+    bool isArabic,
+    Responsive responsive,
+    bool isLandscape,
+  ) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.translate_rounded,
+            size: 72,
+            color: isDark ? Colors.orange.shade300 : Colors.orange,
+          ),
+          const SizedBox(height: 24),
+          Text(
+            'search_arabic_only_title'.tr(),
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+              color: isDark ? Colors.white : const Color(0xFF0F172A),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32),
+            child: Text(
+              'search_arabic_only_subtitle'.tr(),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                height: 1.5,
+                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                color: isDark ? Colors.white60 : Colors.grey.shade600,
+              ),
             ),
           ),
         ],

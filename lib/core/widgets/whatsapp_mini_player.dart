@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/features/listening/presentation/screens/listening_session.dart';
+import 'package:furqan/features/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
+import 'package:furqan/features/tafsir/presentation/screens/tafsir_listen_page.dart';
+import 'package:furqan/features/tafsir/domain/models/tafsir_models.dart';
 
 /// A WhatsApp-style mini player that appears ABOVE the app content
 ///
@@ -38,7 +42,13 @@ class WhatsAppMiniPlayer extends StatelessWidget {
     final primaryColor = Theme.of(context).colorScheme.primary;
 
     return GestureDetector(
-      onTap: () => _navigateToListeningSession(context, state),
+      onTap: () {
+        if (state.audioType == AudioType.quran) {
+          _navigateToListeningSession(context, state);
+        } else if (state.audioType == AudioType.tafsir) {
+          _navigateToTafsirPage(context, state);
+        }
+      },
       child: Container(
         height: playerHeight,
         decoration: BoxDecoration(
@@ -211,18 +221,59 @@ class WhatsAppMiniPlayer extends StatelessWidget {
     );
   }
 
-  void _navigateToListeningSession(BuildContext context, AudioState state) {
-    Navigator.push(
+  void _navigateToListeningSession(BuildContext context, AudioState state) async {
+    // Fetch surah metadata to get revelationPlace and totalAyahs
+    String revelationPlace = '';
+    int totalAyahs = 0;
+    
+    try {
+      final getAllSurahMetaUseCase = sl<GetAllSurahMetaUseCase>();
+      final surahs = await getAllSurahMetaUseCase();
+      
+      if (state.currentSurahNumber > 0 && state.currentSurahNumber <= surahs.length) {
+        final surahMeta = surahs[state.currentSurahNumber - 1];
+        revelationPlace = surahMeta.place;
+        totalAyahs = surahMeta.count;
+      }
+    } catch (e) {
+      debugPrint('Error loading surah metadata: $e');
+    }
+
+    if (!context.mounted) return;
+    
+    Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(
         builder: (context) => ListeningSessionScreen(
           surahNumber: state.currentSurahNumber,
           surahName: state.currentSurahName,
           surahNameArabic: state.currentSurahNameArabic,
-          revelationPlace: '', // Will be loaded in the screen
-          totalAyahs: 0, // Will be loaded in the screen
+          revelationPlace: revelationPlace,
+          totalAyahs: totalAyahs,
         ),
       ),
+      (route) => route.isFirst,
+    );
+  }
+
+  void _navigateToTafsirPage(BuildContext context, AudioState state) {
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(
+        builder: (context) => TafsirListenPage(
+          audio: TafsirAudio(
+            id: 0,
+            tafsirId: 0,
+            name: state.tafsirTitle ?? '',
+            url: state.audioUrl ?? '',
+            suraId: state.currentSurahNumber,
+          ),
+          surahName: state.currentSurahName,
+          surahNameArabic: state.currentSurahNameArabic,
+          surahNumber: state.currentSurahNumber,
+        ),
+      ),
+      (route) => route.isFirst,
     );
   }
 }

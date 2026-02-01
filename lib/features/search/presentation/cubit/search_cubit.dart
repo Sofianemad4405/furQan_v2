@@ -50,6 +50,8 @@ class SearchEmpty extends SearchState {
   List<Object?> get props => [keyword];
 }
 
+class SearchNotSupported extends SearchState {}
+
 class SearchError extends SearchState {
   final String message;
   final bool isNetworkError;
@@ -70,6 +72,11 @@ class SearchCubit extends Cubit<SearchState> {
   static const int _limit = 20; // API maximum
 
   SearchCubit(this.repository) : super(SearchInitial());
+
+  /// Show not supported state for English search
+  void showNotSupported() {
+    emit(SearchNotSupported());
+  }
 
   /// Search Quran
   Future<void> search(String keyword, {bool exactSearch = false}) async {

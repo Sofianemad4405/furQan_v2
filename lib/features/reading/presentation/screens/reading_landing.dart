@@ -93,7 +93,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
           SizedBox(height: responsive.sp(12)),
           _buildSubtitle(isDark, isArabic, responsive, TextAlign.center),
           SizedBox(height: responsive.sp(32)),
-          _buildCTAButton(context, isArabic, responsive),
+          Center(child: _buildCTAButton(context, isArabic, responsive)),
           SizedBox(height: responsive.sp(32)),
         ],
       ),
@@ -127,26 +127,21 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
               flex: 5,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment:
-                    isArabic ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Center(
-                    child: _buildTitle(
-                      isDark,
-                      isArabic,
-                      responsive,
-                      isArabic ? TextAlign.right : TextAlign.left,
-                    ),
+                  _buildTitle(
+                    isDark,
+                    isArabic,
+                    responsive,
+                    TextAlign.center,
                   ),
                   const SizedBox(height: 12),
-                  Center(
-                    child: _buildSubtitle(
-                      isDark,
-                      isArabic,
-                      responsive,
-                      isArabic ? TextAlign.right : TextAlign.left,
-                    ),
+                  _buildSubtitle(
+                    isDark,
+                    isArabic,
+                    responsive,
+                    TextAlign.center,
                   ),
                   const SizedBox(height: 24),
                   Center(child: _buildCTAButton(context, isArabic, responsive)),

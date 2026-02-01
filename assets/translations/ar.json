@@ -113,6 +113,8 @@
   "search_no_results_subtitle": "لم يتم العثور على آيات لـ \"{keyword}\"",
   "search_loading": "جاري البحث...",
   "search_searching": "جاري البحث في القرآن...",
+  "search_arabic_only_title": "البحث بالعربية فقط",
+  "search_arabic_only_subtitle": "البحث في القرآن متاح حالياً باللغة العربية فقط. يرجى إدخال كلمات مفتاحية عربية للبحث عن الآيات.",
   "search_results_count": "{count} آية موجودة",
   "search_ayah_number": "الآية {number}",
   "search_juz": "الجزء {juz}",

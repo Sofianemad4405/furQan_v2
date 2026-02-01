@@ -180,7 +180,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     } catch (e) {
       log('🔴 Error syncing from AudioCubit: $e');
     }
-  }
+  } 
 
   void _startTrackingTimer() {
     _trackingTimer?.cancel();
