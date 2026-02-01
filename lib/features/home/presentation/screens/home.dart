@@ -24,6 +24,7 @@ import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit
 import 'package:furqan/core/utils/constants.dart' as consts;
 import 'package:furqan/core/widgets/shimmers/home_shimmer.dart';
 import 'package:furqan/features/prayer_times/presentation/cubit/prayer_times_cubit.dart';
+import 'package:furqan/core/services/widget_sync_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// --------------------------------------------------------------------------
@@ -113,37 +114,78 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
       final prefsInstance = await SharedPreferences.getInstance();
       final locationService = LocationService(prefsInstance);
 
-      // Get user position
+      // Get user position (or use cached/default)
       final position = await locationService.getCurrentLocation();
 
+      // Determine coordinates to use
+      double latitude;
+      double longitude;
+
       if (position != null) {
-        // Fetch prayer times using the PrayerTimesCubit
-        final now = DateTime.now();
-        final formattedDate = "${now.day}-${now.month}-${now.year}";
+        latitude = position.latitude;
+        longitude = position.longitude;
+        // Save for future use
+        await prefs.saveUserLocation(latitude, longitude);
+      } else {
+        // Try cached location, otherwise use default (Makkah)
+        latitude = prefs.userLatitude ?? 21.4225;
+        longitude = prefs.userLongitude ?? 39.8262;
+      }
 
-        if (mounted) {
-          // Fetch prayer times
-          await context.read<PrayerTimesCubit>().getPrayerTimings(
-            formattedDate,
-            position.latitude,
-            position.longitude,
-            2, // calculation method
-          );
+      // Fetch prayer times using the PrayerTimesCubit
+      final now = DateTime.now();
+      final formattedDate = "${now.day}-${now.month}-${now.year}";
 
-          // Listen to the state to get prayer times and calculate next prayer
+      if (mounted) {
+        // Fetch prayer times
+        await context.read<PrayerTimesCubit>().getPrayerTimings(
+          formattedDate,
+          latitude,
+          longitude,
+          2, // calculation method
+        );
+
+        // Listen to the state to get prayer times and calculate next prayer
+        // ignore: use_build_context_synchronously
+        final state = context.read<PrayerTimesCubit>().state;
+        if (state is PrayerTimesLoaded) {
+          _calculateAndSaveNextPrayer(state.prayerResponseEntity);
+
+          // Schedule prayer notifications
+          await _schedulePrayerNotifications(state.prayerResponseEntity);
+          
+          // Force sync to home widget after prayer times are loaded
           // ignore: use_build_context_synchronously
-          final state = context.read<PrayerTimesCubit>().state;
-          if (state is PrayerTimesLoaded) {
-            _calculateAndSaveNextPrayer(state.prayerResponseEntity);
-
-            // Schedule prayer notifications
-            await _schedulePrayerNotifications(state.prayerResponseEntity);
-          }
+          WidgetSyncManager.forceSync(context);
         }
       }
     } catch (e) {
-      // If location fetch fails, just continue with default/cached prayer times
-      // The user can still see prayer times from the PrayerTimesScreen
+      // If location fetch fails, try with default location
+      log('⚠️ Error fetching prayer times: $e');
+      try {
+        if (mounted) {
+          final now = DateTime.now();
+          final formattedDate = "${now.day}-${now.month}-${now.year}";
+          // Use default Makkah coordinates
+          await context.read<PrayerTimesCubit>().getPrayerTimings(
+            formattedDate,
+            21.4225,
+            39.8262,
+            2,
+          );
+          
+          // Also force sync after fallback
+          // ignore: use_build_context_synchronously
+          final fallbackState = context.read<PrayerTimesCubit>().state;
+          if (fallbackState is PrayerTimesLoaded) {
+            _calculateAndSaveNextPrayer(fallbackState.prayerResponseEntity);
+            // ignore: use_build_context_synchronously
+            WidgetSyncManager.forceSync(context);
+          }
+        }
+      } catch (_) {
+        // Silent fail - user can manually refresh
+      }
     }
   }
 

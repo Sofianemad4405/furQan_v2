@@ -110,8 +110,11 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
     BuildContext context,
     Responsive responsive,
     bool isArabic,
-    PrayerTimesState state,
-  ) {
+    PrayerTimesState state, {
+    required double Function(double) scaledSp,
+    required double Function(double) scaledFontSize,
+    required double Function(double) scaledRadius,
+  }) {
     final isLoading = state is PrayerTimesLoading;
 
     return GestureDetector(
@@ -123,14 +126,14 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
       },
       child: Container(
         padding: EdgeInsets.symmetric(
-          horizontal: responsive.sp(16),
-          vertical: responsive.sp(12),
+          horizontal: scaledSp(16),
+          vertical: scaledSp(12),
         ),
         decoration: BoxDecoration(
           color: widget.isDark
               ? const Color(0xFF1E293B).withValues(alpha: 0.5)
               : Colors.grey.shade100,
-          borderRadius: BorderRadius.circular(responsive.radius(12)),
+          borderRadius: BorderRadius.circular(scaledRadius(12)),
           border: Border.all(
             color: widget.isDark
                 ? Colors.white.withValues(alpha: 0.05)
@@ -140,21 +143,21 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
         child: Row(
           children: [
             Container(
-              width: responsive.sp(36),
-              height: responsive.sp(36),
+              width: scaledSp(36),
+              height: scaledSp(36),
               decoration: BoxDecoration(
                 color: widget.isDark
                     ? Colors.grey.shade800
                     : Colors.grey.shade200,
-                borderRadius: BorderRadius.circular(responsive.radius(8)),
+                borderRadius: BorderRadius.circular(scaledRadius(8)),
               ),
               child: Icon(
                 Icons.mosque_rounded,
-                size: responsive.iconSize(18),
+                size: scaledSp(18),
                 color: widget.isDark ? Colors.white38 : Colors.grey.shade500,
               ),
             ),
-            SizedBox(width: responsive.sp(12)),
+            SizedBox(width: scaledSp(12)),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -163,20 +166,20 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                   Text(
                     'home_next_prayer'.tr(),
                     style: TextStyle(
-                      fontSize: responsive.fontSize(11),
+                      fontSize: scaledFontSize(11),
                       fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                       color: widget.isDark
                           ? Colors.white38
                           : Colors.grey.shade500,
                     ),
                   ),
-                  SizedBox(height: responsive.sp(2)),
+                  SizedBox(height: scaledSp(2)),
                   Text(
                     isLoading
                         ? 'common_loading'.tr()
                         : 'prayer_tap_to_enable'.tr(),
                     style: TextStyle(
-                      fontSize: responsive.fontSize(13),
+                      fontSize: scaledFontSize(13),
                       fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                       color: widget.isDark
                           ? Colors.white60
@@ -188,8 +191,8 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
             ),
             if (isLoading)
               SizedBox(
-                width: responsive.sp(16),
-                height: responsive.sp(16),
+                width: scaledSp(16),
+                height: scaledSp(16),
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
                   color: widget.isDark ? Colors.white38 : Colors.grey.shade400,
@@ -200,7 +203,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                 isArabic
                     ? Icons.arrow_back_ios_rounded
                     : Icons.arrow_forward_ios_rounded,
-                size: responsive.iconSize(14),
+                size: scaledSp(14),
                 color: widget.isDark ? Colors.white38 : Colors.grey.shade400,
               ),
           ],
@@ -213,6 +216,33 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
   Widget build(BuildContext context) {
     final responsive = Responsive(context);
     final isArabic = context.locale.languageCode == 'ar';
+    final isLandscape = responsive.isLandscape;
+
+    // Use smaller scaling factors in landscape to prevent card from being too large
+    double scaledSp(double size) {
+      if (isLandscape) {
+        // In landscape, use a more conservative scaling based on height
+        final ratio =
+            responsive.screenHeight / 393.0; // Use height as reference
+        return size * ratio.clamp(0.75, 1.1);
+      }
+      return responsive.sp(size);
+    }
+
+    double scaledFontSize(double size) {
+      if (isLandscape) {
+        final ratio = responsive.screenHeight / 393.0;
+        return size * ratio.clamp(0.85, 1.1);
+      }
+      return responsive.fontSize(size);
+    }
+
+    double scaledRadius(double size) {
+      if (isLandscape) {
+        return size; // Use fixed radius in landscape
+      }
+      return responsive.radius(size);
+    }
 
     return BlocListener<PrayerTimesCubit, PrayerTimesState>(
       listener: (context, state) {
@@ -224,7 +254,15 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
         builder: (context, state) {
           // Show placeholder if prayer times aren't loaded
           if (state is! PrayerTimesLoaded || _nextPrayerKey == null) {
-            return _buildPlaceholderCard(context, responsive, isArabic, state);
+            return _buildPlaceholderCard(
+              context,
+              responsive,
+              isArabic,
+              state,
+              scaledSp: scaledSp,
+              scaledFontSize: scaledFontSize,
+              scaledRadius: scaledRadius,
+            );
           }
 
           final prayerName = _nextPrayerKey!.tr();
@@ -237,8 +275,8 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
             },
             child: Container(
               padding: EdgeInsets.symmetric(
-                horizontal: responsive.sp(16),
-                vertical: responsive.sp(12),
+                horizontal: scaledSp(16),
+                vertical: scaledSp(12),
               ),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -251,7 +289,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                         ]
                       : [const Color(0xFFF0FDF4), const Color(0xFFECFDF5)],
                 ),
-                borderRadius: BorderRadius.circular(responsive.radius(12)),
+                borderRadius: BorderRadius.circular(scaledRadius(12)),
                 border: Border.all(
                   color: widget.isDark
                       ? const Color(0xFF10B981).withValues(alpha: 0.2)
@@ -269,21 +307,21 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                 children: [
                   // Prayer Icon
                   Container(
-                    width: responsive.sp(36),
-                    height: responsive.sp(36),
+                    width: scaledSp(36),
+                    height: scaledSp(36),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         colors: [Color(0xFF059669), Color(0xFF10B981)],
                       ),
-                      borderRadius: BorderRadius.circular(responsive.radius(8)),
+                      borderRadius: BorderRadius.circular(scaledRadius(8)),
                     ),
                     child: Icon(
                       Icons.mosque_rounded,
-                      size: responsive.iconSize(18),
+                      size: scaledSp(18),
                       color: Colors.white,
                     ),
                   ),
-                  SizedBox(width: responsive.sp(12)),
+                  SizedBox(width: scaledSp(12)),
 
                   // Prayer Info
                   Expanded(
@@ -294,7 +332,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                         Text(
                           'home_next_prayer'.tr(),
                           style: TextStyle(
-                            fontSize: responsive.fontSize(11),
+                            fontSize: scaledFontSize(11),
                             fontFamily: isArabic
                                 ? 'IBM Plex Sans Arabic'
                                 : null,
@@ -303,11 +341,11 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                                 : Colors.grey.shade600,
                           ),
                         ),
-                        SizedBox(height: responsive.sp(2)),
+                        SizedBox(height: scaledSp(2)),
                         Text(
                           prayerName,
                           style: TextStyle(
-                            fontSize: responsive.fontSize(15),
+                            fontSize: scaledFontSize(15),
                             fontWeight: FontWeight.bold,
                             fontFamily: isArabic
                                 ? 'IBM Plex Sans Arabic'
@@ -321,7 +359,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                           Text(
                             '${_nextPrayerKey}_benefit'.tr(),
                             style: TextStyle(
-                              fontSize: responsive.fontSize(10),
+                              fontSize: scaledFontSize(10),
                               fontStyle: FontStyle.italic,
                               fontFamily: isArabic
                                   ? 'IBM Plex Sans Arabic'
@@ -346,27 +384,25 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                         Text(
                           _nextPrayerTime!,
                           style: TextStyle(
-                            fontSize: responsive.fontSize(14),
+                            fontSize: scaledFontSize(14),
                             fontWeight: FontWeight.w600,
                             color: const Color(0xFF10B981),
                           ),
                         ),
-                      SizedBox(height: responsive.sp(2)),
+                      SizedBox(height: scaledSp(2)),
                       Container(
                         padding: EdgeInsets.symmetric(
-                          horizontal: responsive.sp(8),
-                          vertical: responsive.sp(2),
+                          horizontal: scaledSp(8),
+                          vertical: scaledSp(2),
                         ),
                         decoration: BoxDecoration(
                           color: const Color(0xFF10B981).withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(
-                            responsive.radius(4),
-                          ),
+                          borderRadius: BorderRadius.circular(scaledRadius(4)),
                         ),
                         child: Text(
                           '${'prayer_in'.tr()} ${_formatCountdown()}',
                           style: TextStyle(
-                            fontSize: responsive.fontSize(10),
+                            fontSize: scaledFontSize(10),
                             fontWeight: FontWeight.w500,
                             fontFamily: isArabic
                                 ? 'IBM Plex Sans Arabic'
@@ -378,12 +414,12 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                     ],
                   ),
 
-                  SizedBox(width: responsive.sp(8)),
+                  SizedBox(width: scaledSp(8)),
 
                   // Arrow indicator
                   Icon(
                     Icons.arrow_forward_ios_rounded,
-                    size: responsive.iconSize(14),
+                    size: scaledSp(14),
                     color: widget.isDark
                         ? Colors.white38
                         : Colors.grey.shade400,

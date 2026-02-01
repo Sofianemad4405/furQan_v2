@@ -53,6 +53,14 @@ class LocalUserProgressRepository implements UserProgressRepository {
           await _handleReadAyah(payload as ReadAyahPayload);
           isMeaningfulActivity = true;
           break;
+        case 'read_ayahs':
+          // Batch read ayahs - call _handleReadAyah for each
+          final ayahsPayload = payload as ReadAyahsPayload;
+          for (final ayah in ayahsPayload.ayahs) {
+            await _handleReadAyah(ayah);
+          }
+          isMeaningfulActivity = true;
+          break;
         case 'finish_surah':
           await _handleFinishSurah(payload as FinishSurahPayload);
           isMeaningfulActivity = true;
@@ -108,10 +116,12 @@ class LocalUserProgressRepository implements UserProgressRepository {
   Future<void> _updateStreakOnActivity() async {
     try {
       final progress = await _userProgressDao.getOrCreateProgress(_userId);
-      
+
       // Convert lastActivityDate from Unix timestamp to DateTime
       final lastActiveDate = progress.lastActivityDate != null
-          ? DateTime.fromMillisecondsSinceEpoch(progress.lastActivityDate! * 1000)
+          ? DateTime.fromMillisecondsSinceEpoch(
+              progress.lastActivityDate! * 1000,
+            )
           : null;
 
       final result = _streakService.calculateStreakOnActivity(
@@ -121,8 +131,10 @@ class LocalUserProgressRepository implements UserProgressRepository {
       );
 
       if (result.wasUpdated) {
-        log('🔥 [Streak] Updating streak: ${progress.currentStreak} → ${result.currentStreak}');
-        
+        log(
+          '🔥 [Streak] Updating streak: ${progress.currentStreak} → ${result.currentStreak}',
+        );
+
         // Update longestStreak if new best
         final newLongestStreak = result.bestStreak > progress.longestStreak
             ? result.bestStreak
@@ -250,9 +262,8 @@ class LocalUserProgressRepository implements UserProgressRepository {
     await _userProgressDao.updateProgress(
       _userId,
       UserProgressTableCompanion(
+        // duasAndAzkar is the combined metric for both azkar and duas
         duasAndAzkar: Value(progress.duasAndAzkar + p.count),
-        totalDhikr: Value(progress.totalDhikr + p.count),
-        totalDuas: Value(progress.totalDuas + p.count),
         updatedAt: Value(DateTime.now()),
       ),
     );
@@ -300,18 +311,19 @@ class LocalUserProgressRepository implements UserProgressRepository {
 
   Future<void> _handleListeningTime(ListeningTimePayload p) async {
     final progress = await _userProgressDao.getOrCreateProgress(_userId);
-    
+
     // Update old surahsListenedIds list (for backward compatibility)
     final listenedSurahs = List<int>.from(progress.surahsListenedIds);
     if (!listenedSurahs.contains(p.surahId)) {
       listenedSurahs.add(p.surahId);
     }
-    
+
     // Update new surahsListened map (reciterName -> [surahIds])
     final listenedMap = Map<String, List<int>>.from(
       (progress.surahsListened as Map<String, dynamic>?)?.map(
-        (key, value) => MapEntry(key, List<int>.from(value as List)),
-      ) ?? {},
+            (key, value) => MapEntry(key, List<int>.from(value as List)),
+          ) ??
+          {},
     );
     if (!listenedMap.containsKey(p.reciterName)) {
       listenedMap[p.reciterName] = [];
@@ -331,18 +343,19 @@ class LocalUserProgressRepository implements UserProgressRepository {
     );
 
     final daily = await _dailyProgressDao.getOrCreateTodayProgress(_userId);
-    
+
     // Update old daily surahsListenedIds list (for backward compatibility)
     final listenedDailySurahs = List<int>.from(daily.surahsListenedIds);
     if (!listenedDailySurahs.contains(p.surahId)) {
       listenedDailySurahs.add(p.surahId);
     }
-    
+
     // Update new daily surahsListened map
     final dailyListenedMap = Map<String, List<int>>.from(
       (daily.surahsListened as Map<String, dynamic>?)?.map(
-        (key, value) => MapEntry(key, List<int>.from(value as List)),
-      ) ?? {},
+            (key, value) => MapEntry(key, List<int>.from(value as List)),
+          ) ??
+          {},
     );
     if (!dailyListenedMap.containsKey(p.reciterName)) {
       dailyListenedMap[p.reciterName] = [];

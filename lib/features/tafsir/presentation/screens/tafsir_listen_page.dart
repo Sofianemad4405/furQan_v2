@@ -36,6 +36,9 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
 
   Future<void> _initAudio() async {
     try {
+      // Reset audio state first to clear any previous audio progress
+      await _audioCubit.resetState();
+      
       await _audioCubit.loadTafsir(
         audioUrl: widget.audio.url,
         title: widget.audio.name,

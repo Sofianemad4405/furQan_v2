@@ -120,6 +120,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       // Check if audio is already playing for this surah - sync from AudioCubit
       final audioState = _audioCubit.state;
       if (audioState.hasAudio &&
+          audioState.audioType == AudioType.quran &&
           audioState.currentSurahNumber == widget.surahNumber) {
         log(
           '🎵 Audio already playing for surah ${widget.surahNumber}, syncing from AudioCubit',
@@ -127,6 +128,9 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         await _syncFromAudioCubitState(audioState);
         return;
       }
+
+      // Reset audio state before loading new audio to prevent state leakage
+      await _audioCubit.resetState();
 
       // If initial reciter and moshaf are provided, use them directly
       if (widget.initialReciter != null && widget.initialMoshaf != null) {

@@ -149,9 +149,8 @@ class AchievementEngine {
         currentValue = progress.uniqueSurahsRead;
         break;
       case 'totalAzkarAndDuas':
-        // Combined metric: sum of totalDhikr + totalDuas, or fallback to legacy duasAndAzkar
-        final combined = progress.totalDhikr + progress.totalDuas;
-        currentValue = combined != 0 ? combined : progress.duasAndAzkar;
+        // Combined metric: azkar and duas are tracked together in duasAndAzkar
+        currentValue = progress.duasAndAzkar;
         break;
       case 'challengesCompleted':
         currentValue = progress.challengesCompleted;

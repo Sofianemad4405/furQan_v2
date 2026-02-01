@@ -93,7 +93,7 @@ class TafsirAudioListPage extends StatelessWidget {
   ) {
     return GestureDetector(
       onTap: () {
-        Navigator.push(
+        Navigator.pushAndRemoveUntil(
           context,
           MaterialPageRoute(
             builder: (context) => TafsirListenPage(
@@ -102,7 +102,9 @@ class TafsirAudioListPage extends StatelessWidget {
               surahNameArabic: groupedSurah.suraNameArabic,
             ),
           ),
+          (route) => route.isFirst,
         );
+
       },
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),

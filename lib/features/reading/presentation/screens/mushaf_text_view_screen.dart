@@ -462,6 +462,32 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
           isDark: isDark,
           isLandscape: isLandscape,
         ),
+        // Show completion button for single-page surahs
+        if (allPages.length == 1 && !_surahCompleted)
+          _SinglePageCompletionButton(
+            isDark: isDark,
+            onComplete: () {
+              setState(() {
+                _surahCompleted = true;
+              });
+              // Mark surah as completed (ayahs are tracked in dispose)
+              context.read<UserProgressCubit>().finishSurah(
+                surahId: surah.surahNumber,
+              );
+              context.read<HomeCubit>().loadHome();
+              // Show feedback
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('reading_surah_completed'.tr()),
+                  backgroundColor: const Color(0xFF059669),
+                  behavior: SnackBarBehavior.floating,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              );
+            },
+          ),
       ],
     );
   }
@@ -568,6 +594,65 @@ class _PageIndicator extends StatelessWidget {
             fontSize: 12,
             color: isDark ? Colors.white70 : Colors.black54,
             fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Completion button shown for single-page surahs
+class _SinglePageCompletionButton extends StatelessWidget {
+  final bool isDark;
+  final VoidCallback onComplete;
+
+  const _SinglePageCompletionButton({
+    required this.isDark,
+    required this.onComplete,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isArabic = context.locale.languageCode == 'ar';
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: GestureDetector(
+        onTap: onComplete,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFF059669), Color(0xFF10B981)],
+            ),
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF059669).withValues(alpha: 0.3),
+                blurRadius: 8,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.check_circle_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'reading_completed'.tr(),
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                ),
+              ),
+            ],
           ),
         ),
       ),

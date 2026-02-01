@@ -119,7 +119,7 @@ class SearchLandingScreen extends StatelessWidget {
                       align: isArabic ? TextAlign.right : TextAlign.left,
                     ),
                     SizedBox(height: responsive.sp(32)),
-                    _buildCTAButton(context, responsive, 48),
+                    _buildCTAButton(context, responsive, 32),
                   ],
                 ),
               ),
