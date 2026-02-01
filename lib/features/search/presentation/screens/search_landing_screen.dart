@@ -74,7 +74,7 @@ class SearchLandingScreen extends StatelessWidget {
           SizedBox(height: responsive.sp(12)),
           _buildSubtitle(isDark, isArabic, responsive, TextAlign.center),
           SizedBox(height: responsive.sp(32)),
-          _buildCTAButton(context, isArabic, responsive),
+          Center(child: _buildCTAButton(context, isArabic, responsive)),
           SizedBox(height: responsive.sp(32)),
         ],
       ),
@@ -108,25 +108,24 @@ class SearchLandingScreen extends StatelessWidget {
               flex: 5,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment:
-                    isArabic ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   _buildTitle(
                     isDark,
                     isArabic,
                     responsive,
-                    isArabic ? TextAlign.right : TextAlign.left,
+                    TextAlign.center,
                   ),
                   const SizedBox(height: 12),
                   _buildSubtitle(
                     isDark,
                     isArabic,
                     responsive,
-                    isArabic ? TextAlign.right : TextAlign.left,
+                    TextAlign.center,
                   ),
                   const SizedBox(height: 24),
-                  _buildCTAButton(context, isArabic, responsive),
+                  Center(child: _buildCTAButton(context, isArabic, responsive)),
                 ],
               ),
             ),
@@ -214,7 +213,7 @@ class SearchLandingScreen extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
         fontSize: responsive.fontSize(13),
-        height: 1.5,
+        // height: 1.5,
         fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
         color: isDark ? Colors.blueGrey[400] : Colors.blueGrey[600],
       ),
