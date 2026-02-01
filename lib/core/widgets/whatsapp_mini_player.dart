@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/features/listening/presentation/screens/listening_session.dart';
-import 'package:furqan/features/tafsir/presentation/screens/tafsir_listen_page.dart';
-import 'package:furqan/features/tafsir/domain/models/tafsir_models.dart';
 
 /// A WhatsApp-style mini player that appears ABOVE the app content
 ///
@@ -214,41 +212,17 @@ class WhatsAppMiniPlayer extends StatelessWidget {
   }
 
   void _navigateToListeningSession(BuildContext context, AudioState state) {
-    // Check if playing tafsir audio
-    if (state.audioType == AudioType.tafsir) {
-      // Navigate to TafsirListenPage for tafsir audio
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(
-          builder: (context) => TafsirListenPage(
-            audio: TafsirAudio(
-              id: 0, // Placeholder - not needed for playback continuation
-              tafsirId: 0, // Placeholder - not needed for playback continuation
-              name: state.tafsirTitle ?? state.reciterName,
-              url: state.audioUrl ?? '',
-              suraId: state.currentSurahNumber,
-            ),
-            surahName: state.currentSurahName,
-            surahNameArabic: state.currentSurahNameArabic,
-            surahNumber: state.currentSurahNumber,
-          ),
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ListeningSessionScreen(
+          surahNumber: state.currentSurahNumber,
+          surahName: state.currentSurahName,
+          surahNameArabic: state.currentSurahNameArabic,
+          revelationPlace: '', // Will be loaded in the screen
+          totalAyahs: 0, // Will be loaded in the screen
         ),
-        (route) => route.isFirst,
-      );
-    } else {
-      // Navigate to ListeningSessionScreen for Quran audio
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => ListeningSessionScreen(
-            surahNumber: state.currentSurahNumber,
-            surahName: state.currentSurahName,
-            surahNameArabic: state.currentSurahNameArabic,
-            revelationPlace: '', // Will be loaded in the screen
-            totalAyahs: 0, // Will be loaded in the screen
-          ),
-        ),
-      );
-    }
+      ),
+    );
   }
 }
