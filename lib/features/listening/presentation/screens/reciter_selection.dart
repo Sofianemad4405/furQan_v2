@@ -327,8 +327,6 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
   }) {
     final horizontalPadding = isLandscape ? 8.0 : 16.0;
     final verticalPadding = isLandscape ? 4.0 : 8.0;
-    final cardHeight = isLandscape ? 70.0 : 100.0;
-    final cardMargin = isLandscape ? 6.0 : 12.0;
 
     return ListView.builder(
       padding: EdgeInsets.symmetric(

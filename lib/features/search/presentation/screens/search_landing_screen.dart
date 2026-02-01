@@ -5,7 +5,6 @@ import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/features/search/presentation/cubit/search_cubit.dart';
 import 'package:furqan/features/search/presentation/screens/search_screen.dart';
-import 'package:lottie/lottie.dart';
 
 class SearchLandingScreen extends StatelessWidget {
   const SearchLandingScreen({super.key});
@@ -15,53 +14,67 @@ class SearchLandingScreen extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final responsive = Responsive(context);
     final isLandscape = responsive.isLandscape;
+    final isArabic = context.locale.languageCode == 'ar';
 
-    // Constrain icon size based on screen height in landscape
+    // Consistent icon sizing
     final iconContainerSize = isLandscape
-        ? (MediaQuery.of(context).size.height * 0.3).clamp(80.0, 120.0)
-        : responsive.sp(140).clamp(100.0, 160.0);
-    final iconSize = iconContainerSize * 0.7;
+        ? (MediaQuery.of(context).size.height * 0.35).clamp(80.0, 120.0)
+        : responsive.sp(130).clamp(100.0, 150.0);
+    final iconSize = iconContainerSize * 0.4;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
-        child: isLandscape
-            ? _buildLandscapeLayout(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            if (isLandscape) {
+              return _buildLandscapeLayout(
+                context,
                 isDark,
+                isArabic,
                 responsive,
                 iconContainerSize,
                 iconSize,
-              )
-            : _buildPortraitLayout(
-                isDark,
-                responsive,
-                iconContainerSize,
-                iconSize,
-              ),
+              );
+            }
+            return _buildPortraitLayout(
+              context,
+              isDark,
+              isArabic,
+              responsive,
+              iconContainerSize,
+              iconSize,
+            );
+          },
+        ),
       ),
     );
   }
 
   Widget _buildPortraitLayout(
+    BuildContext context,
     bool isDark,
+    bool isArabic,
     Responsive responsive,
     double iconContainerSize,
     double iconSize,
   ) {
     return SingleChildScrollView(
-      padding: EdgeInsets.all(responsive.sp(24)),
+      padding: EdgeInsets.symmetric(
+        horizontal: responsive.sp(24),
+        vertical: responsive.sp(16),
+      ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           SizedBox(height: responsive.sp(24)),
-          _buildHeroIcon(isDark, responsive, iconContainerSize, iconSize),
+          _buildHeroIcon(isDark, iconContainerSize, iconSize),
           SizedBox(height: responsive.sp(32)),
-          _buildTitle(isDark, responsive),
+          _buildTitle(isDark, isArabic, responsive, TextAlign.center),
           SizedBox(height: responsive.sp(12)),
-          _buildSubtitle(isDark, responsive),
+          _buildSubtitle(isDark, isArabic, responsive, TextAlign.center),
           SizedBox(height: responsive.sp(32)),
-          Builder(
-            builder: (context) => _buildCTAButton(context, responsive, 45),
-          ),
+          _buildCTAButton(context, isArabic, responsive),
           SizedBox(height: responsive.sp(32)),
         ],
       ),
@@ -69,182 +82,152 @@ class SearchLandingScreen extends StatelessWidget {
   }
 
   Widget _buildLandscapeLayout(
+    BuildContext context,
     bool isDark,
+    bool isArabic,
     Responsive responsive,
     double iconContainerSize,
     double iconSize,
   ) {
-    return Builder(
-      builder: (context) {
-        final isArabic = context.locale.languageCode == 'ar';
-
-        return Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: responsive.sp(24),
-            vertical: responsive.sp(12),
-          ),
-          child: Row(
-            children: [
-              // Left side: Icon
-              Expanded(
-                flex: 1,
-                child: Center(
-                  child: _buildHeroIcon(
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            // Left side: Icon
+            Expanded(
+              flex: 4,
+              child: Center(
+                child: _buildHeroIcon(isDark, iconContainerSize, iconSize),
+              ),
+            ),
+            const SizedBox(width: 32),
+            // Right side: Text and button
+            Expanded(
+              flex: 5,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment:
+                    isArabic ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildTitle(
                     isDark,
+                    isArabic,
                     responsive,
-                    iconContainerSize,
-                    iconSize,
+                    isArabic ? TextAlign.right : TextAlign.left,
                   ),
-                ),
+                  const SizedBox(height: 12),
+                  _buildSubtitle(
+                    isDark,
+                    isArabic,
+                    responsive,
+                    isArabic ? TextAlign.right : TextAlign.left,
+                  ),
+                  const SizedBox(height: 24),
+                  _buildCTAButton(context, isArabic, responsive),
+                ],
               ),
-              SizedBox(width: responsive.sp(48)),
-              // Right side: Text and button
-              Expanded(
-                flex: 1,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: isArabic
-                      ? CrossAxisAlignment.end
-                      : CrossAxisAlignment.start,
-                  children: [
-                    _buildTitle(
-                      isDark,
-                      responsive,
-                      align: isArabic ? TextAlign.right : TextAlign.left,
-                    ),
-                    SizedBox(height: responsive.sp(12)),
-                    _buildSubtitle(
-                      isDark,
-                      responsive,
-                      align: isArabic ? TextAlign.right : TextAlign.left,
-                    ),
-                    SizedBox(height: responsive.sp(32)),
-                    _buildCTAButton(context, responsive, 32),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+            ),
+          ],
+        ),
+      ),
     );
   }
 
   Widget _buildHeroIcon(
     bool isDark,
-    Responsive responsive,
     double containerSize,
     double iconSize,
   ) {
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        // Outer soft glow circle
-        Container(
-          width: containerSize * 1.4,
-          height: containerSize * 1.4,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: const Color(0xFF10B981).withValues(alpha: 0.05),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF10B981).withValues(alpha: 0.1),
-                blurRadius: containerSize * 0.3,
-                spreadRadius: containerSize * 0.05,
-              ),
-            ],
-          ),
+    return Container(
+      width: containerSize,
+      height: containerSize,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isDark
+              ? [
+                  const Color(0xFF059669).withValues(alpha: 0.2),
+                  Colors.transparent,
+                ]
+              : [
+                  const Color(0xFF10B981).withValues(alpha: 0.2),
+                  Colors.transparent,
+                ],
         ),
-        // Middle border circle
-        Container(
-          width: containerSize * 1.2,
-          height: containerSize * 1.2,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: const Color(0xFF10B981).withValues(alpha: 0.15),
-              width: 2,
-            ),
-          ),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.1)
+              : const Color(0xFF10B981).withValues(alpha: 0.3),
         ),
-        // Inner background circle with Icon
-        Container(
-          width: containerSize,
-          height: containerSize,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: const Color(0xFF10B981).withValues(alpha: 0.1),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF10B981).withValues(alpha: 0.2),
+            blurRadius: containerSize * 0.3,
+            spreadRadius: containerSize * 0.05,
           ),
-          child: Center(
-            child: Lottie.asset(
-              'assets/lottie/Quran.json',
-              width: iconSize,
-              height: iconSize,
-            ),
-          ),
-        ),
-      ],
+        ],
+      ),
+      child: Icon(
+        Icons.search_rounded,
+        size: iconSize,
+        color: isDark ? const Color(0xFF34D399) : const Color(0xFF059669),
+      ),
     );
   }
 
   Widget _buildTitle(
     bool isDark,
-    Responsive responsive, {
-    TextAlign align = TextAlign.center,
-  }) {
-    return Builder(
-      builder: (context) {
-        final isArabic = context.locale.languageCode == 'ar';
-        return Text(
-          'search_landing_title'.tr(),
-          textAlign: align,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: responsive.fontSize(24),
-            height: 1.2,
-            fontWeight: FontWeight.bold,
-            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-            color: isDark ? Colors.white : const Color(0xFF1E293B),
-          ),
-        );
-      },
+    bool isArabic,
+    Responsive responsive,
+    TextAlign align,
+  ) {
+    return Text(
+      'search_landing_title'.tr(),
+      textAlign: align,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontSize: responsive.fontSize(24),
+        height: 1.2,
+        fontWeight: FontWeight.bold,
+        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+        color: isDark ? Colors.white : const Color(0xFF1E293B),
+      ),
     );
   }
 
   Widget _buildSubtitle(
     bool isDark,
-    Responsive responsive, {
-    TextAlign align = TextAlign.center,
-  }) {
-    return Builder(
-      builder: (context) {
-        final isArabic = context.locale.languageCode == 'ar';
-        return Text(
-          'search_landing_subtitle'.tr(),
-          textAlign: align,
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: responsive.fontSize(13),
-            height: 1.5,
-            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-            color: isDark ? Colors.blueGrey[400] : Colors.blueGrey[600],
-          ),
-        );
-      },
+    bool isArabic,
+    Responsive responsive,
+    TextAlign align,
+  ) {
+    return Text(
+      'search_landing_subtitle'.tr(),
+      textAlign: align,
+      maxLines: 3,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontSize: responsive.fontSize(13),
+        height: 1.5,
+        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+        color: isDark ? Colors.blueGrey[400] : Colors.blueGrey[600],
+      ),
     );
   }
 
   Widget _buildCTAButton(
     BuildContext context,
+    bool isArabic,
     Responsive responsive,
-    double height,
   ) {
-    final isArabic = context.locale.languageCode == 'ar';
-
     return SizedBox(
-      height: responsive.sp(height),
+      height: 48,
       child: ElevatedButton(
         onPressed: () {
           Navigator.of(context, rootNavigator: true).push(
@@ -262,7 +245,7 @@ class SearchLandingScreen extends StatelessWidget {
           elevation: 6,
           shadowColor: const Color(0xFF059669).withValues(alpha: 0.4),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(responsive.radius(8)),
+            borderRadius: BorderRadius.circular(12),
           ),
         ),
         child: Text(
@@ -270,7 +253,7 @@ class SearchLandingScreen extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            fontSize: responsive.fontSize(14),
+            fontSize: 14,
             fontWeight: FontWeight.bold,
             fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
           ),

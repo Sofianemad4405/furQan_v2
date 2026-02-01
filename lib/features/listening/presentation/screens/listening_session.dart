@@ -72,7 +72,6 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
   int _currentSurahNumber = 1;
   String _currentSurahName = '';
   String _currentSurahNameArabic = '';
-  String _currentSurahTitleEn = ''; // Translation/meaning
   String _currentRevelationPlace = '';
   int _currentTotalAyahs = 0;
 
@@ -241,7 +240,6 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     _currentSurahNumber = widget.surahNumber;
     _currentSurahName = widget.surahName;
     _currentSurahNameArabic = widget.surahNameArabic;
-    _currentSurahTitleEn = ''; // Will be populated from surahs list
     _currentRevelationPlace = widget.revelationPlace;
     _currentTotalAyahs = widget.totalAyahs;
   }
@@ -554,7 +552,6 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         _currentSurahNumber = surahNumber;
         _currentSurahName = meta.title;
         _currentSurahNameArabic = meta.titleAr;
-        _currentSurahTitleEn = meta.titleEn;
         _currentRevelationPlace = meta.place;
         _currentTotalAyahs = meta.count;
       });
@@ -885,6 +882,8 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isArabic = context.locale.languageCode == 'ar';
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     // First check local selected reciter, then fall back to cubit's stored reciter name
     final audioCubitState = _audioCubit.state;
     String reciterName;
@@ -911,6 +910,13 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                   )
                 : LayoutBuilder(
                     builder: (context, constraints) {
+                      if (isLandscape) {
+                        return _buildLandscapeLayout(
+                          isDark,
+                          isArabic,
+                          reciterName,
+                        );
+                      }
                       return SingleChildScrollView(
                         child: ConstrainedBox(
                           constraints: BoxConstraints(
@@ -937,6 +943,396 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       ),
     );
   }
+
+  Widget _buildLandscapeLayout(
+    bool isDark,
+    bool isArabic,
+    String reciterName,
+  ) {
+    return Column(
+      children: [
+        _buildTopBar(isDark, isArabic),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Left Side: Info Card (Avatar, Names, Badge)
+                Expanded(
+                  flex: 4,
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF0F172A).withValues(alpha: 0.6)
+                          : Colors.white.withValues(alpha: 0.9),
+                      borderRadius: BorderRadius.circular(32),
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.1)
+                            : Colors.white,
+                      ),
+                    ),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          // Reciter Avatar
+                          GestureDetector(
+                            onTap: _openReciterSelection,
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                Container(
+                                  width: 100, // Smaller in landscape
+                                  height: 100,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: const Color(
+                                      0xFF059669,
+                                    ).withValues(alpha: 0.2),
+                                    border: Border.all(
+                                      color: const Color(
+                                        0xFF059669,
+                                      ).withValues(alpha: 0.3),
+                                      width: 3,
+                                    ),
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      _selectedReciter?.getLocalizedLetter(
+                                            context.locale.languageCode,
+                                          ) ??
+                                          "?",
+                                      style: const TextStyle(
+                                        fontFamily: 'Amiri',
+                                        fontSize: 36,
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFF059669),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                Container(
+                                  width: 100,
+                                  height: 100,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: Colors.black.withValues(alpha: 0.3),
+                                  ),
+                                  child: const Icon(
+                                    Icons.edit,
+                                    color: Colors.white,
+                                    size: 20,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+
+                          // Surah Info Badge
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: isDark ? Colors.white24 : Colors.black12,
+                              ),
+                              borderRadius: BorderRadius.circular(16),
+                              color: isDark
+                                  ? Colors.white.withValues(alpha: 0.05)
+                                  : Colors.grey.withValues(alpha: 0.05),
+                            ),
+                            child: AnimatedBuilder(
+                              animation: _surahNoSlideAnimation,
+                              builder: (context, child) {
+                                return Transform.translate(
+                                  offset: Offset(
+                                    _surahNoSlideAnimation.value,
+                                    0,
+                                  ),
+                                  child: Text(
+                                    "${isArabic ? 'سورة' : 'SURAH'} $_currentSurahNumber",
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF059669),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          // Primary surah name
+                          Text(
+                            isArabic
+                                ? _currentSurahNameArabic
+                                : _currentSurahName,
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              fontFamily: isArabic ? 'Amiri' : null,
+                              color: isDark ? Colors.white : Colors.black,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          // Secondary surah name
+                          Text(
+                            isArabic
+                                ? _currentSurahName
+                                : _currentSurahNameArabic,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: isArabic ? null : 'Amiri',
+                              fontSize: 14,
+                              color: const Color(0xFF059669),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+
+                          // Reciter Name
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: RichText(
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  text: TextSpan(
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: isDark
+                                          ? Colors.blueGrey[200]
+                                          : Colors.blueGrey[600],
+                                    ),
+                                    children: [
+                                      TextSpan(
+                                        text:
+                                            "${isArabic ? 'بصوت' : 'Recited by'} ",
+                                        style: const TextStyle(
+                                          fontFamily: "IBM Plex Sans Arabic",
+                                        ),
+                                      ),
+                                      TextSpan(
+                                        text: reciterName,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontFamily: 'IBM Plex Sans Arabic',
+                                          fontSize: 14,
+                                          color: isDark
+                                              ? Colors.white
+                                              : Colors.black87,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              GestureDetector(
+                                onTap: _openReciterSelection,
+                                child: const Icon(
+                                  Icons.keyboard_arrow_down_rounded,
+                                  size: 16,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (_selectedMoshaf != null) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              _selectedMoshaf!.getLocalizedName(
+                                context.locale.languageCode,
+                              ),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: isDark
+                                    ? Colors.grey[400]
+                                    : Colors.grey[600],
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Gap(16),
+                // Right Side: Controls (Progress, Slider, Controls, Metadata)
+                Expanded(
+                  flex: 5,
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF0F172A).withValues(alpha: 0.6)
+                          : Colors.white.withValues(alpha: 0.9),
+                      borderRadius: BorderRadius.circular(32),
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.1)
+                            : Colors.white,
+                      ),
+                    ),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          // Default Button
+                          GestureDetector(
+                            onTap: _setAsDefaultReciter,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: _isDefaultReciter
+                                    ? const Color(0xFF059669)
+                                    : const Color(
+                                      0xFF059669,
+                                    ).withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: const Color(
+                                    0xFF059669,
+                                  ).withValues(alpha: 0.3),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    _isDefaultReciter
+                                        ? Icons.star_rounded
+                                        : Icons.star_outline_rounded,
+                                    size: 14,
+                                    color: _isDefaultReciter
+                                        ? Colors.white
+                                        : const Color(0xFF059669),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    _isDefaultReciter
+                                        ? (isArabic ? 'الافتراضي' : 'Default')
+                                        : (isArabic
+                                            ? 'حفظ كافتراضي'
+                                            : 'Set as Default'),
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: _isDefaultReciter
+                                          ? Colors.white
+                                          : const Color(0xFF059669),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+
+                          // Progress
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                _formatTime(_currentPosition),
+                                style: const TextStyle(
+                                  fontFamily: 'monospace',
+                                  fontSize: 12,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                              Text(
+                                _formatTime(
+                                  _currentSurahDuration ?? Duration.zero,
+                                ),
+                                style: const TextStyle(
+                                  fontFamily: 'monospace',
+                                  fontSize: 12,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          SliderTheme(
+                            data: SliderThemeData(
+                              trackHeight: 4,
+                              thumbShape: const RoundSliderThumbShape(
+                                enabledThumbRadius: 6,
+                              ),
+                              activeTrackColor: const Color(0xFF059669),
+                              inactiveTrackColor: isDark
+                                  ? Colors.white10
+                                  : Colors.black12,
+                              thumbColor: const Color(0xFF059669),
+                              overlayColor: const Color(
+                                0xFF059669,
+                              ).withValues(alpha: 0.2),
+                            ),
+                            child: Slider(
+                              value: _currentPosition.inSeconds.toDouble(),
+                              min: 0,
+                              max: (_currentSurahDuration?.inSeconds ?? 1)
+                                  .toDouble(),
+                              onChanged: (v) {
+                                _audioCubit.seek(Duration(seconds: v.toInt()));
+                              },
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+
+                          // Controls
+                          _buildControls(isDark),
+                          
+                          const SizedBox(height: 24),
+                          // Metadata (Revelation place etc)
+                          Row(
+                            children: [
+                              _metaChip(
+                                Icons.place_outlined,
+                                isArabic ? "النوع" : "Type",
+                                _getLocalizedRevelationPlace(
+                                  _currentRevelationPlace,
+                                  isArabic,
+                                ),
+                                isDark,
+                              ),
+                              const SizedBox(width: 12),
+                              _metaChip(
+                                Icons.format_list_numbered_rounded,
+                                isArabic ? "الآيات" : "Ayahs",
+                                isArabic
+                                    ? _toArabicNumerals('$_currentTotalAyahs')
+                                    : '$_currentTotalAyahs',
+                                isDark,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
 
   Widget _buildTopBar(bool isDark, bool isArabic) {
     return Padding(

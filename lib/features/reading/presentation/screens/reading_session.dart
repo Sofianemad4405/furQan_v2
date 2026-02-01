@@ -1010,6 +1010,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                   value: prefs.showTranslation,
                   isDark: isDark,
                   responsive: responsive,
+                  isLandscape: isLandscape,
                   onChanged: (val) {
                     prefs.saveShowTranslation(val);
                     setSheetState(() {});
@@ -1026,6 +1027,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                   value: prefs.showTransliteration,
                   isDark: isDark,
                   responsive: responsive,
+                  isLandscape: isLandscape,
                   onChanged: (val) {
                     prefs.saveShowTransliteration(val);
                     setSheetState(() {});
@@ -1042,6 +1044,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                   value: prefs.autoPlay,
                   isDark: isDark,
                   responsive: responsive,
+                  isLandscape: isLandscape,
                   onChanged: (val) {
                     prefs.saveAutoPlay(val);
                     setSheetState(() {});
@@ -1060,51 +1063,53 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                     padding,
                     padding + (isLandscape ? 0 : 16),
                   ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Drag Handle
-                      Center(
-                        child: Container(
-                          width: 40,
-                          height: 4,
-                          margin: const EdgeInsets.only(bottom: 16),
-                          decoration: BoxDecoration(
-                            color: isDark ? Colors.white24 : Colors.grey[300],
-                            borderRadius: BorderRadius.circular(2),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Drag Handle
+                        Center(
+                          child: Container(
+                            width: 40,
+                            height: 4,
+                            margin: const EdgeInsets.only(bottom: 16),
+                            decoration: BoxDecoration(
+                              color: isDark ? Colors.white24 : Colors.grey[300],
+                              borderRadius: BorderRadius.circular(2),
+                            ),
                           ),
                         ),
-                      ),
-                      Text(
-                        'common_settings'.tr(),
-                        style: TextStyle(
-                          fontSize: titleSize,
-                          fontWeight: FontWeight.bold,
-                          color: isDark ? Colors.white : Colors.black,
+                        Text(
+                          'common_settings'.tr(),
+                          style: TextStyle(
+                            fontSize: titleSize,
+                            fontWeight: FontWeight.bold,
+                            color: isDark ? Colors.white : Colors.black,
+                          ),
                         ),
-                      ),
-                      SizedBox(height: isLandscape ? 12 : responsive.sp(20)),
+                        SizedBox(height: isLandscape ? 12 : responsive.sp(20)),
 
-                      if (isLandscape)
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(child: reciterWidget),
-                            const SizedBox(width: 16),
-                            Expanded(child: Column(children: switchesList)),
-                          ],
-                        )
-                      else
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            reciterWidget,
-                            SizedBox(height: responsive.sp(12)),
-                            ...switchesList,
-                          ],
-                        ),
-                    ],
+                        if (isLandscape)
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(child: reciterWidget),
+                              const SizedBox(width: 16),
+                              Expanded(child: Column(children: switchesList)),
+                            ],
+                          )
+                        else
+                          Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              reciterWidget,
+                              SizedBox(height: responsive.sp(12)),
+                              ...switchesList,
+                            ],
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               );
@@ -1386,33 +1391,36 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     required bool isDark,
     required Responsive responsive,
     required ValueChanged<bool> onChanged,
+    bool isLandscape = false,
   }) {
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: responsive.sp(16),
-        vertical: responsive.sp(8),
+        horizontal: isLandscape ? 16 : responsive.sp(16),
+        vertical: isLandscape ? 8 : responsive.sp(8),
       ),
       decoration: BoxDecoration(
         color: isDark
             ? Colors.white.withValues(alpha: 0.05)
             : Colors.grey.shade100,
-        borderRadius: BorderRadius.circular(responsive.radius(12)),
+        borderRadius: BorderRadius.circular(
+          isLandscape ? 12 : responsive.radius(12),
+        ),
       ),
       child: Row(
         children: [
           Icon(
             icon,
             color: const Color(0xFF059669),
-            size: responsive.iconSize(24),
+            size: isLandscape ? 24 : responsive.iconSize(24),
           ),
-          SizedBox(width: responsive.sp(16)),
+          SizedBox(width: isLandscape ? 16 : responsive.sp(16)),
           Expanded(
             child: Text(
               title,
               style: TextStyle(
                 color: isDark ? Colors.white : Colors.black,
                 fontWeight: FontWeight.w500,
-                fontSize: responsive.fontSize(14),
+                fontSize: isLandscape ? 14 : responsive.fontSize(14),
               ),
             ),
           ),

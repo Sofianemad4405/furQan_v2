@@ -57,6 +57,24 @@ class _SearchScreenState extends State<SearchScreen> {
   void _onSearchChanged(String query) {
     if (_debounce?.isActive ?? false) _debounce!.cancel();
 
+    // Check for English characters
+    final hasEnglish = RegExp(r'[a-zA-Z]').hasMatch(query);
+    if (hasEnglish) {
+      final isArabic = context.locale.languageCode == 'ar';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isArabic
+                ? 'البحث متاح باللغة العربية فقط حالياً'
+                : 'Search is only available in Arabic currently',
+          ),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+      // Don't proceed with search
+      return;
+    }
+
     _debounce = Timer(const Duration(milliseconds: 500), () {
       final cubit = context.read<SearchCubit>();
       if (query.trim().isEmpty) {
@@ -422,28 +440,30 @@ class _SearchScreenState extends State<SearchScreen> {
     Responsive responsive,
     bool isLandscape,
   ) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SizedBox(
-            width: 40,
-            height: 40,
-            child: CircularProgressIndicator(
-              color: const Color(0xFF10B981),
-              strokeWidth: 3,
+    return SingleChildScrollView(
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SizedBox(
+              width: 40,
+              height: 40,
+              child: CircularProgressIndicator(
+                color: const Color(0xFF10B981),
+                strokeWidth: 3,
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'search_searching'.tr(),
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white70 : Colors.grey.shade700,
+            const SizedBox(height: 16),
+            Text(
+              'search_searching'.tr(),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: isDark ? Colors.white70 : Colors.grey.shade700,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
