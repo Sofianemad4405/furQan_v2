@@ -9,7 +9,6 @@ import 'package:furqan/features/hadith/data/models/hadith_model.dart';
 import 'package:furqan/features/hadith/presentation/cubit/ahadith_cubit.dart';
 import 'package:furqan/features/hadith/presentation/cubit/ahadith_state.dart';
 import 'package:furqan/features/hadith/presentation/widgets/hadith_search_card.dart';
-import 'package:lottie/lottie.dart';
 
 class AhadithSearchScreen extends StatefulWidget {
   final VoidCallback onBack;

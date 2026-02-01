@@ -58,6 +58,7 @@ class AdaptiveNavigation extends StatelessWidget {
         currentIndex: currentIndex,
         onTabChanged: onTabChanged,
         content: content,
+        miniPlayer: miniPlayer,
       );
     } else {
       return _BottomNavLayout(
@@ -122,11 +123,13 @@ class _SideRailLayout extends StatelessWidget {
   final int currentIndex;
   final Function(int) onTabChanged;
   final Widget content;
+  final Widget? miniPlayer;
 
   const _SideRailLayout({
     required this.currentIndex,
     required this.onTabChanged,
     required this.content,
+    this.miniPlayer,
   });
 
   @override
@@ -149,7 +152,7 @@ class _SideRailLayout extends StatelessWidget {
                 ? Colors.white.withValues(alpha: 0.1)
                 : Colors.black.withValues(alpha: 0.08),
           ),
-          // Main content (takes remaining space)
+          // Main content (takes remaining space - no mini player in landscape)
           Expanded(child: content),
         ],
       ),
