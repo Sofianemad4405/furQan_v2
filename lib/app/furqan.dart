@@ -13,8 +13,7 @@ import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/features/splash/presentation/splash.dart';
 
 class Furqan extends StatefulWidget {
-  const Furqan({super.key, required this.isLoggedIn});
-  final bool isLoggedIn;
+  const Furqan({super.key});
 
   @override
   State<Furqan> createState() => _FurqanState();

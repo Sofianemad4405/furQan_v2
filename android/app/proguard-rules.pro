@@ -54,6 +54,14 @@
 -keep class kotlinx.** { *; }
 -dontwarn kotlinx.**
 
+# Keep Kotlin coroutines (critical for async operations in release)
+-keepclassmembernames class kotlinx.** {
+    volatile <fields>;
+}
+-keepclassmembers class kotlin.Metadata {
+    public <methods>;
+}
+
 # ==================== OkHttp (used for audio streaming) ====================
 -keep class okhttp3.** { *; }
 -dontwarn okhttp3.**
@@ -72,8 +80,31 @@
 -dontwarn java.lang.invoke.**
 -dontwarn sun.misc.**
 
+# ==================== Java Native Interface (JNI) ====================
+# Prevent stripping of classes accessed via JNI (common audio crash source)
+-keepclasseswithmembernames class * {
+    native <methods>;
+}
+
+# ==================== Enums ====================
+# Keep enums (ProcessingState, etc.) which are used in audio service
+-keepclassmembers enum * {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+
+# ==================== Serialization ====================
+# Keep classes that might be serialized
+-keepclassmembers class * implements java.io.Serializable {
+    static final long serialVersionUID;
+    private static final java.io.ObjectStreamField[] serialPersistentFields;
+    private void writeObject(java.io.ObjectOutputStream);
+    private void readObject(java.io.ObjectInputStream);
+    java.lang.Object writeReplace();
+    java.lang.Object readResolve();
+}
+
 # ==================== Home Widgets ====================
 # Keep widget providers to prevent R8 from stripping them in release builds
 -keep class com.example.furqaaan.FurqanWidgetProvider { *; }
 -keep class com.example.furqaaan.ChallengesWidgetProvider { *; }
-

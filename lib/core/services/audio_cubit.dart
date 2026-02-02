@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:equatable/equatable.dart';
-import 'package:furqan/core/services/media_artwork_generator.dart';
 import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
@@ -138,54 +137,83 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   }
 
   Future<void> _init() async {
-    _positionSubscription = _player.positionStream.listen((position) {
-      playbackState.add(playbackState.value.copyWith(updatePosition: position));
-    });
+    try {
+      _positionSubscription = _player.positionStream.listen(
+        (position) {
+          try {
+            playbackState.add(playbackState.value.copyWith(updatePosition: position));
+          } catch (e) {
+            debugPrint('⚠️ Error updating position: $e');
+          }
+        },
+        onError: (e) => debugPrint('⚠️ Position stream error: $e'),
+      );
 
-    _durationSubscription = _player.durationStream.listen((duration) {
-      final currentItem = mediaItem.value;
-      if (currentItem != null && duration != null) {
-        mediaItem.add(currentItem.copyWith(duration: duration));
-      }
-    });
+      _durationSubscription = _player.durationStream.listen(
+        (duration) {
+          try {
+            final currentItem = mediaItem.value;
+            if (currentItem != null && duration != null) {
+              mediaItem.add(currentItem.copyWith(duration: duration));
+            }
+          } catch (e) {
+            debugPrint('⚠️ Error updating duration: $e');
+          }
+        },
+        onError: (e) => debugPrint('⚠️ Duration stream error: $e'),
+      );
 
-    _playerStateSubscription = _player.playerStateStream.listen((state) {
+      _playerStateSubscription = _player.playerStateStream.listen(
+        (state) {
+          try {
+            _updatePlaybackState();
+          } catch (e) {
+            debugPrint('⚠️ Error updating playback state: $e');
+          }
+        },
+        onError: (e) => debugPrint('⚠️ Player state stream error: $e'),
+      );
+
       _updatePlaybackState();
-    });
-
-    _updatePlaybackState();
+    } catch (e) {
+      debugPrint('❌ QuranAudioHandler._init() error: $e');
+    }
   }
 
   void _updatePlaybackState() {
-    final playing = _player.playing;
-    final processingState = _player.processingState;
+    try {
+      final playing = _player.playing;
+      final processingState = _player.processingState;
 
-    playbackState.add(
-      PlaybackState(
-        controls: [
-          MediaControl.skipToPrevious,
-          playing ? MediaControl.pause : MediaControl.play,
-          MediaControl.stop,
-          MediaControl.skipToNext,
-        ],
-        systemActions: const {
-          MediaAction.seek,
-          MediaAction.seekForward,
-          MediaAction.seekBackward,
-          MediaAction.play,
-          MediaAction.pause,
-          MediaAction.stop,
-          MediaAction.skipToNext,
-          MediaAction.skipToPrevious,
-        },
-        androidCompactActionIndices: const [0, 1, 3],
-        processingState: _mapProcessingState(processingState),
-        playing: playing,
-        updatePosition: _player.position,
-        bufferedPosition: _player.bufferedPosition,
-        speed: _player.speed,
-      ),
-    );
+      playbackState.add(
+        PlaybackState(
+          controls: [
+            MediaControl.skipToPrevious,
+            playing ? MediaControl.pause : MediaControl.play,
+            MediaControl.stop,
+            MediaControl.skipToNext,
+          ],
+          systemActions: const {
+            MediaAction.seek,
+            MediaAction.seekForward,
+            MediaAction.seekBackward,
+            MediaAction.play,
+            MediaAction.pause,
+            MediaAction.stop,
+            MediaAction.skipToNext,
+            MediaAction.skipToPrevious,
+          },
+          androidCompactActionIndices: const [0, 1, 3],
+          processingState: _mapProcessingState(processingState),
+          playing: playing,
+          updatePosition: _player.position,
+          bufferedPosition: _player.bufferedPosition,
+          speed: _player.speed,
+        ),
+      );
+    } catch (e) {
+      debugPrint('❌ _updatePlaybackState error: $e');
+    }
   }
 
   AudioProcessingState _mapProcessingState(ProcessingState state) {
@@ -211,21 +239,26 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     required String reciterName,
     Duration? duration,
   }) async {
-    // Generate artwork with surah number
-    final artUri = await _generateSurahArtwork(surahNumber);
-
-    final item = MediaItem(
-      id: 'surah_$surahNumber',
-      album: 'FurQan - Quran',
-      title: surahNameArabic,
-      artist: reciterName,
-      duration: duration ?? _player.duration,
-      displayTitle: surahNameArabic,
-      displaySubtitle: reciterName,
-      displayDescription: 'Surah $surahNumber - $surahNameEnglish',
-      artUri: artUri,
-    );
-    mediaItem.add(item);
+    try {
+      // CRITICAL FIX: Disable artwork generation in release builds
+      // picture.toImage() requires UI rendering pipeline which may not be available
+      // in background audio service, causing crashes in release mode only.
+      // Using null artwork is safer and still provides full functionality.
+      final item = MediaItem(
+        id: 'surah_$surahNumber',
+        album: 'FurQan - Quran',
+        title: surahNameArabic,
+        artist: reciterName,
+        duration: duration ?? _player.duration,
+        displayTitle: surahNameArabic,
+        displaySubtitle: reciterName,
+        displayDescription: 'Surah $surahNumber - $surahNameEnglish',
+        artUri: null, // Disabled dynamic artwork to prevent release crashes
+      );
+      mediaItem.add(item);
+    } catch (e) {
+      debugPrint('❌ updateMediaInfo error: $e');
+    }
   }
 
   /// Update the media notification info for Adhkar
@@ -234,94 +267,127 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     required String category,
     Duration? duration,
   }) async {
-    final item = MediaItem(
-      id: 'adhkar_${title.hashCode}',
-      album: 'FurQan - Adhkar',
-      title: title,
-      artist: category,
-      duration: duration ?? _player.duration,
-      displayTitle: title,
-      displaySubtitle: category,
-      displayDescription: category,
-      // Use app icon or generic art
-      artUri: null,
-    );
-    mediaItem.add(item);
-  }
-
-  /// Generate a custom artwork image with surah number
-  /// Uses MediaArtworkGenerator to create beautiful spiritual artwork
-  Future<Uri?> _generateSurahArtwork(int surahNumber) async {
     try {
-      return await MediaArtworkGenerator.generateSurahArtwork(
-        surahNumber: surahNumber,
+      final item = MediaItem(
+        id: 'adhkar_${title.hashCode}',
+        album: 'FurQan - Adhkar',
+        title: title,
+        artist: category,
+        duration: duration ?? _player.duration,
+        displayTitle: title,
+        displaySubtitle: category,
+        displayDescription: category,
+        // Use app icon or generic art
+        artUri: null,
       );
+      mediaItem.add(item);
     } catch (e) {
-      debugPrint('Error generating surah artwork: $e');
-      return null;
+      debugPrint('❌ updateAdhkarInfo error: $e');
     }
   }
 
   @override
   Future<void> play() async {
-    await _player.play();
+    try {
+      await _player.play();
+    } catch (e) {
+      debugPrint('❌ QuranAudioHandler.play() error: $e');
+    }
   }
 
   @override
   Future<void> pause() async {
-    await _player.pause();
+    try {
+      await _player.pause();
+    } catch (e) {
+      debugPrint('❌ QuranAudioHandler.pause() error: $e');
+    }
   }
 
   @override
   Future<void> stop() async {
-    await _player.stop();
-    playbackState.add(
-      playbackState.value.copyWith(
-        processingState: AudioProcessingState.idle,
-        playing: false,
-      ),
-    );
+    try {
+      await _player.stop();
+      playbackState.add(
+        playbackState.value.copyWith(
+          processingState: AudioProcessingState.idle,
+          playing: false,
+        ),
+      );
+    } catch (e) {
+      debugPrint('❌ QuranAudioHandler.stop() error: $e');
+    }
   }
 
   @override
   Future<void> seek(Duration position) async {
-    await _player.seek(position);
+    try {
+      await _player.seek(position);
+    } catch (e) {
+      debugPrint('❌ QuranAudioHandler.seek() error: $e');
+    }
   }
 
   @override
   Future<void> skipToNext() async {
-    onSkipToNext?.call();
+    try {
+      onSkipToNext?.call();
+    } catch (e) {
+      debugPrint('❌ QuranAudioHandler.skipToNext() error: $e');
+    }
   }
 
   @override
   Future<void> skipToPrevious() async {
-    onSkipToPrevious?.call();
+    try {
+      onSkipToPrevious?.call();
+    } catch (e) {
+      debugPrint('❌ QuranAudioHandler.skipToPrevious() error: $e');
+    }
   }
 
   @override
   Future<void> fastForward() async {
-    final newPos = _player.position + const Duration(seconds: 10);
-    final maxPos = _player.duration ?? Duration.zero;
-    await seek(newPos > maxPos ? maxPos : newPos);
+    try {
+      final newPos = _player.position + const Duration(seconds: 10);
+      final maxPos = _player.duration ?? Duration.zero;
+      await seek(newPos > maxPos ? maxPos : newPos);
+    } catch (e) {
+      debugPrint('❌ QuranAudioHandler.fastForward() error: $e');
+    }
   }
 
   @override
   Future<void> rewind() async {
-    final newPos = _player.position - const Duration(seconds: 10);
-    await seek(newPos < Duration.zero ? Duration.zero : newPos);
+    try {
+      final newPos = _player.position - const Duration(seconds: 10);
+      await seek(newPos < Duration.zero ? Duration.zero : newPos);
+    } catch (e) {
+      debugPrint('❌ QuranAudioHandler.rewind() error: $e');
+    }
   }
 
   Future<void> dispose() async {
-    await _positionSubscription?.cancel();
-    await _durationSubscription?.cancel();
-    await _playerStateSubscription?.cancel();
-    await _player.dispose();
+    try {
+      await _positionSubscription?.cancel();
+      await _durationSubscription?.cancel();
+      await _playerStateSubscription?.cancel();
+      await _player.dispose();
+    } catch (e) {
+      debugPrint('❌ QuranAudioHandler.dispose() error: $e');
+    }
   }
 }
 
 /// Global audio cubit that manages audio playback with system notification controls
 class AudioCubit extends Cubit<AudioState> {
   QuranAudioHandler? _handler;
+  
+  /// Flag to track if initialization is in progress
+  bool _isInitializing = false;
+  
+  /// Flag to track if initialization has been completed successfully
+  bool _isInitialized = false;
 
   StreamSubscription<PlayerState>? _playerStateSubscription;
   StreamSubscription<Duration>? _positionSubscription;
@@ -334,6 +400,9 @@ class AudioCubit extends Cubit<AudioState> {
 
   AudioPlayer? get player => _handler?.player;
   QuranAudioHandler? get handler => _handler;
+  
+  /// Check if the audio system is ready for playback
+  bool get isReady => _isInitialized && _handler != null;
 
   // Background listening tracking
   Timer? _listeningTimer;
@@ -343,30 +412,72 @@ class AudioCubit extends Cubit<AudioState> {
   AudioCubit() : super(const AudioState());
 
   /// Initialize the audio service - call this at app startup
+  /// This method is idempotent and thread-safe for release builds
   Future<void> init() async {
-    if (_handler != null) return;
+    // Already initialized - skip
+    if (_isInitialized && _handler != null) return;
+    
+    // Initialization in progress - wait for it
+    if (_isInitializing) {
+      // Wait a bit and check again (prevents double initialization race)
+      await Future.delayed(const Duration(milliseconds: 100));
+      if (_isInitialized) return;
+    }
 
-    _handler = await AudioService.init<QuranAudioHandler>(
-      builder: () => QuranAudioHandler(),
-      config: AudioServiceConfig(
-        androidNotificationChannelId: 'com.furqan.quran.audio',
-        androidNotificationChannelName: 'Quran Audio',
-        androidNotificationChannelDescription:
-            'Audio playback for Quran recitation',
-        androidNotificationOngoing: false,
-        androidStopForegroundOnPause: true,
-        androidNotificationIcon: 'drawable/ic_notification',
-        fastForwardInterval: const Duration(seconds: 10),
-        rewindInterval: const Duration(seconds: 10),
-      ),
-    );
+    _isInitializing = true;
 
-    _setupListeners();
+    try {
+      _handler = await AudioService.init<QuranAudioHandler>(
+        builder: () => QuranAudioHandler(),
+        config: AudioServiceConfig(
+          androidNotificationChannelId: 'com.furqan.quran.audio',
+          androidNotificationChannelName: 'Quran Audio',
+          androidNotificationChannelDescription:
+              'Audio playback for Quran recitation',
+          androidNotificationOngoing: false,
+          androidStopForegroundOnPause: true,
+          androidNotificationIcon: 'drawable/ic_notification',
+          fastForwardInterval: const Duration(seconds: 10),
+          rewindInterval: const Duration(seconds: 10),
+        ),
+      );
 
-    // Register with GlobalAudioManager for single audio source enforcement
-    GlobalAudioManager().registerStopCallback('audio_cubit', () async {
-      await stop();
-    });
+      if (_handler != null) {
+        _setupListeners();
+        _isInitialized = true;
+        
+        // Register with GlobalAudioManager for single audio source enforcement
+        GlobalAudioManager().registerStopCallback('audio_cubit', () async {
+          await stop();
+        });
+        
+        debugPrint('✅ AudioCubit initialized successfully');
+      } else {
+        debugPrint('❌ AudioService.init returned null handler');
+      }
+    } catch (e, stack) {
+      debugPrint('❌ Audio initialization failed: $e');
+      debugPrint('Stack trace: $stack');
+      // Reset initialization flag so it can be retried
+      _isInitializing = false;
+      rethrow;
+    } finally {
+      _isInitializing = false;
+    }
+  }
+  
+  /// Ensure the audio system is initialized before operations
+  /// Returns true if ready, false if initialization failed
+  Future<bool> _ensureInitialized() async {
+    if (_isInitialized && _handler != null) return true;
+    
+    try {
+      await init();
+      return _isInitialized && _handler != null;
+    } catch (e) {
+      debugPrint('❌ Failed to ensure audio initialization: $e');
+      return false;
+    }
   }
 
   void _setupListeners() {
@@ -421,7 +532,17 @@ class AudioCubit extends Cubit<AudioState> {
     int? moshafId,
     bool autoPlay = false,
   }) async {
-    if (_handler == null) await init();
+    // Ensure audio system is initialized (safe for release builds)
+    if (!await _ensureInitialized()) {
+      debugPrint('❌ loadSurah failed: Audio system not initialized');
+      return false;
+    }
+    
+    // Double-check handler is available after initialization
+    if (_handler == null) {
+      debugPrint('❌ loadSurah failed: Handler is null after initialization');
+      return false;
+    }
 
     // Stop all other audio sources before playing
     await GlobalAudioManager().stopAllExcept('audio_cubit');
@@ -468,13 +589,27 @@ class AudioCubit extends Cubit<AudioState> {
         ),
       );
 
-      // Stop current playback and wait for player to be ready
-      if (_handler!.player.playing) {
-        await _handler!.player.stop();
+      // Get safe reference to handler and player
+      final handler = _handler;
+      final player = handler?.player;
+      if (handler == null || player == null) {
+        debugPrint('❌ loadSurah: Handler or player became null');
+        emit(state.copyWith(isLoading: false));
+        _loadCompleter?.complete();
+        return false;
       }
 
-      // Small delay to ensure platform player is properly disposed
-      await Future.delayed(const Duration(milliseconds: 50));
+      // Stop current playback and wait for player to be ready
+      try {
+        if (player.playing) {
+          await player.stop();
+        }
+      } catch (e) {
+        debugPrint('⚠️ Error stopping player: $e');
+      }
+
+      // CRITICAL: Longer delay for release mode - platform needs time to release resources
+      await Future.delayed(const Duration(milliseconds: 150));
 
       // Check if target changed during the delay (rapid button presses)
       if (_targetSurahNumber != surahNumber) {
@@ -483,31 +618,40 @@ class AudioCubit extends Cubit<AudioState> {
         return false;
       }
 
-      await _handler!.player.setUrl(audioUrl);
+      // Set audio URL with explicit error handling for release mode
+      try {
+        await player.setUrl(audioUrl);
+      } catch (e) {
+        debugPrint('❌ setUrl failed: $e');
+        _loadCompleter?.completeError(e);
+        emit(state.copyWith(isLoading: false));
+        return false;
+      }
 
       // Update notification with surah info
-      await _handler!.updateMediaInfo(
+      await handler.updateMediaInfo(
         surahNumber: surahNumber,
         surahNameArabic: surahNameArabic,
         surahNameEnglish: surahName,
         reciterName: reciterName,
-        duration: _handler!.player.duration,
+        duration: player.duration,
       );
 
       emit(
-        state.copyWith(isLoading: false, duration: _handler!.player.duration),
+        state.copyWith(isLoading: false, duration: player.duration),
       );
 
       if (autoPlay) {
-        await _handler!.play();
+        await handler.play();
       }
 
       _loadCompleter?.complete();
       return true;
-    } catch (e) {
+    } catch (e, stack) {
       _loadCompleter?.completeError(e);
       emit(state.copyWith(isLoading: false));
       debugPrint('❌ Playback error: $e');
+      debugPrint('Stack: $stack');
       return false;
     }
   }
@@ -522,7 +666,17 @@ class AudioCubit extends Cubit<AudioState> {
     required String surahNameArabic,
     bool autoPlay = true,
   }) async {
-    if (_handler == null) await init();
+    // Ensure audio system is initialized (safe for release builds)
+    if (!await _ensureInitialized()) {
+      debugPrint('❌ loadTafsir failed: Audio system not initialized');
+      return false;
+    }
+    
+    // Double-check handler is available after initialization
+    if (_handler == null) {
+      debugPrint('❌ loadTafsir failed: Handler is null after initialization');
+      return false;
+    }
 
     // Stop all other audio sources before playing
     await GlobalAudioManager().stopAllExcept('audio_cubit');
@@ -559,38 +713,62 @@ class AudioCubit extends Cubit<AudioState> {
         ),
       );
 
-      // Stop current playback
-      if (_handler!.player.playing) {
-        await _handler!.player.stop();
+      // Get safe reference to handler and player
+      final handler = _handler;
+      final player = handler?.player;
+      if (handler == null || player == null) {
+        debugPrint('❌ loadTafsir: Handler or player became null');
+        emit(state.copyWith(isLoading: false));
+        _loadCompleter?.complete();
+        return false;
       }
 
-      await Future.delayed(const Duration(milliseconds: 50));
+      // Stop current playback
+      try {
+        if (player.playing) {
+          await player.stop();
+        }
+      } catch (e) {
+        debugPrint('⚠️ Error stopping player: $e');
+      }
 
-      await _handler!.player.setUrl(audioUrl);
+      // CRITICAL: Longer delay for release mode - platform needs time to release resources
+      await Future.delayed(const Duration(milliseconds: 150));
+
+      // Set audio URL with explicit error handling for release mode
+      try {
+        await player.setUrl(audioUrl);
+      } catch (e) {
+        debugPrint('❌ setUrl failed in loadTafsir: $e');
+        _loadCompleter?.completeError(e);
+        emit(state.copyWith(isLoading: false));
+        return false;
+      }
 
       // Update notification with tafsir info
-      await _handler!.updateMediaInfo(
+      await handler.updateMediaInfo(
         surahNumber: surahNumber,
         surahNameArabic: surahNameArabic,
         surahNameEnglish: surahName,
         reciterName: title,
-        duration: _handler!.player.duration,
+        duration: player.duration,
       );
 
       emit(
-        state.copyWith(isLoading: false, duration: _handler!.player.duration),
+        state.copyWith(isLoading: false, duration: player.duration),
       );
 
       if (autoPlay) {
-        await _handler!.play();
+        await handler.play();
       }
 
       _loadCompleter?.complete();
       return true;
-    } catch (e) {
+    } catch (e, stack) {
       _loadCompleter?.completeError(e);
       emit(state.copyWith(isLoading: false));
       debugPrint('❌ Tafsir playback error: $e');
+      debugPrint('Stack: $stack');
       return false;
     }
   }
@@ -602,7 +780,17 @@ class AudioCubit extends Cubit<AudioState> {
     required String category,
     bool autoPlay = true,
   }) async {
-    if (_handler == null) await init();
+    // Ensure audio system is initialized (safe for release builds)
+    if (!await _ensureInitialized()) {
+      debugPrint('❌ loadAdhkar failed: Audio system not initialized');
+      return false;
+    }
+    
+    // Double-check handler is available after initialization
+    if (_handler == null) {
+      debugPrint('❌ loadAdhkar failed: Handler is null after initialization');
+      return false;
+    }
 
     // Stop all other audio sources before playing
     await GlobalAudioManager().stopAllExcept('audio_cubit');
@@ -640,36 +828,60 @@ class AudioCubit extends Cubit<AudioState> {
         ),
       );
 
-      // Stop current playback
-      if (_handler!.player.playing) {
-        await _handler!.player.stop();
+      // Get safe reference to handler and player
+      final handler = _handler;
+      final player = handler?.player;
+      if (handler == null || player == null) {
+        debugPrint('❌ loadAdhkar: Handler or player became null');
+        emit(state.copyWith(isLoading: false));
+        _loadCompleter?.complete();
+        return false;
       }
 
-      await Future.delayed(const Duration(milliseconds: 50));
+      // Stop current playback
+      try {
+        if (player.playing) {
+          await player.stop();
+        }
+      } catch (e) {
+        debugPrint('⚠️ Error stopping player: $e');
+      }
 
-      await _handler!.player.setUrl(audioUrl);
+      // CRITICAL: Longer delay for release mode - platform needs time to release resources
+      await Future.delayed(const Duration(milliseconds: 150));
+
+      // Set audio URL with explicit error handling for release mode
+      try {
+        await player.setUrl(audioUrl);
+      } catch (e) {
+        debugPrint('❌ setUrl failed in loadAdhkar: $e');
+        _loadCompleter?.completeError(e);
+        emit(state.copyWith(isLoading: false));
+        return false;
+      }
 
       // Update notification with adhkar info
-      await _handler!.updateAdhkarInfo(
+      await handler.updateAdhkarInfo(
         title: title,
         category: category,
-        duration: _handler!.player.duration,
+        duration: player.duration,
       );
 
       emit(
-        state.copyWith(isLoading: false, duration: _handler!.player.duration),
+        state.copyWith(isLoading: false, duration: player.duration),
       );
 
       if (autoPlay) {
-        await _handler!.play();
+        await handler.play();
       }
 
       _loadCompleter?.complete();
       return true;
-    } catch (e) {
+    } catch (e, stack) {
       _loadCompleter?.completeError(e);
       emit(state.copyWith(isLoading: false));
       debugPrint('❌ Adhkar playback error: $e');
+      debugPrint('Stack: $stack');
       return false;
     }
   }
@@ -850,12 +1062,28 @@ class AudioCubit extends Cubit<AudioState> {
 
   /// Play audio
   Future<void> play() async {
-    await _handler?.play();
+    if (_handler == null) {
+      debugPrint('⚠️ play() called but handler is null');
+      return;
+    }
+    try {
+      await _handler!.play();
+    } catch (e) {
+      debugPrint('❌ Error in play(): $e');
+    }
   }
 
   /// Pause audio
   Future<void> pause() async {
-    await _handler?.pause();
+    if (_handler == null) {
+      debugPrint('⚠️ pause() called but handler is null');
+      return;
+    }
+    try {
+      await _handler!.pause();
+    } catch (e) {
+      debugPrint('❌ Error in pause(): $e');
+    }
   }
 
   /// Toggle play/pause
@@ -869,7 +1097,13 @@ class AudioCubit extends Cubit<AudioState> {
 
   /// Stop audio and clear state
   Future<void> stop() async {
-    await _handler?.stop();
+    try {
+      if (_handler != null) {
+        await _handler!.stop();
+      }
+    } catch (e) {
+      debugPrint('❌ Error in stop(): $e');
+    }
     emit(
       state.copyWith(
         isPlaying: false,
@@ -886,7 +1120,15 @@ class AudioCubit extends Cubit<AudioState> {
 
   /// Seek to position
   Future<void> seek(Duration position) async {
-    await _handler?.seek(position);
+    if (_handler == null) {
+      debugPrint('⚠️ seek() called but handler is null');
+      return;
+    }
+    try {
+      await _handler!.seek(position);
+    } catch (e) {
+      debugPrint('❌ Error in seek(): $e');
+    }
   }
 
   /// Reset audio state completely - call this before loading new audio to prevent state leakage

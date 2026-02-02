@@ -174,7 +174,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
               _isLoading = false;
             });
           }
-          await _checkIfDefault();
+          await _checkIfDefault(); 
         }
       }
     } catch (e) {

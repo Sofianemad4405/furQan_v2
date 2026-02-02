@@ -54,11 +54,16 @@ Future<void> main() async {
   }
 
   // Initialize audio cubit (Singleton) before running app
+  // This is critical for release builds - we use a more robust initialization
   final audioCubit = sl<AudioCubit>();
   try {
     await audioCubit.init();
-  } catch (e) {
+    log('✅ Audio Cubit initialized successfully');
+  } catch (e, stack) {
+    // Don't crash the app if audio init fails - it can retry later
     log('❌ Audio Cubit initialization failed: $e');
+    log('Stack trace: $stack');
+    // Audio will try to reinitialize when first used
   }
 
   // Automatic storage cleanup - runs in background
@@ -100,7 +105,7 @@ Future<void> main() async {
           BlocProvider(create: (context) => sl<UserProgressCubit>()..load()),
         ],
         child: const HadithDatabaseInitializer(
-          child: Furqan(isLoggedIn: false),
+          child: Furqan(),
         ),
       ),
     ),
