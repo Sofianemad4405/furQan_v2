@@ -55,6 +55,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
   bool _surahCompleted = false;
   final Set<int> _visitedPages = {};
   int _lastPageViewIndex = 0;
+  bool _hasNavigated = false; // Track if user has actually navigated between pages
   // Cache for pages data to access it during callbacks
   List<List<MushafTextAyah>>? _cachedPages;
   bool _cachedIsLandscape = false;
@@ -64,7 +65,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
   void initState() {
     super.initState();
     _userProgressCubit = context.read<UserProgressCubit>();
-    _visitedPages.add(0);
+    // Don't add page 0 here - pages are tracked when user navigates
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final surahNumber = widget.initialSurahNumber ?? 1;
       startReadingSession(surahNumber: surahNumber, mode: ReadingMode.page);
@@ -360,6 +361,19 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
               controller: _pageController,
               itemCount: itemCount,
               onPageChanged: (index) {
+                // Mark that user has actually navigated
+                _hasNavigated = true;
+                
+                // Mark the PREVIOUS page as visited (the page user just finished reading)
+                final prevActualPageIndex = isLandscape ? _lastPageViewIndex * 2 : _lastPageViewIndex;
+                _visitedPages.add(prevActualPageIndex);
+                if (isLandscape) {
+                  final prevSecondPage = prevActualPageIndex + 1;
+                  if (prevSecondPage < allPages.length) {
+                    _visitedPages.add(prevSecondPage);
+                  }
+                }
+                
                 // Mark verses from the PREVIOUS page as read
                 _processReadAyahs(allPages, _lastPageViewIndex, isLandscape);
                 _lastPageViewIndex = index;
@@ -368,18 +382,38 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
 
                 context.read<MushafTextCubit>().setCurrentPage(actualPageIndex);
                 reportPageChange(actualPageIndex);
-                _visitedPages.add(actualPageIndex);
-                if (isLandscape) _visitedPages.add(actualPageIndex + 1);
 
-                // Check completion logic - only complete if ALL pages have been visited
+                // Check completion logic - only complete if:
+                // 1. User is on the last page
+                // 2. User has navigated (not just opened directly to last page)
+                // 3. ALL pages have been visited (check each page index)
                 final isLastView = index == itemCount - 1;
-                final allPagesVisited = _visitedPages.length >= allPages.length;
-                if (isLastView && allPagesVisited && !_surahCompleted) {
-                  _surahCompleted = true;
-                  context.read<UserProgressCubit>().finishSurah(
-                    surahId: surah.surahNumber,
-                  );
-                  context.read<HomeCubit>().loadHome();
+                if (isLastView && _hasNavigated && !_surahCompleted) {
+                  // Add current (last) page to visited
+                  _visitedPages.add(actualPageIndex);
+                  if (isLandscape) {
+                    final secondPage = actualPageIndex + 1;
+                    if (secondPage < allPages.length) {
+                      _visitedPages.add(secondPage);
+                    }
+                  }
+                  
+                  // Check if ALL pages (0 to allPages.length-1) have been visited
+                  bool allPagesVisited = true;
+                  for (int i = 0; i < allPages.length; i++) {
+                    if (!_visitedPages.contains(i)) {
+                      allPagesVisited = false;
+                      break;
+                    }
+                  }
+                  
+                  if (allPagesVisited) {
+                    _surahCompleted = true;
+                    context.read<UserProgressCubit>().finishSurah(
+                      surahId: surah.surahNumber,
+                    );
+                    context.read<HomeCubit>().loadHome();
+                  }
                 }
               },
               itemBuilder: (context, index) {

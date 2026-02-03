@@ -50,6 +50,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
 
   int _sessionAyahs = 0;
   bool _surahCompleted = false;
+  bool _hasNavigatedVerses = false; // Track if user has navigated between verses
   StreamSubscription<PlayerState>? _playerStateSubscription;
 
   @override
@@ -155,6 +156,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
 
       _sessionAyahs = 0;
       _surahCompleted = false;
+      _hasNavigatedVerses = false;
       _readVerseIndices.clear();
     });
     // Stop and reset audio player
@@ -198,13 +200,20 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
         lettersCount: lettersCount,
       );
 
+      // Mark that user has navigated between verses (if they've read more than one)
+      if (_readVerseIndices.length > 1) {
+        _hasNavigatedVerses = true;
+      }
+
       // Check if user completed the entire surah
+      // Requirements:
+      // 1. User is on the last verse
+      // 2. User has actually navigated through verses (not just opened the last verse)
+      // 3. User has read ALL verses in the surah
       final isLastVerse = verseIndex == surah.verses.length - 1;
       final allVersesRead = _readVerseIndices.length >= surah.verses.length;
 
-      // Only mark surah as completed when ALL verses have been read
-      // not just when the user reaches the last verse
-      if (isLastVerse && allVersesRead && !_surahCompleted) {
+      if (isLastVerse && _hasNavigatedVerses && allVersesRead && !_surahCompleted) {
         _surahCompleted = true;
         // Report surah completion - updates BOTH tables
         userProgressCubit.finishSurah(surahId: _currentSurahIndex);

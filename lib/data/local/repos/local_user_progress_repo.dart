@@ -174,18 +174,14 @@ class LocalUserProgressRepository implements UserProgressRepository {
       currentAyahs[surahId] = surahAyahs;
     }
 
-    // Add surah to read list if not already there (partial interaction)
-    final currentSurahs = List<int>.from(progress.surahsReadIds);
-    if (!currentSurahs.contains(p.surahId)) {
-      currentSurahs.add(p.surahId);
-    }
+    // DO NOT add surah to surahsReadIds here - that should ONLY happen
+    // when user completes the entire surah via finishSurah()
 
     await _userProgressDao.updateProgress(
       _userId,
       UserProgressTableCompanion(
         ayahsRead: Value(currentAyahs),
         totalAyahsRead: Value(progress.totalAyahsRead + 1),
-        surahsReadIds: Value(currentSurahs),
         updatedAt: Value(DateTime.now()),
       ),
     );
@@ -199,16 +195,13 @@ class LocalUserProgressRepository implements UserProgressRepository {
       currentDailyAyahs[surahId] = dailySurahAyahs;
     }
 
-    final currentDailySurahs = List<int>.from(daily.surahsReadIds);
-    if (!currentDailySurahs.contains(p.surahId)) {
-      currentDailySurahs.add(p.surahId);
-    }
+    // DO NOT add surah to surahsReadIds here - that should ONLY happen
+    // when user completes the entire surah via finishSurah()
 
     await _dailyProgressDao.updateTodayProgress(
       _userId,
       UserDailyProgressTableCompanion(
         ayahsRead: Value(currentDailyAyahs),
-        surahsReadIds: Value(currentDailySurahs),
         updatedAt: Value(DateTime.now()),
       ),
     );
