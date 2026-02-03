@@ -6,15 +6,18 @@ import 'package:furqan/features/home/data/models/daily_challenge_view.dart';
 import 'package:furqan/features/home/data/models/user_daily_progress.dart';
 import 'package:furqan/features/home/data/repo/home_repo_abstract.dart';
 import '../databases/app_data_base.dart';
+import '../databases/daos/user_progress_dao.dart';
 import '../databases/daos/user_daily_progress_dao.dart';
 import '../databases/daos/user_daily_challenges_dao.dart';
 
 class LocalHomeRepository implements HomeRepository {
+  final UserProgressDao _userProgressDao;
   final UserDailyProgressDao _dailyProgressDao;
   final UserDailyChallengesDao _challengesDao;
   final String _userId;
 
   LocalHomeRepository(
+    this._userProgressDao,
     this._dailyProgressDao,
     this._challengesDao,
     this._userId,
@@ -71,6 +74,42 @@ class LocalHomeRepository implements HomeRepository {
   }) async {
     log('🟡 LocalHomeRepo.applyUserActivity called for $activityType');
     // Activities are primarily handled in LocalUserProgressRepository now.
+  }
+
+  @override
+  Future<void> markChallengeCompleted({
+    required int challengeId,
+    required int reward,
+  }) async {
+    try {
+      // 1. Update user_progress table - increment challengesCompleted
+      final progress = await _userProgressDao.getOrCreateProgress(_userId);
+      await _userProgressDao.updateProgress(
+        _userId,
+        UserProgressTableCompanion(
+          challengesCompleted: Value(progress.challengesCompleted + 1),
+        ),
+      );
+
+      // 2. Update user_daily_progress table - increment dailyChallengesCompleted
+      final daily = await _dailyProgressDao.getOrCreateTodayProgress(_userId);
+      final completedChallenges = List<int>.from(daily.completedChallengesIds);
+      if (!completedChallenges.contains(challengeId)) {
+        completedChallenges.add(challengeId);
+      }
+
+      await _dailyProgressDao.updateTodayProgress(
+        _userId,
+        UserDailyProgressTableCompanion(
+          dailyChallengesCompleted: Value(daily.dailyChallengesCompleted + 1),
+          completedChallengesIds: Value(completedChallenges),
+        ),
+      );
+
+      log('✅ Challenge $challengeId marked as completed. Reward: $reward');
+    } catch (e) {
+      log('🔴 Error marking challenge as completed: $e');
+    }
   }
 
   Future<void> _ensureTodayChallenges() async {

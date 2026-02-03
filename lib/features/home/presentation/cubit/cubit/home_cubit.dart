@@ -90,10 +90,16 @@ class HomeCubit extends Cubit<HomeState> {
         (c) => c.meta.id == challengeId,
       );
       final currentProgress = challenge.progress.progress;
+      final target = challenge.progress.target;
 
       if (newProgress <= currentProgress) return;
 
-      // 2. Optimistic update
+      // 2. Check if challenge is being completed (transition from incomplete to complete)
+      final wasCompleted = currentProgress >= target;
+      final isNowCompleted = newProgress >= target;
+      final justCompleted = !wasCompleted && isNowCompleted;
+
+      // 3. Optimistic update
       final updatedChallenges = state.dailyChallenges.map((c) {
         if (c.meta.id == challengeId) {
           return DailyChallengeView(
@@ -110,12 +116,20 @@ class HomeCubit extends Cubit<HomeState> {
 
       emit(state.copyWith(dailyChallenges: updatedChallenges));
 
-      // 3. Update the challenge directly in the repository
-      // Challenges are now independent - progress is only updated from this page
+      // 4. Update the challenge progress in the database
       await _repo.updateDailyChallengeProgress(
         challengeId: challengeId,
         newProgress: newProgress,
       );
+
+      // 5. If challenge just completed, track it in user progress
+      if (justCompleted) {
+        await _repo.markChallengeCompleted(
+          challengeId: challengeId,
+          reward: challenge.meta.reward,
+        );
+        log('🎉 Challenge $challengeId completed!');
+      }
     } catch (e) {
       log('🔴 Error updating challenge progress: $e');
       // If error, refresh data

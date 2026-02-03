@@ -6,6 +6,7 @@ class DailyChallengeMeta {
   final String descriptionAr;
   final String icon;
   final int target;
+  final int reward;
 
   const DailyChallengeMeta({
     required this.id,
@@ -15,6 +16,7 @@ class DailyChallengeMeta {
     required this.descriptionAr,
     required this.icon,
     required this.target,
+    this.reward = 0,
   });
 
   /// Get title based on locale
@@ -42,6 +44,7 @@ class DailyChallengeMeta {
       descriptionAr: json['description_ar'] ?? '',
       icon: json['icon'] ?? '📖',
       target: json['target'] ?? 0,
+      reward: json['reward'] ?? 0,
     );
   }
 
@@ -54,6 +57,7 @@ class DailyChallengeMeta {
       'description_ar': descriptionAr,
       'icon': icon,
       'target': target,
+      'reward': reward,
     };
   }
 }
