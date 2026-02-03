@@ -18,6 +18,8 @@ import 'package:furqan/core/user_progress/presentation/cubit/user_progress_state
 import 'package:furqan/features/tafsir/presentation/entities/tafsir_provider_entity.dart';
 import 'package:furqan/features/reading/data/repos/reading_repo.dart';
 import 'package:furqan/core/widgets/offline_action_dialog.dart';
+import 'package:furqan/features/reading/domain/entities/surah_meta.dart';
+import 'package:furqan/features/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
 import 'package:gap/gap.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:just_audio/just_audio.dart';
@@ -52,6 +54,7 @@ class _AyahCardState extends State<AyahCard> {
   int reciterId = 1;
   bool hasChangedReciter = false;
   String? _transliteration;
+  SurahMeta? _surahMeta;
 
   // Download state
   bool _isDownloading = false;
@@ -67,6 +70,7 @@ class _AyahCardState extends State<AyahCard> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkIfAudioCached();
       _fetchTransliteration();
+      _loadSurahMeta();
     });
   }
 
@@ -200,6 +204,20 @@ class _AyahCardState extends State<AyahCard> {
     }
   }
 
+  Future<void> _loadSurahMeta() async {
+    try {
+      final getAllSurahMetaUseCase = sl<GetAllSurahMetaUseCase>();
+      final surahs = await getAllSurahMetaUseCase();
+      if (mounted && widget.surahIndex > 0 && widget.surahIndex <= surahs.length) {
+        setState(() {
+          _surahMeta = surahs[widget.surahIndex - 1];
+        });
+      }
+    } catch (e) {
+      log('Error loading surah meta: $e');
+    }
+  }
+
   /// Show share bottom sheet with beautifully designed verse card
   void _showShareSheet(BuildContext context, dynamic surah, dynamic verse) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -257,6 +275,7 @@ class _AyahCardState extends State<AyahCard> {
                     repaintBoundaryKey: _shareCardKey,
                     isArabic: context.locale.languageCode == 'ar',
                     isDarkMode: isDark,
+                    surahNameArabic: _surahMeta?.titleAr,
                   ),
                 ),
                 const SizedBox(height: 24),

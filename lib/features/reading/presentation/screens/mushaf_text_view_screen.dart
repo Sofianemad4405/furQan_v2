@@ -60,6 +60,10 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
   List<List<MushafTextAyah>>? _cachedPages;
   bool _cachedIsLandscape = false;
   late final UserProgressCubit _userProgressCubit;
+  
+  // Scale gesture tracking
+  double _lastScale = 1.0;
+  bool _isScaling = false;
 
   @override
   void initState() {
@@ -355,9 +359,39 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
     return Column(
       children: [
         Expanded(
-          child: Directionality(
-            textDirection: ui.TextDirection.rtl,
-            child: PageView.builder(
+          child: GestureDetector(
+            onScaleStart: (details) {
+              _isScaling = true;
+              _lastScale = 1.0;
+            },
+            onScaleUpdate: (details) {
+              if (!_isScaling) return;
+              _lastScale = details.scale;
+            },
+            onScaleEnd: (details) {
+              if (!_isScaling) return;
+              _isScaling = false;
+              
+              // Apply font size change based on accumulated scale
+              if (_lastScale > 1.15) {
+                // Significant zoom in - increase font
+                final steps = ((_lastScale - 1.0) * 5).round().clamp(1, 3);
+                for (int i = 0; i < steps; i++) {
+                  context.read<MushafTextCubit>().increaseFontSize();
+                }
+              } else if (_lastScale < 0.85) {
+                // Significant zoom out - decrease font
+                final steps = ((1.0 - _lastScale) * 5).round().clamp(1, 3);
+                for (int i = 0; i < steps; i++) {
+                  context.read<MushafTextCubit>().decreaseFontSize();
+                }
+              }
+              
+              _lastScale = 1.0;
+            },
+            child: Directionality(
+              textDirection: ui.TextDirection.rtl,
+              child: PageView.builder(
               controller: _pageController,
               itemCount: itemCount,
               onPageChanged: (index) {
@@ -490,6 +524,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
               },
             ),
           ),
+        ),
         ),
         _PageIndicator(
           currentPage: state.currentPage,
@@ -966,68 +1001,44 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
             label: Text('mushaf_share'.tr(), style: menuTextStyle),
           ),
         ],
-        // More menu with Copy, Transliteration, Select All
-        PopupMenuButton<String>(
-          icon: const Icon(
-            Icons.more_horiz_rounded,
-            color: Color(0xFF059669),
-            size: 20,
-          ),
-          tooltip: 'mushaf_more'.tr(),
-          color: widget.isDark ? const Color(0xFF1A1A2E) : Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          onSelected: (value) {
-            switch (value) {
-              case 'copy':
-                selectableRegionState.copySelection(SelectionChangedCause.toolbar);
-                selectableRegionState.hideToolbar();
-                break;
-              case 'transliteration':
-                if (selectedAyah != null) {
-                  selectableRegionState.hideToolbar();
-                  _showTransliterationSheet(selectedAyah, widget.isDark);
-                }
-                break;
-              case 'select_all':
-                selectableRegionState.selectAll(SelectionChangedCause.toolbar);
-                break;
-            }
+        // Copy button
+        TextButton.icon(
+          onPressed: () {
+            selectableRegionState.copySelection(SelectionChangedCause.toolbar);
+            selectableRegionState.hideToolbar();
           },
-          itemBuilder: (context) => [
-            PopupMenuItem<String>(
-              value: 'copy',
-              child: Row(
-                children: [
-                  const Icon(Icons.copy_rounded, color: Color(0xFF059669), size: 18),
-                  const SizedBox(width: 12),
-                  Text('mushaf_copy'.tr(), style: menuTextStyle),
-                ],
-              ),
+          icon: const Icon(
+            Icons.copy_rounded,
+            color: Color(0xFF059669),
+            size: 18,
+          ),
+          label: Text('mushaf_copy'.tr(), style: menuTextStyle),
+        ),
+        // Transliteration (only for single ayah)
+        if (!spansMultipleAyahs && selectedAyah != null)
+          TextButton.icon(
+            onPressed: () {
+              selectableRegionState.hideToolbar();
+              _showTransliterationSheet(selectedAyah, widget.isDark);
+            },
+            icon: const Icon(
+              Icons.abc_rounded,
+              color: Color(0xFF059669),
+              size: 18,
             ),
-            if (!spansMultipleAyahs && selectedAyah != null)
-              PopupMenuItem<String>(
-                value: 'transliteration',
-                child: Row(
-                  children: [
-                    const Icon(Icons.abc_rounded, color: Color(0xFF059669), size: 18),
-                    const SizedBox(width: 12),
-                    Text('reading_transliteration'.tr(), style: menuTextStyle),
-                  ],
-                ),
-              ),
-            PopupMenuItem<String>(
-              value: 'select_all',
-              child: Row(
-                children: [
-                  const Icon(Icons.select_all_rounded, color: Color(0xFF059669), size: 18),
-                  const SizedBox(width: 12),
-                  Text('common_select_all'.tr(), style: menuTextStyle),
-                ],
-              ),
-            ),
-          ],
+            label: Text('reading_transliteration'.tr(), style: menuTextStyle),
+          ),
+        // Select All
+        TextButton.icon(
+          onPressed: () {
+            selectableRegionState.selectAll(SelectionChangedCause.toolbar);
+          },
+          icon: const Icon(
+            Icons.select_all_rounded,
+            color: Color(0xFF059669),
+            size: 18,
+          ),
+          label: Text('mushaf_select_all'.tr(), style: menuTextStyle),
         ),
       ],
     );
@@ -1426,7 +1437,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
                       ),
                       surah: Surah(
                         index: ayah.surahNumber.toString().padLeft(3, '0'),
-                        name: ayah.surahNameArabic,
+                        name: ayah.surahNameEnglish,
                         verses: [],
                         count: 0,
                       ),
@@ -1435,6 +1446,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
                       isBasmala: false,
                       isArabic: isArabic,
                       isDarkMode: isDark,
+                      surahNameArabic: ayah.surahNameArabic,
                     ),
                   ),
                   const SizedBox(height: 16),

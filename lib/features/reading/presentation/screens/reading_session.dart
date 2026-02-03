@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_cubit.dart';
@@ -56,6 +57,11 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
   @override
   void initState() {
     super.initState();
+    
+    // Stop any playing audio from AudioCubit (listening/tafsir) before starting reading session
+    final audioCubit = sl<AudioCubit>();
+    audioCubit.stop();
+    
     _player = AudioPlayer();
     _currentSurahIndex = widget.surahIndex;
     _pageController = PageController(initialPage: widget.initialAyahIndex ?? 0);

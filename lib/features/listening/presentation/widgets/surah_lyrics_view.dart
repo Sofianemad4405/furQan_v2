@@ -322,51 +322,31 @@ class _SurahLyricsViewState extends State<SurahLyricsView> {
           label: Text('mushaf_share'.tr(), style: menuTextStyle),
         ),
         
-        // More options
-        PopupMenuButton<String>(
-          icon: const Icon(
-            Icons.more_horiz_rounded,
-            color: Color(0xFF059669),
-            size: 20,
-          ),
-          tooltip: 'mushaf_more'.tr(),
-          color: isDark ? const Color(0xFF1A1A2E) : Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          onSelected: (value) {
-            switch (value) {
-              case 'copy':
-                state.copySelection(SelectionChangedCause.toolbar);
-                state.hideToolbar();
-                break;
-              case 'select_all':
-                state.selectAll(SelectionChangedCause.toolbar);
-                break;
-            }
+        // Copy
+        TextButton.icon(
+          onPressed: () {
+            state.copySelection(SelectionChangedCause.toolbar);
+            state.hideToolbar();
           },
-          itemBuilder: (context) => [
-            PopupMenuItem<String>(
-              value: 'copy',
-              child: Row(
-                children: [
-                  const Icon(Icons.copy_rounded, size: 18, color: Color(0xFF059669)),
-                  const SizedBox(width: 8),
-                  Text('mushaf_copy'.tr(), style: menuTextStyle),
-                ],
-              ),
-            ),
-            PopupMenuItem<String>(
-              value: 'select_all',
-              child: Row(
-                children: [
-                  const Icon(Icons.select_all_rounded, size: 18, color: Color(0xFF059669)),
-                  const SizedBox(width: 8),
-                  Text('mushaf_select_all'.tr(), style: menuTextStyle),
-                ],
-              ),
-            ),
-          ],
+          icon: const Icon(
+            Icons.copy_rounded,
+            color: Color(0xFF059669),
+            size: 18,
+          ),
+          label: Text('mushaf_copy'.tr(), style: menuTextStyle),
+        ),
+        
+        // Select All
+        TextButton.icon(
+          onPressed: () {
+            state.selectAll(SelectionChangedCause.toolbar);
+          },
+          icon: const Icon(
+            Icons.select_all_rounded,
+            color: Color(0xFF059669),
+            size: 18,
+          ),
+          label: Text('mushaf_select_all'.tr(), style: menuTextStyle),
         ),
       ],
     );

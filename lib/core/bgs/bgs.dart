@@ -96,7 +96,7 @@ class _AnimatedBackgroundState extends State<AnimatedBackground>
             animation: _patternController,
             builder: (context, child) {
               return Opacity(
-                opacity: 0.04,
+                opacity: 0.15,
                 child: Transform.rotate(
                   angle: _animationsEnabled
                       ? _patternController.value * 2 * math.pi * 0.02
@@ -121,8 +121,8 @@ class _AnimatedBackgroundState extends State<AnimatedBackground>
 
   Widget _buildCornerDecorations(bool isDark) {
     final color = isDark
-        ? const Color(0xFF10B981).withValues(alpha: 0.08)
-        : const Color(0xFF047857).withValues(alpha: 0.06);
+        ? const Color(0xFF10B981).withValues(alpha: 0.25)
+        : const Color(0xFF047857).withValues(alpha: 0.20);
 
     return Stack(
       children: [
@@ -184,8 +184,8 @@ class _AnimatedBackgroundState extends State<AnimatedBackground>
             Icons.star,
             size: 8,
             color: isDark
-                ? const Color(0xFFD4AF37).withValues(alpha: 0.15)
-                : const Color(0xFFD4AF37).withValues(alpha: 0.1),
+                ? const Color(0xFFD4AF37).withValues(alpha: 0.35)
+                : const Color(0xFFD4AF37).withValues(alpha: 0.25),
           ),
         ),
         // Bottom-left small star
@@ -196,8 +196,8 @@ class _AnimatedBackgroundState extends State<AnimatedBackground>
             Icons.star,
             size: 6,
             color: isDark
-                ? const Color(0xFFD4AF37).withValues(alpha: 0.12)
-                : const Color(0xFFD4AF37).withValues(alpha: 0.08),
+                ? const Color(0xFFD4AF37).withValues(alpha: 0.30)
+                : const Color(0xFFD4AF37).withValues(alpha: 0.20),
           ),
         ),
       ],
@@ -409,7 +409,7 @@ class _StarPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
 }
 
-// --- Light Mode: Floating Particles ---
+// --- Light Mode: Floating Islamic Shapes ---
 class _FloatingParticles extends StatefulWidget {
   const _FloatingParticles({super.key, required this.animate});
   final bool animate;
@@ -421,14 +421,18 @@ class _FloatingParticles extends StatefulWidget {
 class _FloatingParticlesState extends State<_FloatingParticles>
     with SingleTickerProviderStateMixin {
   AnimationController? _controller;
-  final List<_Particle> _particles = [];
+  final List<_IslamicShape> _shapes = [];
   final math.Random _rng = math.Random();
 
   @override
   void initState() {
     super.initState();
-    for (int i = 0; i < 25; i++) {
-      _particles.add(_generateParticle());
+    // Mix of crescents and stars
+    for (int i = 0; i < 12; i++) {
+      _shapes.add(_generateShape(ShapeType.crescent));
+    }
+    for (int i = 0; i < 8; i++) {
+      _shapes.add(_generateShape(ShapeType.star));
     }
 
     if (widget.animate) {
@@ -438,11 +442,11 @@ class _FloatingParticlesState extends State<_FloatingParticles>
 
   void _startAnimation() {
     _controller =
-        AnimationController(vsync: this, duration: const Duration(seconds: 20))
+        AnimationController(vsync: this, duration: const Duration(seconds: 30))
           ..addListener(() {
             setState(() {
-              for (var p in _particles) {
-                p.update();
+              for (var shape in _shapes) {
+                shape.update();
               }
             });
           })
@@ -463,14 +467,17 @@ class _FloatingParticlesState extends State<_FloatingParticles>
     }
   }
 
-  _Particle _generateParticle() {
-    return _Particle(
+  _IslamicShape _generateShape(ShapeType type) {
+    return _IslamicShape(
       x: _rng.nextDouble(),
-      y: 1.1, // Start below screen
-      speed: 0.001 + _rng.nextDouble() * 0.002,
-      size: 2.0 + _rng.nextDouble() * 6.0,
-      opacity: 0.1 + _rng.nextDouble() * 0.3,
+      y: 1.1 + _rng.nextDouble() * 0.3, // Start below screen
+      speed: 0.0008 + _rng.nextDouble() * 0.0015,
+      size: 8.0 + _rng.nextDouble() * 12.0,
+      opacity: 0.15 + _rng.nextDouble() * 0.25,
       wobbleOffset: _rng.nextDouble() * 100,
+      rotation: _rng.nextDouble() * math.pi * 2,
+      rotationSpeed: (_rng.nextDouble() - 0.5) * 0.02,
+      type: type,
     );
   }
 
@@ -487,57 +494,132 @@ class _FloatingParticlesState extends State<_FloatingParticles>
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          // Sky 50 to White (Matches React's bg-slate-50)
           colors: [Color(0xFFF8FAFC), Color(0xFFF1F5F9), Colors.white],
         ),
       ),
       child: widget.animate
           ? CustomPaint(
-              painter: _ParticlePainter(_particles),
+              painter: _IslamicShapePainter(_shapes),
               child: Container(),
             )
-          : Container(), // No particles when animation is disabled
+          : Container(),
     );
   }
 }
 
-class _Particle {
-  double x, y, speed, size, opacity, wobbleOffset;
-  _Particle({
+enum ShapeType { crescent, star }
+
+class _IslamicShape {
+  double x, y, speed, size, opacity, wobbleOffset, rotation, rotationSpeed;
+  ShapeType type;
+  
+  _IslamicShape({
     required this.x,
     required this.y,
     required this.speed,
     required this.size,
     required this.opacity,
     required this.wobbleOffset,
+    required this.rotation,
+    required this.rotationSpeed,
+    required this.type,
   });
 
   void update() {
     y -= speed; // Float up
-    x += math.sin(y * 10 + wobbleOffset) * 0.001; // Gentle sway
-    if (y < -0.1) {
-      y = 1.1;
+    x += math.sin(y * 8 + wobbleOffset) * 0.0008; // Gentle sway
+    rotation += rotationSpeed; // Gentle rotation
+    
+    // Reset when goes off top
+    if (y < -0.15) {
+      y = 1.15;
       x = math.Random().nextDouble();
     }
   }
 }
 
-class _ParticlePainter extends CustomPainter {
-  final List<_Particle> particles;
-  _ParticlePainter(this.particles);
+class _IslamicShapePainter extends CustomPainter {
+  final List<_IslamicShape> shapes;
+  _IslamicShapePainter(this.shapes);
 
   @override
   void paint(Canvas canvas, Size size) {
-    for (var p in particles) {
+    for (var shape in shapes) {
+      final cx = shape.x * size.width;
+      final cy = shape.y * size.height;
+      
+      canvas.save();
+      canvas.translate(cx, cy);
+      canvas.rotate(shape.rotation);
+      
+      // Golden color for Islamic theme
       final paint = Paint()
-        ..color = Colors.lightBlueAccent.withValues(alpha: p.opacity)
+        ..color = const Color(0xFFD4AF37).withValues(alpha: shape.opacity)
         ..style = PaintingStyle.fill;
-      canvas.drawCircle(
-        Offset(p.x * size.width, p.y * size.height),
-        p.size,
-        paint,
-      );
+
+      final strokePaint = Paint()
+        ..color = const Color(0xFFB8962D).withValues(alpha: shape.opacity * 0.8)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0;
+
+      if (shape.type == ShapeType.crescent) {
+        _drawCrescent(canvas, shape.size, paint, strokePaint);
+      } else {
+        _drawStar(canvas, shape.size, paint, strokePaint);
+      }
+      
+      canvas.restore();
     }
+  }
+
+  void _drawCrescent(Canvas canvas, double size, Paint fillPaint, Paint strokePaint) {
+    final path = Path();
+    final outerRadius = size;
+    final innerRadius = size * 0.7;
+    final offset = size * 0.25;
+
+    // Outer arc (right side)
+    path.addArc(
+      Rect.fromCircle(center: Offset.zero, radius: outerRadius),
+      -math.pi / 2,
+      math.pi,
+    );
+
+    // Inner arc (cut out - left side, offset)
+    path.arcTo(
+      Rect.fromCircle(center: Offset(offset, 0), radius: innerRadius),
+      math.pi / 2,
+      -math.pi,
+      false,
+    );
+
+    path.close();
+    canvas.drawPath(path, fillPaint);
+    canvas.drawPath(path, strokePaint);
+  }
+
+  void _drawStar(Canvas canvas, double size, Paint fillPaint, Paint strokePaint) {
+    final path = Path();
+    final points = 5;
+    final outerRadius = size;
+    final innerRadius = size * 0.4;
+
+    for (int i = 0; i < points * 2; i++) {
+      final angle = (i * math.pi / points) - math.pi / 2;
+      final radius = i.isEven ? outerRadius : innerRadius;
+      final x = radius * math.cos(angle);
+      final y = radius * math.sin(angle);
+
+      if (i == 0) {
+        path.moveTo(x, y);
+      } else {
+        path.lineTo(x, y);
+      }
+    }
+    path.close();
+
+    canvas.drawPath(path, fillPaint);
+    canvas.drawPath(path, strokePaint);
   }
 
   @override
