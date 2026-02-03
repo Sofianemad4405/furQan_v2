@@ -34,47 +34,53 @@ class GlobalAudioManager {
   }
 
   /// Stop all audio players except the one with the given ID
-  Future<void> stopAllExcept(String exceptId) async {
+  /// This is FIRE-AND-FORGET - does not block the calling thread
+  void stopAllExcept(String exceptId) {
     // Stop all registered AudioPlayers except the one with exceptId
-    for (final entry in _players.entries) {
-      if (entry.key != exceptId) {
-        try {
-          await entry.value.stop();
-        } catch (e) {
-          // Ignore errors when stopping
+    // Use Future.microtask to avoid blocking
+    Future.microtask(() async {
+      for (final entry in _players.entries) {
+        if (entry.key != exceptId) {
+          try {
+            await entry.value.stop();
+          } catch (e) {
+            // Ignore errors when stopping
+          }
         }
       }
-    }
 
-    // Call all stop callbacks except the one with exceptId
-    for (final entry in _stopCallbacks.entries) {
-      if (entry.key != exceptId) {
-        try {
-          await entry.value();
-        } catch (e) {
-          // Ignore errors when stopping
+      // Call all stop callbacks except the one with exceptId
+      for (final entry in _stopCallbacks.entries) {
+        if (entry.key != exceptId) {
+          try {
+            await entry.value();
+          } catch (e) {
+            // Ignore errors when stopping
+          }
         }
       }
-    }
+    });
   }
 
-  /// Stop all audio players
-  Future<void> stopAll() async {
-    for (final player in _players.values) {
-      try {
-        await player.stop();
-      } catch (e) {
-        // Ignore errors when stopping
+  /// Stop all audio players - FIRE-AND-FORGET
+  void stopAll() {
+    Future.microtask(() async {
+      for (final player in _players.values) {
+        try {
+          await player.stop();
+        } catch (e) {
+          // Ignore errors when stopping
+        }
       }
-    }
 
-    for (final callback in _stopCallbacks.values) {
-      try {
-        await callback();
-      } catch (e) {
-        // Ignore errors when stopping
+      for (final callback in _stopCallbacks.values) {
+        try {
+          await callback();
+        } catch (e) {
+          // Ignore errors when stopping
+        }
       }
-    }
+    });
   }
 
   /// Check if any audio is currently playing

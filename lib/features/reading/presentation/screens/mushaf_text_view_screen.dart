@@ -371,9 +371,10 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
                 _visitedPages.add(actualPageIndex);
                 if (isLandscape) _visitedPages.add(actualPageIndex + 1);
 
-                // Check completion logic
+                // Check completion logic - only complete if ALL pages have been visited
                 final isLastView = index == itemCount - 1;
-                if (isLastView && !_surahCompleted) {
+                final allPagesVisited = _visitedPages.length >= allPages.length;
+                if (isLastView && allPagesVisited && !_surahCompleted) {
                   _surahCompleted = true;
                   context.read<UserProgressCubit>().finishSurah(
                     surahId: surah.surahNumber,
@@ -892,33 +893,8 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
       // ignore: deprecated_member_use
       anchors: selectableRegionState.contextMenuAnchors,
       children: [
-        // Copy button
-        TextButton.icon(
-          onPressed: () {
-            selectableRegionState.copySelection(SelectionChangedCause.toolbar);
-            selectableRegionState.hideToolbar();
-          },
-          icon: const Icon(
-            Icons.copy_rounded,
-            color: Color(0xFF059669),
-            size: 18,
-          ),
-          label: Text('mushaf_copy'.tr(), style: menuTextStyle),
-        ),
-        // Share/Translation buttons (only if single ayah selected)
+        // Primary actions: Translation, Tafsir, Share (only if single ayah selected)
         if (!spansMultipleAyahs && selectedAyah != null) ...[
-          TextButton.icon(
-            onPressed: () {
-              selectableRegionState.hideToolbar();
-              _showShareSheet(selectedAyah, widget.isDark);
-            },
-            icon: const Icon(
-              Icons.share_rounded,
-              color: Color(0xFF059669),
-              size: 18,
-            ),
-            label: Text('mushaf_share'.tr(), style: menuTextStyle),
-          ),
           TextButton.icon(
             onPressed: () {
               selectableRegionState.hideToolbar();
@@ -934,18 +910,6 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
           TextButton.icon(
             onPressed: () {
               selectableRegionState.hideToolbar();
-              _showTransliterationSheet(selectedAyah, widget.isDark);
-            },
-            icon: const Icon(
-              Icons.abc_rounded,
-              color: Color(0xFF059669),
-              size: 18,
-            ),
-            label: Text('reading_transliteration'.tr(), style: menuTextStyle),
-          ),
-          TextButton.icon(
-            onPressed: () {
-              selectableRegionState.hideToolbar();
               _showTafsirSheet(selectedAyah, widget.isDark);
             },
             icon: const Icon(
@@ -955,18 +919,81 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
             ),
             label: Text('reading_tafsir'.tr(), style: menuTextStyle),
           ),
-        ],
-        // Select All
-        TextButton.icon(
-          onPressed: () {
-            selectableRegionState.selectAll(SelectionChangedCause.toolbar);
-          },
-          icon: const Icon(
-            Icons.select_all_rounded,
-            color: Color(0xFF059669),
-            size: 18,
+          TextButton.icon(
+            onPressed: () {
+              selectableRegionState.hideToolbar();
+              _showShareSheet(selectedAyah, widget.isDark);
+            },
+            icon: const Icon(
+              Icons.share_rounded,
+              color: Color(0xFF059669),
+              size: 18,
+            ),
+            label: Text('mushaf_share'.tr(), style: menuTextStyle),
           ),
-          label: Text('common_select_all'.tr(), style: menuTextStyle),
+        ],
+        // More menu with Copy, Transliteration, Select All
+        PopupMenuButton<String>(
+          icon: const Icon(
+            Icons.more_horiz_rounded,
+            color: Color(0xFF059669),
+            size: 20,
+          ),
+          tooltip: 'mushaf_more'.tr(),
+          color: widget.isDark ? const Color(0xFF1A1A2E) : Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          onSelected: (value) {
+            switch (value) {
+              case 'copy':
+                selectableRegionState.copySelection(SelectionChangedCause.toolbar);
+                selectableRegionState.hideToolbar();
+                break;
+              case 'transliteration':
+                if (selectedAyah != null) {
+                  selectableRegionState.hideToolbar();
+                  _showTransliterationSheet(selectedAyah, widget.isDark);
+                }
+                break;
+              case 'select_all':
+                selectableRegionState.selectAll(SelectionChangedCause.toolbar);
+                break;
+            }
+          },
+          itemBuilder: (context) => [
+            PopupMenuItem<String>(
+              value: 'copy',
+              child: Row(
+                children: [
+                  const Icon(Icons.copy_rounded, color: Color(0xFF059669), size: 18),
+                  const SizedBox(width: 12),
+                  Text('mushaf_copy'.tr(), style: menuTextStyle),
+                ],
+              ),
+            ),
+            if (!spansMultipleAyahs && selectedAyah != null)
+              PopupMenuItem<String>(
+                value: 'transliteration',
+                child: Row(
+                  children: [
+                    const Icon(Icons.abc_rounded, color: Color(0xFF059669), size: 18),
+                    const SizedBox(width: 12),
+                    Text('reading_transliteration'.tr(), style: menuTextStyle),
+                  ],
+                ),
+              ),
+            PopupMenuItem<String>(
+              value: 'select_all',
+              child: Row(
+                children: [
+                  const Icon(Icons.select_all_rounded, color: Color(0xFF059669), size: 18),
+                  const SizedBox(width: 12),
+                  Text('common_select_all'.tr(), style: menuTextStyle),
+                ],
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -1373,6 +1400,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
                       repaintBoundaryKey: repaintBoundaryKey,
                       isBasmala: false,
                       isArabic: isArabic,
+                      isDarkMode: isDark,
                     ),
                   ),
                   const SizedBox(height: 16),

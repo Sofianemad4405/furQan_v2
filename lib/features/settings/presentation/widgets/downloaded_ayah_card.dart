@@ -109,8 +109,8 @@ class _DownloadedAyahCardState extends State<DownloadedAyahCard> {
       });
     } else {
       try {
-        // Stop all other audio sources first (single audio source rule)
-        await GlobalAudioManager().stopAllExcept('settings_player');
+        // Stop all other audio sources first (fire-and-forget)
+        GlobalAudioManager().stopAllExcept('settings_player');
         
         final cacheDataSource = sl<ReadingCacheDataSource>();
         // Construct the cache key with reciterId if available

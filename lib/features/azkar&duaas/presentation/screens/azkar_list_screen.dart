@@ -366,7 +366,8 @@ class _ZikrCardState extends State<_ZikrCard>
       if (_isPlaying) {
         await _audioPlayer.pause();
       } else {
-        await GlobalAudioManager().stopAllExcept(_playerId);
+        // Stop other audio sources (fire-and-forget)
+        GlobalAudioManager().stopAllExcept(_playerId);
         if (_audioPlayer.processingState == ProcessingState.idle ||
             _audioPlayer.processingState == ProcessingState.completed) {
           await _audioPlayer.setUrl(widget.audioUrl);

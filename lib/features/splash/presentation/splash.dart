@@ -585,81 +585,61 @@ class _MushafPainter extends CustomPainter {
   }) {
     final direction = isLeft ? -1.0 : 1.0;
     
-    // Page dimensions change with opening
-    final pageWidth = coverWidth * (0.3 + (openingProgress * 0.7));
-    final pageCurve = 15.0 * openingProgress; // How much pages curve
+    // Page dimensions - flat book-like pages
+    final pageWidth = coverWidth * (0.35 + (openingProgress * 0.6));
     
-    // Number of visible page layers
-    const int pageCount = 5;
+    // Number of visible page layers (stacked pages effect)
+    const int pageCount = 4;
 
-    // Draw pages from back to front
+    // Draw pages from back to front - FLAT like real Quran pages
     for (int i = pageCount - 1; i >= 0; i--) {
-      final pageOffset = i * 2.0;
-      final pageOpacity = 1.0 - (i * 0.15);
-      
-      // Each page has slightly different curve
-      final individualCurve = pageCurve * (1.0 - (i * 0.1));
+      final pageOffset = i * 1.5; // Stack offset
+      final pageOpacity = 1.0 - (i * 0.12);
       final individualWidth = pageWidth - pageOffset;
       
-      // Create curved page path (like real Quran pages)
+      // Create FLAT page path (real Mushaf style)
       final pagePath = Path();
       
       final pageStartX = center.dx + (direction * spineWidth / 2);
       final pageEndX = pageStartX + (direction * individualWidth);
-      final pageTop = center.dy - bookHeight / 2 + 6 + pageOffset;
-      final pageBottom = center.dy + bookHeight / 2 - 6 - pageOffset;
+      final pageTop = center.dy - bookHeight / 2 + 8 + pageOffset;
+      final pageBottom = center.dy + bookHeight / 2 - 8 - pageOffset;
       
-      // The curve control point - makes pages bow outward naturally
-      final curveControlX = pageEndX + (direction * individualCurve);
-      final curveControlY = center.dy;
+      // Only slight curve at spine edge (natural page lift)
+      final spineCurveDepth = 3.0 * openingProgress;
 
-      // Start at spine
+      // Start at spine top
       pagePath.moveTo(pageStartX, pageTop);
       
-      // Top edge curves outward slightly
-      pagePath.quadraticBezierTo(
-        pageStartX + (direction * individualWidth * 0.5),
-        pageTop - (2 * openingProgress),
-        pageEndX,
-        pageTop + 3,
-      );
+      // Top edge - FLAT, straight line
+      pagePath.lineTo(pageEndX, pageTop);
       
-      // Outer edge curves like a real page
-      pagePath.quadraticBezierTo(
-        curveControlX,
-        curveControlY,
-        pageEndX,
-        pageBottom - 3,
-      );
+      // Outer edge - STRAIGHT (real book pages are flat)
+      pagePath.lineTo(pageEndX, pageBottom);
       
-      // Bottom edge
-      pagePath.quadraticBezierTo(
-        pageStartX + (direction * individualWidth * 0.5),
-        pageBottom + (2 * openingProgress),
-        pageStartX,
-        pageBottom,
-      );
+      // Bottom edge - FLAT, straight line
+      pagePath.lineTo(pageStartX, pageBottom);
       
-      // Inner edge (along spine) - slight curve inward
+      // Inner edge (along spine) - very slight natural curve from binding
       pagePath.quadraticBezierTo(
-        pageStartX - (direction * 2),
-        curveControlY,
+        pageStartX - (direction * spineCurveDepth),
+        center.dy,
         pageStartX,
         pageTop,
       );
       
       pagePath.close();
 
-      // Page gradient - makes it look 3D
+      // Page gradient - subtle shading for depth
       final pageGradient = LinearGradient(
         begin: isLeft ? Alignment.centerRight : Alignment.centerLeft,
         end: isLeft ? Alignment.centerLeft : Alignment.centerRight,
         colors: [
+          pageShadow.withValues(alpha: pageOpacity * 0.7), // Shadow near spine
           pageColor.withValues(alpha: pageOpacity),
-          pageShadow.withValues(alpha: pageOpacity * 0.9),
-          pageColor.withValues(alpha: pageOpacity * 0.95),
+          pageColor.withValues(alpha: pageOpacity * 0.98),
         ],
-        stops: const [0.0, 0.3, 1.0],
+        stops: const [0.0, 0.15, 1.0],
       ).createShader(Rect.fromLTRB(
         isLeft ? pageEndX : pageStartX,
         pageTop,
@@ -669,10 +649,10 @@ class _MushafPainter extends CustomPainter {
 
       canvas.drawPath(pagePath, Paint()..shader = pageGradient);
 
-      // Page edge shadow
+      // Page edge line (visible page thickness)
       if (i == 0) {
         final edgePaint = Paint()
-          ..color = (isDark ? Colors.black26 : Colors.black12)
+          ..color = (isDark ? Colors.black38 : Colors.black12)
           ..strokeWidth = 0.5
           ..style = PaintingStyle.stroke;
         canvas.drawPath(pagePath, edgePaint);

@@ -10,7 +10,9 @@ import 'package:get/get_navigation/src/root/get_material_app.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 
-import 'package:furqan/features/splash/presentation/splash.dart';
+import '../features/splash/presentation/splash.dart';
+
+// import 'package:furqan/features/splash/presentation/splash.dart';
 
 class Furqan extends StatefulWidget {
   const Furqan({super.key});
