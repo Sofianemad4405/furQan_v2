@@ -828,15 +828,7 @@ class ShareableVerseCard extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 12),
-        // Crescent moon symbol
-        Text(
-          '☪',
-          style: TextStyle(
-            color: accentColor,
-            fontSize: 18,
-          ),
-        ),
+        
         const SizedBox(width: 12),
         Expanded(
           child: Container(
