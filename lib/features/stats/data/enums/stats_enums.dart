@@ -4,7 +4,8 @@ enum StatsPeriod { last7Days, weekly, monthly, specificDate }
 enum ChartMetric {
   ayahsRead,
   surahsCompleted,
-  listeningMinutes;
+  listeningMinutes,
+  readingMinutes;
 
   String get labelKey {
     switch (this) {
@@ -14,6 +15,8 @@ enum ChartMetric {
         return 'stats_metric_surahs_completed';
       case ChartMetric.listeningMinutes:
         return 'stats_metric_listening_minutes';
+      case ChartMetric.readingMinutes:
+        return 'stats_metric_reading_minutes';
     }
   }
 
@@ -25,6 +28,8 @@ enum ChartMetric {
         return 'menu_book';
       case ChartMetric.listeningMinutes:
         return 'headphones';
+      case ChartMetric.readingMinutes:
+        return 'access_time';
     }
   }
 }

@@ -27,6 +27,10 @@ class TafsirListenPage extends StatefulWidget {
 
 class _TafsirListenPageState extends State<TafsirListenPage> {
   AudioCubit get _audioCubit => context.read<AudioCubit>();
+  
+  // Local state for seeking to prevent BlocBuilder from fighting user interaction
+  bool _isSeeking = false;
+  Duration _seekingPosition = Duration.zero;
 
   @override
   void initState() {
@@ -36,17 +40,27 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
 
   Future<void> _initAudio() async {
     try {
-      // Reset audio state first to clear any previous audio progress
-      await _audioCubit.resetState();
-      
-      await _audioCubit.loadTafsir(
-        audioUrl: widget.audio.url,
-        title: widget.audio.name,
-        surahNumber: widget.surahNumber,
-        surahName: widget.surahName,
-        surahNameArabic: widget.surahNameArabic,
-        autoPlay: true,
-      );
+      // Check if this exact tafsir audio is already playing
+      final currentState = _audioCubit.state;
+      final isAlreadyPlaying = currentState.hasAudio &&
+          currentState.audioType == AudioType.tafsir &&
+          currentState.audioUrl == widget.audio.url &&
+          currentState.tafsirTitle == widget.audio.name;
+
+      // Only reload audio if it's not already playing
+      if (!isAlreadyPlaying) {
+        // DON'T reset state - just load the new audio
+        // resetState() causes loading state to show incorrectly
+        await _audioCubit.loadTafsir(
+          audioUrl: widget.audio.url,
+          title: widget.audio.name,
+          surahNumber: widget.surahNumber,
+          surahName: widget.surahName,
+          surahNameArabic: widget.surahNameArabic,
+          autoPlay: true,
+        );
+      }
+      // If already playing, do nothing - just show the current state
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(
@@ -297,10 +311,31 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
   Widget _buildProgressBar(bool isDark) {
     return BlocBuilder<AudioCubit, AudioState>(
       builder: (context, state) {
+        // Use local seeking position if user is dragging, otherwise use actual position
+        final displayPosition = _isSeeking ? _seekingPosition : state.position;
+        
         return ProgressBar(
-          progress: state.position,
+          progress: displayPosition,
           total: state.duration ?? Duration.zero,
-          onSeek: (duration) => _audioCubit.seek(duration),
+          onSeek: (duration) {
+            // This is called when user releases - perform the actual seek
+            _audioCubit.seek(duration);
+            // Reset seeking state immediately after seeking
+            setState(() => _isSeeking = false);
+          },
+          onDragStart: (details) {
+            // Start tracking seeking to prevent position updates
+            setState(() {
+              _isSeeking = true;
+              _seekingPosition = details.timeStamp;
+            });
+          },
+          onDragUpdate: (details) {
+            // Update local position while dragging for smooth UI
+            setState(() {
+              _seekingPosition = details.timeStamp;
+            });
+          },
           barHeight: 5,
           baseBarColor: isDark ? Colors.white10 : Colors.black12,
           progressBarColor: const Color(0xFF059669),
@@ -323,8 +358,8 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             IconButton(
-              onPressed: () => _audioCubit.seekBackward(10),
-              icon: const Icon(Icons.replay_10_rounded),
+              onPressed: () => _audioCubit.seekForward(10),
+              icon: const Icon(Icons.forward_10_rounded),
               iconSize: 32,
             ),
             const Gap(24),
@@ -356,8 +391,8 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
               ),
             const Gap(24),
             IconButton(
-              onPressed: () => _audioCubit.seekForward(10),
-              icon: const Icon(Icons.forward_10_rounded),
+              onPressed: () => _audioCubit.seekBackward(10),
+              icon: const Icon(Icons.replay_10_rounded),
               iconSize: 32,
             ),
           ],
