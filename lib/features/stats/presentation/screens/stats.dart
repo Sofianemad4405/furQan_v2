@@ -1042,6 +1042,10 @@ class _StatsView extends StatelessWidget {
                                 metricLabel = 'stats_metric_listening_minutes'.tr();
                                 unit = 'stats_minutes'.tr();
                                 break;
+                              case ChartMetric.readingMinutes:
+                                metricLabel = 'stats_metric_reading_minutes'.tr();
+                                unit = 'stats_minutes'.tr();
+                                break;
                             }
                             return Expanded(
                               child: GestureDetector(
@@ -1067,6 +1071,63 @@ class _StatsView extends StatelessWidget {
                           }).toList(),
                         ),
                 ),
+                SizedBox(height: isLandscape ? 8.0 : 12.0),
+                
+                // Metric Switcher
+                if (state.period != StatsPeriod.specificDate)
+                  Center(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xFF1E293B)
+                            : Colors.grey.shade200,
+                        borderRadius: BorderRadius.circular(
+                          isLandscape ? 8.0 : responsive.radius(12),
+                        ),
+                        border: Border.all(
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.05)
+                              : Colors.grey.shade300,
+                        ),
+                      ),
+                      padding: EdgeInsets.all(
+                        isLandscape ? 3.0 : responsive.sp(4),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _buildMetricToggle(
+                            context,
+                            ChartMetric.ayahsRead,
+                            Icons.menu_book_rounded,
+                            state.selectedMetric,
+                            responsive,
+                          ),
+                          _buildMetricToggle(
+                            context,
+                            ChartMetric.surahsCompleted,
+                            Icons.check_circle_outline,
+                            state.selectedMetric,
+                            responsive,
+                          ),
+                          _buildMetricToggle(
+                            context,
+                            ChartMetric.readingMinutes,
+                            Icons.access_time_rounded,
+                            state.selectedMetric,
+                            responsive,
+                          ),
+                          _buildMetricToggle(
+                            context,
+                            ChartMetric.listeningMinutes,
+                            Icons.headphones_rounded,
+                            state.selectedMetric,
+                            responsive,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 SizedBox(height: sectionSpacing),
 
                 // 4. Achievements Grid
@@ -1185,6 +1246,40 @@ class _StatsView extends StatelessWidget {
             fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
             fontWeight: FontWeight.w600,
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMetricToggle(
+    BuildContext context,
+    ChartMetric metric,
+    IconData icon,
+    ChartMetric currentMetric,
+    Responsive responsive,
+  ) {
+    final isActive = currentMetric == metric;
+    final isLandscape = responsive.isLandscape;
+
+    // Fixed smaller values in landscape
+    final paddingH = isLandscape ? 6.0 : responsive.sp(10);
+    final paddingV = isLandscape ? 3.0 : responsive.sp(4);
+    final borderRadius = isLandscape ? 8.0 : responsive.radius(12);
+    final iconSize = isLandscape ? 12.0 : responsive.sp(16);
+
+    return GestureDetector(
+      onTap: () => context.read<StatsCubit>().changeChartMetric(metric),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: EdgeInsets.symmetric(horizontal: paddingH, vertical: paddingV),
+        decoration: BoxDecoration(
+          color: isActive ? const Color(0xFF475569) : Colors.transparent,
+          borderRadius: BorderRadius.circular(borderRadius),
+        ),
+        child: Icon(
+          icon,
+          size: iconSize,
+          color: isActive ? Colors.white : Colors.grey,
         ),
       ),
     );

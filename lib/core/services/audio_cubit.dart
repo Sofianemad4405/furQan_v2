@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:equatable/equatable.dart';
 import 'package:furqan/core/services/global_audio_manager.dart';
+import 'package:furqan/core/services/notification_artwork_generator.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
 
@@ -256,10 +257,15 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     Duration? duration,
   }) async {
     try {
-      // CRITICAL FIX: Disable artwork generation in release builds
-      // picture.toImage() requires UI rendering pipeline which may not be available
-      // in background audio service, causing crashes in release mode only.
-      // Using null artwork is safer and still provides full functionality.
+      // Get artwork URI - now works in release mode!
+      Uri? artUri;
+      try {
+        artUri = await _getArtworkUri(surahNumber, surahNameArabic);
+      } catch (e) {
+        debugPrint('⚠️ Artwork error (non-fatal): $e');
+        artUri = null;
+      }
+      
       final item = MediaItem(
         id: 'surah_$surahNumber',
         album: 'FurQan - Quran',
@@ -269,7 +275,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
         displayTitle: surahNameArabic,
         displaySubtitle: reciterName,
         displayDescription: 'Surah $surahNumber - $surahNameEnglish',
-        artUri: null, // Disabled dynamic artwork to prevent release crashes
+        artUri: artUri,
       );
       mediaItem.add(item);
     } catch (e) {
@@ -284,6 +290,15 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     Duration? duration,
   }) async {
     try {
+      // For Adhkar, we'll use a simple artwork (no surah number)
+      Uri? artUri;
+      try {
+        artUri = await _getAdhkarArtworkUri();
+      } catch (e) {
+        debugPrint('⚠️ Artwork error (non-fatal): $e');
+        artUri = null;
+      }
+      
       final item = MediaItem(
         id: 'adhkar_${title.hashCode}',
         album: 'FurQan - Adhkar',
@@ -293,13 +308,35 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
         displayTitle: title,
         displaySubtitle: category,
         displayDescription: category,
-        // Use app icon or generic art
-        artUri: null,
+        artUri: artUri,
       );
       mediaItem.add(item);
     } catch (e) {
       debugPrint('❌ updateAdhkarInfo error: $e');
     }
+  }
+
+  /// Generate and cache artwork for Quran notification
+  Future<Uri?> _getArtworkUri(int surahNumber, String surahNameArabic) async {
+    try {
+      final file = await NotificationArtworkGenerator.generateQuranArtwork(
+        surahNumber: surahNumber,
+        surahNameArabic: surahNameArabic,
+      );
+      
+      if (file != null && await file.exists()) {
+        return Uri.file(file.path);
+      }
+    } catch (e) {
+      debugPrint('⚠️ Artwork generation failed: $e');
+    }
+    return null;
+  }
+  
+  /// Get artwork for Adhkar (simpler version)
+  Future<Uri?> _getAdhkarArtworkUri() async {
+    // For now, return null - can be enhanced later
+    return null;
   }
 
   @override
@@ -324,10 +361,15 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   Future<void> stop() async {
     try {
       await _player.stop();
+      // Clear media item to remove notification
+      mediaItem.add(null);
+      // Update playback state to completely idle
       playbackState.add(
-        playbackState.value.copyWith(
+        PlaybackState(
           processingState: AudioProcessingState.idle,
           playing: false,
+          controls: [],
+          updatePosition: Duration.zero,
         ),
       );
     } catch (e) {
@@ -712,10 +754,14 @@ class AudioCubit extends Cubit<AudioState> {
       handler.onSkipToNext = () => skipToNextSurah();
       handler.onSkipToPrevious = () => skipToPreviousSurah();
 
-      // Stop current playback if any
+      // Stop and clear any previous audio (including tafsir/adhkar)
       try {
         if (player.playing) {
           await player.stop();
+        }
+        // Clear previous media item if switching audio types
+        if (state.audioType != AudioType.quran) {
+          handler.mediaItem.add(null);
         }
       } catch (e) {
         debugPrint('⚠️ Error stopping player: $e');
@@ -828,10 +874,14 @@ class AudioCubit extends Cubit<AudioState> {
       handler.onSkipToNext = null;
       handler.onSkipToPrevious = null;
 
-      // Stop current playback
+      // Stop and clear any previous audio
       try {
         if (player.playing) {
           await player.stop();
+        }
+        // Clear previous media item if switching audio types
+        if (state.audioType != AudioType.tafsir) {
+          handler.mediaItem.add(null);
         }
       } catch (e) {
         debugPrint('⚠️ Error stopping player: $e');
@@ -1151,80 +1201,142 @@ class AudioCubit extends Cubit<AudioState> {
   // PLAYBACK CONTROL METHODS - Non-blocking via command queue
   // ============================================================================
 
-  /// Play audio - NON-BLOCKING
+  /// Play audio - IMMEDIATE (bypasses command queue)
   Future<void> play() async {
-    final command = _AudioCommand(_AudioCommandType.play, {});
-    _enqueueCommand(command);
-    // Don't await - returns immediately
-  }
-
-  /// Internal play - called from command queue
-  Future<void> _doPlay() async {
-    if (_handler == null) {
+    debugPrint('▶️ AudioCubit.play() called');
+    final handler = _handler;
+    if (handler == null) {
       debugPrint('⚠️ play() called but handler is null');
       return;
     }
     try {
-      await _handler!.play();
+      await handler.play();
+      debugPrint('✅ play() completed');
     } catch (e) {
       debugPrint('❌ Error in play(): $e');
     }
   }
 
-  /// Pause audio - NON-BLOCKING
-  Future<void> pause() async {
-    final command = _AudioCommand(_AudioCommandType.pause, {});
-    _enqueueCommand(command);
-    // Don't await - returns immediately
+  /// Internal play - called from command queue (kept for compatibility)
+  Future<void> _doPlay() async {
+    if (_handler == null) {
+      debugPrint('⚠️ _doPlay() called but handler is null');
+      return;
+    }
+    try {
+      await _handler!.play();
+    } catch (e) {
+      debugPrint('❌ Error in _doPlay(): $e');
+    }
   }
 
-  /// Internal pause - called from command queue
-  Future<void> _doPause() async {
-    if (_handler == null) {
+  /// Pause audio - IMMEDIATE (bypasses command queue)
+  Future<void> pause() async {
+    debugPrint('⏸️ AudioCubit.pause() called');
+    final handler = _handler;
+    if (handler == null) {
       debugPrint('⚠️ pause() called but handler is null');
       return;
     }
     try {
-      await _handler!.pause();
+      await handler.pause();
+      debugPrint('✅ pause() completed');
     } catch (e) {
       debugPrint('❌ Error in pause(): $e');
     }
   }
 
-  /// Toggle play/pause - NON-BLOCKING
-  Future<void> togglePlayPause() async {
-    if (state.isPlaying) {
-      pause(); // Fire and forget
-    } else {
-      play(); // Fire and forget
+  /// Internal pause - called from command queue (kept for compatibility)
+  Future<void> _doPause() async {
+    if (_handler == null) {
+      debugPrint('⚠️ _doPause() called but handler is null');
+      return;
+    }
+    try {
+      await _handler!.pause();
+    } catch (e) {
+      debugPrint('❌ Error in _doPause(): $e');
     }
   }
 
-  /// Stop audio and clear state - NON-BLOCKING
-  Future<void> stop() async {
-    // Emit state immediately for responsive UI
-    emit(
-      state.copyWith(
-        isPlaying: false,
-        position: Duration.zero,
-        hasAudio: false,
-        currentSurahNumber: 0,
-        currentSurahName: '',
-        currentSurahNameArabic: '',
-        reciterName: '',
-        audioUrl: null,
-      ),
-    );
+  /// Toggle play/pause - IMMEDIATE
+  Future<void> togglePlayPause() async {
+    debugPrint('🔄 togglePlayPause() called, isPlaying=${state.isPlaying}');
+    if (state.isPlaying) {
+      await pause();
+    } else {
+      await play();
+    }
+  }
 
-    final command = _AudioCommand(_AudioCommandType.stop, {});
-    _enqueueCommand(command);
-    // Don't await - returns immediately
+  /// Stop audio and clear state - IMMEDIATE
+  Future<void> stop() async {
+    debugPrint('🛑 AudioCubit.stop() called');
+    
+    // Stop tracking immediately
+    try {
+      _stopTracking();
+    } catch (e) {
+      debugPrint('⚠️ Error stopping tracking: $e');
+    }
+
+    // FIRST: Stop audio before updating UI state
+    final handler = _handler;
+    if (handler != null) {
+      debugPrint('🎵 Handler found, calling stop...');
+      try {
+        // Use the handler's stop which stops player + clears notification
+        await handler.stop();
+        debugPrint('✅ Handler.stop() completed');
+      } catch (e, stack) {
+        debugPrint('❌ Error in handler.stop(): $e');
+        debugPrint('Stack: $stack');
+        // Try to stop player directly as fallback
+        try {
+          await handler.player.stop();
+          debugPrint('✅ Fallback player.stop() worked');
+        } catch (e2) {
+          debugPrint('❌ Fallback player.stop() also failed: $e2');
+        }
+      }
+    } else {
+      debugPrint('⚠️ Handler is null!');
+    }
+
+    // THEN: Emit state to update UI
+    try {
+      emit(
+        state.copyWith(
+          isPlaying: false,
+          position: Duration.zero,
+          hasAudio: false,
+          currentSurahNumber: 0,
+          currentSurahName: '',
+          currentSurahNameArabic: '',
+          reciterName: '',
+          audioUrl: null,
+          audioType: AudioType.quran,
+          tafsirTitle: null,
+          adhkarTitle: null,
+          adhkarCategory: null,
+        ),
+      );
+      debugPrint('✅ State emitted - hasAudio: false');
+    } catch (e) {
+      debugPrint('⚠️ Error emitting stop state: $e');
+    }
   }
 
   /// Internal stop - called from command queue
   Future<void> _doStop() async {
     try {
       if (_handler != null) {
+        // First stop the player directly
+        final player = _handler!.player;
+        if (player.playing) {
+          await player.stop();
+        }
+        // Then call handler stop which clears notification
         await _handler!.stop();
       }
     } catch (e) {

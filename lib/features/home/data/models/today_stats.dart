@@ -64,6 +64,8 @@ class TodayStats {
         return surahsCompleted;
       case ChartMetric.listeningMinutes:
         return listeningMinutes;
+      case ChartMetric.readingMinutes:
+        return readingTimeMinutes.toInt();
     }
   }
 }

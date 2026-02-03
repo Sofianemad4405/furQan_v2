@@ -12,12 +12,14 @@ import 'package:furqan/features/listening/domain/entities/moshaf.dart';
 import 'package:furqan/features/listening/domain/entities/reciter.dart';
 import 'package:furqan/features/listening/presentation/screens/recitation_selection.dart';
 import 'package:furqan/features/listening/presentation/screens/reciter_selection.dart';
+import 'package:furqan/features/listening/presentation/widgets/surah_lyrics_view.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:gap/gap.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source_impl.dart';
 import 'package:furqan/features/reading/domain/entities/surah_meta.dart';
+import 'package:furqan/features/reading/presentation/cubit/mushaf_text_cubit.dart';
 import 'package:furqan/features/reading/presentation/widgets/sheets/surah_selection_sheet.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
@@ -128,8 +130,8 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         return;
       }
 
-      // Reset audio state before loading new audio to prevent state leakage
-      await _audioCubit.resetState();
+      // DON'T reset state here - it causes issues when coming from mini player
+      // The loadSurah method will handle state properly
 
       // If initial reciter and moshaf are provided, use them directly
       if (widget.initialReciter != null && widget.initialMoshaf != null) {
@@ -420,19 +422,27 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     }
   }
 
-  Future<bool> _loadAudio() async {
+  Future<bool> _loadAudio({int? surahNumber}) async {
     if (_selectedMoshaf == null) return false;
 
-    final audioUrl = _selectedMoshaf!.getSurahAudioUrl(_currentSurahNumber);
+    final targetSurah = surahNumber ?? _currentSurahNumber;
+    final audioUrl = _selectedMoshaf!.getSurahAudioUrl(targetSurah);
     if (audioUrl == null) return false;
 
     debugPrint('Playing: $audioUrl');
+
+    // Reset position when changing surah
+    if (mounted) {
+      setState(() {
+        _currentPosition = Duration.zero;
+      });
+    }
 
     try {
       // Use the cubit to load audio - this updates the global state
       final success = await _audioCubit.loadSurah(
         audioUrl: audioUrl,
-        surahNumber: _currentSurahNumber,
+        surahNumber: targetSurah,
         surahName: _currentSurahName,
         surahNameArabic: _currentSurahNameArabic,
         reciterName: _selectedReciter?.name ?? 'Unknown Reciter',
@@ -445,7 +455,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
 
       // Load saved position for this surah
       final prefs = await SharedPreferences.getInstance();
-      final positionKey = 'surah_${_currentSurahNumber}_position';
+      final positionKey = 'surah_${targetSurah}_position';
       int? savedPosition;
       try {
         // Try to get as int first
@@ -618,7 +628,8 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
 
     if (found) {
       _updateSurahMetadata(targetSurah);
-      await _loadAudio();
+      await Future.delayed(Duration.zero);
+      await _loadAudio(surahNumber: targetSurah);
       await _audioCubit.play();
     } else {
       if (mounted) {
@@ -667,7 +678,8 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
 
     if (found) {
       _updateSurahMetadata(targetSurah);
-      await _loadAudio();
+      await Future.delayed(Duration.zero);
+      await _loadAudio(surahNumber: targetSurah);
       await _audioCubit.play();
     } else {
       if (mounted) {
@@ -685,14 +697,20 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     );
 
     if (selectedSurah != null && selectedSurah != _currentSurahNumber) {
-      log("ana zh2t");
+      log("Selected surah: $selectedSurah");
       // Keep current reciter, just check if surah is available
       if (_selectedMoshaf != null &&
           _selectedMoshaf!.isSurahAvailable(selectedSurah)) {
-            log("ana t3bt");
-        _updateSurahMetadata(selectedSurah);
+        log("Surah available in current moshaf");
         await _audioCubit.stop();
-        await _loadAudio();
+        
+        // Update metadata BEFORE loading audio so names are correct
+        _updateSurahMetadata(selectedSurah);
+        
+        // Wait a frame for setState to complete
+        await Future.delayed(Duration.zero);
+        
+        await _loadAudio(surahNumber: selectedSurah);
         await _audioCubit.play();
         if (mounted) setState(() {});
       } else if (_selectedReciter != null) {
@@ -702,9 +720,15 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         );
         if (availableMoshafs.isNotEmpty) {
           _selectedMoshaf = availableMoshafs.first;
-          _updateSurahMetadata(selectedSurah);
           await _audioCubit.stop();
-          await _loadAudio();
+          
+          // Update metadata BEFORE loading audio
+          _updateSurahMetadata(selectedSurah);
+          
+          // Wait a frame for setState to complete
+          await Future.delayed(Duration.zero);
+          
+          await _loadAudio(surahNumber: selectedSurah);
           await _audioCubit.play();
           if (mounted) setState(() {});
         } else {
@@ -789,6 +813,28 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         ),
       ),
       (route) => route.isFirst,
+    );
+  }
+
+  void _openLyricsView() {
+    // Open lyrics view in a modal bottom sheet that takes most of the screen
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (modalContext) => BlocProvider(
+        create: (_) => sl<MushafTextCubit>(),
+        child: DraggableScrollableSheet(
+          initialChildSize: 0.9,
+          minChildSize: 0.5,
+          maxChildSize: 0.95,
+          builder: (context, scrollController) => SurahLyricsView(
+            surahNumber: _currentSurahNumber,
+            surahName: _currentSurahName,
+            surahNameArabic: _currentSurahNameArabic,
+          ),
+        ),
+      ),
     );
   }
 
@@ -1287,6 +1333,13 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                               max: (_currentSurahDuration?.inSeconds ?? 1)
                                   .toDouble(),
                               onChanged: (v) {
+                                // Update local state immediately for smooth UI
+                                setState(() {
+                                  _currentPosition = Duration(seconds: v.toInt());
+                                });
+                              },
+                              onChangeEnd: (v) {
+                                // Actually seek when user releases slider
                                 _audioCubit.seek(Duration(seconds: v.toInt()));
                               },
                             ),
@@ -1366,12 +1419,28 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
               ),
             ],
           ),
-          IconButton(
-            icon: Icon(
-              Icons.playlist_play_rounded,
-              color: isDark ? Colors.white : Colors.black,
-            ),
-            onPressed: _openSurahSelection,
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Lyrics button
+              IconButton(
+                icon: Icon(
+                  Icons.lyrics_rounded,
+                  color: isDark ? Colors.white : Colors.black,
+                ),
+                tooltip: isArabic ? 'نص السورة' : 'Surah Text',
+                onPressed: _openLyricsView,
+              ),
+              // Playlist button
+              IconButton(
+                icon: Icon(
+                  Icons.playlist_play_rounded,
+                  color: isDark ? Colors.white : Colors.black,
+                ),
+                tooltip: isArabic ? 'قائمة السور' : 'Surah List',
+                onPressed: _openSurahSelection,
+              ),
+            ],
           ),
         ],
       ),
@@ -1668,6 +1737,13 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
               min: 0,
               max: (_currentSurahDuration?.inSeconds ?? 1).toDouble(),
               onChanged: (v) {
+                // Update local state immediately for smooth UI
+                setState(() {
+                  _currentPosition = Duration(seconds: v.toInt());
+                });
+              },
+              onChangeEnd: (v) {
+                // Actually seek when user releases slider
                 _audioCubit.seek(Duration(seconds: v.toInt()));
               },
             ),

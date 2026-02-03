@@ -32,7 +32,7 @@ class StatsState {
   factory StatsState.initial() {
     return const StatsState(
       isLoading: false,
-      period: StatsPeriod.monthly,
+      period: StatsPeriod.last7Days,
       selectedMetric: ChartMetric.ayahsRead,
     );
   }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/di/get_it_service.dart';
@@ -83,14 +84,26 @@ class WhatsAppMiniPlayer extends StatelessWidget {
                 child: Row(
                   children: [
                     // Close button (X) on the left - like WhatsApp
-                    _buildIconButton(
-                      context,
-                      icon: Icons.close_rounded,
-                      onTap: () => context.read<AudioCubit>().stop(),
-                      size: 20,
-                      color: isDark
-                          ? Colors.white.withValues(alpha: 0.6)
-                          : Colors.grey.shade600,
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        debugPrint('🛑 Close button tapped');
+                        context.read<AudioCubit>().stop();
+                      },
+                      child: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.close_rounded,
+                          size: 20,
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.6)
+                              : Colors.grey.shade600,
+                        ),
+                      ),
                     ),
 
                     const SizedBox(width: 8),

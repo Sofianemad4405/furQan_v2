@@ -43,6 +43,8 @@ class WeeklyStatPoint {
         return surahsCompleted;
       case ChartMetric.listeningMinutes:
         return listeningMinutes;
+      case ChartMetric.readingMinutes:
+        return readingMinutes;
     }
   }
 }
