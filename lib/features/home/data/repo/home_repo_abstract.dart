@@ -15,6 +15,12 @@ abstract class HomeRepository {
     required int newProgress,
   });
 
+  /// Mark a challenge as completed and increment the challengesCompleted counter
+  Future<void> markChallengeCompleted({
+    required int challengeId,
+    required int reward,
+  });
+
   /// Apply user activity using the new payload-based RPC
   /// activityType: 'read_ayah', 'finish_surah', 'zikr', 'dua', 'reading_time', 'listening_time'
   Future<void> applyUserActivity({

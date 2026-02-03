@@ -339,7 +339,7 @@ Future<void> setupUserDependencies(String userId) async {
 
   // Home Repository (LOCAL)
   sl.registerLazySingleton<HomeRepository>(
-    () => LocalHomeRepository(dailyProgressDao, challengesDao, userId),
+    () => LocalHomeRepository(userProgressDao, dailyProgressDao, challengesDao, userId),
   );
 
   // Stats Repository (LOCAL)
