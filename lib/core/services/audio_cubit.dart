@@ -1344,16 +1344,20 @@ class AudioCubit extends Cubit<AudioState> {
     }
   }
 
-  /// Seek to position - NON-BLOCKING
+  /// Seek to position - DIRECT CALL for immediate response
   Future<void> seek(Duration position) async {
-    // Update position in state immediately for responsive UI
-    emit(state.copyWith(position: position));
-
-    final command = _AudioCommand(_AudioCommandType.seek, {
-      'position': position,
-    });
-    _enqueueCommand(command);
-    // Don't await - returns immediately
+    if (_handler == null) {
+      debugPrint('⚠️ seek() called but handler is null');
+      return;
+    }
+    try {
+      // Update position in state immediately for responsive UI
+      emit(state.copyWith(position: position));
+      // Call handler directly for immediate seek
+      await _handler!.seek(position);
+    } catch (e) {
+      debugPrint('❌ Error in seek(): $e');
+    }
   }
 
   /// Internal seek - called from command queue

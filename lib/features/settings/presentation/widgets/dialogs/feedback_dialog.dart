@@ -87,23 +87,72 @@ void showFeedbackDialog(BuildContext context, bool isDark) {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () async {
-                  final subject = Uri.encodeComponent(
-                    'settings_feedback_email_subject'.tr(
-                      namedArgs: {'type': selectedType},
-                    ),
-                  );
-                  final body = Uri.encodeComponent(messageController.text);
-                  final emailUri = Uri.parse(
-                    'mailto:sofianemad012@gmail.com?subject=$subject&body=$body',
-                  );
+                  // Validate message
+                  if (messageController.text.trim().isEmpty) {
+                    if (ctx.mounted) {
+                      ScaffoldMessenger.of(ctx).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            context.locale.languageCode == 'ar'
+                                ? 'الرجاء كتابة رسالة'
+                                : 'Please write a message',
+                          ),
+                          backgroundColor: Colors.red,
+                        ),
+                      );
+                    }
+                    return;
+                  }
 
-                  if (await canLaunchUrl(emailUri)) {
-                    await launchUrl(
+                  try {
+                    final subject = Uri.encodeComponent(
+                      'settings_feedback_email_subject'.tr(
+                        namedArgs: {'type': selectedType},
+                      ),
+                    );
+                    final body = Uri.encodeComponent(messageController.text);
+                    final emailUri = Uri.parse(
+                      'mailto:sofianemad4405@gmail.com?subject=$subject&body=$body',
+                    );
+
+                    // Try to launch email directly
+                    final launched = await launchUrl(
                       emailUri,
                       mode: LaunchMode.externalApplication,
                     );
+                    
+                    if (launched) {
+                      if (ctx.mounted) Navigator.pop(ctx);
+                    } else {
+                      // Fallback: try platformDefault mode
+                      final launchedDefault = await launchUrl(
+                        emailUri,
+                        mode: LaunchMode.platformDefault,
+                      );
+                      
+                      if (launchedDefault) {
+                        if (ctx.mounted) Navigator.pop(ctx);
+                      } else {
+                        throw Exception('Could not launch email client');
+                      }
+                    }
+                  } catch (e) {
+                    // Error launching email
+                    if (ctx.mounted) {
+                      ScaffoldMessenger.of(ctx).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            context.locale.languageCode == 'ar'
+                                ? 'لا يمكن فتح تطبيق البريد الإلكتروني. الرجاء التأكد من تثبيت تطبيق بريد إلكتروني.'
+                                : 'Cannot open email app. Please ensure you have an email app installed.',
+                          ),
+                          backgroundColor: Colors.red,
+                          duration: const Duration(seconds: 4),
+                        ),
+                      );
+                      Navigator.pop(ctx);
+                    }
                   }
-                  if (ctx.mounted) Navigator.pop(ctx);
                 },
                 style: getButtonStyle(),
                 child: Text(

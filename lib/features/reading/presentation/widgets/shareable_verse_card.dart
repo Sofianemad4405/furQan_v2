@@ -399,6 +399,7 @@ class ShareableVerseCard extends StatelessWidget {
   final GlobalKey repaintBoundaryKey;
   final bool isArabic;
   final bool isDarkMode;
+  final String? surahNameArabic; // Optional Arabic name from metadata
 
   const ShareableVerseCard({
     super.key,
@@ -409,6 +410,7 @@ class ShareableVerseCard extends StatelessWidget {
     this.isBasmala = false,
     this.isArabic = true,
     this.isDarkMode = true,
+    this.surahNameArabic,
   });
 
   // Islamic color palette
@@ -906,7 +908,7 @@ class ShareableVerseCard extends StatelessWidget {
     final text = isBasmala
         ? 'بِسْمِ ٱللَّهِ'
         : isArabic
-            ? 'سورة ${surah.name} ﴿${_toArabicNumber(displayVerseNumber)}﴾'
+            ? 'سورة ${surahNameArabic ?? surah.name} ﴿${_toArabicNumber(displayVerseNumber)}﴾'
             : '${surah.name} : $displayVerseNumber';
     
     final bgColor = isDark 
