@@ -256,6 +256,7 @@ class _AyahCardState extends State<AyahCard> {
                     isBasmala: isBasmala,
                     repaintBoundaryKey: _shareCardKey,
                     isArabic: context.locale.languageCode == 'ar',
+                    isDarkMode: isDark,
                   ),
                 ),
                 const SizedBox(height: 24),

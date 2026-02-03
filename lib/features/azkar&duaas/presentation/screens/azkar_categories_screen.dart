@@ -62,7 +62,8 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
         await _audioPlayer.pause();
         setState(() => _isPlaying = false);
       } else {
-        await GlobalAudioManager().stopAllExcept('azkar_categories');
+        // Stop other audio sources (fire-and-forget)
+        GlobalAudioManager().stopAllExcept('azkar_categories');
         setState(() {
           _playingIndex = index;
           _isPlaying = true;

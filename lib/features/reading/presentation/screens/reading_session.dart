@@ -107,8 +107,8 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
       );
 
       if (verseAudio != null && verseAudio.path.isNotEmpty) {
-        // Stop all other audio before playing
-        await GlobalAudioManager().stopAllExcept('reading_session');
+        // Stop all other audio before playing (fire-and-forget)
+        GlobalAudioManager().stopAllExcept('reading_session');
         await _player.setAudioSource(
           AudioSource.uri(
             Uri.file(verseAudio.path),
@@ -200,11 +200,11 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
 
       // Check if user completed the entire surah
       final isLastVerse = verseIndex == surah.verses.length - 1;
+      final allVersesRead = _readVerseIndices.length >= surah.verses.length;
 
-      // The user wants to mark surah as completed when reaching the last ayah.
-      // We'll also allow for a small margin (e.g. if they previously read almost everything)
-      // but for simplicity, hitting the last verse marks it done.
-      if (isLastVerse && !_surahCompleted) {
+      // Only mark surah as completed when ALL verses have been read
+      // not just when the user reaches the last verse
+      if (isLastVerse && allVersesRead && !_surahCompleted) {
         _surahCompleted = true;
         // Report surah completion - updates BOTH tables
         userProgressCubit.finishSurah(surahId: _currentSurahIndex);

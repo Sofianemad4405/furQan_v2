@@ -390,7 +390,7 @@ class IslamicPatternPainter extends CustomPainter {
 }
 
 /// A beautifully designed Islamic verse card with locale-aware styling
-/// NEW SIMPLE SPIRITUAL DESIGN
+/// Enhanced with distinct Light and Dark mode variants featuring Islamic design
 class ShareableVerseCard extends StatelessWidget {
   final Verse verse;
   final Surah surah;
@@ -398,6 +398,7 @@ class ShareableVerseCard extends StatelessWidget {
   final bool isBasmala;
   final GlobalKey repaintBoundaryKey;
   final bool isArabic;
+  final bool isDarkMode;
 
   const ShareableVerseCard({
     super.key,
@@ -407,89 +408,166 @@ class ShareableVerseCard extends StatelessWidget {
     required this.repaintBoundaryKey,
     this.isBasmala = false,
     this.isArabic = true,
+    this.isDarkMode = true,
   });
+
+  // Islamic color palette
+  static const Color _goldAccent = Color(0xFFD4AF37);
+  static const Color _lightGold = Color(0xFFE8D5B7);
+  
+  // Dark mode colors
+  static const Color _darkBg1 = Color(0xFF0A1F1C);
+  static const Color _darkBg2 = Color(0xFF0D2818);
+  static const Color _darkBg3 = Color(0xFF1A4D2E);
+  
+  // Light mode colors
+  static const Color _lightBg1 = Color(0xFFFFFBF5);
+  static const Color _lightBg2 = Color(0xFFF5EFE6);
+  static const Color _lightBg3 = Color(0xFFE8DFD3);
+  static const Color _lightTextPrimary = Color(0xFF1A2E1A);
+  static const Color _lightTextSecondary = Color(0xFF3D5A3D);
 
   @override
   Widget build(BuildContext context) {
     return RepaintBoundary(
       key: repaintBoundaryKey,
+      child: isDarkMode ? _buildDarkModeCard() : _buildLightModeCard(),
+    );
+  }
+
+  /// Dark Mode Card - Deep forest green with golden accents
+  Widget _buildDarkModeCard() {
+    return Container(
+      width: 320,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [_goldAccent, Color(0xFFB8962D), _goldAccent],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: _goldAccent.withValues(alpha: 0.3),
+            blurRadius: 20,
+            spreadRadius: 2,
+          ),
+        ],
+      ),
       child: Container(
-        width: 320,
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF0A1F1C), // Deep dark green
-              Color(0xFF0D2818), // Forest green
-              Color(0xFF0A1F1C), // Deep dark green
-            ],
+            colors: [_darkBg1, _darkBg2, _darkBg3, _darkBg2, _darkBg1],
+            stops: [0.0, 0.2, 0.5, 0.8, 1.0],
           ),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: const Color(0xFFD4AF37).withValues(alpha: 0.5),
-            width: 1.5,
-          ),
+          borderRadius: BorderRadius.circular(17),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+        child: Stack(
           children: [
-            // Top ornamental line with star
-            _buildOrnamentalDivider(),
-            const SizedBox(height: 12),
-            
-            // Surah name badge
-            _buildSurahBadge(),
-            const SizedBox(height: 16),
-            
-            // Arabic verse text
-            Text(
-              verse.text,
-              textAlign: TextAlign.center,
-              textDirection: ui.TextDirection.rtl,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 22,
-                fontFamily: 'Amiri',
-                height: 1.9,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            
-            // Translation (if available)
-            if (verse.translation.isNotEmpty) ...[
-              const SizedBox(height: 14),
-              _buildSimpleDivider(),
-              const SizedBox(height: 14),
-              Text(
-                verse.translation,
-                textAlign: TextAlign.center,
-                textDirection: isArabic ? ui.TextDirection.rtl : ui.TextDirection.ltr,
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.75),
-                  fontSize: 13,
-                  height: 1.6,
-                  fontFamily: isArabic ? 'Amiri' : null,
-                  fontStyle: isArabic ? FontStyle.normal : FontStyle.italic,
+            // Islamic pattern background
+            Positioned.fill(
+              child: CustomPaint(
+                painter: IslamicPatternPainter(
+                  primaryColor: _goldAccent,
+                  opacity: 0.08,
+                  isArabic: isArabic,
                 ),
               ),
-            ],
-            
-            const SizedBox(height: 16),
-            // Bottom ornamental line with star
-            _buildOrnamentalDivider(),
-            const SizedBox(height: 8),
-            
-            // App branding
-            Text(
-              'FurQan',
-              style: TextStyle(
-                color: const Color(0xFFD4AF37).withValues(alpha: 0.5),
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 2,
-              ),
+            ),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Decorative header with crescent and stars
+                _buildDarkHeader(),
+                const SizedBox(height: 16),
+                
+                // Main content container
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.white.withValues(alpha: 0.06),
+                        Colors.white.withValues(alpha: 0.02),
+                        Colors.white.withValues(alpha: 0.06),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: _goldAccent.withValues(alpha: 0.4),
+                      width: 1,
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      // Surah info badge
+                      _buildSurahBadge(isDark: true),
+                      const SizedBox(height: 16),
+                      
+                      // Golden ornamental divider
+                      _buildOrnamentalDivider(isDark: true),
+                      const SizedBox(height: 16),
+                      
+                      // Arabic verse text
+                      Text(
+                        verse.text,
+                        textAlign: TextAlign.center,
+                        textDirection: ui.TextDirection.rtl,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 22,
+                          fontFamily: 'Amiri',
+                          height: 1.9,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      
+                      // Translation (if available)
+                      if (verse.translation.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        _buildOrnamentalDivider(isDark: true),
+                        const SizedBox(height: 16),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.3),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: _goldAccent.withValues(alpha: 0.2),
+                            ),
+                          ),
+                          child: Text(
+                            verse.translation,
+                            textAlign: TextAlign.center,
+                            textDirection: isArabic ? ui.TextDirection.rtl : ui.TextDirection.ltr,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.8),
+                              fontSize: 13,
+                              height: 1.6,
+                              fontFamily: isArabic ? 'Amiri' : 'Georgia',
+                              fontStyle: isArabic ? FontStyle.normal : FontStyle.italic,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                
+                const SizedBox(height: 16),
+                // Bottom ornamental footer
+                _buildDarkFooter(),
+                const SizedBox(height: 8),
+                
+                // App branding
+                _buildBranding(isDark: true),
+              ],
             ),
           ],
         ),
@@ -497,7 +575,388 @@ class ShareableVerseCard extends StatelessWidget {
     );
   }
 
-  Widget _buildOrnamentalDivider() {
+  /// Light Mode Card - Warm cream/ivory with elegant accents
+  Widget _buildLightModeCard() {
+    return Container(
+      width: 320,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            _goldAccent.withValues(alpha: 0.8),
+            _lightGold,
+            _goldAccent.withValues(alpha: 0.8),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.15),
+            blurRadius: 20,
+            spreadRadius: 2,
+          ),
+        ],
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [_lightBg1, _lightBg2, _lightBg1],
+          ),
+          borderRadius: BorderRadius.circular(17),
+        ),
+        child: Stack(
+          children: [
+            // Islamic pattern background
+            Positioned.fill(
+              child: CustomPaint(
+                painter: IslamicPatternPainter(
+                  primaryColor: const Color(0xFF8B7355),
+                  opacity: 0.06,
+                  isArabic: isArabic,
+                ),
+              ),
+            ),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Decorative header
+                _buildLightHeader(),
+                const SizedBox(height: 16),
+                
+                // Main content container
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.7),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: _goldAccent.withValues(alpha: 0.4),
+                      width: 1,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.05),
+                        blurRadius: 10,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    children: [
+                      // Surah info badge
+                      _buildSurahBadge(isDark: false),
+                      const SizedBox(height: 16),
+                      
+                      // Elegant ornamental divider
+                      _buildOrnamentalDivider(isDark: false),
+                      const SizedBox(height: 16),
+                      
+                      // Arabic verse text
+                      Text(
+                        verse.text,
+                        textAlign: TextAlign.center,
+                        textDirection: ui.TextDirection.rtl,
+                        style: const TextStyle(
+                          color: _lightTextPrimary,
+                          fontSize: 22,
+                          fontFamily: 'Amiri',
+                          height: 1.9,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      
+                      // Translation (if available)
+                      if (verse.translation.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        _buildOrnamentalDivider(isDark: false),
+                        const SizedBox(height: 16),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: _lightBg3.withValues(alpha: 0.5),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: _goldAccent.withValues(alpha: 0.25),
+                            ),
+                          ),
+                          child: Text(
+                            verse.translation,
+                            textAlign: TextAlign.center,
+                            textDirection: isArabic ? ui.TextDirection.rtl : ui.TextDirection.ltr,
+                            style: TextStyle(
+                              color: _lightTextSecondary,
+                              fontSize: 13,
+                              height: 1.6,
+                              fontFamily: isArabic ? 'Amiri' : 'Georgia',
+                              fontStyle: isArabic ? FontStyle.normal : FontStyle.italic,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                
+                const SizedBox(height: 16),
+                // Bottom ornamental footer
+                _buildLightFooter(),
+                const SizedBox(height: 8),
+                
+                // App branding
+                _buildBranding(isDark: false),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ============ Dark Mode Components ============
+
+  Widget _buildDarkHeader() {
+    return Row(
+      children: [
+        _buildIslamicStar(color: _goldAccent, size: 12),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Container(
+            height: 2,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Colors.transparent,
+                  _goldAccent.withValues(alpha: 0.6),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Container(
+            height: 2,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  _goldAccent.withValues(alpha: 0.6),
+                  Colors.transparent,
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        _buildIslamicStar(color: _goldAccent, size: 12),
+      ],
+    );
+  }
+
+  Widget _buildDarkFooter() {
+    return Row(
+      children: [
+        _buildIslamicStar(color: _goldAccent, size: 10),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Container(
+            height: 1.5,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Colors.transparent,
+                  _goldAccent.withValues(alpha: 0.5),
+                ],
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildIslamicStar(color: _goldAccent, size: 8),
+              const SizedBox(width: 6),
+              Icon(Icons.auto_awesome, color: _goldAccent, size: 14),
+              const SizedBox(width: 6),
+              _buildIslamicStar(color: _goldAccent, size: 8),
+            ],
+          ),
+        ),
+        Expanded(
+          child: Container(
+            height: 1.5,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  _goldAccent.withValues(alpha: 0.5),
+                  Colors.transparent,
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        _buildIslamicStar(color: _goldAccent, size: 10),
+      ],
+    );
+  }
+
+  // ============ Light Mode Components ============
+
+  Widget _buildLightHeader() {
+    const accentColor = Color(0xFF8B6914);
+    return Row(
+      children: [
+        _buildIslamicStar(color: accentColor, size: 12),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Container(
+            height: 2,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Colors.transparent,
+                  accentColor.withValues(alpha: 0.5),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        // Crescent moon symbol
+        Text(
+          '☪',
+          style: TextStyle(
+            color: accentColor,
+            fontSize: 18,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Container(
+            height: 2,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  accentColor.withValues(alpha: 0.5),
+                  Colors.transparent,
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        _buildIslamicStar(color: accentColor, size: 12),
+      ],
+    );
+  }
+
+  Widget _buildLightFooter() {
+    const accentColor = Color(0xFF8B6914);
+    return Row(
+      children: [
+        _buildIslamicStar(color: accentColor, size: 10),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Container(
+            height: 1.5,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Colors.transparent,
+                  accentColor.withValues(alpha: 0.4),
+                ],
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildIslamicStar(color: accentColor, size: 8),
+              const SizedBox(width: 6),
+              Icon(Icons.auto_awesome, color: accentColor, size: 14),
+              const SizedBox(width: 6),
+              _buildIslamicStar(color: accentColor, size: 8),
+            ],
+          ),
+        ),
+        Expanded(
+          child: Container(
+            height: 1.5,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  accentColor.withValues(alpha: 0.4),
+                  Colors.transparent,
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        _buildIslamicStar(color: accentColor, size: 10),
+      ],
+    );
+  }
+
+  // ============ Shared Components ============
+
+  Widget _buildSurahBadge({required bool isDark}) {
+    final text = isBasmala
+        ? 'بِسْمِ ٱللَّهِ'
+        : isArabic
+            ? 'سورة ${surah.name} ﴿${_toArabicNumber(displayVerseNumber)}﴾'
+            : '${surah.name} : $displayVerseNumber';
+    
+    final bgColor = isDark 
+        ? _goldAccent.withValues(alpha: 0.12)
+        : const Color(0xFF8B6914).withValues(alpha: 0.1);
+    final borderColor = isDark 
+        ? _goldAccent.withValues(alpha: 0.4)
+        : const Color(0xFF8B6914).withValues(alpha: 0.3);
+    final textColor = isDark 
+        ? _goldAccent
+        : const Color(0xFF8B6914);
+    
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: borderColor),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _buildIslamicStar(color: textColor, size: 10),
+          const SizedBox(width: 10),
+          Text(
+            text,
+            style: TextStyle(
+              color: textColor,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              fontFamily: 'Amiri',
+            ),
+          ),
+          const SizedBox(width: 10),
+          _buildIslamicStar(color: textColor, size: 10),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOrnamentalDivider({required bool isDark}) {
+    final color = isDark ? _goldAccent : const Color(0xFF8B6914);
     return Row(
       children: [
         Expanded(
@@ -507,7 +966,7 @@ class ShareableVerseCard extends StatelessWidget {
               gradient: LinearGradient(
                 colors: [
                   Colors.transparent,
-                  const Color(0xFFD4AF37).withValues(alpha: 0.6),
+                  color.withValues(alpha: isDark ? 0.5 : 0.4),
                 ],
               ),
             ),
@@ -515,10 +974,33 @@ class ShareableVerseCard extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Icon(
-            Icons.auto_awesome,
-            color: const Color(0xFFD4AF37).withValues(alpha: 0.8),
-            size: 14,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 4,
+                height: 4,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: color.withValues(alpha: isDark ? 0.6 : 0.5),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(
+                Icons.star,
+                color: color.withValues(alpha: isDark ? 0.8 : 0.6),
+                size: 10,
+              ),
+              const SizedBox(width: 8),
+              Container(
+                width: 4,
+                height: 4,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: color.withValues(alpha: isDark ? 0.6 : 0.5),
+                ),
+              ),
+            ],
           ),
         ),
         Expanded(
@@ -527,7 +1009,7 @@ class ShareableVerseCard extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  const Color(0xFFD4AF37).withValues(alpha: 0.6),
+                  color.withValues(alpha: isDark ? 0.5 : 0.4),
                   Colors.transparent,
                 ],
               ),
@@ -538,46 +1020,24 @@ class ShareableVerseCard extends StatelessWidget {
     );
   }
 
-  Widget _buildSimpleDivider() {
-    return Container(
-      width: 60,
-      height: 1,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Colors.transparent,
-            const Color(0xFFD4AF37).withValues(alpha: 0.4),
-            Colors.transparent,
-          ],
-        ),
-      ),
+  Widget _buildIslamicStar({required Color color, required double size}) {
+    return Icon(
+      Icons.star,
+      color: color,
+      size: size,
     );
   }
 
-  Widget _buildSurahBadge() {
-    final text = isBasmala
-        ? 'بِسْمِ ٱللَّهِ'
-        : isArabic
-            ? 'سورة ${surah.name} ﴿${_toArabicNumber(displayVerseNumber)}﴾'
-            : '${surah.name} : $displayVerseNumber';
-    
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      decoration: BoxDecoration(
-        color: const Color(0xFFD4AF37).withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: const Color(0xFFD4AF37).withValues(alpha: 0.3),
-        ),
-      ),
-      child: Text(
-        text,
-        style: const TextStyle(
-          color: Color(0xFFD4AF37),
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          fontFamily: 'Amiri',
-        ),
+  Widget _buildBranding({required bool isDark}) {
+    return Text(
+      'FurQan',
+      style: TextStyle(
+        color: isDark 
+            ? _goldAccent.withValues(alpha: 0.5)
+            : const Color(0xFF8B6914).withValues(alpha: 0.4),
+        fontSize: 10,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 2,
       ),
     );
   }

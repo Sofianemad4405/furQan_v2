@@ -118,7 +118,8 @@ class _SearchResultCardState extends State<SearchResultCard> {
     } else {
       setState(() => _isLoading = true);
       try {
-        await GlobalAudioManager().stopAllExcept(
+        // Stop other audio sources (fire-and-forget)
+        GlobalAudioManager().stopAllExcept(
           'search_${widget.ayah.number}',
         );
 

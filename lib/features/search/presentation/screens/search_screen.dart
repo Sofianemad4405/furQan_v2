@@ -506,8 +506,10 @@ class _SearchScreenState extends State<SearchScreen> {
           builder: (_) => ModeSelectionScreen(
             surahNumber: ayah.surah.number,
             surahName: isArabic ? ayah.surah.name : ayah.surah.englishName,
-            // Convert from 1-indexed (API) to 0-indexed (array position)
-            initialAyahIndex: ayah.numberInSurah - 1,
+            // The local verses array has verse_0 (Bismillah) at index 0,
+            // verse_1 at index 1, etc. API's numberInSurah is 1-indexed
+            // (no Bismillah), so numberInSurah directly maps to array index.
+            initialAyahIndex: ayah.numberInSurah,
           ),
         ),
       );

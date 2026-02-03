@@ -1394,13 +1394,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: () {
                     final surahIndex = int.parse(ayah.surahIndex);
                     // Open Mode Selection for the liked ayah
+                    // Note: verseNumber maps directly to array index since Bismillah
+                    // is at index 0 with verseNumber 0, so verse N is at index N
                     Navigator.of(context, rootNavigator: true).push(
                       MaterialPageRoute(
                         builder: (context) => ModeSelectionScreen(
                           surahNumber: surahIndex,
                           surahName: ayah.surahName,
-                          initialAyahIndex:
-                              ayah.verseNumber - 1, // 0-based index
+                          initialAyahIndex: ayah.verseNumber, // Direct mapping
                         ),
                       ),
                     );

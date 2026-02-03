@@ -1,4 +1,4 @@
-package com.example.furqaaan
+package com.sofian.furqaaan
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
+import com.sofian.furqaaan.R
 
 class FurqanWidgetProvider : AppWidgetProvider() {
 
