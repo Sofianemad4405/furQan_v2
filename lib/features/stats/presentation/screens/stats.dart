@@ -7,6 +7,7 @@ import 'package:furqan/features/reading/domain/entities/surah_meta.dart';
 import 'package:furqan/features/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/constants/challenges.dart';
+import 'package:furqan/features/stats/data/enums/stats_enums.dart';
 import 'package:furqan/features/stats/presentation/widgets/section_header.dart';
 import 'package:furqan/features/stats/presentation/widgets/stat_card.dart';
 import 'package:furqan/features/stats/presentation/widgets/completion_item.dart';
@@ -651,6 +652,7 @@ class _StatsView extends StatelessWidget {
             return {
               'label': _getDayLabel(context, point.date),
               'val': maxValue > 0 ? value / maxValue : 0.0,
+              'rawValue': value,
               'active': _isToday(point.date),
               'isEmpty': value == 0,
             };
@@ -666,6 +668,7 @@ class _StatsView extends StatelessWidget {
             return {
               'label': point.label,
               'val': maxValue > 0 ? value / maxValue : 0.0,
+              'rawValue': value,
               'active': _isCurrentWeek(point.weekStart),
               'isEmpty': value == 0,
             };
@@ -1023,18 +1026,33 @@ class _StatsView extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.end,
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: chartData.map((data) {
+                            // Get the metric-specific label and unit
+                            String metricLabel;
+                            String unit;
+                            switch (selectedMetric) {
+                              case ChartMetric.ayahsRead:
+                                metricLabel = 'stats_metric_ayahs_read'.tr();
+                                unit = 'stats_ayahs'.tr();
+                                break;
+                              case ChartMetric.surahsCompleted:
+                                metricLabel = 'stats_metric_surahs_completed'.tr();
+                                unit = 'stats_surahs'.tr();
+                                break;
+                              case ChartMetric.listeningMinutes:
+                                metricLabel = 'stats_metric_listening_minutes'.tr();
+                                unit = 'stats_minutes'.tr();
+                                break;
+                              case ChartMetric.readingMinutes:
+                                metricLabel = 'stats_metric_reading_minutes'.tr();
+                                unit = 'stats_minutes'.tr();
+                                break;
+                            }
                             return Expanded(
                               child: GestureDetector(
                                 onTap: () => _showInfoDialog(
                                   context,
-                                  'stats_activity_data'.tr(),
-                                  'stats_activity_value'.tr(
-                                    namedArgs: {
-                                      'label': data['label'],
-                                      'value':
-                                          '${localizeNumber((data['val'] * 100).toInt(), context)}%',
-                                    },
-                                  ),
+                                  data['label'] as String,
+                                  '${localizeNumber(data['rawValue'] as int, context)} $unit\n($metricLabel)',
                                   Icons.bar_chart_rounded,
                                   Colors.blueAccent,
                                   [
@@ -1053,6 +1071,63 @@ class _StatsView extends StatelessWidget {
                           }).toList(),
                         ),
                 ),
+                SizedBox(height: isLandscape ? 8.0 : 12.0),
+                
+                // Metric Switcher
+                if (state.period != StatsPeriod.specificDate)
+                  Center(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xFF1E293B)
+                            : Colors.grey.shade200,
+                        borderRadius: BorderRadius.circular(
+                          isLandscape ? 8.0 : responsive.radius(12),
+                        ),
+                        border: Border.all(
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.05)
+                              : Colors.grey.shade300,
+                        ),
+                      ),
+                      padding: EdgeInsets.all(
+                        isLandscape ? 3.0 : responsive.sp(4),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _buildMetricToggle(
+                            context,
+                            ChartMetric.ayahsRead,
+                            Icons.menu_book_rounded,
+                            state.selectedMetric,
+                            responsive,
+                          ),
+                          _buildMetricToggle(
+                            context,
+                            ChartMetric.surahsCompleted,
+                            Icons.check_circle_outline,
+                            state.selectedMetric,
+                            responsive,
+                          ),
+                          _buildMetricToggle(
+                            context,
+                            ChartMetric.readingMinutes,
+                            Icons.access_time_rounded,
+                            state.selectedMetric,
+                            responsive,
+                          ),
+                          _buildMetricToggle(
+                            context,
+                            ChartMetric.listeningMinutes,
+                            Icons.headphones_rounded,
+                            state.selectedMetric,
+                            responsive,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 SizedBox(height: sectionSpacing),
 
                 // 4. Achievements Grid
@@ -1171,6 +1246,40 @@ class _StatsView extends StatelessWidget {
             fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
             fontWeight: FontWeight.w600,
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMetricToggle(
+    BuildContext context,
+    ChartMetric metric,
+    IconData icon,
+    ChartMetric currentMetric,
+    Responsive responsive,
+  ) {
+    final isActive = currentMetric == metric;
+    final isLandscape = responsive.isLandscape;
+
+    // Fixed smaller values in landscape
+    final paddingH = isLandscape ? 6.0 : responsive.sp(10);
+    final paddingV = isLandscape ? 3.0 : responsive.sp(4);
+    final borderRadius = isLandscape ? 8.0 : responsive.radius(12);
+    final iconSize = isLandscape ? 12.0 : responsive.sp(16);
+
+    return GestureDetector(
+      onTap: () => context.read<StatsCubit>().changeChartMetric(metric),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: EdgeInsets.symmetric(horizontal: paddingH, vertical: paddingV),
+        decoration: BoxDecoration(
+          color: isActive ? const Color(0xFF475569) : Colors.transparent,
+          borderRadius: BorderRadius.circular(borderRadius),
+        ),
+        child: Icon(
+          icon,
+          size: iconSize,
+          color: isActive ? Colors.white : Colors.grey,
         ),
       ),
     );

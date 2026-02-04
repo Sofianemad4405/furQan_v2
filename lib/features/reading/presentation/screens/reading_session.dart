@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_cubit.dart';
@@ -50,11 +51,17 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
 
   int _sessionAyahs = 0;
   bool _surahCompleted = false;
+  bool _hasNavigatedVerses = false; // Track if user has navigated between verses
   StreamSubscription<PlayerState>? _playerStateSubscription;
 
   @override
   void initState() {
     super.initState();
+    
+    // Stop any playing audio from AudioCubit (listening/tafsir) before starting reading session
+    final audioCubit = sl<AudioCubit>();
+    audioCubit.stop();
+    
     _player = AudioPlayer();
     _currentSurahIndex = widget.surahIndex;
     _pageController = PageController(initialPage: widget.initialAyahIndex ?? 0);
@@ -107,8 +114,8 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
       );
 
       if (verseAudio != null && verseAudio.path.isNotEmpty) {
-        // Stop all other audio before playing
-        await GlobalAudioManager().stopAllExcept('reading_session');
+        // Stop all other audio before playing (fire-and-forget)
+        GlobalAudioManager().stopAllExcept('reading_session');
         await _player.setAudioSource(
           AudioSource.uri(
             Uri.file(verseAudio.path),
@@ -155,6 +162,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
 
       _sessionAyahs = 0;
       _surahCompleted = false;
+      _hasNavigatedVerses = false;
       _readVerseIndices.clear();
     });
     // Stop and reset audio player
@@ -198,13 +206,20 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
         lettersCount: lettersCount,
       );
 
-      // Check if user completed the entire surah
-      final isLastVerse = verseIndex == surah.verses.length - 1;
+      // Mark that user has navigated between verses (if they've read more than one)
+      if (_readVerseIndices.length > 1) {
+        _hasNavigatedVerses = true;
+      }
 
-      // The user wants to mark surah as completed when reaching the last ayah.
-      // We'll also allow for a small margin (e.g. if they previously read almost everything)
-      // but for simplicity, hitting the last verse marks it done.
-      if (isLastVerse && !_surahCompleted) {
+      // Check if user completed the entire surah
+      // Requirements:
+      // 1. User is on the last verse
+      // 2. User has actually navigated through verses (not just opened the last verse)
+      // 3. User has read ALL verses in the surah
+      final isLastVerse = verseIndex == surah.verses.length - 1;
+      final allVersesRead = _readVerseIndices.length >= surah.verses.length;
+
+      if (isLastVerse && _hasNavigatedVerses && allVersesRead && !_surahCompleted) {
         _surahCompleted = true;
         // Report surah completion - updates BOTH tables
         userProgressCubit.finishSurah(surahId: _currentSurahIndex);
@@ -1010,6 +1025,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                   value: prefs.showTranslation,
                   isDark: isDark,
                   responsive: responsive,
+                  isLandscape: isLandscape,
                   onChanged: (val) {
                     prefs.saveShowTranslation(val);
                     setSheetState(() {});
@@ -1026,6 +1042,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                   value: prefs.showTransliteration,
                   isDark: isDark,
                   responsive: responsive,
+                  isLandscape: isLandscape,
                   onChanged: (val) {
                     prefs.saveShowTransliteration(val);
                     setSheetState(() {});
@@ -1042,6 +1059,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                   value: prefs.autoPlay,
                   isDark: isDark,
                   responsive: responsive,
+                  isLandscape: isLandscape,
                   onChanged: (val) {
                     prefs.saveAutoPlay(val);
                     setSheetState(() {});
@@ -1060,51 +1078,53 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                     padding,
                     padding + (isLandscape ? 0 : 16),
                   ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Drag Handle
-                      Center(
-                        child: Container(
-                          width: 40,
-                          height: 4,
-                          margin: const EdgeInsets.only(bottom: 16),
-                          decoration: BoxDecoration(
-                            color: isDark ? Colors.white24 : Colors.grey[300],
-                            borderRadius: BorderRadius.circular(2),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Drag Handle
+                        Center(
+                          child: Container(
+                            width: 40,
+                            height: 4,
+                            margin: const EdgeInsets.only(bottom: 16),
+                            decoration: BoxDecoration(
+                              color: isDark ? Colors.white24 : Colors.grey[300],
+                              borderRadius: BorderRadius.circular(2),
+                            ),
                           ),
                         ),
-                      ),
-                      Text(
-                        'common_settings'.tr(),
-                        style: TextStyle(
-                          fontSize: titleSize,
-                          fontWeight: FontWeight.bold,
-                          color: isDark ? Colors.white : Colors.black,
+                        Text(
+                          'common_settings'.tr(),
+                          style: TextStyle(
+                            fontSize: titleSize,
+                            fontWeight: FontWeight.bold,
+                            color: isDark ? Colors.white : Colors.black,
+                          ),
                         ),
-                      ),
-                      SizedBox(height: isLandscape ? 12 : responsive.sp(20)),
+                        SizedBox(height: isLandscape ? 12 : responsive.sp(20)),
 
-                      if (isLandscape)
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(child: reciterWidget),
-                            const SizedBox(width: 16),
-                            Expanded(child: Column(children: switchesList)),
-                          ],
-                        )
-                      else
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            reciterWidget,
-                            SizedBox(height: responsive.sp(12)),
-                            ...switchesList,
-                          ],
-                        ),
-                    ],
+                        if (isLandscape)
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(child: reciterWidget),
+                              const SizedBox(width: 16),
+                              Expanded(child: Column(children: switchesList)),
+                            ],
+                          )
+                        else
+                          Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              reciterWidget,
+                              SizedBox(height: responsive.sp(12)),
+                              ...switchesList,
+                            ],
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               );
@@ -1386,33 +1406,36 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     required bool isDark,
     required Responsive responsive,
     required ValueChanged<bool> onChanged,
+    bool isLandscape = false,
   }) {
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: responsive.sp(16),
-        vertical: responsive.sp(8),
+        horizontal: isLandscape ? 16 : responsive.sp(16),
+        vertical: isLandscape ? 8 : responsive.sp(8),
       ),
       decoration: BoxDecoration(
         color: isDark
             ? Colors.white.withValues(alpha: 0.05)
             : Colors.grey.shade100,
-        borderRadius: BorderRadius.circular(responsive.radius(12)),
+        borderRadius: BorderRadius.circular(
+          isLandscape ? 12 : responsive.radius(12),
+        ),
       ),
       child: Row(
         children: [
           Icon(
             icon,
             color: const Color(0xFF059669),
-            size: responsive.iconSize(24),
+            size: isLandscape ? 24 : responsive.iconSize(24),
           ),
-          SizedBox(width: responsive.sp(16)),
+          SizedBox(width: isLandscape ? 16 : responsive.sp(16)),
           Expanded(
             child: Text(
               title,
               style: TextStyle(
                 color: isDark ? Colors.white : Colors.black,
                 fontWeight: FontWeight.w500,
-                fontSize: responsive.fontSize(14),
+                fontSize: isLandscape ? 14 : responsive.fontSize(14),
               ),
             ),
           ),

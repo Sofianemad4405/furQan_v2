@@ -1,12 +1,15 @@
-package com.example.furqaaan
+package com.sofian.furqaaan
 
+import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
+import android.content.SharedPreferences
 import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
+import com.sofian.furqaaan.R
 
 class ChallengesWidgetProvider : AppWidgetProvider() {
     
@@ -74,9 +77,9 @@ class ChallengesWidgetProvider : AppWidgetProvider() {
 
             val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)
             if (intent != null) {
-                val pendingIntent = android.app.PendingIntent.getActivity(
+                val pendingIntent = PendingIntent.getActivity(
                     context, 101, intent, 
-                    android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
                 views.setOnClickPendingIntent(R.id.challenges_widget_root, pendingIntent)
             }
@@ -92,14 +95,14 @@ class ChallengesWidgetProvider : AppWidgetProvider() {
         }
     }
     
-    private fun getStringValue(prefs: android.content.SharedPreferences, key: String, default: String): String {
+    private fun getStringValue(prefs: SharedPreferences, key: String, default: String): String {
         return try {
             val value = prefs.all[key] ?: prefs.getString(key, null)
             value?.toString() ?: default
         } catch (e: Exception) { default }
     }
     
-    private fun getNumberValue(prefs: android.content.SharedPreferences, key: String, default: Int): Int {
+    private fun getNumberValue(prefs: SharedPreferences, key: String, default: Int): Int {
         return try {
             when (val v = prefs.all[key]) {
                 is Int -> v
@@ -112,7 +115,7 @@ class ChallengesWidgetProvider : AppWidgetProvider() {
         } catch (e: Exception) { default }
     }
     
-    private fun getBoolValue(prefs: android.content.SharedPreferences, key: String, default: Boolean): Boolean {
+    private fun getBoolValue(prefs: SharedPreferences, key: String, default: Boolean): Boolean {
         return try {
             when (val v = prefs.all[key]) {
                 is Boolean -> v

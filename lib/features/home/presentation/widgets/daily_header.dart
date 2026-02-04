@@ -3,9 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
 
 class DailyHeader extends StatelessWidget {
-  const DailyHeader({super.key, required this.isDark, required this.onBack});
+  const DailyHeader({
+    super.key,
+    required this.isDark,
+    required this.onBack,
+    this.compact = false,
+  });
   final bool isDark;
   final Function() onBack;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -14,27 +20,31 @@ class DailyHeader extends StatelessWidget {
         AppBackButton(
           onPressed: onBack,
           color: isDark ? Colors.white : Colors.black,
+          size: compact ? 18 : 22,
         ),
-        const SizedBox(width: 16),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'home_daily_challenges'.tr(),
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : Colors.black,
+        SizedBox(width: compact ? 8 : 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'home_daily_challenges'.tr(),
+                style: TextStyle(
+                  fontSize: compact ? 16 : 20,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : Colors.black,
+                ),
               ),
-            ),
-            Text(
-              'home_challenges_subtitle'.tr(),
-              style: TextStyle(
-                fontSize: 12,
-                color: isDark ? Colors.grey : Colors.grey[600],
-              ),
-            ),
-          ],
+              if (!compact)
+                Text(
+                  'home_challenges_subtitle'.tr(),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: isDark ? Colors.grey : Colors.grey[600],
+                  ),
+                ),
+            ],
+          ),
         ),
       ],
     );

@@ -55,16 +55,21 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
   bool _surahCompleted = false;
   final Set<int> _visitedPages = {};
   int _lastPageViewIndex = 0;
+  bool _hasNavigated = false; // Track if user has actually navigated between pages
   // Cache for pages data to access it during callbacks
   List<List<MushafTextAyah>>? _cachedPages;
   bool _cachedIsLandscape = false;
   late final UserProgressCubit _userProgressCubit;
+  
+  // Scale gesture tracking
+  double _lastScale = 1.0;
+  bool _isScaling = false;
 
   @override
   void initState() {
     super.initState();
     _userProgressCubit = context.read<UserProgressCubit>();
-    _visitedPages.add(0);
+    // Don't add page 0 here - pages are tracked when user navigates
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final surahNumber = widget.initialSurahNumber ?? 1;
       startReadingSession(surahNumber: surahNumber, mode: ReadingMode.page);
@@ -354,12 +359,55 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
     return Column(
       children: [
         Expanded(
-          child: Directionality(
-            textDirection: ui.TextDirection.rtl,
-            child: PageView.builder(
+          child: GestureDetector(
+            onScaleStart: (details) {
+              _isScaling = true;
+              _lastScale = 1.0;
+            },
+            onScaleUpdate: (details) {
+              if (!_isScaling) return;
+              _lastScale = details.scale;
+            },
+            onScaleEnd: (details) {
+              if (!_isScaling) return;
+              _isScaling = false;
+              
+              // Apply font size change based on accumulated scale
+              if (_lastScale > 1.15) {
+                // Significant zoom in - increase font
+                final steps = ((_lastScale - 1.0) * 5).round().clamp(1, 3);
+                for (int i = 0; i < steps; i++) {
+                  context.read<MushafTextCubit>().increaseFontSize();
+                }
+              } else if (_lastScale < 0.85) {
+                // Significant zoom out - decrease font
+                final steps = ((1.0 - _lastScale) * 5).round().clamp(1, 3);
+                for (int i = 0; i < steps; i++) {
+                  context.read<MushafTextCubit>().decreaseFontSize();
+                }
+              }
+              
+              _lastScale = 1.0;
+            },
+            child: Directionality(
+              textDirection: ui.TextDirection.rtl,
+              child: PageView.builder(
               controller: _pageController,
               itemCount: itemCount,
               onPageChanged: (index) {
+                // Mark that user has actually navigated
+                _hasNavigated = true;
+                
+                // Mark the PREVIOUS page as visited (the page user just finished reading)
+                final prevActualPageIndex = isLandscape ? _lastPageViewIndex * 2 : _lastPageViewIndex;
+                _visitedPages.add(prevActualPageIndex);
+                if (isLandscape) {
+                  final prevSecondPage = prevActualPageIndex + 1;
+                  if (prevSecondPage < allPages.length) {
+                    _visitedPages.add(prevSecondPage);
+                  }
+                }
+                
                 // Mark verses from the PREVIOUS page as read
                 _processReadAyahs(allPages, _lastPageViewIndex, isLandscape);
                 _lastPageViewIndex = index;
@@ -368,17 +416,38 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
 
                 context.read<MushafTextCubit>().setCurrentPage(actualPageIndex);
                 reportPageChange(actualPageIndex);
-                _visitedPages.add(actualPageIndex);
-                if (isLandscape) _visitedPages.add(actualPageIndex + 1);
 
-                // Check completion logic
+                // Check completion logic - only complete if:
+                // 1. User is on the last page
+                // 2. User has navigated (not just opened directly to last page)
+                // 3. ALL pages have been visited (check each page index)
                 final isLastView = index == itemCount - 1;
-                if (isLastView && !_surahCompleted) {
-                  _surahCompleted = true;
-                  context.read<UserProgressCubit>().finishSurah(
-                    surahId: surah.surahNumber,
-                  );
-                  context.read<HomeCubit>().loadHome();
+                if (isLastView && _hasNavigated && !_surahCompleted) {
+                  // Add current (last) page to visited
+                  _visitedPages.add(actualPageIndex);
+                  if (isLandscape) {
+                    final secondPage = actualPageIndex + 1;
+                    if (secondPage < allPages.length) {
+                      _visitedPages.add(secondPage);
+                    }
+                  }
+                  
+                  // Check if ALL pages (0 to allPages.length-1) have been visited
+                  bool allPagesVisited = true;
+                  for (int i = 0; i < allPages.length; i++) {
+                    if (!_visitedPages.contains(i)) {
+                      allPagesVisited = false;
+                      break;
+                    }
+                  }
+                  
+                  if (allPagesVisited) {
+                    _surahCompleted = true;
+                    context.read<UserProgressCubit>().finishSurah(
+                      surahId: surah.surahNumber,
+                    );
+                    context.read<HomeCubit>().loadHome();
+                  }
                 }
               },
               itemBuilder: (context, index) {
@@ -456,12 +525,39 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
             ),
           ),
         ),
+        ),
         _PageIndicator(
           currentPage: state.currentPage,
           totalPages: allPages.length,
           isDark: isDark,
           isLandscape: isLandscape,
         ),
+        // Show completion button for single-page surahs
+        if (allPages.length == 1 && !_surahCompleted)
+          _SinglePageCompletionButton(
+            isDark: isDark,
+            onComplete: () {
+              setState(() {
+                _surahCompleted = true;
+              });
+              // Mark surah as completed (ayahs are tracked in dispose)
+              context.read<UserProgressCubit>().finishSurah(
+                surahId: surah.surahNumber,
+              );
+              context.read<HomeCubit>().loadHome();
+              // Show feedback
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('reading_surah_completed'.tr()),
+                  backgroundColor: const Color(0xFF059669),
+                  behavior: SnackBarBehavior.floating,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              );
+            },
+          ),
       ],
     );
   }
@@ -568,6 +664,65 @@ class _PageIndicator extends StatelessWidget {
             fontSize: 12,
             color: isDark ? Colors.white70 : Colors.black54,
             fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Completion button shown for single-page surahs
+class _SinglePageCompletionButton extends StatelessWidget {
+  final bool isDark;
+  final VoidCallback onComplete;
+
+  const _SinglePageCompletionButton({
+    required this.isDark,
+    required this.onComplete,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isArabic = context.locale.languageCode == 'ar';
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: GestureDetector(
+        onTap: onComplete,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFF059669), Color(0xFF10B981)],
+            ),
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF059669).withValues(alpha: 0.3),
+                blurRadius: 8,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.check_circle_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'reading_completed'.tr(),
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -807,33 +962,8 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
       // ignore: deprecated_member_use
       anchors: selectableRegionState.contextMenuAnchors,
       children: [
-        // Copy button
-        TextButton.icon(
-          onPressed: () {
-            selectableRegionState.copySelection(SelectionChangedCause.toolbar);
-            selectableRegionState.hideToolbar();
-          },
-          icon: const Icon(
-            Icons.copy_rounded,
-            color: Color(0xFF059669),
-            size: 18,
-          ),
-          label: Text('mushaf_copy'.tr(), style: menuTextStyle),
-        ),
-        // Share/Translation buttons (only if single ayah selected)
+        // Primary actions: Translation, Tafsir, Share (only if single ayah selected)
         if (!spansMultipleAyahs && selectedAyah != null) ...[
-          TextButton.icon(
-            onPressed: () {
-              selectableRegionState.hideToolbar();
-              _showShareSheet(selectedAyah, widget.isDark);
-            },
-            icon: const Icon(
-              Icons.share_rounded,
-              color: Color(0xFF059669),
-              size: 18,
-            ),
-            label: Text('mushaf_share'.tr(), style: menuTextStyle),
-          ),
           TextButton.icon(
             onPressed: () {
               selectableRegionState.hideToolbar();
@@ -849,18 +979,6 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
           TextButton.icon(
             onPressed: () {
               selectableRegionState.hideToolbar();
-              _showTransliterationSheet(selectedAyah, widget.isDark);
-            },
-            icon: const Icon(
-              Icons.abc_rounded,
-              color: Color(0xFF059669),
-              size: 18,
-            ),
-            label: Text('reading_transliteration'.tr(), style: menuTextStyle),
-          ),
-          TextButton.icon(
-            onPressed: () {
-              selectableRegionState.hideToolbar();
               _showTafsirSheet(selectedAyah, widget.isDark);
             },
             icon: const Icon(
@@ -870,7 +988,46 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
             ),
             label: Text('reading_tafsir'.tr(), style: menuTextStyle),
           ),
+          TextButton.icon(
+            onPressed: () {
+              selectableRegionState.hideToolbar();
+              _showShareSheet(selectedAyah, widget.isDark);
+            },
+            icon: const Icon(
+              Icons.share_rounded,
+              color: Color(0xFF059669),
+              size: 18,
+            ),
+            label: Text('mushaf_share'.tr(), style: menuTextStyle),
+          ),
         ],
+        // Copy button
+        TextButton.icon(
+          onPressed: () {
+            selectableRegionState.copySelection(SelectionChangedCause.toolbar);
+            selectableRegionState.hideToolbar();
+          },
+          icon: const Icon(
+            Icons.copy_rounded,
+            color: Color(0xFF059669),
+            size: 18,
+          ),
+          label: Text('mushaf_copy'.tr(), style: menuTextStyle),
+        ),
+        // Transliteration (only for single ayah)
+        if (!spansMultipleAyahs && selectedAyah != null)
+          TextButton.icon(
+            onPressed: () {
+              selectableRegionState.hideToolbar();
+              _showTransliterationSheet(selectedAyah, widget.isDark);
+            },
+            icon: const Icon(
+              Icons.abc_rounded,
+              color: Color(0xFF059669),
+              size: 18,
+            ),
+            label: Text('reading_transliteration'.tr(), style: menuTextStyle),
+          ),
         // Select All
         TextButton.icon(
           onPressed: () {
@@ -881,7 +1038,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
             color: Color(0xFF059669),
             size: 18,
           ),
-          label: Text('common_select_all'.tr(), style: menuTextStyle),
+          label: Text('mushaf_select_all'.tr(), style: menuTextStyle),
         ),
       ],
     );
@@ -1280,7 +1437,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
                       ),
                       surah: Surah(
                         index: ayah.surahNumber.toString().padLeft(3, '0'),
-                        name: ayah.surahNameArabic,
+                        name: ayah.surahNameEnglish,
                         verses: [],
                         count: 0,
                       ),
@@ -1288,6 +1445,8 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
                       repaintBoundaryKey: repaintBoundaryKey,
                       isBasmala: false,
                       isArabic: isArabic,
+                      isDarkMode: isDark,
+                      surahNameArabic: ayah.surahNameArabic,
                     ),
                   ),
                   const SizedBox(height: 16),

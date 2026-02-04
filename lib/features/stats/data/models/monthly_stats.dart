@@ -110,6 +110,8 @@ class MonthlyStats {
         return surahsCompleted;
       case ChartMetric.listeningMinutes:
         return listeningMinutes;
+      case ChartMetric.readingMinutes:
+        return totalReadingMinutes;
     }
   }
 }
@@ -151,6 +153,8 @@ class DailyStatPoint {
         return surahsCompleted;
       case ChartMetric.listeningMinutes:
         return listeningMinutes;
+      case ChartMetric.readingMinutes:
+        return readingMinutes;
     }
   }
 }

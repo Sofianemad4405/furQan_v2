@@ -53,13 +53,18 @@ Future<void> main() async {
     log('❌ Notification Service initialization failed: $e');
   }
 
-  // Initialize audio cubit (Singleton) before running app
+  // Initialize audio cubit (Singleton) - NON-BLOCKING to prevent ANR
+  // Audio will initialize in background and be ready when needed
   final audioCubit = sl<AudioCubit>();
-  try {
-    await audioCubit.init();
-  } catch (e) {
+  // Fire-and-forget initialization - don't block app startup
+  audioCubit.init().then((_) {
+    log('✅ Audio Cubit initialized successfully');
+  }).catchError((e, stack) {
+    // Don't crash the app if audio init fails - it can retry later
     log('❌ Audio Cubit initialization failed: $e');
-  }
+    log('Stack trace: $stack');
+    return null; // Audio will try to reinitialize when first used
+  });
 
   // Automatic storage cleanup - runs in background
   StorageManager.cleanAudioCacheIfNeeded()
@@ -100,7 +105,7 @@ Future<void> main() async {
           BlocProvider(create: (context) => sl<UserProgressCubit>()..load()),
         ],
         child: const HadithDatabaseInitializer(
-          child: Furqan(isLoggedIn: false),
+          child: Furqan(),
         ),
       ),
     ),

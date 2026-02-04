@@ -57,6 +57,14 @@ class _SearchScreenState extends State<SearchScreen> {
   void _onSearchChanged(String query) {
     if (_debounce?.isActive ?? false) _debounce!.cancel();
 
+    // Check for English characters
+    final hasEnglish = RegExp(r'[a-zA-Z]').hasMatch(query);
+    if (hasEnglish && query.trim().isNotEmpty) {
+      // Emit SearchNotSupported state instead of showing SnackBar
+      context.read<SearchCubit>().showNotSupported();
+      return;
+    }
+
     _debounce = Timer(const Duration(milliseconds: 500), () {
       final cubit = context.read<SearchCubit>();
       if (query.trim().isEmpty) {
@@ -402,6 +410,8 @@ class _SearchScreenState extends State<SearchScreen> {
             responsive,
             isLandscape,
           );
+        } else if (state is SearchNotSupported) {
+          return _buildNotSupportedState(isDark, isArabic, responsive, isLandscape);
         } else if (state is SearchError) {
           return _buildErrorState(
             isDark,
@@ -422,28 +432,30 @@ class _SearchScreenState extends State<SearchScreen> {
     Responsive responsive,
     bool isLandscape,
   ) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SizedBox(
-            width: 40,
-            height: 40,
-            child: CircularProgressIndicator(
-              color: const Color(0xFF10B981),
-              strokeWidth: 3,
+    return SingleChildScrollView(
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SizedBox(
+              width: 40,
+              height: 40,
+              child: CircularProgressIndicator(
+                color: const Color(0xFF10B981),
+                strokeWidth: 3,
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'search_searching'.tr(),
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white70 : Colors.grey.shade700,
+            const SizedBox(height: 16),
+            Text(
+              'search_searching'.tr(),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: isDark ? Colors.white70 : Colors.grey.shade700,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -494,8 +506,10 @@ class _SearchScreenState extends State<SearchScreen> {
           builder: (_) => ModeSelectionScreen(
             surahNumber: ayah.surah.number,
             surahName: isArabic ? ayah.surah.name : ayah.surah.englishName,
-            // Convert from 1-indexed (API) to 0-indexed (array position)
-            initialAyahIndex: ayah.numberInSurah - 1,
+            // The local verses array has verse_0 (Bismillah) at index 0,
+            // verse_1 at index 1, etc. API's numberInSurah is 1-indexed
+            // (no Bismillah), so numberInSurah directly maps to array index.
+            initialAyahIndex: ayah.numberInSurah,
           ),
         ),
       );
@@ -584,6 +598,50 @@ class _SearchScreenState extends State<SearchScreen> {
               fontSize: 14,
               fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
               color: isDark ? Colors.white60 : Colors.grey.shade600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNotSupportedState(
+    bool isDark,
+    bool isArabic,
+    Responsive responsive,
+    bool isLandscape,
+  ) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.translate_rounded,
+            size: 72,
+            color: isDark ? Colors.orange.shade300 : Colors.orange,
+          ),
+          const SizedBox(height: 24),
+          Text(
+            'search_arabic_only_title'.tr(),
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+              color: isDark ? Colors.white : const Color(0xFF0F172A),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32),
+            child: Text(
+              'search_arabic_only_subtitle'.tr(),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                height: 1.5,
+                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                color: isDark ? Colors.white60 : Colors.grey.shade600,
+              ),
             ),
           ),
         ],

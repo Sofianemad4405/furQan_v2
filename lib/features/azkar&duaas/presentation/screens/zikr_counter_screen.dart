@@ -6,8 +6,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:just_audio/just_audio.dart';
-import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/features/azkar&duaas/domain/entities/azkar_category_entity.dart';
 import 'package:furqan/features/azkar&duaas/domain/entities/zikr_item_entity.dart';

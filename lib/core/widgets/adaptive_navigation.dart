@@ -4,11 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:furqan/core/design/app_design_system.dart';
+import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/utils/constants_imgs.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/core/widgets/custom_container.dart';
+import 'package:furqan/features/listening/presentation/screens/listening_session.dart';
+import 'package:furqan/features/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
+import 'package:furqan/features/tafsir/presentation/screens/tafsir_listen_page.dart';
+import 'package:furqan/features/tafsir/domain/models/tafsir_models.dart';
 
 /// Navigation tab data
 class NavTabData {
@@ -58,6 +63,7 @@ class AdaptiveNavigation extends StatelessWidget {
         currentIndex: currentIndex,
         onTabChanged: onTabChanged,
         content: content,
+        miniPlayer: miniPlayer,
       );
     } else {
       return _BottomNavLayout(
@@ -122,11 +128,13 @@ class _SideRailLayout extends StatelessWidget {
   final int currentIndex;
   final Function(int) onTabChanged;
   final Widget content;
+  final Widget? miniPlayer;
 
   const _SideRailLayout({
     required this.currentIndex,
     required this.onTabChanged,
     required this.content,
+    this.miniPlayer,
   });
 
   @override
@@ -149,7 +157,7 @@ class _SideRailLayout extends StatelessWidget {
                 ? Colors.white.withValues(alpha: 0.1)
                 : Colors.black.withValues(alpha: 0.08),
           ),
-          // Main content (takes remaining space)
+          // Main content (takes remaining space - no mini player in landscape)
           Expanded(child: content),
         ],
       ),
@@ -455,101 +463,158 @@ class _SideRailMiniPlayer extends StatelessWidget {
     final surahName = audioState.currentSurahName;
     final reciterName = audioState.reciterName;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Surah number badge
-          if (surahNumber > 0)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                color: primaryColor.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(8),
+    return GestureDetector(
+      onTap: () async {
+        if (audioState.audioType == AudioType.quran) {
+          // Fetch surah metadata to get revelationPlace and totalAyahs
+          String revelationPlace = '';
+          int totalAyahs = 0;
+          
+          try {
+            final getAllSurahMetaUseCase = sl<GetAllSurahMetaUseCase>();
+            final surahs = await getAllSurahMetaUseCase();
+            
+            if (audioState.currentSurahNumber > 0 && audioState.currentSurahNumber <= surahs.length) {
+              final surahMeta = surahs[audioState.currentSurahNumber - 1];
+              revelationPlace = surahMeta.place;
+              totalAyahs = surahMeta.count;
+            }
+          } catch (e) {
+            debugPrint('Error loading surah metadata: $e');
+          }
+
+          if (!context.mounted) return;
+          
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(
+              builder: (context) => ListeningSessionScreen(
+                surahNumber: audioState.currentSurahNumber,
+                surahName: audioState.currentSurahName,
+                surahNameArabic: audioState.currentSurahNameArabic,
+                revelationPlace: revelationPlace,
+                totalAyahs: totalAyahs,
               ),
-              child: Text(
-                '$surahNumber',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
+            ),
+            (route) => route.isFirst,
+          );
+        } else if (audioState.audioType == AudioType.tafsir) {
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(
+              builder: (context) => TafsirListenPage(
+                audio: TafsirAudio(
+                  id: 0,
+                  tafsirId: 0,
+                  name: audioState.tafsirTitle ?? '',
+                  url: audioState.audioUrl ?? '',
+                  suraId: audioState.currentSurahNumber,
+                ),
+                surahName: audioState.currentSurahName,
+                surahNameArabic: audioState.currentSurahNameArabic,
+                surahNumber: audioState.currentSurahNumber,
+              ),
+            ),
+            (route) => route.isFirst,
+          );
+        }
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Surah number badge
+            if (surahNumber > 0)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: primaryColor.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  '$surahNumber',
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: primaryColor,
+                  ),
+                ),
+              ),
+      
+            const SizedBox(height: 2),
+      
+            // Surah name (truncated)
+            if (surahName.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: Text(
+                  surahName,
+                  style: TextStyle(
+                    fontSize: 9,
+                    fontWeight: FontWeight.w600,
+                    color: isDark ? Colors.white : Colors.black87,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+      
+            // Reciter name (truncated)
+            if (reciterName.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: Text(
+                  reciterName,
+                  style: TextStyle(
+                    fontSize: 8,
+                    color: isDark ? Colors.white60 : Colors.grey.shade600,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+      
+            const SizedBox(height: 4),
+      
+            // Play/Pause button
+            GestureDetector(
+              onTap: () {
+                final audioCubit = context.read<AudioCubit>();
+                if (isPlaying) {
+                  audioCubit.pause();
+                } else {
+                  audioCubit.play();
+                }
+              },
+              child: Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
                   color: primaryColor,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  isPlaying ? Icons.pause : Icons.play_arrow,
+                  color: Colors.white,
+                  size: 18,
                 ),
               ),
             ),
-
-          const SizedBox(height: 2),
-
-          // Surah name (truncated)
-          if (surahName.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: Text(
-                surahName,
-                style: TextStyle(
-                  fontSize: 9,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white : Colors.black87,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-              ),
-            ),
-
-          // Reciter name (truncated)
-          if (reciterName.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: Text(
-                reciterName,
-                style: TextStyle(
-                  fontSize: 8,
-                  color: isDark ? Colors.white60 : Colors.grey.shade600,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-              ),
-            ),
-
-          const SizedBox(height: 4),
-
-          // Play/Pause button
-          GestureDetector(
-            onTap: () {
-              final audioCubit = context.read<AudioCubit>();
-              if (isPlaying) {
-                audioCubit.pause();
-              } else {
-                audioCubit.play();
-              }
-            },
-            child: Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: primaryColor,
-                shape: BoxShape.circle,
-              ),
+            const SizedBox(height: 4),
+            // Stop button
+            GestureDetector(
+              onTap: () => context.read<AudioCubit>().stop(),
               child: Icon(
-                isPlaying ? Icons.pause : Icons.play_arrow,
-                color: Colors.white,
+                Icons.close,
+                color: isDark ? Colors.white54 : Colors.grey.shade600,
                 size: 18,
               ),
             ),
-          ),
-          const SizedBox(height: 4),
-          // Stop button
-          GestureDetector(
-            onTap: () => context.read<AudioCubit>().stop(),
-            child: Icon(
-              Icons.close,
-              color: isDark ? Colors.white54 : Colors.grey.shade600,
-              size: 18,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

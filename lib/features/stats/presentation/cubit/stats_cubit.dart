@@ -20,6 +20,7 @@ class StatsCubit extends Cubit<StatsState> {
 
     try {
       final monthly = await _repo.getMonthlyStats();
+      final last7Days = await _repo.getLast7DaysStats();
 
       // Check for newly unlocked achievements to celebrate
       final newAchievements = await _achievementEngine
@@ -29,6 +30,7 @@ class StatsCubit extends Cubit<StatsState> {
         state.copyWith(
           isLoading: false,
           monthlyStats: monthly,
+          last7Days: last7Days,
           newAchievements: newAchievements,
         ),
       );

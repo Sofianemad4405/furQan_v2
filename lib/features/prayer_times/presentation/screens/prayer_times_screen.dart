@@ -245,6 +245,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     ];
 
     // Schedule prayer notifications
+    // ignore: use_build_context_synchronously
     final isArabic = context.locale.languageCode == 'ar';
     await NotificationService().schedulePrayerNotifications(
       fajr: _prayerTimes!.timings.fajr,
@@ -1834,7 +1835,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     final primaryGreen = isDark
         ? const Color(0xFF10B981)
         : const Color(0xFF047857);
-    final goldAccent = const Color(0xFFD4AF37);
+    const goldAccent = Color(0xFFD4AF37);
 
     return SlideTransition(
       position: Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero)

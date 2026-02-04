@@ -12,12 +12,14 @@ import 'package:furqan/features/listening/domain/entities/moshaf.dart';
 import 'package:furqan/features/listening/domain/entities/reciter.dart';
 import 'package:furqan/features/listening/presentation/screens/recitation_selection.dart';
 import 'package:furqan/features/listening/presentation/screens/reciter_selection.dart';
+import 'package:furqan/features/listening/presentation/widgets/surah_lyrics_view.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:gap/gap.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source_impl.dart';
 import 'package:furqan/features/reading/domain/entities/surah_meta.dart';
+import 'package:furqan/features/reading/presentation/cubit/mushaf_text_cubit.dart';
 import 'package:furqan/features/reading/presentation/widgets/sheets/surah_selection_sheet.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
@@ -72,7 +74,6 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
   int _currentSurahNumber = 1;
   String _currentSurahName = '';
   String _currentSurahNameArabic = '';
-  String _currentSurahTitleEn = ''; // Translation/meaning
   String _currentRevelationPlace = '';
   int _currentTotalAyahs = 0;
 
@@ -120,6 +121,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       // Check if audio is already playing for this surah - sync from AudioCubit
       final audioState = _audioCubit.state;
       if (audioState.hasAudio &&
+          audioState.audioType == AudioType.quran &&
           audioState.currentSurahNumber == widget.surahNumber) {
         log(
           '🎵 Audio already playing for surah ${widget.surahNumber}, syncing from AudioCubit',
@@ -127,6 +129,9 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         await _syncFromAudioCubitState(audioState);
         return;
       }
+
+      // DON'T reset state here - it causes issues when coming from mini player
+      // The loadSurah method will handle state properly
 
       // If initial reciter and moshaf are provided, use them directly
       if (widget.initialReciter != null && widget.initialMoshaf != null) {
@@ -171,13 +176,13 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
               _isLoading = false;
             });
           }
-          await _checkIfDefault();
+          await _checkIfDefault(); 
         }
       }
     } catch (e) {
       log('🔴 Error syncing from AudioCubit: $e');
     }
-  }
+  } 
 
   void _startTrackingTimer() {
     _trackingTimer?.cancel();
@@ -237,7 +242,6 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     _currentSurahNumber = widget.surahNumber;
     _currentSurahName = widget.surahName;
     _currentSurahNameArabic = widget.surahNameArabic;
-    _currentSurahTitleEn = ''; // Will be populated from surahs list
     _currentRevelationPlace = widget.revelationPlace;
     _currentTotalAyahs = widget.totalAyahs;
   }
@@ -418,19 +422,27 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     }
   }
 
-  Future<bool> _loadAudio() async {
+  Future<bool> _loadAudio({int? surahNumber}) async {
     if (_selectedMoshaf == null) return false;
 
-    final audioUrl = _selectedMoshaf!.getSurahAudioUrl(_currentSurahNumber);
+    final targetSurah = surahNumber ?? _currentSurahNumber;
+    final audioUrl = _selectedMoshaf!.getSurahAudioUrl(targetSurah);
     if (audioUrl == null) return false;
 
     debugPrint('Playing: $audioUrl');
+
+    // Reset position when changing surah
+    if (mounted) {
+      setState(() {
+        _currentPosition = Duration.zero;
+      });
+    }
 
     try {
       // Use the cubit to load audio - this updates the global state
       final success = await _audioCubit.loadSurah(
         audioUrl: audioUrl,
-        surahNumber: _currentSurahNumber,
+        surahNumber: targetSurah,
         surahName: _currentSurahName,
         surahNameArabic: _currentSurahNameArabic,
         reciterName: _selectedReciter?.name ?? 'Unknown Reciter',
@@ -443,7 +455,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
 
       // Load saved position for this surah
       final prefs = await SharedPreferences.getInstance();
-      final positionKey = 'surah_${_currentSurahNumber}_position';
+      final positionKey = 'surah_${targetSurah}_position';
       int? savedPosition;
       try {
         // Try to get as int first
@@ -550,7 +562,6 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         _currentSurahNumber = surahNumber;
         _currentSurahName = meta.title;
         _currentSurahNameArabic = meta.titleAr;
-        _currentSurahTitleEn = meta.titleEn;
         _currentRevelationPlace = meta.place;
         _currentTotalAyahs = meta.count;
       });
@@ -617,7 +628,8 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
 
     if (found) {
       _updateSurahMetadata(targetSurah);
-      await _loadAudio();
+      await Future.delayed(Duration.zero);
+      await _loadAudio(surahNumber: targetSurah);
       await _audioCubit.play();
     } else {
       if (mounted) {
@@ -666,7 +678,8 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
 
     if (found) {
       _updateSurahMetadata(targetSurah);
-      await _loadAudio();
+      await Future.delayed(Duration.zero);
+      await _loadAudio(surahNumber: targetSurah);
       await _audioCubit.play();
     } else {
       if (mounted) {
@@ -684,14 +697,20 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     );
 
     if (selectedSurah != null && selectedSurah != _currentSurahNumber) {
-      log("ana zh2t");
+      log("Selected surah: $selectedSurah");
       // Keep current reciter, just check if surah is available
       if (_selectedMoshaf != null &&
           _selectedMoshaf!.isSurahAvailable(selectedSurah)) {
-            log("ana t3bt");
-        _updateSurahMetadata(selectedSurah);
+        log("Surah available in current moshaf");
         await _audioCubit.stop();
-        await _loadAudio();
+        
+        // Update metadata BEFORE loading audio so names are correct
+        _updateSurahMetadata(selectedSurah);
+        
+        // Wait a frame for setState to complete
+        await Future.delayed(Duration.zero);
+        
+        await _loadAudio(surahNumber: selectedSurah);
         await _audioCubit.play();
         if (mounted) setState(() {});
       } else if (_selectedReciter != null) {
@@ -701,9 +720,15 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         );
         if (availableMoshafs.isNotEmpty) {
           _selectedMoshaf = availableMoshafs.first;
-          _updateSurahMetadata(selectedSurah);
           await _audioCubit.stop();
-          await _loadAudio();
+          
+          // Update metadata BEFORE loading audio
+          _updateSurahMetadata(selectedSurah);
+          
+          // Wait a frame for setState to complete
+          await Future.delayed(Duration.zero);
+          
+          await _loadAudio(surahNumber: selectedSurah);
           await _audioCubit.play();
           if (mounted) setState(() {});
         } else {
@@ -788,6 +813,28 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         ),
       ),
       (route) => route.isFirst,
+    );
+  }
+
+  void _openLyricsView() {
+    // Open lyrics view in a modal bottom sheet that takes most of the screen
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (modalContext) => BlocProvider(
+        create: (_) => sl<MushafTextCubit>(),
+        child: DraggableScrollableSheet(
+          initialChildSize: 0.9,
+          minChildSize: 0.5,
+          maxChildSize: 0.95,
+          builder: (context, scrollController) => SurahLyricsView(
+            surahNumber: _currentSurahNumber,
+            surahName: _currentSurahName,
+            surahNameArabic: _currentSurahNameArabic,
+          ),
+        ),
+      ),
     );
   }
 
@@ -881,6 +928,8 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isArabic = context.locale.languageCode == 'ar';
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     // First check local selected reciter, then fall back to cubit's stored reciter name
     final audioCubitState = _audioCubit.state;
     String reciterName;
@@ -907,6 +956,13 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                   )
                 : LayoutBuilder(
                     builder: (context, constraints) {
+                      if (isLandscape) {
+                        return _buildLandscapeLayout(
+                          isDark,
+                          isArabic,
+                          reciterName,
+                        );
+                      }
                       return SingleChildScrollView(
                         child: ConstrainedBox(
                           constraints: BoxConstraints(
@@ -933,6 +989,403 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       ),
     );
   }
+
+  Widget _buildLandscapeLayout(
+    bool isDark,
+    bool isArabic,
+    String reciterName,
+  ) {
+    return Column(
+      children: [
+        _buildTopBar(isDark, isArabic),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Left Side: Info Card (Avatar, Names, Badge)
+                Expanded(
+                  flex: 4,
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF0F172A).withValues(alpha: 0.6)
+                          : Colors.white.withValues(alpha: 0.9),
+                      borderRadius: BorderRadius.circular(32),
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.1)
+                            : Colors.white,
+                      ),
+                    ),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          // Reciter Avatar
+                          GestureDetector(
+                            onTap: _openReciterSelection,
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                Container(
+                                  width: 100, // Smaller in landscape
+                                  height: 100,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: const Color(
+                                      0xFF059669,
+                                    ).withValues(alpha: 0.2),
+                                    border: Border.all(
+                                      color: const Color(
+                                        0xFF059669,
+                                      ).withValues(alpha: 0.3),
+                                      width: 3,
+                                    ),
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      _selectedReciter?.getLocalizedLetter(
+                                            context.locale.languageCode,
+                                          ) ??
+                                          "?",
+                                      style: const TextStyle(
+                                        fontFamily: 'Amiri',
+                                        fontSize: 36,
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFF059669),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                Container(
+                                  width: 100,
+                                  height: 100,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: Colors.black.withValues(alpha: 0.3),
+                                  ),
+                                  child: const Icon(
+                                    Icons.edit,
+                                    color: Colors.white,
+                                    size: 20,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+
+                          // Surah Info Badge
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: isDark ? Colors.white24 : Colors.black12,
+                              ),
+                              borderRadius: BorderRadius.circular(16),
+                              color: isDark
+                                  ? Colors.white.withValues(alpha: 0.05)
+                                  : Colors.grey.withValues(alpha: 0.05),
+                            ),
+                            child: AnimatedBuilder(
+                              animation: _surahNoSlideAnimation,
+                              builder: (context, child) {
+                                return Transform.translate(
+                                  offset: Offset(
+                                    _surahNoSlideAnimation.value,
+                                    0,
+                                  ),
+                                  child: Text(
+                                    "${isArabic ? 'سورة' : 'SURAH'} $_currentSurahNumber",
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF059669),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          // Primary surah name
+                          Text(
+                            isArabic
+                                ? _currentSurahNameArabic
+                                : _currentSurahName,
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              fontFamily: isArabic ? 'Amiri' : null,
+                              color: isDark ? Colors.white : Colors.black,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          // Secondary surah name
+                          Text(
+                            isArabic
+                                ? _currentSurahName
+                                : _currentSurahNameArabic,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: isArabic ? null : 'Amiri',
+                              fontSize: 14,
+                              color: const Color(0xFF059669),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+
+                          // Reciter Name
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: RichText(
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  text: TextSpan(
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: isDark
+                                          ? Colors.blueGrey[200]
+                                          : Colors.blueGrey[600],
+                                    ),
+                                    children: [
+                                      TextSpan(
+                                        text:
+                                            "${isArabic ? 'بصوت' : 'Recited by'} ",
+                                        style: const TextStyle(
+                                          fontFamily: "IBM Plex Sans Arabic",
+                                        ),
+                                      ),
+                                      TextSpan(
+                                        text: reciterName,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontFamily: 'IBM Plex Sans Arabic',
+                                          fontSize: 14,
+                                          color: isDark
+                                              ? Colors.white
+                                              : Colors.black87,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              GestureDetector(
+                                onTap: _openReciterSelection,
+                                child: const Icon(
+                                  Icons.keyboard_arrow_down_rounded,
+                                  size: 16,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (_selectedMoshaf != null) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              _selectedMoshaf!.getLocalizedName(
+                                context.locale.languageCode,
+                              ),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: isDark
+                                    ? Colors.grey[400]
+                                    : Colors.grey[600],
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Gap(16),
+                // Right Side: Controls (Progress, Slider, Controls, Metadata)
+                Expanded(
+                  flex: 5,
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF0F172A).withValues(alpha: 0.6)
+                          : Colors.white.withValues(alpha: 0.9),
+                      borderRadius: BorderRadius.circular(32),
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.1)
+                            : Colors.white,
+                      ),
+                    ),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          // Default Button
+                          GestureDetector(
+                            onTap: _setAsDefaultReciter,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: _isDefaultReciter
+                                    ? const Color(0xFF059669)
+                                    : const Color(
+                                      0xFF059669,
+                                    ).withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: const Color(
+                                    0xFF059669,
+                                  ).withValues(alpha: 0.3),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    _isDefaultReciter
+                                        ? Icons.star_rounded
+                                        : Icons.star_outline_rounded,
+                                    size: 14,
+                                    color: _isDefaultReciter
+                                        ? Colors.white
+                                        : const Color(0xFF059669),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    _isDefaultReciter
+                                        ? (isArabic ? 'الافتراضي' : 'Default')
+                                        : (isArabic
+                                            ? 'حفظ كافتراضي'
+                                            : 'Set as Default'),
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: _isDefaultReciter
+                                          ? Colors.white
+                                          : const Color(0xFF059669),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+
+                          // Progress
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                _formatTime(_currentPosition),
+                                style: const TextStyle(
+                                  fontFamily: 'monospace',
+                                  fontSize: 12,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                              Text(
+                                _formatTime(
+                                  _currentSurahDuration ?? Duration.zero,
+                                ),
+                                style: const TextStyle(
+                                  fontFamily: 'monospace',
+                                  fontSize: 12,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          SliderTheme(
+                            data: SliderThemeData(
+                              trackHeight: 4,
+                              thumbShape: const RoundSliderThumbShape(
+                                enabledThumbRadius: 6,
+                              ),
+                              activeTrackColor: const Color(0xFF059669),
+                              inactiveTrackColor: isDark
+                                  ? Colors.white10
+                                  : Colors.black12,
+                              thumbColor: const Color(0xFF059669),
+                              overlayColor: const Color(
+                                0xFF059669,
+                              ).withValues(alpha: 0.2),
+                            ),
+                            child: Slider(
+                              value: _currentPosition.inSeconds.toDouble(),
+                              min: 0,
+                              max: (_currentSurahDuration?.inSeconds ?? 1)
+                                  .toDouble(),
+                              onChanged: (v) {
+                                // Update local state immediately for smooth UI
+                                setState(() {
+                                  _currentPosition = Duration(seconds: v.toInt());
+                                });
+                              },
+                              onChangeEnd: (v) {
+                                // Actually seek when user releases slider
+                                _audioCubit.seek(Duration(seconds: v.toInt()));
+                              },
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+
+                          // Controls
+                          _buildControls(isDark),
+                          
+                          const SizedBox(height: 24),
+                          // Metadata (Revelation place etc)
+                          Row(
+                            children: [
+                              _metaChip(
+                                Icons.place_outlined,
+                                isArabic ? "النوع" : "Type",
+                                _getLocalizedRevelationPlace(
+                                  _currentRevelationPlace,
+                                  isArabic,
+                                ),
+                                isDark,
+                              ),
+                              const SizedBox(width: 12),
+                              _metaChip(
+                                Icons.format_list_numbered_rounded,
+                                isArabic ? "الآيات" : "Ayahs",
+                                isArabic
+                                    ? _toArabicNumerals('$_currentTotalAyahs')
+                                    : '$_currentTotalAyahs',
+                                isDark,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
 
   Widget _buildTopBar(bool isDark, bool isArabic) {
     return Padding(
@@ -966,12 +1419,28 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
               ),
             ],
           ),
-          IconButton(
-            icon: Icon(
-              Icons.playlist_play_rounded,
-              color: isDark ? Colors.white : Colors.black,
-            ),
-            onPressed: _openSurahSelection,
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Lyrics button
+              IconButton(
+                icon: Icon(
+                  Icons.lyrics_rounded,
+                  color: isDark ? Colors.white : Colors.black,
+                ),
+                tooltip: isArabic ? 'نص السورة' : 'Surah Text',
+                onPressed: _openLyricsView,
+              ),
+              // Playlist button
+              IconButton(
+                icon: Icon(
+                  Icons.playlist_play_rounded,
+                  color: isDark ? Colors.white : Colors.black,
+                ),
+                tooltip: isArabic ? 'قائمة السور' : 'Surah List',
+                onPressed: _openSurahSelection,
+              ),
+            ],
           ),
         ],
       ),
@@ -1268,6 +1737,13 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
               min: 0,
               max: (_currentSurahDuration?.inSeconds ?? 1).toDouble(),
               onChanged: (v) {
+                // Update local state immediately for smooth UI
+                setState(() {
+                  _currentPosition = Duration(seconds: v.toInt());
+                });
+              },
+              onChangeEnd: (v) {
+                // Actually seek when user releases slider
                 _audioCubit.seek(Duration(seconds: v.toInt()));
               },
             ),

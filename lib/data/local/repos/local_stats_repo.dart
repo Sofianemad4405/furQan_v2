@@ -32,30 +32,29 @@ class LocalStatsRepository implements StatsRepository {
         _userId,
         DateTime.now(),
       );
-      int monthlyChallengesCompleted = 0;
       final Set<int> monthlySurahsIds = {};
       final Set<int> monthlyChallengesIds = {};
 
       for (final e in dailyEntries) {
-        monthlyChallengesCompleted += e.dailyChallengesCompleted;
         monthlyChallengesIds.addAll(e.completedChallengesIds);
         monthlySurahsIds.addAll(e.surahsReadIds);
       }
 
+      // Use cumulative lifetime stats from progress, not monthly data
       return MonthlyStats(
         totalAyahsRead: totalAyahsRead,
         totalReadingMinutes: progress.readingTime.toInt(),
-        surahsCompleted: monthlySurahsIds.length,
+        surahsCompleted: progress.surahsReadIds.length, // Cumulative unique surahs
         currentStreak: progress.currentStreak,
         longestStreak: progress.bestStreak,
         quranProgress: ((progress.surahsReadIds.length / 114) * 100).toInt(),
-        dailyChallengesCompleted: monthlyChallengesCompleted,
+        dailyChallengesCompleted: progress.challengesCompleted, // Cumulative challenges
         totalDailyChallenges: dailyEntries.length * 3,
         duasRecited: progress.duasAndAzkar,
         azkarDone: progress.duasAndAzkar,
         listeningMinutes: progress.listeningMinutes.toInt(),
         ahadithRead: progress.ahadithRead,
-        surahsCompletedIds: monthlySurahsIds.toList(),
+        surahsCompletedIds: progress.surahsReadIds.toList(), // Cumulative list
         challengesCompletedIds: monthlyChallengesIds.toList(),
       );
     } catch (e) {

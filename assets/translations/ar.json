@@ -113,6 +113,8 @@
   "search_no_results_subtitle": "لم يتم العثور على آيات لـ \"{keyword}\"",
   "search_loading": "جاري البحث...",
   "search_searching": "جاري البحث في القرآن...",
+  "search_arabic_only_title": "البحث بالعربية فقط",
+  "search_arabic_only_subtitle": "البحث في القرآن متاح حالياً باللغة العربية فقط. يرجى إدخال كلمات مفتاحية عربية للبحث عن الآيات.",
   "search_results_count": "{count} آية موجودة",
   "search_ayah_number": "الآية {number}",
   "search_juz": "الجزء {juz}",
@@ -448,6 +450,7 @@
   "stats_challenges": "التحديات",
   "stats_reading_time": "وقت القراءة",
   "stats_surahs_read": "السور المقروءة",
+  "stats_ayahs": "آيات",
   "stats_ayahs_read": "الآيات المقروءة",
   "stats_your_progress": "تقدمك",
   "stats_track_journey": "تتبع رحلتك الروحانية",
@@ -461,6 +464,7 @@
   "stats_metric_ayahs_read": "الآيات المقروءة",
   "stats_metric_surahs_completed": "السور",
   "stats_metric_listening_minutes": "الاستماع",
+  "stats_metric_reading_minutes": "القراءة",
   "stats_ayahs_read_desc": "إجمالي الآيات التي قرأتها من القرآن الكريم.",
   "stats_duas_recited": "الأدعية المتلاة",
   "stats_dhikr_count": "عدد الأذكار",
@@ -504,7 +508,7 @@
   "stats_listening_time": "وقت الاستماع",
   "stats_listening_time_desc": "إجمالي الوقت المستغرق في الاستماع إلى تلاوات القرآن.",
   "stats_challenges_done": "التحديات المكتملة",
-  "// ---- Reading ----": "",
+  
   "reading_reading_mode": "وضع القراءة",
   "tafsir_tabari": "الخلاصة من تفسير الطبري",
   "reading_listening_mode": "وضع الاستماع",
@@ -539,6 +543,7 @@
   "reading_ayahs": "آيات",
   "reading_duration": "المدة",
   "reading_type": "النوع",
+  "mushaf_select_all": "تحديد الكل",
   "reading_select_surah": "اختر سورة",
   "reading_choose_surah_desc": "اختر سورة لبدء جلسة القراءة",
   "reading_journey_title": "ابدأ رحلتك في قراءة القرآن",
@@ -564,6 +569,8 @@
   "mushaf_share_as_card": "مشاركة",
   "mushaf_switch_to_pages": "التبديل إلى وضع الصفحات",
   "mushaf_switch_to_scroll": "التبديل إلى وضع التمرير",
+  "mushaf_more": "المزيد",
+  
   "reading_stat_time": "الوقت",
   "reading_stat_ayahs": "آيات",
   "reading_stat_hasanat": "حسنات",
@@ -887,5 +894,10 @@
   "settings_storage_info": "يتم تحميل قواعد البيانات عند استخدامها لأول مرة وتخزينها محلياً للوصول الأسرع. مسحها يحرر المساحة لكنه يتطلب إعادة التحميل.",
   "settings_hide_translation": "إخفاء الترجمة",
   "cancel": "إلغاء",
-  "confirm": "تأكيد"
+  "confirm": "تأكيد",
+
+  "// ---- Reading ----": "",
+  "reading_completed": "أكملت القراءة",
+  "reading_mark_complete": "تأكيد إتمام القراءة",
+  "reading_surah_completed": "تم إكمال السورة بنجاح!"
 }

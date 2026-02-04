@@ -32,51 +32,68 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final responsive = Responsive(context);
     final isLandscape = responsive.isLandscape;
+    final isArabic = context.locale.languageCode == 'ar';
 
-    // Constrain icon size based on screen height in landscape
+    // Consistent icon sizing (matches Search Landing)
     final iconContainerSize = isLandscape
-        ? (MediaQuery.of(context).size.height * 0.3).clamp(80.0, 120.0)
-        : responsive.sp(140).clamp(100.0, 160.0);
+        ? (MediaQuery.of(context).size.height * 0.35).clamp(80.0, 120.0)
+        : responsive.sp(130).clamp(100.0, 150.0);
     final iconSize = iconContainerSize * 0.4;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       extendBody: true,
       body: SafeArea(
-        child: isLandscape
-            ? _buildLandscapeLayout(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            if (isLandscape) {
+              return _buildLandscapeLayout(
+                context,
                 isDark,
+                isArabic,
                 responsive,
                 iconContainerSize,
                 iconSize,
-              )
-            : _buildPortraitLayout(
-                isDark,
-                responsive,
-                iconContainerSize,
-                iconSize,
-              ),
+              );
+            }
+            return _buildPortraitLayout(
+              context,
+              isDark,
+              isArabic,
+              responsive,
+              iconContainerSize,
+              iconSize,
+            );
+          },
+        ),
       ),
     );
   }
 
   Widget _buildPortraitLayout(
+    BuildContext context,
     bool isDark,
+    bool isArabic,
     Responsive responsive,
     double iconContainerSize,
     double iconSize,
   ) {
     return SingleChildScrollView(
-      padding: EdgeInsets.all(responsive.sp(24)),
+      padding: EdgeInsets.symmetric(
+        horizontal: responsive.sp(24),
+        vertical: responsive.sp(16),
+      ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           SizedBox(height: responsive.sp(24)),
-          _buildHeroIcon(isDark, responsive, iconContainerSize, iconSize),
+          _buildHeroIcon(isDark, iconContainerSize, iconSize),
           SizedBox(height: responsive.sp(32)),
-          _buildTitle(isDark, responsive),
+          _buildTitle(isDark, isArabic, responsive, TextAlign.center),
           SizedBox(height: responsive.sp(12)),
-          _buildSubtitle(isDark, responsive),
+          _buildSubtitle(isDark, isArabic, responsive, TextAlign.center),
           SizedBox(height: responsive.sp(32)),
-          _buildCTAButton(responsive, 45),
+          Center(child: _buildCTAButton(context, isArabic, responsive)),
           SizedBox(height: responsive.sp(32)),
         ],
       ),
@@ -84,54 +101,61 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
   }
 
   Widget _buildLandscapeLayout(
+    BuildContext context,
     bool isDark,
+    bool isArabic,
     Responsive responsive,
     double iconContainerSize,
     double iconSize,
   ) {
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: responsive.sp(24),
-        vertical: responsive.sp(12),
-      ),
-      child: Row(
-        children: [
-          // Left side: Icon
-          Expanded(
-            flex: 1,
-            child: Center(
-              child: _buildHeroIcon(
-                isDark,
-                responsive,
-                iconContainerSize,
-                iconSize,
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            // Left side: Icon
+            Expanded(
+              flex: 4,
+              child: Center(
+                child: _buildHeroIcon(isDark, iconContainerSize, iconSize),
               ),
             ),
-          ),
-          SizedBox(width: responsive.sp(24)),
-          // Right side: Text and button
-          Expanded(
-            flex: 2,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildTitle(isDark, responsive, align: TextAlign.start),
-                SizedBox(height: responsive.sp(8)),
-                _buildSubtitle(isDark, responsive, align: TextAlign.start),
-                SizedBox(height: responsive.sp(20)),
-                Center(child: _buildCTAButton(responsive, 40)),
-              ],
+            const SizedBox(width: 32),
+            // Right side: Text and button
+            Expanded(
+              flex: 5,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildTitle(
+                    isDark,
+                    isArabic,
+                    responsive,
+                    TextAlign.center,
+                  ),
+                  const SizedBox(height: 12),
+                  _buildSubtitle(
+                    isDark,
+                    isArabic,
+                    responsive,
+                    TextAlign.center,
+                  ),
+                  const SizedBox(height: 24),
+                  Center(child: _buildCTAButton(context, isArabic, responsive)),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildHeroIcon(
     bool isDark,
-    Responsive responsive,
     double containerSize,
     double iconSize,
   ) {
@@ -176,9 +200,10 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
 
   Widget _buildTitle(
     bool isDark,
-    Responsive responsive, {
-    TextAlign align = TextAlign.center,
-  }) {
+    bool isArabic,
+    Responsive responsive,
+    TextAlign align,
+  ) {
     return Text(
       'reading_journey_title'.tr(),
       textAlign: align,
@@ -188,6 +213,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
         fontSize: responsive.fontSize(24),
         height: 1.2,
         fontWeight: FontWeight.bold,
+        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
         color: isDark ? Colors.white : const Color(0xFF1E293B),
       ),
     );
@@ -195,9 +221,10 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
 
   Widget _buildSubtitle(
     bool isDark,
-    Responsive responsive, {
-    TextAlign align = TextAlign.center,
-  }) {
+    bool isArabic,
+    Responsive responsive,
+    TextAlign align,
+  ) {
     return Text(
       'reading_journey_desc'.tr(),
       textAlign: align,
@@ -206,14 +233,19 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
       style: TextStyle(
         fontSize: responsive.fontSize(13),
         height: 1.5,
+        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
         color: isDark ? Colors.blueGrey[400] : Colors.blueGrey[600],
       ),
     );
   }
 
-  Widget _buildCTAButton(Responsive responsive, double height) {
+  Widget _buildCTAButton(
+    BuildContext context,
+    bool isArabic,
+    Responsive responsive,
+  ) {
     return SizedBox(
-      height: responsive.sp(height),
+      height: 48,
       child: ElevatedButton(
         onPressed: () => _showSurahDialog(context, surahs),
         style: ElevatedButton.styleFrom(
@@ -222,7 +254,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
           elevation: 6,
           shadowColor: const Color(0xFF059669).withValues(alpha: 0.4),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(responsive.radius(8)),
+            borderRadius: BorderRadius.circular(12),
           ),
         ),
         child: Text(
@@ -230,11 +262,9 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            fontSize: responsive.fontSize(14),
+            fontSize: 14,
             fontWeight: FontWeight.bold,
-            fontFamily: context.locale.languageCode == 'ar'
-                ? 'IBM Plex Sans Arabic'
-                : null,
+            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
           ),
         ),
       ),
