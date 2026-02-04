@@ -4,12 +4,40 @@ import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Default coordinates (Makkah) when location is not available
+const double kDefaultLatitude = 21.4225;
+const double kDefaultLongitude = 39.8262;
+
 class LocationService {
   final SharedPreferences _prefs;
   final String _keyLocationPermission = 'location_permission';
   static const _keyUserAddress = 'user_address';
+  static const _keyCachedLatitude = 'cached_latitude';
+  static const _keyCachedLongitude = 'cached_longitude';
 
   LocationService(this._prefs);
+
+  /// Check if location permission is already granted (without requesting)
+  Future<bool> isLocationPermissionGranted() async {
+    try {
+      final permission = await Geolocator.checkPermission();
+      return permission == LocationPermission.always ||
+          permission == LocationPermission.whileInUse;
+    } catch (e) {
+      log('Error checking location permission: $e');
+      return false;
+    }
+  }
+
+  /// Check if location services are enabled
+  Future<bool> isLocationServiceEnabled() async {
+    try {
+      return await Geolocator.isLocationServiceEnabled();
+    } catch (e) {
+      log('Error checking location service: $e');
+      return false;
+    }
+  }
 
   Future<void> saveLocationPermission(bool permission) async {
     await _prefs.setBool(_keyLocationPermission, permission);
@@ -26,43 +54,105 @@ class LocationService {
     );
   }
 
+  /// Save cached position
+  Future<void> _saveCachedPosition(Position position) async {
+    await _prefs.setDouble(_keyCachedLatitude, position.latitude);
+    await _prefs.setDouble(_keyCachedLongitude, position.longitude);
+  }
+
+  /// Get cached position
+  Position? get cachedPosition {
+    final lat = _prefs.getDouble(_keyCachedLatitude);
+    final lon = _prefs.getDouble(_keyCachedLongitude);
+    if (lat != null && lon != null) {
+      return Position(
+        latitude: lat,
+        longitude: lon,
+        timestamp: DateTime.now(),
+        accuracy: 0,
+        altitude: 0,
+        altitudeAccuracy: 0,
+        heading: 0,
+        headingAccuracy: 0,
+        speed: 0,
+        speedAccuracy: 0,
+      );
+    }
+    return null;
+  }
+
   /// Get cached user address
   List<String>? get cachedUserAddress => _prefs.getStringList(_keyUserAddress);
 
-  Future<Position?> getCurrentLocation() async {
+  /// Get default position (Makkah) as fallback
+  Position get defaultPosition => Position(
+    latitude: kDefaultLatitude,
+    longitude: kDefaultLongitude,
+    timestamp: DateTime.now(),
+    accuracy: 0,
+    altitude: 0,
+    altitudeAccuracy: 0,
+    heading: 0,
+    headingAccuracy: 0,
+    speed: 0,
+    speedAccuracy: 0,
+  );
+
+  /// Get current location with cache-first strategy.
+  /// Never blocks the app - returns cached/default immediately if location unavailable.
+  /// 
+  /// If [forceRefresh] is true, skips cache and tries to get fresh location.
+  /// If location is unavailable, returns cached position or default (Makkah).
+  /// 
+  /// NOTE: This method does NOT request permission. Permission must be requested
+  /// via LocationPermissionHandler.requestPermissionWithExplanation() first.
+  Future<Position?> getCurrentLocation({bool forceRefresh = false}) async {
     try {
       log('=== getCurrentLocation START ===');
+
+      // CACHE-FIRST: Return cached position immediately if not forcing refresh
+      if (!forceRefresh) {
+        final cached = cachedPosition;
+        if (cached != null) {
+          log('📦 Using cached position: lat=${cached.latitude}, lon=${cached.longitude}');
+          // Try to refresh in background (non-blocking)
+          _refreshLocationInBackground();
+          return cached;
+        }
+      }
 
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       log('Location service enabled: $serviceEnabled');
 
       if (!serviceEnabled) {
-        log('Location service disabled, opening settings...');
-        await Geolocator.openLocationSettings();
-
-        serviceEnabled = await Geolocator.isLocationServiceEnabled();
-        log('Location service enabled after opening settings: $serviceEnabled');
-
-        if (!serviceEnabled) {
-          log('Location service still disabled, returning null');
-          return null;
+        log('Location service disabled, NOT opening settings (non-blocking)');
+        // Don't open settings - just return cached or default
+        final cached = cachedPosition;
+        if (cached != null) {
+          log('📦 Using cached position (service disabled)');
+          return cached;
         }
+        log('📍 Using default position (Makkah)');
+        return defaultPosition;
       }
 
       LocationPermission permission = await Geolocator.checkPermission();
       log('Current permission: $permission');
 
-      if (permission == LocationPermission.denied) {
-        log('Permission denied, requesting permission...');
-        permission = await Geolocator.requestPermission();
-        log('Permission after request: $permission');
-      }
-
+      // Don't request permission here - it must be requested via LocationPermissionHandler
+      // with proper UI explanation first
       if (permission == LocationPermission.denied ||
           permission == LocationPermission.deniedForever) {
-        log('Permission denied or denied forever, returning null');
+        log('Permission not granted, returning cached/default');
         await saveLocationPermission(false);
-        return null;
+        // Return cached or default instead of null
+        final cached = cachedPosition;
+        if (cached != null) {
+          log('📦 Using cached position (permission denied)');
+          return cached;
+        }
+        log('📍 Using default position (Makkah)');
+        return defaultPosition;
       }
 
       log('Permission granted, fetching position...');
@@ -75,6 +165,11 @@ class LocationService {
       log(
         'Position obtained: lat=${position.latitude}, lon=${position.longitude}',
       );
+      
+      // Cache the position for next time
+      await _saveCachedPosition(position);
+      log('💾 Position cached successfully');
+      
       log('=== getCurrentLocation SUCCESS ===');
 
       return position;
@@ -83,7 +178,36 @@ class LocationService {
       log('Error type: ${e.runtimeType}');
       log('Error: $e');
       await saveLocationPermission(false);
-      return null;
+      
+      // Return cached or default instead of null
+      final cached = cachedPosition;
+      if (cached != null) {
+        log('📦 Using cached position (on error)');
+        return cached;
+      }
+      log('📍 Using default position (Makkah) on error');
+      return defaultPosition;
+    }
+  }
+
+  /// Refresh location in background without blocking
+  void _refreshLocationInBackground() async {
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) return;
+
+      final permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) return;
+
+      final position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      ).timeout(const Duration(seconds: 15));
+
+      await _saveCachedPosition(position);
+      log('🔄 Background location refresh successful');
+    } catch (e) {
+      log('⚠️ Background location refresh failed: $e');
     }
   }
 

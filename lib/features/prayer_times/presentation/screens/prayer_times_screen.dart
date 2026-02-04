@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:furqan/core/entities/prayer_response_entity.dart';
 import 'package:furqan/core/services/location_service.dart';
+import 'package:furqan/core/services/location_permission_handler.dart';
 import 'package:furqan/core/services/notification_service.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
@@ -31,6 +32,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   bool _isLoading = false;
+  bool _hasLocationPermission = true; // Track permission state
   String? _error;
   PrayerResponseEntity? _prayerTimes;
   NextPrayerInfo? _nextPrayer;
@@ -55,16 +57,66 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     _animationController.forward();
     Future.microtask(() async {
       await _initLocationService();
-      _loadPrayerTimes();
-      _loadCoordinates();
-      _startNextPrayerTimer();
+      await _checkLocationPermission();
+      if (_hasLocationPermission) {
+        _loadPrayerTimes();
+        _loadCoordinates();
+        _startNextPrayerTimer();
+      }
     });
-    context.read<PrayerTimesCubit>().getPrayerTimings(
-      formattedDate(),
-      userPosition?.latitude ?? 30.5727787,
-      userPosition?.longitude ?? 31.582086,
-      2,
-    );
+  }
+
+  /// Check if location permission is granted
+  Future<void> _checkLocationPermission() async {
+    final granted = await locationService.isLocationPermissionGranted();
+    if (mounted) {
+      setState(() {
+        _hasLocationPermission = granted;
+      });
+      
+      if (granted) {
+        // Load prayer times with current or default location
+        context.read<PrayerTimesCubit>().getPrayerTimings(
+          formattedDate(),
+          userPosition?.latitude ?? 30.5727787,
+          userPosition?.longitude ?? 31.582086,
+          2,
+        );
+      }
+    }
+  }
+  
+  /// Request location permission and fetch prayer times if granted
+  Future<void> _requestLocationPermission() async {
+    final granted = await LocationPermissionHandler.requestPermissionWithExplanation(context);
+    
+    if (mounted) {
+      setState(() {
+        _hasLocationPermission = granted;
+      });
+      
+      if (granted) {
+        // Fetch location and load prayer times
+        await _loadCoordinates();
+        _loadPrayerTimes();
+        _startNextPrayerTimer();
+        
+        // Show battery tip snackbar
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'prayer_battery_tip'.tr(),
+                style: const TextStyle(fontFamily: 'IBM Plex Sans Arabic'),
+              ),
+              duration: const Duration(seconds: 5),
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+          );
+        }
+      }
+    }
   }
 
   Future<void> _initLocationService() async {
@@ -168,6 +220,21 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
 
   Future<void> _loadCoordinates() async {
     try {
+      // Check if location permission is already granted
+      final permissionGranted = await locationService.isLocationPermissionGranted();
+      
+      // If permission not granted, check if we should show the dialog
+      if (!permissionGranted && mounted) {
+        // Check if we've already asked before (don't spam user)
+        final hasAsked = await LocationPermissionHandler.hasAskedPermission();
+        
+        if (!hasAsked) {
+          // First time - show the explanation dialog
+          // ignore: use_build_context_synchronously
+          await LocationPermissionHandler.requestPermissionWithExplanation(context);
+        }
+      }
+
       final position = await locationService.getCurrentLocation();
       if (position != null) {
         setState(() {
@@ -355,6 +422,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final responsive = Responsive(context);
+    final isArabic = context.locale.languageCode == 'ar';
     log(_userAddress.toString());
 
     // Check if location is available
@@ -372,12 +440,145 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         Scaffold(
           backgroundColor: Colors.transparent,
           body: SafeArea(
-            child: BlocBuilder<PrayerTimesCubit, PrayerTimesState>(
-              builder: (context, state) {
-                if (state is PrayerTimesLoading) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                if (state is PrayerTimesError) {
+            child: _hasLocationPermission 
+                ? _buildMainContent(isDark, responsive, hasLocation, isArabic)
+                : _buildNoPermissionState(isDark, responsive, isArabic),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Build the empty state when location permission is not granted
+  Widget _buildNoPermissionState(bool isDark, Responsive responsive, bool isArabic) {
+    return Column(
+      children: [
+        // Fixed header at top
+        Padding(
+          padding: EdgeInsets.all(responsive.sp(24)),
+          child: _buildHeader(isDark, responsive),
+        ),
+        // Centered empty state card
+        Expanded(
+          child: Center(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: responsive.sp(32)),
+              child: Container(
+                padding: EdgeInsets.all(responsive.sp(32)),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? const Color(0xFF1E293B).withValues(alpha: 0.8)
+                      : Colors.white.withValues(alpha: 0.9),
+                  borderRadius: BorderRadius.circular(responsive.radius(24)),
+                  border: Border.all(
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.1)
+                        : Colors.grey.shade200,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.1),
+                      blurRadius: 20,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Location icon with decorative background
+                    Container(
+                      width: responsive.sp(80),
+                      height: responsive.sp(80),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFEF3C7),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.location_off_rounded,
+                        size: responsive.iconSize(40),
+                        color: const Color(0xFFD97706),
+                      ),
+                    ),
+                    VGap(responsive.sp(24)),
+                    // Title
+                    Text(
+                      'prayer_location_required'.tr(),
+                      style: TextStyle(
+                        fontSize: responsive.fontSize(20),
+                        fontWeight: FontWeight.bold,
+                        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                        color: isDark ? Colors.white : Colors.black87,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    VGap(responsive.sp(12)),
+                    // Description
+                    Text(
+                      'prayer_location_required_desc'.tr(),
+                      style: TextStyle(
+                        fontSize: responsive.fontSize(14),
+                        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                        color: isDark ? Colors.white60 : Colors.black54,
+                        height: 1.5,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    VGap(responsive.sp(32)),
+                    // Enable Location button
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: _requestLocationPermission,
+                        icon: Icon(
+                          Icons.location_on_rounded,
+                          size: responsive.iconSize(20),
+                        ),
+                        label: Text(
+                          'prayer_enable_location'.tr(),
+                          style: TextStyle(
+                            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                            fontSize: responsive.fontSize(16),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF059669),
+                          foregroundColor: Colors.white,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: responsive.sp(24),
+                            vertical: responsive.sp(16),
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              responsive.radius(16),
+                            ),
+                          ),
+                          elevation: 0,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Build the main content when location permission is granted
+  Widget _buildMainContent(bool isDark, Responsive responsive, bool hasLocation, bool isArabic) {
+    return BlocBuilder<PrayerTimesCubit, PrayerTimesState>(
+      // Only rebuild when state type changes
+      buildWhen: (previous, current) =>
+          previous.runtimeType != current.runtimeType,
+      builder: (context, state) {
+        if (state is PrayerTimesLoading) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (state is PrayerTimesError) {
                   return Center(
                     child: Padding(
                       padding: EdgeInsets.all(responsive.sp(32)),
@@ -586,15 +787,19 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                 }
                 return const SizedBox.shrink();
               },
-            ),
-          ),
-        ),
-      ],
-    );
+            );
   }
 
   Widget _buildHeader(bool isDark, Responsive responsive) {
     final isLandscape = responsive.isLandscape;
+    final isArabic = context.locale.languageCode == 'ar';
+    
+    // Get Hijri date from prayer times if available
+    String hijriDateStr = '';
+    if (_prayerTimes != null && _prayerTimes!.date.hijriDay != null) {
+      hijriDateStr = _prayerTimes!.date.getFormattedHijriDate(isArabic: isArabic);
+    }
+    
     return FadeTransition(
       opacity: _animationController,
       child: Row(
@@ -634,6 +839,21 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
+                if (hijriDateStr.isNotEmpty)
+                  Text(
+                    hijriDateStr,
+                    style: TextStyle(
+                      fontSize: isLandscape ? 11 : responsive.fontSize(13),
+                      color: isDark
+                          // ignore: deprecated_member_use
+                          ? const Color(0xFF34D399).withOpacity(0.8)
+                          // ignore: deprecated_member_use
+                          : const Color(0xFF059669).withOpacity(0.8),
+                      fontWeight: FontWeight.w500,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
               ],
             ),
           ),
@@ -1618,8 +1838,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     // Skip if it's sunrise (not technically a prayer in this context)
     if (prayer.key == 'prayer_sunrise') return;
 
-    final goldAccent = const Color(0xFFD4AF37);
-    final primaryGreen = const Color(0xFF10B981);
+    const goldAccent = Color(0xFFD4AF37);
+    const primaryGreen = Color(0xFF10B981);
 
     String stateMessage = '';
     switch (status) {
@@ -1754,7 +1974,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                             color: goldAccent,
                             size: isDialogLandscape ? 16 : 20,
                           ),
-                          SizedBox(width: 8),
+                          const SizedBox(width: 8),
                           Text(
                             'prayer_hadith'.tr(),
                             style: TextStyle(
@@ -1767,7 +1987,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                           ),
                         ],
                       ),
-                      SizedBox(height: 8),
+                      const SizedBox(height: 8),
                       Text(
                         '${prayer.key}_hadith'.tr(),
                         style: TextStyle(
@@ -1779,7 +1999,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                           height: 1.5,
                         ),
                       ),
-                      SizedBox(height: 8),
+                      const SizedBox(height: 8),
                       Text(
                         '${'prayer_hadith_source'.tr()}: ${'${prayer.key}_source'.tr()}',
                         style: TextStyle(

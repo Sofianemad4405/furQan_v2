@@ -13,23 +13,19 @@ import 'package:furqan/core/entities/tafsir_entity.dart';
 import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart';
 import 'package:furqan/features/reading/presentation/cubit/reading_state.dart';
 import 'package:furqan/core/services/prefs.dart';
-import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
-import 'package:furqan/core/user_progress/presentation/cubit/user_progress_state.dart';
 import 'package:furqan/features/tafsir/presentation/entities/tafsir_provider_entity.dart';
 import 'package:furqan/features/reading/data/repos/reading_repo.dart';
 import 'package:furqan/core/widgets/offline_action_dialog.dart';
 import 'package:furqan/features/reading/domain/entities/surah_meta.dart';
 import 'package:furqan/features/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
 import 'package:gap/gap.dart';
-import 'package:iconsax/iconsax.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:like_button/like_button.dart';
 
 class AyahCard extends StatefulWidget {
   const AyahCard({
     super.key,
     this.openSheet,
-    this.toggleAyahToLikes,
+    this.toggleAyahBookmark,
     required this.verseNumber,
     required this.player,
     required this.surahIndex,
@@ -37,7 +33,7 @@ class AyahCard extends StatefulWidget {
   });
   final int verseNumber;
   final Function()? openSheet;
-  final Function()? toggleAyahToLikes;
+  final Function()? toggleAyahBookmark;
   final AudioPlayer player;
   final int surahIndex;
   final String? localizedSurahName;
@@ -564,17 +560,26 @@ class _AyahCardState extends State<AyahCard> {
         MediaQuery.of(context).orientation == Orientation.landscape;
 
     return BlocBuilder<ReadingCubit, ReadingState>(
+      // Only rebuild when surah or bookmark state changes
+      buildWhen: (previous, current) {
+        // Always rebuild if surah changed
+        if (previous.surah?.index != current.surah?.index) return true;
+        // Rebuild if verse count changed
+        if (previous.surah?.verses.length != current.surah?.verses.length) return true;
+        // Rebuild if this specific verse's bookmark state changed
+        if (previous.surah != null && current.surah != null &&
+            widget.verseNumber > 0 && 
+            widget.verseNumber <= current.surah!.verses.length) {
+          final prevVerse = previous.surah!.verses[widget.verseNumber - 1];
+          final currVerse = current.surah!.verses[widget.verseNumber - 1];
+          return prevVerse.isLiked != currVerse.isLiked;
+        }
+        return false;
+      },
       builder: (context, state) {
-        log(
-          '🟡 AyahCard build: verseNumber=${widget.verseNumber}, surah=${state.surah?.index}, verses=${state.surah?.verses.length}',
-        );
-
         if (state.surah == null ||
             widget.verseNumber < 1 || // verseNumber is 1-indexed
             widget.verseNumber > state.surah!.verses.length) {
-          log(
-            '🔴 AyahCard: Invalid index! verseNumber=${widget.verseNumber}, length=${state.surah?.verses.length}',
-          );
           return const SizedBox.shrink();
         }
 
@@ -634,32 +639,13 @@ class _AyahCardState extends State<AyahCard> {
                   ],
                 ),
               ),
-              // Hide like button for Basmala (verse 0)
+              // Hide bookmark button for Basmala (verse 0)
               if (!isBasmala)
-                LikeButton(
-                  size: 28,
-                  isLiked: verse.isLiked,
-                  circleColor: const CircleColor(
-                    start: Color(0xFFFF5722),
-                    end: Color(0xFFE91E63),
-                  ),
-                  bubblesColor: const BubblesColor(
-                    dotPrimaryColor: Color(0xFFE91E63),
-                    dotSecondaryColor: Color(0xFFFF5722),
-                  ),
-                  likeBuilder: (bool isLiked) {
-                    return Icon(
-                      isLiked ? Iconsax.heart5 : Iconsax.heart,
-                      color: isLiked
-                          ? Colors.red
-                          : (isDark ? Colors.white54 : Colors.black45),
-                      size: 24,
-                    );
-                  },
-                  onTap: (isLiked) async {
-                    // Call the toggle function and return the new state
-                    widget.toggleAyahToLikes?.call();
-                    return !isLiked;
+                _AnimatedBookmarkButton(
+                  isBookmarked: verse.isLiked,
+                  isDark: isDark,
+                  onTap: () {
+                    widget.toggleAyahBookmark?.call();
                   },
                 )
               else
@@ -833,53 +819,39 @@ class _AyahCardState extends State<AyahCard> {
           );
         }
 
-        // 4. Translation
+        // 4. Translation - read directly from prefs (no state dependency)
         Widget buildTranslation() {
-          return BlocBuilder<UserProgressCubit, UserProgressState>(
-            builder: (context, state) {
-              bool showTranslation = true;
-              if (!state.isLoading) {
-                showTranslation = sl<Prefs>().showTranslation;
-              }
-              if (!showTranslation) return const SizedBox.shrink();
+          final showTranslation = sl<Prefs>().showTranslation;
+          if (!showTranslation) return const SizedBox.shrink();
 
-              return Text(
-                verse.translation, // Display English translation
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: isDark ? Colors.blueGrey[200] : Colors.blueGrey[600],
-                ),
-              );
-            },
+          return Text(
+            verse.translation, // Display English translation
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 14,
+              color: isDark ? Colors.blueGrey[200] : Colors.blueGrey[600],
+            ),
           );
         }
 
-        // 5. Transliteration
+        // 5. Transliteration - read directly from prefs (no state dependency)
         Widget buildTransliteration() {
-          return BlocBuilder<UserProgressCubit, UserProgressState>(
-            builder: (context, state) {
-              bool showTransliteration = true;
-              if (!state.isLoading) {
-                showTransliteration = sl<Prefs>().showTransliteration;
-              }
-              if (!showTransliteration || _transliteration == null) {
-                return const SizedBox.shrink();
-              }
+          final showTransliteration = sl<Prefs>().showTransliteration;
+          if (!showTransliteration || _transliteration == null) {
+            return const SizedBox.shrink();
+          }
 
-              return Text(
-                _transliteration!,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontStyle: FontStyle.italic,
-                  color: isDark
-                      ? const Color(0xFF10B981).withValues(alpha: 0.7)
-                      : const Color(0xFF0D9488),
-                  fontFamily: 'Outfit',
-                ),
-              );
-            },
+          return Text(
+            _transliteration!,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 13,
+              fontStyle: FontStyle.italic,
+              color: isDark
+                  ? const Color(0xFF10B981).withValues(alpha: 0.7)
+                  : const Color(0xFF0D9488),
+              fontFamily: 'Outfit',
+            ),
           );
         }
 
@@ -986,6 +958,77 @@ class _AyahCardState extends State<AyahCard> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Animated bookmark button with scale and color animation
+class _AnimatedBookmarkButton extends StatefulWidget {
+  const _AnimatedBookmarkButton({
+    required this.isBookmarked,
+    required this.isDark,
+    required this.onTap,
+  });
+
+  final bool isBookmarked;
+  final bool isDark;
+  final VoidCallback onTap;
+
+  @override
+  State<_AnimatedBookmarkButton> createState() => _AnimatedBookmarkButtonState();
+}
+
+class _AnimatedBookmarkButtonState extends State<_AnimatedBookmarkButton>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _scaleAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 300),
+      vsync: this,
+    );
+    _scaleAnimation = TweenSequence<double>([
+      TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.4), weight: 50),
+      TweenSequenceItem(tween: Tween(begin: 1.4, end: 1.0), weight: 50),
+    ]).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(_AnimatedBookmarkButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Animate when bookmark state changes to true
+    if (widget.isBookmarked && !oldWidget.isBookmarked) {
+      _controller.forward(from: 0);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        widget.onTap();
+        // Always animate on tap for feedback
+        _controller.forward(from: 0);
+      },
+      child: ScaleTransition(
+        scale: _scaleAnimation,
+        child: Icon(
+          widget.isBookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+          color: widget.isBookmarked
+              ? const Color(0xFF059669)
+              : (widget.isDark ? Colors.white54 : Colors.black45),
+          size: 24,
+        ),
+      ),
     );
   }
 }

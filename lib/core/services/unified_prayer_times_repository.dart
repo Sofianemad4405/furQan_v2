@@ -92,6 +92,7 @@ class UnifiedPrayerTimesRepository {
 
   /// Convert OfflinePrayerTimes to PrayerResponseEntity
   PrayerResponseEntity _convertToEntity(OfflinePrayerTimes times) {
+    final hijri = _gregorianToHijri(times.date);
     return PrayerResponseEntity(
       timings: TimingsEntity(
         fajr: times.fajr,
@@ -111,9 +112,69 @@ class UnifiedPrayerTimesRepository {
         timestamp: times.date.millisecondsSinceEpoch.toString(),
         arWeekDay: _getArabicWeekDay(times.date.weekday),
         enWeekDay: _getEnglishWeekDay(times.date.weekday),
+        hijriDate: '${hijri['day']}-${hijri['month']}-${hijri['year']}',
+        hijriDay: hijri['day'].toString(),
+        hijriMonthAr: _getHijriMonthArabic(hijri['month'] as int),
+        hijriMonthEn: _getHijriMonthEnglish(hijri['month'] as int),
+        hijriYear: hijri['year'].toString(),
       ),
       timezone: times.timezone,
     );
+  }
+
+  /// Convert Gregorian date to Hijri date using Umm al-Qura algorithm approximation
+  Map<String, int> _gregorianToHijri(DateTime date) {
+    // Julian Day Number calculation
+    final y = date.year;
+    final m = date.month;
+    final d = date.day;
+    
+    int jd;
+    if (m <= 2) {
+      jd = ((365.25 * (y - 1)) + (30.6001 * (m + 13)) + d + 1720995).floor();
+    } else {
+      jd = ((365.25 * y) + (30.6001 * (m + 1)) + d + 1720995).floor();
+    }
+    
+    // Gregorian correction
+    final a = (y / 100).floor();
+    jd = jd + 2 - a + (a / 4).floor();
+    
+    // Hijri calculation
+    final l = jd - 1948440 + 10632;
+    final n = ((l - 1) / 10631).floor();
+    final l2 = l - 10631 * n + 354;
+    final j = (((10985 - l2) / 5316).floor() * ((50 * l2 / 17719).floor())) +
+        ((l2 / 5670).floor() * ((43 * l2 / 15238).floor()));
+    final l3 = l2 - (((30 - j) / 15).floor() * ((17719 * j / 50).floor())) -
+        ((j / 16).floor() * ((15238 * j / 43).floor())) + 29;
+    final hijriMonth = ((24 * l3 / 709).floor());
+    final hijriDay = l3 - ((709 * hijriMonth / 24).floor());
+    final hijriYear = 30 * n + j - 30;
+    
+    return {
+      'year': hijriYear,
+      'month': hijriMonth,
+      'day': hijriDay,
+    };
+  }
+
+  String _getHijriMonthArabic(int month) {
+    const months = [
+      'مُحَرَّم', 'صَفَر', 'رَبيع الأوّل', 'رَبيع الثاني',
+      'جُمادى الأولى', 'جُمادى الآخرة', 'رَجَب', 'شَعْبان',
+      'رَمَضان', 'شَوّال', 'ذو القعدة', 'ذو الحجة'
+    ];
+    return months[(month - 1).clamp(0, 11)];
+  }
+
+  String _getHijriMonthEnglish(int month) {
+    const months = [
+      'Muharram', 'Safar', 'Rabi\' al-Awwal', 'Rabi\' al-Thani',
+      'Jumada al-Awwal', 'Jumada al-Thani', 'Rajab', 'Sha\'ban',
+      'Ramadan', 'Shawwal', 'Dhu al-Qi\'dah', 'Dhu al-Hijjah'
+    ];
+    return months[(month - 1).clamp(0, 11)];
   }
 
   String _getArabicWeekDay(int weekday) {

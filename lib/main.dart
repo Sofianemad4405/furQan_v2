@@ -44,10 +44,14 @@ Future<void> main() async {
     final notificationService = NotificationService();
     await notificationService.initialize();
     // Non-blocking permission request
+    // Get stored locale to schedule notifications in correct language
+    final prefs = sl<Prefs>();
+    final isArabic = prefs.locale == 'ar';
+    
     notificationService.requestPermissions().then((granted) {
       log('🔔 Notification permissions granted: $granted');
-      notificationService.scheduleDailyChallengeReminders();
-      notificationService.scheduleReadingReminders();
+      notificationService.scheduleDailyChallengeReminders(isArabic: isArabic);
+      notificationService.scheduleReadingReminders(isArabic: isArabic);
     });
   } catch (e) {
     log('❌ Notification Service initialization failed: $e');

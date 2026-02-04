@@ -60,6 +60,9 @@ class _GreetingUserState extends State<GreetingUser> {
         ),
         // Use BlocBuilder to auto-sync avatar when changed in settings
         BlocBuilder<SettingsCubit, SettingsState>(
+          // Only rebuild when profile photo changes
+          buildWhen: (previous, current) =>
+              previous.profile?.profileImage != current.profile?.profileImage,
           builder: (context, settingsState) {
             // Prefer settings state photo, fallback to widget prop
             final currentPhoto =

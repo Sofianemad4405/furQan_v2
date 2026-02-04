@@ -9,20 +9,37 @@ class DateModel {
   final String timestamp;
   final String arWeekDay;
   final String enWeekDay;
+  // Hijri date fields
+  final String? hijriDate;
+  final String? hijriDay;
+  final String? hijriMonthAr;
+  final String? hijriMonthEn;
+  final String? hijriYear;
 
   DateModel({
     required this.readable,
     required this.timestamp,
     required this.arWeekDay,
     required this.enWeekDay,
+    this.hijriDate,
+    this.hijriDay,
+    this.hijriMonthAr,
+    this.hijriMonthEn,
+    this.hijriYear,
   });
 
   factory DateModel.fromJson(Map<String, dynamic> json) {
+    final hijri = json['hijri'] as Map<String, dynamic>?;
     return DateModel(
       readable: json['readable'] ?? '',
       timestamp: json['timestamp'] ?? '',
-      arWeekDay: json['hijri']?['weekday']?['ar'] ?? '',
-      enWeekDay: json['hijri']?['weekday']?['en'] ?? '',
+      arWeekDay: hijri?['weekday']?['ar'] ?? '',
+      enWeekDay: hijri?['weekday']?['en'] ?? '',
+      hijriDate: hijri?['date'],
+      hijriDay: hijri?['day'],
+      hijriMonthAr: hijri?['month']?['ar'],
+      hijriMonthEn: hijri?['month']?['en'],
+      hijriYear: hijri?['year'],
     );
   }
   Map<String, dynamic> toJson() => {
@@ -30,6 +47,11 @@ class DateModel {
     'timestamp': timestamp,
     'arWeekDay': arWeekDay,
     'enWeekDay': enWeekDay,
+    'hijriDate': hijriDate,
+    'hijriDay': hijriDay,
+    'hijriMonthAr': hijriMonthAr,
+    'hijriMonthEn': hijriMonthEn,
+    'hijriYear': hijriYear,
   };
 
   DateEntity toEntity() {
@@ -38,6 +60,11 @@ class DateModel {
       timestamp: timestamp,
       arWeekDay: arWeekDay,
       enWeekDay: enWeekDay,
+      hijriDate: hijriDate,
+      hijriDay: hijriDay,
+      hijriMonthAr: hijriMonthAr,
+      hijriMonthEn: hijriMonthEn,
+      hijriYear: hijriYear,
     );
   }
 }

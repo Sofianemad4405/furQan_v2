@@ -600,7 +600,7 @@ class _IslamicShapePainter extends CustomPainter {
 
   void _drawStar(Canvas canvas, double size, Paint fillPaint, Paint strokePaint) {
     final path = Path();
-    final points = 5;
+    const points = 5;
     final outerRadius = size;
     final innerRadius = size * 0.4;
 
