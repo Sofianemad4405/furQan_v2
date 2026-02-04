@@ -59,7 +59,7 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   // Navigation State
-  String _activeTab = 'general'; // 'general', 'liked', or 'downloaded'
+  String _activeTab = 'general'; // 'general', 'bookmarks', or 'downloaded'
 
   String? userName;
   String? userPhoto;
@@ -68,10 +68,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Map<String, String> reciters = {};
   final AudioPlayer _audioPlayer = AudioPlayer();
 
-  // Liked Ayahs Data
-  List<LikedAyahDisplay> _likedAyahs = [];
-  bool _isLoadingLikedAyahs = false;
-  final GlobalKey<AnimatedListState> _likedAyahsListKey =
+  // Bookmarked Ayahs Data
+  List<LikedAyahDisplay> _bookmarkedAyahs = [];
+  bool _isLoadingBookmarks = false;
+  final GlobalKey<AnimatedListState> _bookmarkedAyahsListKey =
       GlobalKey<AnimatedListState>();
 
   // Downloaded Verses Data
@@ -114,30 +114,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _refreshData() async {
     await _getUserData();
-    await _loadLikedAyahs();
+    await _loadBookmarkedAyahs();
     await _loadDownloadedVerses();
     if (mounted) {
       context.read<SettingsCubit>().loadSettings();
     }
   }
 
-  Future<void> _loadLikedAyahs() async {
-    if (_isLoadingLikedAyahs) return;
+  Future<void> _loadBookmarkedAyahs() async {
+    if (_isLoadingBookmarks) return;
 
     setState(() {
-      _isLoadingLikedAyahs = true;
+      _isLoadingBookmarks = true;
     });
 
     try {
       final likedAyahsDataSource = sl<LikedAyahsDataSource>();
       final readingLocalDataSource = sl<ReadingLocalDataSource>();
 
-      // Get the liked ayahs map: {"1": [1, 5, 10], "2": [3, 7]}
+      // Get the bookmarked ayahs map: {"1": [1, 5, 10], "2": [3, 7]}
       final likedMap = await likedAyahsDataSource.getLikedAyahs();
 
       final List<LikedAyahDisplay> displayList = [];
 
-      // For each surah with liked ayahs
+      // For each surah with bookmarked ayahs
       for (final entry in likedMap.entries) {
         final surahIndex = entry.key;
         final verseNumbers = entry.value;
@@ -148,7 +148,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           // Get the surah data
           final surah = await readingLocalDataSource.getSurah(surahIndex);
 
-          // For each liked verse in this surah
+          // For each bookmarked verse in this surah
           for (final verseNumber in verseNumbers) {
             // Find the verse in the surah
             final verse = surah.verses.firstWhere(
@@ -189,13 +189,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
       });
 
       setState(() {
-        _likedAyahs = displayList;
-        _isLoadingLikedAyahs = false;
+        _bookmarkedAyahs = displayList;
+        _isLoadingBookmarks = false;
       });
     } catch (e) {
-      log('Error loading liked ayahs: $e');
+      log('Error loading bookmarked ayahs: $e');
       setState(() {
-        _isLoadingLikedAyahs = false;
+        _isLoadingBookmarks = false;
       });
     }
   }
@@ -265,7 +265,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  Future<void> _unlikeAyah(LikedAyahDisplay ayah) async {
+  Future<void> _unbookmarkAyah(LikedAyahDisplay ayah) async {
     try {
       final likedAyahsDataSource = sl<LikedAyahsDataSource>();
       await likedAyahsDataSource.toggleAyahLike(
@@ -274,7 +274,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       );
 
       // Find the index of the ayah to remove
-      final index = _likedAyahs.indexWhere(
+      final index = _bookmarkedAyahs.indexWhere(
         (a) =>
             a.surahIndex == ayah.surahIndex &&
             a.verseNumber == ayah.verseNumber,
@@ -282,10 +282,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
       if (index != -1) {
         // Remove with animation
-        final removedAyah = _likedAyahs[index];
-        _likedAyahs.removeAt(index);
+        final removedAyah = _bookmarkedAyahs[index];
+        _bookmarkedAyahs.removeAt(index);
 
-        _likedAyahsListKey.currentState?.removeItem(index, (
+        _bookmarkedAyahsListKey.currentState?.removeItem(index, (
           context,
           animation,
         ) {
@@ -296,14 +296,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('settings_ayah_unliked'.tr()),
+            content: Text('settings_ayah_unbookmarked'.tr()),
             behavior: SnackBarBehavior.floating,
             backgroundColor: const Color(0xFF6366F1),
           ),
         );
       }
     } catch (e) {
-      log('Error unliking ayah: $e');
+      log('Error unbookmarking ayah: $e');
     }
   }
 
@@ -424,8 +424,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  Future<void> _removeAllLikedAyahs() async {
-    if (_likedAyahs.isEmpty) return;
+  Future<void> _removeAllBookmarkedAyahs() async {
+    if (_bookmarkedAyahs.isEmpty) return;
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final confirmed = await showDialog<bool>(
@@ -433,7 +433,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
         title: Text(
-          'settings_remove_all_liked_title'.tr(),
+          'settings_remove_all_bookmarks_title'.tr(),
           style: TextStyle(
             color: isDark ? Colors.white : Colors.black,
             fontFamily: context.locale.languageCode == 'ar'
@@ -442,7 +442,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ),
         content: Text(
-          'settings_remove_all_liked_message'.tr(),
+          'settings_remove_all_bookmarks_message'.tr(),
           style: TextStyle(
             color: isDark ? Colors.blueGrey[200] : Colors.black87,
             fontFamily: context.locale.languageCode == 'ar'
@@ -482,7 +482,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     try {
       final likedAyahsDataSource = sl<LikedAyahsDataSource>();
-      for (final ayah in List.from(_likedAyahs)) {
+      for (final ayah in List.from(_bookmarkedAyahs)) {
         await likedAyahsDataSource.toggleAyahLike(
           surahIndex: ayah.surahIndex,
           verseNumber: ayah.verseNumber,
@@ -490,20 +490,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
       }
 
       setState(() {
-        _likedAyahs.clear();
+        _bookmarkedAyahs.clear();
       });
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('settings_all_liked_removed'.tr()),
+            content: Text('settings_all_bookmarks_removed'.tr()),
             behavior: SnackBarBehavior.floating,
             backgroundColor: const Color(0xFF6366F1),
           ),
         );
       }
     } catch (e) {
-      log('Error removing all liked ayahs: $e');
+      log('Error removing all bookmarked ayahs: $e');
     }
   }
 
@@ -586,7 +586,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.initState();
     GlobalAudioManager().registerPlayer(_audioPlayer, 'settings_player');
     _getUserData();
-    _loadLikedAyahs();
+    _loadBookmarkedAyahs();
     _loadDownloadedVerses();
   }
 
@@ -629,8 +629,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 borderColor,
                 isArabic,
               )
-            : _activeTab == 'liked'
-            ? _buildLikedTab(
+            : _activeTab == 'bookmarks'
+            ? _buildBookmarksTab(
                 isDark,
                 textColor,
                 subTextColor,
@@ -696,10 +696,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 isCompact: isLandscape,
               ),
               TabButton(
-                label: 'settings_tabs_liked'.tr(),
-                isActive: _activeTab == 'liked',
+                label: 'settings_tabs_bookmarks'.tr(),
+                isActive: _activeTab == 'bookmarks',
                 isDark: isDark,
-                onTap: () => setState(() => _activeTab = 'liked'),
+                onTap: () => setState(() => _activeTab = 'bookmarks'),
                 isCompact: isLandscape,
               ),
               TabButton(
@@ -742,6 +742,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
             // Profile Card with User Progress
             BlocBuilder<UserProgressCubit, UserProgressState>(
+              // Only rebuild when progress stats change
+              buildWhen: (previous, current) =>
+                  previous.isLoading != current.isLoading ||
+                  previous.progress?.currentStreak != current.progress?.currentStreak ||
+                  previous.progress?.totalAyahsRead != current.progress?.totalAyahsRead ||
+                  previous.progress?.createdAt != current.progress?.createdAt,
               builder: (context, userState) {
                 String? photo = userPhoto;
                 String? name = userName;
@@ -1005,10 +1011,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               childAspectRatio: 2.2,
               children: [
                 QuickActionBtn(
-                  label: 'settings_quick_actions_liked_ayahs'.tr(),
-                  icon: Icons.favorite_rounded,
-                  gradient: const [Colors.pinkAccent, Colors.pink],
-                  onTap: () => setState(() => _activeTab = 'liked'),
+                  label: 'settings_quick_actions_bookmarked_ayahs'.tr(),
+                  icon: Icons.bookmark_rounded,
+                  gradient: const [Color(0xFF059669), Color(0xFF10B981)],
+                  onTap: () => setState(() => _activeTab = 'bookmarks'),
                 ),
                 QuickActionBtn(
                   label: 'settings_quick_actions_feedback'.tr(),
@@ -1077,6 +1083,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     bool isArabic,
   ) {
     return BlocBuilder<SettingsCubit, SettingsState>(
+      // Only rebuild when preferences change
+      buildWhen: (previous, current) =>
+          previous.preferences != current.preferences,
       builder: (context, settingsState) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1157,6 +1166,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Color subTextColor,
   ) {
     return BlocBuilder<SettingsCubit, SettingsState>(
+      // Only rebuild when notification preferences change
+      buildWhen: (previous, current) =>
+          previous.preferences.prayerNotifications != current.preferences.prayerNotifications ||
+          previous.preferences.readingNotifications != current.preferences.readingNotifications ||
+          previous.preferences.dailyChallengesNotifications != current.preferences.dailyChallengesNotifications,
       builder: (context, settingsState) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1210,7 +1224,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _buildLikedTab(
+  Widget _buildBookmarksTab(
     bool isDark,
     Color textColor,
     Color subTextColor,
@@ -1220,7 +1234,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   ) {
     final responsive = Responsive(context);
     // Show loading state
-    if (_isLoadingLikedAyahs) {
+    if (_isLoadingBookmarks) {
       return SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1240,7 +1254,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     SizedBox(height: responsive.sp(16)),
                     Text(
-                      'settings_loading_liked_ayahs'.tr(),
+                      'settings_loading_bookmarks'.tr(),
                       style: TextStyle(
                         fontSize: responsive.fontSize(12),
                         color: subTextColor,
@@ -1256,7 +1270,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
 
     // Show empty state
-    if (_likedAyahs.isEmpty) {
+    if (_bookmarkedAyahs.isEmpty) {
       return RefreshIndicator(
         onRefresh: _refreshData,
         child: SingleChildScrollView(
@@ -1294,7 +1308,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
-                          Icons.favorite_border_rounded,
+                          Icons.bookmark_border_rounded,
                           size: responsive.iconSize(64),
                           color: isDark
                               ? const Color(0xFF10B981)
@@ -1303,7 +1317,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       SizedBox(height: responsive.sp(24)),
                       Text(
-                        'settings_liked_ayahs_empty_title'.tr(),
+                        'settings_bookmarks_empty_title'.tr(),
                         style: TextStyle(
                           fontSize: responsive.fontSize(20),
                           fontWeight: FontWeight.bold,
@@ -1313,7 +1327,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       SizedBox(height: responsive.sp(8)),
                       Text(
-                        'settings_liked_ayahs_empty_message'.tr(),
+                        'settings_bookmarks_empty_message'.tr(),
                         style: TextStyle(
                           fontSize: responsive.fontSize(14),
                           fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
@@ -1322,7 +1336,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       SizedBox(height: responsive.sp(8)),
                       Text(
-                        'settings_liked_ayahs_hint'.tr(),
+                        'settings_bookmarks_hint'.tr(),
                         style: TextStyle(
                           fontSize: responsive.fontSize(12),
                           fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
@@ -1339,7 +1353,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       );
     }
 
-    // Show liked ayahs list
+    // Show bookmarked ayahs list
     return RefreshIndicator(
       onRefresh: _refreshData,
       child: CustomScrollView(
@@ -1358,7 +1372,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ? Alignment.centerLeft
                     : Alignment.centerRight,
                 child: TextButton.icon(
-                  onPressed: _removeAllLikedAyahs,
+                  onPressed: _removeAllBookmarkedAyahs,
                   icon: Icon(
                     Icons.delete_sweep_rounded,
                     size: responsive.iconSize(18),
@@ -1376,12 +1390,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
           ),
-          // List of liked ayahs
+          // List of bookmarked ayahs
           SliverPadding(
             padding: EdgeInsets.only(bottom: responsive.sp(120)),
             sliver: SliverList(
               delegate: SliverChildBuilderDelegate((context, index) {
-                final ayah = _likedAyahs[index];
+                final ayah = _bookmarkedAyahs[index];
                 return IslamicAyahCard(
                   ayah: ayah,
                   isDark: isDark,
@@ -1390,10 +1404,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ayah.isExpanded = !ayah.isExpanded;
                     });
                   },
-                  onUnlike: () => _unlikeAyah(ayah),
+                  onUnlike: () => _unbookmarkAyah(ayah),
                   onTap: () {
                     final surahIndex = int.parse(ayah.surahIndex);
-                    // Open Mode Selection for the liked ayah
+                    // Open Mode Selection for the bookmarked ayah
                     // Note: verseNumber maps directly to array index since Bismillah
                     // is at index 0 with verseNumber 0, so verse N is at index N
                     Navigator.of(context, rootNavigator: true).push(
@@ -1407,7 +1421,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     );
                   },
                 );
-              }, childCount: _likedAyahs.length),
+              }, childCount: _bookmarkedAyahs.length),
             ),
           ),
         ],

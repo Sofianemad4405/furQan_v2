@@ -2,6 +2,7 @@ import 'dart:developer';
 import 'dart:io';
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -64,9 +65,8 @@ class NotificationService {
     // Initialize timezone data
     tz_data.initializeTimeZones();
 
-    // Set local timezone based on device offset
-    // This is a fallback since we don't have flutter_native_timezone
-    _setLocalTimezone();
+    // Set local timezone using flutter_timezone for accurate device timezone
+    await _setLocalTimezone();
 
     // Android initialization settings
     const androidSettings = AndroidInitializationSettings(
@@ -136,16 +136,27 @@ class NotificationService {
     await androidPlugin?.createNotificationChannel(readingChannel);
   }
 
-  /// Set local timezone based on device's current offset
-  /// Set local timezone based on device's current offset
-  void _setLocalTimezone() {
+  /// Set local timezone using flutter_timezone for accurate device timezone
+  Future<void> _setLocalTimezone() async {
     try {
+      // Get the actual device timezone name using flutter_timezone
+      final String timezoneName = await FlutterTimezone.getLocalTimezone();
+      log('🌍 Device timezone detected: $timezoneName');
+      
+      try {
+        final location = tz.getLocation(timezoneName);
+        tz.setLocalLocation(location);
+        log('🌍 Timezone set to: $timezoneName');
+        return;
+      } catch (e) {
+        log('⚠️ Could not load timezone $timezoneName: $e');
+      }
+      
+      // Fallback: Use offset-based matching if exact timezone not found
       final now = DateTime.now();
       final offset = now.timeZoneOffset;
-
-      // try to get the timezone name from the device
-      // if not available, we will find a timezone with the same offset
-      // we can't get the exact location but we can get the correct time
+      final offsetHours = offset.inHours;
+      final offsetMinutes = offset.inMinutes.remainder(60).abs();
 
       // Map of offsets (in hours) to a representative timezone
       final Map<int, String> offsetTimezones = {
@@ -178,56 +189,30 @@ class NotificationService {
         14: 'Pacific/Kiritimati',
       };
 
-      // Handle half-hour offsets (e.g. India, Iran) by approximate name check or manual list
-      // 3.5 -> Iran, 4.5 -> Afghanistan, 5.5 -> India, 5.75 -> Nepal, 6.5 -> Myanmar
-      // 9.5 -> Darwin, 3.5 -> Tehran (UTC+3:30 is 210 min)
-
-      final offsetHours = offset.inHours;
-      final offsetMinutes = offset.inMinutes.remainder(60).abs();
-
       String? foundTimezone;
 
+      // Handle half-hour offsets
       if (offsetMinutes == 30) {
-        if (offsetHours == 3)
-          foundTimezone = 'Asia/Tehran';
-        else if (offsetHours == 4)
-          foundTimezone = 'Asia/Kabul';
-        else if (offsetHours == 5)
-          foundTimezone = 'Asia/Kolkata';
-        else if (offsetHours == 6)
-          foundTimezone = 'Asia/Yangon';
-        else if (offsetHours == 9)
-          foundTimezone = 'Australia/Darwin';
+        if (offsetHours == 3) foundTimezone = 'Asia/Tehran';
+        else if (offsetHours == 4) foundTimezone = 'Asia/Kabul';
+        else if (offsetHours == 5) foundTimezone = 'Asia/Kolkata';
+        else if (offsetHours == 6) foundTimezone = 'Asia/Yangon';
+        else if (offsetHours == 9) foundTimezone = 'Australia/Darwin';
       } else if (offsetMinutes == 45) {
-        if (offsetHours == 5)
-          foundTimezone = 'Asia/Kathmandu';
-        else if (offsetHours == 8)
-          foundTimezone = 'Australia/Eucla';
+        if (offsetHours == 5) foundTimezone = 'Asia/Kathmandu';
+        else if (offsetHours == 8) foundTimezone = 'Australia/Eucla';
       } else {
         foundTimezone = offsetTimezones[offsetHours];
       }
 
-      // If we found a candidate, try to load it
       if (foundTimezone != null) {
         try {
           final location = tz.getLocation(foundTimezone);
           tz.setLocalLocation(location);
-          log(
-            '🌍 Timezone set to: $foundTimezone (offset: ${offset.inHours}h ${offsetMinutes}m)',
-          );
+          log('🌍 Timezone set to fallback: $foundTimezone');
           return;
         } catch (e) {
-          log('⚠️ Could not load timezone $foundTimezone: $e');
-        }
-      }
-
-      // Fallback: Use the first location that matches the offset
-      final locations = tz.timeZoneDatabase.locations;
-      for (final loc in locations.values) {
-        if (loc.currentTimeZone.offset == offset.inMilliseconds) {
-          tz.setLocalLocation(loc);
-          log('🌍 Timezone set to fallback: ${loc.name}');
-          return;
+          log('⚠️ Could not load fallback timezone $foundTimezone: $e');
         }
       }
 
@@ -236,7 +221,6 @@ class NotificationService {
       log('⚠️ No matching timezone found. Defaulting to UTC.');
     } catch (e) {
       log('❌ Error setting timezone: $e');
-      // Ensure we at least have UTC
       try {
         tz.setLocalLocation(tz.getLocation('UTC'));
       } catch (_) {}

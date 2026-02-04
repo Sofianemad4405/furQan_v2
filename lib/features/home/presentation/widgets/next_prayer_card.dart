@@ -2,12 +2,18 @@ import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/services/location_permission_handler.dart';
+import 'package:furqan/core/services/location_service.dart';
+import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/features/prayer_times/presentation/cubit/prayer_times_cubit.dart';
 import 'package:furqan/features/prayer_times/presentation/screens/prayer_times_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Compact Next Prayer Card that displays the upcoming prayer time
 /// Syncs with PrayerTimesCubit and auto-updates countdown every minute
+/// Shows location permission prompt if not granted
 class NextPrayerCard extends StatefulWidget {
   final bool isDark;
 
@@ -22,15 +28,13 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
   String? _nextPrayerKey;
   String? _nextPrayerTime;
   int _remainingMinutes = 0;
+  bool _hasLocationPermission = false;
+  bool _isCheckingPermission = true;
 
   @override
   void initState() {
     super.initState();
-    _startCountdownTimer();
-    // Calculate next prayer after first frame when context is available
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _calculateNextPrayer();
-    });
+    _checkLocationPermission();
   }
 
   @override
@@ -39,8 +43,95 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
     super.dispose();
   }
 
+  Future<void> _checkLocationPermission() async {
+    final permission = await LocationPermissionHandler.checkPermissionStatus();
+    final granted = permission.name == 'always' || permission.name == 'whileInUse';
+    
+    if (mounted) {
+      setState(() {
+        _hasLocationPermission = granted;
+        _isCheckingPermission = false;
+      });
+      
+      if (granted) {
+        _startCountdownTimer();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _calculateNextPrayer();
+        });
+      }
+    }
+  }
+
+  Future<void> _requestLocationPermission() async {
+    final granted = await LocationPermissionHandler.requestPermissionWithExplanation(context);
+    
+    if (granted && mounted) {
+      setState(() {
+        _hasLocationPermission = true;
+      });
+      
+      // Fetch location and prayer times
+      await _fetchPrayerTimesWithLocation();
+      _startCountdownTimer();
+      
+      // Show battery saving tip
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.locale.languageCode == 'ar'
+                  ? '💡 نصيحة: يمكنك إيقاف خدمات الموقع لتوفير البطارية بعد تحديث أوقات الصلاة'
+                  : '💡 Tip: You can disable location services to save battery after prayer times are updated',
+              style: const TextStyle(fontFamily: 'IBM Plex Sans Arabic'),
+            ),
+            backgroundColor: const Color(0xFF059669),
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 5),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _fetchPrayerTimesWithLocation() async {
+    try {
+      final prefsInstance = await SharedPreferences.getInstance();
+      final locationService = LocationService(prefsInstance);
+      final position = await locationService.getCurrentLocation();
+      final prefs = sl<Prefs>();
+      
+      double latitude;
+      double longitude;
+
+      if (position != null) {
+        latitude = position.latitude;
+        longitude = position.longitude;
+        await prefs.saveUserLocation(latitude, longitude);
+      } else {
+        latitude = prefs.userLatitude ?? 21.4225;
+        longitude = prefs.userLongitude ?? 39.8262;
+      }
+
+      final now = DateTime.now();
+      final formattedDate = "${now.day}-${now.month}-${now.year}";
+
+      if (mounted) {
+        await context.read<PrayerTimesCubit>().getPrayerTimings(
+          formattedDate,
+          latitude,
+          longitude,
+          2,
+        );
+        _calculateNextPrayer();
+      }
+    } catch (e) {
+      debugPrint('Error fetching prayer times: $e');
+    }
+  }
+
   void _startCountdownTimer() {
-    // Update every minute
+    _countdownTimer?.cancel();
     _countdownTimer = Timer.periodic(const Duration(minutes: 1), (_) {
       if (mounted) {
         _calculateNextPrayer();
@@ -115,14 +206,18 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
     required double Function(double) scaledFontSize,
     required double Function(double) scaledRadius,
   }) {
-    final isLoading = state is PrayerTimesLoading;
+    final isLoading = state is PrayerTimesLoading || _isCheckingPermission;
 
     return GestureDetector(
       onTap: () {
-        Navigator.of(
-          context,
-          rootNavigator: true,
-        ).push(MaterialPageRoute(builder: (_) => const PrayerTimesScreen()));
+        if (!_hasLocationPermission) {
+          _requestLocationPermission();
+        } else {
+          Navigator.of(
+            context,
+            rootNavigator: true,
+          ).push(MaterialPageRoute(builder: (_) => const PrayerTimesScreen()));
+        }
       },
       child: Container(
         padding: EdgeInsets.symmetric(
@@ -146,15 +241,17 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
               width: scaledSp(36),
               height: scaledSp(36),
               decoration: BoxDecoration(
-                color: widget.isDark
-                    ? Colors.grey.shade800
-                    : Colors.grey.shade200,
+                color: !_hasLocationPermission
+                    ? const Color(0xFFFEF3C7)
+                    : (widget.isDark ? Colors.grey.shade800 : Colors.grey.shade200),
                 borderRadius: BorderRadius.circular(scaledRadius(8)),
               ),
               child: Icon(
-                Icons.mosque_rounded,
+                !_hasLocationPermission ? Icons.location_off_rounded : Icons.mosque_rounded,
                 size: scaledSp(18),
-                color: widget.isDark ? Colors.white38 : Colors.grey.shade500,
+                color: !_hasLocationPermission
+                    ? const Color(0xFFD97706)
+                    : (widget.isDark ? Colors.white38 : Colors.grey.shade500),
               ),
             ),
             SizedBox(width: scaledSp(12)),
@@ -177,13 +274,17 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                   Text(
                     isLoading
                         ? 'common_loading'.tr()
-                        : 'prayer_tap_to_enable'.tr(),
+                        : (!_hasLocationPermission
+                            ? 'prayer_tap_enable_location'.tr()
+                            : 'prayer_tap_to_enable'.tr()),
                     style: TextStyle(
                       fontSize: scaledFontSize(13),
                       fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                      color: widget.isDark
-                          ? Colors.white60
-                          : Colors.grey.shade600,
+                      color: !_hasLocationPermission
+                          ? const Color(0xFFD97706)
+                          : (widget.isDark
+                              ? Colors.white60
+                              : Colors.grey.shade600),
                     ),
                   ),
                 ],
@@ -251,6 +352,9 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
         }
       },
       child: BlocBuilder<PrayerTimesCubit, PrayerTimesState>(
+        // Only rebuild when state type changes (loading -> loaded)
+        buildWhen: (previous, current) =>
+            previous.runtimeType != current.runtimeType,
         builder: (context, state) {
           // Show placeholder if prayer times aren't loaded
           if (state is! PrayerTimesLoaded || _nextPrayerKey == null) {

@@ -16,7 +16,6 @@ import 'package:furqan/core/widgets/adaptive_navigation.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/widgets/app_bar.dart';
-import 'package:furqan/core/services/widget_sync_manager.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import '../features/home/presentation/screens/daily_challenges.dart';
 
@@ -58,11 +57,6 @@ class _RootPageState extends State<RootPage> {
     _loadUserProgress();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        try {
-          WidgetSyncManager.initialize(context);
-        } catch (e) {
-          log('❌ WidgetSyncManager initialization failed: $e');
-        }
         // Load settings to sync profile picture
         context.read<SettingsCubit>().loadSettings();
       }

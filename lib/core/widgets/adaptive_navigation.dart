@@ -621,13 +621,53 @@ class _SideRailMiniPlayer extends StatelessWidget {
 }
 
 Widget _buildLogo() {
-  return ClipRRect(
-    borderRadius: BorderRadius.circular(12),
-    child: Image.asset(
-      'assets/images/logoo.png',
-      width: 45,
-      height: 45,
-      fit: BoxFit.cover,
+  return Container(
+    width: 36,
+    height: 36,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(10),
+      boxShadow: [
+        BoxShadow(
+          color: const Color(0xFF059669).withValues(alpha: 0.2),
+          blurRadius: 8,
+          offset: const Offset(0, 2),
+        ),
+      ],
+    ),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: Image.asset(
+        'assets/images/logo.png',
+        width: 36,
+        height: 36,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) {
+          // Fallback to app icon if logo fails to load
+          return Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF10B981), Color(0xFF059669)],
+              ),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Center(
+              child: Text(
+                'ف',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  fontFamily: 'Amiri',
+                ),
+              ),
+            ),
+          );
+        },
+      ),
     ),
   );
 }

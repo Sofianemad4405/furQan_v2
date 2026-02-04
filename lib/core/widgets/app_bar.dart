@@ -302,15 +302,30 @@ class _ModernAppBarState extends State<ModernAppBar>
   }
 
   Widget _buildLogo(bool isLandscape) {
+    final size = isLandscape ? 32.0 : 38.0;
     return GestureDetector(
       onTap: widget.onMenuClick,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: Image.asset(
-          'assets/images/logoo.png',
-          width: isLandscape ? 40 : 50,
-          height: isLandscape ? 40 : 50,
-          fit: BoxFit.cover,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF059669).withValues(alpha: 0.15),
+              blurRadius: 6,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: Image.asset(
+            'assets/images/logo.png',
+            width: size,
+            height: size,
+            fit: BoxFit.cover,
+          ),
         ),
       ),
     );
@@ -348,7 +363,7 @@ class _ModernAppBarState extends State<ModernAppBar>
 
   Widget _buildLanguageButton(bool isDark) {
     final isArabic = widget.currentLanguage == 'ar';
-    final activeColor = const Color(0xFF10B981); // Emerald green
+    const activeColor = Color(0xFF10B981); // Emerald green
 
     return GestureDetector(
       onTap: () {
@@ -524,9 +539,9 @@ class _ModernAppBarState extends State<ModernAppBar>
                           size: 20,
                           color: Colors.cyanAccent.withValues(alpha: 0.9),
                         )
-                      : Icon(
+                      : const Icon(
                           Icons.wb_sunny_rounded,
-                          key: const ValueKey('sun'),
+                          key: ValueKey('sun'),
                           size: 20,
                           color: Colors.orangeAccent,
                         ),

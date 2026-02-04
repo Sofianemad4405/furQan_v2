@@ -631,6 +631,14 @@ class _StatsView extends StatelessWidget {
     final gridAspectRatio = isLandscape ? 1.2 : 1.4;
 
     return BlocBuilder<StatsCubit, StatsState>(
+      // Only rebuild when stats data actually changes
+      buildWhen: (previous, current) =>
+          previous.isLoading != current.isLoading ||
+          previous.period != current.period ||
+          previous.selectedMetric != current.selectedMetric ||
+          previous.monthlyStats != current.monthlyStats ||
+          previous.last7Days.length != current.last7Days.length ||
+          previous.weeklyStats.length != current.weeklyStats.length,
       builder: (context, state) {
         final monthlyStats = state.monthlyStats;
 
@@ -774,13 +782,14 @@ class _StatsView extends StatelessWidget {
                             const [Color(0xFF2563EB), Color(0xFF3730A3)],
                           ),
                         ),
+                        //lola
                         StatCard(
                           title: localizeNumber(
                             monthlyStats?.surahsCompleted ?? 0,
                             context,
                           ),
                           subtitle: 'stats_surahs_read'.tr(),
-                          icon: Icons.menu_book_rounded,
+                          icon: Icons.check_circle_outline,
                           gradientColors: const [
                             Color(0xFF9333EA),
                             Color(0xFF86198F),
@@ -789,7 +798,7 @@ class _StatsView extends StatelessWidget {
                             context,
                             'stats_surahs_read'.tr(),
                             'stats_surahs_read_desc'.tr(),
-                            Icons.menu_book_rounded,
+                            Icons.check_circle_outline,
                             Colors.purpleAccent,
                             const [Color(0xFF9333EA), Color(0xFF86198F)],
                           ),
@@ -1383,11 +1392,11 @@ class _StatsView extends StatelessWidget {
           localizeNumber(dateStats.ayahsCompleted, context),
           Icons.menu_book,
           Colors.green,
-          onTap: () => _showSurahDetails(
-            context,
-            [],
-            ayahsRead: dateStats.ayahsReadDetails,
-          ),
+          // onTap: () => _showSurahDetails(
+          //   context,
+          //   [],
+          //   ayahsRead: dateStats.ayahsReadDetails,
+          // ),
         ),
         _buildDateStatRow(
           context,

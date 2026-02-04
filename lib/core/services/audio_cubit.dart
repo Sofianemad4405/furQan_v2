@@ -425,6 +425,33 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     }
   }
 
+  /// Called when the app is removed from recent apps / killed from background
+  /// This ensures audio stops completely on all devices
+  @override
+  Future<void> onTaskRemoved() async {
+    debugPrint('🛑 onTaskRemoved called - stopping audio');
+    try {
+      // Stop the player
+      await _player.stop();
+      // Clear media notification
+      mediaItem.add(null);
+      // Update state to idle
+      playbackState.add(
+        PlaybackState(
+          processingState: AudioProcessingState.idle,
+          playing: false,
+          controls: [],
+        ),
+      );
+      // Dispose resources
+      await dispose();
+      // Call parent to ensure service is properly stopped
+      await super.onTaskRemoved();
+    } catch (e) {
+      debugPrint('❌ onTaskRemoved error: $e');
+    }
+  }
+
   Future<void> dispose() async {
     try {
       await _positionSubscription?.cancel();
@@ -568,7 +595,7 @@ class AudioCubit extends Cubit<AudioState> {
     try {
       _handler = await AudioService.init<QuranAudioHandler>(
         builder: () => QuranAudioHandler(),
-        config: AudioServiceConfig(
+        config: const AudioServiceConfig(
           androidNotificationChannelId: 'com.furqan.quran.audio',
           androidNotificationChannelName: 'Quran Audio',
           androidNotificationChannelDescription:
@@ -576,8 +603,8 @@ class AudioCubit extends Cubit<AudioState> {
           androidNotificationOngoing: false,
           androidStopForegroundOnPause: true,
           androidNotificationIcon: 'drawable/ic_notification',
-          fastForwardInterval: const Duration(seconds: 10),
-          rewindInterval: const Duration(seconds: 10),
+          fastForwardInterval: Duration(seconds: 10),
+          rewindInterval: Duration(seconds: 10),
         ),
       );
 

@@ -31,7 +31,7 @@ android {
 
     defaultConfig {
         applicationId = "com.sofian.furqaaan"
-        minSdk = flutter.minSdkVersion
+        minSdk = flutter.minSdkVersion  // Android 6.0 (Marshmallow)
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

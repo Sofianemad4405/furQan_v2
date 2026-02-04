@@ -143,7 +143,7 @@ class MediaArtworkGenerator {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
 
-    _drawCornerArabesque(canvas, Offset(0, 0), size.width * 0.25, cornerPaint, false, false);
+    _drawCornerArabesque(canvas, const Offset(0, 0), size.width * 0.25, cornerPaint, false, false);
     _drawCornerArabesque(canvas, Offset(size.width, 0), size.width * 0.25, cornerPaint, true, false);
     _drawCornerArabesque(canvas, Offset(0, size.height), size.width * 0.25, cornerPaint, false, true);
     _drawCornerArabesque(canvas, Offset(size.width, size.height), size.width * 0.25, cornerPaint, true, true);

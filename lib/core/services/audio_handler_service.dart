@@ -231,6 +231,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   // ========== Custom actions ==========
 
   /// Fast forward by 10 seconds
+  @override
   Future<void> fastForward() async {
     final newPosition = _player.position + const Duration(seconds: 10);
     final duration = _player.duration;
@@ -242,6 +243,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   }
 
   /// Rewind by 10 seconds
+  @override
   Future<void> rewind() async {
     final newPosition = _player.position - const Duration(seconds: 10);
     if (newPosition > Duration.zero) {

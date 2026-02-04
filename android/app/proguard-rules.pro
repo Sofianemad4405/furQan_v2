@@ -135,12 +135,6 @@
     public static final android.os.Parcelable$Creator *;
 }
 
-# ==================== Home Widgets ====================
-# Keep widget providers to prevent R8 from stripping them in release builds
--keep class com.sofian.furqaaan.FurqanWidgetProvider { *; }
--keep class com.sofian.furqaaan.ChallengesWidgetProvider { *; }
--keep class com.sofian.furqaaan.** { *; }
-
 # ==================== Path Provider ====================
 -keep class io.flutter.plugins.pathprovider.** { *; }
 -dontwarn io.flutter.plugins.pathprovider.**
