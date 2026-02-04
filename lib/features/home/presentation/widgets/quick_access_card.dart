@@ -86,17 +86,16 @@ class _QuickAccessCardState extends State<QuickAccessCard> {
             const SizedBox(height: 2),
             // Subtitle text
             Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  widget.subtitle,
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 8,
-                    color: widget.isDark ? Colors.grey : Colors.grey.shade600,
-                  ),
+              flex: 2,
+              child: Text(
+                widget.subtitle,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 9,
+                  height: 1.3,
+                  color: widget.isDark ? Colors.grey : Colors.grey.shade600,
                 ),
               ),
             ),
