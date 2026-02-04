@@ -66,6 +66,11 @@ class MushafTextCubit extends Cubit<MushafTextState> {
     emit(state.copyWith(clearHighlight: true));
   }
 
+  /// Sets the highlighted ayah (for audio playback sync)
+  void setHighlight(int ayahNumber) {
+    emit(state.copyWith(highlightedAyahNumber: ayahNumber));
+  }
+
   /// Selects a single ayah for actions (copy, share, translation)
   void selectAyah(MushafTextAyah ayah) {
     dev.log(

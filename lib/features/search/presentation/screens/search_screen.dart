@@ -385,6 +385,20 @@ class _SearchScreenState extends State<SearchScreen> {
     bool isLandscape,
   ) {
     return BlocBuilder<SearchCubit, SearchState>(
+      // Only rebuild when state type or results change
+      buildWhen: (previous, current) {
+        // Always rebuild on type change
+        if (previous.runtimeType != current.runtimeType) return true;
+        // For SearchSuccess, rebuild if results change
+        if (previous is SearchSuccess && current is SearchSuccess) {
+          return previous.results.length != current.results.length;
+        }
+        // For SearchLoadingMore, rebuild if results change
+        if (previous is SearchLoadingMore && current is SearchLoadingMore) {
+          return previous.currentResults.length != current.currentResults.length;
+        }
+        return true;
+      },
       builder: (context, state) {
         if (state is SearchInitial) {
           return _buildEmptyState(isDark, isArabic, responsive, isLandscape);

@@ -3,6 +3,36 @@ import 'package:flutter/material.dart';
 import 'package:furqan/features/home/presentation/widgets/stat_card.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 
+/// Helper to get appropriate description based on stat value
+String _getStatDescription(String statType, String value) {
+  // Try to extract numeric value (handle both numbers and time strings like "1h 30m")
+  int numericValue = 0;
+  
+  // For time strings, extract total minutes
+  if (value.contains('h') || value.contains('m') || value.contains('س') || value.contains('د')) {
+    // Parse time format like "1h 30m" or "1س 30د"
+    final hourMatch = RegExp(r'(\d+)[hس]').firstMatch(value);
+    final minMatch = RegExp(r'(\d+)[mد]').firstMatch(value);
+    final hours = hourMatch != null ? int.parse(hourMatch.group(1)!) : 0;
+    final mins = minMatch != null ? int.parse(minMatch.group(1)!) : 0;
+    numericValue = hours * 60 + mins;
+  } else {
+    // Regular numeric value
+    numericValue = int.tryParse(value) ?? 0;
+  }
+  
+  // Return appropriate message based on value
+  if (numericValue == 0) {
+    return 'home_stat_${statType}_zero'.tr();
+  } else if (numericValue <= 5 && statType != 'minutes') {
+    return 'home_stat_${statType}_low'.tr();
+  } else if (numericValue <= 10 && statType == 'minutes') {
+    return 'home_stat_${statType}_low'.tr();
+  } else {
+    return 'home_stat_${statType}_desc'.tr();
+  }
+}
+
 /// Helper to build an animated value for numeric values, or static text for time strings
 Widget _buildAnimatedOrStaticValue(
   BuildContext context,
@@ -383,7 +413,7 @@ List<Widget> statsCards(
         values[0],
         Icons.auto_stories_rounded,
         Colors.amber,
-        'home_stat_ayahs_desc'.tr(),
+        _getStatDescription('ayahs', values[0]),
         isDark,
       ),
     ),
@@ -402,7 +432,7 @@ List<Widget> statsCards(
         values[1],
         Icons.menu_book_rounded,
         Colors.blue,
-        'home_stat_surahs_desc'.tr(),
+        _getStatDescription('surahs', values[1]),
         isDark,
       ),
     ),
@@ -421,7 +451,7 @@ List<Widget> statsCards(
         values[2],
         Icons.access_time_filled_rounded,
         const Color(0xFF10B981),
-        'home_stat_minutes_desc'.tr(),
+        _getStatDescription('minutes', values[2]),
         isDark,
       ),
     ),

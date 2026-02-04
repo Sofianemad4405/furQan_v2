@@ -18,13 +18,13 @@ import 'package:furqan/features/home/presentation/widgets/next_prayer_card.dart'
 import 'package:furqan/features/home/presentation/widgets/today_challenges_preview.dart';
 import 'package:furqan/features/home/presentation/widgets/week_row.dart';
 import 'package:furqan/core/services/location_service.dart';
+import 'package:furqan/core/services/location_permission_handler.dart';
 import 'package:furqan/core/services/notification_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/utils/constants.dart' as consts;
 import 'package:furqan/core/widgets/shimmers/home_shimmer.dart';
 import 'package:furqan/features/prayer_times/presentation/cubit/prayer_times_cubit.dart';
-import 'package:furqan/core/services/widget_sync_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// --------------------------------------------------------------------------
@@ -114,6 +114,21 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
       final prefsInstance = await SharedPreferences.getInstance();
       final locationService = LocationService(prefsInstance);
 
+      // Check if location permission is already granted
+      final permissionGranted = await locationService.isLocationPermissionGranted();
+      
+      // If permission not granted, check if we should show the dialog
+      if (!permissionGranted && mounted) {
+        // Check if we've already asked before (don't spam user)
+        final hasAsked = await LocationPermissionHandler.hasAskedPermission();
+        
+        if (!hasAsked) {
+          // First time - show the explanation dialog
+          // ignore: use_build_context_synchronously
+          await LocationPermissionHandler.requestPermissionWithExplanation(context);
+        }
+      }
+
       // Get user position (or use cached/default)
       final position = await locationService.getCurrentLocation();
 
@@ -153,10 +168,6 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
 
           // Schedule prayer notifications
           await _schedulePrayerNotifications(state.prayerResponseEntity);
-          
-          // Force sync to home widget after prayer times are loaded
-          // ignore: use_build_context_synchronously
-          WidgetSyncManager.forceSync(context);
         }
       }
     } catch (e) {
@@ -174,13 +185,11 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
             2,
           );
           
-          // Also force sync after fallback
+          // Also calculate next prayer after fallback
           // ignore: use_build_context_synchronously
           final fallbackState = context.read<PrayerTimesCubit>().state;
           if (fallbackState is PrayerTimesLoaded) {
             _calculateAndSaveNextPrayer(fallbackState.prayerResponseEntity);
-            // ignore: use_build_context_synchronously
-            WidgetSyncManager.forceSync(context);
           }
         }
       } catch (_) {
@@ -762,27 +771,9 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
     );
   }
 
-  /// Helper to format duration into "Xm Ys" format
-  /// Helper to format duration into "Xh Ym" or "Ym" format (no seconds)
+  /// Helper to format duration - returns total minutes as string (just the number)
   String _formatDuration(double totalMinutes) {
-    if (totalMinutes < 1)
-      return '0${context.locale.languageCode == 'ar' ? 'د' : 'm'}';
-
     final int minutes = totalMinutes.round();
-    final int h = minutes ~/ 60;
-    final int m = minutes % 60;
-
-    final isArabic = context.locale.languageCode == 'ar';
-    final hLabel = isArabic ? 'س' : 'h';
-    final mLabel = isArabic ? 'د' : 'm';
-
-    if (h > 0) {
-      if (m > 0) {
-        return '$h$hLabel $m$mLabel';
-      }
-      return '$h$hLabel';
-    } else {
-      return '$m$mLabel';
-    }
+    return minutes.toString();
   }
 }

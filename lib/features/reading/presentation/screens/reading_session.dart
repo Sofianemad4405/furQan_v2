@@ -336,6 +336,12 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
           children: [
             const Positioned.fill(child: AnimatedBackground()),
             BlocBuilder<ReadingCubit, ReadingState>(
+              // Only rebuild when surah, verse index, or status changes
+              buildWhen: (previous, current) =>
+                  previous.surah?.index != current.surah?.index ||
+                  previous.surah?.verses.length != current.surah?.verses.length ||
+                  previous.currentVerseIndex != current.currentVerseIndex ||
+                  previous.status != current.status,
               builder: (context, state) {
                 // Since data is local, show immediately if surah exists
                 if (state.surah == null) {
@@ -483,7 +489,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                               player: _player,
                                               openSheet:
                                                   _openSurahSelectionSheet,
-                                              toggleAyahToLikes: () {
+                                              toggleAyahBookmark: () {
                                                 context
                                                     .read<ReadingCubit>()
                                                     .toggleLike(index);
@@ -700,7 +706,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                               player: _player,
                                               openSheet:
                                                   _openSurahSelectionSheet,
-                                              toggleAyahToLikes: () {
+                                              toggleAyahBookmark: () {
                                                 context
                                                     .read<ReadingCubit>()
                                                     .toggleLike(index);
@@ -933,6 +939,9 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
             builder: (sheetContext, setSheetState) {
               // 1. Reciter Card Component
               final reciterWidget = BlocBuilder<ReadingCubit, ReadingState>(
+                // Only rebuild when reciter changes
+                buildWhen: (previous, current) =>
+                    previous.currentReciterId != current.currentReciterId,
                 builder: (context, state) {
                   final currentReciter = state.currentReciter;
                   final isArabic = context.locale.languageCode == 'ar';
@@ -1216,6 +1225,9 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                       // Reciter list
                       Expanded(
                         child: BlocBuilder<ReadingCubit, ReadingState>(
+                          // Only rebuild when selected reciter changes
+                          buildWhen: (previous, current) =>
+                              previous.currentReciterId != current.currentReciterId,
                           builder: (context, state) {
                             return ListView.builder(
                               padding: EdgeInsets.symmetric(

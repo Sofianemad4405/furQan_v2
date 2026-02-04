@@ -436,16 +436,11 @@ class _MushafPainter extends CustomPainter {
         ? const Color(0xFFE8DFD0)
         : const Color(0xFFF0E6D3);
     const goldAccent = Color(0xFFD4AF37);
-    const goldLight = Color(0xFFE8C252);
 
     // Book dimensions
     const double bookHeight = 120.0;
     const double coverWidth = 75.0;
     const double spineWidth = 12.0;
-
-    // Opening progress affects the angle of pages
-    final double maxOpenAngle = 0.85; // ~49 degrees max
-    final double currentAngle = openingProgress * maxOpenAngle;
 
     // === LAYER 1: Draw shadow beneath the book ===
     final shadowPaint = Paint()
@@ -524,11 +519,7 @@ class _MushafPainter extends CustomPainter {
       pagesProgress: pagesProgress,
       pageColor: pageColor,
       pageShadow: pageShadow,
-      coverColor: coverColor,
-      goldAccent: goldAccent,
-      goldLight: goldLight,
       isLeft: true,
-      angle: currentAngle,
       isDark: isDark,
     );
 
@@ -543,11 +534,7 @@ class _MushafPainter extends CustomPainter {
       pagesProgress: pagesProgress,
       pageColor: pageColor,
       pageShadow: pageShadow,
-      coverColor: coverColor,
-      goldAccent: goldAccent,
-      goldLight: goldLight,
       isLeft: false,
-      angle: currentAngle,
       isDark: isDark,
     );
 
@@ -576,11 +563,7 @@ class _MushafPainter extends CustomPainter {
     required double pagesProgress,
     required Color pageColor,
     required Color pageShadow,
-    required Color coverColor,
-    required Color goldAccent,
-    required Color goldLight,
     required bool isLeft,
-    required double angle,
     required bool isDark,
   }) {
     final direction = isLeft ? -1.0 : 1.0;
@@ -675,127 +658,7 @@ class _MushafPainter extends CustomPainter {
       );
     }
 
-    // Draw cover on top (rotated based on opening)
-    canvas.save();
-    
-    // Rotation pivot point is at the spine edge
-    final pivotX = center.dx + (direction * spineWidth / 2);
-    canvas.translate(pivotX, center.dy);
-    canvas.rotate(direction * angle);
-    canvas.translate(-pivotX, -center.dy);
-
-    // Cover path with rounded corners
-    final coverPath = Path();
-    final coverStartX = pivotX;
-    final coverEndX = coverStartX + (direction * coverWidth);
-    final coverTop = center.dy - bookHeight / 2;
-    final coverBottom = center.dy + bookHeight / 2;
-    const cornerRadius = 4.0;
-
-    if (isLeft) {
-      coverPath.moveTo(coverStartX, coverTop + cornerRadius);
-      coverPath.lineTo(coverStartX, coverBottom - cornerRadius);
-      coverPath.quadraticBezierTo(coverStartX, coverBottom, coverStartX - cornerRadius, coverBottom);
-      coverPath.lineTo(coverEndX + cornerRadius, coverBottom);
-      coverPath.quadraticBezierTo(coverEndX, coverBottom, coverEndX, coverBottom - cornerRadius);
-      coverPath.lineTo(coverEndX, coverTop + cornerRadius);
-      coverPath.quadraticBezierTo(coverEndX, coverTop, coverEndX + cornerRadius, coverTop);
-      coverPath.lineTo(coverStartX - cornerRadius, coverTop);
-      coverPath.quadraticBezierTo(coverStartX, coverTop, coverStartX, coverTop + cornerRadius);
-    } else {
-      coverPath.moveTo(coverStartX, coverTop + cornerRadius);
-      coverPath.lineTo(coverStartX, coverBottom - cornerRadius);
-      coverPath.quadraticBezierTo(coverStartX, coverBottom, coverStartX + cornerRadius, coverBottom);
-      coverPath.lineTo(coverEndX - cornerRadius, coverBottom);
-      coverPath.quadraticBezierTo(coverEndX, coverBottom, coverEndX, coverBottom - cornerRadius);
-      coverPath.lineTo(coverEndX, coverTop + cornerRadius);
-      coverPath.quadraticBezierTo(coverEndX, coverTop, coverEndX - cornerRadius, coverTop);
-      coverPath.lineTo(coverStartX + cornerRadius, coverTop);
-      coverPath.quadraticBezierTo(coverStartX, coverTop, coverStartX, coverTop + cornerRadius);
-    }
-    coverPath.close();
-
-    // Cover gradient
-    final coverGradient = LinearGradient(
-      begin: isLeft ? Alignment.centerRight : Alignment.centerLeft,
-      end: isLeft ? Alignment.centerLeft : Alignment.centerRight,
-      colors: [
-        Color.lerp(coverColor, Colors.black, 0.1)!,
-        coverColor,
-        Color.lerp(coverColor, Colors.white, 0.05)!,
-      ],
-      stops: const [0.0, 0.4, 1.0],
-    ).createShader(Rect.fromLTRB(
-      math.min(coverStartX, coverEndX),
-      coverTop,
-      math.max(coverStartX, coverEndX),
-      coverBottom,
-    ));
-
-    canvas.drawPath(coverPath, Paint()..shader = coverGradient);
-
-    // Gold decorative frame on cover
-    final frameMargin = 8.0;
-    final framePath = Path();
-    final frameLeft = math.min(coverStartX, coverEndX) + frameMargin;
-    final frameRight = math.max(coverStartX, coverEndX) - frameMargin;
-    final frameTop = coverTop + frameMargin;
-    final frameBottom = coverBottom - frameMargin;
-
-    framePath.addRRect(RRect.fromRectAndRadius(
-      Rect.fromLTRB(frameLeft, frameTop, frameRight, frameBottom),
-      const Radius.circular(2),
-    ));
-
-    final framePaint = Paint()
-      ..shader = LinearGradient(
-        colors: [goldAccent, goldLight, goldAccent],
-        stops: const [0.0, 0.5, 1.0],
-      ).createShader(Rect.fromLTRB(frameLeft, frameTop, frameRight, frameBottom))
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-    
-    canvas.drawPath(framePath, framePaint);
-
-    // Inner decorative pattern
-    final innerFramePath = Path();
-    innerFramePath.addRRect(RRect.fromRectAndRadius(
-      Rect.fromLTRB(frameLeft + 6, frameTop + 6, frameRight - 6, frameBottom - 6),
-      const Radius.circular(1),
-    ));
-    
-    final innerFramePaint = Paint()
-      ..color = goldAccent.withValues(alpha: 0.4)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.5;
-    
-    canvas.drawPath(innerFramePath, innerFramePaint);
-
-    // Central decorative element on cover
-    final decorCenterX = (coverStartX + coverEndX) / 2;
-    final decorCenterY = center.dy;
-    
-    // Diamond shape
-    final decorPath = Path();
-    decorPath.moveTo(decorCenterX, decorCenterY - 15);
-    decorPath.lineTo(decorCenterX + 10, decorCenterY);
-    decorPath.lineTo(decorCenterX, decorCenterY + 15);
-    decorPath.lineTo(decorCenterX - 10, decorCenterY);
-    decorPath.close();
-    
-    canvas.drawPath(decorPath, Paint()
-      ..color = goldAccent.withValues(alpha: 0.7)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0);
-
-    // Small circle in center of diamond
-    canvas.drawCircle(
-      Offset(decorCenterX, decorCenterY),
-      3,
-      Paint()..color = goldAccent.withValues(alpha: 0.5),
-    );
-
-    canvas.restore();
+    // No cover - just show the pages opening like a book
   }
 
   void _drawQuranTextLines({
@@ -814,35 +677,26 @@ class _MushafPainter extends CustomPainter {
     
     final textPaint = Paint()
       ..color = textColor
-      ..strokeWidth = 1.2
+      ..strokeWidth = 1.0
       ..strokeCap = StrokeCap.round;
 
     final startX = center.dx + (direction * (spineWidth / 2 + 10));
     final endX = center.dx + (direction * (spineWidth / 2 + pageWidth - 15));
     
-    // Draw lines that simulate Arabic text (right-to-left feel)
+    // Draw continuous lines that simulate Arabic text
     for (int line = 0; line < 8; line++) {
       final y = center.dy - 40 + (line * 11);
       
-      // Vary line lengths to simulate text
+      // Vary line lengths to simulate text paragraphs
       final lineVariation = (line % 3 == 0) ? 0.85 : (line % 3 == 1) ? 0.95 : 0.75;
       final actualEndX = startX + (direction * (endX - startX).abs() * lineVariation);
       
-      // Draw slightly wavy line segments to simulate Arabic script
-      final segmentCount = 3 + (line % 2);
-      final segmentWidth = (actualEndX - startX).abs() / segmentCount;
-      
-      for (int seg = 0; seg < segmentCount; seg++) {
-        final segStartX = startX + (direction * seg * segmentWidth);
-        final segEndX = startX + (direction * (seg + 0.8) * segmentWidth);
-        final waveY = y + (seg % 2 == 0 ? -0.5 : 0.5);
-        
-        canvas.drawLine(
-          Offset(segStartX, waveY),
-          Offset(segEndX, waveY),
-          textPaint,
-        );
-      }
+      // Draw single continuous line
+      canvas.drawLine(
+        Offset(startX, y),
+        Offset(actualEndX, y),
+        textPaint,
+      );
     }
     
     // Draw a decorative surah header area

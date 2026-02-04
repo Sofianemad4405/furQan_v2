@@ -102,6 +102,17 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
                 Expanded(
                   child: SingleChildScrollView(
                     child: BlocBuilder<HomeCubit, HomeState>(
+                      // Only rebuild when loading or challenges change
+                      buildWhen: (previous, current) =>
+                          previous.isLoading != current.isLoading ||
+                          previous.dailyChallenges.length != current.dailyChallenges.length ||
+                          previous.dailyChallenges.any((p) {
+                            final c = current.dailyChallenges.firstWhere(
+                              (c) => c.meta.id == p.meta.id,
+                              orElse: () => p,
+                            );
+                            return p.progress.isCompleted != c.progress.isCompleted;
+                          }),
                       builder: (context, state) {
                         if (state.isLoading) {
                           return Center(
@@ -152,6 +163,11 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
           Expanded(
             flex: 6,
             child: BlocBuilder<HomeCubit, HomeState>(
+              // Only rebuild when challenges data changes
+              buildWhen: (previous, current) =>
+                  previous.isLoading != current.isLoading ||
+                  previous.error != current.error ||
+                  previous.dailyChallenges.length != current.dailyChallenges.length,
               builder: (context, state) {
                 if (state.isLoading || state.error != null) {
                   return const SizedBox.shrink();
@@ -208,6 +224,11 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
             DailyHeader(isDark: isDark, onBack: widget.onBack),
             const SizedBox(height: 32),
             BlocBuilder<HomeCubit, HomeState>(
+              // Only rebuild when loading, error, or challenges change
+              buildWhen: (previous, current) =>
+                  previous.isLoading != current.isLoading ||
+                  previous.error != current.error ||
+                  previous.dailyChallenges.length != current.dailyChallenges.length,
               builder: (context, state) {
                 if (state.isLoading) {
                   final screenHeight = MediaQuery.of(context).size.height;
