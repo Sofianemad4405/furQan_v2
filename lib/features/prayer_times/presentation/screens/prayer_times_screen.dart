@@ -59,8 +59,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
       await _initLocationService();
       await _checkLocationPermission();
       if (_hasLocationPermission) {
-        _loadPrayerTimes();
-        _loadCoordinates();
+        // Load coordinates first, then use the position for prayer times
+        final position = await _loadCoordinates();
+        await _loadPrayerTimes(position: position);
         _startNextPrayerTimer();
       }
     });
@@ -74,15 +75,16 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         _hasLocationPermission = granted;
       });
       
-      if (granted) {
-        // Load prayer times with current or default location
+      if (granted && userPosition != null) {
+        // Load prayer times with current location only
         context.read<PrayerTimesCubit>().getPrayerTimings(
           formattedDate(),
-          userPosition?.latitude ?? 30.5727787,
-          userPosition?.longitude ?? 31.582086,
+          userPosition!.latitude,
+          userPosition!.longitude,
           2,
         );
       }
+      // If not granted, the UI will show _buildNoPermissionState
     }
   }
   
@@ -96,25 +98,11 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
       });
       
       if (granted) {
-        // Fetch location and load prayer times
-        await _loadCoordinates();
-        _loadPrayerTimes();
+        // Fetch location first and use the returned position directly
+        final position = await _loadCoordinates();
+        // Pass the position directly to ensure we use the freshly fetched location
+        await _loadPrayerTimes(position: position);
         _startNextPrayerTimer();
-        
-        // Show battery tip snackbar
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                'prayer_battery_tip'.tr(),
-                style: const TextStyle(fontFamily: 'IBM Plex Sans Arabic'),
-              ),
-              duration: const Duration(seconds: 5),
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-          );
-        }
       }
     }
   }
@@ -218,7 +206,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     super.dispose();
   }
 
-  Future<void> _loadCoordinates() async {
+  /// Loads the user's current coordinates.
+  /// Returns the Position if successful, null otherwise.
+  Future<Position?> _loadCoordinates() async {
     try {
       // Check if location permission is already granted
       final permissionGranted = await locationService.isLocationPermissionGranted();
@@ -240,91 +230,109 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         setState(() {
           userPosition = position;
         });
+        return position;
       } else {
-        log("kokaaaa");
+        log("Could not get location - position is null");
         setState(() {
           userPosition = null;
         });
+        return null;
       }
     } on Exception catch (e) {
-      log(e.toString());
+      log("Error loading coordinates: $e");
+      return null;
     }
   }
 
-  void _loadPrayerTimes() async {
+/// Loads prayer times using the provided position or falls back to userPosition.
+/// If no position is available at all, the cubit will use default coordinates.
+Future<void> _loadPrayerTimes({Position? position}) async {
+  try {
     setState(() {
       _isLoading = true;
       _error = null;
     });
 
-    context.read<PrayerTimesCubit>().getPrayerTimings(
-      formattedDate(),
-      userPosition?.latitude ?? 30.5727787,
-      userPosition?.longitude ?? 31.582086,
-      2,
-    );
-    _prayerTimes = await context
-        .read<PrayerTimesCubit>()
-        .getPrayerResponseEntity(userPosition);
+    // Use provided position, or fall back to userPosition state
+    final effectivePosition = position ?? userPosition;
+
+    final response = await context.read<PrayerTimesCubit>().getPrayerResponseEntity(effectivePosition);
+
+    if (!mounted) return;
+
+    _prayerTimes = response;
+
     prayers = [
       PrayerListItem(
         'prayer_fajr',
         'prayer_fajr'.tr(),
-        _prayerTimes!.timings.fajr,
+        response.timings.fajr,
         'prayer_dawn_prayer'.tr(),
         Icons.wb_twilight,
       ),
       PrayerListItem(
         'prayer_sunrise',
         'prayer_sunrise'.tr(),
-        _prayerTimes!.timings.sunrise,
+        response.timings.sunrise,
         'prayer_sunrise_no_prayer'.tr(),
         Icons.wb_sunny,
       ),
       PrayerListItem(
         'prayer_dhuhr',
         'prayer_dhuhr'.tr(),
-        _prayerTimes!.timings.dhuhr,
+        response.timings.dhuhr,
         'prayer_midday_prayer'.tr(),
         Icons.wb_sunny,
       ),
       PrayerListItem(
         'prayer_asr',
         'prayer_asr'.tr(),
-        _prayerTimes!.timings.asr,
+        response.timings.asr,
         'prayer_afternoon_prayer'.tr(),
         Icons.wb_sunny,
       ),
       PrayerListItem(
         'prayer_maghrib',
         'prayer_maghrib'.tr(),
-        _prayerTimes!.timings.maghrib,
+        response.timings.maghrib,
         'prayer_sunset_prayer'.tr(),
         Icons.wb_twilight,
       ),
       PrayerListItem(
         'prayer_isha',
         'prayer_isha'.tr(),
-        _prayerTimes!.timings.isha,
+        response.timings.isha,
         'prayer_night_prayer'.tr(),
         Icons.nightlight,
       ),
     ];
 
-    // Schedule prayer notifications
-    // ignore: use_build_context_synchronously
     final isArabic = context.locale.languageCode == 'ar';
+
     await NotificationService().schedulePrayerNotifications(
-      fajr: _prayerTimes!.timings.fajr,
-      dhuhr: _prayerTimes!.timings.dhuhr,
-      asr: _prayerTimes!.timings.asr,
-      maghrib: _prayerTimes!.timings.maghrib,
-      isha: _prayerTimes!.timings.isha,
+      fajr: response.timings.fajr,
+      dhuhr: response.timings.dhuhr,
+      asr: response.timings.asr,
+      maghrib: response.timings.maghrib,
+      isha: response.timings.isha,
       isArabic: isArabic,
     );
 
     _updateNextPrayer();
+
+    setState(() {
+      _isLoading = false;
+    });
+
+  } catch (e) {
+    if (!mounted) return;
+
+    setState(() {
+      _isLoading = false;
+      _error = e.toString();
+    });
   }
+}
 
   void _startNextPrayerTimer() {
     _timer?.cancel(); // Cancel any existing timer
@@ -346,6 +354,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     final isArabic = locale.languageCode == 'ar';
 
     for (final prayer in prayers) {
+      // Skip Sunrise - it's not a prayer time, just informational
+      if (prayer.key == 'prayer_sunrise') continue;
+      
       final timeParts = prayer.time.split(':');
       final prayerMinutes =
           int.parse(timeParts[0]) * 60 + int.parse(timeParts[1]);
@@ -490,8 +501,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                     Container(
                       width: responsive.sp(80),
                       height: responsive.sp(80),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFEF3C7),
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFFEF3C7),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(

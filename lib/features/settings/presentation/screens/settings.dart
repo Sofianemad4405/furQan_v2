@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/global_audio_manager.dart';
+import 'package:furqan/core/services/surah_download_service.dart';
 import 'package:furqan/features/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
 import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source.dart';
 import 'package:furqan/features/reading/data/data_source/local/liked_ayahs_data_source.dart';
@@ -18,6 +19,7 @@ import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_
 import 'package:furqan/features/settings/presentation/screens/edit_profile_view.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/features/settings/presentation/widgets/downloaded_ayah_card.dart';
+import 'package:furqan/features/settings/presentation/widgets/downloaded_surah_card.dart';
 import 'package:furqan/features/settings/presentation/widgets/islamic_ayah_card.dart';
 import 'package:furqan/features/reading/presentation/screens/mode_selection.dart';
 import 'package:just_audio/just_audio.dart';
@@ -77,6 +79,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   // Downloaded Verses Data
   List<LikedAyahDisplay> _downloadedVerses = [];
   bool _isLoadingDownloaded = false;
+  
+  // Downloaded Surahs Data
+  List<DownloadedSurah> _downloadedSurahs = [];
+  final SurahDownloadService _surahDownloadService = SurahDownloadService.instance;
 
   Future<void> _getUserData() async {
     final prefs = sl<Prefs>();
@@ -208,6 +214,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     });
 
     try {
+      // Load downloaded surahs
+      await _loadDownloadedSurahs();
+      
       final cacheDataSource = sl<ReadingCacheDataSource>();
       final readingLocalDataSource = sl<ReadingLocalDataSource>();
 
@@ -262,6 +271,49 @@ class _SettingsScreenState extends State<SettingsScreen> {
       setState(() {
         _isLoadingDownloaded = false;
       });
+    }
+  }
+  
+  Future<void> _loadDownloadedSurahs() async {
+    try {
+      final surahs = await _surahDownloadService.getDownloadedSurahs();
+      if (mounted) {
+        setState(() {
+          _downloadedSurahs = surahs;
+        });
+      }
+    } catch (e) {
+      log('Error loading downloaded surahs: $e');
+    }
+  }
+  
+  Future<void> _deleteDownloadedSurah(DownloadedSurah surah) async {
+    final success = await _surahDownloadService.deleteSurah(
+      surahNumber: surah.surahNumber,
+      reciterId: surah.reciterId,
+      moshafId: surah.moshafId,
+    );
+    
+    if (success && mounted) {
+      setState(() {
+        _downloadedSurahs.removeWhere(
+          (s) => s.surahNumber == surah.surahNumber &&
+                 s.reciterId == surah.reciterId &&
+                 s.moshafId == surah.moshafId,
+        );
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.locale.languageCode == 'ar'
+                ? 'تم حذف السورة المحملة'
+                : 'Downloaded surah deleted',
+          ),
+          backgroundColor: const Color(0xFF10B981),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      );
     }
   }
 
@@ -421,6 +473,83 @@ class _SettingsScreenState extends State<SettingsScreen> {
       }
     } catch (e) {
       log('Error removing all downloaded verses: $e');
+    }
+  }
+  
+  Future<void> _removeAllDownloadedSurahs() async {
+    if (_downloadedSurahs.isEmpty) return;
+
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isArabic = context.locale.languageCode == 'ar';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
+        title: Text(
+          isArabic ? 'حذف جميع السور المحملة؟' : 'Remove all downloaded surahs?',
+          style: TextStyle(
+            color: isDark ? Colors.white : Colors.black,
+            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+          ),
+        ),
+        content: Text(
+          isArabic 
+              ? 'سيتم حذف ${_downloadedSurahs.length} سورة محملة. لا يمكن التراجع عن هذا الإجراء.'
+              : 'This will remove ${_downloadedSurahs.length} downloaded surahs. This action cannot be undone.',
+          style: TextStyle(
+            color: isDark ? Colors.blueGrey[200] : Colors.black87,
+            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(
+              'common_cancel'.tr(),
+              style: TextStyle(
+                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              isArabic ? 'حذف الكل' : 'Remove All',
+              style: TextStyle(
+                color: Colors.red,
+                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    try {
+      await _surahDownloadService.deleteAllDownloads();
+      
+      setState(() {
+        _downloadedSurahs.clear();
+      });
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              isArabic 
+                  ? 'تم حذف جميع السور المحملة'
+                  : 'All downloaded surahs removed',
+              style: const TextStyle(color: Colors.white),
+            ),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: const Color(0xFF10B981),
+          ),
+        );
+      }
+    } catch (e) {
+      log('Error removing all downloaded surahs: $e');
     }
   }
 
@@ -1473,7 +1602,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       );
     }
 
-    if (_downloadedVerses.isEmpty) {
+    if (_downloadedVerses.isEmpty && _downloadedSurahs.isEmpty) {
       return RefreshIndicator(
         onRefresh: _refreshData,
         child: SingleChildScrollView(
@@ -1541,38 +1670,168 @@ class _SettingsScreenState extends State<SettingsScreen> {
           SliverToBoxAdapter(
             child: _buildHeader(isDark, textColor, isArabic, responsive),
           ),
-          // Remove All button
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.only(bottom: responsive.sp(12)),
-              child: Align(
-                alignment: isArabic
-                    ? Alignment.centerLeft
-                    : Alignment.centerRight,
-                child: TextButton.icon(
-                  onPressed: _removeAllDownloadedVerses,
-                  icon: Icon(
-                    Icons.delete_sweep_rounded,
-                    size: responsive.iconSize(18),
-                    color: Colors.red[400],
-                  ),
-                  label: Text(
-                    'settings_remove_all'.tr(),
-                    style: TextStyle(
-                      color: Colors.red[400],
-                      fontSize: responsive.fontSize(13),
-                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+          
+          // Downloaded Surahs Section
+          if (_downloadedSurahs.isNotEmpty) ...[
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  top: responsive.sp(8),
+                  bottom: responsive.sp(12),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.music_note_rounded,
+                          color: const Color(0xFF10B981),
+                          size: responsive.iconSize(20),
+                        ),
+                        SizedBox(width: responsive.sp(8)),
+                        Text(
+                          isArabic ? 'السور المحملة' : 'Downloaded Surahs',
+                          style: TextStyle(
+                            fontSize: responsive.fontSize(16),
+                            fontWeight: FontWeight.bold,
+                            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                            color: textColor,
+                          ),
+                        ),
+                        SizedBox(width: responsive.sp(8)),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            '${_downloadedSurahs.length}',
+                            style: TextStyle(
+                              fontSize: responsive.fontSize(12),
+                              fontWeight: FontWeight.bold,
+                              color: const Color(0xFF10B981),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
+                    TextButton.icon(
+                      onPressed: _removeAllDownloadedSurahs,
+                      icon: Icon(
+                        Icons.delete_sweep_rounded,
+                        size: responsive.iconSize(16),
+                        color: Colors.red[400],
+                      ),
+                      label: Text(
+                        isArabic ? 'حذف الكل' : 'Remove All',
+                        style: TextStyle(
+                          color: Colors.red[400],
+                          fontSize: responsive.fontSize(12),
+                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
-          ),
+            SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  final surah = _downloadedSurahs[index];
+                  return DownloadedSurahCard(
+                    surah: surah,
+                    isDark: isDark,
+                    onDelete: () => _deleteDownloadedSurah(surah),
+                  );
+                },
+                childCount: _downloadedSurahs.length,
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: SizedBox(height: responsive.sp(24)),
+            ),
+          ],
+          
+          // Downloaded Verses Section
+          if (_downloadedVerses.isNotEmpty) ...[
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.only(bottom: responsive.sp(12)),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.format_quote_rounded,
+                          color: const Color(0xFF10B981),
+                          size: responsive.iconSize(20),
+                        ),
+                        SizedBox(width: responsive.sp(8)),
+                        Text(
+                          isArabic ? 'الآيات المحملة' : 'Downloaded Verses',
+                          style: TextStyle(
+                            fontSize: responsive.fontSize(16),
+                            fontWeight: FontWeight.bold,
+                            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                            color: textColor,
+                          ),
+                        ),
+                        SizedBox(width: responsive.sp(8)),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            '${_downloadedVerses.length}',
+                            style: TextStyle(
+                              fontSize: responsive.fontSize(12),
+                              fontWeight: FontWeight.bold,
+                              color: const Color(0xFF10B981),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    TextButton.icon(
+                      onPressed: _removeAllDownloadedVerses,
+                      icon: Icon(
+                        Icons.delete_sweep_rounded,
+                        size: responsive.iconSize(16),
+                        color: Colors.red[400],
+                      ),
+                      label: Text(
+                        isArabic ? 'حذف الكل' : 'Remove All',
+                        style: TextStyle(
+                          color: Colors.red[400],
+                          fontSize: responsive.fontSize(12),
+                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+          
           // List of downloaded ayahs
-          SliverPadding(
-            padding: EdgeInsets.only(bottom: responsive.sp(120)),
-            sliver: SliverList(
-              delegate: SliverChildBuilderDelegate((context, index) {
+          if (_downloadedVerses.isNotEmpty)
+            SliverPadding(
+              padding: EdgeInsets.only(bottom: responsive.sp(120)),
+              sliver: SliverList(
+                delegate: SliverChildBuilderDelegate((context, index) {
                 final ayah = _downloadedVerses[index];
                 return DownloadedAyahCard(
                   ayah: ayah,

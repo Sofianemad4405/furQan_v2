@@ -140,16 +140,25 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
   }
   
   bool _isAyahBookmarked(int surahNumber, int ayahNumber) {
-    final surahKey = surahNumber.toString();
-    return _bookmarkedAyahs[surahKey]?.contains(ayahNumber) ?? false;
+    // Check both plain and padded format since bookmarks may be stored either way
+    final plainKey = surahNumber.toString();
+    final paddedKey = surahNumber.toString().padLeft(3, '0');
+    
+    return (_bookmarkedAyahs[plainKey]?.contains(ayahNumber) ?? false) ||
+           (_bookmarkedAyahs[paddedKey]?.contains(ayahNumber) ?? false);
   }
   
   Future<void> _toggleBookmark(MushafTextAyah ayah) async {
     final likedAyahsDataSource = sl<LikedAyahsDataSource>();
     final wasBookmarked = _isAyahBookmarked(ayah.surahNumber, ayah.ayahNumber);
     
+    // Use the same key format as existing bookmarks (check padded first, then plain)
+    final paddedKey = ayah.surahNumber.toString().padLeft(3, '0');
+    final plainKey = ayah.surahNumber.toString();
+    final surahKey = _bookmarkedAyahs.containsKey(paddedKey) ? paddedKey : plainKey;
+    
     await likedAyahsDataSource.toggleAyahLike(
-      surahIndex: ayah.surahNumber.toString(),
+      surahIndex: surahKey,
       verseNumber: ayah.ayahNumber,
     );
     
@@ -304,7 +313,14 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
                               dev.log(
                                 '🕌 MushafTextViewScreen Listener: Status ${state.status}, InitialAyah ${state.initialAyahNumber}, HasJumped: $_hasJumpedToInitialAyah',
                               );
-                              _jumpToInitialAyahIfNeeded(state, isLandscape);
+                              final mq = MediaQuery.of(context);
+                              _jumpToInitialAyahIfNeeded(
+                                state, 
+                                isLandscape,
+                                state.fontSize,
+                                mq.size.height,
+                                mq.size.width,
+                              );
                             },
                             child: _buildPagesContent(
                               context,
@@ -373,7 +389,13 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
   }
 
   /// Jump to the page containing the initial ayah (if any)
-  void _jumpToInitialAyahIfNeeded(MushafTextState state, bool isLandscape) {
+  void _jumpToInitialAyahIfNeeded(
+    MushafTextState state, 
+    bool isLandscape,
+    double fontSize,
+    double screenHeight,
+    double screenWidth,
+  ) {
     // Skip if we've already jumped or no initial ayah specified
     if (_hasJumpedToInitialAyah || state.initialAyahNumber == null) {
       return;
@@ -382,7 +404,13 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
     final surah = state.currentSurah;
     if (surah == null) return;
     
-    final allPages = _splitIntoPages(surah.ayahs, isLandscape);
+    final allPages = _splitIntoPages(
+      surah.ayahs, 
+      isLandscape, 
+      fontSize, 
+      screenHeight, 
+      screenWidth,
+    );
     
     // Find which page contains the initialAyahNumber
     int targetPageIndex = -1;
@@ -450,10 +478,17 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
     bool isLandscape,
   ) {
     final surah = state.currentSurah!;
-    // Split content into logical chunks
+    final mediaQuery = MediaQuery.of(context);
+    final screenHeight = mediaQuery.size.height;
+    final screenWidth = mediaQuery.size.width;
+    
+    // Split content into logical chunks based on screen dimensions and font size
     final List<List<MushafTextAyah>> allPages = _splitIntoPages(
       surah.ayahs,
       isLandscape,
+      state.fontSize,
+      screenHeight,
+      screenWidth,
     );
 
     // Cache for dispose() access
@@ -463,7 +498,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
     // Try to jump to initial ayah if not already done
     if (!_hasJumpedToInitialAyah && state.initialAyahNumber != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        _jumpToInitialAyahIfNeeded(state, isLandscape);
+        _jumpToInitialAyahIfNeeded(state, isLandscape, state.fontSize, screenHeight, screenWidth);
       });
     }
 
@@ -509,7 +544,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
               child: PageView.builder(
               controller: _pageController,
               itemCount: itemCount,
-              physics: const BouncingScrollPhysics(),
+              // physics: const BouncingScrollPhysics(),
               onPageChanged: (index) {
                 // Mark the PREVIOUS page as visited (the page user just finished reading)
                 final prevActualPageIndex = isLandscape ? _lastPageViewIndex * 2 : _lastPageViewIndex;
@@ -692,24 +727,61 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
     );
   }
 
+  /// Splits ayahs into pages based on screen size, font size, and landscape mode.
+  /// Uses an estimated character count that accounts for text rendering dimensions.
+  /// AGGRESSIVE: Pack as much text as possible - SingleChildScrollView handles overflow.
   List<List<MushafTextAyah>> _splitIntoPages(
     List<MushafTextAyah> ayahs,
     bool isLandscape,
+    double fontSize,
+    double screenHeight,
+    double screenWidth,
   ) {
     final List<List<MushafTextAyah>> pages = [];
     List<MushafTextAyah> currentPage = [];
     int currentLength = 0;
 
-    // Adjust char count
-    const int maxCharsPerPage = 750;
+    // Calculate available height - use almost full screen
+    // Subtract only: status bar (~24) + minimal app bar (~48) + page indicator (~24)
+    final baseAvailableHeight = screenHeight - 70;
+    
+    // First page overhead: SurahHeader (~80) + Basmala (~50) + small spacing
+    // But we have Expanded + SingleChildScrollView, so be aggressive
+    final firstPageOverhead = 100.0;
+    
+    // Calculate available width - minimal padding only
+    final availableWidth = isLandscape 
+        ? (screenWidth / 2) - 24  // Half width minus minimal padding
+        : screenWidth - 24;  // Full width minus minimal padding
+    
+    // Line height: Arabic uses ~1.4x for tight packing with Amiri font
+    final lineHeight = fontSize * 1.35;
+    
+    // Arabic characters in Amiri are ~0.35x font size (narrower than Latin)
+    // Connected script means many narrow characters
+    final charsPerLine = (availableWidth / (fontSize * 0.32)).floor();
+    
+    // Calculate max chars per page - add 20% buffer since we scroll anyway
+    int getMaxCharsForPage(bool isFirst) {
+      final availableHeight = isFirst 
+          ? baseAvailableHeight - firstPageOverhead 
+          : baseAvailableHeight;
+      final linesPerPage = (availableHeight / lineHeight).floor();
+      // Add 25% extra capacity - we have SingleChildScrollView for overflow
+      return ((charsPerLine * linesPerPage) * 1.25).floor();
+    }
+
+    var maxCharsPerPage = getMaxCharsForPage(true);
 
     for (final ayah in ayahs) {
-      final ayahLength = ayah.arabicText.length;
-      if (currentLength + ayahLength > maxCharsPerPage &&
-          currentPage.isNotEmpty) {
+      // Ayah number separator is minimal (~2 chars with ۝ marker)
+      final ayahLength = ayah.arabicText.length + 2;
+      
+      if (currentLength + ayahLength > maxCharsPerPage && currentPage.isNotEmpty) {
         pages.add(currentPage);
         currentPage = [];
         currentLength = 0;
+        maxCharsPerPage = getMaxCharsForPage(false);
       }
       currentPage.add(ayah);
       currentLength += ayahLength;
@@ -1001,23 +1073,56 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
     super.dispose();
   }
 
+  /// Finds the first ayah that contains or is contained by the selected text
   MushafTextAyah? _findAyahByText(String text) {
     if (text.isEmpty) return null;
     final trimmed = text.trim();
     for (final a in widget.displayAyahs) {
-      if (a.arabicText.contains(trimmed) || trimmed.contains(a.arabicText))
+      // Check if the selected text contains any part of the ayah or vice versa
+      if (a.arabicText.contains(trimmed) || trimmed.contains(a.arabicText)) {
         return a;
+      }
+      // Also check for partial matches where selection overlaps with ayah
+      for (int i = 0; i < a.arabicText.length; i++) {
+        final partialText = a.arabicText.substring(i);
+        if (trimmed.startsWith(partialText.substring(0, (trimmed.length < partialText.length) ? trimmed.length : partialText.length))) {
+          return a;
+        }
+      }
     }
     return null;
+  }
+  
+  /// Finds ALL ayahs that are touched by the selection
+  List<MushafTextAyah> _findAllTouchedAyahs(String text) {
+    if (text.isEmpty) return [];
+    final trimmed = text.trim();
+    final List<MushafTextAyah> touched = [];
+    
+    for (final a in widget.displayAyahs) {
+      // Check various overlap conditions
+      if (a.arabicText.contains(trimmed) || 
+          trimmed.contains(a.arabicText) ||
+          _textsOverlap(trimmed, a.arabicText)) {
+        touched.add(a);
+      }
+    }
+    return touched;
+  }
+  
+  /// Check if two texts have any overlapping characters (start/end overlap)
+  bool _textsOverlap(String text1, String text2) {
+    // Check if text1's end overlaps with text2's start
+    for (int i = 1; i < text1.length && i < text2.length; i++) {
+      if (text1.endsWith(text2.substring(0, i))) return true;
+      if (text2.endsWith(text1.substring(0, i))) return true;
+    }
+    return false;
   }
 
   bool _selectionSpansMultipleAyahs(String text) {
     if (text.isEmpty) return false;
-    int matches = 0;
-    for (final a in widget.displayAyahs) {
-      if (text.contains(a.arabicText)) matches++;
-    }
-    return matches > 1;
+    return _findAllTouchedAyahs(text).length > 1;
   }
 
   @override

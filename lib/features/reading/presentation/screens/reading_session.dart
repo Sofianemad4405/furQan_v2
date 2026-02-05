@@ -1026,25 +1026,8 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                 },
               );
 
-              // 2. Switches List Component
+              // 2. Switches List Component (Translation removed - now on ayah card)
               final switchesList = [
-                _buildPreferenceSwitch(
-                  icon: Icons.translate_rounded,
-                  title: 'settings_show_translation'.tr(),
-                  value: prefs.showTranslation,
-                  isDark: isDark,
-                  responsive: responsive,
-                  isLandscape: isLandscape,
-                  onChanged: (val) {
-                    prefs.saveShowTranslation(val);
-                    setSheetState(() {});
-                    context.read<SettingsCubit>().updatePreferences(
-                      showTranslation: val,
-                    );
-                    setState(() {});
-                  },
-                ),
-                SizedBox(height: isLandscape ? 10 : responsive.sp(12)),
                 _buildPreferenceSwitch(
                   icon: Icons.abc_rounded,
                   title: 'settings_show_transliteration'.tr(),

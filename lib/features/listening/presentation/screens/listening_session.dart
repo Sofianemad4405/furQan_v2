@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
+import 'package:furqan/core/services/surah_download_service.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/features/listening/data/datasources/reciters_data_source.dart';
 import 'package:furqan/features/listening/domain/entities/moshaf.dart';
@@ -104,6 +105,13 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
   // Stream subscription to listen for AudioCubit state changes (surah changes from media controls)
   StreamSubscription<AudioState>? _audioCubitSubscription;
   final prefs=sl<Prefs>();
+  
+  // Download state
+  bool _isDownloading = false;
+  double _downloadProgress = 0.0;
+  bool _isCurrentSurahDownloaded = false;
+  final _downloadService = SurahDownloadService.instance;
+  
   @override
   void initState() {
     super.initState();
@@ -112,6 +120,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     _initializeAnimation();
     _fetchSurahs();
     _startTrackingTimer();
+    _checkIfSurahDownloaded();
     log("anansasann ${widget.initialReciter}");
 
     // Setup player listeners after first frame (when context is available)
@@ -324,6 +333,103 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     });
   }
 
+  /// Check if current surah is downloaded
+  Future<void> _checkIfSurahDownloaded() async {
+    if (_selectedReciter == null || _selectedMoshaf == null) {
+      if (mounted) {
+        setState(() => _isCurrentSurahDownloaded = false);
+      }
+      return;
+    }
+    
+    final isDownloaded = await _downloadService.isSurahDownloaded(
+      surahNumber: _currentSurahNumber,
+      reciterId: _selectedReciter!.id,
+      moshafId: _selectedMoshaf!.id,
+    );
+    
+    if (mounted) {
+      setState(() => _isCurrentSurahDownloaded = isDownloaded);
+    }
+  }
+  
+  /// Download current surah for offline listening
+  Future<void> _downloadCurrentSurah() async {
+    if (_selectedReciter == null || _selectedMoshaf == null) {
+      _showErrorSnackbar(context.locale.languageCode == 'ar' 
+          ? 'يرجى اختيار قارئ أولاً' 
+          : 'Please select a reciter first');
+      return;
+    }
+    
+    if (_isDownloading) return;
+    
+    final audioUrl = _selectedMoshaf!.getSurahAudioUrl(_currentSurahNumber);
+    if (audioUrl == null) {
+      _showErrorSnackbar(context.locale.languageCode == 'ar'
+          ? 'هذه السورة غير متوفرة'
+          : 'This surah is not available');
+      return;
+    }
+    
+    setState(() {
+      _isDownloading = true;
+      _downloadProgress = 0.0;
+    });
+    
+    final filePath = await _downloadService.downloadSurah(
+      audioUrl: audioUrl,
+      surahNumber: _currentSurahNumber,
+      reciterId: _selectedReciter!.id,
+      moshafId: _selectedMoshaf!.id,
+      reciterName: _selectedReciter!.name,
+      surahName: _currentSurahName,
+      onProgress: (progress) {
+        if (mounted) {
+          setState(() => _downloadProgress = progress);
+        }
+      },
+    );
+    
+    if (mounted) {
+      setState(() {
+        _isDownloading = false;
+        _isCurrentSurahDownloaded = filePath != null;
+      });
+      
+      if (filePath != null) {
+        _showSuccessSnackbar(context.locale.languageCode == 'ar'
+            ? 'تم تحميل السورة بنجاح'
+            : 'Surah downloaded successfully');
+      } else {
+        _showErrorSnackbar(context.locale.languageCode == 'ar'
+            ? 'فشل التحميل، يرجى المحاولة مرة أخرى'
+            : 'Download failed, please try again');
+      }
+    }
+  }
+  
+  /// Delete downloaded surah
+  Future<void> _deleteDownloadedSurah() async {
+    if (_selectedReciter == null || _selectedMoshaf == null) return;
+    
+    final success = await _downloadService.deleteSurah(
+      surahNumber: _currentSurahNumber,
+      reciterId: _selectedReciter!.id,
+      moshafId: _selectedMoshaf!.id,
+    );
+    
+    if (mounted) {
+      setState(() => _isCurrentSurahDownloaded = !success);
+      
+      if (success) {
+        _showSuccessSnackbar(context.locale.languageCode == 'ar'
+            ? 'تم حذف السورة المحملة'
+            : 'Downloaded surah deleted');
+      }
+    }
+  }
+
   /// Show an error snackbar with proper styling
   void _showErrorSnackbar(String message) {
     if (!mounted) return;
@@ -426,10 +532,31 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     if (_selectedMoshaf == null) return false;
 
     final targetSurah = surahNumber ?? _currentSurahNumber;
-    final audioUrl = _selectedMoshaf!.getSurahAudioUrl(targetSurah);
-    if (audioUrl == null) return false;
-
-    debugPrint('Playing: $audioUrl');
+    
+    // Check if surah is downloaded first
+    String? audioSource;
+    bool isLocalFile = false;
+    
+    if (_selectedReciter != null) {
+      final localPath = await _downloadService.getDownloadedSurahPath(
+        surahNumber: targetSurah,
+        reciterId: _selectedReciter!.id,
+        moshafId: _selectedMoshaf!.id,
+      );
+      
+      if (localPath != null) {
+        audioSource = localPath;
+        isLocalFile = true;
+        debugPrint('Playing from local file: $localPath');
+      }
+    }
+    
+    // Fall back to streaming URL if not downloaded
+    if (audioSource == null) {
+      audioSource = _selectedMoshaf!.getSurahAudioUrl(targetSurah);
+      if (audioSource == null) return false;
+      debugPrint('Streaming from: $audioSource');
+    }
 
     // Reset position when changing surah
     if (mounted) {
@@ -441,7 +568,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     try {
       // Use the cubit to load audio - this updates the global state
       final success = await _audioCubit.loadSurah(
-        audioUrl: audioUrl,
+        audioUrl: audioSource,
         surahNumber: targetSurah,
         surahName: _currentSurahName,
         surahNameArabic: _currentSurahNameArabic,
@@ -449,6 +576,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         moshafServer: _selectedMoshaf!.server,
         reciterId: _selectedReciter?.id,
         moshafId: _selectedMoshaf!.id,
+        isLocalFile: isLocalFile,
       );
 
       if (!success) return false;
@@ -474,6 +602,10 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       if (savedPosition != null && savedPosition > 0) {
         await _audioCubit.seek(Duration(seconds: savedPosition));
       }
+      
+      // Update download status for the new surah
+      _checkIfSurahDownloaded();
+      
       return true;
     } catch (e) {
       debugPrint('❌ Failed to load audio: $e');
@@ -1422,6 +1554,55 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // Download button
+              if (_isDownloading)
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        CircularProgressIndicator(
+                          value: _downloadProgress,
+                          strokeWidth: 2.5,
+                          backgroundColor: isDark 
+                              ? Colors.white24 
+                              : Colors.black12,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            isDark ? Colors.white : Colors.black,
+                          ),
+                        ),
+                        Text(
+                          '${(_downloadProgress * 100).toInt()}',
+                          style: TextStyle(
+                            fontSize: 8,
+                            fontWeight: FontWeight.bold,
+                            color: isDark ? Colors.white : Colors.black,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              else
+                IconButton(
+                  icon: Icon(
+                    _isCurrentSurahDownloaded 
+                        ? Icons.download_done_rounded 
+                        : Icons.download_rounded,
+                    color: _isCurrentSurahDownloaded
+                        ? (isDark ? Colors.green.shade300 : Colors.green)
+                        : (isDark ? Colors.white : Colors.black),
+                  ),
+                  tooltip: _isCurrentSurahDownloaded
+                      ? (isArabic ? 'تم التحميل (اضغط للحذف)' : 'Downloaded (tap to delete)')
+                      : (isArabic ? 'تحميل للاستماع بدون إنترنت' : 'Download for offline'),
+                  onPressed: _isCurrentSurahDownloaded 
+                      ? _deleteDownloadedSurah 
+                      : _downloadCurrentSurah,
+                ),
               // Lyrics button
               IconButton(
                 icon: Icon(

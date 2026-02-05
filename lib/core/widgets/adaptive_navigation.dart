@@ -637,7 +637,7 @@ Widget _buildLogo() {
     child: ClipRRect(
       borderRadius: BorderRadius.circular(10),
       child: Image.asset(
-        'assets/images/logo.png',
+        'assets/images/logo.jpg',
         width: 36,
         height: 36,
         fit: BoxFit.cover,

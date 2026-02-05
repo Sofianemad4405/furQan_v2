@@ -6,7 +6,6 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/di/get_it_service.dart';
-import 'package:furqan/features/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
 import 'package:furqan/features/reading/presentation/widgets/shareable_verse_card.dart';
 import 'package:furqan/features/reading/presentation/widgets/verse_audio_highlight.dart';
 import 'package:furqan/core/entities/tafsir_entity.dart';
@@ -15,7 +14,6 @@ import 'package:furqan/features/reading/presentation/cubit/reading_state.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/features/tafsir/presentation/entities/tafsir_provider_entity.dart';
 import 'package:furqan/features/reading/data/repos/reading_repo.dart';
-import 'package:furqan/core/widgets/offline_action_dialog.dart';
 import 'package:furqan/features/reading/domain/entities/surah_meta.dart';
 import 'package:furqan/features/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
 import 'package:gap/gap.dart';
@@ -52,9 +50,8 @@ class _AyahCardState extends State<AyahCard> {
   String? _transliteration;
   SurahMeta? _surahMeta;
 
-  // Download state
-  bool _isDownloading = false;
-  bool _isDownloaded = false;
+  // Local translation visibility state (replaces global pref)
+  bool _showTranslation = true;
 
   // Share card key for capturing
   final GlobalKey _shareCardKey = GlobalKey();
@@ -62,9 +59,9 @@ class _AyahCardState extends State<AyahCard> {
   @override
   void initState() {
     super.initState();
-    // Check if audio is already cached (without downloading)
+    // Initialize translation visibility from prefs
+    _showTranslation = sl<Prefs>().showTranslation;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _checkIfAudioCached();
       _fetchTransliteration();
       _loadSurahMeta();
     });
@@ -73,14 +70,11 @@ class _AyahCardState extends State<AyahCard> {
   @override
   void didUpdateWidget(AyahCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Check cache status when verse changes
+    // Reset state when verse changes
     if (oldWidget.verseNumber != widget.verseNumber) {
       setState(() {
-        _isDownloading = false;
-        _isDownloaded = false;
         _transliteration = null;
       });
-      _checkIfAudioCached();
       _fetchTransliteration();
     }
   }
@@ -99,104 +93,6 @@ class _AyahCardState extends State<AyahCard> {
       }
     } catch (e) {
       log("Error fetching transliteration: $e");
-    }
-  }
-
-  /// Check if audio is cached locally (without downloading)
-  Future<void> _checkIfAudioCached() async {
-    try {
-      final cacheDataSource = sl<ReadingCacheDataSource>();
-      final cubit = context.read<ReadingCubit>();
-      if (cubit.state.surah == null) return;
-
-      // Get the verse's canonical verseNumber
-      final verseIndex =
-          widget.verseNumber - 1; // widget.verseNumber is 1-indexed for display
-      if (verseIndex < 0 || verseIndex >= cubit.state.surah!.verses.length) {
-        return;
-      }
-
-      final verse = cubit.state.surah!.verses[verseIndex];
-      // Use the verse's actual verseNumber for audio file lookup
-      final audioVerseNumber = verse.verseNumber;
-
-      // Include reciter ID in cache key
-      final reciterId = cubit.state.currentReciterId;
-      final cacheKey = '${reciterId}_${cubit.state.surah!.index}';
-
-      final isCached = await cacheDataSource.isVerseCached(
-        surahIndex: cacheKey,
-        verseNumber: audioVerseNumber,
-      );
-
-      if (mounted) {
-        setState(() {
-          _isDownloaded = isCached;
-        });
-      }
-    } catch (e) {
-      log("Error checking cache: $e");
-    }
-  }
-
-  Future<void> _downloadAudio() async {
-    if (_isDownloading) return;
-
-    setState(() {
-      _isDownloading = true;
-    });
-
-    final cubit = context.read<ReadingCubit>();
-    if (cubit.state.surah == null) {
-      setState(() {
-        _isDownloading = false;
-      });
-      return;
-    }
-
-    // Get the verse's canonical verseNumber for audio file lookup
-    final verseIndex =
-        widget.verseNumber - 1; // widget.verseNumber is 1-indexed for display
-    if (verseIndex < 0 || verseIndex >= cubit.state.surah!.verses.length) {
-      setState(() {
-        _isDownloading = false;
-      });
-      return;
-    }
-
-    final verse = cubit.state.surah!.verses[verseIndex];
-    final audioVerseNumber = verse.verseNumber;
-
-    try {
-      log(
-        "📥 Downloading audio for verse $audioVerseNumber (display: ${widget.verseNumber})...",
-      );
-      final audio = await cubit.getVerseAudio(
-        cubit.state.surah!.index,
-        audioVerseNumber,
-      );
-
-      if (mounted) {
-        setState(() {
-          _isDownloading = false;
-          _isDownloaded = audio != null && audio.path.isNotEmpty;
-        });
-        log("📥 Download complete: ${audio?.path}");
-      }
-    } catch (e) {
-      log("📥 Download failed: $e");
-      if (mounted) {
-        setState(() {
-          _isDownloading = false;
-          _isDownloaded = false;
-        });
-        OfflineActionDialog.show(
-          onRetry: () => _downloadAudio(),
-          onGoToDownloads: () {
-            // Navigate to Settings - Downloaded tab
-          },
-        );
-      }
     }
   }
 
@@ -663,51 +559,47 @@ class _AyahCardState extends State<AyahCard> {
           );
         }
 
-        // 3. Controls (Download, Play, Tafsir)
+        // 3. Controls (Translation toggle, Play, Tafsir)
         Widget buildControls() {
           return Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              // Download button (LEFT of play) - Hidden for Basmala
+              // Translation toggle (LEFT of play) - Hidden for Basmala
               if (!isBasmala)
                 GestureDetector(
-                  onTap: _isDownloading ? null : _downloadAudio,
+                  onTap: () {
+                    setState(() {
+                      _showTranslation = !_showTranslation;
+                    });
+                    // Also save to prefs for persistence
+                    sl<Prefs>().saveShowTranslation(_showTranslation);
+                  },
                   child: Container(
                     width: 42,
                     height: 42,
                     decoration: BoxDecoration(
-                      color: _isDownloaded
-                          ? const Color(0xFF10B981).withValues(alpha: 0.2)
+                      color: _showTranslation
+                          ? const Color(0xFF059669).withValues(alpha: 0.2)
                           : (isDark
                                 ? Colors.white.withValues(alpha: 0.1)
                                 : Colors.grey.shade200),
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: _isDownloaded
-                            ? const Color(0xFF10B981)
+                        color: _showTranslation
+                            ? const Color(0xFF059669)
                             : Colors.transparent,
                         width: 1.5,
                       ),
                     ),
-                    child: _isDownloading
-                        ? const Padding(
-                            padding: EdgeInsets.all(10),
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                Color(0xFF059669),
-                              ),
-                            ),
-                          )
-                        : Icon(
-                            _isDownloaded
-                                ? Icons.download_done_rounded
-                                : Icons.download_rounded,
-                            color: _isDownloaded
-                                ? const Color(0xFF10B981)
-                                : (isDark ? Colors.white54 : Colors.black45),
-                            size: 22,
-                          ),
+                    child: Icon(
+                      _showTranslation
+                          ? Icons.translate_rounded
+                          : Icons.translate_rounded,
+                      color: _showTranslation
+                          ? const Color(0xFF059669)
+                          : (isDark ? Colors.white54 : Colors.black45),
+                      size: 22,
+                    ),
                   ),
                 )
               else
@@ -819,10 +711,9 @@ class _AyahCardState extends State<AyahCard> {
           );
         }
 
-        // 4. Translation - read directly from prefs (no state dependency)
+        // 4. Translation - uses local state controlled by toggle button
         Widget buildTranslation() {
-          final showTranslation = sl<Prefs>().showTranslation;
-          if (!showTranslation) return const SizedBox.shrink();
+          if (!_showTranslation) return const SizedBox.shrink();
 
           return Text(
             verse.translation, // Display English translation
