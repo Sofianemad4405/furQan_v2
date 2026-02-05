@@ -18,7 +18,6 @@ import 'package:furqan/features/home/presentation/widgets/next_prayer_card.dart'
 import 'package:furqan/features/home/presentation/widgets/today_challenges_preview.dart';
 import 'package:furqan/features/home/presentation/widgets/week_row.dart';
 import 'package:furqan/core/services/location_service.dart';
-import 'package:furqan/core/services/location_permission_handler.dart';
 import 'package:furqan/core/services/notification_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
@@ -117,24 +116,19 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
       // Check if location permission is already granted
       final permissionGranted = await locationService.isLocationPermissionGranted();
       
-      // If permission not granted, check if we should show the dialog
-      if (!permissionGranted && mounted) {
-        // Check if we've already asked before (don't spam user)
-        final hasAsked = await LocationPermissionHandler.hasAskedPermission();
-        
-        if (!hasAsked) {
-          // First time - show the explanation dialog
-          // ignore: use_build_context_synchronously
-          await LocationPermissionHandler.requestPermissionWithExplanation(context);
-        }
+      // If permission not granted, don't fetch prayer times
+      // The NextPrayerCard will show "location required" message
+      if (!permissionGranted) {
+        log('📍 Location permission not granted - skipping prayer times fetch');
+        return;
       }
 
-      // Get user position (or use cached/default)
+      // Get user position (or use cached)
       final position = await locationService.getCurrentLocation();
 
       // Determine coordinates to use
-      double latitude;
-      double longitude;
+      double? latitude;
+      double? longitude;
 
       if (position != null) {
         latitude = position.latitude;
@@ -142,9 +136,15 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
         // Save for future use
         await prefs.saveUserLocation(latitude, longitude);
       } else {
-        // Try cached location, otherwise use default (Makkah)
-        latitude = prefs.userLatitude ?? 21.4225;
-        longitude = prefs.userLongitude ?? 39.8262;
+        // Try cached location only - no default fallback
+        latitude = prefs.userLatitude;
+        longitude = prefs.userLongitude;
+      }
+
+      // Only fetch if we have valid coordinates
+      if (latitude == null || longitude == null) {
+        log('📍 No location available - skipping prayer times fetch');
+        return;
       }
 
       // Fetch prayer times using the PrayerTimesCubit
@@ -171,30 +171,8 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
         }
       }
     } catch (e) {
-      // If location fetch fails, try with default location
+      // Log the error but don't fallback to default location
       log('⚠️ Error fetching prayer times: $e');
-      try {
-        if (mounted) {
-          final now = DateTime.now();
-          final formattedDate = "${now.day}-${now.month}-${now.year}";
-          // Use default Makkah coordinates
-          await context.read<PrayerTimesCubit>().getPrayerTimings(
-            formattedDate,
-            21.4225,
-            39.8262,
-            2,
-          );
-          
-          // Also calculate next prayer after fallback
-          // ignore: use_build_context_synchronously
-          final fallbackState = context.read<PrayerTimesCubit>().state;
-          if (fallbackState is PrayerTimesLoaded) {
-            _calculateAndSaveNextPrayer(fallbackState.prayerResponseEntity);
-          }
-        }
-      } catch (_) {
-        // Silent fail - user can manually refresh
-      }
     }
   }
 
@@ -503,6 +481,9 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
     required List<DailyChallengeView> challenges,
   }) {
     return SingleChildScrollView(
+      // physics: const BouncingScrollPhysics(
+      //   parent: AlwaysScrollableScrollPhysics(),
+      // ),
       padding: EdgeInsets.fromLTRB(
         responsive.sp(24),
         responsive.sp(24),
@@ -599,19 +580,11 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
           ),
           SizedBox(height: responsive.sp(32)),
 
-          // --- Quick Access Grid (max 2 columns for wide cards) ---
-          GridView.count(
-            crossAxisCount: 2, // Keep 2 columns for wide cards
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: responsive.sp(12),
-            crossAxisSpacing: responsive.sp(12),
-            childAspectRatio: 1.2,
-            children: quickAccessCards(
-              isDark,
-              context,
-              nextPrayer: nextPrayerDisplay ?? '',
-            ),
+          // --- Quick Access List ---
+          ...quickAccessListTiles(
+            isDark,
+            context,
+            nextPrayer: nextPrayerDisplay ?? '',
           ),
         ],
       ),
@@ -640,6 +613,9 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
           Expanded(
             flex: 1,
             child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -708,6 +684,9 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
           Expanded(
             flex: 1,
             child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -748,19 +727,11 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                     ),
                   SizedBox(height: responsive.sp(16)),
 
-                  // --- Quick Access Grid (2 columns max) ---
-                  GridView.count(
-                    crossAxisCount: 2,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: responsive.sp(8),
-                    crossAxisSpacing: responsive.sp(8),
-                    childAspectRatio: 1.4, // Wider in landscape
-                    children: quickAccessCards(
-                      isDark,
-                      context,
-                      nextPrayer: nextPrayerDisplay ?? '',
-                    ),
+                  // --- Quick Access List ---
+                  ...quickAccessListTiles(
+                    isDark,
+                    context,
+                    nextPrayer: nextPrayerDisplay ?? '',
                   ),
                 ],
               ),

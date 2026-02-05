@@ -704,6 +704,7 @@ class AudioCubit extends Cubit<AudioState> {
     int? reciterId,
     int? moshafId,
     bool autoPlay = false,
+    bool isLocalFile = false,
   }) async {
     // Update target surah immediately (for rapid skip handling)
     _targetSurahNumber = surahNumber;
@@ -739,6 +740,7 @@ class AudioCubit extends Cubit<AudioState> {
       'reciterId': reciterId,
       'moshafId': moshafId,
       'autoPlay': autoPlay,
+      'isLocalFile': isLocalFile,
     });
     _enqueueCommand(command);
 
@@ -754,6 +756,7 @@ class AudioCubit extends Cubit<AudioState> {
     final surahNameArabic = params['surahNameArabic'] as String;
     final reciterName = params['reciterName'] as String;
     final autoPlay = params['autoPlay'] as bool;
+    final isLocalFile = params['isLocalFile'] as bool? ?? false;
 
     try {
       // Ensure initialized - this is safe in command queue
@@ -803,8 +806,14 @@ class AudioCubit extends Cubit<AudioState> {
       // Stop other audio sources - fire and forget
       GlobalAudioManager().stopAllExcept('audio_cubit');
 
-      // Set audio URL
-      await player.setUrl(audioUrl);
+      // Set audio URL - handle local files vs remote URLs
+      if (isLocalFile) {
+        await player.setFilePath(audioUrl);
+        debugPrint('📁 Playing from local file: $audioUrl');
+      } else {
+        await player.setUrl(audioUrl);
+        debugPrint('🌐 Streaming from URL: $audioUrl');
+      }
 
       // Update notification BEFORE playing (critical for foreground service)
       await handler.updateMediaInfo(

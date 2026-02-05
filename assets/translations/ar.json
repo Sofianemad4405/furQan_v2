@@ -913,5 +913,18 @@
   "// ---- Reading ----": "",
   "reading_completed": "أكملت القراءة",
   "reading_mark_complete": "تأكيد إتمام القراءة",
-  "reading_surah_completed": "تم إكمال السورة بنجاح!"
+  "reading_surah_completed": "تم إكمال السورة بنجاح!",
+
+  "// ---- First Time Setup ----": "",
+  "setup_title": "إعداد فُرْقَان",
+  "setup_subtitle": "جارٍ تجهيز رفيقك الروحي...",
+  "setup_loading_data": "تحميل البيانات الإسلامية",
+  "setup_loading_hadith": "تحميل مجموعات الأحاديث",
+  "setup_almost_done": "اكتمل تقريباً...",
+  "setup_complete": "اكتمل الإعداد!",
+  "setup_one_time": "يحدث هذا مرة واحدة فقط",
+
+  "// ---- Prayer Location ----": "",
+  "prayer_location_not_available": "مواقيت الصلاة غير متاحة",
+  "prayer_enable_for_times": "فعّل الموقع لعرض مواقيت الصلاة"
 }

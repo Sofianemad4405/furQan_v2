@@ -14,7 +14,6 @@ import 'package:furqan/features/stats/presentation/cubit/stats_cubit.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
-import 'package:furqan/features/hadith/data/services/hadith_init_service.dart';
 import 'package:furqan/features/prayer_times/presentation/cubit/prayer_times_cubit.dart';
 import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart'
     as new_reading;
@@ -108,9 +107,8 @@ Future<void> main() async {
           BlocProvider(create: (context) => sl<SettingsCubit>()),
           BlocProvider(create: (context) => sl<UserProgressCubit>()..load()),
         ],
-        child: const HadithDatabaseInitializer(
-          child: Furqan(),
-        ),
+        // Removed HadithDatabaseInitializer - now handled in FirstTimeSetupScreen
+        child: const Furqan(),
       ),
     ),
   );

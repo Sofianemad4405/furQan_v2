@@ -2,14 +2,10 @@ import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/location_permission_handler.dart';
-import 'package:furqan/core/services/location_service.dart';
-import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/features/prayer_times/presentation/cubit/prayer_times_cubit.dart';
 import 'package:furqan/features/prayer_times/presentation/screens/prayer_times_screen.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 /// Compact Next Prayer Card that displays the upcoming prayer time
 /// Syncs with PrayerTimesCubit and auto-updates countdown every minute
@@ -59,74 +55,6 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
           _calculateNextPrayer();
         });
       }
-    }
-  }
-
-  Future<void> _requestLocationPermission() async {
-    final granted = await LocationPermissionHandler.requestPermissionWithExplanation(context);
-    
-    if (granted && mounted) {
-      setState(() {
-        _hasLocationPermission = true;
-      });
-      
-      // Fetch location and prayer times
-      await _fetchPrayerTimesWithLocation();
-      _startCountdownTimer();
-      
-      // Show battery saving tip
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              context.locale.languageCode == 'ar'
-                  ? '💡 نصيحة: يمكنك إيقاف خدمات الموقع لتوفير البطارية بعد تحديث أوقات الصلاة'
-                  : '💡 Tip: You can disable location services to save battery after prayer times are updated',
-              style: const TextStyle(fontFamily: 'IBM Plex Sans Arabic'),
-            ),
-            backgroundColor: const Color(0xFF059669),
-            behavior: SnackBarBehavior.floating,
-            duration: const Duration(seconds: 5),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          ),
-        );
-      }
-    }
-  }
-
-  Future<void> _fetchPrayerTimesWithLocation() async {
-    try {
-      final prefsInstance = await SharedPreferences.getInstance();
-      final locationService = LocationService(prefsInstance);
-      final position = await locationService.getCurrentLocation();
-      final prefs = sl<Prefs>();
-      
-      double latitude;
-      double longitude;
-
-      if (position != null) {
-        latitude = position.latitude;
-        longitude = position.longitude;
-        await prefs.saveUserLocation(latitude, longitude);
-      } else {
-        latitude = prefs.userLatitude ?? 21.4225;
-        longitude = prefs.userLongitude ?? 39.8262;
-      }
-
-      final now = DateTime.now();
-      final formattedDate = "${now.day}-${now.month}-${now.year}";
-
-      if (mounted) {
-        await context.read<PrayerTimesCubit>().getPrayerTimings(
-          formattedDate,
-          latitude,
-          longitude,
-          2,
-        );
-        _calculateNextPrayer();
-      }
-    } catch (e) {
-      debugPrint('Error fetching prayer times: $e');
     }
   }
 
@@ -210,14 +138,11 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
 
     return GestureDetector(
       onTap: () {
-        if (!_hasLocationPermission) {
-          _requestLocationPermission();
-        } else {
-          Navigator.of(
-            context,
-            rootNavigator: true,
-          ).push(MaterialPageRoute(builder: (_) => const PrayerTimesScreen()));
-        }
+        // Always navigate to prayer times screen - they can enable location there
+        Navigator.of(
+          context,
+          rootNavigator: true,
+        ).push(MaterialPageRoute(builder: (_) => const PrayerTimesScreen()));
       },
       child: Container(
         padding: EdgeInsets.symmetric(
@@ -261,13 +186,17 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'home_next_prayer'.tr(),
+                    !_hasLocationPermission
+                        ? 'prayer_location_not_available'.tr()
+                        : 'home_next_prayer'.tr(),
                     style: TextStyle(
                       fontSize: scaledFontSize(11),
                       fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                      color: widget.isDark
-                          ? Colors.white38
-                          : Colors.grey.shade500,
+                      color: !_hasLocationPermission
+                          ? const Color(0xFFD97706)
+                          : (widget.isDark
+                              ? Colors.white38
+                              : Colors.grey.shade500),
                     ),
                   ),
                   SizedBox(height: scaledSp(2)),
@@ -275,7 +204,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                     isLoading
                         ? 'common_loading'.tr()
                         : (!_hasLocationPermission
-                            ? 'prayer_tap_enable_location'.tr()
+                            ? 'prayer_enable_for_times'.tr()
                             : 'prayer_tap_to_enable'.tr()),
                     style: TextStyle(
                       fontSize: scaledFontSize(13),
@@ -305,7 +234,9 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                     ? Icons.arrow_back_ios_rounded
                     : Icons.arrow_forward_ios_rounded,
                 size: scaledSp(14),
-                color: widget.isDark ? Colors.white38 : Colors.grey.shade400,
+                color: !_hasLocationPermission
+                    ? const Color(0xFFD97706)
+                    : (widget.isDark ? Colors.white38 : Colors.grey.shade400),
               ),
           ],
         ),

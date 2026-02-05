@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/app/root_page.dart';
 import 'package:furqan/features/landing/presentation/landing.dart';
+import 'package:furqan/features/setup/presentation/screens/first_time_setup_screen.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/themes/theme_system.dart';
@@ -24,17 +25,20 @@ class Furqan extends StatefulWidget {
 class _FurqanState extends State<Furqan> {
   bool _showSplash = true;
   bool _showLanding = false;
+  bool _showSetup = false;
 
   @override
   void initState() {
     super.initState();
-    _checkLanding();
+    _checkScreenFlow();
     context.read<ThemeCubit>().init();
   }
 
-  void _checkLanding() {
+  void _checkScreenFlow() {
     final prefs = sl<Prefs>();
     _showLanding = !prefs.isLandingShown;
+    // Show setup only if landing was shown but data not initialized
+    _showSetup = prefs.isLandingShown && !prefs.isDataInitialized;
   }
 
   void _handleLandingComplete() {
@@ -42,7 +46,17 @@ class _FurqanState extends State<Furqan> {
     prefs.saveLandingShown(true);
     setState(() {
       _showLanding = false;
-      _showSplash = true;
+      // After landing, show setup screen for first-time data loading
+      _showSetup = !prefs.isDataInitialized;
+      if (!_showSetup) {
+        _showSplash = true;
+      }
+    });
+  }
+
+  void _handleSetupComplete() {
+    setState(() {
+      _showSetup = false;
     });
   }
 
@@ -85,14 +99,11 @@ class _FurqanState extends State<Furqan> {
                           );
                         },
                       )
+                    : _showSetup
+                    ? FirstTimeSetupScreen(
+                        onComplete: _handleSetupComplete,
+                      )
                     : const RootPage(),
-                // home: SplashScreen(
-                //         onComplete: () {
-                //           setState(() {
-                //             _showSplash = false;
-                //           });
-                //         },
-                //       ),
               ),
             );
           },

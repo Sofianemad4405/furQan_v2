@@ -474,6 +474,8 @@
     "ahadith_hadiths": "Hadiths",
     "ahadith_chapters": "Chapters",
     "ahadith_search_chapters": "Search chapters...",
+    "ahadith_search_hint": "Enter keyword or book name...",
+    "ahadith_all_books": "All Books",
     "ahadith_no_results": "No results found",
     "ahadith_no_hadiths": "No hadiths in this chapter",
     "ahadith_error_loading": "Error loading ahadith",
@@ -878,5 +880,18 @@
     "// ---- Reading ----": "",
     "reading_completed": "I completed reading",
     "reading_mark_complete": "Confirm reading completion",
-    "reading_surah_completed": "Surah completed successfully!"
+    "reading_surah_completed": "Surah completed successfully!",
+
+    "// ---- First Time Setup ----": "",
+    "setup_title": "Setting Up FurQan",
+    "setup_subtitle": "Preparing your spiritual companion...",
+    "setup_loading_data": "Loading Islamic data",
+    "setup_loading_hadith": "Loading Hadith collections",
+    "setup_almost_done": "Almost done...",
+    "setup_complete": "Setup Complete!",
+    "setup_one_time": "This only happens once",
+
+    "// ---- Prayer Location ----": "",
+    "prayer_location_not_available": "Prayer times not available",
+    "prayer_enable_for_times": "Enable location to view prayer times"
 }

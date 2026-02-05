@@ -1,7 +1,7 @@
 name: furqan
 description: "A new Flutter project."
 publish_to: "none"
-version: 1.0.1+7
+version: 1.0.1+240
 
 environment:
   sdk: ^3.9.0
@@ -70,9 +70,9 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/images/logo.png"
-  adaptive_icon_background: "#ffffff"
-  adaptive_icon_foreground: "assets/images/logo.png"
+  image_path: "assets/images/logo.jpg"
+  adaptive_icon_background: "#03050B"
+  adaptive_icon_foreground: "assets/images/logo.jpg"
   remove_alpha_ios: true
 
 flutter:

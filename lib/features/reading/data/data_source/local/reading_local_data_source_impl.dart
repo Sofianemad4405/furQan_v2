@@ -39,7 +39,21 @@ class ReadingLocalDataSourceImpl implements ReadingLocalDataSource {
   Future<List<int>> _getLikedAyahsForSurah(String surahIndex) async {
     try {
       final likedAyahsMap = await sl<LikedAyahsDataSource>().getLikedAyahs();
-      return likedAyahsMap[surahIndex] ?? [];
+      
+      // Check both padded and plain format since bookmarks may be stored either way
+      // surahIndex could be "001" or "1" - check both
+      final plainKey = int.parse(surahIndex).toString(); // "001" -> "1"
+      final paddedKey = int.parse(surahIndex).toString().padLeft(3, '0'); // "1" -> "001"
+      
+      // Return whichever has data (prioritize exact match, then try other format)
+      if (likedAyahsMap.containsKey(surahIndex)) {
+        return likedAyahsMap[surahIndex] ?? [];
+      } else if (likedAyahsMap.containsKey(plainKey)) {
+        return likedAyahsMap[plainKey] ?? [];
+      } else if (likedAyahsMap.containsKey(paddedKey)) {
+        return likedAyahsMap[paddedKey] ?? [];
+      }
+      return [];
     } catch (e) {
       log('🔴 Error fetching liked ayahs locally: $e');
       return [];

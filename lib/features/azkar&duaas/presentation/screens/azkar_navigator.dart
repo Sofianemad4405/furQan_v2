@@ -26,11 +26,22 @@ class _AzkarNavigatorState extends State<AzkarNavigator> {
   ZikrItemEntity? selectedZikr;
   int selectedCategoryIndex = 0;
 
-  @override
-  Widget build(BuildContext context) {
+  /// Returns a unique key for the current screen state
+  /// Used by AnimatedSwitcher to detect screen changes
+  ValueKey<String> get _currentScreenKey {
+    if (selectedZikr != null && selectedCategory != null) {
+      return ValueKey('counter_${selectedZikr!.id}');
+    } else if (selectedCategory != null) {
+      return ValueKey('list_${selectedCategory!.id}');
+    }
+    return const ValueKey('categories');
+  }
+
+  Widget _buildCurrentScreen() {
     // 3. Counter Page
     if (selectedZikr != null && selectedCategory != null) {
       return ZikrCounterScreen(
+        key: _currentScreenKey,
         zikr: selectedZikr!,
         category: selectedCategory!,
         gradient: AzkarTheme.getGradientForIndex(selectedCategoryIndex),
@@ -42,6 +53,7 @@ class _AzkarNavigatorState extends State<AzkarNavigator> {
     // 2. List Page
     if (selectedCategory != null) {
       return AzkarListScreen(
+        key: _currentScreenKey,
         category: selectedCategory!,
         gradient: AzkarTheme.getGradientForIndex(selectedCategoryIndex),
         icon: AzkarTheme.getIconForIndex(selectedCategoryIndex),
@@ -52,6 +64,7 @@ class _AzkarNavigatorState extends State<AzkarNavigator> {
 
     // 1. Categories Page
     return Stack(
+      key: _currentScreenKey,
       children: [
         // Background Pattern
         Positioned.fill(child: CustomPaint(painter: IslamicPatternPainter())),
@@ -70,6 +83,34 @@ class _AzkarNavigatorState extends State<AzkarNavigator> {
           onBack: widget.onBack,
         ),
       ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 300),
+      switchInCurve: Curves.easeInOut,
+      switchOutCurve: Curves.easeInOut,
+      transitionBuilder: (Widget child, Animation<double> animation) {
+        // Slide + Fade transition for smooth navigation feel
+        final slideAnimation = Tween<Offset>(
+          begin: const Offset(0.1, 0.0),
+          end: Offset.zero,
+        ).animate(CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+        ));
+        
+        return FadeTransition(
+          opacity: animation,
+          child: SlideTransition(
+            position: slideAnimation,
+            child: child,
+          ),
+        );
+      },
+      child: _buildCurrentScreen(),
     );
   }
 }

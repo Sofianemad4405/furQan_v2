@@ -269,4 +269,13 @@ class Prefs {
 
   double? get userLatitude => _prefs.getDouble(_keyUserLatitude);
   double? get userLongitude => _prefs.getDouble(_keyUserLongitude);
+
+  // First-time data initialization flag
+  static const _keyDataInitialized = 'data_initialized';
+
+  bool get isDataInitialized => _prefs.getBool(_keyDataInitialized) ?? false;
+
+  Future<void> saveDataInitialized(bool value) async {
+    await _prefs.setBool(_keyDataInitialized, value);
+  }
 }
