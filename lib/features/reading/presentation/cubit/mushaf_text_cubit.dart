@@ -48,6 +48,7 @@ class MushafTextCubit extends Cubit<MushafTextState> {
           status: MushafTextStatus.loaded,
           surahs: [surah], // Only the selected surah
           currentSurah: surah,
+          currentPage: 0, // Reset to first page when loading new surah
         ),
       );
     } catch (e, stack) {
@@ -130,6 +131,22 @@ class MushafTextCubit extends Cubit<MushafTextState> {
   void previousPage() {
     if (state.currentPage > 0) {
       emit(state.copyWith(currentPage: state.currentPage - 1));
+    }
+  }
+
+  /// Load next surah
+  Future<void> loadNextSurah() async {
+    final currentSurahNumber = state.currentSurah?.surahNumber ?? 1;
+    if (currentSurahNumber < 114) {
+      await loadSurah(surahNumber: currentSurahNumber + 1);
+    }
+  }
+
+  /// Load previous surah
+  Future<void> loadPreviousSurah() async {
+    final currentSurahNumber = state.currentSurah?.surahNumber ?? 1;
+    if (currentSurahNumber > 1) {
+      await loadSurah(surahNumber: currentSurahNumber - 1);
     }
   }
 }

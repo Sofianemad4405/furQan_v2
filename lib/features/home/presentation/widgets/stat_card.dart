@@ -34,7 +34,10 @@ class _StatCardState extends State<StatCard> {
           color: widget.isDark
               ? widget.color.withValues(alpha: 0.1)
               : Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius:const BorderRadius.only(
+            topLeft: Radius.circular(16),
+            bottomRight: Radius.circular(16),
+          ),
           border: Border.all(
             color: widget.color.withValues(alpha: widget.isDark ? 0.2 : 0.1),
             width: 1,

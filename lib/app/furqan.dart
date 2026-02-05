@@ -37,8 +37,8 @@ class _FurqanState extends State<Furqan> {
   void _checkScreenFlow() {
     final prefs = sl<Prefs>();
     _showLanding = !prefs.isLandingShown;
-    // Show setup only if landing was shown but data not initialized
-    _showSetup = prefs.isLandingShown && !prefs.isDataInitialized;
+    // Show setup only if landing was shown, data not initialized, AND setup screen not shown before
+    _showSetup = prefs.isLandingShown && !prefs.isDataInitialized && !prefs.isSetupScreenShown;
   }
 
   void _handleLandingComplete() {
@@ -46,8 +46,8 @@ class _FurqanState extends State<Furqan> {
     prefs.saveLandingShown(true);
     setState(() {
       _showLanding = false;
-      // After landing, show setup screen for first-time data loading
-      _showSetup = !prefs.isDataInitialized;
+      // After landing, show setup screen for first-time data loading only if not shown before
+      _showSetup = !prefs.isDataInitialized && !prefs.isSetupScreenShown;
       if (!_showSetup) {
         _showSplash = true;
       }
@@ -55,6 +55,8 @@ class _FurqanState extends State<Furqan> {
   }
 
   void _handleSetupComplete() {
+    final prefs = sl<Prefs>();
+    prefs.saveSetupScreenShown(true);
     setState(() {
       _showSetup = false;
     });

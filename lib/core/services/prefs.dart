@@ -272,10 +272,17 @@ class Prefs {
 
   // First-time data initialization flag
   static const _keyDataInitialized = 'data_initialized';
+  static const _keySetupScreenShown = 'setup_screen_shown';
 
   bool get isDataInitialized => _prefs.getBool(_keyDataInitialized) ?? false;
 
   Future<void> saveDataInitialized(bool value) async {
     await _prefs.setBool(_keyDataInitialized, value);
+  }
+
+  bool get isSetupScreenShown => _prefs.getBool(_keySetupScreenShown) ?? false;
+
+  Future<void> saveSetupScreenShown(bool value) async {
+    await _prefs.setBool(_keySetupScreenShown, value);
   }
 }

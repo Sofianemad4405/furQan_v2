@@ -90,17 +90,20 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   
   /// Request location permission and fetch prayer times if granted
   Future<void> _requestLocationPermission() async {
-    final granted = await LocationPermissionHandler.requestPermissionWithExplanation(context);
+    final position = await LocationPermissionHandler.requestPermissionWithExplanation(context);
     
     if (mounted) {
       setState(() {
-        _hasLocationPermission = granted;
+        _hasLocationPermission = position != null;
+        if (position != null) {
+          userPosition = position;
+        }
       });
       
-      if (granted) {
-        // Fetch location first and use the returned position directly
-        final position = await _loadCoordinates();
-        // Pass the position directly to ensure we use the freshly fetched location
+      if (position != null) {
+        // Save position to cache
+        await locationService.saveCachedPosition(position);
+        // Load prayer times with actual location
         await _loadPrayerTimes(position: position);
         _startNextPrayerTimer();
       }
@@ -219,9 +222,17 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         final hasAsked = await LocationPermissionHandler.hasAskedPermission();
         
         if (!hasAsked) {
-          // First time - show the explanation dialog
+          // First time - show the explanation dialog and get position
           // ignore: use_build_context_synchronously
-          await LocationPermissionHandler.requestPermissionWithExplanation(context);
+          final position = await LocationPermissionHandler.requestPermissionWithExplanation(context);
+          if (position != null) {
+            setState(() {
+              userPosition = position;
+            });
+            await locationService.saveCachedPosition(position);
+            return position;
+          }
+          return null;
         }
       }
 

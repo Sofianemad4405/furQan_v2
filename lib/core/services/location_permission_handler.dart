@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -38,18 +39,26 @@ class LocationPermissionHandler {
   }
 
   /// Show explanation dialog and request permission if user agrees
-  /// Returns true if permission was granted
-  static Future<bool> requestPermissionWithExplanation(BuildContext context) async {
+  /// Returns position if permission was granted and location fetched successfully, null otherwise
+  static Future<Position?> requestPermissionWithExplanation(BuildContext context) async {
     final isArabic = context.locale.languageCode == 'ar';
     
     // Check current permission status first
     LocationPermission currentPermission = await Geolocator.checkPermission();
     
-    // If already granted, return true
+    // If already granted, fetch and return location
     if (currentPermission == LocationPermission.always ||
         currentPermission == LocationPermission.whileInUse) {
       await setPermissionGranted(true);
-      return true;
+      try {
+        final position = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.high,
+        ).timeout(const Duration(seconds: 10));
+        return position;
+      } catch (e) {
+        log('Error fetching location after permission check: $e');
+        return null;
+      }
     }
 
     // If permanently denied, show settings dialog
@@ -58,7 +67,7 @@ class LocationPermissionHandler {
       if (openSettings) {
         await Geolocator.openAppSettings();
       }
-      return false;
+      return null;
     }
 
     // Show explanation dialog before requesting
@@ -67,7 +76,7 @@ class LocationPermissionHandler {
     if (!userAgreed) {
       await setPermissionAsked();
       await setPermissionGranted(false);
-      return false;
+      return null;
     }
 
     // Request permission after user agrees
@@ -78,7 +87,22 @@ class LocationPermissionHandler {
         permission == LocationPermission.whileInUse;
     
     await setPermissionGranted(granted);
-    return granted;
+    
+    // If granted, fetch location immediately
+    if (granted) {
+      try {
+        final position = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.high,
+        ).timeout(const Duration(seconds: 10));
+        log('📍 Location fetched after permission grant: ${position.latitude}, ${position.longitude}');
+        return position;
+      } catch (e) {
+        log('❌ Error fetching location after permission grant: $e');
+        return null;
+      }
+    }
+    
+    return null;
   }
 
   /// Show explanation dialog
@@ -126,14 +150,6 @@ class LocationPermissionHandler {
               text: isArabic
                   ? 'أوقات صلاة دقيقة لموقعك'
                   : 'Accurate prayer times for your location',
-              isArabic: isArabic,
-            ),
-            const SizedBox(height: 12),
-            _buildFeatureItem(
-              icon: Icons.explore_rounded,
-              text: isArabic
-                  ? 'اتجاه القبلة الصحيح'
-                  : 'Correct Qibla direction',
               isArabic: isArabic,
             ),
             const SizedBox(height: 16),

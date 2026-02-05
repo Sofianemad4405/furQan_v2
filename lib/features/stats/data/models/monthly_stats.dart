@@ -78,12 +78,17 @@ class MonthlyStats {
 
   String get formattedReadingTime {
     final minutes = totalReadingMinutes;
+    if (minutes == 0) {
+      return '0m';
+    }
     if (minutes < 60) {
-      final seconds = ((minutes - minutes.floor()) * 60).round();
-      return '${minutes.floor()}m ${seconds}s';
+      return '${minutes}m';
     }
     final hours = minutes ~/ 60;
     final remainingMinutes = minutes % 60;
+    if (remainingMinutes == 0) {
+      return '${hours}h';
+    }
     return '${hours}h ${remainingMinutes}m';
   }
 

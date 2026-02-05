@@ -1,10 +1,10 @@
-import 'dart:async';
 import 'dart:io';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/services/surah_download_service.dart';
+import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
-import 'package:just_audio/just_audio.dart';
 
 class DownloadedSurahCard extends StatefulWidget {
   final DownloadedSurah surah;
@@ -23,14 +23,6 @@ class DownloadedSurahCard extends StatefulWidget {
 }
 
 class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
-  AudioPlayer? _audioPlayer;
-  bool _isPlaying = false;
-  bool _isLoading = false;
-  Duration _duration = Duration.zero;
-  Duration _position = Duration.zero;
-  StreamSubscription<Duration>? _positionSubscription;
-  StreamSubscription<PlayerState>? _playerStateSubscription;
-  StreamSubscription<Duration?>? _durationSubscription;
 
   static const _arabicNames = [
     'الفاتحة', 'البقرة', 'آل عمران', 'النساء', 'المائدة', 'الأنعام',
@@ -74,90 +66,42 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
     return '';
   }
 
-  @override
-  void dispose() {
-    _positionSubscription?.cancel();
-    _playerStateSubscription?.cancel();
-    _durationSubscription?.cancel();
-    _audioPlayer?.dispose();
-    super.dispose();
-  }
-
-  Future<void> _togglePlayback() async {
-    if (_isLoading) return;
-
-    if (_audioPlayer == null) {
-      setState(() => _isLoading = true);
-      
-      try {
-        _audioPlayer = AudioPlayer();
-        
-        _positionSubscription = _audioPlayer!.positionStream.listen((pos) {
-          if (mounted) setState(() => _position = pos);
-        });
-        
-        _durationSubscription = _audioPlayer!.durationStream.listen((dur) {
-          if (mounted && dur != null) setState(() => _duration = dur);
-        });
-        
-        _playerStateSubscription = _audioPlayer!.playerStateStream.listen((state) {
-          if (mounted) {
-            setState(() {
-              _isPlaying = state.playing;
-              if (state.processingState == ProcessingState.completed) {
-                _position = Duration.zero;
-                _isPlaying = false;
-                _audioPlayer?.seek(Duration.zero);
-                _audioPlayer?.pause();
-              }
-            });
-          }
-        });
-
-        await _audioPlayer!.setFilePath(widget.surah.filePath);
-        await _audioPlayer!.play();
-        
-        setState(() => _isLoading = false);
-      } catch (e) {
-        debugPrint('Error playing audio: $e');
-        setState(() => _isLoading = false);
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(context.locale.languageCode == 'ar' 
-                  ? 'خطأ في تشغيل الملف' 
-                  : 'Error playing file'),
-              backgroundColor: Colors.red,
-            ),
-          );
-        }
-      }
+  void _togglePlayback() {
+    final audioCubit = context.read<AudioCubit>();
+    final currentState = audioCubit.state;
+    
+    // Check if this surah is currently playing
+    final isThisSurahPlaying = currentState.currentSurahNumber == widget.surah.surahNumber && 
+                               currentState.audioType == AudioType.quran;
+    
+    if (isThisSurahPlaying && currentState.isPlaying) {
+      // Pause if already playing
+      audioCubit.pause();
+    } else if (isThisSurahPlaying && !currentState.isPlaying) {
+      // Resume if paused
+      audioCubit.play();
     } else {
-      if (_isPlaying) {
-        await _audioPlayer!.pause();
-      } else {
-        await _audioPlayer!.play();
-      }
+      // Load and play new surah from local file
+      audioCubit.loadSurah(
+        audioUrl: widget.surah.filePath,
+        surahNumber: widget.surah.surahNumber,
+        surahName: widget.surah.surahName,
+        surahNameArabic: _getSurahNameArabic(widget.surah.surahNumber),
+        reciterName: widget.surah.reciterName,
+        autoPlay: true,
+        isLocalFile: true,
+      );
     }
   }
 
-  Future<void> _stopPlayback() async {
-    _positionSubscription?.cancel();
-    _playerStateSubscription?.cancel();
-    _durationSubscription?.cancel();
-    await _audioPlayer?.stop();
-    await _audioPlayer?.dispose();
-    _audioPlayer = null;
-    _positionSubscription = null;
-    _playerStateSubscription = null;
-    _durationSubscription = null;
-    if (mounted) {
-      setState(() {
-        _isPlaying = false;
-        _isLoading = false;
-        _position = Duration.zero;
-        _duration = Duration.zero;
-      });
+  void _stopPlayback() {
+    final audioCubit = context.read<AudioCubit>();
+    final currentState = audioCubit.state;
+    
+    // Only stop if this surah is playing
+    if (currentState.currentSurahNumber == widget.surah.surahNumber && 
+        currentState.audioType == AudioType.quran) {
+      audioCubit.stop();
     }
   }
 
@@ -172,9 +116,19 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
     final isArabic = context.locale.languageCode == 'ar';
     final surahNameArabic = _getSurahNameArabic(widget.surah.surahNumber);
     final fileSize = _getFileSizeString();
-    final progress = _duration.inMilliseconds > 0 
-        ? _position.inMilliseconds / _duration.inMilliseconds 
-        : 0.0;
+
+    return BlocBuilder<AudioCubit, AudioState>(
+      builder: (context, audioState) {
+        // Check if this surah is currently playing
+        final isThisSurahPlaying = audioState.currentSurahNumber == widget.surah.surahNumber && 
+                                   audioState.audioType == AudioType.quran;
+        final isPlaying = isThisSurahPlaying && audioState.isPlaying;
+        final isLoading = isThisSurahPlaying && audioState.isLoading;
+        final position = isThisSurahPlaying ? audioState.position : Duration.zero;
+        final duration = isThisSurahPlaying ? (audioState.duration ?? Duration.zero) : Duration.zero;
+        final progress = duration.inMilliseconds > 0 
+            ? position.inMilliseconds / duration.inMilliseconds 
+            : 0.0;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -275,38 +229,46 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _buildPlayButton(),
-                    if (widget.onDelete != null) ...[
-                      const SizedBox(height: 10),
-                      _buildDeleteButton(),
-                    ],
+                    _buildPlayButton(isPlaying, isLoading),
+                    const SizedBox(height: 8),
+                    _buildDeleteButton(),
                   ],
                 ),
               ],
             ),
           ),
-          if (_audioPlayer != null)
+          if (isThisSurahPlaying)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: Column(
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      value: progress.clamp(0.0, 1.0),
-                      backgroundColor: widget.isDark 
+                  SliderTheme(
+                    data: SliderThemeData(
+                      trackHeight: 4,
+                      thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+                      overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
+                      activeTrackColor: const Color(0xFF10B981),
+                      inactiveTrackColor: widget.isDark 
                           ? Colors.white.withValues(alpha: 0.1) 
                           : Colors.black.withValues(alpha: 0.08),
-                      valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF10B981)),
-                      minHeight: 4,
+                      thumbColor: const Color(0xFF10B981),
+                      overlayColor: const Color(0xFF10B981).withValues(alpha: 0.2),
+                    ),
+                    child: Slider(
+                      value: progress.clamp(0.0, 1.0),
+                      onChanged: (value) {
+                        final newPosition = Duration(
+                          milliseconds: (value * duration.inMilliseconds).round(),
+                        );
+                        context.read<AudioCubit>().seek(newPosition);
+                      },
                     ),
                   ),
-                  const SizedBox(height: 6),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        _formatDuration(_position),
+                        _formatDuration(position),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
@@ -315,7 +277,7 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
                         ),
                       ),
                       Text(
-                        _formatDuration(_duration),
+                        _formatDuration(duration),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
@@ -330,6 +292,8 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
             ),
         ],
       ),
+    );
+  },
     );
   }
 
@@ -391,23 +355,20 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
     );
   }
 
-  Widget _buildPlayButton() {
+  Widget _buildPlayButton(bool isPlaying, bool isLoading) {
     return Container(
       width: 42,
       height: 42,
       decoration: BoxDecoration(
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: (_isPlaying || _isLoading)
-              ? [const Color(0xFFef4444), const Color(0xFFdc2626)]
-              : [const Color(0xFF10B981), const Color(0xFF059669)],
+          colors: [Color(0xFF10B981), Color(0xFF059669)],
         ),
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: ((_isPlaying || _isLoading) ? const Color(0xFFef4444) : const Color(0xFF10B981))
-                .withValues(alpha: 0.4),
+            color: const Color(0xFF10B981).withValues(alpha: 0.4),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -416,12 +377,10 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: _isLoading ? _stopPlayback : _togglePlayback,
+          onTap: _togglePlayback,
           borderRadius: BorderRadius.circular(21),
           child: Icon(
-            _isLoading 
-                ? Icons.stop_rounded 
-                : (_isPlaying ? Icons.stop_rounded : Icons.play_arrow_rounded),
+            isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
             color: Colors.white,
             size: 24,
           ),
@@ -429,6 +388,8 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
       ),
     );
   }
+
+
 
   Widget _buildDeleteButton() {
     return GestureDetector(

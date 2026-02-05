@@ -62,8 +62,6 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isLandscape =
-        MediaQuery.of(context).orientation == Orientation.landscape;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -71,61 +69,74 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
       body: Stack(
         children: [
           const AnimatedBackground(),
+          // Content - Header and ScrollView are always visible
           SafeArea(
-            child: isLandscape
-                ? _buildLandscapeLayout(context, isDark)
-                : _buildPortraitLayout(context, isDark),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLandscapeLayout(BuildContext context, bool isDark) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Left column - Header, Progress, Tips
-          Expanded(
-            flex: 4,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                DailyHeader(
-                  isDark: isDark,
-                  onBack: widget.onBack,
-                  compact: true,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 120),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight:
+                      MediaQuery.of(context).size.height -
+                      MediaQuery.of(context).padding.top -
+                      MediaQuery.of(context).padding.bottom -
+                      168, // padding (24 + 24 + 120)
                 ),
-                const SizedBox(height: 12),
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: BlocBuilder<HomeCubit, HomeState>(
-                      // Only rebuild when loading or challenges change
-                      buildWhen: (previous, current) =>
-                          previous.isLoading != current.isLoading ||
-                          previous.dailyChallenges.length != current.dailyChallenges.length ||
-                          previous.dailyChallenges.any((p) {
-                            final c = current.dailyChallenges.firstWhere(
-                              (c) => c.meta.id == p.meta.id,
-                              orElse: () => p,
-                            );
-                            return p.progress.isCompleted != c.progress.isCompleted;
-                          }),
+                child: Column(
+                  children: [
+                    // Header - Always visible
+                    DailyHeader(
+                      isDark: isDark,
+                      onBack: () {
+                        widget.onBack();
+                      },
+                    ),
+                    const SizedBox(height: 32),
+
+                    // Only the dynamic content is wrapped in BlocBuilder
+                    BlocBuilder<HomeCubit, HomeState>(
                       builder: (context, state) {
+                        // Show loading or error states
                         if (state.isLoading) {
-                          return Center(
-                            child: CircularProgressIndicator(
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                isDark
-                                    ? const Color(0xFF10B981)
-                                    : const Color(0xFF047857),
+                          // Calculate remaining height for loading indicator
+                          final screenHeight = MediaQuery.of(
+                            context,
+                          ).size.height;
+                          final topPadding = MediaQuery.of(context).padding.top;
+                          const headerHeight =
+                              80.0; // approximate header height
+                          final remainingHeight =
+                              screenHeight - topPadding - headerHeight - 200;
+
+                          return SizedBox(
+                            height: remainingHeight > 200
+                                ? remainingHeight
+                                : 200,
+                            child: Center(
+                              child: CircularProgressIndicator(
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  isDark
+                                      ? const Color(0xFF10B981)
+                                      : const Color(0xFF047857),
+                                ),
                               ),
                             ),
                           );
                         }
 
+                        if (state.error != null) {
+                          return Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(24.0),
+                              child: Text(
+                                state.error!,
+                                style: const TextStyle(color: Colors.red),
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          );
+                        }
+
+                        // Calculate challenge statistics
                         final challenges = state.dailyChallenges;
                         final completedCount = challenges
                             .where((c) => c.progress.isCompleted)
@@ -137,8 +148,10 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
                         final isAllCompleted =
                             completedCount == totalCount && totalCount > 0;
 
+                        // Show the actual content
                         return Column(
                           children: [
+                            // Progress Card (Target/Bullseye)
                             ProgressCard(
                               isAllCompleted: isAllCompleted,
                               completedCount: completedCount,
@@ -147,182 +160,56 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
                               isDark: isDark,
                               scaleAnimation: _scaleAnimation,
                             ),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: 32),
+
+                            // Challenges List
+                            ...challenges.asMap().entries.map((entry) {
+                              // Get gradient colors based on index
+                              final gradientColors =
+                                  _getChallengeGradientColors(entry.key);
+                              final challenge = entry.value;
+                              final isCompleted =
+                                  entry.value.progress.isCompleted;
+                              return DailyChallengeCard(
+                                isCompleted: isCompleted,
+                                isDark: isDark,
+                                gradientColors: gradientColors,
+                                challenge: challenge,
+                                onAddOne: () {
+                                  context
+                                      .read<HomeCubit>()
+                                      .updateDailyChallengeProgress(
+                                        challengeId: challenge.meta.id,
+                                        newProgress:
+                                            challenge.progress.progress + 1,
+                                      );
+                                },
+                                onComplete: () {
+                                  context
+                                      .read<HomeCubit>()
+                                      .updateDailyChallengeProgress(
+                                        challengeId: challenge.meta.id,
+                                        newProgress: challenge.progress.target,
+                                      );
+                                },
+                              );
+                            }),
+
+                            const SizedBox(height: 24),
+
+                            // Tips
                             Tips(isDark: isDark),
                           ],
                         );
                       },
                     ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 20),
-          // Right column - Challenges list
-          Expanded(
-            flex: 6,
-            child: BlocBuilder<HomeCubit, HomeState>(
-              // Only rebuild when challenges data changes
-              buildWhen: (previous, current) =>
-                  previous.isLoading != current.isLoading ||
-                  previous.error != current.error ||
-                  previous.dailyChallenges.length != current.dailyChallenges.length,
-              builder: (context, state) {
-                if (state.isLoading || state.error != null) {
-                  return const SizedBox.shrink();
-                }
-
-                final challenges = state.dailyChallenges;
-                return ListView.builder(
-                  padding: EdgeInsets.zero,
-                  itemCount: challenges.length,
-                  itemBuilder: (context, index) {
-                    final challenge = challenges[index];
-                    final gradientColors = _getChallengeGradientColors(index);
-                    return DailyChallengeCard(
-                      isCompleted: challenge.progress.isCompleted,
-                      isDark: isDark,
-                      gradientColors: gradientColors,
-                      challenge: challenge,
-                      onAddOne: () {
-                        context.read<HomeCubit>().updateDailyChallengeProgress(
-                          challengeId: challenge.meta.id,
-                          newProgress: challenge.progress.progress + 1,
-                        );
-                      },
-                      onComplete: () {
-                        context.read<HomeCubit>().updateDailyChallengeProgress(
-                          challengeId: challenge.meta.id,
-                          newProgress: challenge.progress.target,
-                        );
-                      },
-                    );
-                  },
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPortraitLayout(BuildContext context, bool isDark) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 120),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minHeight:
-              MediaQuery.of(context).size.height -
-              MediaQuery.of(context).padding.top -
-              MediaQuery.of(context).padding.bottom -
-              168,
-        ),
-        child: Column(
-          children: [
-            DailyHeader(isDark: isDark, onBack: widget.onBack),
-            const SizedBox(height: 32),
-            BlocBuilder<HomeCubit, HomeState>(
-              // Only rebuild when loading, error, or challenges change
-              buildWhen: (previous, current) =>
-                  previous.isLoading != current.isLoading ||
-                  previous.error != current.error ||
-                  previous.dailyChallenges.length != current.dailyChallenges.length,
-              builder: (context, state) {
-                if (state.isLoading) {
-                  final screenHeight = MediaQuery.of(context).size.height;
-                  final topPadding = MediaQuery.of(context).padding.top;
-                  const headerHeight = 80.0;
-                  final remainingHeight =
-                      screenHeight - topPadding - headerHeight - 200;
-
-                  return SizedBox(
-                    height: remainingHeight > 200 ? remainingHeight : 200,
-                    child: Center(
-                      child: CircularProgressIndicator(
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          isDark
-                              ? const Color(0xFF10B981)
-                              : const Color(0xFF047857),
-                        ),
-                      ),
-                    ),
-                  );
-                }
-
-                if (state.error != null) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24.0),
-                      child: Text(
-                        state.error!,
-                        style: const TextStyle(color: Colors.red),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  );
-                }
-
-                final challenges = state.dailyChallenges;
-                final completedCount = challenges
-                    .where((c) => c.progress.isCompleted)
-                    .length;
-                final totalCount = challenges.length;
-                final progress = totalCount > 0
-                    ? completedCount / totalCount
-                    : 0.0;
-                final isAllCompleted =
-                    completedCount == totalCount && totalCount > 0;
-
-                return Column(
-                  children: [
-                    ProgressCard(
-                      isAllCompleted: isAllCompleted,
-                      completedCount: completedCount,
-                      totalCount: totalCount,
-                      progress: progress,
-                      isDark: isDark,
-                      scaleAnimation: _scaleAnimation,
-                    ),
-                    const SizedBox(height: 32),
-                    ...challenges.asMap().entries.map((entry) {
-                      final gradientColors = _getChallengeGradientColors(
-                        entry.key,
-                      );
-                      final challenge = entry.value;
-                      return DailyChallengeCard(
-                        isCompleted: challenge.progress.isCompleted,
-                        isDark: isDark,
-                        gradientColors: gradientColors,
-                        challenge: challenge,
-                        onAddOne: () {
-                          context
-                              .read<HomeCubit>()
-                              .updateDailyChallengeProgress(
-                                challengeId: challenge.meta.id,
-                                newProgress: challenge.progress.progress + 1,
-                              );
-                        },
-                        onComplete: () {
-                          context
-                              .read<HomeCubit>()
-                              .updateDailyChallengeProgress(
-                                challengeId: challenge.meta.id,
-                                newProgress: challenge.progress.target,
-                              );
-                        },
-                      );
-                    }),
-                    const SizedBox(height: 24),
-                    Tips(isDark: isDark),
-                  ],
-                );
-              },
-            ),
-          ],
-        ),
-      ),
-    );
+                  ], // children of Column
+                ), // Column
+              ), // ConstrainedBox
+            ), // SingleChildScrollView
+          ), // SafeArea
+        ], // children of Stack
+      ), // Stack's body parameter
+    ); // Scaffold
   }
 }

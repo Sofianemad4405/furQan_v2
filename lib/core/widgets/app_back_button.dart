@@ -48,9 +48,9 @@ class AppBackButton extends StatelessWidget {
           width: containerSize,
           height: containerSize,
           decoration: BoxDecoration(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.1)
-                : Colors.black.withValues(alpha: 0.05),
+            // color: isDark
+            //     ? Colors.white.withValues(alpha: 0.1)
+            //     : Colors.black.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(containerBorderRadius),
           ),
           child: Icon(
