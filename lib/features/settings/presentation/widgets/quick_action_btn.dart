@@ -69,7 +69,7 @@ class QuickActionBtn extends StatelessWidget {
               child: Text(
                 label,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 11,
                   fontWeight: FontWeight.bold,
                   fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                   color: isDestructive

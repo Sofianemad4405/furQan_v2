@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:furqan/features/reading/domain/entities/mushaf_text_surah.dart';
 
-/// Simple, elegant Mushaf-style Surah header
-/// Clean minimalist design with subtle decorations
+/// Simple, clean Mushaf-style Surah header
+/// Minimalist design without decorations or borders
 class MushafSurahHeader extends StatelessWidget {
   final MushafTextSurah surah;
   final bool isDark;
@@ -15,97 +15,22 @@ class MushafSurahHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final surahText = 'سُورَةُ ${surah.nameArabic}';
-    final primaryColor = isDark 
-        ? const Color(0xFF10B981)  // Emerald for dark mode
-        : const Color(0xFF059669); // Darker emerald for light mode
-    final bgColor = isDark
-        ? const Color(0xFF0F172A).withValues(alpha: 0.6)
-        : Colors.white.withValues(alpha: 0.8);
-    final borderColor = isDark
-        ? primaryColor.withValues(alpha: 0.3)
-        : primaryColor.withValues(alpha: 0.2);
+    final surahText = surah.nameArabic;
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: borderColor, width: 1.5),
-          boxShadow: [
-            BoxShadow(
-              color: primaryColor.withValues(alpha: 0.1),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Text(
+        surahText,
+        style: TextStyle(
+          fontFamily: 'Amiri',
+          fontSize: 20,
+          fontWeight: FontWeight.w600,
+          color: isDark ? Colors.white70 : Colors.black87,
+          letterSpacing: 1.2,
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Left decorative element
-            _buildDecorativeElement(primaryColor),
-            const SizedBox(width: 16),
-            
-            // Surah name
-            Flexible(
-              child: Text(
-                surahText,
-                style: TextStyle(
-                  fontFamily: 'Amiri',
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white : const Color(0xFF1A1A1A),
-                  letterSpacing: 1.5,
-                ),
-                textDirection: TextDirection.rtl,
-                textAlign: TextAlign.center,
-              ),
-            ),
-            
-            const SizedBox(width: 16),
-            // Right decorative element
-            _buildDecorativeElement(primaryColor),
-          ],
-        ),
+        textDirection: TextDirection.rtl,
+        textAlign: TextAlign.center,
       ),
-    );
-  }
-
-  Widget _buildDecorativeElement(Color color) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 4,
-          height: 4,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-          ),
-        ),
-        const SizedBox(width: 4),
-        Container(
-          width: 6,
-          height: 6,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-          ),
-        ),
-        const SizedBox(width: 4),
-        Container(
-          width: 4,
-          height: 4,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-          ),
-        ),
-      ],
     );
   }
 }
@@ -115,11 +40,7 @@ class MushafBasmala extends StatelessWidget {
   final bool isDark;
   final double fontSize;
 
-  const MushafBasmala({
-    super.key,
-    required this.isDark,
-    this.fontSize = 24,
-  });
+  const MushafBasmala({super.key, required this.isDark, this.fontSize = 24});
 
   @override
   Widget build(BuildContext context) {

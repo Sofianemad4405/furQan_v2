@@ -315,6 +315,9 @@ Future<void> setupUserDependencies(String userId) async {
   if (sl.isRegistered<ToggleVerseLikeUseCase>()) {
     sl.unregister<ToggleVerseLikeUseCase>();
   }
+  if (sl.isRegistered<RecitersDataSource>()) {
+    sl.unregister<RecitersDataSource>();
+  }
 
   // ========================================
   // LOCAL REPOSITORIES (using SQLite)

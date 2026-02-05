@@ -6,6 +6,7 @@ import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:furqan/core/services/surah_download_service.dart';
 import 'package:furqan/features/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
@@ -288,6 +289,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
   
   Future<void> _deleteDownloadedSurah(DownloadedSurah surah) async {
+    // Stop audio if this surah is currently playing
+    final audioCubit = context.read<AudioCubit>();
+    if (audioCubit.state.currentSurahNumber == surah.surahNumber && 
+        audioCubit.state.audioType == AudioType.quran) {
+      audioCubit.stop();
+    }
+    
     final success = await _surahDownloadService.deleteSurah(
       surahNumber: surah.surahNumber,
       reciterId: surah.reciterId,
@@ -931,8 +939,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           : const LinearGradient(
                               colors: [Colors.white, Colors.white],
                             ),
-                      borderRadius: BorderRadius.circular(
-                        responsive.radius(24),
+                      borderRadius: BorderRadius.only(
+                       topLeft: Radius.circular(responsive.radius(24)),
+                       bottomRight: Radius.circular(responsive.radius(24)),
                       ),
                       border: Border.all(color: borderColor),
                       boxShadow: [
@@ -1155,19 +1164,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   label: 'settings_quick_actions_rate_app'.tr(),
                   icon: Icons.star_rounded,
                   gradient: const [Colors.amber, Colors.orange],
-                  onTap: () => showRateDialog(context, isDark),
+                  onTap: (){},
                 ),
                 QuickActionBtn(
                   label: 'settings_quick_actions_privacy'.tr(),
                   icon: Icons.shield_rounded,
                   gradient: const [Colors.teal, Colors.tealAccent],
                   onTap: () => showPrivacyDialog(context, isDark),
-                ),
-                QuickActionBtn(
-                  label: 'settings_delete_account'.tr(),
-                  icon: Icons.delete_forever_rounded,
-                  gradient: const [Colors.red, Colors.redAccent],
-                  onTap: () => showDeleteAccountDialog(context, isDark),
                 ),
               ],
             ),

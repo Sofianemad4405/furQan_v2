@@ -55,7 +55,8 @@ class LocationService {
   }
 
   /// Save cached position
-  Future<void> _saveCachedPosition(Position position) async {
+  /// Save position to cache
+  Future<void> saveCachedPosition(Position position) async {
     await _prefs.setDouble(_keyCachedLatitude, position.latitude);
     await _prefs.setDouble(_keyCachedLongitude, position.longitude);
   }
@@ -167,7 +168,7 @@ class LocationService {
       );
       
       // Cache the position for next time
-      await _saveCachedPosition(position);
+      await saveCachedPosition(position);
       log('💾 Position cached successfully');
       
       log('=== getCurrentLocation SUCCESS ===');
@@ -204,7 +205,7 @@ class LocationService {
         desiredAccuracy: LocationAccuracy.high,
       ).timeout(const Duration(seconds: 15));
 
-      await _saveCachedPosition(position);
+      await saveCachedPosition(position);
       log('🔄 Background location refresh successful');
     } catch (e) {
       log('⚠️ Background location refresh failed: $e');

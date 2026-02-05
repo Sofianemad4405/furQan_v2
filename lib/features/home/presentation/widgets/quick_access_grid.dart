@@ -13,6 +13,30 @@ import 'package:furqan/features/prayer_times/presentation/screens/prayer_times_s
 import 'package:furqan/features/tafsir/presentation/cubit/tafsir_cubit.dart';
 import 'package:furqan/features/tafsir/presentation/screens/tafsir_main_page.dart';
 
+/// Creates a smooth page transition animation
+Route _createSmoothRoute(Widget page) {
+  return PageRouteBuilder(
+    pageBuilder: (context, animation, secondaryAnimation) => page,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      const begin = Offset(1.0, 0.0);
+      const end = Offset.zero;
+      const curve = Curves.easeInOutCubic;
+
+      var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+      var offsetAnimation = animation.drive(tween);
+
+      return SlideTransition(
+        position: offsetAnimation,
+        child: FadeTransition(
+          opacity: animation,
+          child: child,
+        ),
+      );
+    },
+    transitionDuration: const Duration(milliseconds: 400),
+  );
+}
+
 /// Creates quick access cards for the home screen grid
 /// [nextPrayer] - The next prayer time subtitle (optional, reads from prefs if not provided)
 List<QuickAccessCard> quickAccessCards(
@@ -34,8 +58,8 @@ List<QuickAccessCard> quickAccessCards(
       onTap: () {
         // Use rootNavigator to push to the root navigator (outside the indexed stack)
         Navigator.of(context, rootNavigator: true).push(
-          MaterialPageRoute(
-            builder: (context) => BlocProvider(
+          _createSmoothRoute(
+            BlocProvider(
               create: (_) => sl<TafsirCubit>(),
               child: const Scaffold(
                 backgroundColor: Colors.transparent,
@@ -61,8 +85,8 @@ List<QuickAccessCard> quickAccessCards(
       onTap: () {
         // Use rootNavigator to push to the root navigator (outside the indexed stack)
         Navigator.of(context, rootNavigator: true).push(
-          MaterialPageRoute(
-            builder: (context) => BlocProvider(
+          _createSmoothRoute(
+            BlocProvider(
               create: (_) => sl<AzkarCubit>(),
               child: Scaffold(
                 backgroundColor: Colors.transparent,
@@ -88,8 +112,8 @@ List<QuickAccessCard> quickAccessCards(
       onTap: () {
         // Use rootNavigator to push to the root navigator (outside the indexed stack)
         Navigator.of(context, rootNavigator: true).push(
-          MaterialPageRoute(
-            builder: (context) => const Scaffold(
+          _createSmoothRoute(
+            const Scaffold(
               backgroundColor: Colors.transparent,
               extendBody: true,
               body: Stack(
@@ -111,8 +135,8 @@ List<QuickAccessCard> quickAccessCards(
       isDark: isDark,
       onTap: () {
         Navigator.of(context, rootNavigator: true).push(
-          MaterialPageRoute(
-            builder: (context) => BlocProvider(
+          _createSmoothRoute(
+            BlocProvider(
               create: (_) => AhadithCubit()..init(),
               child: Scaffold(
                 backgroundColor: Colors.transparent,
@@ -152,8 +176,8 @@ List<QuickAccessListTile> quickAccessListTiles(
       isDark: isDark,
       onTap: () {
         Navigator.of(context, rootNavigator: true).push(
-          MaterialPageRoute(
-            builder: (context) => BlocProvider(
+          _createSmoothRoute(
+            BlocProvider(
               create: (_) => sl<TafsirCubit>(),
               child: const Scaffold(
                 backgroundColor: Colors.transparent,
@@ -178,8 +202,8 @@ List<QuickAccessListTile> quickAccessListTiles(
       isDark: isDark,
       onTap: () {
         Navigator.of(context, rootNavigator: true).push(
-          MaterialPageRoute(
-            builder: (context) => BlocProvider(
+          _createSmoothRoute(
+            BlocProvider(
               create: (_) => sl<AzkarCubit>(),
               child: Scaffold(
                 backgroundColor: Colors.transparent,
@@ -204,8 +228,8 @@ List<QuickAccessListTile> quickAccessListTiles(
       isDark: isDark,
       onTap: () {
         Navigator.of(context, rootNavigator: true).push(
-          MaterialPageRoute(
-            builder: (context) => const Scaffold(
+          _createSmoothRoute(
+            const Scaffold(
               backgroundColor: Colors.transparent,
               extendBody: true,
               body: Stack(
@@ -227,8 +251,8 @@ List<QuickAccessListTile> quickAccessListTiles(
       isDark: isDark,
       onTap: () {
         Navigator.of(context, rootNavigator: true).push(
-          MaterialPageRoute(
-            builder: (context) => BlocProvider(
+          _createSmoothRoute(
+            BlocProvider(
               create: (_) => AhadithCubit()..init(),
               child: Scaffold(
                 backgroundColor: Colors.transparent,
