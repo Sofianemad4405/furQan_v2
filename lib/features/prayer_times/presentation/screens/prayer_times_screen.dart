@@ -141,7 +141,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   /// Silently refresh the address in the background without showing loading state
   Future<void> _refreshAddressInBackground() async {
     try {
-      final address = await locationService.getUserAddress();
+      final address = await locationService.getUserAddress(context);
       if (mounted && address != null && address.length >= 2) {
         // Save to cache for next time
         final prefs = await SharedPreferences.getInstance();
@@ -181,7 +181,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     setState(() {
       _isLoading = true;
     });
-    final address = await locationService.getUserAddress();
+    final address = await locationService.getUserAddress(context);
     if (mounted) {
       setState(() {
         _userAddress = address ?? ['prayer_location_unavailable'.tr()];
@@ -976,7 +976,7 @@ Future<void> _loadPrayerTimes({Position? position}) async {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          _userAddress![1]!,
+                          "${_userAddress![0]!}, ${_userAddress![1]!}",
                           style: TextStyle(
                             color: isDark ? Colors.white : Colors.black87,
                             fontWeight: FontWeight.bold,

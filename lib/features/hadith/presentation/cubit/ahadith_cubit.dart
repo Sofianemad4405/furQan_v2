@@ -21,14 +21,14 @@ class AhadithCubit extends Cubit<AhadithState> {
 
   /// Load all hadith books
   Future<void> loadBooks() async {
-    emit(const AhadithBooksLoading());
+    //emit(const AhadithBooksLoading());
 
     try {
       final books = await repository.getAllBooks();
       emit(AhadithBooksLoaded(books: books));
     } catch (e) {
       log('🔴 Error loading hadith books: $e');
-      emit(AhadithError(message: 'errors_general'));
+      emit(const AhadithError(message: 'errors_general'));
     }
   }
 
@@ -41,7 +41,7 @@ class AhadithCubit extends Cubit<AhadithState> {
       emit(AhadithChaptersLoaded(book: book, chapters: chapters));
     } catch (e) {
       log('🔴 Error loading chapters: $e');
-      emit(AhadithError(message: 'errors_general'));
+      emit(const AhadithError(message: 'errors_general'));
     }
   }
 
@@ -50,7 +50,7 @@ class AhadithCubit extends Cubit<AhadithState> {
     required BookModel book,
     required ChapterModel chapter,
   }) async {
-    emit(AhadithHadithsLoading(book: book, chapter: chapter));
+   // emit(AhadithHadithsLoading(book: book, chapter: chapter));
 
     try {
       final hadiths = await repository.getHadithsByChapter(
@@ -62,7 +62,7 @@ class AhadithCubit extends Cubit<AhadithState> {
       );
     } catch (e) {
       log('🔴 Error loading hadiths: $e');
-      emit(AhadithError(message: 'errors_general'));
+      emit(const AhadithError(message: 'errors_general'));
     }
   }
 
@@ -95,7 +95,7 @@ class AhadithCubit extends Cubit<AhadithState> {
       );
     } catch (e) {
       log('🔴 Error searching hadiths: $e');
-      emit(AhadithError(message: 'errors_general'));
+      emit(const AhadithError(message: 'errors_general'));
     }
   }
 

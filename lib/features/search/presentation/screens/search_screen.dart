@@ -366,12 +366,27 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
             ],
           ),
-          child: Icon(
-            _exactSearch
-                ? Icons.filter_alt_off_rounded
-                : Icons.filter_alt_rounded,
-            size: 22,
-            color: _exactSearch ? Colors.white : const Color(0xFF10B981),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                _exactSearch
+                    ? Icons.filter_alt_off_rounded
+                    : Icons.filter_alt_rounded,
+                size: 20,
+                color: _exactSearch ? Colors.white : const Color(0xFF10B981),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                'search_exact_label'.tr(),
+                style: TextStyle(
+                  fontSize: 9,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                  color: _exactSearch ? Colors.white : const Color(0xFF10B981),
+                ),
+              ),
+            ],
           ),
         ),
       ),

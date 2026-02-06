@@ -1,5 +1,7 @@
 import 'dart:developer';
 
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -212,42 +214,54 @@ class LocationService {
     }
   }
 
-  Future<List<String?>?> getUserAddress() async {
-    try {
-      Position? position = await getCurrentLocation();
-      if (position == null) {
-        // Return cached address if available
-        final cached = cachedUserAddress;
-        if (cached != null && cached.isNotEmpty) {
-          log('📦 Using cached user address');
-          return cached;
-        }
-        return null;
-      }
-
-      List<Placemark> placemarks = await placemarkFromCoordinates(
-        position.latitude,
-        position.longitude,
-      ).timeout(const Duration(seconds: 10));
-
-      Placemark place = placemarks.first;
-
-      final address = ["${place.street}", "${place.locality}", "${place.country}"];
-
-      // Cache the address
-      await _saveUserAddress(address);
-      log('💾 User address cached successfully');
-
-      return address;
-    } catch (e) {
-      log('⚠️ Error getting user address: $e');
-      // Return cached address if available
+Future<List<String?>?> getUserAddress(BuildContext context) async {
+  try {
+    Position? position = await getCurrentLocation();
+    if (position == null) {
       final cached = cachedUserAddress;
       if (cached != null && cached.isNotEmpty) {
-        log('📦 Using cached user address on error');
         return cached;
       }
       return null;
     }
+    // ignore: use_build_context_synchronously
+    await setLocaleIdentifier(context.locale.toString());
+    List<Placemark> placemarks = await placemarkFromCoordinates(
+      position.latitude,
+      position.longitude, 
+    ).timeout(const Duration(seconds: 10));
+
+    Placemark place = placemarks.first;
+
+// Localized comma separator
+final isArabic = context.locale.languageCode == 'ar';
+final separator = isArabic ? ' ، ' : ', ';
+
+final line1 = [
+  place.locality,
+  place.subAdministrativeArea,
+].where((e) => e != null && e.trim().isNotEmpty).join(separator);
+
+log("line 1 $line1");
+
+final line2 = [
+  place.administrativeArea,
+  place.country,
+].where((e) => e != null && e.trim().isNotEmpty).join(separator);
+
+log("line 2 $line2");
+
+final address = [line1, line2];
+
+    await _saveUserAddress(address);
+    return address;
+  } catch (_) {
+    final cached = cachedUserAddress;
+    if (cached != null && cached.isNotEmpty) {
+      return cached;
+    }
+    return null;
   }
+}
+
 }
