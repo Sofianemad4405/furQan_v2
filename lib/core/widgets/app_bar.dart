@@ -302,7 +302,7 @@ class _ModernAppBarState extends State<ModernAppBar>
   }
 
   Widget _buildLogo(bool isLandscape) {
-    final size = isLandscape ? 32.0 : 38.0;
+    final size = isLandscape ? 36.0 : 46.0;
     return GestureDetector(
       onTap: widget.onMenuClick,
       child: Container(
@@ -310,18 +310,18 @@ class _ModernAppBarState extends State<ModernAppBar>
         height: size,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF059669).withValues(alpha: 0.15),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          // boxShadow: [
+          //   // BoxShadow(
+          //   //   color: const Color(0xFF059669).withValues(alpha: 0.15),
+          //   //   blurRadius: 6,
+          //   //   offset: const Offset(0, 2),
+          //   // ),
+          // ],
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(10),
           child: Image.asset(
-            'assets/images/logo.jpg',
+            'assets/images/logo.png',
             width: size,
             height: size,
             fit: BoxFit.cover,

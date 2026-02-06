@@ -626,18 +626,11 @@ Widget _buildLogo() {
     height: 36,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(10),
-      boxShadow: [
-        BoxShadow(
-          color: const Color(0xFF059669).withValues(alpha: 0.2),
-          blurRadius: 8,
-          offset: const Offset(0, 2),
-        ),
-      ],
     ),
     child: ClipRRect(
       borderRadius: BorderRadius.circular(10),
       child: Image.asset(
-        'assets/images/logo.jpg',
+        'assets/images/logo.png',
         width: 36,
         height: 36,
         fit: BoxFit.cover,

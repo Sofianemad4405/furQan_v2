@@ -316,6 +316,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             context.locale.languageCode == 'ar'
                 ? 'تم حذف السورة المحملة'
                 : 'Downloaded surah deleted',
+              style: const TextStyle(color: Colors.white),
           ),
           backgroundColor: const Color(0xFF10B981),
           behavior: SnackBarBehavior.floating,
