@@ -6,6 +6,7 @@ import 'package:furqan/app/furqan.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/services/notification_service.dart';
+import 'package:furqan/core/services/prayer_notification_service.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/core/services/storage_manager.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_cubit.dart';
@@ -46,7 +47,7 @@ Future<void> main() async {
     // Get stored locale to schedule notifications in correct language
     final prefs = sl<Prefs>();
     final isArabic = prefs.locale == 'ar';
-    
+
     notificationService.requestPermissions().then((granted) {
       log('🔔 Notification permissions granted: $granted');
       notificationService.scheduleDailyChallengeReminders(isArabic: isArabic);
@@ -56,18 +57,30 @@ Future<void> main() async {
     log('❌ Notification Service initialization failed: $e');
   }
 
+  // Initialize Persistent Prayer Notification
+  try {
+    final prayerNotificationService = PrayerNotificationService();
+    await prayerNotificationService.initialize();
+    prayerNotificationService.start();
+  } catch (e) {
+    log('❌ Prayer Notification Service initialization failed: $e');
+  }
+
   // Initialize audio cubit (Singleton) - NON-BLOCKING to prevent ANR
   // Audio will initialize in background and be ready when needed
   final audioCubit = sl<AudioCubit>();
   // Fire-and-forget initialization - don't block app startup
-  audioCubit.init().then((_) {
-    log('✅ Audio Cubit initialized successfully');
-  }).catchError((e, stack) {
-    // Don't crash the app if audio init fails - it can retry later
-    log('❌ Audio Cubit initialization failed: $e');
-    log('Stack trace: $stack');
-    return null; // Audio will try to reinitialize when first used
-  });
+  audioCubit
+      .init()
+      .then((_) {
+        log('✅ Audio Cubit initialized successfully');
+      })
+      .catchError((e, stack) {
+        // Don't crash the app if audio init fails - it can retry later
+        log('❌ Audio Cubit initialization failed: $e');
+        log('Stack trace: $stack');
+        return null; // Audio will try to reinitialize when first used
+      });
 
   // Automatic storage cleanup - runs in background
   StorageManager.cleanAudioCacheIfNeeded()

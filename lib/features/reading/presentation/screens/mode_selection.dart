@@ -19,7 +19,7 @@ import 'package:furqan/features/reading/presentation/cubit/reading_state.dart';
 import 'package:furqan/features/reading/presentation/screens/mushaf_text_view_screen.dart';
 import 'package:furqan/features/reading/presentation/screens/reading_session.dart';
 
-enum ModeType { reading, listening, pages }
+enum ModeType { reading, listening, pages, uthmani }
 
 class ModeSelectionScreen extends StatefulWidget {
   final int surahNumber;
@@ -262,6 +262,18 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                     responsive: responsive,
                     isLandscape: false,
                   ),
+                  //SizedBox(height: responsive.sp(16)),
+                  //_buildModeCard(
+                  //  context: context,
+                  //  mode: ModeType.uthmani,
+                  //  title: 'reading_uthmani_mode'.tr(),
+                  //  subtitle: 'reading_mode_uthmani_subtitle'.tr(),
+                  //  icon: Icons.text_format_rounded,
+                  //  highlight: false,
+                  //  isDark: isDark,
+                  //  responsive: responsive,
+                  //  isLandscape: false,
+                  //),
                 ],
               ),
             ),
@@ -329,10 +341,10 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
               children: [
                 _buildModeCard(
                   context: context,
-                  mode: ModeType.reading,
-                  title: 'reading_reading_mode'.tr(),
-                  subtitle: 'reading_mode_read_subtitle'.tr(),
-                  icon: Icons.menu_book_rounded,
+                  mode: ModeType.pages,
+                  title: 'reading_pages_mode'.tr(),
+                  subtitle: 'reading_mode_pages_subtitle'.tr(),
+                  icon: Icons.auto_stories_rounded,
                   highlight: false,
                   isDark: isDark,
                   responsive: responsive,
@@ -353,15 +365,27 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                 const SizedBox(height: 8),
                 _buildModeCard(
                   context: context,
-                  mode: ModeType.pages,
-                  title: 'reading_pages_mode'.tr(),
-                  subtitle: 'reading_mode_pages_subtitle'.tr(),
-                  icon: Icons.auto_stories_rounded,
+                  mode: ModeType.reading,
+                  title: 'reading_reading_mode'.tr(),
+                  subtitle: 'reading_mode_read_subtitle'.tr(),
+                  icon: Icons.menu_book_rounded,
                   highlight: false,
                   isDark: isDark,
                   responsive: responsive,
                   isLandscape: true,
                 ),
+                // const SizedBox(height: 8),
+                // _buildModeCard(
+                //   context: context,
+                //   mode: ModeType.uthmani,
+                //   title: 'reading_uthmani_mode'.tr(),
+                //   subtitle: 'reading_mode_uthmani_subtitle'.tr(),
+                //   icon: Icons.text_format_rounded,
+                //   highlight: false,
+                //   isDark: isDark,
+                //   responsive: responsive,
+                //   isLandscape: true,
+                // ),
               ],
             ),
           ),
@@ -425,6 +449,21 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
             ),
           );
         }
+        // else if (mode == ModeType.uthmani) {
+        //   // Navigate to Uthmani Reading Screen
+        //   Navigator.push(
+        //     context,
+        //     MaterialPageRoute(
+        //       builder: (_) => BlocProvider<UthmaniCubit>(
+        //         create: (_) => sl<UthmaniCubit>(),
+        //         child: UthmaniReadingScreen(
+        //           surahNumber: widget.surahNumber,
+        //           initialAyahNumber: widget.initialAyahIndex,
+        //         ),
+        //       ),
+        //     ),
+        //   );
+        // }
       },
       child: Container(
         padding: EdgeInsets.all(padding),

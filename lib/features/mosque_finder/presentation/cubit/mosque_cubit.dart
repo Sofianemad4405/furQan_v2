@@ -1,0 +1,63 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:furqan/features/mosque_finder/data/repositories/mosque_repository.dart';
+import 'package:furqan/features/mosque_finder/domain/entities/mosque.dart';
+
+part 'mosque_state.dart';
+
+class MosqueCubit extends Cubit<MosqueState> {
+  final MosqueRepository repository;
+
+  MosqueCubit(this.repository) : super(MosqueInitial());
+
+  Future<void> findMosques() async {
+    emit(MosqueLoading());
+
+    try {
+      // 1. Check Service
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        emit(MosqueError('Location services are disabled. Please enable GPS.'));
+        return;
+      }
+
+      // 2. Check Permissions
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) {
+          emit(
+            MosqueError(
+              'Location permissions are denied',
+              isPermissionError: true,
+            ),
+          );
+          return;
+        }
+      }
+
+      if (permission == LocationPermission.deniedForever) {
+        emit(
+          MosqueError(
+            'Location permissions are permanently denied, we cannot request permissions.',
+            isPermissionError: true,
+          ),
+        );
+        return;
+      }
+
+      // 3. Get Position
+      final Position position = await Geolocator.getCurrentPosition();
+
+      // 4. Fetch Mosques
+      final mosques = await repository.getNearestMosques(
+        position.latitude,
+        position.longitude,
+      );
+
+      emit(MosqueLoaded(mosques, position.latitude, position.longitude));
+    } catch (e) {
+      emit(MosqueError(e.toString()));
+    }
+  }
+}

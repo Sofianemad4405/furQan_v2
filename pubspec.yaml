@@ -80,7 +80,6 @@ flutter:
   assets:
     - assets/svgs/
     - assets/images/
-    - assets/lottie/
     - assets/translations/
     - assets/quran/
     - assets/quran/surah/
@@ -88,6 +87,7 @@ flutter:
     - assets/quran/translation/ar/
     - assets/tafsir_sqlites/
     - assets/ayah_recitation_sqlites/
+    # - assets/rasm_sqlites/
     - assets/data/
     - assets/syllables/
     - assets/topics/

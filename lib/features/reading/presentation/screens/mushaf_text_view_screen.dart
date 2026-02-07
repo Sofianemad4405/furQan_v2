@@ -239,7 +239,9 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
 
       if (pageKey == null || pageKey.currentContext == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Unable to capture page. Please try again.')),
+          const SnackBar(
+            content: Text('Unable to capture page. Please try again.'),
+          ),
         );
         return;
       }
@@ -359,12 +361,12 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
         // Reset state and page controller
         _hasJumpedToInitialAyah = false;
         _surahCompleted = false;
-        
+
         // Load previous surah - it will open on first page
         context.read<MushafTextCubit>().loadSurah(
           surahNumber: previousSurahNumber,
         );
-        
+
         // Reset page controller to first page after frame
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted && _pageController.hasClients) {
@@ -381,9 +383,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
     bool isLandscape,
     int totalPages,
   ) {
-    final itemCount = isLandscape
-        ? (totalPages / 2).ceil()
-        : totalPages;
+    final itemCount = isLandscape ? (totalPages / 2).ceil() : totalPages;
     final currentViewPage = isLandscape
         ? (state.currentPage / 2).floor()
         : state.currentPage;
@@ -402,12 +402,10 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
         // Reset state and page controller
         _hasJumpedToInitialAyah = false;
         _surahCompleted = false;
-        
+
         // Load next surah - it will open on first page
-        context.read<MushafTextCubit>().loadSurah(
-          surahNumber: nextSurahNumber,
-        );
-        
+        context.read<MushafTextCubit>().loadSurah(surahNumber: nextSurahNumber);
+
         // Reset page controller to first page after frame
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted && _pageController.hasClients) {
@@ -450,7 +448,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
               bottom: false,
               child: Column(
                 children: [
-                  _buildAppBar(context, isDark, state, responsive,isLandscape),
+                  _buildAppBar(context, isDark, state, responsive, isLandscape),
                   Expanded(
                     child: BlocListener<MushafTextCubit, MushafTextState>(
                       listenWhen: (prev, curr) =>
@@ -517,15 +515,15 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
               ),
             ),
           const Spacer(),
-          if(!isLandscape)
-          IconButton(
-            icon: Icon(
-              Icons.share_rounded,
-              color: isDark ? Colors.white70 : Colors.black54,
+          if (!isLandscape)
+            IconButton(
+              icon: Icon(
+                Icons.share_rounded,
+                color: isDark ? Colors.white70 : Colors.black54,
+              ),
+              onPressed: () => _shareCurrentPage(context, isDark),
+              tooltip: 'Share Page',
             ),
-            onPressed: () => _shareCurrentPage(context, isDark),
-            tooltip: 'Share Page',
-          ),
           IconButton(
             icon: Icon(
               Icons.text_decrease,
@@ -878,11 +876,8 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
               ),
               // Next button
               IconButton(
-                onPressed: () => _navigateToNextPage(
-                  state,
-                  isLandscape,
-                  allPages.length,
-                ),
+                onPressed: () =>
+                    _navigateToNextPage(state, isLandscape, allPages.length),
                 icon: Icon(
                   Icons.arrow_forward_ios_rounded,
                   size: 20,
@@ -996,7 +991,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
 
     // First page overhead: SurahHeader (~80) + Basmala (~50) + small spacing
     // But we have Expanded + SingleChildScrollView, so be aggressive
-    final firstPageOverhead = 100.0;
+    const firstPageOverhead = 100.0;
 
     // Calculate available width - minimal padding only
     final availableWidth = isLandscape
@@ -1194,11 +1189,11 @@ class _PageContent extends StatelessWidget {
               physics: const BouncingScrollPhysics(),
               child: Column(
                 children: [
-          if (isFirstPage) ...[
-            if (surah.surahNumber != 9 && surah.surahNumber != 1)
-              MushafBasmala(isDark: isDark, fontSize: fontSize),
-            const SizedBox(height: 12),
-          ],
+                  if (isFirstPage) ...[
+                    if (surah.surahNumber != 9 && surah.surahNumber != 1)
+                      MushafBasmala(isDark: isDark, fontSize: fontSize),
+                    const SizedBox(height: 12),
+                  ],
                   _AyahSelectableText(
                     surah: surah,
                     ayahs: ayahs,
@@ -1406,103 +1401,109 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                // Header
-                Text(
-                  '${ayah.surahNameEnglish} - ${isArabic ? 'آية' : 'Verse'} ${ayah.ayahNumber}',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: widget.isDark ? Colors.white : Colors.black,
+                  // Header
+                  Text(
+                    '${ayah.surahNameEnglish} - ${isArabic ? 'آية' : 'Verse'} ${ayah.ayahNumber}',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: widget.isDark ? Colors.white : Colors.black,
+                    ),
+                    textAlign: TextAlign.center,
                   ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 20),
-                // Bookmark (moved before Translation)
-                _buildActionButton(
-                  icon:
-                      widget.isAyahBookmarked(ayah.surahNumber, ayah.ayahNumber)
-                      ? Icons.bookmark_rounded
-                      : Icons.bookmark_border_rounded,
-                  label:
-                      widget.isAyahBookmarked(ayah.surahNumber, ayah.ayahNumber)
-                      ? 'mushaf_bookmarked'.tr()
-                      : 'mushaf_bookmark'.tr(),
-                  onTap: () {
-                    Navigator.pop(sheetContext);
-                    widget.onToggleBookmark(ayah);
-                  },
-                ),
-                const SizedBox(height: 12),
-                // Listen
-                _buildActionButton(
-                  icon: Icons.headphones_rounded,
-                  label: 'mushaf_listen'.tr(),
-                  onTap: () {
-                    Navigator.pop(sheetContext);
-                    _showReciterSelectionSheet(ayah, widget.isDark);
-                  },
-                ),
-                const SizedBox(height: 12),
-                // Translation
-                _buildActionButton(
-                  icon: Icons.translate_rounded,
-                  label: 'mushaf_translation'.tr(),
-                  onTap: () {
-                    Navigator.pop(sheetContext);
-                    _showTranslationSheet(ayah, widget.isDark);
-                  },
-                ),
-                const SizedBox(height: 12),
-                // Tafsir
-                _buildActionButton(
-                  icon: Icons.auto_stories_rounded,
-                  label: 'reading_tafsir'.tr(),
-                  onTap: () {
-                    Navigator.pop(sheetContext);
-                    _showTafsirSheet(ayah, widget.isDark);
-                  },
-                ),
-                const SizedBox(height: 12),
-                // Share Ayah
-                _buildActionButton(
-                  icon: Icons.share_rounded,
-                  label: 'mushaf_share'.tr(),
-                  onTap: () {
-                    Navigator.pop(sheetContext);
-                    _showShareSheet(ayah, widget.isDark);
-                  },
-                ),
-                const SizedBox(height: 12),
-                // Copy
-                _buildActionButton(
-                  icon: Icons.copy_rounded,
-                  label: 'mushaf_copy'.tr(),
-                  onTap: () {
-                    Clipboard.setData(ClipboardData(text: ayah.arabicText));
-                    Navigator.pop(sheetContext);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Copied to clipboard'),
-                        behavior: SnackBarBehavior.floating,
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 12),
-                // Transliteration
-                _buildActionButton(
-                  icon: Icons.abc_rounded,
-                  label: 'reading_transliteration'.tr(),
-                  onTap: () {
-                    Navigator.pop(sheetContext);
-                    _showTransliterationSheet(ayah, widget.isDark);
-                  },
-                ),
-              ],
+                  const SizedBox(height: 20),
+                  // Bookmark (moved before Translation)
+                  _buildActionButton(
+                    icon:
+                        widget.isAyahBookmarked(
+                          ayah.surahNumber,
+                          ayah.ayahNumber,
+                        )
+                        ? Icons.bookmark_rounded
+                        : Icons.bookmark_border_rounded,
+                    label:
+                        widget.isAyahBookmarked(
+                          ayah.surahNumber,
+                          ayah.ayahNumber,
+                        )
+                        ? 'mushaf_bookmarked'.tr()
+                        : 'mushaf_bookmark'.tr(),
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      widget.onToggleBookmark(ayah);
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  // Listen
+                  _buildActionButton(
+                    icon: Icons.headphones_rounded,
+                    label: 'mushaf_listen'.tr(),
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      _showReciterSelectionSheet(ayah, widget.isDark);
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  // Translation
+                  _buildActionButton(
+                    icon: Icons.translate_rounded,
+                    label: 'mushaf_translation'.tr(),
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      _showTranslationSheet(ayah, widget.isDark);
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  // Tafsir
+                  _buildActionButton(
+                    icon: Icons.auto_stories_rounded,
+                    label: 'reading_tafsir'.tr(),
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      _showTafsirSheet(ayah, widget.isDark);
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  // Share Ayah
+                  _buildActionButton(
+                    icon: Icons.share_rounded,
+                    label: 'mushaf_share'.tr(),
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      _showShareSheet(ayah, widget.isDark);
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  // Copy
+                  _buildActionButton(
+                    icon: Icons.copy_rounded,
+                    label: 'mushaf_copy'.tr(),
+                    onTap: () {
+                      Clipboard.setData(ClipboardData(text: ayah.arabicText));
+                      Navigator.pop(sheetContext);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Copied to clipboard'),
+                          behavior: SnackBarBehavior.floating,
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  // Transliteration
+                  _buildActionButton(
+                    icon: Icons.abc_rounded,
+                    label: 'reading_transliteration'.tr(),
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      _showTransliterationSheet(ayah, widget.isDark);
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      );
+        );
       },
     );
   }
@@ -1964,9 +1965,12 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
                         if (sheetContext.mounted) Navigator.pop(sheetContext);
                       },
                       icon: const Icon(Icons.share, size: 20),
-                      label: Text('mushaf_share_as_card'.tr(),style:const TextStyle(
-                        fontFamily: "IBM Plex Sans Arabic"
-                      ),),
+                      label: Text(
+                        'mushaf_share_as_card'.tr(),
+                        style: const TextStyle(
+                          fontFamily: "IBM Plex Sans Arabic",
+                        ),
+                      ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF059669),
                         foregroundColor: Colors.white,
@@ -2099,7 +2103,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
     try {
       // Stop any audio from global AudioCubit (surah audio, tafsir, etc.)
       await context.read<AudioCubit>().stop();
-      
+
       // Stop any previous ayah playback
       await _ayahAudioPlayer?.stop();
 

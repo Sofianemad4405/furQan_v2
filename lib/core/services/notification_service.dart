@@ -142,7 +142,7 @@ class NotificationService {
       // Get the actual device timezone name using flutter_timezone
       final String timezoneName = await FlutterTimezone.getLocalTimezone();
       log('🌍 Device timezone detected: $timezoneName');
-      
+
       try {
         final location = tz.getLocation(timezoneName);
         tz.setLocalLocation(location);
@@ -151,7 +151,7 @@ class NotificationService {
       } catch (e) {
         log('⚠️ Could not load timezone $timezoneName: $e');
       }
-      
+
       // Fallback: Use offset-based matching if exact timezone not found
       final now = DateTime.now();
       final offset = now.timeZoneOffset;
@@ -193,14 +193,21 @@ class NotificationService {
 
       // Handle half-hour offsets
       if (offsetMinutes == 30) {
-        if (offsetHours == 3) foundTimezone = 'Asia/Tehran';
-        else if (offsetHours == 4) foundTimezone = 'Asia/Kabul';
-        else if (offsetHours == 5) foundTimezone = 'Asia/Kolkata';
-        else if (offsetHours == 6) foundTimezone = 'Asia/Yangon';
-        else if (offsetHours == 9) foundTimezone = 'Australia/Darwin';
+        if (offsetHours == 3)
+          foundTimezone = 'Asia/Tehran';
+        else if (offsetHours == 4)
+          foundTimezone = 'Asia/Kabul';
+        else if (offsetHours == 5)
+          foundTimezone = 'Asia/Kolkata';
+        else if (offsetHours == 6)
+          foundTimezone = 'Asia/Yangon';
+        else if (offsetHours == 9)
+          foundTimezone = 'Australia/Darwin';
       } else if (offsetMinutes == 45) {
-        if (offsetHours == 5) foundTimezone = 'Asia/Kathmandu';
-        else if (offsetHours == 8) foundTimezone = 'Australia/Eucla';
+        if (offsetHours == 5)
+          foundTimezone = 'Asia/Kathmandu';
+        else if (offsetHours == 8)
+          foundTimezone = 'Australia/Eucla';
       } else {
         foundTimezone = offsetTimezones[offsetHours];
       }
@@ -882,9 +889,12 @@ class NotificationService {
       channelDescription: channelId == _prayerChannelId
           ? 'Notifications for prayer times'
           : 'Reminders for daily Islamic challenges',
-      importance: Importance.high,
+      importance: Importance.max,
       priority: Priority.high,
       icon: '@mipmap/ic_launcher',
+      category: AndroidNotificationCategory.alarm,
+      audioAttributesUsage: AudioAttributesUsage.alarm,
+      visibility: NotificationVisibility.public,
     );
 
     const iosDetails = DarwinNotificationDetails(

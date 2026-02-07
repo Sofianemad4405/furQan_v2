@@ -80,10 +80,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   // Downloaded Verses Data
   List<LikedAyahDisplay> _downloadedVerses = [];
   bool _isLoadingDownloaded = false;
-  
+
   // Downloaded Surahs Data
   List<DownloadedSurah> _downloadedSurahs = [];
-  final SurahDownloadService _surahDownloadService = SurahDownloadService.instance;
+  final SurahDownloadService _surahDownloadService =
+      SurahDownloadService.instance;
 
   Future<void> _getUserData() async {
     final prefs = sl<Prefs>();
@@ -217,7 +218,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     try {
       // Load downloaded surahs
       await _loadDownloadedSurahs();
-      
+
       final cacheDataSource = sl<ReadingCacheDataSource>();
       final readingLocalDataSource = sl<ReadingLocalDataSource>();
 
@@ -274,7 +275,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       });
     }
   }
-  
+
   Future<void> _loadDownloadedSurahs() async {
     try {
       final surahs = await _surahDownloadService.getDownloadedSurahs();
@@ -287,27 +288,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
       log('Error loading downloaded surahs: $e');
     }
   }
-  
+
   Future<void> _deleteDownloadedSurah(DownloadedSurah surah) async {
     // Stop audio if this surah is currently playing
     final audioCubit = context.read<AudioCubit>();
-    if (audioCubit.state.currentSurahNumber == surah.surahNumber && 
+    if (audioCubit.state.currentSurahNumber == surah.surahNumber &&
         audioCubit.state.audioType == AudioType.quran) {
       audioCubit.stop();
     }
-    
+
     final success = await _surahDownloadService.deleteSurah(
       surahNumber: surah.surahNumber,
       reciterId: surah.reciterId,
       moshafId: surah.moshafId,
     );
-    
+
     if (success && mounted) {
       setState(() {
         _downloadedSurahs.removeWhere(
-          (s) => s.surahNumber == surah.surahNumber &&
-                 s.reciterId == surah.reciterId &&
-                 s.moshafId == surah.moshafId,
+          (s) =>
+              s.surahNumber == surah.surahNumber &&
+              s.reciterId == surah.reciterId &&
+              s.moshafId == surah.moshafId,
         );
       });
       ScaffoldMessenger.of(context).showSnackBar(
@@ -316,11 +318,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
             context.locale.languageCode == 'ar'
                 ? 'تم حذف السورة المحملة'
                 : 'Downloaded surah deleted',
-              style: const TextStyle(color: Colors.white),
+            style: const TextStyle(color: Colors.white),
           ),
           backgroundColor: const Color(0xFF10B981),
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       );
     }
@@ -484,7 +488,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       log('Error removing all downloaded verses: $e');
     }
   }
-  
+
   Future<void> _removeAllDownloadedSurahs() async {
     if (_downloadedSurahs.isEmpty) return;
 
@@ -495,14 +499,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
         title: Text(
-          isArabic ? 'حذف جميع السور المحملة؟' : 'Remove all downloaded surahs?',
+          isArabic
+              ? 'حذف جميع السور المحملة؟'
+              : 'Remove all downloaded surahs?',
           style: TextStyle(
             color: isDark ? Colors.white : Colors.black,
             fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
           ),
         ),
         content: Text(
-          isArabic 
+          isArabic
               ? 'سيتم حذف ${_downloadedSurahs.length} سورة محملة. لا يمكن التراجع عن هذا الإجراء.'
               : 'This will remove ${_downloadedSurahs.length} downloaded surahs. This action cannot be undone.',
           style: TextStyle(
@@ -538,7 +544,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     try {
       await _surahDownloadService.deleteAllDownloads();
-      
+
       setState(() {
         _downloadedSurahs.clear();
       });
@@ -547,7 +553,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              isArabic 
+              isArabic
                   ? 'تم حذف جميع السور المحملة'
                   : 'All downloaded surahs removed',
               style: const TextStyle(color: Colors.white),
@@ -883,8 +889,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               // Only rebuild when progress stats change
               buildWhen: (previous, current) =>
                   previous.isLoading != current.isLoading ||
-                  previous.progress?.currentStreak != current.progress?.currentStreak ||
-                  previous.progress?.totalAyahsRead != current.progress?.totalAyahsRead ||
+                  previous.progress?.currentStreak !=
+                      current.progress?.currentStreak ||
+                  previous.progress?.totalAyahsRead !=
+                      current.progress?.totalAyahsRead ||
                   previous.progress?.createdAt != current.progress?.createdAt,
               builder: (context, userState) {
                 String? photo = userPhoto;
@@ -941,8 +949,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               colors: [Colors.white, Colors.white],
                             ),
                       borderRadius: BorderRadius.only(
-                       topLeft: Radius.circular(responsive.radius(24)),
-                       bottomRight: Radius.circular(responsive.radius(24)),
+                        topLeft: Radius.circular(responsive.radius(24)),
+                        bottomRight: Radius.circular(responsive.radius(24)),
                       ),
                       border: Border.all(color: borderColor),
                       boxShadow: [
@@ -1165,7 +1173,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   label: 'settings_quick_actions_rate_app'.tr(),
                   icon: Icons.star_rounded,
                   gradient: const [Colors.amber, Colors.orange],
-                  onTap: (){},
+                  onTap: () {},
                 ),
                 QuickActionBtn(
                   label: 'settings_quick_actions_privacy'.tr(),
@@ -1253,15 +1261,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         .updatePreferences(autoPlay: v),
                     isDark: isDark,
                   ),
-                  SettingsDivider(isDark: isDark),
-                  SwitchRow(
-                    label: 'settings_audio_language_show_translation'.tr(),
-                    value: settingsState.preferences.showTranslation,
-                    onChanged: (v) => context
-                        .read<SettingsCubit>()
-                        .updatePreferences(showTranslation: v),
-                    isDark: isDark,
-                  ),
+                  // SettingsDivider(isDark: isDark),
+                  // SwitchRow(
+                  //   label: 'settings_audio_language_show_translation'.tr(),
+                  //   value: settingsState.preferences.showTranslation,
+                  //   onChanged: (v) => context
+                  //       .read<SettingsCubit>()
+                  //       .updatePreferences(showTranslation: v),
+                  //   isDark: isDark,
+                  // ),
                   SettingsDivider(isDark: isDark),
                   SwitchRow(
                     label: 'settings_background_animations'.tr(),
@@ -1301,9 +1309,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return BlocBuilder<SettingsCubit, SettingsState>(
       // Only rebuild when notification preferences change
       buildWhen: (previous, current) =>
-          previous.preferences.prayerNotifications != current.preferences.prayerNotifications ||
-          previous.preferences.readingNotifications != current.preferences.readingNotifications ||
-          previous.preferences.dailyChallengesNotifications != current.preferences.dailyChallengesNotifications,
+          previous.preferences.prayerNotifications !=
+              current.preferences.prayerNotifications ||
+          previous.preferences.readingNotifications !=
+              current.preferences.readingNotifications ||
+          previous.preferences.dailyChallengesNotifications !=
+              current.preferences.dailyChallengesNotifications,
       builder: (context, settingsState) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1674,7 +1685,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           SliverToBoxAdapter(
             child: _buildHeader(isDark, textColor, isArabic, responsive),
           ),
-          
+
           // Downloaded Surahs Section
           if (_downloadedSurahs.isNotEmpty) ...[
             SliverToBoxAdapter(
@@ -1699,7 +1710,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           style: TextStyle(
                             fontSize: responsive.fontSize(16),
                             fontWeight: FontWeight.bold,
-                            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                            fontFamily: isArabic
+                                ? 'IBM Plex Sans Arabic'
+                                : null,
                             color: textColor,
                           ),
                         ),
@@ -1710,7 +1723,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                            color: const Color(
+                              0xFF10B981,
+                            ).withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
@@ -1745,23 +1760,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
             SliverList(
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final surah = _downloadedSurahs[index];
-                  return DownloadedSurahCard(
-                    surah: surah,
-                    isDark: isDark,
-                    onDelete: () => _deleteDownloadedSurah(surah),
-                  );
-                },
-                childCount: _downloadedSurahs.length,
-              ),
+              delegate: SliverChildBuilderDelegate((context, index) {
+                final surah = _downloadedSurahs[index];
+                return DownloadedSurahCard(
+                  surah: surah,
+                  isDark: isDark,
+                  onDelete: () => _deleteDownloadedSurah(surah),
+                );
+              }, childCount: _downloadedSurahs.length),
             ),
-            SliverToBoxAdapter(
-              child: SizedBox(height: responsive.sp(24)),
-            ),
+            SliverToBoxAdapter(child: SizedBox(height: responsive.sp(24))),
           ],
-          
+
           // Downloaded Verses Section
           if (_downloadedVerses.isNotEmpty) ...[
             SliverToBoxAdapter(
@@ -1783,7 +1793,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           style: TextStyle(
                             fontSize: responsive.fontSize(16),
                             fontWeight: FontWeight.bold,
-                            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                            fontFamily: isArabic
+                                ? 'IBM Plex Sans Arabic'
+                                : null,
                             color: textColor,
                           ),
                         ),
@@ -1794,7 +1806,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                            color: const Color(
+                              0xFF10B981,
+                            ).withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
@@ -1829,23 +1843,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
           ],
-          
+
           // List of downloaded ayahs
           if (_downloadedVerses.isNotEmpty)
             SliverPadding(
               padding: EdgeInsets.only(bottom: responsive.sp(120)),
               sliver: SliverList(
                 delegate: SliverChildBuilderDelegate((context, index) {
-                final ayah = _downloadedVerses[index];
-                return DownloadedAyahCard(
-                  ayah: ayah,
-                  isDark: isDark,
-                  player: _audioPlayer,
-                  onDelete: () => _removeDownloadedVerse(ayah),
-                );
-              }, childCount: _downloadedVerses.length),
+                  final ayah = _downloadedVerses[index];
+                  return DownloadedAyahCard(
+                    ayah: ayah,
+                    isDark: isDark,
+                    player: _audioPlayer,
+                    onDelete: () => _removeDownloadedVerse(ayah),
+                  );
+                }, childCount: _downloadedVerses.length),
+              ),
             ),
-          ),
         ],
       ),
     );

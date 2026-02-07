@@ -416,12 +416,12 @@ class ShareableVerseCard extends StatelessWidget {
   // Islamic color palette
   static const Color _goldAccent = Color(0xFFD4AF37);
   static const Color _lightGold = Color(0xFFE8D5B7);
-  
+
   // Dark mode colors
   static const Color _darkBg1 = Color(0xFF0A1F1C);
   static const Color _darkBg2 = Color(0xFF0D2818);
   static const Color _darkBg3 = Color(0xFF1A4D2E);
-  
+
   // Light mode colors
   static const Color _lightBg1 = Color(0xFFFFFBF5);
   static const Color _lightBg2 = Color(0xFFF5EFE6);
@@ -458,7 +458,7 @@ class ShareableVerseCard extends StatelessWidget {
         ],
       ),
       child: Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             begin: Alignment.topCenter,
@@ -485,11 +485,11 @@ class ShareableVerseCard extends StatelessWidget {
               children: [
                 // Decorative header with crescent and stars
                 _buildDarkHeader(),
-                const SizedBox(height: 16),
-                
+                const SizedBox(height: 8),
+
                 // Main content container
                 Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
@@ -510,12 +510,12 @@ class ShareableVerseCard extends StatelessWidget {
                     children: [
                       // Surah info badge
                       _buildSurahBadge(isDark: true),
-                      const SizedBox(height: 16),
-                      
+                      const SizedBox(height: 8),
+
                       // Golden ornamental divider
                       _buildOrnamentalDivider(isDark: true),
-                      const SizedBox(height: 16),
-                      
+                      const SizedBox(height: 8),
+
                       // Arabic verse text
                       Text(
                         verse.text,
@@ -523,20 +523,20 @@ class ShareableVerseCard extends StatelessWidget {
                         textDirection: ui.TextDirection.rtl,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 22,
+                          fontSize: 20,
                           fontFamily: 'Amiri',
-                          height: 1.9,
+                          height: 1.6,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                      
+
                       // Translation (if available)
                       if (verse.translation.isNotEmpty) ...[
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 8),
                         _buildOrnamentalDivider(isDark: true),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 8),
                         Container(
-                          padding: const EdgeInsets.all(12),
+                          padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
                             color: Colors.black.withValues(alpha: 0.3),
                             borderRadius: BorderRadius.circular(12),
@@ -547,13 +547,15 @@ class ShareableVerseCard extends StatelessWidget {
                           child: Text(
                             verse.translation,
                             textAlign: TextAlign.center,
-                            textDirection: isArabic ? ui.TextDirection.rtl : ui.TextDirection.ltr,
+                            textDirection: ui.TextDirection.ltr,
                             style: TextStyle(
                               color: Colors.white.withValues(alpha: 0.8),
-                              fontSize: 13,
-                              height: 1.6,
+                              fontSize: 12,
+                              height: 1.4,
                               fontFamily: isArabic ? 'Amiri' : 'Georgia',
-                              fontStyle: isArabic ? FontStyle.normal : FontStyle.italic,
+                              fontStyle: isArabic
+                                  ? FontStyle.normal
+                                  : FontStyle.italic,
                             ),
                           ),
                         ),
@@ -561,12 +563,12 @@ class ShareableVerseCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                
-                const SizedBox(height: 16),
+
+                const SizedBox(height: 8),
                 // Bottom ornamental footer
                 _buildDarkFooter(),
-                const SizedBox(height: 8),
-                
+                const SizedBox(height: 4),
+
                 // App branding
                 _buildBranding(isDark: true),
               ],
@@ -602,7 +604,7 @@ class ShareableVerseCard extends StatelessWidget {
         ],
       ),
       child: Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             begin: Alignment.topCenter,
@@ -628,11 +630,11 @@ class ShareableVerseCard extends StatelessWidget {
               children: [
                 // Decorative header
                 _buildLightHeader(),
-                const SizedBox(height: 16),
-                
+                const SizedBox(height: 8),
+
                 // Main content container
                 Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.7),
                     borderRadius: BorderRadius.circular(16),
@@ -652,12 +654,12 @@ class ShareableVerseCard extends StatelessWidget {
                     children: [
                       // Surah info badge
                       _buildSurahBadge(isDark: false),
-                      const SizedBox(height: 16),
-                      
+                      const SizedBox(height: 8),
+
                       // Elegant ornamental divider
                       _buildOrnamentalDivider(isDark: false),
-                      const SizedBox(height: 16),
-                      
+                      const SizedBox(height: 8),
+
                       // Arabic verse text
                       Text(
                         verse.text,
@@ -665,20 +667,20 @@ class ShareableVerseCard extends StatelessWidget {
                         textDirection: ui.TextDirection.rtl,
                         style: const TextStyle(
                           color: _lightTextPrimary,
-                          fontSize: 22,
+                          fontSize: 20,
                           fontFamily: 'Amiri',
-                          height: 1.9,
+                          height: 1.6,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                      
+
                       // Translation (if available)
                       if (verse.translation.isNotEmpty) ...[
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 8),
                         _buildOrnamentalDivider(isDark: false),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 8),
                         Container(
-                          padding: const EdgeInsets.all(12),
+                          padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
                             color: _lightBg3.withValues(alpha: 0.5),
                             borderRadius: BorderRadius.circular(12),
@@ -689,13 +691,17 @@ class ShareableVerseCard extends StatelessWidget {
                           child: Text(
                             verse.translation,
                             textAlign: TextAlign.center,
-                            textDirection: isArabic ? ui.TextDirection.rtl : ui.TextDirection.ltr,
+                            textDirection: isArabic
+                                ? ui.TextDirection.rtl
+                                : ui.TextDirection.ltr,
                             style: TextStyle(
                               color: _lightTextSecondary,
-                              fontSize: 13,
-                              height: 1.6,
+                              fontSize: 12,
+                              height: 1.4,
                               fontFamily: isArabic ? 'Amiri' : 'Georgia',
-                              fontStyle: isArabic ? FontStyle.normal : FontStyle.italic,
+                              fontStyle: isArabic
+                                  ? FontStyle.normal
+                                  : FontStyle.italic,
                             ),
                           ),
                         ),
@@ -703,12 +709,12 @@ class ShareableVerseCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                
-                const SizedBox(height: 16),
+
+                const SizedBox(height: 8),
                 // Bottom ornamental footer
                 _buildLightFooter(),
-                const SizedBox(height: 8),
-                
+                const SizedBox(height: 4),
+
                 // App branding
                 _buildBranding(isDark: false),
               ],
@@ -724,11 +730,11 @@ class ShareableVerseCard extends StatelessWidget {
   Widget _buildDarkHeader() {
     return Row(
       children: [
-        _buildIslamicStar(color: _goldAccent, size: 12),
-        const SizedBox(width: 8),
+        _buildIslamicStar(color: _goldAccent, size: 8),
+        const SizedBox(width: 6),
         Expanded(
           child: Container(
-            height: 2,
+            height: 1.5,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
@@ -739,10 +745,10 @@ class ShareableVerseCard extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 8),
         Expanded(
           child: Container(
-            height: 2,
+            height: 1.5,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
@@ -753,8 +759,8 @@ class ShareableVerseCard extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 8),
-        _buildIslamicStar(color: _goldAccent, size: 12),
+        const SizedBox(width: 6),
+        _buildIslamicStar(color: _goldAccent, size: 8),
       ],
     );
   }
@@ -762,11 +768,11 @@ class ShareableVerseCard extends StatelessWidget {
   Widget _buildDarkFooter() {
     return Row(
       children: [
-        _buildIslamicStar(color: _goldAccent, size: 10),
-        const SizedBox(width: 8),
+        _buildIslamicStar(color: _goldAccent, size: 8),
+        const SizedBox(width: 6),
         Expanded(
           child: Container(
-            height: 1.5,
+            height: 1,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
@@ -778,21 +784,21 @@ class ShareableVerseCard extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _buildIslamicStar(color: _goldAccent, size: 8),
-              const SizedBox(width: 6),
-              Icon(Icons.auto_awesome, color: _goldAccent, size: 14),
-              const SizedBox(width: 6),
-              _buildIslamicStar(color: _goldAccent, size: 8),
+              _buildIslamicStar(color: _goldAccent, size: 6),
+              const SizedBox(width: 4),
+              Icon(Icons.auto_awesome, color: _goldAccent, size: 10),
+              const SizedBox(width: 4),
+              _buildIslamicStar(color: _goldAccent, size: 6),
             ],
           ),
         ),
         Expanded(
           child: Container(
-            height: 1.5,
+            height: 1,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
@@ -803,8 +809,8 @@ class ShareableVerseCard extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 8),
-        _buildIslamicStar(color: _goldAccent, size: 10),
+        const SizedBox(width: 6),
+        _buildIslamicStar(color: _goldAccent, size: 8),
       ],
     );
   }
@@ -815,11 +821,11 @@ class ShareableVerseCard extends StatelessWidget {
     const accentColor = Color(0xFF8B6914);
     return Row(
       children: [
-        _buildIslamicStar(color: accentColor, size: 12),
-        const SizedBox(width: 8),
+        _buildIslamicStar(color: accentColor, size: 8),
+        const SizedBox(width: 6),
         Expanded(
           child: Container(
-            height: 2,
+            height: 1.5,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
@@ -830,11 +836,11 @@ class ShareableVerseCard extends StatelessWidget {
             ),
           ),
         ),
-        
-        const SizedBox(width: 12),
+
+        const SizedBox(width: 8),
         Expanded(
           child: Container(
-            height: 2,
+            height: 1.5,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
@@ -845,8 +851,8 @@ class ShareableVerseCard extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 8),
-        _buildIslamicStar(color: accentColor, size: 12),
+        const SizedBox(width: 6),
+        _buildIslamicStar(color: accentColor, size: 8),
       ],
     );
   }
@@ -855,11 +861,11 @@ class ShareableVerseCard extends StatelessWidget {
     const accentColor = Color(0xFF8B6914);
     return Row(
       children: [
-        _buildIslamicStar(color: accentColor, size: 10),
-        const SizedBox(width: 8),
+        _buildIslamicStar(color: accentColor, size: 8),
+        const SizedBox(width: 6),
         Expanded(
           child: Container(
-            height: 1.5,
+            height: 1,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
@@ -871,21 +877,21 @@ class ShareableVerseCard extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _buildIslamicStar(color: accentColor, size: 8),
-              const SizedBox(width: 6),
-              Icon(Icons.auto_awesome, color: accentColor, size: 14),
-              const SizedBox(width: 6),
-              _buildIslamicStar(color: accentColor, size: 8),
+              _buildIslamicStar(color: accentColor, size: 6),
+              const SizedBox(width: 4),
+              Icon(Icons.auto_awesome, color: accentColor, size: 10),
+              const SizedBox(width: 4),
+              _buildIslamicStar(color: accentColor, size: 6),
             ],
           ),
         ),
         Expanded(
           child: Container(
-            height: 1.5,
+            height: 1,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
@@ -896,8 +902,8 @@ class ShareableVerseCard extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 8),
-        _buildIslamicStar(color: accentColor, size: 10),
+        const SizedBox(width: 6),
+        _buildIslamicStar(color: accentColor, size: 8),
       ],
     );
   }
@@ -908,21 +914,19 @@ class ShareableVerseCard extends StatelessWidget {
     final text = isBasmala
         ? 'بِسْمِ ٱللَّهِ'
         : isArabic
-            ? 'سورة ${surahNameArabic ?? surah.name} ﴿${_toArabicNumber(displayVerseNumber)}﴾'
-            : '${surah.name} : $displayVerseNumber';
-    
-    final bgColor = isDark 
+        ? 'سورة ${surahNameArabic ?? surah.name} ﴿${_toArabicNumber(displayVerseNumber)}﴾'
+        : '${surah.name} : $displayVerseNumber';
+
+    final bgColor = isDark
         ? _goldAccent.withValues(alpha: 0.12)
         : const Color(0xFF8B6914).withValues(alpha: 0.1);
-    final borderColor = isDark 
+    final borderColor = isDark
         ? _goldAccent.withValues(alpha: 0.4)
         : const Color(0xFF8B6914).withValues(alpha: 0.3);
-    final textColor = isDark 
-        ? _goldAccent
-        : const Color(0xFF8B6914);
-    
+    final textColor = isDark ? _goldAccent : const Color(0xFF8B6914);
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(24),
@@ -931,19 +935,19 @@ class ShareableVerseCard extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _buildIslamicStar(color: textColor, size: 10),
-          const SizedBox(width: 10),
+          _buildIslamicStar(color: textColor, size: 8),
+          const SizedBox(width: 6),
           Text(
             text,
             style: TextStyle(
               color: textColor,
-              fontSize: 13,
+              fontSize: 12,
               fontWeight: FontWeight.w600,
               fontFamily: 'Amiri',
             ),
           ),
-          const SizedBox(width: 10),
-          _buildIslamicStar(color: textColor, size: 10),
+          const SizedBox(width: 6),
+          _buildIslamicStar(color: textColor, size: 8),
         ],
       ),
     );
@@ -967,28 +971,28 @@ class ShareableVerseCard extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 4,
-                height: 4,
+                width: 3,
+                height: 3,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: color.withValues(alpha: isDark ? 0.6 : 0.5),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               Icon(
                 Icons.star,
                 color: color.withValues(alpha: isDark ? 0.8 : 0.6),
-                size: 10,
+                size: 8,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               Container(
-                width: 4,
-                height: 4,
+                width: 3,
+                height: 3,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: color.withValues(alpha: isDark ? 0.6 : 0.5),
@@ -1015,23 +1019,19 @@ class ShareableVerseCard extends StatelessWidget {
   }
 
   Widget _buildIslamicStar({required Color color, required double size}) {
-    return Icon(
-      Icons.star,
-      color: color,
-      size: size,
-    );
+    return Icon(Icons.star, color: color, size: size);
   }
 
   Widget _buildBranding({required bool isDark}) {
     return Text(
       'FurQan',
       style: TextStyle(
-        color: isDark 
+        color: isDark
             ? _goldAccent.withValues(alpha: 0.5)
             : const Color(0xFF8B6914).withValues(alpha: 0.4),
-        fontSize: 10,
+        fontSize: 9,
         fontWeight: FontWeight.w600,
-        letterSpacing: 2,
+        letterSpacing: 1.5,
       ),
     );
   }
@@ -1044,7 +1044,6 @@ class ShareableVerseCard extends StatelessWidget {
     }).join();
   }
 }
-
 
 /* ============================================================================
  * ORIGINAL SHAREABLE VERSE CARD - COMMENTED FOR RESTORATION IF NEEDED

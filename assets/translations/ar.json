@@ -252,7 +252,7 @@
   "chat_audio_message": "رسالة صوتية",
   "// ---- Prayer ----": "",
   "prayer_location_unavailable": "الموقع غير متاح",
-  
+
   "prayer_request_location": "طلب الموقع",
   "prayer_allow_location": "اسمح بالوصول للموقع لعرض أوقات الصلاة",
   "prayer_dawn_prayer": "صلاة الفجر",
@@ -520,8 +520,8 @@
   "stats_listening_time": "وقت الاستماع",
   "stats_listening_time_desc": "إجمالي الوقت المستغرق في الاستماع إلى تلاوات القرآن.",
   "stats_challenges_done": "التحديات المكتملة",
-  
-  "reading_reading_mode": "وضع القراءة",
+
+  "reading_reading_mode": "آية بآية",
   "tafsir_tabari": "الخلاصة من تفسير الطبري",
   "reading_listening_mode": "وضع الاستماع",
   "reading_read_complete_surah": "اقرأ السورة كاملة",
@@ -573,6 +573,12 @@
   "reading_mode_listen_subtitle": "استمع لتلاوات جميلة",
   "reading_pages_mode": "وضع الصفحات",
   "reading_mode_pages_subtitle": "اقرأ صفحات المصحف التقليدية",
+  "reading_uthmani_mode": "وضع الخط العثماني",
+  "reading_mode_uthmani_subtitle": "قراءة متواصلة بالخط العثماني",
+  "reading_total_ayahs": "المجموع",
+  "reading_ayah": "آية",
+  "reading_surah": "سورة",
+  "prayer_seconds": "ثانية",
   "mushaf_text_view": "المصحف النصي",
   "mushaf_select_single_ayah": "يرجى اختيار آية واحدة فقط",
   "mushaf_copy": "نسخ",
@@ -585,7 +591,7 @@
   "mushaf_switch_to_scroll": "التبديل إلى وضع التمرير",
   "mushaf_more": "المزيد",
   "mushaf_listen": "استمع",
-  
+
   "reading_stat_time": "الوقت",
   "reading_stat_ayahs": "آيات",
   "reading_stat_hasanat": "حسنات",
@@ -688,8 +694,8 @@
   "settings_bookmarks_clear_dialog_title": "مسح جميع العلامات المرجعية؟",
   "settings_bookmarks_clear_dialog_cancel": "إلغاء",
   "settings_bookmarks_clear_dialog_confirm": "مسح الكل",
-  "settings_downloaded_empty_title": "لا توجد آيات محملة",
-  "settings_downloaded_empty_message": "الآيات المحملة ستظهر هنا للقراءة بدون إنترنت.",
+  "settings_downloaded_empty_title": "لا توجد سور محملة",
+  "settings_downloaded_empty_message": "السور المحملة ستظهر هنا للقراءة بدون إنترنت.",
   "settings_rate_title": "قيم الفرقان",
   "settings_rate_hint": "اترك تعليقاً (اختياري)",
   "settings_rate_submit": "إرسال التقييم",

@@ -23,7 +23,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
   Timer? _countdownTimer;
   String? _nextPrayerKey;
   String? _nextPrayerTime;
-  int _remainingMinutes = 0;
+  Duration _remainingDuration = Duration.zero;
   bool _hasLocationPermission = false;
   bool _isCheckingPermission = true;
 
@@ -41,14 +41,15 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
 
   Future<void> _checkLocationPermission() async {
     final permission = await LocationPermissionHandler.checkPermissionStatus();
-    final granted = permission.name == 'always' || permission.name == 'whileInUse';
-    
+    final granted =
+        permission.name == 'always' || permission.name == 'whileInUse';
+
     if (mounted) {
       setState(() {
         _hasLocationPermission = granted;
         _isCheckingPermission = false;
       });
-      
+
       if (granted) {
         _startCountdownTimer();
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -60,7 +61,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
 
   void _startCountdownTimer() {
     _countdownTimer?.cancel();
-    _countdownTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) {
         _calculateNextPrayer();
       }
@@ -72,7 +73,6 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
     if (state is PrayerTimesLoaded) {
       final timings = state.prayerResponseEntity.timings;
       final now = DateTime.now();
-      final currentMinutes = now.hour * 60 + now.minute;
 
       final prayers = [
         {'key': 'prayer_fajr', 'time': timings.fajr},
@@ -84,45 +84,59 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
 
       for (final prayer in prayers) {
         final timeParts = (prayer['time'] as String).split(':');
-        final prayerMinutes =
-            int.parse(timeParts[0]) * 60 + int.parse(timeParts[1]);
+        final prayerTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          int.parse(timeParts[0]),
+          int.parse(timeParts[1]),
+        );
 
-        if (prayerMinutes > currentMinutes) {
+        if (prayerTime.isAfter(now)) {
           setState(() {
             _nextPrayerKey = prayer['key'] as String;
             _nextPrayerTime = prayer['time'] as String;
-            _remainingMinutes = prayerMinutes - currentMinutes;
+            _remainingDuration = prayerTime.difference(now);
           });
           return;
         }
       }
 
       // If no prayer left today, show tomorrow's Fajr
-      final tomorrowMinutes =
-          (24 * 60) -
-          currentMinutes +
-          (int.parse(timings.fajr.split(':')[0]) * 60 +
-              int.parse(timings.fajr.split(':')[1]));
+      final fajrParts = timings.fajr.split(':');
+      final tomorrowFajr = DateTime(
+        now.year,
+        now.month,
+        now.day + 1,
+        int.parse(fajrParts[0]),
+        int.parse(fajrParts[1]),
+      );
+
       setState(() {
         _nextPrayerKey = 'prayer_fajr';
         _nextPrayerTime = timings.fajr;
-        _remainingMinutes = tomorrowMinutes;
+        _remainingDuration = tomorrowFajr.difference(now);
       });
     }
   }
 
   String _formatCountdown() {
-    final h = _remainingMinutes ~/ 60;
-    final m = _remainingMinutes % 60;
+    final h = _remainingDuration.inHours;
+    final m = _remainingDuration.inMinutes % 60;
+    final s = _remainingDuration.inSeconds % 60;
     final isArabic = context.locale.languageCode == 'ar';
 
     final hLabel = isArabic ? 'س' : 'h';
     final mLabel = isArabic ? 'د' : 'm';
+    final sLabel = isArabic ? 'ث' : 's';
 
     if (h > 0) {
-      return '$h$hLabel ${m}$mLabel';
+      return '$h$hLabel ${m}$mLabel ${s}$sLabel';
     }
-    return '$m$mLabel';
+    if (m > 0) {
+      return '$m$mLabel ${s}$sLabel';
+    }
+    return '$s$sLabel';
   }
 
   Widget _buildPlaceholderCard(
@@ -168,11 +182,15 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
               decoration: BoxDecoration(
                 color: !_hasLocationPermission
                     ? const Color(0xFFFEF3C7)
-                    : (widget.isDark ? Colors.grey.shade800 : Colors.grey.shade200),
+                    : (widget.isDark
+                          ? Colors.grey.shade800
+                          : Colors.grey.shade200),
                 borderRadius: BorderRadius.circular(scaledRadius(8)),
               ),
               child: Icon(
-                !_hasLocationPermission ? Icons.location_off_rounded : Icons.mosque_rounded,
+                !_hasLocationPermission
+                    ? Icons.location_off_rounded
+                    : Icons.mosque_rounded,
                 size: scaledSp(18),
                 color: !_hasLocationPermission
                     ? const Color(0xFFD97706)
@@ -195,8 +213,8 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                       color: !_hasLocationPermission
                           ? const Color(0xFFD97706)
                           : (widget.isDark
-                              ? Colors.white38
-                              : Colors.grey.shade500),
+                                ? Colors.white38
+                                : Colors.grey.shade500),
                     ),
                   ),
                   SizedBox(height: scaledSp(2)),
@@ -204,16 +222,16 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                     isLoading
                         ? 'common_loading'.tr()
                         : (!_hasLocationPermission
-                            ? 'prayer_enable_for_times'.tr()
-                            : 'prayer_tap_to_enable'.tr()),
+                              ? 'prayer_enable_for_times'.tr()
+                              : 'prayer_tap_to_enable'.tr()),
                     style: TextStyle(
                       fontSize: scaledFontSize(13),
                       fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                       color: !_hasLocationPermission
                           ? const Color(0xFFD97706)
                           : (widget.isDark
-                              ? Colors.white60
-                              : Colors.grey.shade600),
+                                ? Colors.white60
+                                : Colors.grey.shade600),
                     ),
                   ),
                 ],

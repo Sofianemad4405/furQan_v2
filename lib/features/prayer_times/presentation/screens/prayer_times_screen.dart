@@ -20,6 +20,7 @@ import 'package:geolocator/geolocator.dart';
 import 'dart:async';
 
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:furqan/features/mosque_finder/presentation/screens/nearest_mosque_screen.dart';
 
 class PrayerTimesScreen extends StatefulWidget {
   const PrayerTimesScreen({super.key});
@@ -74,7 +75,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
       setState(() {
         _hasLocationPermission = granted;
       });
-      
+
       if (granted && userPosition != null) {
         // Load prayer times with current location only
         context.read<PrayerTimesCubit>().getPrayerTimings(
@@ -87,11 +88,14 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
       // If not granted, the UI will show _buildNoPermissionState
     }
   }
-  
+
   /// Request location permission and fetch prayer times if granted
   Future<void> _requestLocationPermission() async {
-    final position = await LocationPermissionHandler.requestPermissionWithExplanation(context);
-    
+    final position =
+        await LocationPermissionHandler.requestPermissionWithExplanation(
+          context,
+        );
+
     if (mounted) {
       setState(() {
         _hasLocationPermission = position != null;
@@ -99,7 +103,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
           userPosition = position;
         }
       });
-      
+
       if (position != null) {
         // Save position to cache
         await locationService.saveCachedPosition(position);
@@ -214,17 +218,21 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   Future<Position?> _loadCoordinates() async {
     try {
       // Check if location permission is already granted
-      final permissionGranted = await locationService.isLocationPermissionGranted();
-      
+      final permissionGranted = await locationService
+          .isLocationPermissionGranted();
+
       // If permission not granted, check if we should show the dialog
       if (!permissionGranted && mounted) {
         // Check if we've already asked before (don't spam user)
         final hasAsked = await LocationPermissionHandler.hasAskedPermission();
-        
+
         if (!hasAsked) {
           // First time - show the explanation dialog and get position
           // ignore: use_build_context_synchronously
-          final position = await LocationPermissionHandler.requestPermissionWithExplanation(context);
+          final position =
+              await LocationPermissionHandler.requestPermissionWithExplanation(
+                context,
+              );
           if (position != null) {
             setState(() {
               userPosition = position;
@@ -255,99 +263,99 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     }
   }
 
-/// Loads prayer times using the provided position or falls back to userPosition.
-/// If no position is available at all, the cubit will use default coordinates.
-Future<void> _loadPrayerTimes({Position? position}) async {
-  try {
-    setState(() {
-      _isLoading = true;
-      _error = null;
-    });
+  /// Loads prayer times using the provided position or falls back to userPosition.
+  /// If no position is available at all, the cubit will use default coordinates.
+  Future<void> _loadPrayerTimes({Position? position}) async {
+    try {
+      setState(() {
+        _isLoading = true;
+        _error = null;
+      });
 
-    // Use provided position, or fall back to userPosition state
-    final effectivePosition = position ?? userPosition;
+      // Use provided position, or fall back to userPosition state
+      final effectivePosition = position ?? userPosition;
 
-    final response = await context.read<PrayerTimesCubit>().getPrayerResponseEntity(effectivePosition);
+      final response = await context
+          .read<PrayerTimesCubit>()
+          .getPrayerResponseEntity(effectivePosition);
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    _prayerTimes = response;
+      _prayerTimes = response;
 
-    prayers = [
-      PrayerListItem(
-        'prayer_fajr',
-        'prayer_fajr'.tr(),
-        response.timings.fajr,
-        'prayer_dawn_prayer'.tr(),
-        Icons.wb_twilight,
-      ),
-      PrayerListItem(
-        'prayer_sunrise',
-        'prayer_sunrise'.tr(),
-        response.timings.sunrise,
-        'prayer_sunrise_no_prayer'.tr(),
-        Icons.wb_sunny,
-      ),
-      PrayerListItem(
-        'prayer_dhuhr',
-        'prayer_dhuhr'.tr(),
-        response.timings.dhuhr,
-        'prayer_midday_prayer'.tr(),
-        Icons.wb_sunny,
-      ),
-      PrayerListItem(
-        'prayer_asr',
-        'prayer_asr'.tr(),
-        response.timings.asr,
-        'prayer_afternoon_prayer'.tr(),
-        Icons.wb_sunny,
-      ),
-      PrayerListItem(
-        'prayer_maghrib',
-        'prayer_maghrib'.tr(),
-        response.timings.maghrib,
-        'prayer_sunset_prayer'.tr(),
-        Icons.wb_twilight,
-      ),
-      PrayerListItem(
-        'prayer_isha',
-        'prayer_isha'.tr(),
-        response.timings.isha,
-        'prayer_night_prayer'.tr(),
-        Icons.nightlight,
-      ),
-    ];
+      prayers = [
+        PrayerListItem(
+          'prayer_fajr',
+          'prayer_fajr'.tr(),
+          response.timings.fajr,
+          'prayer_dawn_prayer'.tr(),
+          Icons.wb_twilight,
+        ),
+        PrayerListItem(
+          'prayer_sunrise',
+          'prayer_sunrise'.tr(),
+          response.timings.sunrise,
+          'prayer_sunrise_no_prayer'.tr(),
+          Icons.wb_sunny,
+        ),
+        PrayerListItem(
+          'prayer_dhuhr',
+          'prayer_dhuhr'.tr(),
+          response.timings.dhuhr,
+          'prayer_midday_prayer'.tr(),
+          Icons.wb_sunny,
+        ),
+        PrayerListItem(
+          'prayer_asr',
+          'prayer_asr'.tr(),
+          response.timings.asr,
+          'prayer_afternoon_prayer'.tr(),
+          Icons.wb_sunny,
+        ),
+        PrayerListItem(
+          'prayer_maghrib',
+          'prayer_maghrib'.tr(),
+          response.timings.maghrib,
+          'prayer_sunset_prayer'.tr(),
+          Icons.wb_twilight,
+        ),
+        PrayerListItem(
+          'prayer_isha',
+          'prayer_isha'.tr(),
+          response.timings.isha,
+          'prayer_night_prayer'.tr(),
+          Icons.nightlight,
+        ),
+      ];
 
-    final isArabic = context.locale.languageCode == 'ar';
+      final isArabic = context.locale.languageCode == 'ar';
 
-    await NotificationService().schedulePrayerNotifications(
-      fajr: response.timings.fajr,
-      dhuhr: response.timings.dhuhr,
-      asr: response.timings.asr,
-      maghrib: response.timings.maghrib,
-      isha: response.timings.isha,
-      isArabic: isArabic,
-    );
+      await NotificationService().schedulePrayerNotifications(
+        fajr: response.timings.fajr,
+        dhuhr: response.timings.dhuhr,
+        asr: response.timings.asr,
+        maghrib: response.timings.maghrib,
+        isha: response.timings.isha,
+        isArabic: isArabic,
+      );
 
-    _updateNextPrayer();
+      _updateNextPrayer();
+      setState(() {
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
 
-    setState(() {
-      _isLoading = false;
-    });
-
-  } catch (e) {
-    if (!mounted) return;
-
-    setState(() {
-      _isLoading = false;
-      _error = e.toString();
-    });
+      setState(() {
+        _isLoading = false;
+        _error = e.toString();
+      });
+    }
   }
-}
 
   void _startNextPrayerTimer() {
     _timer?.cancel(); // Cancel any existing timer
-    _timer = Timer.periodic(const Duration(minutes: 1), (timer) {
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (mounted) {
         _updateNextPrayer();
       } else {
@@ -356,26 +364,35 @@ Future<void> _loadPrayerTimes({Position? position}) async {
     });
   }
 
+  int _lastSavedMinute = -1;
+
   void _updateNextPrayer() async {
     if (_prayerTimes == null) return;
 
     final now = DateTime.now();
-    final currentMinutes = now.hour * 60 + now.minute;
     final locale = Localizations.localeOf(context);
     final isArabic = locale.languageCode == 'ar';
 
-    for (final prayer in prayers) {
-      // Skip Sunrise - it's not a prayer time, just informational
-      if (prayer.key == 'prayer_sunrise') continue;
-      
-      final timeParts = prayer.time.split(':');
-      final prayerMinutes =
-          int.parse(timeParts[0]) * 60 + int.parse(timeParts[1]);
+    NextPrayerInfo? nextPrayerInfo;
 
-      if (prayerMinutes > currentMinutes) {
-        final remainingMinutes = prayerMinutes - currentMinutes;
-        final hours = remainingMinutes ~/ 60;
-        final minutes = remainingMinutes % 60;
+    for (final prayer in prayers) {
+      // Skip Sunrise
+      if (prayer.key == 'prayer_sunrise') continue;
+
+      final timeParts = prayer.time.split(':');
+      final prayerTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        int.parse(timeParts[0]),
+        int.parse(timeParts[1]),
+      );
+
+      if (prayerTime.isAfter(now)) {
+        final difference = prayerTime.difference(now);
+        final hours = difference.inHours;
+        final minutes = difference.inMinutes % 60;
+        final seconds = difference.inSeconds % 60;
 
         // Localize the numbers
         final hoursStr = isArabic
@@ -384,60 +401,85 @@ Future<void> _loadPrayerTimes({Position? position}) async {
         final minutesStr = isArabic
             ? toArabicDigits(minutes.toString())
             : minutes.toString();
+        final secondsStr = isArabic
+            ? toArabicDigits(seconds.toString())
+            : seconds.toString();
 
         String remaining = '';
         if (hours > 0) remaining += '$hoursStr${'prayer_hours'.tr()} ';
-        remaining += '$minutesStr${'prayer_minutes'.tr()}';
+        if (minutes > 0 || hours > 0)
+          remaining += '$minutesStr${'prayer_minutes'.tr()} ';
+        remaining += '$secondsStr${'prayer_seconds'.tr()}';
 
-        setState(() {
-          _nextPrayer = NextPrayerInfo(
-            name: prayer.name,
-            time: prayer.time,
-            remaining: remaining,
-            key: prayer.key,
-          );
-        });
-
-        // Save to SharedPreferences for home screen
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString(
-          'next_prayer',
-          '${prayer.name} ${'prayer_in'.tr()} $remaining',
+        nextPrayerInfo = NextPrayerInfo(
+          name: prayer.name,
+          time: prayer.time,
+          remaining: remaining,
+          key: prayer.key,
         );
-
-        return;
+        break;
       }
     }
 
     // If no prayer left today, show tomorrow's Fajr
-    final tomorrowMinutes = (24 * 60) - currentMinutes + (5 * 60);
-    final hours = tomorrowMinutes ~/ 60;
-    final minutes = tomorrowMinutes % 60;
+    if (nextPrayerInfo == null) {
+      final fajrParts = _prayerTimes!.timings.fajr.split(':');
+      final tomorrowFajr = DateTime(
+        now.year,
+        now.month,
+        now.day + 1,
+        int.parse(fajrParts[0]),
+        int.parse(fajrParts[1]),
+      );
 
-    // Localize the numbers
-    final hoursStr = isArabic
-        ? toArabicDigits(hours.toString())
-        : hours.toString();
-    final minutesStr = isArabic
-        ? toArabicDigits(minutes.toString())
-        : minutes.toString();
+      final difference = tomorrowFajr.difference(now);
+      final hours = difference.inHours;
+      final minutes = difference.inMinutes % 60;
+      final seconds = difference.inSeconds % 60;
 
-    setState(() {
-      _nextPrayer = NextPrayerInfo(
+      final hoursStr = isArabic
+          ? toArabicDigits(hours.toString())
+          : hours.toString();
+      final minutesStr = isArabic
+          ? toArabicDigits(minutes.toString())
+          : minutes.toString();
+      final secondsStr = isArabic
+          ? toArabicDigits(seconds.toString())
+          : seconds.toString();
+
+      String remaining = '';
+      if (hours > 0) remaining += '$hoursStr${'prayer_hours'.tr()} ';
+      if (minutes > 0 || hours > 0)
+        remaining += '$minutesStr${'prayer_minutes'.tr()} ';
+      remaining += '$secondsStr${'prayer_seconds'.tr()}';
+
+      nextPrayerInfo = NextPrayerInfo(
         name: 'prayer_fajr'.tr(),
         time: _prayerTimes!.timings.fajr,
-        remaining:
-            '$hoursStr${'prayer_hours'.tr()} $minutesStr${'prayer_minutes'.tr()}',
+        remaining: remaining,
         key: 'prayer_fajr',
       );
+    }
+
+    setState(() {
+      _nextPrayer = nextPrayerInfo;
     });
 
-    // Save to SharedPreferences for home screen
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      'next_prayer',
-      '${'prayer_fajr'.tr()} ${'prayer_in'.tr()} $hoursStr${'prayer_hours'.tr()} $minutesStr${'prayer_minutes'.tr()}',
-    );
+    // Save to SharedPreferences only if minute changed to avoid disk spam
+    if (now.minute != _lastSavedMinute && nextPrayerInfo != null) {
+      _lastSavedMinute = now.minute;
+      final prefs = await SharedPreferences.getInstance();
+
+      // For home screen, we might want to keep it simple without seconds or with 00 seconds
+      // But keeping it consistent is fine if usage allows.
+      // However, if home screen doesn't update every second, the seconds will be static "45s".
+      // Better to save without seconds for Home Screen if it's static?
+      // Or just save it.
+      await prefs.setString(
+        'next_prayer',
+        '${nextPrayerInfo.name} ${'prayer_in'.tr()} ${nextPrayerInfo.remaining}',
+      );
+    }
   }
 
   @override
@@ -462,7 +504,7 @@ Future<void> _loadPrayerTimes({Position? position}) async {
         Scaffold(
           backgroundColor: Colors.transparent,
           body: SafeArea(
-            child: _hasLocationPermission 
+            child: _hasLocationPermission
                 ? _buildMainContent(isDark, responsive, hasLocation, isArabic)
                 : _buildNoPermissionState(isDark, responsive, isArabic),
           ),
@@ -472,7 +514,11 @@ Future<void> _loadPrayerTimes({Position? position}) async {
   }
 
   /// Build the empty state when location permission is not granted
-  Widget _buildNoPermissionState(bool isDark, Responsive responsive, bool isArabic) {
+  Widget _buildNoPermissionState(
+    bool isDark,
+    Responsive responsive,
+    bool isArabic,
+  ) {
     return Column(
       children: [
         // Fixed header at top
@@ -559,7 +605,9 @@ Future<void> _loadPrayerTimes({Position? position}) async {
                         label: Text(
                           'prayer_enable_location'.tr(),
                           style: TextStyle(
-                            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                            fontFamily: isArabic
+                                ? 'IBM Plex Sans Arabic'
+                                : null,
                             fontSize: responsive.fontSize(16),
                             fontWeight: FontWeight.w600,
                           ),
@@ -591,7 +639,12 @@ Future<void> _loadPrayerTimes({Position? position}) async {
   }
 
   /// Build the main content when location permission is granted
-  Widget _buildMainContent(bool isDark, Responsive responsive, bool hasLocation, bool isArabic) {
+  Widget _buildMainContent(
+    bool isDark,
+    Responsive responsive,
+    bool hasLocation,
+    bool isArabic,
+  ) {
     return BlocBuilder<PrayerTimesCubit, PrayerTimesState>(
       // Only rebuild when state type changes
       buildWhen: (previous, current) =>
@@ -601,227 +654,230 @@ Future<void> _loadPrayerTimes({Position? position}) async {
           return const Center(child: CircularProgressIndicator());
         }
         if (state is PrayerTimesError) {
-                  return Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(responsive.sp(32)),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            padding: EdgeInsets.all(responsive.sp(24)),
-                            decoration: BoxDecoration(
-                              color: Colors.red.withValues(alpha: 0.1),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.wifi_off_rounded,
-                              size: responsive.iconSize(64),
-                              color: Colors.redAccent,
-                            ),
-                          ),
-                          VGap(responsive.sp(24)),
-                          Text(
-                            'errors_network'.tr(),
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: responsive.fontSize(18),
-                              fontWeight: FontWeight.w600,
-                              color: isDark ? Colors.white : Colors.black87,
-                            ),
-                          ),
-                          VGap(responsive.sp(12)),
-                          Text(
-                            'errors_try_again'.tr(),
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: responsive.fontSize(14),
-                              color: isDark ? Colors.white60 : Colors.black54,
-                            ),
-                          ),
-                          VGap(responsive.sp(32)),
-                          ElevatedButton.icon(
-                            onPressed: () {
-                              _loadCoordinates();
-                              _loadAddress();
-                              _loadPrayerTimes();
-                            },
-                            icon: Icon(
-                              Icons.refresh_rounded,
-                              size: responsive.iconSize(20),
-                            ),
-                            label: Text(
-                              'common_retry'.tr(),
-                              style: TextStyle(
-                                fontFamily: "IBM Plex Sans Arabic",
-                                fontSize: responsive.fontSize(14),
-                              ),
-                            ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF059669),
-                              foregroundColor: Colors.white,
-                              padding: EdgeInsets.symmetric(
-                                horizontal: responsive.sp(32),
-                                vertical: responsive.sp(16),
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                  responsive.radius(16),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }
-                if (state is PrayerTimesLoaded) {
-                  // If location is not available, show only the location card centered
-                  if (!hasLocation) {
-                    return Center(
-                      child: SingleChildScrollView(
-                        child: Padding(
-                          padding: EdgeInsets.all(responsive.sp(24)),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              _buildHeader(isDark, responsive),
-                              VGap(responsive.sp(20)),
-                              _buildLocationCard(
-                                isDark,
-                                state.prayerResponseEntity.timezone,
-                                responsive,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    );
-                  }
-
-                  // If location is available, show everything
-                  final isLandscape = responsive.isLandscape;
-
-                  if (isLandscape) {
-                    // LANDSCAPE LAYOUT - Compact & Fixed
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24.0,
-                        vertical: 8.0,
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Left column - Summary
-                          Expanded(
-                            flex: 5, // Slightly less width for summary
-                            child: SingleChildScrollView(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  _buildHeader(isDark, responsive),
-                                  const SizedBox(height: 12),
-                                  if (_prayerTimes != null)
-                                    _buildLocationCard(
-                                      isDark,
-                                      state.prayerResponseEntity.timezone,
-                                      responsive,
-                                    ),
-                                  const SizedBox(height: 12),
-                                  if (_nextPrayer != null)
-                                    _buildNextPrayerCard(isDark, responsive),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 20),
-                          // Right column - Prayer Times List & Quote
-                          Expanded(
-                            flex: 6, // Slightly more width for list
-                            child: _prayerTimes != null
-                                ? Column(
-                                    children: [
-                                      Expanded(
-                                        child: ListView(
-                                          padding: EdgeInsets.zero,
-                                          children: [
-                                            _buildPrayerTimesList(
-                                              isDark,
-                                              responsive,
-                                            ),
-                                            const SizedBox(height: 12),
-                                            _buildQuoteCard(isDark, responsive),
-                                            const SizedBox(height: 12),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  )
-                                : const SizedBox.shrink(),
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-
-                  // PORTRAIT LAYOUT
-                  return Padding(
+          return Center(
+            child: Padding(
+              padding: EdgeInsets.all(responsive.sp(32)),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
                     padding: EdgeInsets.all(responsive.sp(24)),
-                    child: Column(
-                      children: [
-                        _buildHeader(isDark, responsive),
-                        VGap(responsive.sp(24)),
-                        Expanded(
-                          child: ListView(
-                            children: [
-                              if (_prayerTimes != null) ...[
-                                _buildLocationCard(
-                                  isDark,
-                                  state.prayerResponseEntity.timezone,
-                                  responsive,
-                                ),
-                                VGap(responsive.sp(16)),
-                              ],
-                              if (_nextPrayer != null) ...[
-                                _buildNextPrayerCard(isDark, responsive),
-                                VGap(responsive.sp(16)),
-                              ],
-                              if (_error != null) ...[
-                                _buildErrorCard(isDark, responsive),
-                                VGap(responsive.sp(16)),
-                              ],
-                              if (_isLoading && _prayerTimes == null) ...[
-                                _buildLoadingCard(isDark, responsive),
-                                VGap(responsive.sp(16)),
-                              ],
-                              if (_prayerTimes != null) ...[
-                                _buildPrayerTimesList(isDark, responsive),
-                                VGap(responsive.sp(24)),
-                                _buildQuoteCard(isDark, responsive),
-                              ],
-                              VGap(responsive.sp(100)),
-                            ],
-                          ),
-                        ),
-                      ],
+                    decoration: BoxDecoration(
+                      color: Colors.red.withValues(alpha: 0.1),
+                      shape: BoxShape.circle,
                     ),
-                  );
-                }
-                return const SizedBox.shrink();
-              },
+                    child: Icon(
+                      Icons.wifi_off_rounded,
+                      size: responsive.iconSize(64),
+                      color: Colors.redAccent,
+                    ),
+                  ),
+                  VGap(responsive.sp(24)),
+                  Text(
+                    'errors_network'.tr(),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: responsive.fontSize(18),
+                      fontWeight: FontWeight.w600,
+                      color: isDark ? Colors.white : Colors.black87,
+                    ),
+                  ),
+                  VGap(responsive.sp(12)),
+                  Text(
+                    'errors_try_again'.tr(),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: responsive.fontSize(14),
+                      color: isDark ? Colors.white60 : Colors.black54,
+                    ),
+                  ),
+                  VGap(responsive.sp(32)),
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      _loadCoordinates();
+                      _loadAddress();
+                      _loadPrayerTimes();
+                    },
+                    icon: Icon(
+                      Icons.refresh_rounded,
+                      size: responsive.iconSize(20),
+                    ),
+                    label: Text(
+                      'common_retry'.tr(),
+                      style: TextStyle(
+                        fontFamily: "IBM Plex Sans Arabic",
+                        fontSize: responsive.fontSize(14),
+                      ),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF059669),
+                      foregroundColor: Colors.white,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: responsive.sp(32),
+                        vertical: responsive.sp(16),
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          responsive.radius(16),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+        if (state is PrayerTimesLoaded) {
+          // If location is not available, show only the location card centered
+          if (!hasLocation) {
+            return Center(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: EdgeInsets.all(responsive.sp(24)),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _buildHeader(isDark, responsive),
+                      VGap(responsive.sp(20)),
+                      _buildLocationCard(
+                        isDark,
+                        state.prayerResponseEntity.timezone,
+                        responsive,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             );
+          }
+
+          // If location is available, show everything
+          final isLandscape = responsive.isLandscape;
+
+          if (isLandscape) {
+            // LANDSCAPE LAYOUT - Compact & Fixed
+            return Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 24.0,
+                vertical: 8.0,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Left column - Summary
+                  Expanded(
+                    flex: 5, // Slightly less width for summary
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _buildHeader(isDark, responsive),
+                          const SizedBox(height: 12),
+                          if (_prayerTimes != null)
+                            _buildLocationCard(
+                              isDark,
+                              state.prayerResponseEntity.timezone,
+                              responsive,
+                            ),
+                          const SizedBox(height: 12),
+                          _buildMosqueFinderButton(isDark, responsive),
+                          const SizedBox(height: 12),
+                          if (_nextPrayer != null)
+                            _buildNextPrayerCard(isDark, responsive),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 20),
+                  // Right column - Prayer Times List & Quote
+                  Expanded(
+                    flex: 6, // Slightly more width for list
+                    child: _prayerTimes != null
+                        ? Column(
+                            children: [
+                              Expanded(
+                                child: ListView(
+                                  padding: EdgeInsets.zero,
+                                  children: [
+                                    _buildPrayerTimesList(isDark, responsive),
+                                    const SizedBox(height: 12),
+                                    _buildQuoteCard(isDark, responsive),
+                                    const SizedBox(height: 12),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          // PORTRAIT LAYOUT
+          return Padding(
+            padding: EdgeInsets.all(responsive.sp(24)),
+            child: Column(
+              children: [
+                _buildHeader(isDark, responsive),
+                VGap(responsive.sp(24)),
+                Expanded(
+                  child: ListView(
+                    children: [
+                      if (_prayerTimes != null) ...[
+                        _buildLocationCard(
+                          isDark,
+                          state.prayerResponseEntity.timezone,
+                          responsive,
+                        ),
+                        VGap(responsive.sp(16)),
+                        _buildMosqueFinderButton(isDark, responsive),
+                        VGap(responsive.sp(16)),
+                      ],
+                      if (_nextPrayer != null) ...[
+                        _buildNextPrayerCard(isDark, responsive),
+                        VGap(responsive.sp(16)),
+                      ],
+                      if (_error != null) ...[
+                        _buildErrorCard(isDark, responsive),
+                        VGap(responsive.sp(16)),
+                      ],
+                      if (_isLoading && _prayerTimes == null) ...[
+                        _buildLoadingCard(isDark, responsive),
+                        VGap(responsive.sp(16)),
+                      ],
+                      if (_prayerTimes != null) ...[
+                        _buildPrayerTimesList(isDark, responsive),
+                        VGap(responsive.sp(24)),
+                        _buildQuoteCard(isDark, responsive),
+                      ],
+                      VGap(responsive.sp(100)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+        return const SizedBox.shrink();
+      },
+    );
   }
 
   Widget _buildHeader(bool isDark, Responsive responsive) {
     final isLandscape = responsive.isLandscape;
     final isArabic = context.locale.languageCode == 'ar';
-    
+
     // Get Hijri date from prayer times if available
     String hijriDateStr = '';
     if (_prayerTimes != null && _prayerTimes!.date.hijriDay != null) {
-      hijriDateStr = _prayerTimes!.date.getFormattedHijriDate(isArabic: isArabic);
+      hijriDateStr = _prayerTimes!.date.getFormattedHijriDate(
+        isArabic: isArabic,
+      );
     }
-    
+
     return FadeTransition(
       opacity: _animationController,
       child: Row(
@@ -2185,6 +2241,36 @@ Future<void> _loadPrayerTimes({Position? position}) async {
       }
     }
     return '$hour12:$minute $period';
+  }
+
+  Widget _buildMosqueFinderButton(bool isDark, Responsive responsive) {
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton.icon(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const NearestMosqueScreen(),
+            ),
+          );
+        },
+        icon: const Icon(Icons.mosque),
+        label: const Text('Find Nearest Mosque'),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
+          foregroundColor: const Color(0xFF059669),
+          elevation: 2,
+          padding: EdgeInsets.symmetric(vertical: responsive.sp(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(responsive.radius(16)),
+            side: BorderSide(
+              color: const Color(0xFF059669).withValues(alpha: 0.2),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

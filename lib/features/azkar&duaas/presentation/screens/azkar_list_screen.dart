@@ -334,6 +334,7 @@ class _ZikrCardState extends State<_ZikrCard>
   }
 
   void _incrementCount() {
+    
     setState(() => _count++);
     HapticFeedback.lightImpact();
 
@@ -604,7 +605,7 @@ class _ZikrCardState extends State<_ZikrCard>
 
   Widget _buildCounterArea(bool isDark, Responsive responsive) {
     return GestureDetector(
-      onTap: _incrementCount,
+      onTap: _count < widget.zikr.repeatCount ? _incrementCount : null,
       behavior: HitTestBehavior.opaque,
       child: Stack(
         alignment: Alignment.topCenter,

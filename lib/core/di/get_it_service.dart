@@ -86,10 +86,20 @@ import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_cubit.dart'
 import 'package:furqan/features/reading/data/repos/mushaf_text_repository.dart';
 import 'package:furqan/features/reading/presentation/cubit/mushaf_text_cubit.dart';
 
+// Uthmani Reading feature imports
+import 'package:furqan/features/reading/data/data_source/local/uthmani_local_data_source.dart';
+import 'package:furqan/features/reading/data/repos/uthmani_repository.dart';
+import 'package:furqan/features/reading/presentation/cubit/uthmani_cubit.dart';
+
 // Search feature imports
 import 'package:furqan/features/search/data/data_source/local_search_data_source.dart';
 import 'package:furqan/features/search/data/repositories/search_repository.dart';
 import 'package:furqan/features/search/presentation/cubit/search_cubit.dart';
+
+// Mosque Finder imports
+import 'package:furqan/features/mosque_finder/data/datasources/mosque_remote_data_source.dart';
+import 'package:furqan/features/mosque_finder/data/repositories/mosque_repository.dart';
+import 'package:furqan/features/mosque_finder/presentation/cubit/mosque_cubit.dart';
 
 // Local Tafsir feature imports
 import 'package:furqan/features/reading/data/data_source/data/local_tafsir_data_source.dart';
@@ -243,6 +253,26 @@ Future<void> init() async {
     () => MushafTextCubit(repository: sl<MushafTextRepository>()),
   );
 
+  // Uthmani Reading feature
+  sl.registerLazySingleton<UthmaniLocalDataSource>(
+    () => UthmaniLocalDataSource(),
+  );
+  sl.registerLazySingleton<UthmaniRepository>(
+    () => UthmaniRepository(sl<UthmaniLocalDataSource>()),
+  );
+  sl.registerFactory<UthmaniCubit>(
+    () => UthmaniCubit(repository: sl<UthmaniRepository>()),
+  );
+
+  // Mosque Finder
+  sl.registerLazySingleton<MosqueRemoteDataSource>(
+    () => MosqueRemoteDataSource(),
+  );
+  sl.registerLazySingleton<MosqueRepository>(
+    () => MosqueRepository(sl<MosqueRemoteDataSource>()),
+  );
+  sl.registerFactory<MosqueCubit>(() => MosqueCubit(sl<MosqueRepository>()));
+
   // Settings profile repository (LOCAL for fully local app)
   sl.registerLazySingleton<ProfileSettingsRepository>(
     () => LocalProfileSettingsRepositoryImpl(sl<SharedPreferences>()),
@@ -342,7 +372,12 @@ Future<void> setupUserDependencies(String userId) async {
 
   // Home Repository (LOCAL)
   sl.registerLazySingleton<HomeRepository>(
-    () => LocalHomeRepository(userProgressDao, dailyProgressDao, challengesDao, userId),
+    () => LocalHomeRepository(
+      userProgressDao,
+      dailyProgressDao,
+      challengesDao,
+      userId,
+    ),
   );
 
   // Stats Repository (LOCAL)
