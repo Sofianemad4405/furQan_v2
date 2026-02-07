@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 
@@ -69,11 +70,39 @@ class DiscoverLocalDataSource {
     return _database!;
   }
 
+  Map<String, String> _localizationMap = {};
+
+  Future<void> _loadLocalization() async {
+    try {
+      final jsonString = await rootBundle.loadString(
+        'assets/data/topics_localization.json',
+      );
+      final Map<String, dynamic> jsonMap = json.decode(jsonString);
+      _localizationMap = jsonMap.map(
+        (key, value) => MapEntry(key, value.toString()),
+      );
+    } catch (e) {
+      log('❌ Failed to load topics localization: $e');
+    }
+  }
+
   Future<List<TopicModel>> getAllTopics() async {
     try {
+      if (_localizationMap.isEmpty) {
+        await _loadLocalization();
+      }
+
       final db = await _openDatabase();
       final results = await db.query('topics', orderBy: 'name ASC');
-      return results.map((map) => TopicModel.fromMap(map)).toList();
+      return results.map((map) {
+        final mutableMap = Map<String, dynamic>.from(map);
+        final name = mutableMap['name'] as String;
+        // If arabic_name is missing, try to get it from our map
+        if (mutableMap['arabic_name'] == null) {
+          mutableMap['arabic_name'] = _localizationMap[name];
+        }
+        return TopicModel.fromMap(mutableMap);
+      }).toList();
     } catch (e) {
       log('❌ Error getting all topics: $e');
       return [];
@@ -84,6 +113,10 @@ class DiscoverLocalDataSource {
     if (query.isEmpty) return getAllTopics();
 
     try {
+      if (_localizationMap.isEmpty) {
+        await _loadLocalization();
+      }
+
       final db = await _openDatabase();
       final results = await db.query(
         'topics',
@@ -91,7 +124,14 @@ class DiscoverLocalDataSource {
         whereArgs: ['%$query%', '%$query%'],
         orderBy: 'name ASC',
       );
-      return results.map((map) => TopicModel.fromMap(map)).toList();
+      return results.map((map) {
+        final mutableMap = Map<String, dynamic>.from(map);
+        final name = mutableMap['name'] as String;
+        if (mutableMap['arabic_name'] == null) {
+          mutableMap['arabic_name'] = _localizationMap[name];
+        }
+        return TopicModel.fromMap(mutableMap);
+      }).toList();
     } catch (e) {
       log('❌ Error searching topics: $e');
       return [];

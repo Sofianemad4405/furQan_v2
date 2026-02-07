@@ -20,6 +20,7 @@ import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart'
     as new_reading;
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:furqan/features/reading/domain/entities/surah_base_entity.dart';
+import 'package:furqan/features/reading/data/data_source/local/quran_db_data_source.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 Future<void> main() async {
@@ -34,6 +35,18 @@ Future<void> main() async {
   // Initialize main app services (DI)
   await init();
   await setupLocator();
+
+  // Initialize Quran Database (copy from assets if needed)
+  // This is non-blocking - DB will be ready when reading features are used
+  sl<QuranDbDataSource>()
+      .init()
+      .then((_) {
+        log('✅ Quran Database initialized successfully');
+      })
+      .catchError((e) {
+        log('❌ Quran Database initialization failed: $e');
+        return null;
+      });
 
   // Initialize animation and decorations notifiers with stored preference values
   sl<Prefs>().initAnimationsNotifier();

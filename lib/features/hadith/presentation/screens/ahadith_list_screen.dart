@@ -234,7 +234,10 @@ ${widget.hadith.textEn ?? ''}
     Clipboard.setData(ClipboardData(text: text));
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('ahadith_copied'.tr()),
+        content: Text(
+          'ahadith_copied'.tr(),
+          style: const TextStyle(color: Colors.white),
+        ),
         backgroundColor: AhadithTheme.primary,
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.all(16),

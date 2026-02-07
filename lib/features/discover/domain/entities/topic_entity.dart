@@ -22,7 +22,7 @@ class TopicEntity {
   });
 
   String get category {
-    if (isOntology && isThematic) return 'Ontology & Thematic';
+    if (isOntology && isThematic) return 'Ontology_Thematic';
     if (isOntology) return 'Ontology';
     if (isThematic) return 'Thematic';
     return 'General';

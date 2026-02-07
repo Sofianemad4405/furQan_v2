@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:easy_localization/easy_localization.dart';
+import 'package:furqan/features/reading/presentation/widgets/similarity_match_sheet.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -264,8 +265,16 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path)],
-          text:
-              'Page $currentPageNumber - ${state.currentSurah?.nameEnglish ?? 'Quran'} - FurQan App',
+          text: 'page_share_title'.tr(
+            namedArgs: {
+              'surah':
+                  (context.locale.languageCode == 'ar'
+                      ? state.currentSurah?.nameArabic
+                      : state.currentSurah?.nameEnglish) ??
+                  'Quran',
+              'page': currentPageNumber.toString(),
+            },
+          ),
           subject: 'Quran Page - FurQan App',
         ),
       );
@@ -526,14 +535,14 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
             ),
           IconButton(
             icon: Icon(
-              Icons.text_decrease,
+              Icons.remove_circle_outline_rounded,
               color: isDark ? Colors.white70 : Colors.black54,
             ),
             onPressed: () => context.read<MushafTextCubit>().decreaseFontSize(),
           ),
           IconButton(
             icon: Icon(
-              Icons.text_increase,
+              Icons.add_circle_outline_rounded,
               color: isDark ? Colors.white70 : Colors.black54,
             ),
             onPressed: () => context.read<MushafTextCubit>().increaseFontSize(),
@@ -745,7 +754,10 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
                     // Show completion feedback
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('reading_surah_completed'.tr()),
+                        content: Text(
+                          'reading_surah_completed'.tr(),
+                          style: const TextStyle(color: Colors.white),
+                        ),
                         backgroundColor: const Color(0xFF059669),
                         behavior: SnackBarBehavior.floating,
                         shape: RoundedRectangleBorder(
@@ -1385,121 +1397,156 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
   /// Show ayah actions bottom sheet with reordered options
   void _showAyahActionsSheet(MushafTextAyah ayah) {
     final isArabic = context.locale.languageCode == 'ar';
+    final state = context.read<MushafTextCubit>().state;
+    final surahName = isArabic
+        ? (state.currentSurah?.nameArabic ?? ayah.surahNameEnglish)
+        : ayah.surahNameEnglish;
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: widget.isDark ? const Color(0xFF1E1E1E) : Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      backgroundColor: Colors.transparent,
       builder: (sheetContext) {
-        return SafeArea(
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Header
-                  Text(
-                    '${ayah.surahNameEnglish} - ${isArabic ? 'آية' : 'Verse'} ${ayah.ayahNumber}',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: widget.isDark ? Colors.white : Colors.black,
+        return Container(
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          child: SafeArea(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 20,
+                  horizontal: 16,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Header
+                    Text(
+                      '$surahName - ${isArabic ? 'آية' : 'Verse'} ${ayah.ayahNumber}',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: widget.isDark ? Colors.white : Colors.black,
+                        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                      ),
+                      textAlign: TextAlign.center,
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 20),
-                  // Bookmark (moved before Translation)
-                  _buildActionButton(
-                    icon:
-                        widget.isAyahBookmarked(
-                          ayah.surahNumber,
-                          ayah.ayahNumber,
-                        )
-                        ? Icons.bookmark_rounded
-                        : Icons.bookmark_border_rounded,
-                    label:
-                        widget.isAyahBookmarked(
-                          ayah.surahNumber,
-                          ayah.ayahNumber,
-                        )
-                        ? 'mushaf_bookmarked'.tr()
-                        : 'mushaf_bookmark'.tr(),
-                    onTap: () {
-                      Navigator.pop(sheetContext);
-                      widget.onToggleBookmark(ayah);
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  // Listen
-                  _buildActionButton(
-                    icon: Icons.headphones_rounded,
-                    label: 'mushaf_listen'.tr(),
-                    onTap: () {
-                      Navigator.pop(sheetContext);
-                      _showReciterSelectionSheet(ayah, widget.isDark);
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  // Translation
-                  _buildActionButton(
-                    icon: Icons.translate_rounded,
-                    label: 'mushaf_translation'.tr(),
-                    onTap: () {
-                      Navigator.pop(sheetContext);
-                      _showTranslationSheet(ayah, widget.isDark);
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  // Tafsir
-                  _buildActionButton(
-                    icon: Icons.auto_stories_rounded,
-                    label: 'reading_tafsir'.tr(),
-                    onTap: () {
-                      Navigator.pop(sheetContext);
-                      _showTafsirSheet(ayah, widget.isDark);
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  // Share Ayah
-                  _buildActionButton(
-                    icon: Icons.share_rounded,
-                    label: 'mushaf_share'.tr(),
-                    onTap: () {
-                      Navigator.pop(sheetContext);
-                      _showShareSheet(ayah, widget.isDark);
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  // Copy
-                  _buildActionButton(
-                    icon: Icons.copy_rounded,
-                    label: 'mushaf_copy'.tr(),
-                    onTap: () {
-                      Clipboard.setData(ClipboardData(text: ayah.arabicText));
-                      Navigator.pop(sheetContext);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Copied to clipboard'),
-                          behavior: SnackBarBehavior.floating,
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  // Transliteration
-                  _buildActionButton(
-                    icon: Icons.abc_rounded,
-                    label: 'reading_transliteration'.tr(),
-                    onTap: () {
-                      Navigator.pop(sheetContext);
-                      _showTransliterationSheet(ayah, widget.isDark);
-                    },
-                  ),
-                ],
+                    const SizedBox(height: 20),
+                    // Bookmark (moved before Translation)
+                    _buildActionButton(
+                      icon:
+                          widget.isAyahBookmarked(
+                            ayah.surahNumber,
+                            ayah.ayahNumber,
+                          )
+                          ? Icons.bookmark_rounded
+                          : Icons.bookmark_border_rounded,
+                      label:
+                          widget.isAyahBookmarked(
+                            ayah.surahNumber,
+                            ayah.ayahNumber,
+                          )
+                          ? 'mushaf_bookmarked'.tr()
+                          : 'mushaf_bookmark'.tr(),
+                      onTap: () {
+                        Navigator.pop(sheetContext);
+                        widget.onToggleBookmark(ayah);
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    // Listen
+                    _buildActionButton(
+                      icon: Icons.headphones_rounded,
+                      label: 'mushaf_listen'.tr(),
+                      onTap: () {
+                        Navigator.pop(sheetContext);
+                        _showReciterSelectionSheet(ayah, widget.isDark);
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    // Translation
+                    _buildActionButton(
+                      icon: Icons.translate_rounded,
+                      label: 'mushaf_translation'.tr(),
+                      onTap: () {
+                        Navigator.pop(sheetContext);
+                        _showTranslationSheet(ayah, widget.isDark);
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    // Tafsir
+                    _buildActionButton(
+                      icon: Icons.auto_stories_rounded,
+                      label: 'reading_tafsir'.tr(),
+                      onTap: () {
+                        Navigator.pop(sheetContext);
+                        _showTafsirSheet(ayah, widget.isDark);
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    // Share Ayah
+                    _buildActionButton(
+                      icon: Icons.share_rounded,
+                      label: 'mushaf_share'.tr(),
+                      onTap: () {
+                        Navigator.pop(sheetContext);
+                        _showShareSheet(ayah, widget.isDark);
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    // Copy
+                    _buildActionButton(
+                      icon: Icons.copy_rounded,
+                      label: 'mushaf_copy'.tr(),
+                      onTap: () {
+                        Clipboard.setData(ClipboardData(text: ayah.arabicText));
+                        Navigator.pop(sheetContext);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'mushaf_copied_clipboard'.tr(),
+                              style: const TextStyle(color: Colors.white),
+                            ),
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    // Find Similarities
+                    _buildActionButton(
+                      icon: Icons.manage_search_rounded,
+                      label: 'mushaf_find_similarities'.tr(),
+                      onTap: () {
+                        Navigator.pop(sheetContext);
+                        showModalBottomSheet(
+                          context: context,
+                          backgroundColor: Colors.transparent,
+                          isScrollControlled: true,
+                          builder: (context) => SizedBox(
+                            height: MediaQuery.of(context).size.height * 0.7,
+                            child: SimilarityMatchSheet(
+                              ayah: ayah,
+                              isDark: widget.isDark,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    // Transliteration
+                    _buildActionButton(
+                      icon: Icons.abc_rounded,
+                      label: 'reading_transliteration'.tr(),
+                      onTap: () {
+                        Navigator.pop(sheetContext);
+                        _showTransliterationSheet(ayah, widget.isDark);
+                      },
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -2023,7 +2070,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
 
   /// Show reciter selection sheet and play ayah audio
   void _showReciterSelectionSheet(MushafTextAyah ayah, bool isDark) {
-    final reciters = RecitationLocalDataSource.availableReciters;
+    const reciters = RecitationLocalDataSource.availableReciters;
     final isArabic = context.locale.languageCode == 'ar';
 
     showModalBottomSheet(

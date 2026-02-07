@@ -5,6 +5,7 @@ import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/features/search/presentation/cubit/search_cubit.dart';
 import 'package:furqan/features/search/presentation/screens/search_screen.dart';
+import 'package:furqan/features/discover/presentation/screens/discover_screen.dart';
 
 class SearchLandingScreen extends StatelessWidget {
   const SearchLandingScreen({super.key});
@@ -111,12 +112,7 @@ class SearchLandingScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _buildTitle(
-                    isDark,
-                    isArabic,
-                    responsive,
-                    TextAlign.center,
-                  ),
+                  _buildTitle(isDark, isArabic, responsive, TextAlign.center),
                   const SizedBox(height: 12),
                   _buildSubtitle(
                     isDark,
@@ -135,11 +131,7 @@ class SearchLandingScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHeroIcon(
-    bool isDark,
-    double containerSize,
-    double iconSize,
-  ) {
+  Widget _buildHeroIcon(bool isDark, double containerSize, double iconSize) {
     return Container(
       width: containerSize,
       height: containerSize,
@@ -228,16 +220,7 @@ class SearchLandingScreen extends StatelessWidget {
     return SizedBox(
       height: 48,
       child: ElevatedButton(
-        onPressed: () {
-          Navigator.of(context, rootNavigator: true).push(
-            MaterialPageRoute(
-              builder: (context) => BlocProvider(
-                create: (_) => sl<SearchCubit>(),
-                child: const SearchScreen(),
-              ),
-            ),
-          );
-        },
+        onPressed: () => _showSearchModeSelection(context, isArabic),
         style: ElevatedButton.styleFrom(
           backgroundColor: const Color(0xFF059669),
           foregroundColor: Colors.white,
@@ -256,6 +239,143 @@ class SearchLandingScreen extends StatelessWidget {
             fontWeight: FontWeight.bold,
             fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
           ),
+        ),
+      ),
+    );
+  }
+
+  void _showSearchModeSelection(BuildContext context, bool isArabic) {
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 400),
+          decoration: BoxDecoration(
+            color: Theme.of(context).brightness == Brightness.dark
+                ? const Color(0xFF1E293B)
+                : Colors.white,
+            borderRadius: BorderRadius.circular(24),
+          ),
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'select_browse_mode'.tr(),
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                ),
+              ),
+              const SizedBox(height: 24),
+              _buildModeOption(
+                context: context,
+                icon: Icons.search_rounded,
+                title: 'search_mode_title'.tr(),
+                subtitle: 'search_mode_subtitle'.tr(),
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.of(context, rootNavigator: true).push(
+                    MaterialPageRoute(
+                      builder: (context) => BlocProvider(
+                        create: (_) => sl<SearchCubit>(),
+                        child: const SearchScreen(),
+                      ),
+                    ),
+                  );
+                },
+                isArabic: isArabic,
+              ),
+              const SizedBox(height: 16),
+              _buildModeOption(
+                context: context,
+                icon: Icons.topic_rounded,
+                title: 'topics_mode_title'.tr(),
+                subtitle: 'topics_mode_subtitle'.tr(),
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.of(context, rootNavigator: true).push(
+                    MaterialPageRoute(
+                      builder: (context) => const DiscoverScreen(),
+                    ),
+                  );
+                },
+                isArabic: isArabic,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildModeOption({
+    required BuildContext context,
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+    required bool isArabic,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          border: Border.all(
+            color: isDark ? Colors.white12 : Colors.grey.withValues(alpha: 0.2),
+          ),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFF059669).withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, color: const Color(0xFF059669), size: 24),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: isDark ? Colors.white60 : Colors.grey[600],
+                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              isArabic
+                  ? Icons.arrow_back_ios_new_rounded
+                  : Icons.arrow_forward_ios_rounded,
+              size: 16,
+              color: isDark ? Colors.white30 : Colors.grey[400],
+            ),
+          ],
         ),
       ),
     );

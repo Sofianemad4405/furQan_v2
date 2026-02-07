@@ -410,7 +410,8 @@ class _SearchScreenState extends State<SearchScreen> {
         }
         // For SearchLoadingMore, rebuild if results change
         if (previous is SearchLoadingMore && current is SearchLoadingMore) {
-          return previous.currentResults.length != current.currentResults.length;
+          return previous.currentResults.length !=
+              current.currentResults.length;
         }
         return true;
       },
@@ -440,7 +441,12 @@ class _SearchScreenState extends State<SearchScreen> {
             isLandscape,
           );
         } else if (state is SearchNotSupported) {
-          return _buildNotSupportedState(isDark, isArabic, responsive, isLandscape);
+          return _buildNotSupportedState(
+            isDark,
+            isArabic,
+            responsive,
+            isLandscape,
+          );
         } else if (state is SearchError) {
           return _buildErrorState(
             isDark,
@@ -503,11 +509,11 @@ class _SearchScreenState extends State<SearchScreen> {
       itemCount: results.length + (isLoadingMore ? 1 : 0),
       itemBuilder: (context, index) {
         if (index == results.length) {
-          return Padding(
-            padding: const EdgeInsets.all(16.0),
+          return const Padding(
+            padding: EdgeInsets.all(16.0),
             child: Center(
               child: CircularProgressIndicator(
-                color: const Color(0xFF10B981),
+                color: Color(0xFF10B981),
                 strokeWidth: 2,
               ),
             ),
@@ -538,7 +544,7 @@ class _SearchScreenState extends State<SearchScreen> {
             // The local verses array has verse_0 (Bismillah) at index 0,
             // verse_1 at index 1, etc. API's numberInSurah is 1-indexed
             // (no Bismillah), so numberInSurah directly maps to array index.
-            initialAyahIndex: ayah.numberInSurah,
+            initialAyahIndex: ayah.numberInSurah - 1,
           ),
         ),
       );

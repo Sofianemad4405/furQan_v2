@@ -443,7 +443,9 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                 create: (_) => sl<MushafTextCubit>(),
                 child: MushafTextViewScreen(
                   initialSurahNumber: widget.surahNumber,
-                  initialAyahNumber: widget.initialAyahIndex,
+                  initialAyahNumber: widget.initialAyahIndex != null
+                      ? widget.initialAyahIndex! + 1
+                      : null,
                 ),
               ),
             ),

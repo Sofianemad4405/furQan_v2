@@ -2244,28 +2244,73 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   }
 
   Widget _buildMosqueFinderButton(bool isDark, Responsive responsive) {
-    return SizedBox(
-      width: double.infinity,
-      child: ElevatedButton.icon(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => const NearestMosqueScreen(),
-            ),
-          );
-        },
-        icon: const Icon(Icons.mosque),
-        label: const Text('Find Nearest Mosque'),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-          foregroundColor: const Color(0xFF059669),
-          elevation: 2,
-          padding: EdgeInsets.symmetric(vertical: responsive.sp(16)),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(responsive.radius(16)),
-            side: BorderSide(
-              color: const Color(0xFF059669).withValues(alpha: 0.2),
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: responsive.sp(16)),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+        borderRadius: BorderRadius.circular(responsive.radius(16)),
+        border: Border.all(
+          color: isDark ? Colors.white10 : Colors.grey.withValues(alpha: 0.1),
+        ),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(responsive.radius(16)),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const NearestMosqueScreen(),
+              ),
+            );
+          },
+          child: Padding(
+            padding: EdgeInsets.all(responsive.sp(16)),
+            child: Row(
+              children: [
+                Container(
+                  padding: EdgeInsets.all(responsive.sp(10)),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF10B981).withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.mosque_rounded,
+                    color: const Color(0xFF10B981),
+                    size: responsive.sp(24),
+                  ),
+                ),
+                SizedBox(width: responsive.sp(16)),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'mosque_finder_title'.tr(),
+                        style: TextStyle(
+                          fontSize: responsive.fontSize(16),
+                          fontWeight: FontWeight.bold,
+                          color: isDark ? Colors.white : Colors.black87,
+                        ),
+                      ),
+                      SizedBox(height: responsive.sp(4)),
+                      Text(
+                        'find_nearest_mosque'.tr(),
+                        style: TextStyle(
+                          fontSize: responsive.fontSize(12),
+                          color: isDark ? Colors.white60 : Colors.black54,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  color: isDark ? Colors.white30 : Colors.black26,
+                  size: responsive.sp(16),
+                ),
+              ],
             ),
           ),
         ),

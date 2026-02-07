@@ -1,5 +1,9 @@
 import 'dart:developer';
 import 'package:furqan/features/reading/data/data_source/data/local_tafsir_data_source.dart';
+import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source.dart';
+import 'package:furqan/features/reading/data/models/surah_model.dart'
+    as local_model;
+import 'package:furqan/features/reading/data/models/surah_meta_model.dart';
 import 'package:furqan/core/entities/tafsir_entity.dart';
 import 'package:furqan/core/models/external_models/audio_model.dart';
 import 'package:furqan/core/models/external_models/surah_base.dart';
@@ -27,11 +31,13 @@ class ReadingDataSourceImpl implements ReadingDataSource {
   final ApiService _api;
   final LocalTafsirDataSource _localTafsirDataSource;
   final TransliterationLocalDataSource _transliterationLocalDataSource;
+  final ReadingLocalDataSource _readingLocalDataSource;
 
   ReadingDataSourceImpl(
     this._api,
     this._localTafsirDataSource,
     this._transliterationLocalDataSource,
+    this._readingLocalDataSource,
   );
   @override
   Future<List<SurahBase>> getSurahs() async {
@@ -46,9 +52,34 @@ class ReadingDataSourceImpl implements ReadingDataSource {
   @override
   Future<SurahModel> getSurahWithAudioAndTranslation(int surahNo) async {
     try {
-      final response = await _api.getSurahWithAudioAndTranslation(surahNo);
-      return response;
+      final local_model.SurahModel localSurah = await _readingLocalDataSource
+          .getSurah(surahNo.toString());
+
+      final metaList = await _readingLocalDataSource.getAllSurahMeta();
+      final meta = metaList.firstWhere(
+        (m) => int.tryParse(m.index) == surahNo,
+        orElse: () => metaList.first,
+      );
+
+      return SurahModel(
+        surahNo: surahNo,
+        surahName: localSurah.name,
+        surahNameArabic: meta.titleAr,
+        surahNameArabicLong: meta.titleAr,
+        surahNameTranslation: meta.titleEn,
+        revelationPlace: meta.place,
+        totalAyah: localSurah.count,
+        audio: {},
+        english: localSurah.verses.map((v) => v.translation).toList(),
+        arabic1: localSurah.verses.map((v) => v.text).toList(),
+        arabic2: [],
+        bengali: [],
+        urdu: [],
+        turkish: [],
+        uzbek: [],
+      );
     } catch (e) {
+      log('❌ ReadingDataSource: Error getting local surah: $e');
       throw Exception(e.toString());
     }
   }

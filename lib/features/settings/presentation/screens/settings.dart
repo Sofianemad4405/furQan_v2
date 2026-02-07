@@ -19,6 +19,7 @@ import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_
 import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_state.dart';
 import 'package:furqan/features/settings/presentation/screens/edit_profile_view.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
+import 'package:furqan/features/settings/presentation/widgets/dialogs/rate_dialog.dart';
 import 'package:furqan/features/settings/presentation/widgets/downloaded_ayah_card.dart';
 import 'package:furqan/features/settings/presentation/widgets/downloaded_surah_card.dart';
 import 'package:furqan/features/settings/presentation/widgets/islamic_ayah_card.dart';
@@ -33,12 +34,12 @@ import 'package:furqan/features/settings/presentation/widgets/switch_row.dart';
 import 'package:furqan/features/settings/presentation/widgets/settings_divider.dart';
 import 'package:furqan/features/settings/presentation/widgets/quick_action_btn.dart';
 import 'package:furqan/features/settings/presentation/widgets/dialogs/feedback_dialog.dart';
-import 'package:furqan/features/settings/presentation/widgets/dialogs/rate_dialog.dart';
+
 // Commented out: About FurQan dialog import
 // import 'package:furqan/core/dumb/settings/presentation/widgets/dialogs/about_dialog.dart'
 //     as settings_dialogs;
 import 'package:furqan/features/settings/presentation/widgets/dialogs/privacy_dialog.dart';
-import 'package:furqan/features/settings/presentation/widgets/dialogs/delete_account_dialog.dart';
+
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
@@ -63,6 +64,25 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   // Navigation State
   String _activeTab = 'general'; // 'general', 'bookmarks', or 'downloaded'
+  late PageController _pageController;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController();
+    GlobalAudioManager().registerPlayer(_audioPlayer, 'settings_player');
+    _getUserData();
+    _loadBookmarkedAyahs();
+    _loadDownloadedVerses();
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    GlobalAudioManager().unregisterPlayer('settings_player');
+    _audioPlayer.dispose();
+    super.dispose();
+  }
 
   String? userName;
   String? userPhoto;
@@ -726,22 +746,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   @override
-  void initState() {
-    super.initState();
-    GlobalAudioManager().registerPlayer(_audioPlayer, 'settings_player');
-    _getUserData();
-    _loadBookmarkedAyahs();
-    _loadDownloadedVerses();
-  }
-
-  @override
-  void dispose() {
-    GlobalAudioManager().unregisterPlayer('settings_player');
-    _audioPlayer.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final responsive = Responsive(context);
     // Determine colors based on theme passed from parent
@@ -762,34 +766,68 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Scaffold(
       extendBody: true,
       backgroundColor: Colors.transparent,
-      body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: responsive.sp(24)),
-        child: _activeTab == 'general'
-            ? _buildGeneralTab(
-                isDark,
-                textColor,
-                subTextColor,
-                cardColor,
-                borderColor,
-                isArabic,
-              )
-            : _activeTab == 'bookmarks'
-            ? _buildBookmarksTab(
-                isDark,
-                textColor,
-                subTextColor,
-                cardColor,
-                borderColor,
-                isArabic,
-              )
-            : _buildDownloadedTab(
-                isDark,
-                textColor,
-                subTextColor,
-                cardColor,
-                borderColor,
-                isArabic,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: responsive.sp(24)),
+              child: _buildHeader(isDark, textColor, isArabic, responsive),
+            ),
+            Expanded(
+              child: PageView(
+                controller: _pageController,
+                onPageChanged: (index) {
+                  setState(() {
+                    if (index == 0) _activeTab = 'general';
+                    if (index == 1) _activeTab = 'bookmarks';
+                    if (index == 2) _activeTab = 'downloaded';
+                  });
+                },
+                children: [
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: responsive.sp(24),
+                    ),
+                    child: _buildGeneralContent(
+                      isDark,
+                      textColor,
+                      subTextColor,
+                      cardColor,
+                      borderColor,
+                      isArabic,
+                    ),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: responsive.sp(24),
+                    ),
+                    child: _buildBookmarksContent(
+                      isDark,
+                      textColor,
+                      subTextColor,
+                      cardColor,
+                      borderColor,
+                      isArabic,
+                    ),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: responsive.sp(24),
+                    ),
+                    child: _buildDownloadedContent(
+                      isDark,
+                      textColor,
+                      subTextColor,
+                      cardColor,
+                      borderColor,
+                      isArabic,
+                    ),
+                  ),
+                ],
               ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -836,21 +874,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 label: 'settings_tabs_general'.tr(),
                 isActive: _activeTab == 'general',
                 isDark: isDark,
-                onTap: () => setState(() => _activeTab = 'general'),
+                onTap: () {
+                  _pageController.animateToPage(
+                    0,
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeInOut,
+                  );
+                },
                 isCompact: isLandscape,
               ),
               TabButton(
                 label: 'settings_tabs_bookmarks'.tr(),
                 isActive: _activeTab == 'bookmarks',
                 isDark: isDark,
-                onTap: () => setState(() => _activeTab = 'bookmarks'),
+                onTap: () {
+                  _pageController.animateToPage(
+                    1,
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeInOut,
+                  );
+                },
                 isCompact: isLandscape,
               ),
               TabButton(
                 label: 'settings_tabs_downloaded'.tr(),
                 isActive: _activeTab == 'downloaded',
                 isDark: isDark,
-                onTap: () => setState(() => _activeTab = 'downloaded'),
+                onTap: () {
+                  _pageController.animateToPage(
+                    2,
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeInOut,
+                  );
+                },
                 isCompact: isLandscape,
               ),
             ],
@@ -863,7 +919,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   // --- TABS CONTENT ---
 
-  Widget _buildGeneralTab(
+  Widget _buildGeneralContent(
     bool isDark,
     Color textColor,
     Color subTextColor,
@@ -877,12 +933,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return RefreshIndicator(
       onRefresh: _refreshData,
       child: SingleChildScrollView(
+        key: const PageStorageKey('general_tab'),
+        physics: const AlwaysScrollableScrollPhysics(),
         child: Column(
           key: const ValueKey('general'),
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header with title and tabs
-            _buildHeader(isDark, textColor, isArabic, responsive),
+            // Profile Card with User Progress
 
             // Profile Card with User Progress
             BlocBuilder<UserProgressCubit, UserProgressState>(
@@ -1161,7 +1218,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   label: 'settings_quick_actions_bookmarked_ayahs'.tr(),
                   icon: Icons.bookmark_rounded,
                   gradient: const [Color(0xFF059669), Color(0xFF10B981)],
-                  onTap: () => setState(() => _activeTab = 'bookmarks'),
+                  onTap: () {
+                    _pageController.animateToPage(
+                      1,
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeInOut,
+                    );
+                  },
                 ),
                 QuickActionBtn(
                   label: 'settings_quick_actions_feedback'.tr(),
@@ -1173,7 +1236,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   label: 'settings_quick_actions_rate_app'.tr(),
                   icon: Icons.star_rounded,
                   gradient: const [Colors.amber, Colors.orange],
-                  onTap: () {},
+                  onTap: () => showRateDialog(context, isDark),
                 ),
                 QuickActionBtn(
                   label: 'settings_quick_actions_privacy'.tr(),
@@ -1368,7 +1431,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _buildBookmarksTab(
+  Widget _buildBookmarksContent(
     bool isDark,
     Color textColor,
     Color subTextColor,
@@ -1383,7 +1446,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildHeader(isDark, textColor, isArabic, responsive),
             Center(
               child: Padding(
                 padding: EdgeInsets.only(top: responsive.sp(60)),
@@ -1422,7 +1484,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildHeader(isDark, textColor, isArabic, responsive),
               Center(
                 child: Padding(
                   padding: EdgeInsets.only(top: responsive.sp(60)),
@@ -1501,12 +1562,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return RefreshIndicator(
       onRefresh: _refreshData,
       child: CustomScrollView(
+        key: const PageStorageKey('bookmarks_tab'),
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
-          // Header
-          SliverToBoxAdapter(
-            child: _buildHeader(isDark, textColor, isArabic, responsive),
-          ),
+          // Padding top
+          SliverToBoxAdapter(child: SizedBox(height: responsive.sp(12))),
           // Remove All button
           SliverToBoxAdapter(
             child: Padding(
@@ -1559,7 +1619,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         builder: (context) => ModeSelectionScreen(
                           surahNumber: surahIndex,
                           surahName: ayah.surahName,
-                          initialAyahIndex: ayah.verseNumber, // Direct mapping
+                          initialAyahIndex:
+                              ayah.verseNumber - 1, // Fix: Use 0-based index
                         ),
                       ),
                     );
@@ -1573,7 +1634,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _buildDownloadedTab(
+  Widget _buildDownloadedContent(
     bool isDark,
     Color textColor,
     Color subTextColor,
@@ -1582,12 +1643,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     bool isArabic,
   ) {
     final responsive = Responsive(context);
+
     if (_isLoadingDownloaded) {
       return SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildHeader(isDark, textColor, isArabic, responsive),
             Center(
               child: Padding(
                 padding: EdgeInsets.only(top: responsive.sp(60)),
@@ -1625,7 +1686,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildHeader(isDark, textColor, isArabic, responsive),
               Center(
                 child: Padding(
                   padding: EdgeInsets.only(top: responsive.sp(60)),
@@ -1679,12 +1739,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return RefreshIndicator(
       onRefresh: _refreshData,
       child: CustomScrollView(
+        key: const PageStorageKey('downloaded_tab'),
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
-          // Header
-          SliverToBoxAdapter(
-            child: _buildHeader(isDark, textColor, isArabic, responsive),
-          ),
+          // Padding top
+          SliverToBoxAdapter(child: SizedBox(height: responsive.sp(12))),
 
           // Downloaded Surahs Section
           if (_downloadedSurahs.isNotEmpty) ...[

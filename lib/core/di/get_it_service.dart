@@ -109,6 +109,10 @@ import 'package:furqan/features/discover/data/data_sources/discover_local_data_s
 import 'package:furqan/features/discover/data/repositories/topic_repository_impl.dart';
 import 'package:furqan/features/discover/domain/repositories/topic_repository.dart';
 import 'package:furqan/features/discover/presentation/cubit/discover_cubit.dart';
+import 'package:furqan/features/reading/data/data_source/local/matching_ayah_data_source.dart';
+import 'package:furqan/features/reading/data/data_source/local/quran_db_data_source.dart';
+import 'package:furqan/features/reading/domain/repo/matching_repo.dart';
+import 'package:furqan/features/reading/data/repos/matching_repo_impl.dart';
 
 final sl = GetIt.instance;
 
@@ -170,6 +174,7 @@ Future<void> init() async {
       sl<ApiService>(),
       sl<LocalTafsirDataSource>(),
       sl<TransliterationLocalDataSource>(),
+      sl<ReadingLocalDataSource>(),
     ),
   );
   sl.registerLazySingleton<PrayerTimesDataAbstract>(
@@ -193,8 +198,13 @@ Future<void> init() async {
     () => TopicRepositoryImpl(sl<DiscoverLocalDataSource>()),
   );
   sl.registerLazySingleton<Box<bool>>(() => sl<Box<bool>>());
+
+  // Quran Database Data Source (main Quran text from SQLite)
+  sl.registerLazySingleton<QuranDbDataSource>(() => QuranDbDataSource());
+
+  // Reading Local Data Source (uses QuranDbDataSource)
   sl.registerLazySingleton<ReadingLocalDataSource>(
-    () => ReadingLocalDataSourceImpl(),
+    () => ReadingLocalDataSourceImpl(quranDb: sl<QuranDbDataSource>()),
   );
 
   // Recitation Local Data Source (offline verse audio URLs from SQLite)
@@ -247,8 +257,18 @@ Future<void> init() async {
     () => ToggleVerseLikeUseCase(sl<LikedAyahsDataSource>()),
   );
 
+  // Matching Ayah Feature
+  sl.registerLazySingleton<MatchingAyahLocalDataSource>(
+    () => MatchingAyahLocalDataSource(),
+  );
+  sl.registerLazySingleton<MatchingRepository>(
+    () => MatchingRepositoryImpl(sl<MatchingAyahLocalDataSource>()),
+  );
+
   // Mushaf Text View feature
-  sl.registerLazySingleton<MushafTextRepository>(() => MushafTextRepository());
+  sl.registerLazySingleton<MushafTextRepository>(
+    () => MushafTextRepository(quranDb: sl<QuranDbDataSource>()),
+  );
   sl.registerFactory<MushafTextCubit>(
     () => MushafTextCubit(repository: sl<MushafTextRepository>()),
   );

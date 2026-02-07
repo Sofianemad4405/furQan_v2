@@ -23,27 +23,121 @@ class DownloadedSurahCard extends StatefulWidget {
 }
 
 class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
-
   static const _arabicNames = [
-    'الفاتحة', 'البقرة', 'آل عمران', 'النساء', 'المائدة', 'الأنعام',
-    'الأعراف', 'الأنفال', 'التوبة', 'يونس', 'هود', 'يوسف',
-    'الرعد', 'إبراهيم', 'الحجر', 'النحل', 'الإسراء', 'الكهف',
-    'مريم', 'طه', 'الأنبياء', 'الحج', 'المؤمنون', 'النور',
-    'الفرقان', 'الشعراء', 'النمل', 'القصص', 'العنكبوت', 'الروم',
-    'لقمان', 'السجدة', 'الأحزاب', 'سبإ', 'فاطر', 'يس',
-    'الصافات', 'ص', 'الزمر', 'غافر', 'فصلت', 'الشورى',
-    'الزخرف', 'الدخان', 'الجاثية', 'الأحقاف', 'محمد', 'الفتح',
-    'الحجرات', 'ق', 'الذاريات', 'الطور', 'النجم', 'القمر',
-    'الرحمن', 'الواقعة', 'الحديد', 'المجادلة', 'الحشر', 'الممتحنة',
-    'الصف', 'الجمعة', 'المنافقون', 'التغابن', 'الطلاق', 'التحريم',
-    'الملك', 'القلم', 'الحاقة', 'المعارج', 'نوح', 'الجن',
-    'المزمل', 'المدثر', 'القيامة', 'الإنسان', 'المرسلات', 'النبأ',
-    'النازعات', 'عبس', 'التكوير', 'الانفطار', 'المطففين', 'الانشقاق',
-    'البروج', 'الطارق', 'الأعلى', 'الغاشية', 'الفجر', 'البلد',
-    'الشمس', 'الليل', 'الضحى', 'الشرح', 'التين', 'العلق',
-    'القدر', 'البينة', 'الزلزلة', 'العاديات', 'القارعة', 'التكاثر',
-    'العصر', 'الهمزة', 'الفيل', 'قريش', 'الماعون', 'الكوثر',
-    'الكافرون', 'النصر', 'المسد', 'الإخلاص', 'الفلق', 'الناس',
+    'الفاتحة',
+    'البقرة',
+    'آل عمران',
+    'النساء',
+    'المائدة',
+    'الأنعام',
+    'الأعراف',
+    'الأنفال',
+    'التوبة',
+    'يونس',
+    'هود',
+    'يوسف',
+    'الرعد',
+    'إبراهيم',
+    'الحجر',
+    'النحل',
+    'الإسراء',
+    'الكهف',
+    'مريم',
+    'طه',
+    'الأنبياء',
+    'الحج',
+    'المؤمنون',
+    'النور',
+    'الفرقان',
+    'الشعراء',
+    'النمل',
+    'القصص',
+    'العنكبوت',
+    'الروم',
+    'لقمان',
+    'السجدة',
+    'الأحزاب',
+    'سبإ',
+    'فاطر',
+    'يس',
+    'الصافات',
+    'ص',
+    'الزمر',
+    'غافر',
+    'فصلت',
+    'الشورى',
+    'الزخرف',
+    'الدخان',
+    'الجاثية',
+    'الأحقاف',
+    'محمد',
+    'الفتح',
+    'الحجرات',
+    'ق',
+    'الذاريات',
+    'الطور',
+    'النجم',
+    'القمر',
+    'الرحمن',
+    'الواقعة',
+    'الحديد',
+    'المجادلة',
+    'الحشر',
+    'الممتحنة',
+    'الصف',
+    'الجمعة',
+    'المنافقون',
+    'التغابن',
+    'الطلاق',
+    'التحريم',
+    'الملك',
+    'القلم',
+    'الحاقة',
+    'المعارج',
+    'نوح',
+    'الجن',
+    'المزمل',
+    'المدثر',
+    'القيامة',
+    'الإنسان',
+    'المرسلات',
+    'النبأ',
+    'النازعات',
+    'عبس',
+    'التكوير',
+    'الانفطار',
+    'المطففين',
+    'الانشقاق',
+    'البروج',
+    'الطارق',
+    'الأعلى',
+    'الغاشية',
+    'الفجر',
+    'البلد',
+    'الشمس',
+    'الليل',
+    'الضحى',
+    'الشرح',
+    'التين',
+    'العلق',
+    'القدر',
+    'البينة',
+    'الزلزلة',
+    'العاديات',
+    'القارعة',
+    'التكاثر',
+    'العصر',
+    'الهمزة',
+    'الفيل',
+    'قريش',
+    'الماعون',
+    'الكوثر',
+    'الكافرون',
+    'النصر',
+    'المسد',
+    'الإخلاص',
+    'الفلق',
+    'الناس',
   ];
 
   String _getSurahNameArabic(int surahNumber) {
@@ -59,7 +153,8 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
       if (file.existsSync()) {
         final bytes = file.lengthSync();
         if (bytes < 1024) return '$bytes B';
-        if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
+        if (bytes < 1024 * 1024)
+          return '${(bytes / 1024).toStringAsFixed(1)} KB';
         return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
       }
     } catch (_) {}
@@ -69,11 +164,12 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
   void _togglePlayback() {
     final audioCubit = context.read<AudioCubit>();
     final currentState = audioCubit.state;
-    
+
     // Check if this surah is currently playing
-    final isThisSurahPlaying = currentState.currentSurahNumber == widget.surah.surahNumber && 
-                               currentState.audioType == AudioType.quran;
-    
+    final isThisSurahPlaying =
+        currentState.currentSurahNumber == widget.surah.surahNumber &&
+        currentState.audioType == AudioType.quran;
+
     if (isThisSurahPlaying && currentState.isPlaying) {
       // Pause if already playing
       audioCubit.pause();
@@ -94,17 +190,6 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
     }
   }
 
-  void _stopPlayback() {
-    final audioCubit = context.read<AudioCubit>();
-    final currentState = audioCubit.state;
-    
-    // Only stop if this surah is playing
-    if (currentState.currentSurahNumber == widget.surah.surahNumber && 
-        currentState.audioType == AudioType.quran) {
-      audioCubit.stop();
-    }
-  }
-
   String _formatDuration(Duration d) {
     final minutes = d.inMinutes;
     final seconds = d.inSeconds % 60;
@@ -120,180 +205,210 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
     return BlocBuilder<AudioCubit, AudioState>(
       builder: (context, audioState) {
         // Check if this surah is currently playing
-        final isThisSurahPlaying = audioState.currentSurahNumber == widget.surah.surahNumber && 
-                                   audioState.audioType == AudioType.quran;
+        final isThisSurahPlaying =
+            audioState.currentSurahNumber == widget.surah.surahNumber &&
+            audioState.audioType == AudioType.quran;
         final isPlaying = isThisSurahPlaying && audioState.isPlaying;
         final isLoading = isThisSurahPlaying && audioState.isLoading;
-        final position = isThisSurahPlaying ? audioState.position : Duration.zero;
-        final duration = isThisSurahPlaying ? (audioState.duration ?? Duration.zero) : Duration.zero;
-        final progress = duration.inMilliseconds > 0 
-            ? position.inMilliseconds / duration.inMilliseconds 
+        final position = isThisSurahPlaying
+            ? audioState.position
+            : Duration.zero;
+        final duration = isThisSurahPlaying
+            ? (audioState.duration ?? Duration.zero)
+            : Duration.zero;
+        final progress = duration.inMilliseconds > 0
+            ? position.inMilliseconds / duration.inMilliseconds
             : 0.0;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: widget.isDark
-            ? const Color(0xFF1E293B).withValues(alpha: 0.6)
-            : Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: widget.isDark
-              ? Colors.white.withValues(alpha: 0.06)
-              : Colors.black.withValues(alpha: 0.04),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: widget.isDark ? 0.2 : 0.06),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                _buildSurahNumberBadge(context),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'سورة $surahNameArabic',
-                        style: TextStyle(
-                          fontFamily: 'Amiri',
-                          fontSize: 17,
-                          fontWeight: FontWeight.w600,
-                          color: widget.isDark ? Colors.white : const Color(0xFF1E293B),
-                          height: 1.3,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF10B981).withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: const Icon(
-                              Icons.mic_rounded,
-                              size: 12,
-                              color: Color(0xFF10B981),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              widget.surah.reciterName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                                color: widget.isDark ? Colors.white70 : Colors.black54,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          _buildStatusBadge(
-                            icon: Icons.cloud_done_rounded,
-                            label: isArabic ? 'محمّل' : 'Offline',
-                            color: const Color(0xFF10B981),
-                          ),
-                          if (fileSize.isNotEmpty) ...[
-                            const SizedBox(width: 8),
-                            _buildStatusBadge(
-                              icon: Icons.storage_rounded,
-                              label: fileSize,
-                              color: widget.isDark ? Colors.blueGrey : Colors.blueGrey.shade600,
-                            ),
-                          ],
-                        ],
-                      ),
-                    ],
-                  ),
+        return Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          decoration: BoxDecoration(
+            color: widget.isDark
+                ? const Color(0xFF1E293B).withValues(alpha: 0.6)
+                : Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: widget.isDark
+                  ? Colors.white.withValues(alpha: 0.06)
+                  : Colors.black.withValues(alpha: 0.04),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(
+                  alpha: widget.isDark ? 0.2 : 0.06,
                 ),
-                const SizedBox(width: 12),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
                   children: [
-                    _buildPlayButton(isPlaying, isLoading),
-                    const SizedBox(height: 8),
-                    _buildDeleteButton(),
+                    _buildSurahNumberBadge(context),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'سورة $surahNameArabic',
+                            style: TextStyle(
+                              fontFamily: 'Amiri',
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
+                              color: widget.isDark
+                                  ? Colors.white
+                                  : const Color(0xFF1E293B),
+                              height: 1.3,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(4),
+                                decoration: BoxDecoration(
+                                  color: const Color(
+                                    0xFF10B981,
+                                  ).withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: const Icon(
+                                  Icons.mic_rounded,
+                                  size: 12,
+                                  color: Color(0xFF10B981),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  widget.surah.reciterName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                    color: widget.isDark
+                                        ? Colors.white70
+                                        : Colors.black54,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              _buildStatusBadge(
+                                icon: Icons.cloud_done_rounded,
+                                label: isArabic ? 'محمّل' : 'Offline',
+                                color: const Color(0xFF10B981),
+                              ),
+                              if (fileSize.isNotEmpty) ...[
+                                const SizedBox(width: 8),
+                                _buildStatusBadge(
+                                  icon: Icons.storage_rounded,
+                                  label: fileSize,
+                                  color: widget.isDark
+                                      ? Colors.blueGrey
+                                      : Colors.blueGrey.shade600,
+                                ),
+                              ],
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _buildPlayButton(isPlaying, isLoading),
+                        const SizedBox(height: 8),
+                        _buildDeleteButton(),
+                      ],
+                    ),
                   ],
                 ),
-              ],
-            ),
-          ),
-          if (isThisSurahPlaying)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: Column(
-                children: [
-                  SliderTheme(
-                    data: SliderThemeData(
-                      trackHeight: 4,
-                      thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-                      overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
-                      activeTrackColor: const Color(0xFF10B981),
-                      inactiveTrackColor: widget.isDark 
-                          ? Colors.white.withValues(alpha: 0.1) 
-                          : Colors.black.withValues(alpha: 0.08),
-                      thumbColor: const Color(0xFF10B981),
-                      overlayColor: const Color(0xFF10B981).withValues(alpha: 0.2),
-                    ),
-                    child: Slider(
-                      value: progress.clamp(0.0, 1.0),
-                      onChanged: (value) {
-                        final newPosition = Duration(
-                          milliseconds: (value * duration.inMilliseconds).round(),
-                        );
-                        context.read<AudioCubit>().seek(newPosition);
-                      },
-                    ),
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              ),
+              if (isThisSurahPlaying)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: Column(
                     children: [
-                      Text(
-                        _formatDuration(position),
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
-                          color: widget.isDark ? Colors.white54 : Colors.black45,
-                          fontFeatures: const [FontFeature.tabularFigures()],
+                      SliderTheme(
+                        data: SliderThemeData(
+                          trackHeight: 4,
+                          thumbShape: const RoundSliderThumbShape(
+                            enabledThumbRadius: 6,
+                          ),
+                          overlayShape: const RoundSliderOverlayShape(
+                            overlayRadius: 12,
+                          ),
+                          activeTrackColor: const Color(0xFF10B981),
+                          inactiveTrackColor: widget.isDark
+                              ? Colors.white.withValues(alpha: 0.1)
+                              : Colors.black.withValues(alpha: 0.08),
+                          thumbColor: const Color(0xFF10B981),
+                          overlayColor: const Color(
+                            0xFF10B981,
+                          ).withValues(alpha: 0.2),
+                        ),
+                        child: Slider(
+                          value: progress.clamp(0.0, 1.0),
+                          onChanged: (value) {
+                            final newPosition = Duration(
+                              milliseconds: (value * duration.inMilliseconds)
+                                  .round(),
+                            );
+                            context.read<AudioCubit>().seek(newPosition);
+                          },
                         ),
                       ),
-                      Text(
-                        _formatDuration(duration),
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
-                          color: widget.isDark ? Colors.white54 : Colors.black45,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            _formatDuration(position),
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
+                              color: widget.isDark
+                                  ? Colors.white54
+                                  : Colors.black45,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                          Text(
+                            _formatDuration(duration),
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
+                              color: widget.isDark
+                                  ? Colors.white54
+                                  : Colors.black45,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  },
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -348,7 +463,11 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
           const SizedBox(width: 4),
           Text(
             label,
-            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: color),
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
           ),
         ],
       ),
@@ -389,8 +508,6 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
     );
   }
 
-
-
   Widget _buildDeleteButton() {
     return GestureDetector(
       onTap: widget.onDelete,
@@ -400,9 +517,16 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
         decoration: BoxDecoration(
           color: Colors.red.withValues(alpha: widget.isDark ? 0.15 : 0.08),
           shape: BoxShape.circle,
-          border: Border.all(color: Colors.red.withValues(alpha: 0.2), width: 0.5),
+          border: Border.all(
+            color: Colors.red.withValues(alpha: 0.2),
+            width: 0.5,
+          ),
         ),
-        child: Icon(Icons.delete_outline_rounded, color: Colors.red.shade400, size: 16),
+        child: Icon(
+          Icons.delete_outline_rounded,
+          color: Colors.red.shade400,
+          size: 16,
+        ),
       ),
     );
   }

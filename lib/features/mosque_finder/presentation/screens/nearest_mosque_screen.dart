@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/di/get_it_service.dart';
@@ -19,7 +20,7 @@ class NearestMosqueScreen extends StatelessWidget {
           Scaffold(
             backgroundColor: Colors.transparent,
             appBar: AppBar(
-              title: const Text('Nearest Mosques'),
+              title: Text('mosque_finder_title'.tr()),
               backgroundColor: Colors.transparent,
             ),
             body: BlocBuilder<MosqueCubit, MosqueState>(
@@ -31,7 +32,7 @@ class NearestMosqueScreen extends StatelessWidget {
                         context.read<MosqueCubit>().findMosques();
                       },
                       icon: const Icon(Icons.location_on),
-                      label: const Text('Find Nearest Mosque'),
+                      label: Text('find_nearest_mosque'.tr()),
                       style: ElevatedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 24,
@@ -41,13 +42,13 @@ class NearestMosqueScreen extends StatelessWidget {
                     ),
                   );
                 } else if (state is MosqueLoading) {
-                  return const Center(
+                  return Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        CircularProgressIndicator(),
-                        SizedBox(height: 16),
-                        Text('Searching for mosques nearby...'),
+                        const CircularProgressIndicator(),
+                        const SizedBox(height: 16),
+                        Text('searching_mosques'.tr()),
                       ],
                     ),
                   );
@@ -70,7 +71,7 @@ class NearestMosqueScreen extends StatelessWidget {
                             onPressed: () {
                               context.read<MosqueCubit>().findMosques();
                             },
-                            child: const Text('Retry'),
+                            child: Text('retry'.tr()),
                           ),
                         ],
                       ),
@@ -88,13 +89,13 @@ class NearestMosqueScreen extends StatelessWidget {
                             color: Colors.grey,
                           ),
                           const SizedBox(height: 16),
-                          const Text('No mosques found within 5km.'),
+                          Text('no_mosques_found'.tr()),
                           const SizedBox(height: 16),
                           ElevatedButton(
                             onPressed: () {
                               context.read<MosqueCubit>().findMosques();
                             },
-                            child: const Text('Search Again'),
+                            child: Text('search_again'.tr()),
                           ),
                         ],
                       ),
@@ -150,11 +151,15 @@ class _MosqueItem extends StatelessWidget {
           mosque.name,
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
-        subtitle: Text('${mosque.distance.toStringAsFixed(0)} meters away'),
+        subtitle: Text(
+          'mosque_distance'.tr(
+            namedArgs: {'distance': mosque.distance.toStringAsFixed(0)},
+          ),
+        ),
         trailing: IconButton(
           icon: const Icon(Icons.directions, color: Colors.blue),
           onPressed: _openMap,
-          tooltip: 'Get Directions',
+          tooltip: 'get_directions'.tr(),
         ),
         onTap: _openMap,
       ),
