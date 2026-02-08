@@ -13,9 +13,19 @@ String toArabicDigits(String input) {
 }
 
 /// Localizes a number based on the current locale
-String localizeNumber(dynamic number, BuildContext context) {
+String localizeNumber(
+  dynamic number,
+  BuildContext context, {
+  int? decimalPlaces,
+}) {
   final locale = Localizations.localeOf(context);
-  final stringValue = number.toString();
+  String stringValue;
+
+  if (decimalPlaces != null && number is num) {
+    stringValue = number.toStringAsFixed(decimalPlaces);
+  } else {
+    stringValue = number.toString();
+  }
 
   if (locale.languageCode == 'ar') {
     return toArabicDigits(stringValue);

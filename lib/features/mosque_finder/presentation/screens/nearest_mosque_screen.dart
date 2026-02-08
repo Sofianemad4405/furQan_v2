@@ -13,7 +13,7 @@ class NearestMosqueScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => sl<MosqueCubit>(),
+      create: (context) => sl<MosqueCubit>()..findMosques(),
       child: Stack(
         children: [
           const AnimatedBackground(),

@@ -229,16 +229,17 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                 children: [
                   _buildModeCard(
                     context: context,
-                    mode: ModeType.reading,
-                    title: 'reading_reading_mode'.tr(),
-                    subtitle: 'reading_mode_read_subtitle'.tr(),
-                    icon: Icons.menu_book_rounded,
+                    mode: ModeType.pages,
+                    title: 'reading_pages_mode'.tr(),
+                    subtitle: 'reading_mode_pages_subtitle'.tr(),
+                    icon: Icons.auto_stories_rounded,
                     highlight: false,
                     isDark: isDark,
                     responsive: responsive,
                     isLandscape: false,
                   ),
                   SizedBox(height: responsive.sp(16)),
+
                   _buildModeCard(
                     context: context,
                     mode: ModeType.listening,
@@ -253,10 +254,10 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                   SizedBox(height: responsive.sp(16)),
                   _buildModeCard(
                     context: context,
-                    mode: ModeType.pages,
-                    title: 'reading_pages_mode'.tr(),
-                    subtitle: 'reading_mode_pages_subtitle'.tr(),
-                    icon: Icons.auto_stories_rounded,
+                    mode: ModeType.reading,
+                    title: 'reading_reading_mode'.tr(),
+                    subtitle: 'reading_mode_read_subtitle'.tr(),
+                    icon: Icons.menu_book_rounded,
                     highlight: false,
                     isDark: isDark,
                     responsive: responsive,

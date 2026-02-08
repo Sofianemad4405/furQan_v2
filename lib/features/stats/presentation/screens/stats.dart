@@ -817,7 +817,7 @@ class _StatsView extends StatelessWidget {
                           onTap: () => _showInfoDialog(
                             context,
                             'stats_listening_time'.tr(),
-                            '${'stats_time_listening_desc'.tr()}\n${_formatListeningTime(monthlyStats?.listeningMinutes ?? 0, context)}',
+                            '${'stats_listening_time_desc'.tr()}\n${_formatListeningTime(monthlyStats?.listeningMinutes ?? 0, context)}',
                             Icons.headphones_rounded,
                             Colors.orangeAccent,
                             const [Color(0xFFF97316), Color(0xFFB91C1C)],

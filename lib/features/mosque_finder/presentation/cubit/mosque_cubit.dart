@@ -47,7 +47,11 @@ class MosqueCubit extends Cubit<MosqueState> {
       }
 
       // 3. Get Position
-      final Position position = await Geolocator.getCurrentPosition();
+      final Position position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+        ),
+      );
 
       // 4. Fetch Mosques
       final mosques = await repository.getNearestMosques(

@@ -1,7 +1,5 @@
 import 'dart:developer';
 import 'dart:io';
-import 'dart:convert';
-import 'package:flutter/services.dart';
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -10,6 +8,7 @@ import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:furqan/core/constants/challenges.dart';
 import 'dart:math' as math;
+import 'package:furqan/core/services/adhan_service.dart';
 
 /// Notification Service for FurQan app
 /// Handles:
@@ -22,9 +21,11 @@ class NotificationService {
 
   final FlutterLocalNotificationsPlugin _notifications =
       FlutterLocalNotificationsPlugin();
+  final AdhanService _adhanService = AdhanService();
 
   // Notification channel IDs
   static const String _prayerChannelId = 'prayer_notifications';
+  static const String _prePrayerChannelId = 'pre_prayer_notifications';
   static const String _challengeChannelId = 'challenge_reminders';
   static const String _readingChannelId = 'reading_reminders';
 
@@ -59,7 +60,6 @@ class NotificationService {
   static const String _readingRemindersEnabledKey = 'reading_reminders_enabled';
 
   bool _isInitialized = false;
-  Map<String, String> _adhanSoundMap = {};
 
   /// Initialize the notification service
   Future<void> initialize() async {
@@ -98,8 +98,6 @@ class NotificationService {
       await _createNotificationChannels();
     }
 
-    await _loadAdhanReciters();
-
     _isInitialized = true;
     log('✅ NotificationService initialized');
   }
@@ -127,6 +125,15 @@ class NotificationService {
       playSound: true,
     );
 
+    const prePrayerChannel = AndroidNotificationChannel(
+      _prePrayerChannelId,
+      'Pre-Prayer Reminders',
+      description: 'Silent reminders 5 minutes before prayer',
+      importance: Importance.low,
+      playSound: false,
+      enableVibration: false,
+    );
+
     const readingChannel = AndroidNotificationChannel(
       _readingChannelId,
       'Reading Reminders',
@@ -140,7 +147,7 @@ class NotificationService {
           AndroidFlutterLocalNotificationsPlugin
         >();
 
-    // await androidPlugin?.createNotificationChannel(prayerChannel);
+    await androidPlugin?.createNotificationChannel(prePrayerChannel);
     await androidPlugin?.createNotificationChannel(challengeChannel);
     await androidPlugin?.createNotificationChannel(readingChannel);
   }
@@ -246,7 +253,12 @@ class NotificationService {
   /// Handle notification tap
   void _onNotificationTap(NotificationResponse response) {
     log('Notification tapped: ${response.payload}');
-    // Handle navigation based on payload if needed
+    if (response.actionId == 'stop_adhan') {
+      if (response.id != null) {
+        _notifications.cancel(response.id!);
+        log('🛑 Adhan stopped via notification action');
+      }
+    }
   }
 
   /// Request notification permissions (mainly for iOS)
@@ -282,22 +294,6 @@ class NotificationService {
     return true;
   }
 
-  Future<void> _loadAdhanReciters() async {
-    try {
-      final String jsonString = await rootBundle.loadString(
-        'assets/data/adhan_reciters.json',
-      );
-      final List<dynamic> jsonList = json.decode(jsonString) as List<dynamic>;
-      _adhanSoundMap = {
-        for (var item in jsonList)
-          item['id'] as String: item['audio_file'] as String,
-      };
-      log('✅ Adhan sounds loaded: ${_adhanSoundMap.length}');
-    } catch (e) {
-      log('❌ Error loading adhan reciters: $e');
-    }
-  }
-
   // ============================================
   // PRAYER TIME NOTIFICATIONS
   // ============================================
@@ -328,13 +324,22 @@ class NotificationService {
     // Get selected adhan sound
     final adhanReciterId =
         prefs.getString('selected_adhan_reciter') ?? 'makkah';
-    String soundFilename = _adhanSoundMap[adhanReciterId] ?? 'athan_makkah.mp3';
-    // Remove extension for resource usage
-    if (soundFilename.contains('.')) {
-      soundFilename = soundFilename.split('.').first;
-    }
 
     final channelId = 'prayer_notifications_$adhanReciterId';
+
+    // Determine sound object
+    AndroidNotificationSound sound;
+    if (adhanReciterId == 'makkah') {
+      sound = const RawResourceAndroidNotificationSound('athan_makkah');
+    } else {
+      final path = await _adhanService.getAdhanFilePath(adhanReciterId);
+      if (path != null) {
+        sound = UriAndroidNotificationSound(path);
+      } else {
+        // Fallback if selected but not downloaded (shouldn't happen if UI blocks it, but for safety)
+        sound = const RawResourceAndroidNotificationSound('athan_makkah');
+      }
+    }
 
     // Create channel for this sound
     if (Platform.isAndroid) {
@@ -349,7 +354,7 @@ class NotificationService {
         description: 'Notifications for prayer times',
         importance: Importance.high,
         playSound: true,
-        sound: RawResourceAndroidNotificationSound(soundFilename),
+        sound: sound,
         enableVibration: true,
       );
       await androidPlugin?.createNotificationChannel(channel);
@@ -584,13 +589,13 @@ class NotificationService {
       final beforeMessage = _getPrayerBeforeMessage(prayerKey, isArabic);
       await _scheduleNotification(
         id: idBefore,
-
         title: beforeMessage['title']!,
         body: beforeMessage['body']!,
         scheduledDate: beforeTime,
-        channelId: channelId, // Use the dynamic channel ID
+        channelId: _prePrayerChannelId, // Always silent
         payload: 'prayer_before_$prayerKey',
         prayerName: '$prayerName (Before)',
+        isArabic: isArabic,
       );
 
       // Schedule notification AT prayer time
@@ -607,13 +612,14 @@ class NotificationService {
       final atTimeMessage = _getPrayerAtTimeMessage(prayerKey, isArabic);
       await _scheduleNotification(
         id: idAtTime,
-
         title: atTimeMessage['title']!,
         body: atTimeMessage['body']!,
         scheduledDate: atTime,
         channelId: channelId, // Use the dynamic channel ID
         payload: 'prayer_at_$prayerKey',
         prayerName: '$prayerName (At time)',
+        isAdhan: true,
+        isArabic: isArabic,
       );
       log('------------------------------');
     } catch (e) {
@@ -946,25 +952,45 @@ class NotificationService {
     required String channelId,
     String? payload,
     String? prayerName,
+    bool isAdhan = false,
+    bool isArabic = false,
   }) async {
     final androidDetails = AndroidNotificationDetails(
       channelId,
-      channelId == _prayerChannelId ? 'Prayer Times' : 'Daily Challenges',
-      channelDescription: channelId == _prayerChannelId
-          ? 'Notifications for prayer times'
-          : 'Reminders for daily Islamic challenges',
-      importance: Importance.max,
-      priority: Priority.high,
+      channelId == _prayerChannelId || channelId == _prePrayerChannelId
+          ? (channelId == _prePrayerChannelId
+                ? 'Pre-Prayer Reminders'
+                : 'Prayer Times')
+          : 'Daily Challenges',
+      channelDescription: channelId == _prePrayerChannelId
+          ? 'Silent reminders 5 minutes before prayer'
+          : (channelId.startsWith('prayer_notifications')
+                ? 'Notifications for prayer times'
+                : 'Reminders for daily Islamic challenges'),
+      importance: channelId == _prePrayerChannelId
+          ? Importance.low
+          : Importance.max,
+      priority: channelId == _prePrayerChannelId ? Priority.low : Priority.high,
       icon: '@mipmap/ic_launcher',
       category: AndroidNotificationCategory.alarm,
       audioAttributesUsage: AudioAttributesUsage.alarm,
       visibility: NotificationVisibility.public,
+      actions: isAdhan
+          ? <AndroidNotificationAction>[
+              AndroidNotificationAction(
+                'stop_adhan',
+                isArabic ? 'إيقاف' : 'Stop',
+                showsUserInterface: true,
+                cancelNotification: true,
+              ),
+            ]
+          : null,
     );
 
-    const iosDetails = DarwinNotificationDetails(
+    final iosDetails = DarwinNotificationDetails(
       presentAlert: true,
       presentBadge: true,
-      presentSound: true,
+      presentSound: channelId != _prePrayerChannelId,
     );
 
     final notificationDetails = NotificationDetails(

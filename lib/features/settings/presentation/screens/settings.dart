@@ -39,6 +39,7 @@ import 'package:furqan/features/settings/presentation/widgets/dialogs/feedback_d
 // Commented out: About FurQan dialog import
 // import 'package:furqan/core/dumb/settings/presentation/widgets/dialogs/about_dialog.dart'
 //     as settings_dialogs;
+import 'package:share_plus/share_plus.dart';
 import 'package:furqan/features/settings/presentation/widgets/dialogs/privacy_dialog.dart';
 
 import 'package:furqan/core/services/prefs.dart';
@@ -1265,6 +1266,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   icon: Icons.shield_rounded,
                   gradient: const [Colors.teal, Colors.tealAccent],
                   onTap: () => showPrivacyDialog(context, isDark),
+                ),
+                QuickActionBtn(
+                  label: 'settings_quick_actions_share_app'.tr(),
+                  icon: Icons.share_rounded,
+                  gradient: const [Colors.indigo, Colors.indigoAccent],
+                  onTap: () {
+                    SharePlus.instance.share(
+                      ShareParams(
+                        text:
+                            'Check out FurQan - Your Ultimate Quranic Companion!\n'
+                            'Read, listen, and explore the Holy Quran with translations, prayer times, and more.\n\n'
+                            'Download now: https://play.google.com/store/apps/details?id=com.furqan.app',
+                        subject: 'FurQan App',
+                      ),
+                    );
+                  },
                 ),
               ],
             ),

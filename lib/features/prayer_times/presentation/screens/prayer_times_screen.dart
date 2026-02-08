@@ -21,6 +21,7 @@ import 'dart:async';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:furqan/features/mosque_finder/presentation/screens/nearest_mosque_screen.dart';
+import 'package:furqan/features/qibla/presentation/screens/qibla_screen.dart';
 
 class PrayerTimesScreen extends StatefulWidget {
   const PrayerTimesScreen({super.key});
@@ -781,14 +782,17 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                         children: [
                           _buildHeader(isDark, responsive),
                           const SizedBox(height: 12),
-                          if (_prayerTimes != null)
+                          if (_prayerTimes != null) ...[
                             _buildLocationCard(
                               isDark,
                               state.prayerResponseEntity.timezone,
                               responsive,
                             ),
-                          // const SizedBox(height: 12),
-                          // _buildMosqueFinderButton(isDark, responsive),
+                            const SizedBox(height: 10),
+                            _buildQiblaButton(isDark, responsive),
+                            const SizedBox(height: 10),
+                            _buildMosqueFinderButton(isDark, responsive),
+                          ],
                           const SizedBox(height: 12),
                           if (_nextPrayer != null)
                             _buildNextPrayerCard(isDark, responsive),
@@ -839,8 +843,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                           state.prayerResponseEntity.timezone,
                           responsive,
                         ),
-                        // VGap(responsive.sp(16)),
-                        // _buildMosqueFinderButton(isDark, responsive),
+                        VGap(responsive.sp(12)),
+                        _buildQiblaButton(isDark, responsive),
+                        VGap(responsive.sp(12)),
+                        _buildMosqueFinderButton(isDark, responsive),
                         VGap(responsive.sp(16)),
                       ],
                       if (_nextPrayer != null) ...[
@@ -1166,6 +1172,89 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                   ),
                 ],
               ),
+      ),
+    );
+  }
+
+  Widget _buildQiblaButton(bool isDark, Responsive responsive) {
+    final isLandscape = responsive.isLandscape;
+    final isArabic = context.locale.languageCode == 'ar';
+
+    return GestureDetector(
+      onTap: () {
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (context) => const QiblaScreen()));
+      },
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: isLandscape ? 16 : responsive.sp(20),
+          vertical: isLandscape ? 14 : responsive.sp(16),
+        ),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: isDark
+                ? [const Color(0xFF064E3B), const Color(0xFF065F46)]
+                : [const Color(0xFF059669), const Color(0xFF10B981)],
+          ),
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF10B981).withValues(alpha: 0.3),
+              blurRadius: 12,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: EdgeInsets.all(isLandscape ? 10 : responsive.sp(12)),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(responsive.radius(12)),
+              ),
+              child: Icon(
+                Icons.explore_rounded,
+                color: Colors.white,
+                size: isLandscape ? 22 : responsive.iconSize(26),
+              ),
+            ),
+            SizedBox(width: isLandscape ? 14 : responsive.sp(16)),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'qibla_title'.tr(),
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                      fontSize: isLandscape ? 15 : responsive.fontSize(17),
+                    ),
+                  ),
+                  SizedBox(height: responsive.sp(2)),
+                  Text(
+                    'qibla_subtitle'.tr(),
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.8),
+                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                      fontSize: isLandscape ? 12 : responsive.fontSize(13),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.arrow_forward_ios_rounded,
+              color: Colors.white.withValues(alpha: 0.8),
+              size: isLandscape ? 16 : responsive.iconSize(18),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -2267,11 +2356,15 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   }
 
   Widget _buildMosqueFinderButton(bool isDark, Responsive responsive) {
+    final isLandscape = responsive.isLandscape;
+    final isArabic = context.locale.languageCode == 'ar';
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: responsive.sp(16)),
+      margin: EdgeInsets.zero,
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E293B) : Colors.white,
-        borderRadius: BorderRadius.circular(responsive.radius(16)),
+        borderRadius: BorderRadius.circular(
+          responsive.radius(isLandscape ? 12 : 16),
+        ),
         border: Border.all(
           color: isDark ? Colors.white10 : Colors.grey.withValues(alpha: 0.1),
         ),
@@ -2279,7 +2372,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(responsive.radius(16)),
+          borderRadius: BorderRadius.circular(
+            responsive.radius(isLandscape ? 12 : 16),
+          ),
           onTap: () {
             Navigator.push(
               context,
@@ -2289,11 +2384,11 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
             );
           },
           child: Padding(
-            padding: EdgeInsets.all(responsive.sp(16)),
+            padding: EdgeInsets.all(isLandscape ? 12 : responsive.sp(16)),
             child: Row(
               children: [
                 Container(
-                  padding: EdgeInsets.all(responsive.sp(10)),
+                  padding: EdgeInsets.all(isLandscape ? 8 : responsive.sp(10)),
                   decoration: BoxDecoration(
                     color: const Color(0xFF10B981).withValues(alpha: 0.1),
                     shape: BoxShape.circle,
@@ -2301,10 +2396,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                   child: Icon(
                     Icons.mosque_rounded,
                     color: const Color(0xFF10B981),
-                    size: responsive.sp(24),
+                    size: isLandscape ? 20 : responsive.iconSize(24),
                   ),
                 ),
-                SizedBox(width: responsive.sp(16)),
+                SizedBox(width: isLandscape ? 12 : responsive.sp(16)),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -2312,26 +2407,31 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       Text(
                         'mosque_finder_title'.tr(),
                         style: TextStyle(
-                          fontSize: responsive.fontSize(16),
+                          fontSize: isLandscape ? 14 : responsive.fontSize(16),
                           fontWeight: FontWeight.bold,
                           color: isDark ? Colors.white : Colors.black87,
+                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                         ),
                       ),
-                      SizedBox(height: responsive.sp(4)),
-                      Text(
-                        'find_nearest_mosque'.tr(),
-                        style: TextStyle(
-                          fontSize: responsive.fontSize(12),
-                          color: isDark ? Colors.white60 : Colors.black54,
+                      if (!isLandscape) SizedBox(height: responsive.sp(4)),
+                      if (!isLandscape)
+                        Text(
+                          'find_nearest_mosque'.tr(),
+                          style: TextStyle(
+                            fontSize: responsive.fontSize(12),
+                            color: isDark ? Colors.white60 : Colors.black54,
+                            fontFamily: isArabic
+                                ? 'IBM Plex Sans Arabic'
+                                : null,
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ),
                 Icon(
                   Icons.arrow_forward_ios_rounded,
                   color: isDark ? Colors.white30 : Colors.black26,
-                  size: responsive.sp(16),
+                  size: isLandscape ? 14 : responsive.iconSize(16),
                 ),
               ],
             ),

@@ -130,12 +130,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _buildTitle(
-                    isDark,
-                    isArabic,
-                    responsive,
-                    TextAlign.center,
-                  ),
+                  _buildTitle(isDark, isArabic, responsive, TextAlign.center),
                   const SizedBox(height: 12),
                   _buildSubtitle(
                     isDark,
@@ -154,11 +149,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
     );
   }
 
-  Widget _buildHeroIcon(
-    bool isDark,
-    double containerSize,
-    double iconSize,
-  ) {
+  Widget _buildHeroIcon(bool isDark, double containerSize, double iconSize) {
     return Container(
       width: containerSize,
       height: containerSize,
@@ -286,16 +277,12 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
 
     if (!mounted) return;
 
-    showGeneralDialog(
+    showDialog(
       // ignore: use_build_context_synchronously
       context: context,
       barrierDismissible: true,
       barrierLabel: 'reading_select_surah'.tr(),
-      pageBuilder: (_, __, ___) => SurahSelectionDialog(surahs: surahs),
-      transitionBuilder: (ctx, a1, a2, child) => Transform.scale(
-        scale: Curves.easeOutBack.transform(a1.value),
-        child: child,
-      ),
+      builder: (_) => SurahSelectionDialog(surahs: surahs),
     );
   }
 }

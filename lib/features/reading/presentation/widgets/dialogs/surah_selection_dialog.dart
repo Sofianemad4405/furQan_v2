@@ -302,6 +302,7 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
 
   Widget _buildSurahItem(SurahMeta surah, int index, bool isDark) {
     final surahNumber = widget.surahs.indexOf(surah) + 1;
+    final isArabic = context.locale.languageCode == 'ar';
 
     return Material(
       color: Colors.transparent,
@@ -336,7 +337,6 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
                     colors: [Colors.white, Colors.grey.shade50],
                   ),
             borderRadius: BorderRadius.circular(12),
-
             border: Border.all(
               color: isDark
                   ? Colors.white.withValues(alpha: 0.08)
@@ -381,17 +381,19 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
               ),
               const SizedBox(width: 12),
 
-              // Surah Info
+              // Surah Info - Locale-aware layout
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
+                    // Primary name based on locale
                     Text(
-                      surah.title,
+                      isArabic ? surah.titleAr : surah.title,
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        fontSize: 15,
+                        fontSize: isArabic ? 17 : 15,
+                        fontFamily: isArabic ? 'Amiri' : null,
                         color: isDark ? Colors.white : const Color(0xFF0F172A),
                       ),
                       overflow: TextOverflow.ellipsis,
@@ -412,7 +414,8 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
-                              surah.titleEn,
+                              // Secondary name (transliteration) based on locale
+                              isArabic ? surah.titleEn : surah.titleEn,
                               style: TextStyle(
                                 fontSize: 10,
                                 color: isDark
@@ -439,6 +442,9 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
                           ),
                           style: TextStyle(
                             fontSize: 10,
+                            fontFamily: isArabic
+                                ? 'IBM Plex Sans Arabic'
+                                : null,
                             color: isDark
                                 ? Colors.grey.shade500
                                 : Colors.grey.shade600,
@@ -450,14 +456,14 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
                 ),
               ),
 
-              // Arabic Name
+              // Secondary name on the right - locale-aware
               Text(
-                surah.titleAr,
-                style: const TextStyle(
-                  fontFamily: 'Amiri',
-                  fontSize: 18,
+                isArabic ? surah.title : surah.titleAr,
+                style: TextStyle(
+                  fontFamily: isArabic ? null : 'Amiri',
+                  fontSize: isArabic ? 13 : 18,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF10B981),
+                  color: const Color(0xFF10B981),
                 ),
               ),
             ],

@@ -12,7 +12,7 @@ class MatchingAyahLocalDataSource {
   String? _databasePath;
 
   static const String _fileName = 'matching-ayah.db';
-  static const String _assetPath = 'assets/quran/$_fileName';
+  static const String _assetPath = 'assets/matching_sqlites/$_fileName';
 
   Future<void> init() async {
     await _openDatabase();
@@ -70,11 +70,13 @@ class MatchingAyahLocalDataSource {
     try {
       final db = await _openDatabase();
       final verseKey = '$surahNo:$ayahNo';
+      final paddedKey =
+          '${surahNo.toString().padLeft(3, '0')}:${ayahNo.toString().padLeft(3, '0')}';
 
       final results = await db.query(
         'similar_ayahs',
-        where: 'verse_key = ?',
-        whereArgs: [verseKey],
+        where: 'verse_key = ? OR verse_key = ?',
+        whereArgs: [verseKey, paddedKey],
         orderBy: 'score DESC',
       );
 

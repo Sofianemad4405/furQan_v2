@@ -425,6 +425,27 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
     }
   }
 
+  void _handleManualCompletion(int surahNumber) {
+    if (_surahCompleted) return;
+
+    _surahCompleted = true;
+    context.read<UserProgressCubit>().finishSurah(surahId: surahNumber);
+    context.read<HomeCubit>().loadHome();
+
+    // Show completion feedback
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'reading_surah_completed'.tr(),
+          style: const TextStyle(color: Colors.white),
+        ),
+        backgroundColor: const Color(0xFF059669),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -773,30 +794,10 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
                   );
                   reportPageChange(actualPageIndex);
 
-                  // Check completion logic:
-                  // Mark surah as completed when user reaches the LAST page
-                  final isLastView = index == itemCount - 1;
-                  if (isLastView && !_surahCompleted) {
-                    _surahCompleted = true;
-                    context.read<UserProgressCubit>().finishSurah(
-                      surahId: surah.surahNumber,
-                    );
-                    context.read<HomeCubit>().loadHome();
-
-                    // Show completion feedback
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'reading_surah_completed'.tr(),
-                          style: const TextStyle(color: Colors.white),
-                        ),
-                        backgroundColor: const Color(0xFF059669),
-                        behavior: SnackBarBehavior.floating,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                    );
+                  // The user now manually marks the surah as completed using the button on the last page.
+                  // Removing automatic completion here.
+                  if (index != _lastPageViewIndex) {
+                    _lastPageViewIndex = index;
                   }
                 },
                 itemBuilder: (context, index) {
@@ -821,6 +822,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
                             state,
                             pageNumber: rightPageIndex + 1,
                             isFirstPage: rightPageIndex == 0,
+                            isLastPage: rightPageIndex == allPages.length - 1,
                           ),
                         ),
                         // Book Spine
@@ -855,6 +857,8 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
                                   state,
                                   pageNumber: leftPageIndex + 1,
                                   isFirstPage: false,
+                                  isLastPage:
+                                      leftPageIndex == allPages.length - 1,
                                 ),
                         ),
                       ],
@@ -868,6 +872,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
                       state,
                       pageNumber: index + 1,
                       isFirstPage: index == 0,
+                      isLastPage: index == allPages.length - 1,
                     );
                   }
                 },
@@ -932,32 +937,6 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
             ],
           ),
         ),
-        // Show completion button for single-page surahs
-        if (allPages.length == 1 && !_surahCompleted)
-          _SinglePageCompletionButton(
-            isDark: isDark,
-            onComplete: () {
-              setState(() {
-                _surahCompleted = true;
-              });
-              // Mark surah as completed (ayahs are tracked in dispose)
-              context.read<UserProgressCubit>().finishSurah(
-                surahId: surah.surahNumber,
-              );
-              context.read<HomeCubit>().loadHome();
-              // Show feedback
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('reading_surah_completed'.tr()),
-                  backgroundColor: const Color(0xFF059669),
-                  behavior: SnackBarBehavior.floating,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              );
-            },
-          ),
       ],
     );
   }
@@ -969,6 +948,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
     MushafTextState state, {
     required int pageNumber,
     required bool isFirstPage,
+    required bool isLastPage,
   }) {
     // Ensure we have a key for this page
     _pageKeys.putIfAbsent(pageNumber, () => GlobalKey());
@@ -989,6 +969,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
                   fontSize: state.fontSize,
                   pageNumber: pageNumber,
                   isFirstPage: isFirstPage,
+                  isLastPage: isLastPage,
                   selectedAyah: state.selectedAyah,
                   onAyahSelected: (ayah) {
                     context.read<MushafTextCubit>().selectAyah(ayah);
@@ -996,6 +977,8 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
                   },
                   isAyahBookmarked: _isAyahBookmarked,
                   onToggleBookmark: _toggleBookmark,
+                  onCompleteSurah: () =>
+                      _handleManualCompletion(surah.surahNumber),
                 ),
               ),
             ),
@@ -1195,10 +1178,12 @@ class _PageContent extends StatefulWidget {
   final double fontSize;
   final int pageNumber;
   final bool isFirstPage;
+  final bool isLastPage;
   final MushafTextAyah? selectedAyah;
   final Function(MushafTextAyah) onAyahSelected;
   final bool Function(int surahNumber, int ayahNumber) isAyahBookmarked;
   final Future<void> Function(MushafTextAyah ayah) onToggleBookmark;
+  final VoidCallback onCompleteSurah;
 
   const _PageContent({
     required this.surah,
@@ -1207,10 +1192,12 @@ class _PageContent extends StatefulWidget {
     required this.fontSize,
     required this.pageNumber,
     required this.isFirstPage,
+    required this.isLastPage,
     required this.selectedAyah,
     required this.onAyahSelected,
     required this.isAyahBookmarked,
     required this.onToggleBookmark,
+    required this.onCompleteSurah,
   });
 
   @override
@@ -1248,6 +1235,7 @@ class _PageContentState extends State<_PageContent> {
           Expanded(
             child: SingleChildScrollView(
               controller: _scrollController,
+              // If font size is default (24.0) or smaller, disable scrolling
               physics: const BouncingScrollPhysics(),
               child: Column(
                 children: [
@@ -1271,6 +1259,14 @@ class _PageContentState extends State<_PageContent> {
                     onToggleBookmark: widget.onToggleBookmark,
                     scrollController: _scrollController,
                   ),
+                  if (widget.isLastPage) ...[
+                    const SizedBox(height: 32),
+                    _SinglePageCompletionButton(
+                      isDark: widget.isDark,
+                      onComplete: widget.onCompleteSurah,
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                 ],
               ),
             ),

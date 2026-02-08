@@ -1,36 +1,9 @@
-import 'dart:convert';
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:furqan/core/bgs/bgs.dart';
+import 'package:furqan/core/services/adhan_service.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-class AdhanReciter {
-  final String id;
-  final String nameEn;
-  final String nameAr;
-  final String audioFile;
-
-  AdhanReciter({
-    required this.id,
-    required this.nameEn,
-    required this.nameAr,
-    required this.audioFile,
-  });
-
-  factory AdhanReciter.fromJson(Map<String, dynamic> json) {
-    return AdhanReciter(
-      id: json['id'] as String,
-      nameEn: json['name_en'] as String,
-      nameAr: json['name_ar'] as String,
-      audioFile: json['audio_file'] as String,
-    );
-  }
-
-  String getName(bool isArabic) => isArabic ? nameAr : nameEn;
-}
 
 class AdhanVoiceSelectionScreen extends StatefulWidget {
   const AdhanVoiceSelectionScreen({super.key});
@@ -41,17 +14,22 @@ class AdhanVoiceSelectionScreen extends StatefulWidget {
 }
 
 class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
+  final AdhanService _adhanService = AdhanService();
   List<AdhanReciter> _reciters = [];
-  String _selectedReciterId = 'makkah'; // Default
+  String _selectedReciterId = 'makkah'; // Default from prefs
   final AudioPlayer _audioPlayer = AudioPlayer();
   String? _playingReciterId;
   bool _isLoading = true;
 
+  // Track download state
+  final Set<String> _downloadedReciters = {};
+  final Map<String, double> _downloadProgress = {};
+  final Set<String> _isDownloading = {};
+
   @override
   void initState() {
     super.initState();
-    _loadReciters();
-    _loadSelectedReciter();
+    _loadData();
   }
 
   @override
@@ -60,40 +38,73 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
     super.dispose();
   }
 
-  Future<void> _loadReciters() async {
+  Future<void> _loadData() async {
     try {
-      final String jsonString = await rootBundle.loadString(
-        'assets/data/adhan_reciters.json',
-      );
-      final List<dynamic> jsonList = json.decode(jsonString) as List<dynamic>;
-      setState(() {
-        _reciters = jsonList
-            .map((json) => AdhanReciter.fromJson(json as Map<String, dynamic>))
-            .toList();
-        _isLoading = false;
-      });
+      final reciters = await _adhanService.getReciters();
+      final prefs = await SharedPreferences.getInstance();
+      final selectedId = prefs.getString('selected_adhan_reciter') ?? 'makkah';
+
+      // Check download status for each reciter
+      final Set<String> downloaded = {};
+      for (final reciter in reciters) {
+        if (await _adhanService.isAdhanDownloaded(reciter.id)) {
+          downloaded.add(reciter.id);
+        }
+      }
+
+      // Ensure Makkah is considered downloaded (resource fallback)
+      downloaded.add('makkah');
+
+      if (mounted) {
+        setState(() {
+          _reciters = reciters;
+          _selectedReciterId = selectedId;
+          _downloadedReciters.addAll(downloaded);
+          _isLoading = false;
+        });
+      }
     } catch (e) {
-      debugPrint('Error loading adhan reciters: $e');
-      setState(() {
-        _isLoading = false;
-      });
+      debugPrint('Error loading adhan data: $e');
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
-  Future<void> _loadSelectedReciter() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _selectedReciterId =
-          prefs.getString('selected_adhan_reciter') ?? 'makkah';
-    });
-  }
+  Future<void> _selectReciter(String reciterId) async {
+    // Show confirmation dialog
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('settings_adhan_voice_title'.tr()),
+        content: Text('settings_adhan_set_default'.tr()),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text('common_cancel'.tr()),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text('common_confirm'.tr()),
+          ),
+        ],
+      ),
+    );
 
-  Future<void> _saveSelectedReciter(String reciterId) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('selected_adhan_reciter', reciterId);
-    setState(() {
-      _selectedReciterId = reciterId;
-    });
+    if (confirmed == true) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('selected_adhan_reciter', reciterId);
+      setState(() {
+        _selectedReciterId = reciterId;
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('settings_adhan_updated'.tr())));
+      }
+    }
   }
 
   Future<void> _playPreview(AdhanReciter reciter) async {
@@ -101,25 +112,39 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
       // Stop previous audio if playing
       if (_playingReciterId != null) {
         await _audioPlayer.stop();
+        if (_playingReciterId == reciter.id) {
+          setState(() {
+            _playingReciterId = null;
+          });
+          return;
+        }
       }
 
-      // If clicking the same reciter, just stop
-      if (_playingReciterId == reciter.id) {
-        setState(() {
-          _playingReciterId = null;
-        });
-        return;
-      }
-
-      // Play new audio
       setState(() {
         _playingReciterId = reciter.id;
       });
 
-      await _audioPlayer.setAsset('assets/Sounds/${reciter.audioFile}');
+      // Check if text is 'makkah' or if downloaded
+      if (reciter.id == 'makkah') {
+        // Use asset if available, but since I deleted duplicates, ensuring makkah asset exists is key.
+        // Assuming athan_makkah.mp3 is valid path in assets/Sounds/ (Wait, I deleted it? No, I excluded it.)
+        // The path is assets/Sounds/athan_makkah.mp3
+        await _audioPlayer.setAsset('assets/Sounds/athan_makkah.mp3');
+      } else if (_downloadedReciters.contains(reciter.id)) {
+        final path = await _adhanService.getAdhanFilePath(reciter.id);
+        if (path != null) {
+          await _audioPlayer.setFilePath(path);
+        } else {
+          // Fallback to URL if file missing despite check?
+          await _audioPlayer.setUrl(reciter.audioUrl);
+        }
+      } else {
+        // Stream from URL
+        await _audioPlayer.setUrl(reciter.audioUrl);
+      }
+
       await _audioPlayer.play();
 
-      // Listen for completion
       _audioPlayer.playerStateStream.listen((state) {
         if (state.processingState == ProcessingState.completed) {
           if (mounted) {
@@ -131,9 +156,55 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
       });
     } catch (e) {
       debugPrint('Error playing adhan preview: $e');
-      setState(() {
-        _playingReciterId = null;
+      if (mounted) {
+        setState(() {
+          _playingReciterId = null;
+        });
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error playing audio'.tr())));
+      }
+    }
+  }
+
+  Future<void> _downloadAdhan(AdhanReciter reciter) async {
+    if (_isDownloading.contains(reciter.id)) return;
+
+    setState(() {
+      _isDownloading.add(reciter.id);
+      _downloadProgress[reciter.id] = 0.0;
+    });
+
+    try {
+      await _adhanService.downloadAdhan(reciter, (progress) {
+        if (mounted) {
+          setState(() {
+            _downloadProgress[reciter.id] = progress;
+          });
+        }
       });
+
+      if (mounted) {
+        setState(() {
+          _isDownloading.remove(reciter.id);
+          _downloadedReciters.add(reciter.id);
+          _downloadProgress.remove(reciter.id);
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('common_download_completed'.tr())),
+        );
+      }
+    } catch (e) {
+      debugPrint('Error downloading adhan: $e');
+      if (mounted) {
+        setState(() {
+          _isDownloading.remove(reciter.id);
+          _downloadProgress.remove(reciter.id);
+        });
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('common_error'.tr())));
+      }
     }
   }
 
@@ -154,82 +225,168 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
             ),
             backgroundColor: Colors.transparent,
             elevation: 0,
+            leading: IconButton(
+              icon: Icon(
+                Icons.arrow_back_ios_rounded,
+                color: isDark ? Colors.white : Colors.black,
+              ),
+              onPressed: () => Navigator.pop(context),
+            ),
           ),
           body: _isLoading
               ? const Center(child: CircularProgressIndicator())
-              : Column(
-                  children: [
-                    // Subtitle
-                    // Container(
-                    //   width: double.infinity,
-                    //   padding: const EdgeInsets.all(16),
-                    //   color: isDark
-                    //       ? const Color(0xFF1E293B).withOpacity(0.8)
-                    //       : Colors.grey.shade100.withOpacity(0.8),
-                    //   child: Text(
-                    //     'settings_adhan_voice_subtitle'.tr(),
-                    //     style: TextStyle(
-                    //       color: isDark
-                    //           ? Colors.grey.shade400
-                    //           : Colors.grey.shade600,
-                    //       fontSize: 14,
-                    //     ),
-                    //   ),
-                    // ),
+              : ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: _reciters.length,
+                  itemBuilder: (context, index) {
+                    final reciter = _reciters[index];
+                    final isSelected = reciter.id == _selectedReciterId;
+                    final isPlaying = reciter.id == _playingReciterId;
+                    final isDownloaded = _downloadedReciters.contains(
+                      reciter.id,
+                    );
+                    final isDownloading = _isDownloading.contains(reciter.id);
+                    final progress = _downloadProgress[reciter.id] ?? 0.0;
 
-                    // Reciters list
-                    Expanded(
-                      child: ListView.builder(
-                        itemCount: _reciters.length,
-                        itemBuilder: (context, index) {
-                          final reciter = _reciters[index];
-                          final isSelected = reciter.id == _selectedReciterId;
-                          final isPlaying = reciter.id == _playingReciterId;
-
-                          return ListTile(
-                            leading: Radio<String>(
-                              value: reciter.id,
-                              groupValue: _selectedReciterId,
-                              onChanged: (value) {
-                                if (value != null) {
-                                  _saveSelectedReciter(value);
-                                }
-                              },
-                              activeColor: const Color(0xFF059669),
-                            ),
-                            title: Text(
-                              reciter.getName(isArabic),
-                              style: TextStyle(
-                                fontWeight: isSelected
-                                    ? FontWeight.bold
-                                    : FontWeight.normal,
-                                color: isDark ? Colors.white : Colors.black87,
-                              ),
-                            ),
-                            trailing: IconButton(
-                              icon: Icon(
-                                isPlaying
-                                    ? Icons.stop_circle
-                                    : Icons.play_circle,
-                                color: isPlaying
-                                    ? const Color(0xFF059669)
-                                    : (isDark
-                                          ? Colors.grey.shade400
-                                          : Colors.grey.shade600),
-                              ),
-                              onPressed: () => _playPreview(reciter),
-                              tooltip: isPlaying
-                                  ? 'settings_adhan_voice_playing'.tr()
-                                  : 'settings_adhan_voice_preview'.tr(),
-                            ),
-                            onTap: () {
-                              _saveSelectedReciter(reciter.id);
-                            },
-                          );
-                        },
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xFF1E293B).withValues(alpha: 0.8)
+                            : Colors.white.withValues(alpha: 0.9),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: isSelected
+                              ? const Color(0xFF10B981)
+                              : (isDark
+                                    ? Colors.white10
+                                    : Colors.grey.shade200),
+                          width: isSelected ? 2 : 1,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.05),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          children: [
+                            Row(
+                              children: [
+                                // Play/Stop Button
+                                GestureDetector(
+                                  onTap: () => _playPreview(reciter),
+                                  child: Container(
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      color: isPlaying
+                                          ? const Color(0xFF10B981)
+                                          : (isDark
+                                                ? Colors.white.withValues(
+                                                    alpha: 0.1,
+                                                  )
+                                                : Colors.grey.shade100),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: isDownloading
+                                        ? SizedBox(
+                                            height: 24,
+                                            width: 24,
+                                            child: CircularProgressIndicator(
+                                              value: progress,
+                                              strokeWidth: 2,
+                                              color: isPlaying
+                                                  ? Colors.white
+                                                  : const Color(0xFF10B981),
+                                            ),
+                                          )
+                                        : Icon(
+                                            isPlaying
+                                                ? Icons.stop_rounded
+                                                : Icons.play_arrow_rounded,
+                                            color: isPlaying
+                                                ? Colors.white
+                                                : (isDark
+                                                      ? Colors.white70
+                                                      : Colors.black87),
+                                            size: 24,
+                                          ),
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        reciter.getName(isArabic),
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 16,
+                                          color: isDark
+                                              ? Colors.white
+                                              : Colors.black87,
+                                        ),
+                                      ),
+                                      if (isSelected) ...[
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          'common_selected'.tr(),
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            color: Color(0xFF10B981),
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                                // Download/Select Button
+                                if (!isDownloaded)
+                                  IconButton(
+                                    onPressed: isDownloading
+                                        ? null
+                                        : () => _downloadAdhan(reciter),
+                                    icon: Icon(
+                                      Icons.download_rounded,
+                                      color: isDark
+                                          ? Colors.white70
+                                          : Colors.grey.shade600,
+                                    ),
+                                    tooltip: 'common_download'.tr(),
+                                  )
+                                else if (!isSelected)
+                                  TextButton(
+                                    onPressed: () => _selectReciter(reciter.id),
+                                    style: TextButton.styleFrom(
+                                      backgroundColor: const Color(
+                                        0xFF10B981,
+                                      ).withValues(alpha: 0.1),
+                                      foregroundColor: const Color(0xFF10B981),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                    ),
+                                    child: Text('common_select'.tr()),
+                                  )
+                                else
+                                  const Icon(
+                                    Icons.check_circle_rounded,
+                                    color: Color(0xFF10B981),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
                 ),
         ),
       ],
