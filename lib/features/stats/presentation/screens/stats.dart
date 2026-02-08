@@ -754,7 +754,7 @@ class _StatsView extends StatelessWidget {
                           onTap: () => _showInfoDialog(
                             context,
                             'stats_ayahs_read'.tr(),
-                            'stats_ayahs_read_desc'.tr(),
+                            '${'stats_ayahs_read_desc'.tr()}\n${localizeNumber(monthlyStats?.totalAyahsRead ?? 0, context)}',
                             Icons.menu_book_rounded,
                             Colors.green,
                             const [Color(0xFF059669), Color(0xFF115E59)],
@@ -776,7 +776,7 @@ class _StatsView extends StatelessWidget {
                           onTap: () => _showInfoDialog(
                             context,
                             'stats_reading_time'.tr(),
-                            'stats_time_reading_desc'.tr(),
+                            '${'stats_time_reading_desc'.tr()}\n${isArabic ? _formatArabicReadingTime(monthlyStats?.formattedReadingTime ?? '0h', context) : monthlyStats?.formattedReadingTime ?? '0h'}',
                             Icons.access_time_rounded,
                             Colors.blueAccent,
                             const [Color(0xFF2563EB), Color(0xFF3730A3)],
@@ -797,7 +797,7 @@ class _StatsView extends StatelessWidget {
                           onTap: () => _showInfoDialog(
                             context,
                             'stats_surahs_read'.tr(),
-                            'stats_surahs_read_desc'.tr(),
+                            '${'stats_surahs_read_desc'.tr()}\n${localizeNumber(monthlyStats?.surahsCompleted ?? 0, context)}',
                             Icons.check_circle_outline,
                             Colors.purpleAccent,
                             const [Color(0xFF9333EA), Color(0xFF86198F)],
@@ -817,7 +817,7 @@ class _StatsView extends StatelessWidget {
                           onTap: () => _showInfoDialog(
                             context,
                             'stats_listening_time'.tr(),
-                            'stats_listening_time_desc'.tr(),
+                            '${'stats_time_listening_desc'.tr()}\n${_formatListeningTime(monthlyStats?.listeningMinutes ?? 0, context)}',
                             Icons.headphones_rounded,
                             Colors.orangeAccent,
                             const [Color(0xFFF97316), Color(0xFFB91C1C)],
@@ -1044,15 +1044,18 @@ class _StatsView extends StatelessWidget {
                                 unit = 'stats_ayahs'.tr();
                                 break;
                               case ChartMetric.surahsCompleted:
-                                metricLabel = 'stats_metric_surahs_completed'.tr();
+                                metricLabel = 'stats_metric_surahs_completed'
+                                    .tr();
                                 unit = 'stats_surahs'.tr();
                                 break;
                               case ChartMetric.listeningMinutes:
-                                metricLabel = 'stats_metric_listening_minutes'.tr();
+                                metricLabel = 'stats_metric_listening_minutes'
+                                    .tr();
                                 unit = 'stats_minutes'.tr();
                                 break;
                               case ChartMetric.readingMinutes:
-                                metricLabel = 'stats_metric_reading_minutes'.tr();
+                                metricLabel = 'stats_metric_reading_minutes'
+                                    .tr();
                                 unit = 'stats_minutes'.tr();
                                 break;
                             }
@@ -1081,7 +1084,7 @@ class _StatsView extends StatelessWidget {
                         ),
                 ),
                 SizedBox(height: isLandscape ? 8.0 : 12.0),
-                
+
                 // Metric Switcher
                 if (state.period != StatsPeriod.specificDate)
                   Center(
@@ -1100,7 +1103,7 @@ class _StatsView extends StatelessWidget {
                         ),
                       ),
                       padding: EdgeInsets.all(
-                        isLandscape ? 3.0 : responsive.sp(4),
+                        isLandscape ? 8.0 : responsive.sp(4),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -1271,24 +1274,46 @@ class _StatsView extends StatelessWidget {
     final isLandscape = responsive.isLandscape;
 
     // Fixed smaller values in landscape
-    final paddingH = isLandscape ? 6.0 : responsive.sp(10);
-    final paddingV = isLandscape ? 3.0 : responsive.sp(4);
-    final borderRadius = isLandscape ? 8.0 : responsive.radius(12);
-    final iconSize = isLandscape ? 12.0 : responsive.sp(16);
+    final paddingH = isLandscape ? 12.0 : responsive.sp(10);
+    final paddingV = isLandscape ? 8.0 : responsive.sp(4);
+    final borderRadius = isLandscape ? 12.0 : responsive.radius(12);
+    final iconSize = isLandscape ? 20.0 : responsive.sp(16);
 
-    return GestureDetector(
-      onTap: () => context.read<StatsCubit>().changeChartMetric(metric),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: EdgeInsets.symmetric(horizontal: paddingH, vertical: paddingV),
-        decoration: BoxDecoration(
-          color: isActive ? const Color(0xFF475569) : Colors.transparent,
-          borderRadius: BorderRadius.circular(borderRadius),
-        ),
-        child: Icon(
-          icon,
-          size: iconSize,
-          color: isActive ? Colors.white : Colors.grey,
+    String label = '';
+    switch (metric) {
+      case ChartMetric.ayahsRead:
+        label = 'stats_metric_ayahs_read'.tr();
+        break;
+      case ChartMetric.surahsCompleted:
+        label = 'stats_metric_surahs_completed'.tr();
+        break;
+      case ChartMetric.readingMinutes:
+        label = 'stats_metric_reading_minutes'.tr();
+        break;
+      case ChartMetric.listeningMinutes:
+        label = 'stats_metric_listening_minutes'.tr();
+        break;
+    }
+
+    return Tooltip(
+      message: label,
+      child: GestureDetector(
+        onTap: () => context.read<StatsCubit>().changeChartMetric(metric),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: EdgeInsets.symmetric(
+            horizontal: paddingH,
+            vertical: paddingV,
+          ),
+          decoration: BoxDecoration(
+            color: isActive ? const Color(0xFF475569) : Colors.transparent,
+            borderRadius: BorderRadius.circular(borderRadius),
+          ),
+          child: Icon(
+            icon,
+            size: iconSize,
+            color: isActive ? Colors.white : Colors.grey,
+          ),
         ),
       ),
     );

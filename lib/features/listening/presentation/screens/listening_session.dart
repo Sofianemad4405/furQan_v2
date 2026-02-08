@@ -202,6 +202,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
             });
           }
           await _checkIfDefault();
+          await _checkIfSurahDownloaded();
         }
       }
     } catch (e) {
@@ -576,6 +577,12 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         audioSource = localPath;
         isLocalFile = true;
         debugPrint('Playing from local file: $localPath');
+      }
+
+      if (mounted) {
+        setState(() {
+          _isCurrentSurahDownloaded = localPath != null;
+        });
       }
     }
 

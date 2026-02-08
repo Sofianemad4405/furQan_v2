@@ -256,7 +256,7 @@ class SearchLandingScreen extends StatelessWidget {
             color: Theme.of(context).brightness == Brightness.dark
                 ? const Color(0xFF1E293B)
                 : Colors.white,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(16),
           ),
           padding: const EdgeInsets.all(24),
           child: Column(

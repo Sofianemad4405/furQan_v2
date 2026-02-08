@@ -39,8 +39,8 @@ class _SurahLyricsViewState extends State<SurahLyricsView> {
     // Load the surah data
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<MushafTextCubit>().loadSurah(
-            surahNumber: widget.surahNumber,
-          );
+        surahNumber: widget.surahNumber,
+      );
     });
   }
 
@@ -64,16 +64,14 @@ class _SurahLyricsViewState extends State<SurahLyricsView> {
         children: [
           // Header with drag handle
           _buildHeader(isDark, isArabic),
-          
+
           // Content
           Expanded(
             child: BlocBuilder<MushafTextCubit, MushafTextState>(
               builder: (context, state) {
                 if (state.status == MushafTextStatus.loading) {
                   return const Center(
-                    child: CircularProgressIndicator(
-                      color: Color(0xFF059669),
-                    ),
+                    child: CircularProgressIndicator(color: Color(0xFF059669)),
                   );
                 }
 
@@ -136,13 +134,13 @@ class _SurahLyricsViewState extends State<SurahLyricsView> {
               borderRadius: BorderRadius.circular(2),
             ),
           ),
-          
+
           // Title
           Row(
             children: [
-              Icon(
+              const Icon(
                 Icons.lyrics_rounded,
-                color: const Color(0xFF059669),
+                color: Color(0xFF059669),
                 size: 24,
               ),
               const SizedBox(width: 12),
@@ -160,9 +158,7 @@ class _SurahLyricsViewState extends State<SurahLyricsView> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      isArabic
-                          ? widget.surahNameArabic
-                          : widget.surahName,
+                      isArabic ? widget.surahNameArabic : widget.surahName,
                       style: TextStyle(
                         fontSize: 14,
                         color: const Color(0xFF059669),
@@ -239,7 +235,7 @@ class _SurahLyricsViewState extends State<SurahLyricsView> {
               ),
             ),
             const SizedBox(height: 12),
-            
+
             // Ayah text with selection support
             SelectionArea(
               contextMenuBuilder: (context, state) {
@@ -293,7 +289,7 @@ class _SurahLyricsViewState extends State<SurahLyricsView> {
           ),
           label: Text('mushaf_translation'.tr(), style: menuTextStyle),
         ),
-        
+
         // Tafsir
         TextButton.icon(
           onPressed: () {
@@ -307,7 +303,7 @@ class _SurahLyricsViewState extends State<SurahLyricsView> {
           ),
           label: Text('reading_tafsir'.tr(), style: menuTextStyle),
         ),
-        
+
         // Share
         TextButton.icon(
           onPressed: () {
@@ -321,7 +317,7 @@ class _SurahLyricsViewState extends State<SurahLyricsView> {
           ),
           label: Text('mushaf_share'.tr(), style: menuTextStyle),
         ),
-        
+
         // Copy
         TextButton.icon(
           onPressed: () {
@@ -335,7 +331,7 @@ class _SurahLyricsViewState extends State<SurahLyricsView> {
           ),
           label: Text('mushaf_copy'.tr(), style: menuTextStyle),
         ),
-        
+
         // Select All
         TextButton.icon(
           onPressed: () {
@@ -354,7 +350,7 @@ class _SurahLyricsViewState extends State<SurahLyricsView> {
 
   void _showTranslationSheet(MushafTextAyah ayah) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -394,7 +390,7 @@ class _SurahLyricsViewState extends State<SurahLyricsView> {
                 ],
               ),
             ),
-            
+
             // Translation content
             Expanded(
               child: SingleChildScrollView(
@@ -422,7 +418,7 @@ class _SurahLyricsViewState extends State<SurahLyricsView> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    
+
                     // Translation
                     Text(
                       ayah.translationText,
@@ -433,7 +429,7 @@ class _SurahLyricsViewState extends State<SurahLyricsView> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    
+
                     // Reference
                     Text(
                       ayah.englishReference,
@@ -456,7 +452,7 @@ class _SurahLyricsViewState extends State<SurahLyricsView> {
   void _showTafsirSheet(MushafTextAyah ayah) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isArabic = context.locale.languageCode == 'ar';
-    
+
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -469,7 +465,9 @@ class _SurahLyricsViewState extends State<SurahLyricsView> {
           child: Container(
             decoration: BoxDecoration(
               color: isDark ? const Color(0xFF0F172A) : Colors.white,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(24),
+              ),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -566,7 +564,8 @@ class _SurahLyricsViewState extends State<SurahLyricsView> {
   }
 
   void _shareAyah(MushafTextAyah ayah) {
-    final text = '''
+    final text =
+        '''
 ${ayah.arabicText}
 
 ${ayah.translationText}

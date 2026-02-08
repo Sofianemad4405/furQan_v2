@@ -51,17 +51,18 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
 
   int _sessionAyahs = 0;
   bool _surahCompleted = false;
-  bool _hasNavigatedVerses = false; // Track if user has navigated between verses
+  bool _hasNavigatedVerses =
+      false; // Track if user has navigated between verses
   StreamSubscription<PlayerState>? _playerStateSubscription;
 
   @override
   void initState() {
     super.initState();
-    
+
     // Stop any playing audio from AudioCubit (listening/tafsir) before starting reading session
     final audioCubit = sl<AudioCubit>();
     audioCubit.stop();
-    
+
     _player = AudioPlayer();
     _currentSurahIndex = widget.surahIndex;
     _pageController = PageController(initialPage: widget.initialAyahIndex ?? 0);
@@ -219,7 +220,10 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
       final isLastVerse = verseIndex == surah.verses.length - 1;
       final allVersesRead = _readVerseIndices.length >= surah.verses.length;
 
-      if (isLastVerse && _hasNavigatedVerses && allVersesRead && !_surahCompleted) {
+      if (isLastVerse &&
+          _hasNavigatedVerses &&
+          allVersesRead &&
+          !_surahCompleted) {
         _surahCompleted = true;
         // Report surah completion - updates BOTH tables
         userProgressCubit.finishSurah(surahId: _currentSurahIndex);
@@ -339,7 +343,8 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
               // Only rebuild when surah, verse index, or status changes
               buildWhen: (previous, current) =>
                   previous.surah?.index != current.surah?.index ||
-                  previous.surah?.verses.length != current.surah?.verses.length ||
+                  previous.surah?.verses.length !=
+                      current.surah?.verses.length ||
                   previous.currentVerseIndex != current.currentVerseIndex ||
                   previous.status != current.status,
               builder: (context, state) {
@@ -364,12 +369,11 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                     if (widget.initialAyahIndex != null &&
                         _pageController.page == 0 &&
                         currentVerseIndex == 0) {
-                      // The verses array has verse_0 (Bismillah) at index 0,
-                      // so the array index directly matches the verse number.
-                      // numberInSurah from the API is 1-indexed (verse 1, 2, 3...),
-                      // and our array is [verse_0, verse_1, verse_2, ...],
-                      // meaning verse N is at array index N.
-                      final targetIndex = widget.initialAyahIndex!.clamp(
+                      // The verses array is now DB-aligned:
+                      // Ayah 1 is at index 0, ayah 2 at index 1, etc.
+                      // initialAyahIndex is passed as 1-indexed ayah number,
+                      // so we convert to 0-indexed: index = ayahNumber - 1
+                      final targetIndex = (widget.initialAyahIndex! - 1).clamp(
                         0,
                         surah.verses.length - 1,
                       );
@@ -1210,7 +1214,8 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                         child: BlocBuilder<ReadingCubit, ReadingState>(
                           // Only rebuild when selected reciter changes
                           buildWhen: (previous, current) =>
-                              previous.currentReciterId != current.currentReciterId,
+                              previous.currentReciterId !=
+                              current.currentReciterId,
                           builder: (context, state) {
                             return ListView.builder(
                               padding: EdgeInsets.symmetric(

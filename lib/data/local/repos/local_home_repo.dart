@@ -134,7 +134,7 @@ class LocalHomeRepository implements HomeRepository {
               e.day.month != today.month ||
               e.day.day != today.day,
         );
-    
+
     // Check if we have too many challenges (old bug created 6 instead of 3)
     final hasTooMany = existing.length > 3;
 
@@ -157,28 +157,45 @@ class LocalHomeRepository implements HomeRepository {
     final templates = List<Map<String, dynamic>>.from(
       kDailyChallengesTemplates,
     );
+
+    // Identify and remove Surah Al-Kahf (ID 4) from the random pool
+    final kahfChallenge = templates.firstWhere(
+      (t) => t['id'] == 4,
+      orElse: () => <String, dynamic>{}, // Return correct type
+    );
+    templates.removeWhere((t) => t['id'] == 4);
+
     templates.shuffle(random);
 
-    final selectedTemplates = templates.take(3).toList();
+    final List<Map<String, dynamic>> selectedTemplates = [];
 
-    final List<UserDailyChallengesTableCompanion> companions = selectedTemplates
-        .map((t) {
-          return UserDailyChallengesTableCompanion.insert(
-            userId: _userId,
-            day: today,
-            challengeId: t['id'],
-            titleEn: t['title'] ?? t['title_en'] ?? 'Challenge',
-            titleAr: t['title_ar'] ?? '',
-            descriptionEn: Value(t['description'] ?? t['description_en'] ?? ''),
-            descriptionAr: Value(t['description_ar'] ?? ''),
-            icon: Value(t['icon'] ?? '📖'),
-            type: 'independent', // Always set to 'independent' for backward compatibility
-            target: t['target'] ?? 1,
-            reward: Value(t['reward'] ?? 50),
-            progress: const Value(0), // Explicitly set progress to 0
-          );
-        })
-        .toList();
+    // If today is Friday, add Surah Al-Kahf as the first challenge
+    if (today.weekday == DateTime.friday && kahfChallenge.isNotEmpty) {
+      selectedTemplates.add(kahfChallenge);
+      selectedTemplates.addAll(templates.take(2));
+    } else {
+      // Otherwise, take top 3 random challenges (excluding Kahf)
+      selectedTemplates.addAll(templates.take(3));
+    }
+
+    final List<UserDailyChallengesTableCompanion>
+    companions = selectedTemplates.map((t) {
+      return UserDailyChallengesTableCompanion.insert(
+        userId: _userId,
+        day: today,
+        challengeId: t['id'],
+        titleEn: t['title'] ?? t['title_en'] ?? 'Challenge',
+        titleAr: t['title_ar'] ?? '',
+        descriptionEn: Value(t['description'] ?? t['description_en'] ?? ''),
+        descriptionAr: Value(t['description_ar'] ?? ''),
+        icon: Value(t['icon'] ?? '📖'),
+        type:
+            'independent', // Always set to 'independent' for backward compatibility
+        target: t['target'] ?? 1,
+        reward: Value(t['reward'] ?? 50),
+        progress: const Value(0), // Explicitly set progress to 0
+      );
+    }).toList();
 
     await _challengesDao.createChallenges(companions);
   }
@@ -192,8 +209,9 @@ class LocalHomeRepository implements HomeRepository {
       surahsListenedIds: entry.surahsListenedIds,
       surahsListened: Map<String, List<int>>.from(
         (entry.surahsListened as Map<String, dynamic>?)?.map(
-          (key, value) => MapEntry(key, List<int>.from(value as List)),
-        ) ?? {},
+              (key, value) => MapEntry(key, List<int>.from(value as List)),
+            ) ??
+            {},
       ),
       duasAndAzkar: entry.duasAndAzkar,
       ahadithRead: entry.ahadithRead,

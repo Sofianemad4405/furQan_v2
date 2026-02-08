@@ -17,6 +17,7 @@ import 'package:furqan/features/reading/domain/repo/reading_repo.dart';
 import 'package:furqan/features/settings/data/models/liked_ayah_display.dart';
 import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_cubit.dart';
 import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_state.dart';
+import 'package:furqan/features/settings/presentation/screens/adhan_voice_selection_screen.dart';
 import 'package:furqan/features/settings/presentation/screens/edit_profile_view.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/features/settings/presentation/widgets/dialogs/rate_dialog.dart';
@@ -368,7 +369,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (index != -1) {
         // Remove with animation
         final removedAyah = _bookmarkedAyahs[index];
-        _bookmarkedAyahs.removeAt(index);
+        setState(() {
+          _bookmarkedAyahs.removeAt(index);
+        });
 
         _bookmarkedAyahsListKey.currentState?.removeItem(index, (
           context,
@@ -381,7 +384,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('settings_ayah_unbookmarked'.tr()),
+            content: Text(
+              'settings_ayah_unbookmarked'.tr(),
+              style: const TextStyle(color: Colors.white),
+            ),
             behavior: SnackBarBehavior.floating,
             backgroundColor: const Color(0xFF6366F1),
           ),
@@ -1170,12 +1176,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         responsive,
                         subTextColor,
                       ),
+                      SizedBox(height: responsive.sp(24)),
                     ],
                   );
                 } else {
                   return Column(
                     children: [
                       profileCard,
+                      SizedBox(height: responsive.sp(24)),
+                      _buildAdhanVoiceSection(
+                        isDark,
+                        textColor,
+                        subTextColor,
+                        cardColor,
+                        borderColor,
+                      ),
                       SizedBox(height: responsive.sp(32)),
                       _buildPreferencesSection(
                         isDark,
@@ -1193,6 +1208,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         responsive,
                         subTextColor,
                       ),
+                      // _buildAdhanVoiceSection(
+                      //   isDark,
+                      //   textColor,
+                      //   subTextColor,
+                      //   cardColor,
+                      //   borderColor,
+                      // ),
                     ],
                   );
                 }
@@ -1431,6 +1453,66 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  Widget _buildAdhanVoiceSection(
+    bool isDark,
+    Color textColor,
+    Color subTextColor,
+    Color cardColor,
+    Color borderColor,
+  ) {
+    final responsive = Responsive(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionTitle(
+          title: 'settings_adhan_voice_title'.tr().toUpperCase(),
+          color: subTextColor,
+        ),
+        Container(
+          decoration: BoxDecoration(
+            color: cardColor,
+            borderRadius: BorderRadius.circular(responsive.radius(20)),
+            border: Border.all(color: borderColor),
+          ),
+          child: ListTile(
+            leading: Icon(
+              Icons.volume_up,
+              color: const Color(0xFF059669),
+              size: responsive.iconSize(24),
+            ),
+            title: Text(
+              'settings_adhan_voice_title'.tr(),
+              style: TextStyle(
+                color: textColor,
+                fontSize: responsive.fontSize(16),
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            subtitle: Text(
+              'settings_adhan_voice_subtitle'.tr(),
+              style: TextStyle(
+                color: subTextColor,
+                fontSize: responsive.fontSize(12),
+              ),
+            ),
+            trailing: Icon(
+              Icons.chevron_right,
+              color: subTextColor,
+              size: responsive.iconSize(24),
+            ),
+            onTap: () {
+              Navigator.of(context, rootNavigator: true).push(
+                MaterialPageRoute(
+                  builder: (context) => const AdhanVoiceSelectionScreen(),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildBookmarksContent(
     bool isDark,
     Color textColor,
@@ -1619,8 +1701,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         builder: (context) => ModeSelectionScreen(
                           surahNumber: surahIndex,
                           surahName: ayah.surahName,
-                          initialAyahIndex:
-                              ayah.verseNumber - 1, // Fix: Use 0-based index
+                          initialAyahIndex: ayah.verseNumber,
                         ),
                       ),
                     );

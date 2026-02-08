@@ -1,12 +1,13 @@
-import 'dart:convert';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+
 import 'package:flutter_animate/flutter_animate.dart';
 
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
+import 'package:furqan/features/listening/data/datasources/reciters_data_source.dart';
+import 'package:furqan/features/listening/domain/entities/reciter.dart';
 import 'package:gap/gap.dart';
 import 'package:provider/provider.dart';
 import 'dart:ui' as ui;
@@ -36,8 +37,9 @@ class _LandingPageState extends State<LandingPage> {
   final TextEditingController _nameEnController = TextEditingController();
   final TextEditingController _nameArController = TextEditingController();
 
-  List<dynamic> _reciters = [];
-  List<dynamic> _filteredReciters = [];
+  final RecitersDataSource _dataSource = RecitersDataSource();
+  List<Reciter> _reciters = [];
+  List<Reciter> _filteredReciters = [];
   int _selectedReciterId = 1; // Default
   bool _isGridView = false; // Toggle between list and grid view
 
@@ -68,21 +70,19 @@ class _LandingPageState extends State<LandingPage> {
       setState(() {
         _selectedLang = currentLocale;
       });
-      _loadReciters(); // Reload reciters in correct language
+      // No need to reload reciters here as we now load all data once
+      // The display logic will handle showing the correct language
     }
   }
 
   Future<void> _loadReciters() async {
-    final String response = await rootBundle.loadString(
-      _selectedLang == 'ar'
-          ? 'assets/quran/reciters_ar.json'
-          : 'assets/quran/reciters_en.json',
-    );
-    final data = json.decode(response);
-    setState(() {
-      _reciters = data['reciters'];
-      _filteredReciters = _reciters;
-    });
+    final reciters = await _dataSource.loadReciters();
+    if (mounted) {
+      setState(() {
+        _reciters = reciters;
+        _filteredReciters = reciters;
+      });
+    }
   }
 
   void _filterReciters(String query) {
@@ -90,13 +90,11 @@ class _LandingPageState extends State<LandingPage> {
       if (query.isEmpty) {
         _filteredReciters = _reciters;
       } else {
-        _filteredReciters = _reciters
-            .where(
-              (r) => r['name'].toString().toLowerCase().contains(
-                query.toLowerCase(),
-              ),
-            )
-            .toList();
+        final lowerQuery = query.toLowerCase();
+        _filteredReciters = _reciters.where((r) {
+          return r.name.toLowerCase().contains(lowerQuery) ||
+              r.nameAr.contains(query);
+        }).toList();
       }
     });
   }
@@ -393,7 +391,8 @@ class _LandingPageState extends State<LandingPage> {
                     setState(() => _isDark = val);
                     widget.onThemeChanged(val);
                   },
-                  activeColor: _emerald500,
+                  activeThumbColor: _emerald500,
+                  activeTrackColor: _emerald500.withValues(alpha: 0.5),
                 ),
               ],
             ),
@@ -613,11 +612,11 @@ class _LandingPageState extends State<LandingPage> {
       itemCount: _filteredReciters.length,
       itemBuilder: (context, index) {
         final r = _filteredReciters[index];
-        final isSelected = _selectedReciterId == r['id'];
-        final gradientColors = _getGradientColors(r['id'] ?? index);
+        final isSelected = _selectedReciterId == r.id;
+        final gradientColors = _getGradientColors(r.id);
 
         return GestureDetector(
-          onTap: () => setState(() => _selectedReciterId = r['id']),
+          onTap: () => setState(() => _selectedReciterId = r.id),
           child: Container(
             margin: const EdgeInsets.only(bottom: 12),
             height: 90,
@@ -683,7 +682,7 @@ class _LandingPageState extends State<LandingPage> {
                       const SizedBox(width: 16),
                       Expanded(
                         child: Text(
-                          r['name'] ?? '',
+                          isArabic ? r.nameAr : r.name,
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 16,
@@ -734,11 +733,11 @@ class _LandingPageState extends State<LandingPage> {
       itemCount: _filteredReciters.length,
       itemBuilder: (context, index) {
         final r = _filteredReciters[index];
-        final isSelected = _selectedReciterId == r['id'];
-        final gradientColors = _getGradientColors(r['id'] ?? index);
+        final isSelected = _selectedReciterId == r.id;
+        final gradientColors = _getGradientColors(r.id);
 
         return GestureDetector(
-          onTap: () => setState(() => _selectedReciterId = r['id']),
+          onTap: () => setState(() => _selectedReciterId = r.id),
           child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
@@ -819,7 +818,7 @@ class _LandingPageState extends State<LandingPage> {
                       const SizedBox(height: 12),
                       // Name
                       Text(
-                        r['name'] ?? '',
+                        isArabic ? r.nameAr : r.name,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 14,

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "makkah",
+    "name_en": "Makkah",
+    "name_ar": "مكة المكرمة",
+    "audio_file": "Athan Makkah.mp3"
+  },
+  {
+    "id": "mishary_alafasi",
+    "name_en": "Mishary Alafasi",
+    "name_ar": "مشاري العفاسي",
+    "audio_file": "Athan Mishary Alafasi.mp3"
+  },
+  {
+    "id": "nasser_alqatami",
+    "name_en": "Nasser Alqatami",
+    "name_ar": "ناصر القطامي",
+    "audio_file": "Athan Nasser Alqatami.mp3"
+  },
+  {
+    "id": "ibrahim_alarkani",
+    "name_en": "Ibrahim Al-Arkani",
+    "name_ar": "إبراهيم الأركاني",
+    "audio_file": "Athan Ibrahim Al-Arkani.mp3"
+  },
+  {
+    "id": "hamad_deghreri",
+    "name_en": "Hamad Deghreri",
+    "name_ar": "حمد الدغريري",
+    "audio_file": "Athan Hamad Deghreri.mp3"
+  },
+  {
+    "id": "mansoor_azzahrani",
+    "name_en": "Mansoor Az-Zahrani",
+    "name_ar": "منصور الزهراني",
+    "audio_file": "Athan Mansoor Az-Zahrani.mp3"
+  },
+  {
+    "id": "majed_alhamathani",
+    "name_en": "Majed Al-Hamathani",
+    "name_ar": "ماجد الحمذاني",
+    "audio_file": "Athan Majed Al-hamathani.mp3"
+  },
+  {
+    "id": "mohammad_almenshawy",
+    "name_en": "Mohammad Almenshawy",
+    "name_ar": "محمد المنشاوي",
+    "audio_file": "Athan Mohammad Almenshawy.mp3"
+  },
+  {
+    "id": "mohammad_ref3at",
+    "name_en": "Mohammad Ref'at",
+    "name_ar": "محمد رفعت",
+    "audio_file": "Athan Mohammad Ref3at.mp3"
+  },
+  {
+    "id": "abed_albase",
+    "name_en": "Abed Albase",
+    "name_ar": "عبد الباسط",
+    "audio_file": "Athan Abed Albase6.mp3"
+  },
+  {
+    "id": "ahmad_nuyne",
+    "name_en": "Ahmad Nuyne",
+    "name_ar": "أحمد نعينع",
+    "audio_file": "Athan Ahmad Nuyne3.mp3"
+  },
+  {
+    "id": "hamdan_almalki",
+    "name_en": "Hamdan Almalki",
+    "name_ar": "حمدان المالكي",
+    "audio_file": "Athan Hamdan Almalki.mp3"
+  },
+  {
+    "id": "suhaib_khatba",
+    "name_en": "Suhaib Khatba",
+    "name_ar": "صهيب خطبة",
+    "audio_file": "Athan Suhaib Khatba.mp3"
+  },
+  {
+    "id": "malek_chebae",
+    "name_en": "Malek Chebae (Fajr)",
+    "name_ar": "مالك شباع (الفجر)",
+    "audio_file": "Athan Al-fajer - Malek chebae.mp3"
+  }
+]

@@ -50,27 +50,13 @@ class ReadingLocalDataSourceImpl implements ReadingLocalDataSource {
     final likedAyahs = await _getLikedAyahsForSurah(surahIndex);
 
     // Build verses list from database rows
-    // IMPORTANT: The DB starts at ayah 1 (no separate verse_0 for Bismillah)
-    // But the JSON format had verse_0 as Bismillah and verse_1+ as actual ayahs
-    // For Al-Fatiha, ayah 1 IS the Bismillah
-    // For other surahs, we need to add Bismillah as verse 0 if not Surah 1 or 9
+    // The DB starts at ayah 1 - no Bismillah injection needed.
+    // This matches MushafTextRepository for consistent indexing across features.
+    // Ayah 1 will be at index 0, ayah 2 at index 1, etc.
 
     final verses = <VerseModel>[];
 
-    // Add Bismillah as verse 0 for surahs 2-114 (except 9 - At-Tawba has no Bismillah)
-    if (surahNumber != 1 && surahNumber != 9) {
-      verses.add(
-        VerseModel(
-          verseNumber: 0,
-          text: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
-          translation:
-              'In the name of Allah, the Entirely Merciful, the Especially Merciful.',
-          isLiked: likedAyahs.contains(0),
-        ),
-      );
-    }
-
-    // Add all ayahs from the database
+    // Add all ayahs from the database (no Bismillah injection)
     for (final row in ayahRows) {
       final verseKey = 'verse_${row.ayahNumber}';
       final translation = translationMap[verseKey]?.toString() ?? '';
