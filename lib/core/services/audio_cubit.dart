@@ -265,7 +265,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
         debugPrint('⚠️ Artwork error (non-fatal): $e');
         artUri = null;
       }
-      
+
       final item = MediaItem(
         id: 'surah_$surahNumber',
         album: 'FurQan - Quran',
@@ -298,7 +298,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
         debugPrint('⚠️ Artwork error (non-fatal): $e');
         artUri = null;
       }
-      
+
       final item = MediaItem(
         id: 'adhkar_${title.hashCode}',
         album: 'FurQan - Adhkar',
@@ -323,7 +323,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
         surahNumber: surahNumber,
         surahNameArabic: surahNameArabic,
       );
-      
+
       if (file != null && await file.exists()) {
         return Uri.file(file.path);
       }
@@ -332,7 +332,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     }
     return null;
   }
-  
+
   /// Get artwork for Adhkar (simpler version)
   Future<Uri?> _getAdhkarArtworkUri() async {
     // For now, return null - can be enhanced later
@@ -1308,7 +1308,7 @@ class AudioCubit extends Cubit<AudioState> {
   /// Stop audio and clear state - IMMEDIATE
   Future<void> stop() async {
     debugPrint('🛑 AudioCubit.stop() called');
-    
+
     // Stop tracking immediately
     try {
       _stopTracking();
@@ -1381,16 +1381,30 @@ class AudioCubit extends Cubit<AudioState> {
   }
 
   /// Seek to position - DIRECT CALL for immediate response
+  /// Returns early if audio is not loaded or duration is not available
   Future<void> seek(Duration position) async {
     if (_handler == null) {
       debugPrint('⚠️ seek() called but handler is null');
       return;
     }
+
+    // Safety check: don't seek if duration is not available
+    final duration = state.duration;
+    if (duration == null || duration.inMilliseconds == 0) {
+      debugPrint('⚠️ seek() called but audio not loaded (duration: $duration)');
+      return;
+    }
+
     try {
+      // Clamp position to valid range [0, duration]
+      final clampedPosition = Duration(
+        milliseconds: position.inMilliseconds.clamp(0, duration.inMilliseconds),
+      );
+
       // Update position in state immediately for responsive UI
-      emit(state.copyWith(position: position));
+      emit(state.copyWith(position: clampedPosition));
       // Call handler directly for immediate seek
-      await _handler!.seek(position);
+      await _handler!.seek(clampedPosition);
     } catch (e) {
       debugPrint('❌ Error in seek(): $e');
     }
@@ -1432,14 +1446,30 @@ class AudioCubit extends Cubit<AudioState> {
   }
 
   /// Seek forward by seconds
+  /// Returns early if audio is not loaded (duration null or zero)
   Future<void> seekForward([int seconds = 10]) async {
+    // Safety check: don't seek if duration is not available
+    final duration = state.duration;
+    if (duration == null || duration.inMilliseconds == 0) {
+      debugPrint('⚠️ seekForward() called but audio not loaded');
+      return;
+    }
+
     final newPosition = state.position + Duration(seconds: seconds);
-    final maxPosition = state.duration ?? Duration.zero;
-    await seek(newPosition > maxPosition ? maxPosition : newPosition);
+    // Clamp to max duration
+    await seek(newPosition > duration ? duration : newPosition);
   }
 
   /// Seek backward by seconds
+  /// Returns early if audio is not loaded (duration null or zero)
   Future<void> seekBackward([int seconds = 10]) async {
+    // Safety check: don't seek if duration is not available
+    final duration = state.duration;
+    if (duration == null || duration.inMilliseconds == 0) {
+      debugPrint('⚠️ seekBackward() called but audio not loaded');
+      return;
+    }
+
     final newPosition = state.position - Duration(seconds: seconds);
     await seek(newPosition < Duration.zero ? Duration.zero : newPosition);
   }

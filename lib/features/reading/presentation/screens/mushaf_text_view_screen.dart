@@ -283,7 +283,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
       if (context.mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Failed to share page')));
+        ).showSnackBar(const SnackBar(content: Text('Failed to share page')));
       }
     }
   }
@@ -597,18 +597,27 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
       dev.log(
         '🕌 MushafTextViewScreen: Jumping to PageView index $viewPageIndex',
       );
-
       // Mark as jumped immediately to prevent duplicate attempts
       _hasJumpedToInitialAyah = true;
       _lastPageViewIndex = viewPageIndex;
 
-      // Try jumping with retries
-      _attemptJumpToPage(viewPageIndex, targetPageIndex, 0);
+      // Try jumping with retries, and scroll to ayah after successful jump
+      _attemptJumpToPage(
+        viewPageIndex,
+        targetPageIndex,
+        0,
+        scrollToAyah: state.initialAyahNumber,
+      );
     }
   }
 
-  /// Attempts to jump to the page with retries
-  void _attemptJumpToPage(int viewPageIndex, int actualPageIndex, int attempt) {
+  /// Attempts to jump to the page with retries and optionally scrolls to a specific ayah
+  void _attemptJumpToPage(
+    int viewPageIndex,
+    int actualPageIndex,
+    int attempt, {
+    int? scrollToAyah,
+  }) {
     if (attempt > 10) {
       dev.log('🕌 MushafTextViewScreen: Gave up jumping after 10 attempts');
       return;
@@ -623,17 +632,40 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
         dev.log(
           '🕌 MushafTextViewScreen: Successfully jumped to page $viewPageIndex',
         );
+
+        // If we need to scroll to a specific ayah, trigger it after a short delay
+        if (scrollToAyah != null) {
+          Future.delayed(const Duration(milliseconds: 300), () {
+            if (mounted) {
+              _scrollToAyahInPage(scrollToAyah);
+            }
+          });
+        }
       } else {
         dev.log(
           '🕌 MushafTextViewScreen: PageController has no clients yet, retry ${attempt + 1}',
         );
         Future.delayed(const Duration(milliseconds: 50), () {
           if (mounted) {
-            _attemptJumpToPage(viewPageIndex, actualPageIndex, attempt + 1);
+            _attemptJumpToPage(
+              viewPageIndex,
+              actualPageIndex,
+              attempt + 1,
+              scrollToAyah: scrollToAyah,
+            );
           }
         });
       }
     });
+  }
+
+  /// Scrolls to make a specific ayah visible within the current page
+  void _scrollToAyahInPage(int ayahNumber) {
+    // Trigger the cubit to set the highlighted ayah
+    // This will cause the _PageContent to rebuild and scroll
+    context.read<MushafTextCubit>().setHighlight(ayahNumber);
+
+    dev.log('🕌 MushafTextViewScreen: Triggered scroll to ayah $ayahNumber');
   }
 
   // --- PAGED MODE ---
@@ -1156,7 +1188,7 @@ class _SinglePageCompletionButton extends StatelessWidget {
   }
 }
 
-class _PageContent extends StatelessWidget {
+class _PageContent extends StatefulWidget {
   final MushafTextSurah surah;
   final List<MushafTextAyah> ayahs;
   final bool isDark;
@@ -1182,13 +1214,30 @@ class _PageContent extends StatelessWidget {
   });
 
   @override
+  State<_PageContent> createState() => _PageContentState();
+}
+
+class _PageContentState extends State<_PageContent> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF0F1420) : const Color(0xFFFAF8F3),
+        color: widget.isDark
+            ? const Color(0xFF0F1420)
+            : const Color(0xFFFAF8F3),
         borderRadius: BorderRadius.circular(6),
         border: Border.all(
-          color: isDark ? const Color(0xFF1E293B) : const Color(0xFFE8E4DB),
+          color: widget.isDark
+              ? const Color(0xFF1E293B)
+              : const Color(0xFFE8E4DB),
           width: 0.5,
         ),
       ),
@@ -1198,23 +1247,29 @@ class _PageContent extends StatelessWidget {
         children: [
           Expanded(
             child: SingleChildScrollView(
+              controller: _scrollController,
               physics: const BouncingScrollPhysics(),
               child: Column(
                 children: [
-                  if (isFirstPage) ...[
-                    if (surah.surahNumber != 9 && surah.surahNumber != 1)
-                      MushafBasmala(isDark: isDark, fontSize: fontSize),
+                  if (widget.isFirstPage) ...[
+                    if (widget.surah.surahNumber != 9 &&
+                        widget.surah.surahNumber != 1)
+                      MushafBasmala(
+                        isDark: widget.isDark,
+                        fontSize: widget.fontSize,
+                      ),
                     const SizedBox(height: 12),
                   ],
                   _AyahSelectableText(
-                    surah: surah,
-                    ayahs: ayahs,
-                    isDark: isDark,
-                    fontSize: fontSize,
-                    selectedAyah: selectedAyah,
-                    onAyahSelected: onAyahSelected,
-                    isAyahBookmarked: isAyahBookmarked,
-                    onToggleBookmark: onToggleBookmark,
+                    surah: widget.surah,
+                    ayahs: widget.ayahs,
+                    isDark: widget.isDark,
+                    fontSize: widget.fontSize,
+                    selectedAyah: widget.selectedAyah,
+                    onAyahSelected: widget.onAyahSelected,
+                    isAyahBookmarked: widget.isAyahBookmarked,
+                    onToggleBookmark: widget.onToggleBookmark,
+                    scrollController: _scrollController,
                   ),
                 ],
               ),
@@ -1235,6 +1290,7 @@ class _AyahSelectableText extends StatefulWidget {
   final Function(MushafTextAyah) onAyahSelected;
   final bool Function(int surahNumber, int ayahNumber) isAyahBookmarked;
   final Future<void> Function(MushafTextAyah ayah) onToggleBookmark;
+  final ScrollController scrollController;
 
   const _AyahSelectableText({
     required this.surah,
@@ -1245,6 +1301,7 @@ class _AyahSelectableText extends StatefulWidget {
     required this.onAyahSelected,
     required this.isAyahBookmarked,
     required this.onToggleBookmark,
+    required this.scrollController,
   });
 
   List<MushafTextAyah> get displayAyahs => ayahs ?? surah.ayahs;
@@ -1287,6 +1344,9 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
         _temporaryHighlightAyah = highlightNum;
       });
 
+      // Auto-scroll to the highlighted ayah
+      _scrollToHighlightedAyah(highlightNum);
+
       // Only auto-clear if not from audio playback (audio clears on completion)
       if (!_isAudioHighlight) {
         _highlightTimer?.cancel();
@@ -1306,6 +1366,51 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
         _isAudioHighlight = false;
       });
     }
+  }
+
+  /// Scrolls to make the highlighted ayah visible
+  void _scrollToHighlightedAyah(int ayahNumber) {
+    // Find the index of the ayah in the current page
+    final ayahIndex = widget.displayAyahs.indexWhere(
+      (ayah) => ayah.ayahNumber == ayahNumber,
+    );
+
+    if (ayahIndex == -1) {
+      // Ayah not on this page
+      return;
+    }
+
+    // Wait for the widget to build, then scroll
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !widget.scrollController.hasClients) return;
+
+      // Estimate scroll position based on ayah index
+      // Each ayah takes approximately (fontSize * 2.0 line height) * estimated lines
+      final estimatedLinesPerAyah = 2.5; // Average lines per ayah
+      final lineHeight = widget.fontSize * 2.0; // From TextStyle height: 2.0
+      final estimatedOffset = ayahIndex * estimatedLinesPerAyah * lineHeight;
+
+      // Get the scroll controller's max scroll extent
+      final maxScroll = widget.scrollController.position.maxScrollExtent;
+      final viewportHeight = widget.scrollController.position.viewportDimension;
+
+      // Calculate target offset (scroll to center the ayah if possible)
+      final targetOffset = (estimatedOffset - viewportHeight / 3).clamp(
+        0.0,
+        maxScroll,
+      );
+
+      // Animate to the target position
+      widget.scrollController.animateTo(
+        targetOffset,
+        duration: const Duration(milliseconds: 500),
+        curve: Curves.easeInOut,
+      );
+
+      dev.log(
+        '🕌 Auto-scrolled to ayah $ayahNumber at estimated offset $targetOffset',
+      );
+    });
   }
 
   /// Set highlight from audio playback (won't auto-clear)
@@ -1718,15 +1823,18 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
     final isArabic = rootContext.locale.languageCode == 'ar';
     final responsive = Responsive(rootContext);
 
+    // Call the future ONCE before opening the sheet
+    final transliterationFuture = sl<ReadingRepo>().getTransliteration(
+      ayah.surahNumber,
+      ayah.ayahNumber,
+    );
+
     showModalBottomSheet(
       context: rootContext,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (sheetContext) => FutureBuilder<String?>(
-        future: sl<ReadingRepo>().getTransliteration(
-          ayah.surahNumber,
-          ayah.ayahNumber,
-        ),
+        future: transliterationFuture, // Use the cached future
         builder: (context, snapshot) {
           final transliteration = snapshot.data;
 
@@ -1742,85 +1850,118 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
                     top: Radius.circular(responsive.radius(24)),
                   ),
                 ),
-                padding: EdgeInsets.all(responsive.sp(20)),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // Drag handle
                     Center(
                       child: Container(
-                        width: responsive.sp(40),
-                        height: responsive.sp(4),
-                        margin: EdgeInsets.only(bottom: responsive.sp(16)),
+                        width: 40,
+                        height: 4,
+                        margin: EdgeInsets.symmetric(
+                          vertical: responsive.isLandscape ? 8 : 16,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.grey[400],
-                          borderRadius: BorderRadius.circular(
-                            responsive.radius(2),
-                          ),
+                          borderRadius: BorderRadius.circular(2),
                         ),
                       ),
                     ),
-                    Text(
-                      'reading_transliteration'.tr(),
-                      style: TextStyle(
-                        fontSize: responsive.fontSize(18),
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.white : Colors.black,
+
+                    // Scrollable content
+                    Flexible(
+                      child: SingleChildScrollView(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: responsive.isLandscape ? 8 : 12,
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              'reading_transliteration'.tr(),
+                              style: TextStyle(
+                                fontSize: responsive.isLandscape ? 16 : 18,
+                                fontWeight: FontWeight.bold,
+                                color: isDark ? Colors.white : Colors.black,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            SizedBox(height: responsive.isLandscape ? 4 : 8),
+                            Text(
+                              '${ayah.surahNameEnglish} - ${isArabic ? 'آية' : 'Verse'} ${ayah.ayahNumber}',
+                              style: TextStyle(
+                                fontSize: responsive.isLandscape ? 12 : 14,
+                                color: const Color(0xFF059669),
+                                fontWeight: FontWeight.w500,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            SizedBox(height: responsive.isLandscape ? 12 : 20),
+                            if (snapshot.connectionState ==
+                                ConnectionState.waiting)
+                              const Center(
+                                child: Padding(
+                                  padding: EdgeInsets.all(20),
+                                  child: CircularProgressIndicator(),
+                                ),
+                              )
+                            else if (transliteration != null)
+                              Container(
+                                padding: const EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: const Color(
+                                    0xFF059669,
+                                  ).withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: const Color(
+                                      0xFF059669,
+                                    ).withValues(alpha: 0.3),
+                                  ),
+                                ),
+                                child: Text(
+                                  transliteration,
+                                  style: TextStyle(
+                                    fontSize: responsive.isLandscape ? 14 : 16,
+                                    height: 1.6,
+                                    fontStyle: FontStyle.italic,
+                                    color: isDark
+                                        ? Colors.grey[300]
+                                        : Colors.grey[800],
+                                    fontFamily: 'Outfit',
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              )
+                            else
+                              Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(20),
+                                  child: Text(
+                                    'error_no_data'.tr(),
+                                    style: TextStyle(
+                                      color: isDark
+                                          ? Colors.grey[400]
+                                          : Colors.grey[600],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
-                      textAlign: TextAlign.center,
                     ),
-                    SizedBox(height: responsive.sp(8)),
-                    Text(
-                      '${ayah.surahNameEnglish} - ${isArabic ? 'آية' : 'Verse'} ${ayah.ayahNumber}',
-                      style: TextStyle(
-                        fontSize: responsive.fontSize(14),
-                        color: const Color(0xFF059669),
-                        fontWeight: FontWeight.w500,
+
+                    // Close button
+                    Padding(
+                      padding: EdgeInsets.all(responsive.isLandscape ? 12 : 16),
+                      child: TextButton(
+                        onPressed: () => Navigator.pop(sheetContext),
+                        child: Text('common_cancel'.tr()),
                       ),
-                      textAlign: TextAlign.center,
-                    ),
-                    SizedBox(height: responsive.sp(20)),
-                    if (snapshot.connectionState == ConnectionState.waiting)
-                      const Center(child: CircularProgressIndicator())
-                    else if (transliteration != null)
-                      Container(
-                        padding: EdgeInsets.all(responsive.sp(16)),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF059669).withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(
-                            responsive.radius(12),
-                          ),
-                          border: Border.all(
-                            color: const Color(
-                              0xFF059669,
-                            ).withValues(alpha: 0.3),
-                          ),
-                        ),
-                        child: Text(
-                          transliteration,
-                          style: TextStyle(
-                            fontSize: responsive.fontSize(16),
-                            height: 1.6,
-                            fontStyle: FontStyle.italic,
-                            color: isDark ? Colors.grey[300] : Colors.grey[800],
-                            fontFamily: 'Outfit',
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      )
-                    else
-                      Center(
-                        child: Text(
-                          'error_no_data'.tr(),
-                          style: TextStyle(
-                            color: isDark ? Colors.grey[400] : Colors.grey[600],
-                          ),
-                        ),
-                      ),
-                    SizedBox(height: responsive.sp(20)),
-                    TextButton(
-                      onPressed: () => Navigator.pop(sheetContext),
-                      child: Text('common_cancel'.tr()),
                     ),
                   ],
                 ),

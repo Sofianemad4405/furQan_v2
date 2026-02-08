@@ -298,11 +298,18 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
           'prayer_sunrise_no_prayer'.tr(),
           Icons.wb_sunny,
         ),
+        // Show Jumu'ah on Fridays, Dhuhr on other days
         PrayerListItem(
-          'prayer_dhuhr',
-          'prayer_dhuhr'.tr(),
+          DateTime.now().weekday == DateTime.friday
+              ? 'prayer_jumuah'
+              : 'prayer_dhuhr',
+          DateTime.now().weekday == DateTime.friday
+              ? 'prayer_jumuah'.tr()
+              : 'prayer_dhuhr'.tr(),
           response.timings.dhuhr,
-          'prayer_midday_prayer'.tr(),
+          DateTime.now().weekday == DateTime.friday
+              ? 'prayer_friday_prayer'.tr()
+              : 'prayer_midday_prayer'.tr(),
           Icons.wb_sunny,
         ),
         PrayerListItem(
@@ -780,8 +787,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                               state.prayerResponseEntity.timezone,
                               responsive,
                             ),
-                          const SizedBox(height: 12),
-                          _buildMosqueFinderButton(isDark, responsive),
+                          // const SizedBox(height: 12),
+                          // _buildMosqueFinderButton(isDark, responsive),
                           const SizedBox(height: 12),
                           if (_nextPrayer != null)
                             _buildNextPrayerCard(isDark, responsive),
@@ -832,8 +839,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                           state.prayerResponseEntity.timezone,
                           responsive,
                         ),
-                        VGap(responsive.sp(16)),
-                        _buildMosqueFinderButton(isDark, responsive),
+                        // VGap(responsive.sp(16)),
+                        // _buildMosqueFinderButton(isDark, responsive),
                         VGap(responsive.sp(16)),
                       ],
                       if (_nextPrayer != null) ...[
@@ -1032,7 +1039,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "${_userAddress![0]!}, ${_userAddress![1]!}",
+                          "${_userAddress![0]!}${'common_comma'.tr()}${_userAddress![1]!}",
                           style: TextStyle(
                             color: isDark ? Colors.white : Colors.black87,
                             fontWeight: FontWeight.bold,
@@ -1448,7 +1455,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                               SizedBox(width: responsive.sp(8)),
                               Expanded(
                                 child: Text(
-                                  '${_nextPrayer!.key}_hadith'.tr(),
+                                  // Show Friday hadith if it's Friday and next prayer is Dhuhr/Jumuah
+                                  (DateTime.now().weekday == DateTime.friday &&
+                                          (_nextPrayer!.key == 'prayer_dhuhr' ||
+                                              _nextPrayer!.key ==
+                                                  'prayer_jumuah'))
+                                      ? 'prayer_friday_hadith'.tr()
+                                      : '${_nextPrayer!.key}_hadith'.tr(),
                                   style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.9),
                                     fontSize: responsive.fontSize(12),
@@ -2067,7 +2080,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        '${prayer.key}_hadith'.tr(),
+                        // Show Friday hadith if it's Friday and prayer is Dhuhr/Jumuah
+                        (DateTime.now().weekday == DateTime.friday &&
+                                (prayer.key == 'prayer_dhuhr' ||
+                                    prayer.key == 'prayer_jumuah'))
+                            ? 'prayer_friday_hadith'.tr()
+                            : '${prayer.key}_hadith'.tr(),
                         style: TextStyle(
                           fontSize: isDialogLandscape
                               ? 12
@@ -2079,7 +2097,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        '${'prayer_hadith_source'.tr()}: ${'${prayer.key}_source'.tr()}',
+                        // Show Friday hadith source if it's Friday and prayer is Dhuhr/Jumuah
+                        (DateTime.now().weekday == DateTime.friday &&
+                                (prayer.key == 'prayer_dhuhr' ||
+                                    prayer.key == 'prayer_jumuah'))
+                            ? '${'prayer_hadith_source'.tr()}: ${'prayer_friday_hadith_source'.tr()}'
+                            : '${'prayer_hadith_source'.tr()}: ${'${prayer.key}_source'.tr()}',
                         style: TextStyle(
                           fontSize: isDialogLandscape
                               ? 9

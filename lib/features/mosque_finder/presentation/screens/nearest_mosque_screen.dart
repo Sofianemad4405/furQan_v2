@@ -20,7 +20,10 @@ class NearestMosqueScreen extends StatelessWidget {
           Scaffold(
             backgroundColor: Colors.transparent,
             appBar: AppBar(
-              title: Text('mosque_finder_title'.tr()),
+              title: Text(
+                'mosque_finder_title'.tr(),
+                style: const TextStyle(fontFamily: "IBM Plex Sans Arabic"),
+              ),
               backgroundColor: Colors.transparent,
             ),
             body: BlocBuilder<MosqueCubit, MosqueState>(
@@ -32,7 +35,12 @@ class NearestMosqueScreen extends StatelessWidget {
                         context.read<MosqueCubit>().findMosques();
                       },
                       icon: const Icon(Icons.location_on),
-                      label: Text('find_nearest_mosque'.tr()),
+                      label: Text(
+                        'find_nearest_mosque'.tr(),
+                        style: const TextStyle(
+                          fontFamily: "IBM Plex Sans Arabic",
+                        ),
+                      ),
                       style: ElevatedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 24,
@@ -65,7 +73,7 @@ class NearestMosqueScreen extends StatelessWidget {
                             size: 48,
                           ),
                           const SizedBox(height: 16),
-                          Text(state.message, textAlign: TextAlign.center),
+                          Text(state.message.tr(), textAlign: TextAlign.center),
                           const SizedBox(height: 16),
                           ElevatedButton(
                             onPressed: () {

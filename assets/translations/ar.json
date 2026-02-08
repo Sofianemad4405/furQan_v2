@@ -283,6 +283,11 @@
   "prayer_dhuhr_benefit": "وقت تفتح فيه أبواب السماء وترفع فيه الأعمال.",
   "prayer_dhuhr_hadith": "من حافظ على أربع ركعات قبل الظهر وأربع بعدها حرمه الله على النار.",
   "prayer_dhuhr_source": "جامع الترمذي ٤٢٨",
+  "prayer_jumuah": "الجمعة",
+  "prayer_friday_prayer": "صلاة الجمعة",
+  "prayer_friday_hadith": "مَنِ اغتسل يومَ الجمعةِ غُسلَ الجنابةِ، ثم راح في الساعةِ الأولى فكأنما قرَّب بدنةً...",
+  "prayer_friday_hadith_source": "رواه البخاري (881) ومسلم",
+  "common_comma": "، ",
   "prayer_asr": "العصر",
   "prayer_asr_benefit": "توازن حيوي في يومك؛ فواتها ضياع للأجر والعمل.",
   "prayer_asr_hadith": "الذي تفوته صلاة العصر كأنما وُتر أهله وماله.",
@@ -651,7 +656,7 @@
   "settings_audio_language_title": "الصوت واللغة",
   "settings_audio_language_default_reciter": "القارئ الافتراضي",
   "settings_audio_language_interface_language": "لغة التطبيق",
-  "settings_audio_language_auto_play_next": "تشغيل الآية التالية تلقائياً",
+  "settings_audio_language_auto_play_next": "تشغيل السورة التالية تلقائياً",
   "settings_audio_language_show_translation": "إظهار الترجمة",
   "settings_background_animations": "الحركات الخلفية",
   "settings_background_decorations": "الزخارف الخلفية",
@@ -980,5 +985,11 @@
   "settings_quick_actions_liked_ayahs": "الآيات المحبوبة",
   "settings_remove_all_liked_title": "إزالة جميع الآيات المحبوبة؟",
   "settings_remove_all_liked_message": "سيتم إزالة جميع الآيات من مجموعتك المحبوبة.",
-  "settings_tabs_liked": "المحبوبة"
+  "settings_tabs_liked": "المحبوبة",
+  "mosque_error_service_disabled": "خدمات الموقع معطلة. يرجى تفعيل الموقع.",
+  "mosque_error_permission_denied": "تم رفض إذن الوصول للموقع.",
+  "mosque_error_permission_permanent": "تم رفض إذن الوصول للموقع بشكل دائم، لا يمكننا طلب الإذن.",
+  "notification_iqama": "إقامة الصلاة",
+  "notification_remaining_time": "الوقت المتبقي",
+  "notification_next_prayer": "الصلاة القادمة"
 }

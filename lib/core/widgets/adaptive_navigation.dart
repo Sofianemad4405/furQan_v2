@@ -469,12 +469,13 @@ class _SideRailMiniPlayer extends StatelessWidget {
           // Fetch surah metadata to get revelationPlace and totalAyahs
           String revelationPlace = '';
           int totalAyahs = 0;
-          
+
           try {
             final getAllSurahMetaUseCase = sl<GetAllSurahMetaUseCase>();
             final surahs = await getAllSurahMetaUseCase();
-            
-            if (audioState.currentSurahNumber > 0 && audioState.currentSurahNumber <= surahs.length) {
+
+            if (audioState.currentSurahNumber > 0 &&
+                audioState.currentSurahNumber <= surahs.length) {
               final surahMeta = surahs[audioState.currentSurahNumber - 1];
               revelationPlace = surahMeta.place;
               totalAyahs = surahMeta.count;
@@ -484,7 +485,7 @@ class _SideRailMiniPlayer extends StatelessWidget {
           }
 
           if (!context.mounted) return;
-          
+
           Navigator.pushAndRemoveUntil(
             context,
             MaterialPageRoute(
@@ -494,6 +495,7 @@ class _SideRailMiniPlayer extends StatelessWidget {
                 surahNameArabic: audioState.currentSurahNameArabic,
                 revelationPlace: revelationPlace,
                 totalAyahs: totalAyahs,
+                shouldContinueSession: true,
               ),
             ),
             (route) => route.isFirst,
@@ -541,9 +543,9 @@ class _SideRailMiniPlayer extends StatelessWidget {
                   ),
                 ),
               ),
-      
+
             const SizedBox(height: 2),
-      
+
             // Surah name (truncated)
             if (surahName.isNotEmpty)
               Padding(
@@ -560,7 +562,7 @@ class _SideRailMiniPlayer extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
               ),
-      
+
             // Reciter name (truncated)
             if (reciterName.isNotEmpty)
               Padding(
@@ -576,9 +578,9 @@ class _SideRailMiniPlayer extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
               ),
-      
+
             const SizedBox(height: 4),
-      
+
             // Play/Pause button
             GestureDetector(
               onTap: () {
@@ -624,9 +626,7 @@ Widget _buildLogo() {
   return Container(
     width: 36,
     height: 36,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(10),
-    ),
+    decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
     child: ClipRRect(
       borderRadius: BorderRadius.circular(10),
       child: Image.asset(

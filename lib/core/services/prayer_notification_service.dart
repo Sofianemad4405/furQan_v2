@@ -2,8 +2,10 @@ import 'dart:async';
 import 'dart:developer';
 import 'dart:io';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/entities/prayer_status_entity.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/services/unified_prayer_times_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -39,11 +41,10 @@ class PrayerNotificationService {
   bool _isRunning = false;
 
   // Cached prayer data
-  String? _cachedNextPrayerName;
+  PrayerStatusEntity? _cachedStatus;
   String? _cachedCity;
   String? _cachedHijriDate;
   String? _cachedGregorianDate;
-  int _cachedRemainingMinutes = 0;
 
   /// Initialize the persistent notification service
   Future<void> initialize() async {
@@ -201,73 +202,39 @@ class PrayerNotificationService {
         date: DateTime.now(),
       );
 
-      final timings = prayerResponse.timings;
       final dateInfo = prayerResponse.date;
-      final now = DateTime.now();
-      final currentMinutes = now.hour * 60 + now.minute;
 
       // Set date info
       _cachedHijriDate =
           '${dateInfo.hijriDay} ${dateInfo.hijriMonthEn} ${dateInfo.hijriYear}';
       _cachedGregorianDate = dateInfo.readable;
 
-      // Find next prayer
-      final prayers = [
-        {'name': 'Fajr', 'nameAr': 'الفجر', 'time': timings.fajr},
-        {'name': 'Dhuhr', 'nameAr': 'الظهر', 'time': timings.dhuhr},
-        {'name': 'Asr', 'nameAr': 'العصر', 'time': timings.asr},
-        {'name': 'Maghrib', 'nameAr': 'المغرب', 'time': timings.maghrib},
-        {'name': 'Isha', 'nameAr': 'العشاء', 'time': timings.isha},
-      ];
-
-      for (final prayer in prayers) {
-        final timeString = prayer['time'] as String;
-        final timeParts = timeString.split(':');
-        if (timeParts.length < 2) continue;
-
-        final prayerMinutes =
-            int.parse(timeParts[0]) * 60 + int.parse(timeParts[1]);
-
-        if (prayerMinutes > currentMinutes) {
-          _cachedNextPrayerName = prayer['name'] as String;
-          _cachedRemainingMinutes = prayerMinutes - currentMinutes;
-          return;
-        }
-      }
-
-      // If no prayer left today, show tomorrow's Fajr
-      final fajrParts = timings.fajr.split(':');
-      final tomorrowMinutes =
-          (24 * 60) -
-          currentMinutes +
-          (int.parse(fajrParts[0]) * 60 + int.parse(fajrParts[1]));
-
-      _cachedNextPrayerName = 'Fajr';
-      _cachedRemainingMinutes = tomorrowMinutes;
+      // Determine status
+      _cachedStatus = repository.determinePrayerStatus(
+        prayerResponse.timings,
+        DateTime.now(),
+      );
     } catch (e) {
       log('❌ Error loading prayer data: $e');
     }
   }
 
-  /// Format remaining time as HH:MM:SS or MM:SS
-  String _formatRemainingTime() {
-    final hours = _cachedRemainingMinutes ~/ 60;
-    final minutes = _cachedRemainingMinutes % 60;
-
-    if (hours > 0) {
-      return '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:00';
-    }
-    return '${minutes.toString().padLeft(2, '0')}:00';
-  }
-
   /// Update the persistent notification
   Future<void> _updateNotification() async {
     if (!_isRunning && !(await isEnabled())) return;
+    if (_cachedStatus == null) return;
 
-    final title = 'Next: ${_cachedNextPrayerName ?? 'Loading...'}';
-    final body =
-        '''Time Remaining: ${_formatRemainingTime()}
-📍 ${_cachedCity ?? 'Unknown'}
+    final status = _cachedStatus!;
+    final isIqama = status.type == PrayerStatusType.iqama;
+
+    // Use localized prayer name
+    final prayerName = status.nextPrayerNameKey.tr(); // e.g. "Fajr"
+    // Title: "Next: Fajr" or "Iqama: Fajr"
+    final title = isIqama
+        ? '${'notification_iqama'.tr()}: $prayerName'
+        : '${'notification_next_prayer'.tr()}: $prayerName';
+
+    final body = '''📍 ${_cachedCity ?? 'Unknown'}
 📅 ${_cachedGregorianDate ?? ''} | ${_cachedHijriDate ?? ''}''';
 
     final androidDetails = AndroidNotificationDetails(
@@ -280,13 +247,14 @@ class PrayerNotificationService {
       autoCancel: false, // Cannot be dismissed by tap
       playSound: false,
       enableVibration: false,
-      showWhen: false,
+      showWhen: true, // Show the timestamp (chronometer)
+      when: status.targetTime.millisecondsSinceEpoch,
+      usesChronometer: true,
+      chronometerCountDown: true,
       onlyAlertOnce: true, // Don't alert on updates
       icon: '@mipmap/ic_launcher',
       category: AndroidNotificationCategory.service,
       visibility: NotificationVisibility.public,
-      usesChronometer: false,
-      chronometerCountDown: false,
       styleInformation: BigTextStyleInformation(body),
     );
 

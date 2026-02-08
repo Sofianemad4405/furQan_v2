@@ -1,14 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:furqan/features/reading/data/data_source/local/quran_db_data_source.dart';
 import 'package:furqan/features/reading/domain/repo/matching_repo.dart';
-import 'package:furqan/features/reading/domain/repo/reading_repo.dart';
 import 'package:furqan/features/reading/presentation/cubit/matching_ayah_state.dart';
 
 class MatchingAyahCubit extends Cubit<MatchingAyahState> {
   final MatchingRepository matchingRepo;
-  final ReadingRepository readingRepo;
+  final QuranDbDataSource quranDb;
 
-  MatchingAyahCubit({required this.matchingRepo, required this.readingRepo})
+  MatchingAyahCubit({required this.matchingRepo, required this.quranDb})
     : super(MatchingAyahInitial());
 
   Future<void> loadSimilarAyahs(int surahNo, int ayahNo) async {
@@ -21,7 +21,7 @@ class MatchingAyahCubit extends Cubit<MatchingAyahState> {
         return;
       }
 
-      // Fetch text for each match
+      // Fetch text for each match using QuranDbDataSource
       final List<SimilarAyahDisplayModel> displayModels = [];
 
       for (final match in matches) {
@@ -29,23 +29,15 @@ class MatchingAyahCubit extends Cubit<MatchingAyahState> {
         final matchSurahNo = int.parse(parts[0]);
         final matchAyahNo = int.parse(parts[1]);
 
-        // Fetch surah text
-        // Optimization: Use a cache if we query same Surah multiple times?
-        // For now, load on demand. ReadingLocalDataSource caches somewhat? No.
-        // ReadingRepo loads full Surah.
-        final surah = await readingRepo.getSurah(matchSurahNo.toString());
+        // Fetch ayah directly from Quran database
+        final ayahData = await quranDb.getAyah(matchSurahNo, matchAyahNo);
 
-        // Get ayah text
-        // Surah verses list is 0-indexed
-        if (matchAyahNo <= surah.verses.length) {
-          final verse = surah.verses[matchAyahNo - 1];
+        if (ayahData != null) {
           displayModels.add(
             SimilarAyahDisplayModel(
               matchModel: match,
-              surahName: surah
-                  .name, // Usually english name from Repo? Use localized if available
-              // Use meta for localized name
-              ayahText: verse.text,
+              surahName: ayahData.surahNameArabic,
+              ayahText: ayahData.ayahText,
               surahNumber: matchSurahNo,
               ayahNumber: matchAyahNo,
             ),

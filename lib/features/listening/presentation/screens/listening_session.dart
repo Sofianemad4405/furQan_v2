@@ -4,6 +4,7 @@ import 'dart:developer';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/bgs/bgs.dart';
+import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_cubit.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/services/surah_download_service.dart';
@@ -15,6 +16,7 @@ import 'package:furqan/features/listening/presentation/screens/recitation_select
 import 'package:furqan/features/listening/presentation/screens/reciter_selection.dart';
 import 'package:furqan/features/listening/presentation/widgets/surah_lyrics_view.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
+import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:gap/gap.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -47,6 +49,9 @@ class ListeningSessionScreen extends StatefulWidget {
   /// Optional: Pre-selected moshaf (when coming from recitation selection flow)
   final Moshaf? initialMoshaf;
 
+  /// Whether to continue the current session if it matches (e.g. from mini player)
+  final bool shouldContinueSession;
+
   const ListeningSessionScreen({
     super.key,
     required this.surahNumber,
@@ -56,6 +61,7 @@ class ListeningSessionScreen extends StatefulWidget {
     required this.totalAyahs,
     this.initialReciter,
     this.initialMoshaf,
+    this.shouldContinueSession = false,
   });
 
   @override
@@ -124,12 +130,22 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     log("anansasann ${widget.initialReciter}");
 
     // Setup player listeners after first frame (when context is available)
+    // Setup player listeners after first frame (when context is available)
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // If NOT continuing a session (default), stop everything for a fresh start
+      if (!widget.shouldContinueSession) {
+        await _audioCubit.stop();
+        await _audioCubit.resetState();
+        GlobalAudioManager().stopAll();
+      }
+
       _setupPlayerListeners();
 
       // Check if audio is already playing for this surah - sync from AudioCubit
+      // ONLY if we are continuing a session or if the reset didn't happen (safeguard)
       final audioState = _audioCubit.state;
-      if (audioState.hasAudio &&
+      if (widget.shouldContinueSession &&
+          audioState.hasAudio &&
           audioState.audioType == AudioType.quran &&
           audioState.currentSurahNumber == widget.surahNumber) {
         log(
@@ -293,6 +309,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     if (player == null) return;
 
     player.playerStateStream.listen((state) {
+      if (!mounted) return;
       if (state.processingState == ProcessingState.completed) {
         // Mark current surah as completed when audio finishes
         context.read<UserProgressCubit>().finishSurah(
@@ -300,7 +317,16 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         );
         // Refresh home screen to reflect progress
         context.read<HomeCubit>().loadHome();
-        _nextSurah();
+        // Check auto-play preference
+        bool autoPlay = true;
+        try {
+          // Use safer access or default to true/false
+          autoPlay = context.read<SettingsCubit>().state.preferences.autoPlay;
+        } catch (_) {}
+
+        if (autoPlay) {
+          _nextSurah();
+        }
       }
       if (mounted) setState(() {});
     });
@@ -351,6 +377,24 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     if (mounted) {
       setState(() => _isCurrentSurahDownloaded = isDownloaded);
     }
+  }
+
+  /// Cancel current download
+  void _cancelDownload() {
+    if (_selectedReciter == null || _selectedMoshaf == null) return;
+
+    _downloadService.cancelDownload(
+      surahNumber: _currentSurahNumber,
+      reciterId: _selectedReciter!.id,
+      moshafId: _selectedMoshaf!.id,
+    );
+
+    // UI update will happen when downloadSurah returns null
+    // But we can force it just in case
+    setState(() {
+      _isDownloading = false;
+      _downloadProgress = 0.0;
+    });
   }
 
   /// Download current surah for offline listening
@@ -412,36 +456,6 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
           context.locale.languageCode == 'ar'
               ? 'فشل التحميل، يرجى المحاولة مرة أخرى'
               : 'Download failed, please try again',
-        );
-      }
-    }
-  }
-
-  /// Delete downloaded surah
-  Future<void> _deleteDownloadedSurah() async {
-    if (_selectedReciter == null || _selectedMoshaf == null) return;
-
-    // Stop audio if this surah is currently playing
-    final audioCubit = context.read<AudioCubit>();
-    if (audioCubit.state.currentSurahNumber == _currentSurahNumber && 
-        audioCubit.state.audioType == AudioType.quran) {
-      audioCubit.stop();
-    }
-
-    final success = await _downloadService.deleteSurah(
-      surahNumber: _currentSurahNumber,
-      reciterId: _selectedReciter!.id,
-      moshafId: _selectedMoshaf!.id,
-    );
-
-    if (mounted) {
-      setState(() => _isCurrentSurahDownloaded = !success);
-
-      if (success) {
-        _showSuccessSnackbar(
-          context.locale.languageCode == 'ar'
-              ? 'تم حذف السورة المحملة'
-              : 'Downloaded surah deleted',
         );
       }
     }
@@ -710,6 +724,9 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         _currentSurahNameArabic = meta.titleAr;
         _currentRevelationPlace = meta.place;
         _currentTotalAyahs = meta.count;
+        // Reset position and duration when switching surahs to prevent stale progress
+        _currentPosition = Duration.zero;
+        _currentSurahDuration = null;
       });
       log("message");
     } catch (e) {
@@ -1354,7 +1371,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                     ),
                   ),
                 ),
-                Gap(16),
+                const Gap(16),
                 // Right Side: Controls (Progress, Slider, Controls, Metadata)
                 Expanded(
                   flex: 5,
@@ -1470,7 +1487,13 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                               ).withValues(alpha: 0.2),
                             ),
                             child: Slider(
-                              value: _currentPosition.inSeconds.toDouble(),
+                              value: _currentPosition.inSeconds
+                                  .toDouble()
+                                  .clamp(
+                                    0,
+                                    (_currentSurahDuration?.inSeconds ?? 1)
+                                        .toDouble(),
+                                  ),
                               min: 0,
                               max: (_currentSurahDuration?.inSeconds ?? 1)
                                   .toDouble(),
@@ -1566,57 +1589,64 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
             mainAxisSize: MainAxisSize.min,
             children: [
               // Download button
+              // Download button / indicator
               if (_isDownloading)
+                GestureDetector(
+                  onTap: _cancelDownload,
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          CircularProgressIndicator(
+                            value: _downloadProgress,
+                            strokeWidth: 2.5,
+                            backgroundColor: isDark
+                                ? Colors.white24
+                                : Colors.black12,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              isDark ? Colors.white : Colors.black,
+                            ),
+                          ),
+                          Text(
+                            '${(_downloadProgress * 100).toInt()}',
+                            style: TextStyle(
+                              fontSize: 8,
+                              fontWeight: FontWeight.bold,
+                              color: isDark ? Colors.white : Colors.black,
+                            ),
+                          ),
+                          // Overlay 'X' when pressed? No, just tap to cancel.
+                        ],
+                      ),
+                    ),
+                  ),
+                )
+              else if (_isCurrentSurahDownloaded)
                 Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        CircularProgressIndicator(
-                          value: _downloadProgress,
-                          strokeWidth: 2.5,
-                          backgroundColor: isDark
-                              ? Colors.white24
-                              : Colors.black12,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            isDark ? Colors.white : Colors.black,
-                          ),
-                        ),
-                        Text(
-                          '${(_downloadProgress * 100).toInt()}',
-                          style: TextStyle(
-                            fontSize: 8,
-                            fontWeight: FontWeight.bold,
-                            color: isDark ? Colors.white : Colors.black,
-                          ),
-                        ),
-                      ],
+                  padding: const EdgeInsets.all(12.0),
+                  child: Tooltip(
+                    message: isArabic ? 'تم التحميل' : 'Downloaded',
+                    child: Icon(
+                      Icons.check_circle_rounded,
+                      color: isDark ? Colors.green.shade300 : Colors.green,
+                      size: 24,
                     ),
                   ),
                 )
               else
                 IconButton(
                   icon: Icon(
-                    _isCurrentSurahDownloaded
-                        ? Icons.download_done_rounded
-                        : Icons.download_rounded,
-                    color: _isCurrentSurahDownloaded
-                        ? (isDark ? Colors.green.shade300 : Colors.green)
-                        : (isDark ? Colors.white : Colors.black),
+                    Icons.download_rounded,
+                    color: isDark ? Colors.white : Colors.black,
                   ),
-                  tooltip: _isCurrentSurahDownloaded
-                      ? (isArabic
-                            ? 'تم التحميل (اضغط للحذف)'
-                            : 'Downloaded (tap to delete)')
-                      : (isArabic
-                            ? 'تحميل للاستماع بدون إنترنت'
-                            : 'Download for offline'),
-                  onPressed: _isCurrentSurahDownloaded
-                      ? _deleteDownloadedSurah
-                      : _downloadCurrentSurah,
+                  tooltip: isArabic
+                      ? 'تحميل للاستماع بدون إنترنت'
+                      : 'Download for offline',
+                  onPressed: _downloadCurrentSurah,
                 ),
               // Lyrics button
               IconButton(
@@ -1929,7 +1959,10 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
               overlayColor: const Color(0xFF059669).withValues(alpha: 0.2),
             ),
             child: Slider(
-              value: _currentPosition.inSeconds.toDouble(),
+              value: _currentPosition.inSeconds.toDouble().clamp(
+                0,
+                (_currentSurahDuration?.inSeconds ?? 1).toDouble(),
+              ),
               min: 0,
               max: (_currentSurahDuration?.inSeconds ?? 1).toDouble(),
               onChanged: (v) {

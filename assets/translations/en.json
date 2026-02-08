@@ -271,6 +271,11 @@
   "prayer_dhuhr_benefit": "A time when the gates of heaven are opened and deeds are raised.",
   "prayer_dhuhr_hadith": "Whoever preserves four Rak'ahs before Dhuhr and four after it, Allah makes him forbidden to the Fire.",
   "prayer_dhuhr_source": "Jami` at-Tirmidhi 428",
+  "prayer_jumuah": "Jumu'ah",
+  "prayer_friday_prayer": "Friday Prayer",
+  "prayer_friday_hadith": "Whoever performs ghusl on Friday like the ghusl of janabah and then goes in the first hour, it is as if he sacrificed a camel...",
+  "prayer_friday_hadith_source": "Narrated by Sahih al-Bukhari (881) and Sahih Muslim",
+  "common_comma": ", ",
   "prayer_asr": "Asr",
   "prayer_asr_benefit": "Vital balance in your day; missing it is a loss of reward and deeds.",
   "prayer_asr_hadith": "Whoever misses the Asr prayer, it is as if he has lost his family and property.",
@@ -637,7 +642,7 @@
   "settings_audio_language_title": "Audio & Language",
   "settings_audio_language_default_reciter": "Default Reciter",
   "settings_audio_language_interface_language": "Interface Language",
-  "settings_audio_language_auto_play_next": "Auto-play Next Ayah",
+  "settings_audio_language_auto_play_next": "Auto-play Next Surah",
   "settings_audio_language_show_translation": "Show Translation",
   "settings_background_animations": "Background Animations",
   "settings_background_decorations": "Background Decorations",
@@ -955,5 +960,11 @@
   "settings_remove_all_liked_title": "Remove All Liked Ayahs?",
   "settings_remove_all_liked_message": "This will remove all ayahs from your liked collection.",
   "settings_tabs_liked": "Liked",
-  "tafsir": "Tafsir"
+  "tafsir": "Tafsir",
+  "mosque_error_service_disabled": "Location services are disabled. Please enable GPS.",
+  "mosque_error_permission_denied": "Location permissions are denied.",
+  "mosque_error_permission_permanent": "Location permissions are permanently denied, we cannot request permissions.",
+  "notification_iqama": "Iqama",
+  "notification_remaining_time": "Time Remaining",
+  "notification_next_prayer": "Next Prayer"
 }

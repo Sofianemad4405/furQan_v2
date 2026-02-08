@@ -1,6 +1,7 @@
 import 'dart:developer';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/entities/prayer_response_entity.dart';
+import 'package:furqan/core/entities/prayer_status_entity.dart';
 import 'package:furqan/core/entities/timings_entity.dart';
 import 'package:furqan/core/entities/date_entity.dart';
 import 'package:furqan/core/services/offline_prayer_times_service.dart';
@@ -9,7 +10,7 @@ import 'package:geocoding/geocoding.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Unified Prayer Times Repository
-/// 
+///
 /// This repository provides prayer times using offline calculation as the primary source.
 /// Features:
 /// - Completely offline calculation using Adhan algorithm
@@ -25,7 +26,7 @@ class UnifiedPrayerTimesRepository {
   }
 
   /// Get prayer times for a location
-  /// 
+  ///
   /// [latitude] and [longitude] are required for calculation
   /// [date] defaults to today if not provided
   /// [countryCode] can be provided for method selection, otherwise auto-detected
@@ -36,11 +37,14 @@ class UnifiedPrayerTimesRepository {
     String? countryCode,
   }) async {
     final targetDate = date ?? DateTime.now();
-    
+
     // Try to get country code from coordinates if not provided
     String? detectedCountry = countryCode;
     if (detectedCountry == null) {
-      detectedCountry = await _detectCountryFromCoordinates(latitude, longitude);
+      detectedCountry = await _detectCountryFromCoordinates(
+        latitude,
+        longitude,
+      );
       if (detectedCountry != null) {
         await _offlineService.setUserCountry(detectedCountry);
       }
@@ -54,7 +58,9 @@ class UnifiedPrayerTimesRepository {
       countryCode: detectedCountry,
     );
 
-    log('✅ Offline prayer times: Fajr=${offlineTimes.fajr}, Dhuhr=${offlineTimes.dhuhr}, Asr=${offlineTimes.asr}, Maghrib=${offlineTimes.maghrib}, Isha=${offlineTimes.isha}');
+    log(
+      '✅ Offline prayer times: Fajr=${offlineTimes.fajr}, Dhuhr=${offlineTimes.dhuhr}, Asr=${offlineTimes.asr}, Maghrib=${offlineTimes.maghrib}, Isha=${offlineTimes.isha}',
+    );
 
     // Convert to PrayerResponseEntity for compatibility with existing code
     return _convertToEntity(offlineTimes);
@@ -128,62 +134,96 @@ class UnifiedPrayerTimesRepository {
     final y = date.year;
     final m = date.month;
     final d = date.day;
-    
+
     int jd;
     if (m <= 2) {
       jd = ((365.25 * (y - 1)) + (30.6001 * (m + 13)) + d + 1720995).floor();
     } else {
       jd = ((365.25 * y) + (30.6001 * (m + 1)) + d + 1720995).floor();
     }
-    
+
     // Gregorian correction
     final a = (y / 100).floor();
     jd = jd + 2 - a + (a / 4).floor();
-    
+
     // Hijri calculation
     final l = jd - 1948440 + 10632;
     final n = ((l - 1) / 10631).floor();
     final l2 = l - 10631 * n + 354;
-    final j = (((10985 - l2) / 5316).floor() * ((50 * l2 / 17719).floor())) +
+    final j =
+        (((10985 - l2) / 5316).floor() * ((50 * l2 / 17719).floor())) +
         ((l2 / 5670).floor() * ((43 * l2 / 15238).floor()));
-    final l3 = l2 - (((30 - j) / 15).floor() * ((17719 * j / 50).floor())) -
-        ((j / 16).floor() * ((15238 * j / 43).floor())) + 29;
+    final l3 =
+        l2 -
+        (((30 - j) / 15).floor() * ((17719 * j / 50).floor())) -
+        ((j / 16).floor() * ((15238 * j / 43).floor())) +
+        29;
     final hijriMonth = ((24 * l3 / 709).floor());
     final hijriDay = l3 - ((709 * hijriMonth / 24).floor());
     final hijriYear = 30 * n + j - 30;
-    
-    return {
-      'year': hijriYear,
-      'month': hijriMonth,
-      'day': hijriDay,
-    };
+
+    return {'year': hijriYear, 'month': hijriMonth, 'day': hijriDay};
   }
 
   String _getHijriMonthArabic(int month) {
     const months = [
-      'مُحَرَّم', 'صَفَر', 'رَبيع الأوّل', 'رَبيع الثاني',
-      'جُمادى الأولى', 'جُمادى الآخرة', 'رَجَب', 'شَعْبان',
-      'رَمَضان', 'شَوّال', 'ذو القعدة', 'ذو الحجة'
+      'مُحَرَّم',
+      'صَفَر',
+      'رَبيع الأوّل',
+      'رَبيع الثاني',
+      'جُمادى الأولى',
+      'جُمادى الآخرة',
+      'رَجَب',
+      'شَعْبان',
+      'رَمَضان',
+      'شَوّال',
+      'ذو القعدة',
+      'ذو الحجة',
     ];
     return months[(month - 1).clamp(0, 11)];
   }
 
   String _getHijriMonthEnglish(int month) {
     const months = [
-      'Muharram', 'Safar', 'Rabi\' al-Awwal', 'Rabi\' al-Thani',
-      'Jumada al-Awwal', 'Jumada al-Thani', 'Rajab', 'Sha\'ban',
-      'Ramadan', 'Shawwal', 'Dhu al-Qi\'dah', 'Dhu al-Hijjah'
+      'Muharram',
+      'Safar',
+      'Rabi\' al-Awwal',
+      'Rabi\' al-Thani',
+      'Jumada al-Awwal',
+      'Jumada al-Thani',
+      'Rajab',
+      'Sha\'ban',
+      'Ramadan',
+      'Shawwal',
+      'Dhu al-Qi\'dah',
+      'Dhu al-Hijjah',
     ];
     return months[(month - 1).clamp(0, 11)];
   }
 
   String _getArabicWeekDay(int weekday) {
-    const days = ['الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'];
+    const days = [
+      'الإثنين',
+      'الثلاثاء',
+      'الأربعاء',
+      'الخميس',
+      'الجمعة',
+      'السبت',
+      'الأحد',
+    ];
     return days[(weekday - 1) % 7];
   }
 
   String _getEnglishWeekDay(int weekday) {
-    const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const days = [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ];
     return days[(weekday - 1) % 7];
   }
 
@@ -194,13 +234,13 @@ class UnifiedPrayerTimesRepository {
       if (parts.length == 2) {
         var hour = int.parse(parts[0]);
         var minute = int.parse(parts[1]) - 10; // 10 minutes before Fajr
-        
+
         if (minute < 0) {
           minute += 60;
           hour -= 1;
           if (hour < 0) hour = 23;
         }
-        
+
         return '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
       }
     } catch (_) {}
@@ -212,20 +252,22 @@ class UnifiedPrayerTimesRepository {
     try {
       final maghribParts = maghrib.split(':');
       final fajrParts = fajr.split(':');
-      
+
       if (maghribParts.length == 2 && fajrParts.length == 2) {
-        final maghribMinutes = int.parse(maghribParts[0]) * 60 + int.parse(maghribParts[1]);
-        var fajrMinutes = int.parse(fajrParts[0]) * 60 + int.parse(fajrParts[1]);
-        
+        final maghribMinutes =
+            int.parse(maghribParts[0]) * 60 + int.parse(maghribParts[1]);
+        var fajrMinutes =
+            int.parse(fajrParts[0]) * 60 + int.parse(fajrParts[1]);
+
         // Fajr is next day
         if (fajrMinutes < maghribMinutes) {
           fajrMinutes += 24 * 60;
         }
-        
+
         final midnightMinutes = (maghribMinutes + fajrMinutes) ~/ 2;
         final hour = (midnightMinutes ~/ 60) % 24;
         final minute = midnightMinutes % 60;
-        
+
         return '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
       }
     } catch (_) {}
@@ -234,8 +276,18 @@ class UnifiedPrayerTimesRepository {
 
   String _formatReadableDate(DateTime date) {
     final months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
     return '${date.day} ${months[date.month - 1]} ${date.year}';
   }
@@ -268,5 +320,83 @@ class UnifiedPrayerTimesRepository {
   /// Get display name for a method
   String getMethodDisplayName(PrayerCalculationMethod method, bool isArabic) {
     return _offlineService.getMethodDisplayName(method, isArabic);
+  }
+
+  // Iqama delays in minutes
+  static const Map<String, int> iqamaDelays = {
+    'Fajr': 25, // 20-30 min
+    'Dhuhr': 10,
+    'Asr': 10,
+    'Maghrib': 5,
+    'Isha': 15, // 10-15 min
+  };
+
+  /// Determine current prayer status (Next Prayer or Waiting for Iqama)
+  PrayerStatusEntity determinePrayerStatus(
+    TimingsEntity timings,
+    DateTime now,
+  ) {
+    final prayers = [
+      {'key': 'prayer_fajr', 'time': timings.fajr, 'name': 'Fajr'},
+      {'key': 'prayer_dhuhr', 'time': timings.dhuhr, 'name': 'Dhuhr'},
+      {'key': 'prayer_asr', 'time': timings.asr, 'name': 'Asr'},
+      {'key': 'prayer_maghrib', 'time': timings.maghrib, 'name': 'Maghrib'},
+      {'key': 'prayer_isha', 'time': timings.isha, 'name': 'Isha'},
+    ];
+
+    for (final prayer in prayers) {
+      final timeParts = (prayer['time'] as String).split(':');
+      final prayerTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        int.parse(timeParts[0]),
+        int.parse(timeParts[1]),
+      );
+
+      final prayerName = prayer['name'] as String;
+      final delay = iqamaDelays[prayerName] ?? 0;
+      final iqamaTime = prayerTime.add(Duration(minutes: delay));
+
+      // Check if we are in Iqama period (Adhan passed -> Waiting for Iqama)
+      if (now.isAfter(prayerTime) && now.isBefore(iqamaTime)) {
+        return PrayerStatusEntity(
+          type: PrayerStatusType.iqama,
+          prayerNameKey: prayer['key'] as String,
+          targetTime: iqamaTime,
+          remaining: iqamaTime.difference(now),
+          nextPrayerNameKey: prayer['key'] as String,
+        );
+      }
+
+      // Check if this is the next prayer (Adhan not reached yet)
+      if (prayerTime.isAfter(now)) {
+        return PrayerStatusEntity(
+          type: PrayerStatusType.nextPrayer,
+          prayerNameKey: prayer['key'] as String,
+          targetTime: prayerTime,
+          remaining: prayerTime.difference(now),
+          nextPrayerNameKey: prayer['key'] as String,
+        );
+      }
+    }
+
+    // If no prayer left today, show tomorrow's Fajr
+    final fajrParts = timings.fajr.split(':');
+    final tomorrowFajr = DateTime(
+      now.year,
+      now.month,
+      now.day + 1,
+      int.parse(fajrParts[0]),
+      int.parse(fajrParts[1]),
+    );
+
+    return PrayerStatusEntity(
+      type: PrayerStatusType.nextPrayer,
+      prayerNameKey: 'prayer_fajr',
+      targetTime: tomorrowFajr,
+      remaining: tomorrowFajr.difference(now),
+      nextPrayerNameKey: 'prayer_fajr',
+    );
   }
 }

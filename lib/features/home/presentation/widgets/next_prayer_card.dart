@@ -6,6 +6,10 @@ import 'package:furqan/core/services/location_permission_handler.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/features/prayer_times/presentation/cubit/prayer_times_cubit.dart';
 import 'package:furqan/features/prayer_times/presentation/screens/prayer_times_screen.dart';
+import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/services/unified_prayer_times_repository.dart';
+import 'package:furqan/core/entities/prayer_status_entity.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Compact Next Prayer Card that displays the upcoming prayer time
 /// Syncs with PrayerTimesCubit and auto-updates countdown every minute
@@ -71,54 +75,31 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
   void _calculateNextPrayer() {
     final state = context.read<PrayerTimesCubit>().state;
     if (state is PrayerTimesLoaded) {
-      final timings = state.prayerResponseEntity.timings;
-      final now = DateTime.now();
-
-      final prayers = [
-        {'key': 'prayer_fajr', 'time': timings.fajr},
-        {'key': 'prayer_dhuhr', 'time': timings.dhuhr},
-        {'key': 'prayer_asr', 'time': timings.asr},
-        {'key': 'prayer_maghrib', 'time': timings.maghrib},
-        {'key': 'prayer_isha', 'time': timings.isha},
-      ];
-
-      for (final prayer in prayers) {
-        final timeParts = (prayer['time'] as String).split(':');
-        final prayerTime = DateTime(
-          now.year,
-          now.month,
-          now.day,
-          int.parse(timeParts[0]),
-          int.parse(timeParts[1]),
-        );
-
-        if (prayerTime.isAfter(now)) {
-          setState(() {
-            _nextPrayerKey = prayer['key'] as String;
-            _nextPrayerTime = prayer['time'] as String;
-            _remainingDuration = prayerTime.difference(now);
-          });
-          return;
-        }
-      }
-
-      // If no prayer left today, show tomorrow's Fajr
-      final fajrParts = timings.fajr.split(':');
-      final tomorrowFajr = DateTime(
-        now.year,
-        now.month,
-        now.day + 1,
-        int.parse(fajrParts[0]),
-        int.parse(fajrParts[1]),
+      final repo = UnifiedPrayerTimesRepository(sl<SharedPreferences>());
+      final status = repo.determinePrayerStatus(
+        state.prayerResponseEntity.timings,
+        DateTime.now(),
       );
 
       setState(() {
-        _nextPrayerKey = 'prayer_fajr';
-        _nextPrayerTime = timings.fajr;
-        _remainingDuration = tomorrowFajr.difference(now);
+        _status = status;
+        _remainingDuration = status.remaining;
+
+        if (status.type == PrayerStatusType.iqama) {
+          _nextPrayerKey = status.nextPrayerNameKey;
+          // Format based on targetTime
+          _nextPrayerTime =
+              '${status.targetTime.hour.toString().padLeft(2, '0')}:${status.targetTime.minute.toString().padLeft(2, '0')}';
+        } else {
+          _nextPrayerKey = status.prayerNameKey;
+          _nextPrayerTime =
+              '${status.targetTime.hour.toString().padLeft(2, '0')}:${status.targetTime.minute.toString().padLeft(2, '0')}';
+        }
       });
     }
   }
+
+  PrayerStatusEntity? _status;
 
   String _formatCountdown() {
     final h = _remainingDuration.inHours;
@@ -131,10 +112,10 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
     final sLabel = isArabic ? 'ث' : 's';
 
     if (h > 0) {
-      return '$h$hLabel ${m}$mLabel ${s}$sLabel';
+      return '$h$hLabel $m$mLabel $s$sLabel';
     }
     if (m > 0) {
-      return '$m$mLabel ${s}$sLabel';
+      return '$m$mLabel $s$sLabel';
     }
     return '$s$sLabel';
   }
@@ -383,7 +364,9 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'home_next_prayer'.tr(),
+                          _status?.type == PrayerStatusType.iqama
+                              ? 'notification_iqama'.tr()
+                              : 'home_next_prayer'.tr(),
                           style: TextStyle(
                             fontSize: scaledFontSize(11),
                             fontFamily: isArabic

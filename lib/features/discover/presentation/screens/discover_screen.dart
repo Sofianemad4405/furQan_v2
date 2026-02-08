@@ -427,6 +427,7 @@ class _TopicGridCard extends StatelessWidget {
               padding: EdgeInsets.all(responsive.sp(16)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   // Header: Count Badge
                   Align(
@@ -434,9 +435,9 @@ class _TopicGridCard extends StatelessWidget {
                         ? Alignment.topLeft
                         : Alignment.topRight,
                     child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: responsive.sp(10),
-                        vertical: responsive.sp(4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
                       ),
                       decoration: BoxDecoration(
                         color: Colors.white.withOpacity(0.2),
@@ -445,7 +446,7 @@ class _TopicGridCard extends StatelessWidget {
                       child: Text(
                         '${topic.ayahCount} ${isArabic ? 'آية' : 'Ayahs'}',
                         style: TextStyle(
-                          fontSize: responsive.fontSize(10),
+                          fontSize: 10,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
                           fontFamily: fontFamily,
@@ -454,45 +455,50 @@ class _TopicGridCard extends StatelessWidget {
                     ),
                   ),
 
-                  const Spacer(),
-
-                  // Topic Name
-                  Text(
-                    topicName,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: responsive.fontSize(16),
-                      fontWeight: FontWeight.bold,
-                      height: 1.3,
-                      color: Colors.white,
-                      fontFamily: fontFamily,
-                      shadows: [
-                        Shadow(
-                          offset: const Offset(0, 2),
-                          blurRadius: 4,
-                          color: Colors.black.withOpacity(0.2),
+                  // Middle section: Topic Name + Category
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Topic Name
+                      Text(
+                        topicName,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          height: 1.3,
+                          color: Colors.white,
+                          fontFamily: fontFamily,
+                          shadows: [
+                            Shadow(
+                              offset: const Offset(0, 2),
+                              blurRadius: 4,
+                              color: Colors.black.withOpacity(0.2),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+
+                      const SizedBox(height: 4),
+
+                      // Category Name
+                      Text(
+                        'category_${topic.category.toLowerCase()}'.tr(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Colors.white.withOpacity(0.8),
+                          fontWeight: FontWeight.w500,
+                          fontFamily: fontFamily,
+                        ),
+                      ),
+                    ],
                   ),
 
-                  SizedBox(height: responsive.sp(4)),
-
-                  // Category Name
-                  Text(
-                    'category_${topic.category.toLowerCase()}'.tr(),
-                    style: TextStyle(
-                      fontSize: responsive.fontSize(11),
-                      color: Colors.white.withOpacity(0.8),
-                      fontWeight: FontWeight.w500,
-                      fontFamily: fontFamily,
-                    ),
-                  ),
-
-                  SizedBox(height: responsive.sp(12)),
-
-                  // "Show in Quran" Action
+                  // Bottom: "Show in Quran" Action
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -500,21 +506,20 @@ class _TopicGridCard extends StatelessWidget {
                         child: Text(
                           'mushaf_show_in_quran'.tr(),
                           style: TextStyle(
-                            fontSize: responsive.fontSize(11),
-                            color:
-                                Colors.white, // White for contrast on gradient
+                            fontSize: 11,
+                            color: Colors.white,
                             fontWeight: FontWeight.w600,
                             fontFamily: fontFamily,
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      SizedBox(width: responsive.sp(4)),
+                      const SizedBox(width: 4),
                       Icon(
                         isArabic
                             ? Icons.arrow_back_rounded
                             : Icons.arrow_forward_rounded,
-                        size: responsive.sp(14),
+                        size: 14,
                         color: Colors.white,
                       ),
                     ],

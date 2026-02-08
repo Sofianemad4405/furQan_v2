@@ -17,7 +17,7 @@ class MosqueCubit extends Cubit<MosqueState> {
       // 1. Check Service
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
-        emit(MosqueError('Location services are disabled. Please enable GPS.'));
+        emit(MosqueError('mosque_error_service_disabled'));
         return;
       }
 
@@ -28,7 +28,7 @@ class MosqueCubit extends Cubit<MosqueState> {
         if (permission == LocationPermission.denied) {
           emit(
             MosqueError(
-              'Location permissions are denied',
+              'mosque_error_permission_denied',
               isPermissionError: true,
             ),
           );
@@ -39,7 +39,7 @@ class MosqueCubit extends Cubit<MosqueState> {
       if (permission == LocationPermission.deniedForever) {
         emit(
           MosqueError(
-            'Location permissions are permanently denied, we cannot request permissions.',
+            'mosque_error_permission_permanent',
             isPermissionError: true,
           ),
         );

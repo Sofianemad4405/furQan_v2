@@ -115,12 +115,15 @@ class _TopicsBrowsingScreenState extends State<TopicsBrowsingScreen> {
                   } else if (state is DiscoverTopicsLoaded) {
                     final filteredTopics = state.topics.where((topic) {
                       if (_selectedCategory == 'All') return true;
-                      if (_selectedCategory == 'General')
+                      if (_selectedCategory == 'General') {
                         return !topic.isThematic && !topic.isOntology;
-                      if (_selectedCategory == 'Thematic')
+                      }
+                      if (_selectedCategory == 'Thematic') {
                         return topic.isThematic;
-                      if (_selectedCategory == 'Ontology')
+                      }
+                      if (_selectedCategory == 'Ontology') {
                         return topic.isOntology;
+                      }
                       return true;
                     }).toList();
 
@@ -133,6 +136,7 @@ class _TopicsBrowsingScreenState extends State<TopicsBrowsingScreen> {
                     return ListView.builder(
                       padding: EdgeInsets.all(responsive.sp(16)),
                       itemCount: filteredTopics.length,
+                      shrinkWrap: true,
                       itemBuilder: (context, index) {
                         final topic = filteredTopics[index];
                         return _TopicCard(

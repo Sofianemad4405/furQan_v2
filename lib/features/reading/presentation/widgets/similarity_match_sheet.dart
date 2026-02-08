@@ -3,8 +3,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/features/reading/data/data_source/local/quran_db_data_source.dart';
 import 'package:furqan/features/reading/domain/repo/matching_repo.dart';
-import 'package:furqan/features/reading/domain/repo/reading_repo.dart';
 import 'package:furqan/features/reading/presentation/cubit/matching_ayah_cubit.dart';
 import 'package:furqan/features/reading/presentation/cubit/matching_ayah_state.dart';
 import 'package:furqan/features/reading/domain/entities/mushaf_text_ayah.dart';
@@ -23,8 +23,8 @@ class SimilarityMatchSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => MatchingAyahCubit(
-        matchingRepo: sl<MatchingRepository>(), // Ensure registered
-        readingRepo: sl<ReadingRepository>(),
+        matchingRepo: sl<MatchingRepository>(),
+        quranDb: sl<QuranDbDataSource>(),
       )..loadSimilarAyahs(ayah.surahNumber, ayah.ayahNumber),
       child: Container(
         decoration: BoxDecoration(
@@ -51,8 +51,7 @@ class SimilarityMatchSheet extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(16),
               child: Text(
-                'Similiar Ayahs'
-                    .tr(), // Add localization key 'mushaf_similar_ayahs'
+                'mushaf_similar_ayahs'.tr(),
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -72,8 +71,13 @@ class SimilarityMatchSheet extends StatelessWidget {
                     );
                   } else if (state is MatchingAyahError) {
                     return Center(
-                      child: Text(state.message),
-                    ); // Localize 'errors_general'
+                      child: Text(
+                        'errors_general'.tr(),
+                        style: TextStyle(
+                          color: isDark ? Colors.white70 : Colors.black54,
+                        ),
+                      ),
+                    );
                   } else if (state is MatchingAyahEmpty) {
                     return Center(child: Text('mushaf_no_similar_found'.tr()));
                   } else if (state is MatchingAyahLoaded) {
@@ -97,6 +101,8 @@ class SimilarityMatchSheet extends StatelessWidget {
   }
 
   Widget _buildMatchItem(BuildContext context, SimilarAyahDisplayModel match) {
+    final isArabic = context.locale.languageCode == 'ar';
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
@@ -118,10 +124,11 @@ class SimilarityMatchSheet extends StatelessWidget {
                   fontWeight: FontWeight.bold,
                   color: const Color(0xFF10B981),
                   fontSize: 12,
+                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                 ),
               ),
               Text(
-                '${match.matchModel.score}% Match', // Localize?
+                '${match.matchModel.score}%',
                 style: TextStyle(
                   fontSize: 10,
                   color: isDark ? Colors.white60 : Colors.grey[600],

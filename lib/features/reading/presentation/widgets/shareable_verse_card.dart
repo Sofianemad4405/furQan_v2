@@ -27,97 +27,30 @@ class IslamicPatternPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = primaryColor.withValues(alpha: opacity)
+      ..color = primaryColor
+          .withValues(alpha: opacity * 0.3) // Reduced opacity
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0;
+      ..strokeWidth = 0.8; // Thinner lines
 
-    final fillPaint = Paint()
-      ..color = primaryColor.withValues(alpha: opacity * 0.4)
-      ..style = PaintingStyle.fill;
-
-    // Draw a decorative border frame
+    // Draw a simple decorative border frame
     _drawDecorativeFrame(canvas, size, paint);
 
-    // Draw ornate corner decorations
-    _drawCornerOrnaments(canvas, size, paint, fillPaint);
-
-    // Draw 8-pointed Islamic stars at strategic positions
-    _drawEightPointedStar(
+    // Draw only 2 subtle corner ornaments (top-left and bottom-right)
+    final cornerSize = size.width * 0.12; // Smaller corners
+    _drawArabesqueCorner(canvas, Offset.zero, cornerSize, paint, topLeft: true);
+    _drawArabesqueCorner(
       canvas,
-      Offset(size.width * 0.08, size.height * 0.12),
-      18,
+      Offset(size.width, size.height),
+      cornerSize,
       paint,
-      fillPaint,
-    );
-    _drawEightPointedStar(
-      canvas,
-      Offset(size.width * 0.92, size.height * 0.08),
-      22,
-      paint,
-      fillPaint,
-    );
-    _drawEightPointedStar(
-      canvas,
-      Offset(size.width * 0.88, size.height * 0.92),
-      20,
-      paint,
-      fillPaint,
-    );
-    _drawEightPointedStar(
-      canvas,
-      Offset(size.width * 0.12, size.height * 0.88),
-      24,
-      paint,
-      fillPaint,
+      bottomRight: true,
     );
 
-    // Draw crescent moons in corners for Arabic mode
-    if (isArabic) {
-      _drawCrescentMoon(
-        canvas,
-        Offset(size.width * 0.15, size.height * 0.18),
-        12,
-        paint,
-      );
-      _drawCrescentMoon(
-        canvas,
-        Offset(size.width * 0.85, size.height * 0.82),
-        14,
-        paint,
-      );
-    }
-
-    // Draw geometric circles (Rosettes)
-    _drawGeometricRosette(
-      canvas,
-      Offset(size.width * 0.5, size.height * 0.06),
-      15,
-      paint,
-    );
-    _drawGeometricRosette(
-      canvas,
-      Offset(size.width * 0.5, size.height * 0.94),
-      15,
-      paint,
-    );
-
-    // Side decorations (Lotus petals)
-    _drawSideFloral(
-      canvas,
-      Offset(0, size.height * 0.5),
-      size,
-      paint,
-      fillPaint,
-      isLeft: true,
-    );
-    _drawSideFloral(
-      canvas,
-      Offset(size.width, size.height * 0.5),
-      size,
-      paint,
-      fillPaint,
-      isLeft: false,
-    );
+    // Removed: 4 eight-pointed stars
+    // Removed: 2 crescent moons
+    // Removed: 2 geometric rosettes
+    // Removed: 2 side floral decorations
+    // Removed: 2 additional corner ornaments (top-right, bottom-left)
   }
 
   void _drawDecorativeFrame(Canvas canvas, Size size, Paint paint) {
@@ -883,7 +816,7 @@ class ShareableVerseCard extends StatelessWidget {
             children: [
               _buildIslamicStar(color: accentColor, size: 6),
               const SizedBox(width: 4),
-              Icon(Icons.auto_awesome, color: accentColor, size: 10),
+              const Icon(Icons.auto_awesome, color: accentColor, size: 10),
               const SizedBox(width: 4),
               _buildIslamicStar(color: accentColor, size: 6),
             ],

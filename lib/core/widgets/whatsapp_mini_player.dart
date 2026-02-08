@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/di/get_it_service.dart';
@@ -93,9 +92,7 @@ class WhatsAppMiniPlayer extends StatelessWidget {
                       child: Container(
                         width: 36,
                         height: 36,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                        ),
+                        decoration: const BoxDecoration(shape: BoxShape.circle),
                         child: Icon(
                           Icons.close_rounded,
                           size: 20,
@@ -139,37 +136,42 @@ class WhatsAppMiniPlayer extends StatelessWidget {
 
                     // Center content: Surah name & Reciter
                     Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            state.currentSurahNameArabic.isNotEmpty
-                                ? state.currentSurahNameArabic
-                                : state.currentSurahName,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 13,
-                              color: isDark ? Colors.white : Colors.black87,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min, // Fix RenderFlex
+                          children: [
+                            Text(
+                              state.currentSurahNameArabic.isNotEmpty
+                                  ? state.currentSurahNameArabic
+                                  : state.currentSurahName,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13,
+                                color: isDark ? Colors.white : Colors.black87,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 1),
-                          Text(
-                            state.reciterName.isNotEmpty
-                                ? state.reciterName
-                                : 'Unknown Reciter',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: isDark
-                                  ? Colors.white.withValues(alpha: 0.6)
-                                  : Colors.grey.shade600,
+                            const SizedBox(height: 1),
+                            Text(
+                              state.reciterName.isNotEmpty
+                                  ? state.reciterName
+                                  : 'Unknown Reciter',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: isDark
+                                    ? Colors.white.withValues(alpha: 0.6)
+                                    : Colors.grey.shade600,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
 
@@ -234,16 +236,20 @@ class WhatsAppMiniPlayer extends StatelessWidget {
     );
   }
 
-  void _navigateToListeningSession(BuildContext context, AudioState state) async {
+  void _navigateToListeningSession(
+    BuildContext context,
+    AudioState state,
+  ) async {
     // Fetch surah metadata to get revelationPlace and totalAyahs
     String revelationPlace = '';
     int totalAyahs = 0;
-    
+
     try {
       final getAllSurahMetaUseCase = sl<GetAllSurahMetaUseCase>();
       final surahs = await getAllSurahMetaUseCase();
-      
-      if (state.currentSurahNumber > 0 && state.currentSurahNumber <= surahs.length) {
+
+      if (state.currentSurahNumber > 0 &&
+          state.currentSurahNumber <= surahs.length) {
         final surahMeta = surahs[state.currentSurahNumber - 1];
         revelationPlace = surahMeta.place;
         totalAyahs = surahMeta.count;
@@ -253,7 +259,7 @@ class WhatsAppMiniPlayer extends StatelessWidget {
     }
 
     if (!context.mounted) return;
-    
+
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(
@@ -263,6 +269,8 @@ class WhatsAppMiniPlayer extends StatelessWidget {
           surahNameArabic: state.currentSurahNameArabic,
           revelationPlace: revelationPlace,
           totalAyahs: totalAyahs,
+          shouldContinueSession:
+              true, // Continue playing from where we left off
         ),
       ),
       (route) => route.isFirst,
