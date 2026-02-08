@@ -23,12 +23,14 @@ class SwitchRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-              color: isDark ? Colors.blueGrey[200] : Colors.blueGrey[800],
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                color: isDark ? Colors.blueGrey[200] : Colors.blueGrey[800],
+              ),
             ),
           ),
           Switch.adaptive(

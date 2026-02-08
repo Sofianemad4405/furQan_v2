@@ -114,8 +114,9 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
       final locationService = LocationService(prefsInstance);
 
       // Check if location permission is already granted
-      final permissionGranted = await locationService.isLocationPermissionGranted();
-      
+      final permissionGranted = await locationService
+          .isLocationPermissionGranted();
+
       // If permission not granted, don't fetch prayer times
       // The NextPrayerCard will show "location required" message
       if (!permissionGranted) {
@@ -580,12 +581,8 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
           ),
           SizedBox(height: responsive.sp(32)),
 
-          // --- Quick Access List ---
-          ...quickAccessListTiles(
-            isDark,
-            context,
-            nextPrayer: nextPrayerDisplay ?? '',
-          ),
+          // --- Quick Access Grid ---
+          QuickAccessGrid(isDark: isDark, nextPrayer: nextPrayerDisplay ?? ''),
         ],
       ),
     );
@@ -728,9 +725,8 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                   SizedBox(height: responsive.sp(16)),
 
                   // --- Quick Access List ---
-                  ...quickAccessListTiles(
-                    isDark,
-                    context,
+                  QuickAccessGrid(
+                    isDark: isDark,
                     nextPrayer: nextPrayerDisplay ?? '',
                   ),
                 ],

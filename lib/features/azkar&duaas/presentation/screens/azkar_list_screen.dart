@@ -334,7 +334,6 @@ class _ZikrCardState extends State<_ZikrCard>
   }
 
   void _incrementCount() {
-    
     setState(() => _count++);
     HapticFeedback.lightImpact();
 
@@ -816,6 +815,7 @@ class _ZikrCardState extends State<_ZikrCard>
       ),
       child: Text(
         widget.zikr.translatedText,
+        textDirection: ui.TextDirection.ltr,
         style: TextStyle(
           fontSize: responsive.fontSize(14),
           color: isDark ? Colors.white70 : Colors.black54,

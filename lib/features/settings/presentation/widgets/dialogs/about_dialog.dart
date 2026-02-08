@@ -1,6 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:furqan/features/settings/presentation/widgets/dialogs/dialog_helpers.dart';
 
 void showAboutDialog(BuildContext context, bool isDark) {
   showDialog(
@@ -60,21 +59,11 @@ void showAboutDialog(BuildContext context, bool isDark) {
               ),
             ),
             const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                buildSocialIcon(Icons.code, isDark),
-                const SizedBox(width: 24),
-                buildSocialIcon(Icons.alternate_email, isDark),
-                const SizedBox(width: 24),
-                buildSocialIcon(Icons.mail_outline, isDark),
-              ],
-            ),
-            const SizedBox(height: 24),
             Text(
-              "settings_about_version".tr(namedArgs: {'version': '1.0.0'}),
+              "v1.0.0",
               style: TextStyle(
-                fontSize: 10,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
                 fontFamily: context.locale.languageCode == 'ar'
                     ? 'IBM Plex Sans Arabic'
                     : null,

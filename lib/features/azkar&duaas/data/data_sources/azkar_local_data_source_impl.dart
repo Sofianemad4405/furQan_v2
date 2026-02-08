@@ -45,17 +45,42 @@ class AzkarLocalDataSourceImpl implements AzkarLocalDataSource {
       throw Exception('Azkar items for category $categoryId not found locally');
     }
 
-    return category.azkar!
-        .map(
-          (e) => ZikrItemModel(
-            id: e.id,
-            arabicText: e.arabicText,
-            translatedText: e.translatedText,
-            languageArabicTranslatedText: e.languageArabicTranslatedText,
-            repeatCount: e.repeatCount,
-            audioUrl: e.audioUrl,
-          ),
-        )
+    final List<ZikrItemModel> items = category.azkar!
+        .whereType<ZikrItemModel>()
         .toList();
+
+    // If we are in Arabic locale, the translations are often empty in ar_azkar.json.
+    // We enrich them from the English version so translations are available in the UI.
+    if (locale == 'ar') {
+      try {
+        final enCategories = await getAzkarCategories(locale: 'en');
+        final enCategory = enCategories.firstWhere((c) => c.id == categoryId);
+        if (enCategory.azkar != null) {
+          final enMap = {
+            for (var z in enCategory.azkar!) z.id: z as ZikrItemModel,
+          };
+          return items.map((arZikr) {
+            final enZikr = enMap[arZikr.id];
+            // If English translation exists and Arabic translation is empty, use English
+            if (enZikr != null && arZikr.translatedText.isEmpty) {
+              return ZikrItemModel(
+                id: arZikr.id,
+                arabicText: arZikr.arabicText,
+                translatedText: enZikr.translatedText,
+                languageArabicTranslatedText:
+                    enZikr.languageArabicTranslatedText,
+                repeatCount: arZikr.repeatCount,
+                audioUrl: arZikr.audioUrl,
+              );
+            }
+            return arZikr;
+          }).toList();
+        }
+      } catch (e) {
+        // Fallback to original items if enrichment fails
+      }
+    }
+
+    return items;
   }
 }

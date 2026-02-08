@@ -105,10 +105,10 @@ class WhatsAppMiniPlayer extends StatelessWidget {
 
                     const SizedBox(width: 8),
 
-                    // Surah number badge (circular)
+                    // Surah number badge (circular) + Surah info side by side
                     Container(
-                      width: 32,
-                      height: 32,
+                      width: 36,
+                      height: 36,
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
@@ -126,7 +126,7 @@ class WhatsAppMiniPlayer extends StatelessWidget {
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
-                            fontSize: 12,
+                            fontSize: 13,
                           ),
                         ),
                       ),
@@ -134,44 +134,40 @@ class WhatsAppMiniPlayer extends StatelessWidget {
 
                     const SizedBox(width: 10),
 
-                    // Center content: Surah name & Reciter
+                    // Surah name & Reciter - directly next to avatar
                     Expanded(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min, // Fix RenderFlex
-                          children: [
-                            Text(
-                              state.currentSurahNameArabic.isNotEmpty
-                                  ? state.currentSurahNameArabic
-                                  : state.currentSurahName,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 13,
-                                color: isDark ? Colors.white : Colors.black87,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            state.currentSurahNameArabic.isNotEmpty
+                                ? state.currentSurahNameArabic
+                                : state.currentSurahName,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                              color: isDark ? Colors.white : Colors.black87,
                             ),
-                            const SizedBox(height: 1),
-                            Text(
-                              state.reciterName.isNotEmpty
-                                  ? state.reciterName
-                                  : 'Unknown Reciter',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: isDark
-                                    ? Colors.white.withValues(alpha: 0.6)
-                                    : Colors.grey.shade600,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            state.reciterName.isNotEmpty
+                                ? state.reciterName
+                                : 'Unknown Reciter',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: isDark
+                                  ? Colors.white.withValues(alpha: 0.6)
+                                  : Colors.grey.shade600,
                             ),
-                          ],
-                        ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
                       ),
                     ),
 

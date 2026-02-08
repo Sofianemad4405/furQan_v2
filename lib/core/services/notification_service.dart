@@ -1,5 +1,7 @@
 import 'dart:developer';
 import 'dart:io';
+import 'dart:convert';
+import 'package:flutter/services.dart';
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -57,6 +59,7 @@ class NotificationService {
   static const String _readingRemindersEnabledKey = 'reading_reminders_enabled';
 
   bool _isInitialized = false;
+  Map<String, String> _adhanSoundMap = {};
 
   /// Initialize the notification service
   Future<void> initialize() async {
@@ -95,12 +98,17 @@ class NotificationService {
       await _createNotificationChannels();
     }
 
+    await _loadAdhanReciters();
+
     _isInitialized = true;
     log('✅ NotificationService initialized');
   }
 
   /// Create Android notification channels
   Future<void> _createNotificationChannels() async {
+    // Prayer channel is now created dynamically per sound in schedulePrayerNotifications
+    // But we create a default one here just in case
+    /*
     const prayerChannel = AndroidNotificationChannel(
       _prayerChannelId,
       'Prayer Times',
@@ -109,6 +117,7 @@ class NotificationService {
       playSound: true,
       enableVibration: true,
     );
+    */
 
     const challengeChannel = AndroidNotificationChannel(
       _challengeChannelId,
@@ -131,7 +140,7 @@ class NotificationService {
           AndroidFlutterLocalNotificationsPlugin
         >();
 
-    await androidPlugin?.createNotificationChannel(prayerChannel);
+    // await androidPlugin?.createNotificationChannel(prayerChannel);
     await androidPlugin?.createNotificationChannel(challengeChannel);
     await androidPlugin?.createNotificationChannel(readingChannel);
   }
@@ -273,6 +282,22 @@ class NotificationService {
     return true;
   }
 
+  Future<void> _loadAdhanReciters() async {
+    try {
+      final String jsonString = await rootBundle.loadString(
+        'assets/data/adhan_reciters.json',
+      );
+      final List<dynamic> jsonList = json.decode(jsonString) as List<dynamic>;
+      _adhanSoundMap = {
+        for (var item in jsonList)
+          item['id'] as String: item['audio_file'] as String,
+      };
+      log('✅ Adhan sounds loaded: ${_adhanSoundMap.length}');
+    } catch (e) {
+      log('❌ Error loading adhan reciters: $e');
+    }
+  }
+
   // ============================================
   // PRAYER TIME NOTIFICATIONS
   // ============================================
@@ -300,6 +325,36 @@ class NotificationService {
 
     final now = DateTime.now();
 
+    // Get selected adhan sound
+    final adhanReciterId =
+        prefs.getString('selected_adhan_reciter') ?? 'makkah';
+    String soundFilename = _adhanSoundMap[adhanReciterId] ?? 'athan_makkah.mp3';
+    // Remove extension for resource usage
+    if (soundFilename.contains('.')) {
+      soundFilename = soundFilename.split('.').first;
+    }
+
+    final channelId = 'prayer_notifications_$adhanReciterId';
+
+    // Create channel for this sound
+    if (Platform.isAndroid) {
+      final androidPlugin = _notifications
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+
+      final channel = AndroidNotificationChannel(
+        channelId,
+        'Prayer Times ($adhanReciterId)', // Detailed name to differentiate
+        description: 'Notifications for prayer times',
+        importance: Importance.high,
+        playSound: true,
+        sound: RawResourceAndroidNotificationSound(soundFilename),
+        enableVibration: true,
+      );
+      await androidPlugin?.createNotificationChannel(channel);
+    }
+
     // Schedule each prayer notification (both 5 min before AND at prayer time)
     await _schedulePrayerNotification(
       idBefore: _fajrNotificationId,
@@ -309,6 +364,7 @@ class NotificationService {
       timeString: fajr,
       now: now,
       isArabic: isArabic,
+      channelId: channelId,
     );
 
     await _schedulePrayerNotification(
@@ -319,6 +375,7 @@ class NotificationService {
       timeString: dhuhr,
       now: now,
       isArabic: isArabic,
+      channelId: channelId,
     );
 
     await _schedulePrayerNotification(
@@ -329,6 +386,7 @@ class NotificationService {
       timeString: asr,
       now: now,
       isArabic: isArabic,
+      channelId: channelId,
     );
 
     await _schedulePrayerNotification(
@@ -339,6 +397,7 @@ class NotificationService {
       timeString: maghrib,
       now: now,
       isArabic: isArabic,
+      channelId: channelId,
     );
 
     await _schedulePrayerNotification(
@@ -349,6 +408,7 @@ class NotificationService {
       timeString: isha,
       now: now,
       isArabic: isArabic,
+      channelId: channelId,
     );
 
     log('✅ Prayer notifications scheduled');
@@ -488,7 +548,9 @@ class NotificationService {
     required String prayerKey,
     required String timeString,
     required DateTime now,
+
     required bool isArabic,
+    required String channelId,
   }) async {
     try {
       // Parse time string (e.g., "05:30" or "05:30 (EET)")
@@ -522,10 +584,11 @@ class NotificationService {
       final beforeMessage = _getPrayerBeforeMessage(prayerKey, isArabic);
       await _scheduleNotification(
         id: idBefore,
+
         title: beforeMessage['title']!,
         body: beforeMessage['body']!,
         scheduledDate: beforeTime,
-        channelId: _prayerChannelId,
+        channelId: channelId, // Use the dynamic channel ID
         payload: 'prayer_before_$prayerKey',
         prayerName: '$prayerName (Before)',
       );
@@ -544,10 +607,11 @@ class NotificationService {
       final atTimeMessage = _getPrayerAtTimeMessage(prayerKey, isArabic);
       await _scheduleNotification(
         id: idAtTime,
+
         title: atTimeMessage['title']!,
         body: atTimeMessage['body']!,
         scheduledDate: atTime,
-        channelId: _prayerChannelId,
+        channelId: channelId, // Use the dynamic channel ID
         payload: 'prayer_at_$prayerKey',
         prayerName: '$prayerName (At time)',
       );

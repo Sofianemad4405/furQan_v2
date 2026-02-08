@@ -300,7 +300,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   }
 
   List<TopicEntity> _filterTopics(List<TopicEntity> topics) {
-    return topics.where((topic) {
+    final filtered = topics.where((topic) {
       if (_selectedCategory != 'All') {
         if (_selectedCategory == 'General' &&
             (topic.isThematic || topic.isOntology)) {
@@ -316,6 +316,29 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       }
       return true;
     }).toList();
+
+    final arabicRegex = RegExp(r'[\u0600-\u06FF]');
+
+    // Sort: Topics with Arabic titles AND non-zero verses first
+    filtered.sort((a, b) {
+      final hasArabicA =
+          a.arabicName != null &&
+          a.arabicName!.trim().isNotEmpty &&
+          arabicRegex.hasMatch(a.arabicName!);
+      final priorityA = hasArabicA && a.ayahCount > 0;
+
+      final hasArabicB =
+          b.arabicName != null &&
+          b.arabicName!.trim().isNotEmpty &&
+          arabicRegex.hasMatch(b.arabicName!);
+      final priorityB = hasArabicB && b.ayahCount > 0;
+
+      if (priorityA && !priorityB) return -1;
+      if (!priorityA && priorityB) return 1;
+      return 0;
+    });
+
+    return filtered;
   }
 }
 
@@ -456,46 +479,48 @@ class _TopicGridCard extends StatelessWidget {
                   ),
 
                   // Middle section: Topic Name + Category
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Topic Name
-                      Text(
-                        topicName,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          height: 1.3,
-                          color: Colors.white,
-                          fontFamily: fontFamily,
-                          shadows: [
-                            Shadow(
-                              offset: const Offset(0, 2),
-                              blurRadius: 4,
-                              color: Colors.black.withOpacity(0.2),
-                            ),
-                          ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Topic Name
+                        Text(
+                          topicName,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            height: 1.3,
+                            color: Colors.white,
+                            fontFamily: fontFamily,
+                            shadows: [
+                              Shadow(
+                                offset: const Offset(0, 2),
+                                blurRadius: 4,
+                                color: Colors.black.withOpacity(0.2),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
 
-                      const SizedBox(height: 4),
+                        const SizedBox(height: 4),
 
-                      // Category Name
-                      Text(
-                        'category_${topic.category.toLowerCase()}'.tr(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: Colors.white.withOpacity(0.8),
-                          fontWeight: FontWeight.w500,
-                          fontFamily: fontFamily,
+                        // Category Name
+                        Text(
+                          'category_${topic.category.toLowerCase()}'.tr(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.white.withOpacity(0.8),
+                            fontWeight: FontWeight.w500,
+                            fontFamily: fontFamily,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
 
                   // Bottom: "Show in Quran" Action

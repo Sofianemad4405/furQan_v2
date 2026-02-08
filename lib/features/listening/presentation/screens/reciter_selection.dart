@@ -568,98 +568,103 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
                 ),
               ),
             ),
-            // Content
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.max,
-                children: [
-                  // Primary Name (Arabic when ar, English when en)
-                  Text(
-                    primaryName,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      fontFamily: "IBM Plex Sans Arabic",
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 2),
-                  // Secondary Name (English when ar, Arabic when en)
-                  Text(
-                    secondaryName,
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.7),
-                      fontSize: 12,
-                      fontFamily: "IBM Plex Sans Arabic",
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const Spacer(),
-                  // Headphone icon
-                  Center(
-                    child: Container(
-                      width: 64,
-                      height: 64,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.white.withValues(alpha: 0.1),
-                      ),
-                      child: Icon(
-                        Icons.headphones_rounded,
-                        size: 36,
-                        color: Colors.white.withValues(alpha: 0.9),
-                      ),
-                    ),
-                  ),
-                  const Spacer(),
-                  // Tags row with check icon aligned
-                  Row(
+            // Content - use LayoutBuilder for safe constraints
+            LayoutBuilder(
+              builder: (context, constraints) {
+                return Padding(
+                  padding: EdgeInsets.all(isLandscape ? 10 : 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Expanded(
-                        child: Wrap(
-                          spacing: 6,
-                          runSpacing: 4,
-                          children: [
-                            _buildTag(
-                              isArabic ? "تلاوة" : "Recitation",
-                              Colors.white,
+                      // Primary Name (Arabic when ar, English when en)
+                      Text(
+                        primaryName,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: isLandscape ? 13 : 15,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: "IBM Plex Sans Arabic",
+                        ),
+                        maxLines: isLandscape ? 1 : 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 2),
+                      // Secondary Name (English when ar, Arabic when en)
+                      Text(
+                        secondaryName,
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.7),
+                          fontSize: isLandscape ? 10 : 12,
+                          fontFamily: "IBM Plex Sans Arabic",
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      // Use Flexible spacer instead of const Spacer to prevent overflow
+                      Flexible(
+                        flex: 2,
+                        child: Center(
+                          child: Container(
+                            width: isLandscape ? 44 : 64,
+                            height: isLandscape ? 44 : 64,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white.withValues(alpha: 0.1),
                             ),
-                            if (hasSurah)
-                              _buildTag(
-                                isArabic ? "متاح" : "Available",
-                                Colors.white,
-                              )
-                            else
-                              _buildTag(
-                                isArabic ? "غير متاح" : "N/A",
-                                Colors.red,
-                              ),
-                          ],
+                            child: Icon(
+                              Icons.headphones_rounded,
+                              size: isLandscape ? 24 : 36,
+                              color: Colors.white.withValues(alpha: 0.9),
+                            ),
+                          ),
                         ),
                       ),
-                      // Check icon aligned with tags
-                      if (hasSurah)
-                        Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.25),
-                            shape: BoxShape.circle,
+                      // Tags row with check icon aligned
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Wrap(
+                              spacing: 4,
+                              runSpacing: 4,
+                              children: [
+                                _buildTag(
+                                  isArabic ? "تلاوة" : "Recitation",
+                                  Colors.white,
+                                ),
+                                if (hasSurah)
+                                  _buildTag(
+                                    isArabic ? "متاح" : "Available",
+                                    Colors.white,
+                                  )
+                                else
+                                  _buildTag(
+                                    isArabic ? "غير متاح" : "N/A",
+                                    Colors.red,
+                                  ),
+                              ],
+                            ),
                           ),
-                          child: const Icon(
-                            Icons.check,
-                            color: Colors.white,
-                            size: 16,
-                          ),
-                        ),
+                          // Check icon aligned with tags
+                          if (hasSurah)
+                            Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.25),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.check,
+                                color: Colors.white,
+                                size: 14,
+                              ),
+                            ),
+                        ],
+                      ),
                     ],
                   ),
-                ],
-              ),
+                );
+              },
             ),
           ],
         ),

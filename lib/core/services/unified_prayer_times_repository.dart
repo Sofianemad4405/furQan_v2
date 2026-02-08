@@ -324,7 +324,7 @@ class UnifiedPrayerTimesRepository {
 
   // Iqama delays in minutes
   static const Map<String, int> iqamaDelays = {
-    'Fajr': 25, // 20-30 min
+    'Fajr': 15, // 20-30 min
     'Dhuhr': 10,
     'Asr': 10,
     'Maghrib': 5,

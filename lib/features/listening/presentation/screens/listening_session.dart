@@ -991,7 +991,10 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      isDismissible: true,
+      enableDrag: true,
       backgroundColor: Colors.transparent,
+      barrierColor: Colors.black54,
       builder: (modalContext) => BlocProvider(
         create: (_) => sl<MushafTextCubit>(),
         child: DraggableScrollableSheet(
@@ -1002,6 +1005,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
             surahNumber: _currentSurahNumber,
             surahName: _currentSurahName,
             surahNameArabic: _currentSurahNameArabic,
+            scrollController: scrollController,
           ),
         ),
       ),

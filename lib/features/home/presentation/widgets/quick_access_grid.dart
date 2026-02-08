@@ -2,249 +2,356 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
+import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_cubit.dart';
 import 'package:furqan/features/azkar&duaas/presentation/screens/azkar_navigator.dart';
-import 'package:furqan/features/home/presentation/widgets/quick_access_card.dart';
-import 'package:furqan/features/home/presentation/widgets/quick_access_list_tile.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/features/hadith/presentation/cubit/ahadith_cubit.dart';
 import 'package:furqan/features/hadith/presentation/screens/ahadith_navigator.dart';
 import 'package:furqan/features/prayer_times/presentation/screens/prayer_times_screen.dart';
 import 'package:furqan/features/tafsir/presentation/cubit/tafsir_cubit.dart';
 import 'package:furqan/features/tafsir/presentation/screens/tafsir_main_page.dart';
 
+class QuickAccessGrid extends StatelessWidget {
+  final bool isDark;
+  final String? nextPrayer;
 
-/// Creates quick access cards for the home screen grid
-/// [nextPrayer] - The next prayer time subtitle (optional, reads from prefs if not provided)
-List<QuickAccessCard> quickAccessCards(
-  bool isDark,
-  BuildContext context, {
-  String? nextPrayer,
-}) {
-  final prayerSubtitle = (nextPrayer != null && nextPrayer.isNotEmpty)
-      ? nextPrayer
-      : 'home_quick_prayer_times_subtitle'.tr();
+  const QuickAccessGrid({super.key, required this.isDark, this.nextPrayer});
 
-  return [
-    QuickAccessCard(
-      label: 'home_quick_tafsir'.tr(),
-      subtitle: 'home_quick_tafsir_subtitle'.tr(),
-      icon: Icons.menu_book_rounded,
-      color: Colors.teal,
-      isDark: isDark,
-      onTap: () {
-        // Use rootNavigator to push to the root navigator (outside the indexed stack)
-        Navigator.of(context, rootNavigator: true).push(
-          MaterialPageRoute(
-            builder: (context) => BlocProvider(
-              create: (_) => sl<TafsirCubit>(),
-              child: const Scaffold(
+  @override
+  Widget build(BuildContext context) {
+    final prayerSubtitle = (nextPrayer != null && nextPrayer!.isNotEmpty)
+        ? nextPrayer!
+        : 'home_quick_prayer_times_subtitle'.tr();
+
+    final items = [
+      _GridItem(
+        label: 'home_quick_tafsir'.tr(),
+        subtitle: 'home_quick_tafsir_subtitle'.tr(),
+        icon: Icons.menu_book_rounded,
+        color: Colors.teal,
+        onTap: () {
+          Navigator.of(context, rootNavigator: true).push(
+            MaterialPageRoute(
+              builder: (context) => BlocProvider(
+                create: (_) => sl<TafsirCubit>(),
+                child: const Scaffold(
+                  backgroundColor: Colors.transparent,
+                  extendBody: true,
+                  body: Stack(
+                    children: [
+                      Positioned.fill(child: AnimatedBackground()),
+                      TafsirMainPage(),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+      _GridItem(
+        label: 'home_quick_adhkar_and_duaas'.tr(),
+        subtitle: 'home_quick_adhkar_and_duaas_subtitle'.tr(),
+        icon: Icons.wb_sunny_rounded,
+        color: Colors.amber,
+        onTap: () {
+          Navigator.of(context, rootNavigator: true).push(
+            MaterialPageRoute(
+              builder: (context) => BlocProvider(
+                create: (_) => sl<AzkarCubit>(),
+                child: Scaffold(
+                  backgroundColor: Colors.transparent,
+                  extendBody: true,
+                  body: Stack(
+                    children: [
+                      const Positioned.fill(child: AnimatedBackground()),
+                      AzkarNavigator(onBack: () => Navigator.of(context).pop()),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+      _GridItem(
+        label: 'home_quick_prayer_times'.tr(),
+        subtitle: prayerSubtitle,
+        icon: Icons.nightlight_round,
+        color: Colors.indigo,
+        onTap: () {
+          Navigator.of(context, rootNavigator: true).push(
+            MaterialPageRoute(
+              builder: (context) => const Scaffold(
                 backgroundColor: Colors.transparent,
                 extendBody: true,
                 body: Stack(
                   children: [
                     Positioned.fill(child: AnimatedBackground()),
-                    TafsirMainPage(),
+                    PrayerTimesScreen(),
                   ],
                 ),
               ),
             ),
-          ),
-        );
-      },
-    ),
-    QuickAccessCard(
-      label: 'home_quick_adhkar_and_duaas'.tr(),
-      subtitle: 'home_quick_adhkar_and_duaas_subtitle'.tr(),
-      icon: Icons.wb_sunny_rounded,
-      color: Colors.amber,
-      isDark: isDark,
-      onTap: () {
-        // Use rootNavigator to push to the root navigator (outside the indexed stack)
-        Navigator.of(context, rootNavigator: true).push(
-          MaterialPageRoute(
-            builder: (context) => BlocProvider(
-              create: (_) => sl<AzkarCubit>(),
-              child: Scaffold(
-                backgroundColor: Colors.transparent,
-                extendBody: true,
-                body: Stack(
-                  children: [
-                    const Positioned.fill(child: AnimatedBackground()),
-                    AzkarNavigator(onBack: () => Navigator.of(context).pop()),
-                  ],
+          );
+        },
+      ),
+      _GridItem(
+        label: 'home_quick_ahadith'.tr(),
+        subtitle: 'home_quick_ahadith_subtitle'.tr(),
+        icon: Icons.auto_stories_rounded,
+        color: const Color(0xFF6366F1),
+        onTap: () {
+          Navigator.of(context, rootNavigator: true).push(
+            MaterialPageRoute(
+              builder: (context) => BlocProvider(
+                create: (_) => AhadithCubit()..init(),
+                child: Scaffold(
+                  backgroundColor: Colors.transparent,
+                  extendBody: true,
+                  body: Stack(
+                    children: [
+                      const Positioned.fill(child: AnimatedBackground()),
+                      AhadithNavigator(
+                        onBack: () => Navigator.of(context).pop(),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
+          );
+        },
+      ),
+    ];
+
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
+
+    return GridView.builder(
+      padding: EdgeInsets.zero,
+      physics: const NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 14,
+        mainAxisSpacing: 14,
+        // Landscape: taller cards for full text, Portrait: balanced cards
+        childAspectRatio: isLandscape ? 1.2 : 1.1,
+      ),
+      itemCount: items.length,
+      itemBuilder: (context, index) {
+        return _QuickAccessCard(
+          isDark: isDark,
+          item: items[index],
+          isLandscape: isLandscape,
         );
       },
-    ),
-    QuickAccessCard(
-      label: 'home_quick_prayer_times'.tr(),
-      subtitle: prayerSubtitle,
-      icon: Icons.nightlight_round,
-      color: Colors.indigo,
-      isDark: isDark,
-      onTap: () {
-        // Use rootNavigator to push to the root navigator (outside the indexed stack)
-        Navigator.of(context, rootNavigator: true).push(
-          MaterialPageRoute(
-            builder: (context) => const Scaffold(
-              backgroundColor: Colors.transparent,
-              extendBody: true,
-              body: Stack(
-                children: [
-                  Positioned.fill(child: AnimatedBackground()),
-                  PrayerTimesScreen(),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    ),
-    QuickAccessCard(
-      label: 'home_quick_ahadith'.tr(),
-      subtitle: 'home_quick_ahadith_subtitle'.tr(),
-      icon: Icons.auto_stories_rounded,
-      color: const Color(0xFF6366F1),
-      isDark: isDark,
-      onTap: () {
-        Navigator.of(context, rootNavigator: true).push(
-          MaterialPageRoute(
-            builder: (context) => BlocProvider(
-              create: (_) => AhadithCubit()..init(),
-              child: Scaffold(
-                backgroundColor: Colors.transparent,
-                extendBody: true,
-                body: Stack(
-                  children: [
-                    const Positioned.fill(child: AnimatedBackground()),
-                    AhadithNavigator(onBack: () => Navigator.of(context).pop()),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    ),
-  ];
+    );
+  }
 }
 
-/// Creates quick access list tiles for the home screen (list view layout)
-/// [nextPrayer] - The next prayer time subtitle (optional, reads from prefs if not provided)
-List<QuickAccessListTile> quickAccessListTiles(
-  bool isDark,
-  BuildContext context, {
-  String? nextPrayer,
-}) {
-  final prayerSubtitle = (nextPrayer != null && nextPrayer.isNotEmpty)
-      ? nextPrayer
-      : 'home_quick_prayer_times_subtitle'.tr();
+class _GridItem {
+  final String label;
+  final String subtitle;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
 
-  return [
-    QuickAccessListTile(
-      label: 'home_quick_tafsir'.tr(),
-      subtitle: 'home_quick_tafsir_subtitle'.tr(),
-      icon: Icons.menu_book_rounded,
-      color: Colors.teal,
-      isDark: isDark,
-      onTap: () {
-        Navigator.of(context, rootNavigator: true).push(
-          MaterialPageRoute(
-            builder: (context) => BlocProvider(
-              create: (_) => sl<TafsirCubit>(),
-              child: const Scaffold(
-                backgroundColor: Colors.transparent,
-                extendBody: true,
-                body: Stack(
-                  children: [
-                    Positioned.fill(child: AnimatedBackground()),
-                    TafsirMainPage(),
-                  ],
+  _GridItem({
+    required this.label,
+    required this.subtitle,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+  });
+}
+
+class _QuickAccessCard extends StatelessWidget {
+  final bool isDark;
+  final _GridItem item;
+  final bool isLandscape;
+
+  const _QuickAccessCard({
+    required this.isDark,
+    required this.item,
+    this.isLandscape = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: item.onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: isDark
+                ? [const Color(0xFF1E293B), const Color(0xFF0F172A)]
+                : [Colors.white, Colors.grey.shade50],
+          ),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isDark
+                ? item.color.withValues(alpha: 0.2)
+                : item.color.withValues(alpha: 0.15),
+            width: 1.5,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return Stack(
+              children: [
+                // Large decorative icon at bottom-left with opacity
+                Positioned(
+                  left: -15,
+                  bottom: -15,
+                  child: Icon(
+                    item.icon,
+                    size: isLandscape
+                        ? constraints.maxHeight * .9
+                        : constraints.maxWidth * 0.55,
+                    color: item.color.withValues(alpha: 0.12),
+                  ),
+                ),
+
+                // Main content
+                Padding(
+                  padding: EdgeInsets.all(isLandscape ? 10 : 14),
+                  child: isLandscape
+                      ? _buildLandscapeContent(constraints)
+                      : _buildPortraitContent(constraints),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  /// Landscape: Horizontal layout - icon on left, text on right
+  Widget _buildLandscapeContent(BoxConstraints constraints) {
+    final iconSize = (constraints.maxHeight * 0.28).clamp(16.0, 22.0);
+
+    return Row(
+      children: [
+        // Icon container - compact
+        Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                item.color.withValues(alpha: 0.2),
+                item.color.withValues(alpha: 0.1),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: item.color.withValues(alpha: 0.3),
+              width: 1,
+            ),
+          ),
+          child: Icon(item.icon, size: iconSize, color: item.color),
+        ),
+        const SizedBox(width: 8),
+        // Text content - FittedBox to auto-scale title
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Title with FittedBox to fit in one line
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  item.label,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: isDark ? Colors.white : Colors.black87,
+                    letterSpacing: -0.3,
+                  ),
+                  maxLines: 1,
                 ),
               ),
-            ),
-          ),
-        );
-      },
-    ),
-    QuickAccessListTile(
-      label: 'home_quick_adhkar_and_duaas'.tr(),
-      subtitle: 'home_quick_adhkar_and_duaas_subtitle'.tr(),
-      icon: Icons.wb_sunny_rounded,
-      color: Colors.amber,
-      isDark: isDark,
-      onTap: () {
-        Navigator.of(context, rootNavigator: true).push(
-          MaterialPageRoute(
-            builder: (context) => BlocProvider(
-              create: (_) => sl<AzkarCubit>(),
-              child: Scaffold(
-                backgroundColor: Colors.transparent,
-                extendBody: true,
-                body: Stack(
-                  children: [
-                    const Positioned.fill(child: AnimatedBackground()),
-                    AzkarNavigator(onBack: () => Navigator.of(context).pop()),
-                  ],
+              const SizedBox(height: 2),
+              Text(
+                item.subtitle,
+                style: TextStyle(
+                  fontSize: 9,
+                  fontWeight: FontWeight.w500,
+                  color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Portrait: Vertical layout - icon on top, text below
+  Widget _buildPortraitContent(BoxConstraints constraints) {
+    final iconSize = (constraints.maxWidth * 0.16).clamp(20.0, 28.0);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Icon container
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                item.color.withValues(alpha: 0.2),
+                item.color.withValues(alpha: 0.1),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: item.color.withValues(alpha: 0.3),
+              width: 1,
             ),
           ),
-        );
-      },
-    ),
-    QuickAccessListTile(
-      label: 'home_quick_prayer_times'.tr(),
-      subtitle: prayerSubtitle,
-      icon: Icons.nightlight_round,
-      color: Colors.indigo,
-      isDark: isDark,
-      onTap: () {
-        Navigator.of(context, rootNavigator: true).push(
-          MaterialPageRoute(
-            builder: (context) => const Scaffold(
-              backgroundColor: Colors.transparent,
-              extendBody: true,
-              body: Stack(
-                children: [
-                  Positioned.fill(child: AnimatedBackground()),
-                  PrayerTimesScreen(),
-                ],
-              ),
-            ),
+          child: Icon(item.icon, size: iconSize, color: item.color),
+        ),
+        const Spacer(),
+        // Title
+        Text(
+          item.label,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            color: isDark ? Colors.white : Colors.black87,
+            letterSpacing: -0.3,
           ),
-        );
-      },
-    ),
-    QuickAccessListTile(
-      label: 'home_quick_ahadith'.tr(),
-      subtitle: 'home_quick_ahadith_subtitle'.tr(),
-      icon: Icons.auto_stories_rounded,
-      color: const Color(0xFF6366F1),
-      isDark: isDark,
-      onTap: () {
-        Navigator.of(context, rootNavigator: true).push(
-          MaterialPageRoute(
-            builder: (context) => BlocProvider(
-              create: (_) => AhadithCubit()..init(),
-              child: Scaffold(
-                backgroundColor: Colors.transparent,
-                extendBody: true,
-                body: Stack(
-                  children: [
-                    const Positioned.fill(child: AnimatedBackground()),
-                    AhadithNavigator(onBack: () => Navigator.of(context).pop()),
-                  ],
-                ),
-              ),
-            ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: 3),
+        // Subtitle
+        Text(
+          item.subtitle,
+          style: TextStyle(
+            fontSize: 10,
+            fontWeight: FontWeight.w500,
+            color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
           ),
-        );
-      },
-    ),
-  ];
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
+    );
+  }
 }
