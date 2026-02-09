@@ -59,6 +59,7 @@ dependencies:
   flutter_native_splash: ^2.4.7
   flutter_compass: ^0.8.0
   vibration: ^2.0.1
+  hugeicons: ^1.1.5
 
 dev_dependencies:
   build_runner: ^2.4.7
@@ -104,6 +105,7 @@ flutter:
     - assets/data/
     - assets/syllables/
     - assets/topics/
+    - assets/images/quran_images/
     - assets/basmalah.mp3
     - .env
   fonts:

@@ -1,10 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:furqan/core/design/app_design_system.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
-import 'package:furqan/core/utils/constants_imgs.dart';
+
+import 'package:hugeicons/hugeicons.dart';
+
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/core/widgets/custom_container.dart';
 
@@ -29,31 +30,31 @@ class GlassBottomNavigation extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final responsive = Responsive(context);
     final isSmallScreen = responsive.screenWidth < 360;
-    
+
     final tabs = [
       {
         'id': TabType.home,
-        'iconPath': ConstantsImgs.homeIcon,
+        'icon': HugeIcons.strokeRoundedHome01,
         'label': 'navigation_home'.tr(),
       },
       {
         'id': TabType.reading,
-        'iconPath': ConstantsImgs.readingIcon,
+        'icon': HugeIcons.strokeRoundedBookOpen01,
         'label': 'quran_reading'.tr(),
       },
       {
         'id': TabType.search,
-        'iconPath': ConstantsImgs.searchIcon,
+        'icon': HugeIcons.strokeRoundedSearch01,
         'label': 'common_search'.tr(),
       },
       {
         'id': TabType.stats,
-        'iconPath': ConstantsImgs.statsIcon,
+        'icon': HugeIcons.strokeRoundedChartAverage,
         'label': 'navigation_stats'.tr(),
       },
       {
         'id': TabType.settings,
-        'iconPath': ConstantsImgs.settingsIcon,
+        'icon': HugeIcons.strokeRoundedSettings01,
         'label': 'navigation_settings'.tr(),
       },
     ];
@@ -89,14 +90,14 @@ class GlassBottomNavigation extends StatelessWidget {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                            AnimatedContainer(
-                              duration: const Duration(milliseconds: 300),
-                              child: SvgPicture.asset(
-                                height: responsive.iconSize(isSmallScreen ? 18 : 20),
-                                width: responsive.iconSize(isSmallScreen ? 18 : 20),
-                                tab['iconPath'] as String,
-                                colorFilter: ColorFilter.mode(
-                                  isActive
+                              AnimatedContainer(
+                                duration: const Duration(milliseconds: 300),
+                                child: HugeIcon(
+                                  icon: tab['icon'] as dynamic,
+                                  size: responsive.iconSize(
+                                    isSmallScreen ? 20 : 24,
+                                  ),
+                                  color: isActive
                                       ? QuranDesignSystem
                                             .components
                                             .bottomNavigation
@@ -105,39 +106,40 @@ class GlassBottomNavigation extends StatelessWidget {
                                             .components
                                             .bottomNavigation
                                             .inactiveColor,
-                                  BlendMode.srcIn,
                                 ),
                               ),
-                            ),
-                            SizedBox(height: responsive.sp(4)),
-                            AnimatedDefaultTextStyle(
-                              duration: const Duration(milliseconds: 300),
-                              style: TextStyle(
-                                fontFamily: context.locale.languageCode == 'ar'
-                                    ? "IBM Plex Sans Arabic"
-                                    : "Ubuntu",
-                                fontSize: responsive.fontSize(isSmallScreen ? 8 : 9),
-                                fontWeight: isActive
-                                    ? FontWeight.w800
-                                    : FontWeight.w600,
-                                color: isActive
-                                    ? QuranDesignSystem
-                                          .components
-                                          .bottomNavigation
-                                          .activeColor
-                                    : isDark
-                                    ? Colors.grey[400]
-                                    : Colors.grey[600],
+                              SizedBox(height: responsive.sp(4)),
+                              AnimatedDefaultTextStyle(
+                                duration: const Duration(milliseconds: 300),
+                                style: TextStyle(
+                                  fontFamily:
+                                      context.locale.languageCode == 'ar'
+                                      ? "IBM Plex Sans Arabic"
+                                      : "Ubuntu",
+                                  fontSize: responsive.fontSize(
+                                    isSmallScreen ? 8 : 9,
+                                  ),
+                                  fontWeight: isActive
+                                      ? FontWeight.w800
+                                      : FontWeight.w600,
+                                  color: isActive
+                                      ? QuranDesignSystem
+                                            .components
+                                            .bottomNavigation
+                                            .activeColor
+                                      : isDark
+                                      ? Colors.grey[400]
+                                      : Colors.grey[600],
+                                ),
+                                child: Text(
+                                  tab['label'] as String,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
-                              child: Text(
-                                tab['label'] as String,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
                       ),
                     ),
                   ),

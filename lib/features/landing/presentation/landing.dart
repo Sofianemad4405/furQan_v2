@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:flutter_animate/flutter_animate.dart';
 
@@ -53,6 +54,8 @@ class _LandingPageState extends State<LandingPage> {
   @override
   void initState() {
     super.initState();
+    //    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+
     _loadReciters();
     _isDark = sl<Prefs>().themeMode == "dark";
     // Note: _selectedLang will be properly initialized in didChangeDependencies

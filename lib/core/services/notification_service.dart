@@ -28,9 +28,9 @@ class NotificationService {
   static const String _prePrayerChannelId = 'pre_prayer_notifications';
   static const String _challengeChannelId = 'challenge_reminders';
   static const String _readingChannelId = 'reading_reminders';
+  static const String _khatmahChannelId = 'khatmah_reminders';
 
   // Notification IDs
-  // Notification IDs for 5 minutes BEFORE prayer
   static const int _fajrNotificationId = 1;
   static const int _dhuhrNotificationId = 2;
   static const int _asrNotificationId = 3;
@@ -52,6 +52,9 @@ class NotificationService {
   static const int _reading12pmId = 201;
   static const int _reading6pmId = 202;
 
+  // Khatmah ID
+  static const int _khatmahNotificationId = 301;
+
   // SharedPreferences keys
   static const String _prayerNotificationsEnabledKey =
       'prayer_notifications_enabled';
@@ -65,24 +68,17 @@ class NotificationService {
   Future<void> initialize() async {
     if (_isInitialized) return;
 
-    // Initialize timezone data
     tz_data.initializeTimeZones();
-
-    // Set local timezone using flutter_timezone for accurate device timezone
     await _setLocalTimezone();
 
-    // Android initialization settings
     const androidSettings = AndroidInitializationSettings(
       '@mipmap/ic_launcher',
     );
-
-    // iOS initialization settings
     const iosSettings = DarwinInitializationSettings(
       requestAlertPermission: true,
       requestBadgePermission: true,
       requestSoundPermission: true,
     );
-
     const initSettings = InitializationSettings(
       android: androidSettings,
       iOS: iosSettings,
@@ -93,7 +89,6 @@ class NotificationService {
       onDidReceiveNotificationResponse: _onNotificationTap,
     );
 
-    // Create notification channels for Android
     if (Platform.isAndroid) {
       await _createNotificationChannels();
     }
@@ -104,41 +99,33 @@ class NotificationService {
 
   /// Create Android notification channels
   Future<void> _createNotificationChannels() async {
-    // Prayer channel is now created dynamically per sound in schedulePrayerNotifications
-    // But we create a default one here just in case
-    /*
-    const prayerChannel = AndroidNotificationChannel(
-      _prayerChannelId,
-      'Prayer Times',
-      description: 'Notifications for prayer times',
-      importance: Importance.high,
+    const prePrayerChannel = AndroidNotificationChannel(
+      _prePrayerChannelId,
+      'Pre-Prayer Alerts',
+      description: 'Alerts before prayer times',
+      importance: Importance.low,
       playSound: true,
-      enableVibration: true,
     );
-    */
 
     const challengeChannel = AndroidNotificationChannel(
       _challengeChannelId,
       'Daily Challenges',
-      description: 'Reminders for daily Islamic challenges',
+      description: 'Reminders for daily challenges',
       importance: Importance.defaultImportance,
-      playSound: true,
-    );
-
-    const prePrayerChannel = AndroidNotificationChannel(
-      _prePrayerChannelId,
-      'Pre-Prayer Reminders',
-      description: 'Silent reminders 5 minutes before prayer',
-      importance: Importance.low,
-      playSound: false,
-      enableVibration: false,
     );
 
     const readingChannel = AndroidNotificationChannel(
       _readingChannelId,
-      'Reading Reminders',
-      description: 'Reminders to read Quran daily',
+      'Quran Reading',
+      description: 'Reminders to read Quran',
       importance: Importance.defaultImportance,
+    );
+
+    const khatmahChannel = AndroidNotificationChannel(
+      _khatmahChannelId,
+      'Khatmah Reminders',
+      description: 'Daily reminders for your Khatmah plan',
+      importance: Importance.high,
       playSound: true,
     );
 
@@ -150,6 +137,64 @@ class NotificationService {
     await androidPlugin?.createNotificationChannel(prePrayerChannel);
     await androidPlugin?.createNotificationChannel(challengeChannel);
     await androidPlugin?.createNotificationChannel(readingChannel);
+    await androidPlugin?.createNotificationChannel(khatmahChannel);
+  }
+
+  /// Schedule daily Khatmah reminder at specific time
+  Future<void> scheduleKhatmahReminder(int hour, int minute) async {
+    try {
+      await cancelKhatmahReminder();
+
+      final now = tz.TZDateTime.now(tz.local);
+      var scheduledDate = tz.TZDateTime(
+        tz.local,
+        now.year,
+        now.month,
+        now.day,
+        hour,
+        minute,
+      );
+
+      if (scheduledDate.isBefore(now)) {
+        scheduledDate = scheduledDate.add(const Duration(days: 1));
+      }
+
+      await _notifications.zonedSchedule(
+        _khatmahNotificationId,
+        'Daily Khatmah Reminder',
+        'Time to read your daily Quran portion',
+        scheduledDate,
+        const NotificationDetails(
+          android: AndroidNotificationDetails(
+            _khatmahChannelId,
+            'Khatmah Reminders',
+            channelDescription: 'Daily reminders for your Khatmah plan',
+            importance: Importance.high,
+            priority: Priority.high,
+          ),
+          iOS: DarwinNotificationDetails(
+            presentAlert: true,
+            presentBadge: true,
+            presentSound: true,
+          ),
+        ),
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        matchDateTimeComponents: DateTimeComponents.time,
+      );
+      log('Scheduled Khatmah reminder for $hour:$minute');
+    } catch (e) {
+      log('Error scheduling Khatmah reminder: $e');
+    }
+  }
+
+  /// Cancel Khatmah reminder
+  Future<void> cancelKhatmahReminder() async {
+    try {
+      await _notifications.cancel(_khatmahNotificationId);
+      log('Cancelled Khatmah reminder');
+    } catch (e) {
+      log('Error cancelling Khatmah reminder: $e');
+    }
   }
 
   /// Set local timezone using flutter_timezone for accurate device timezone

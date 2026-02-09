@@ -17,6 +17,7 @@ import 'package:furqan/features/home/presentation/widgets/streak_card.dart';
 import 'package:furqan/features/home/presentation/widgets/next_prayer_card.dart';
 import 'package:furqan/features/home/presentation/widgets/today_challenges_preview.dart';
 import 'package:furqan/features/home/presentation/widgets/week_row.dart';
+import 'package:furqan/features/khatmah/presentation/widgets/khatmah_home_card.dart';
 import 'package:furqan/core/services/location_service.dart';
 import 'package:furqan/core/services/notification_service.dart';
 import 'package:furqan/core/services/prefs.dart';
@@ -579,6 +580,10 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                 .progress
                 ?.lastActivityDate,
           ),
+          SizedBox(height: responsive.sp(16)),
+
+          // --- Khatmah Journey Card ---
+          KhatmahHomeCard(isDark: isDark),
           SizedBox(height: responsive.sp(32)),
 
           // --- Quick Access Grid ---
@@ -670,6 +675,10 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                         .progress
                         ?.lastActivityDate,
                   ),
+                  SizedBox(height: responsive.sp(12)),
+
+                  // --- Khatmah Journey Card ---
+                  KhatmahHomeCard(isDark: isDark),
                 ],
               ),
             ),

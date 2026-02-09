@@ -2,35 +2,41 @@ import 'dart:ui';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:furqan/core/design/app_design_system.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
-import 'package:furqan/core/utils/constants_imgs.dart';
+
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/core/widgets/custom_container.dart';
 import 'package:furqan/features/listening/presentation/screens/listening_session.dart';
 import 'package:furqan/features/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
 import 'package:furqan/features/tafsir/presentation/screens/tafsir_listen_page.dart';
 import 'package:furqan/features/tafsir/domain/models/tafsir_models.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 /// Navigation tab data
 class NavTabData {
-  final String iconPath;
+  final dynamic icon;
   final String labelKey;
 
-  const NavTabData({required this.iconPath, required this.labelKey});
+  const NavTabData({required this.icon, required this.labelKey});
 }
 
 /// List of all navigation tabs (5 items)
 const List<NavTabData> navTabs = [
-  NavTabData(iconPath: ConstantsImgs.homeIcon, labelKey: 'navigation_home'),
-  NavTabData(iconPath: ConstantsImgs.readingIcon, labelKey: 'quran_reading'),
-  NavTabData(iconPath: ConstantsImgs.searchIcon, labelKey: 'common_search'),
-  NavTabData(iconPath: ConstantsImgs.statsIcon, labelKey: 'navigation_stats'),
+  NavTabData(icon: HugeIcons.strokeRoundedHome09, labelKey: 'navigation_home'),
   NavTabData(
-    iconPath: ConstantsImgs.settingsIcon,
+    icon: HugeIcons.strokeRoundedBookOpen01,
+    labelKey: 'quran_reading',
+  ),
+  NavTabData(icon: HugeIcons.strokeRoundedSearch01, labelKey: 'common_search'),
+  NavTabData(
+    icon: HugeIcons.strokeRoundedChart01,
+    labelKey: 'navigation_stats',
+  ),
+  NavTabData(
+    icon: HugeIcons.strokeRoundedSettings01,
     labelKey: 'navigation_settings',
   ),
 ];
@@ -198,7 +204,7 @@ class _GlassBottomNavBar extends StatelessWidget {
 
               return Expanded(
                 child: _BottomNavItem(
-                  iconPath: tab.iconPath,
+                  icon: tab.icon,
                   label: tab.labelKey.tr(),
                   isActive: isActive,
                   isDark: isDark,
@@ -292,7 +298,7 @@ class _GlassSideRail extends StatelessWidget {
                               final isActive = currentIndex == index;
 
                               return _SideRailNavItem(
-                                iconPath: tab.iconPath,
+                                icon: tab.icon,
                                 isActive: isActive,
                                 isDark: isDark,
                                 onTap: () => onTabChanged(index),
@@ -331,14 +337,14 @@ class _GlassSideRail extends StatelessWidget {
 
 /// Bottom nav item
 class _BottomNavItem extends StatelessWidget {
-  final String iconPath;
+  final dynamic icon;
   final String label;
   final bool isActive;
   final bool isDark;
   final VoidCallback onTap;
 
   const _BottomNavItem({
-    required this.iconPath,
+    required this.icon,
     required this.label,
     required this.isActive,
     required this.isDark,
@@ -361,14 +367,10 @@ class _BottomNavItem extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SvgPicture.asset(
-              iconPath,
-              height: responsive.iconSize(20),
-              width: responsive.iconSize(20),
-              colorFilter: ColorFilter.mode(
-                isActive ? activeColor : inactiveColor,
-                BlendMode.srcIn,
-              ),
+            HugeIcon(
+              icon: icon,
+              size: responsive.iconSize(24),
+              color: isActive ? activeColor : inactiveColor,
             ),
             SizedBox(height: responsive.sp(2)),
             Text(
@@ -397,13 +399,13 @@ class _BottomNavItem extends StatelessWidget {
 
 /// Side rail nav item (icon only) - compact for landscape
 class _SideRailNavItem extends StatelessWidget {
-  final String iconPath;
+  final dynamic icon;
   final bool isActive;
   final bool isDark;
   final VoidCallback onTap;
 
   const _SideRailNavItem({
-    required this.iconPath,
+    required this.icon,
     required this.isActive,
     required this.isDark,
     required this.onTap,
@@ -433,14 +435,10 @@ class _SideRailNavItem extends StatelessWidget {
               : null,
         ),
         child: Center(
-          child: SvgPicture.asset(
-            iconPath,
-            height: 18,
-            width: 18,
-            colorFilter: ColorFilter.mode(
-              isActive ? activeColor : inactiveColor,
-              BlendMode.srcIn,
-            ),
+          child: HugeIcon(
+            icon: icon,
+            size: 20,
+            color: isActive ? activeColor : inactiveColor,
           ),
         ),
       ),

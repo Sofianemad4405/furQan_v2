@@ -101,6 +101,10 @@ import 'package:furqan/features/mosque_finder/data/datasources/mosque_remote_dat
 import 'package:furqan/features/mosque_finder/data/repositories/mosque_repository.dart';
 import 'package:furqan/features/mosque_finder/presentation/cubit/mosque_cubit.dart';
 
+// Khatmah feature imports
+import 'package:furqan/features/khatmah/data/local/khatmah_local_storage.dart';
+import 'package:furqan/features/khatmah/presentation/cubit/khatmah_cubit.dart';
+
 // Local Tafsir feature imports
 import 'package:furqan/features/reading/data/data_source/data/local_tafsir_data_source.dart';
 
@@ -489,6 +493,14 @@ Future<void> setupLocator() async {
   // Azkar feature - Cubit
   sl.registerFactory<AzkarCubit>(
     () => AzkarCubit(repository: sl<AzkarRepository>()),
+  );
+
+  // Khatmah feature (independent from reading progress)
+  sl.registerLazySingleton<KhatmahLocalStorage>(
+    () => KhatmahLocalStorage(sl<SharedPreferences>()),
+  );
+  sl.registerLazySingleton<KhatmahCubit>(
+    () => KhatmahCubit(sl<KhatmahLocalStorage>()),
   );
 
   // Setup user dependencies for fully local mode

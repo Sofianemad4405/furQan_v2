@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class SplashScreen extends StatefulWidget {
   final VoidCallback onComplete;
@@ -38,6 +39,7 @@ class _SplashScreenState extends State<SplashScreen>
   void initState() {
     super.initState();
     _initializeAnimations();
+
     _startAnimation();
   }
 
@@ -135,10 +137,7 @@ class _SplashScreenState extends State<SplashScreen>
 
     // Glow pulse
     _glowPulse = Tween<double>(begin: 0.8, end: 1.2).animate(
-      CurvedAnimation(
-        parent: _glowController,
-        curve: Curves.easeInOut,
-      ),
+      CurvedAnimation(parent: _glowController, curve: Curves.easeInOut),
     );
   }
 
@@ -168,9 +167,15 @@ class _SplashScreenState extends State<SplashScreen>
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF020617) : const Color(0xFFF1F5F9),
+      backgroundColor: isDark
+          ? const Color(0xFF020617)
+          : const Color(0xFFF1F5F9),
       body: AnimatedBuilder(
-        animation: Listenable.merge([_mainController, _glowController, _patternController]),
+        animation: Listenable.merge([
+          _mainController,
+          _glowController,
+          _patternController,
+        ]),
         builder: (context, child) {
           return Stack(
             children: [
@@ -263,9 +268,7 @@ class _SplashScreenState extends State<SplashScreen>
         painter: _LightRaysPainter(
           progress: _lightRays.value,
           glowIntensity: _glowPulse.value,
-          color: isDark
-              ? const Color(0xFF10B981)
-              : const Color(0xFF059669),
+          color: isDark ? const Color(0xFF10B981) : const Color(0xFF059669),
         ),
       ),
     );
@@ -295,7 +298,9 @@ class _SplashScreenState extends State<SplashScreen>
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: baseColor.withValues(alpha: 0.2 * _mushafOpening.value),
+                        color: baseColor.withValues(
+                          alpha: 0.2 * _mushafOpening.value,
+                        ),
                         blurRadius: 80,
                         spreadRadius: 20,
                       ),
@@ -344,11 +349,7 @@ class _SplashScreenState extends State<SplashScreen>
             offset: Offset(0, _titleSlide.value),
             child: ShaderMask(
               shaderCallback: (bounds) => LinearGradient(
-                colors: [
-                  textColor,
-                  primaryColor,
-                  textColor,
-                ],
+                colors: [textColor, primaryColor, textColor],
                 stops: const [0.0, 0.5, 1.0],
               ).createShader(bounds),
               child: Text(
@@ -446,7 +447,7 @@ class _MushafPainter extends CustomPainter {
     final shadowPaint = Paint()
       ..color = Colors.black.withValues(alpha: 0.15 + (openingProgress * 0.1))
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 15);
-    
+
     canvas.drawOval(
       Rect.fromCenter(
         center: Offset(center.dx, center.dy + bookHeight / 2 + 8),
@@ -457,33 +458,40 @@ class _MushafPainter extends CustomPainter {
     );
 
     // === LAYER 2: Draw the spine (center binding) ===
-    final spineGradient = LinearGradient(
-      colors: [
-        coverColor,
-        Color.lerp(coverColor, Colors.black, 0.3)!,
-        coverColor,
-      ],
-      stops: const [0.0, 0.5, 1.0],
-    ).createShader(Rect.fromCenter(
-      center: center,
-      width: spineWidth,
-      height: bookHeight,
-    ));
+    final spineGradient =
+        LinearGradient(
+          colors: [
+            coverColor,
+            Color.lerp(coverColor, Colors.black, 0.3)!,
+            coverColor,
+          ],
+          stops: const [0.0, 0.5, 1.0],
+        ).createShader(
+          Rect.fromCenter(
+            center: center,
+            width: spineWidth,
+            height: bookHeight,
+          ),
+        );
 
     final spinePath = Path();
     final spineTop = center.dy - bookHeight / 2;
     final spineBottom = center.dy + bookHeight / 2;
-    
+
     // Curved spine shape
     spinePath.moveTo(center.dx - spineWidth / 2, spineTop + 3);
     spinePath.quadraticBezierTo(
-      center.dx - spineWidth / 2 - 2, center.dy,
-      center.dx - spineWidth / 2, spineBottom - 3,
+      center.dx - spineWidth / 2 - 2,
+      center.dy,
+      center.dx - spineWidth / 2,
+      spineBottom - 3,
     );
     spinePath.lineTo(center.dx + spineWidth / 2, spineBottom - 3);
     spinePath.quadraticBezierTo(
-      center.dx + spineWidth / 2 + 2, center.dy,
-      center.dx + spineWidth / 2, spineTop + 3,
+      center.dx + spineWidth / 2 + 2,
+      center.dy,
+      center.dx + spineWidth / 2,
+      spineTop + 3,
     );
     spinePath.close();
 
@@ -495,7 +503,7 @@ class _MushafPainter extends CustomPainter {
         ..color = goldAccent.withValues(alpha: 0.6 * openingProgress)
         ..strokeWidth = 0.8
         ..style = PaintingStyle.stroke;
-      
+
       canvas.drawLine(
         Offset(center.dx, spineTop + 15),
         Offset(center.dx, spineTop + 25),
@@ -548,7 +556,7 @@ class _MushafPainter extends CustomPainter {
             baseColor.withValues(alpha: 0),
           ],
         ).createShader(Rect.fromCircle(center: center, radius: 60));
-      
+
       canvas.drawCircle(center, 50, glowPaint);
     }
   }
@@ -567,10 +575,10 @@ class _MushafPainter extends CustomPainter {
     required bool isDark,
   }) {
     final direction = isLeft ? -1.0 : 1.0;
-    
+
     // Page dimensions - flat book-like pages
     final pageWidth = coverWidth * (0.35 + (openingProgress * 0.6));
-    
+
     // Number of visible page layers (stacked pages effect)
     const int pageCount = 4;
 
@@ -579,30 +587,30 @@ class _MushafPainter extends CustomPainter {
       final pageOffset = i * 1.5; // Stack offset
       final pageOpacity = 1.0 - (i * 0.12);
       final individualWidth = pageWidth - pageOffset;
-      
+
       // Create FLAT page path (real Mushaf style)
       final pagePath = Path();
-      
+
       final pageStartX = center.dx + (direction * spineWidth / 2);
       final pageEndX = pageStartX + (direction * individualWidth);
       final pageTop = center.dy - bookHeight / 2 + 8 + pageOffset;
       final pageBottom = center.dy + bookHeight / 2 - 8 - pageOffset;
-      
+
       // Only slight curve at spine edge (natural page lift)
       final spineCurveDepth = 3.0 * openingProgress;
 
       // Start at spine top
       pagePath.moveTo(pageStartX, pageTop);
-      
+
       // Top edge - FLAT, straight line
       pagePath.lineTo(pageEndX, pageTop);
-      
+
       // Outer edge - STRAIGHT (real book pages are flat)
       pagePath.lineTo(pageEndX, pageBottom);
-      
+
       // Bottom edge - FLAT, straight line
       pagePath.lineTo(pageStartX, pageBottom);
-      
+
       // Inner edge (along spine) - very slight natural curve from binding
       pagePath.quadraticBezierTo(
         pageStartX - (direction * spineCurveDepth),
@@ -610,25 +618,30 @@ class _MushafPainter extends CustomPainter {
         pageStartX,
         pageTop,
       );
-      
+
       pagePath.close();
 
       // Page gradient - subtle shading for depth
-      final pageGradient = LinearGradient(
-        begin: isLeft ? Alignment.centerRight : Alignment.centerLeft,
-        end: isLeft ? Alignment.centerLeft : Alignment.centerRight,
-        colors: [
-          pageShadow.withValues(alpha: pageOpacity * 0.7), // Shadow near spine
-          pageColor.withValues(alpha: pageOpacity),
-          pageColor.withValues(alpha: pageOpacity * 0.98),
-        ],
-        stops: const [0.0, 0.15, 1.0],
-      ).createShader(Rect.fromLTRB(
-        isLeft ? pageEndX : pageStartX,
-        pageTop,
-        isLeft ? pageStartX : pageEndX,
-        pageBottom,
-      ));
+      final pageGradient =
+          LinearGradient(
+            begin: isLeft ? Alignment.centerRight : Alignment.centerLeft,
+            end: isLeft ? Alignment.centerLeft : Alignment.centerRight,
+            colors: [
+              pageShadow.withValues(
+                alpha: pageOpacity * 0.7,
+              ), // Shadow near spine
+              pageColor.withValues(alpha: pageOpacity),
+              pageColor.withValues(alpha: pageOpacity * 0.98),
+            ],
+            stops: const [0.0, 0.15, 1.0],
+          ).createShader(
+            Rect.fromLTRB(
+              isLeft ? pageEndX : pageStartX,
+              pageTop,
+              isLeft ? pageStartX : pageEndX,
+              pageBottom,
+            ),
+          );
 
       canvas.drawPath(pagePath, Paint()..shader = pageGradient);
 
@@ -645,7 +658,7 @@ class _MushafPainter extends CustomPainter {
     // Draw text lines on the front page (simulating Arabic Quran text)
     if (openingProgress > 0.4 && pagesProgress > 0.2) {
       final textOpacity = ((pagesProgress - 0.2) / 0.8).clamp(0.0, 1.0) * 0.4;
-      
+
       _drawQuranTextLines(
         canvas: canvas,
         center: center,
@@ -674,7 +687,7 @@ class _MushafPainter extends CustomPainter {
     final direction = isLeft ? -1.0 : 1.0;
     final textColor = (isDark ? Colors.grey[700]! : Colors.grey[500]!)
         .withValues(alpha: opacity);
-    
+
     final textPaint = Paint()
       ..color = textColor
       ..strokeWidth = 1.0
@@ -682,29 +695,30 @@ class _MushafPainter extends CustomPainter {
 
     final startX = center.dx + (direction * (spineWidth / 2 + 10));
     final endX = center.dx + (direction * (spineWidth / 2 + pageWidth - 15));
-    
+
     // Draw continuous lines that simulate Arabic text
     for (int line = 0; line < 8; line++) {
       final y = center.dy - 40 + (line * 11);
-      
+
       // Vary line lengths to simulate text paragraphs
-      final lineVariation = (line % 3 == 0) ? 0.85 : (line % 3 == 1) ? 0.95 : 0.75;
-      final actualEndX = startX + (direction * (endX - startX).abs() * lineVariation);
-      
+      final lineVariation = (line % 3 == 0)
+          ? 0.85
+          : (line % 3 == 1)
+          ? 0.95
+          : 0.75;
+      final actualEndX =
+          startX + (direction * (endX - startX).abs() * lineVariation);
+
       // Draw single continuous line
-      canvas.drawLine(
-        Offset(startX, y),
-        Offset(actualEndX, y),
-        textPaint,
-      );
+      canvas.drawLine(Offset(startX, y), Offset(actualEndX, y), textPaint);
     }
-    
+
     // Draw a decorative surah header area
     final headerY = center.dy - 50;
     final headerPaint = Paint()
       ..color = textColor.withValues(alpha: opacity * 0.6)
       ..strokeWidth = 0.8;
-    
+
     // Header box
     canvas.drawRRect(
       RRect.fromRectAndRadius(
@@ -753,21 +767,26 @@ class _IslamicPatternPainter extends CustomPainter {
     }
   }
 
-  void _drawEightPointStar(Canvas canvas, Offset center, double radius, Paint paint) {
+  void _drawEightPointStar(
+    Canvas canvas,
+    Offset center,
+    double radius,
+    Paint paint,
+  ) {
     final path = Path();
-    
+
     for (int i = 0; i < 8; i++) {
       final angle = (i * math.pi / 4) - math.pi / 2;
       final nextAngle = ((i + 1) * math.pi / 4) - math.pi / 2;
-      
+
       final outerX = center.dx + radius * math.cos(angle);
       final outerY = center.dy + radius * math.sin(angle);
-      
+
       final innerRadius = radius * 0.4;
       final midAngle = angle + math.pi / 8;
       final innerX = center.dx + innerRadius * math.cos(midAngle);
       final innerY = center.dy + innerRadius * math.sin(midAngle);
-      
+
       final nextOuterX = center.dx + radius * math.cos(nextAngle);
       final nextOuterY = center.dy + radius * math.sin(nextAngle);
 
@@ -778,7 +797,7 @@ class _IslamicPatternPainter extends CustomPainter {
       path.lineTo(nextOuterX, nextOuterY);
     }
     path.close();
-    
+
     canvas.drawPath(path, paint);
   }
 
@@ -807,7 +826,7 @@ class _LightRaysPainter extends CustomPainter {
     for (int i = 0; i < 12; i++) {
       final angle = (i * math.pi / 6) + (progress * 0.1);
       final rayLength = maxRadius * progress * glowIntensity * 0.8;
-      
+
       final gradient = RadialGradient(
         center: Alignment.center,
         radius: 0.5,

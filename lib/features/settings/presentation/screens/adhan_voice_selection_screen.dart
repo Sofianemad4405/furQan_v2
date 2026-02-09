@@ -100,9 +100,14 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
         _selectedReciterId = reciterId;
       });
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('settings_adhan_updated'.tr())));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'settings_adhan_updated'.tr(),
+              style: const TextStyle(color: Colors.white),
+            ),
+          ),
+        );
       }
     }
   }
@@ -191,7 +196,12 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
           _downloadProgress.remove(reciter.id);
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('common_download_completed'.tr())),
+          SnackBar(
+            content: Text(
+              'common_download_completed'.tr(),
+              style: const TextStyle(color: Colors.white),
+            ),
+          ),
         );
       }
     } catch (e) {

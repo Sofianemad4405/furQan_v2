@@ -1,0 +1,610 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/bgs/bgs.dart';
+import 'package:furqan/core/themes/emerald_colors.dart';
+import 'package:furqan/core/utils/localization_utils.dart';
+import 'package:furqan/features/khatmah/presentation/cubit/khatmah_cubit.dart';
+
+/// Setup screen where the user creates a new Khatmah plan.
+/// Shown when no plan exists yet.
+class KhatmahSetupScreen extends StatefulWidget {
+  const KhatmahSetupScreen({super.key});
+
+  @override
+  State<KhatmahSetupScreen> createState() => _KhatmahSetupScreenState();
+}
+
+class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
+  bool _byDays = true;
+  final _controller = TextEditingController();
+  int _previewDays = 30;
+  int _previewPagesPerDay = 20;
+  TimeOfDay? _reminderTime;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.text = '30';
+    _recalculate();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _recalculate() {
+    final value = int.tryParse(_controller.text);
+    if (value == null || value <= 0) return;
+    setState(() {
+      if (_byDays) {
+        _previewDays = value;
+        _previewPagesPerDay = (604 / value).ceil();
+      } else {
+        _previewPagesPerDay = value;
+        _previewDays = (604 / value).ceil();
+      }
+    });
+  }
+
+  void _toggleMode(bool byDays) {
+    setState(() {
+      _byDays = byDays;
+      _controller.text = byDays ? '30' : '20';
+      _recalculate();
+    });
+  }
+
+  Future<void> _pickTime() async {
+    final now = TimeOfDay.now();
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: _reminderTime ?? now,
+      builder: (context, child) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        return Theme(
+          data: isDark
+              ? ThemeData.dark().copyWith(
+                  colorScheme: const ColorScheme.dark(
+                    primary: EmeraldColors.emerald500,
+                    onPrimary: Colors.white,
+                    surface: Color(0xFF1E293B),
+                    onSurface: Colors.white,
+                  ),
+                  textButtonTheme: TextButtonThemeData(
+                    style: TextButton.styleFrom(
+                      foregroundColor: EmeraldColors.emerald500,
+                    ),
+                  ),
+                )
+              : ThemeData.light().copyWith(
+                  colorScheme: const ColorScheme.light(
+                    primary: EmeraldColors.emerald600,
+                    onPrimary: Colors.white,
+                    surface: Colors.white,
+                    onSurface: Color(0xFF0F172A),
+                  ),
+                  textButtonTheme: TextButtonThemeData(
+                    style: TextButton.styleFrom(
+                      foregroundColor: EmeraldColors.emerald600,
+                    ),
+                  ),
+                ),
+          child: child!,
+        );
+      },
+    );
+
+    if (picked != null) {
+      setState(() {
+        _reminderTime = picked;
+      });
+    }
+  }
+
+  void _createPlan() {
+    final value = int.tryParse(_controller.text);
+    if (value == null || value <= 0) return;
+
+    final cubit = context.read<KhatmahCubit>();
+    if (_byDays) {
+      cubit.createPlanFromDays(
+        value,
+        reminderHour: _reminderTime?.hour,
+        reminderMinute: _reminderTime?.minute,
+      );
+    } else {
+      cubit.createPlanFromPagesPerDay(
+        value,
+        reminderHour: _reminderTime?.hour,
+        reminderMinute: _reminderTime?.minute,
+      );
+    }
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardColor = isDark
+        ? const Color(0xFF1E293B)
+        : const Color(0xFFF8FAFC);
+    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final subColor = isDark ? Colors.blueGrey[300]! : Colors.blueGrey[600]!;
+    final isArabic = context.locale.languageCode == 'ar';
+
+    return Stack(
+      children: [
+        const AnimatedBackground(),
+        Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            leading: IconButton(
+              icon: Icon(Icons.arrow_back_rounded, color: textColor),
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+            title: Text(
+              'khatmah_setup_title'.tr(),
+              style: TextStyle(
+                color: textColor,
+                fontWeight: FontWeight.bold,
+                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+              ),
+            ),
+            centerTitle: true,
+          ),
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Header icon
+                  Center(
+                    child: Container(
+                      width: 80,
+                      height: 80,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [
+                            EmeraldColors.emerald500,
+                            EmeraldColors.emerald700,
+                          ],
+                        ),
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: EmeraldColors.emerald500.withValues(
+                              alpha: 0.3,
+                            ),
+                            blurRadius: 20,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: const Icon(
+                        Icons.menu_book_rounded,
+                        color: Colors.white,
+                        size: 40,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Title
+                  Text(
+                    'khatmah_setup_heading'.tr(),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: textColor,
+                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'khatmah_setup_subtitle'.tr(),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 14, color: subColor),
+                  ),
+                  const SizedBox(height: 32),
+
+                  // Toggle: By Days / By Pages
+                  Container(
+                    decoration: BoxDecoration(
+                      color: cardColor,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    padding: const EdgeInsets.all(4),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: _ToggleChip(
+                            label: 'khatmah_by_days'.tr(),
+                            selected: _byDays,
+                            onTap: () => _toggleMode(true),
+                          ),
+                        ),
+                        Expanded(
+                          child: _ToggleChip(
+                            label: 'khatmah_by_pages'.tr(),
+                            selected: !_byDays,
+                            onTap: () => _toggleMode(false),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Input field
+                  Text(
+                    _byDays
+                        ? 'khatmah_enter_days'.tr()
+                        : 'khatmah_enter_pages'.tr(),
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: textColor,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _controller,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    onChanged: (_) => _recalculate(),
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: textColor,
+                    ),
+                    decoration: InputDecoration(
+                      filled: true,
+                      fillColor: cardColor,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide.none,
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(
+                          color: EmeraldColors.emerald500,
+                          width: 2,
+                        ),
+                      ),
+                      hintText: _byDays ? '30' : '20',
+                      hintStyle: TextStyle(
+                        color: subColor.withValues(alpha: 0.5),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 16,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Preview card
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: isDark
+                            ? [const Color(0xFF1E3A5F), const Color(0xFF0F172A)]
+                            : [EmeraldColors.emerald50, Colors.white],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: EmeraldColors.emerald500.withValues(alpha: 0.2),
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          'khatmah_plan_preview'.tr(),
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: EmeraldColors.emerald600,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            _PreviewStat(
+                              label: 'khatmah_total_days'.tr(),
+                              value: localizeNumber(_previewDays, context),
+                              icon: Icons.calendar_today_rounded,
+                            ),
+                            Container(
+                              width: 1,
+                              height: 40,
+                              color: subColor.withValues(alpha: 0.2),
+                            ),
+                            _PreviewStat(
+                              label: 'khatmah_pages_per_day'.tr(),
+                              value: localizeNumber(
+                                _previewPagesPerDay,
+                                context,
+                              ),
+                              icon: Icons.auto_stories_rounded,
+                            ),
+                            Container(
+                              width: 1,
+                              height: 40,
+                              color: subColor.withValues(alpha: 0.2),
+                            ),
+                            _PreviewStat(
+                              label: 'khatmah_total_pages'.tr(),
+                              value: localizeNumber(604, context),
+                              icon: Icons.book_rounded,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        Divider(color: subColor.withValues(alpha: 0.1)),
+                        const SizedBox(height: 8),
+                        // Estimated Completion
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 6,
+                          runSpacing: 4,
+                          children: [
+                            Icon(
+                              Icons.flag_rounded,
+                              size: 16,
+                              color: isDark
+                                  ? Colors.blueGrey[400]
+                                  : Colors.blueGrey[600],
+                            ),
+                            Text(
+                              '${'khatmah_estimated_completion'.tr()}: ',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: isDark
+                                    ? Colors.blueGrey[400]
+                                    : Colors.blueGrey[600],
+                              ),
+                            ),
+                            Text(
+                              DateFormat.yMMMd(
+                                context.locale.toString(),
+                              ).format(
+                                DateTime.now().add(
+                                  Duration(days: _previewDays),
+                                ),
+                              ),
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                                color: textColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Reminder Time Picker
+                  GestureDetector(
+                    onTap: _pickTime,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        color: cardColor,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: _reminderTime != null
+                              ? EmeraldColors.emerald500
+                              : Colors.transparent,
+                          width: 1.5,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: EmeraldColors.emerald100.withValues(
+                                alpha: 0.1,
+                              ),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.notifications_active_rounded,
+                              color: EmeraldColors.emerald500,
+                              size: 20,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'khatmah_daily_reminder'.tr(),
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: textColor,
+                                ),
+                              ),
+                              Text(
+                                _reminderTime != null
+                                    ? _reminderTime!.format(context)
+                                    : 'khatmah_set_reminder'.tr(),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: _reminderTime != null
+                                      ? EmeraldColors.emerald600
+                                      : subColor,
+                                  fontWeight: _reminderTime != null
+                                      ? FontWeight.bold
+                                      : FontWeight.normal,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const Spacer(),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            color: subColor.withValues(alpha: 0.5),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Start button
+                  SizedBox(
+                    height: 56,
+                    child: ElevatedButton(
+                      onPressed: _createPlan,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: EmeraldColors.emerald600,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        elevation: 0,
+                      ),
+                      child: Text(
+                        'khatmah_start_journey'.tr(),
+                        style: const TextStyle(
+                          fontFamily: "IBM Plex Sans Arabic",
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Note about independence
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.amber.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: Colors.amber.withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.info_outline,
+                          color: Colors.amber,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'khatmah_independent_note'.tr(),
+                            style: TextStyle(fontSize: 12, color: subColor),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ToggleChip extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _ToggleChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          color: selected ? EmeraldColors.emerald600 : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: selected ? Colors.white : Colors.grey,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PreviewStat extends StatelessWidget {
+  final String label;
+  final String value;
+  final IconData icon;
+
+  const _PreviewStat({
+    required this.label,
+    required this.value,
+    required this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+
+    return Column(
+      children: [
+        Icon(icon, size: 20, color: EmeraldColors.emerald500),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: textColor,
+          ),
+        ),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            color: isDark ? Colors.blueGrey[300] : Colors.blueGrey[600],
+          ),
+        ),
+      ],
+    );
+  }
+}

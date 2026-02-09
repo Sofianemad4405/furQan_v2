@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'dart:io';
 import 'dart:convert';
 import 'package:drift/drift.dart';
@@ -160,7 +161,7 @@ class AppDatabase extends _$AppDatabase {
         );
       });
     } catch (e) {
-      print('Error loading achievements: $e');
+      log('Error loading achievements: $e');
     }
   }
 

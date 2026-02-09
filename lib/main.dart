@@ -21,6 +21,7 @@ import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart'
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:furqan/features/reading/domain/entities/surah_base_entity.dart';
 import 'package:furqan/features/reading/data/data_source/local/quran_db_data_source.dart';
+import 'package:furqan/features/khatmah/presentation/cubit/khatmah_cubit.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 Future<void> main() async {
@@ -132,6 +133,7 @@ Future<void> main() async {
           BlocProvider(create: (context) => sl<StatsCubit>()),
           BlocProvider(create: (context) => sl<SettingsCubit>()),
           BlocProvider(create: (context) => sl<UserProgressCubit>()..load()),
+          BlocProvider(create: (context) => sl<KhatmahCubit>()..loadPlan()),
         ],
         // Removed HadithDatabaseInitializer - now handled in FirstTimeSetupScreen
         child: const Furqan(),
