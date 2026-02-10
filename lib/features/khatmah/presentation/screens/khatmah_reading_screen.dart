@@ -233,8 +233,6 @@ class _KhatmahReadingBody extends StatelessWidget {
           _buildActionButtons(context, isDark),
           const SizedBox(height: 16),
 
-          // Independent note
-          _buildIndependentNote(subColor),
         ],
       ),
     );
@@ -539,31 +537,7 @@ class _KhatmahReadingBody extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 12),
-        // Complete today button
-        SizedBox(
-          height: 56,
-          child: ElevatedButton.icon(
-            onPressed: () => _showCompletionDialog(context),
-            icon: const Icon(Icons.check_rounded),
-            label: Text(
-              'khatmah_complete_today'.tr(),
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                fontFamily: "IBM Plex Sans Arabic",
-              ),
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: EmeraldColors.emerald600,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              elevation: 0,
-            ),
-          ),
-        ),
+
       ],
     );
   }
@@ -590,67 +564,7 @@ class _KhatmahReadingBody extends StatelessWidget {
     );
   }
 
-  void _showCompletionDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (dialogContext) {
-        final isDark = Theme.of(dialogContext).brightness == Brightness.dark;
-        return AlertDialog(
-          backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          title: Text(
-            'khatmah_complete_dialog_title'.tr(),
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontFamily: context.locale.languageCode == 'ar'
-                  ? 'IBM Plex Sans Arabic'
-                  : null,
-            ),
-          ),
-          content: Text(
-            'khatmah_complete_dialog_body'.tr(
-              namedArgs: {
-                'start': localizeNumber(plan.todayStartPage, context),
-                'end': localizeNumber(plan.todayEndPage, context),
-              },
-            ),
-            textAlign: TextAlign.center,
-          ),
-          actionsAlignment: MainAxisAlignment.center,
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(
-                'common_cancel'.tr(),
-                style: const TextStyle(color: Colors.grey),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.of(dialogContext).pop();
-                context.read<KhatmahCubit>().completeToday();
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: EmeraldColors.emerald600,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                elevation: 0,
-              ),
-              child: Text(
-                'common_confirm'.tr(),
-                style: const TextStyle(fontFamily: "IBM Plex Sans Arabic"),
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
+
 
   void _showResetConfirmation(BuildContext context) {
     showDialog(

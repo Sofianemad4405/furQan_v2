@@ -1,6 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'dart:ui';
+import 'dart:ui' as ui;
 import 'dart:math' as math;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -121,7 +121,7 @@ class _ModernAppBarState extends State<ModernAppBar>
               ),
               child: ClipRect(
                 child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 40, sigmaY: 40),
+                  filter: ui.ImageFilter.blur(sigmaX: 40, sigmaY: 40),
                   child: Stack(
                     children: [
                       // Animated Gradient Overlay
@@ -363,7 +363,7 @@ class _ModernAppBarState extends State<ModernAppBar>
 
   Widget _buildLanguageButton(bool isDark) {
     final isArabic = widget.currentLanguage == 'ar';
-    const activeColor = Color(0xFF10B981); // Emerald green
+    const activeColor = Color(0xFF059669);
 
     return GestureDetector(
       onTap: () {
@@ -371,211 +371,144 @@ class _ModernAppBarState extends State<ModernAppBar>
         widget.onLanguageChanged?.call(newLang);
       },
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
+        duration: const Duration(milliseconds: 300),
         curve: Curves.easeOutCubic,
         height: 36,
-        padding: const EdgeInsets.symmetric(horizontal: 4),
+        width: 56,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(12),
           color: isDark
-              ? Colors.white.withValues(alpha: 0.08)
+              ? Colors.white.withValues(alpha: 0.06)
               : Colors.black.withValues(alpha: 0.04),
           border: Border.all(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.12)
-                : Colors.black.withValues(alpha: 0.08),
+            color: activeColor.withValues(alpha: 0.25),
             width: 1,
           ),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
+        child: Stack(
           children: [
-            // English Option
-            _buildLanguageOption(
-              label: 'EN',
-              isSelected: !isArabic,
-              isDark: isDark,
-              activeColor: activeColor,
+            // Sliding indicator
+            AnimatedPositioned(
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeOutCubic,
+              left: isArabic ? 30 : 2,
+              top: 2,
+              child: Container(
+                width: 24,
+                height: 30,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(9),
+                  color: activeColor,
+                  boxShadow: [
+                    BoxShadow(
+                      color: activeColor.withValues(alpha: 0.35),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+              ),
             ),
-            const SizedBox(width: 2),
-            // Arabic Option
-            _buildLanguageOption(
-              label: 'ع',
-              isSelected: isArabic,
-              isDark: isDark,
-              activeColor: activeColor,
-              isArabic: true,
+            // Labels - EN always on left, ع always on right
+            Positioned.fill(
+              child: Row(
+                textDirection: ui.TextDirection.ltr,
+                children: [
+                  Expanded(
+                    child: Center(
+                      child: AnimatedDefaultTextStyle(
+                        duration: const Duration(milliseconds: 200),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.3,
+                          color: !isArabic
+                              ? Colors.white
+                              : (isDark
+                                    ? Colors.white.withValues(alpha: 0.45)
+                                    : Colors.black.withValues(alpha: 0.4)),
+                        ),
+                        child: const Text('EN'),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Center(
+                      child: AnimatedDefaultTextStyle(
+                        duration: const Duration(milliseconds: 200),
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          fontFamily: 'IBM Plex Sans Arabic',
+                          color: isArabic
+                              ? Colors.white
+                              : (isDark
+                                    ? Colors.white.withValues(alpha: 0.45)
+                                    : Colors.black.withValues(alpha: 0.4)),
+                        ),
+                        child: const Text('ع'),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLanguageOption({
-    required String label,
-    required bool isSelected,
-    required bool isDark,
-    required Color activeColor,
-    bool isArabic = false,
-  }) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      curve: Curves.easeOutCubic,
-      width: 36,
-      height: 28,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
-        color: isSelected ? activeColor : Colors.transparent,
-        boxShadow: isSelected
-            ? [
-                BoxShadow(
-                  color: activeColor.withValues(alpha: 0.3),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ]
-            : null,
-      ),
-      child: Center(
-        child: AnimatedDefaultTextStyle(
-          duration: const Duration(milliseconds: 200),
-          style: TextStyle(
-            fontSize: isArabic ? 14 : 12,
-            fontWeight: FontWeight.w600,
-            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-            color: isSelected
-                ? Colors.white
-                : (isDark
-                      ? Colors.white.withValues(alpha: 0.5)
-                      : Colors.black.withValues(alpha: 0.5)),
-          ),
-          child: Text(label),
         ),
       ),
     );
   }
 
   Widget _buildThemeButton(bool isDark) {
+    const activeColor = Color(0xFF059669);
+
     return GestureDetector(
       onTap: _handleThemeToggle,
-      child: Container(
-        width: 50,
-        height: 40,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOutCubic,
+        width: 40,
+        height: 36,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(12),
           color: isDark
-              ? Colors.white.withValues(alpha: 0.05)
-              : Colors.black.withValues(alpha: 0.05),
+              ? Colors.white.withValues(alpha: 0.06)
+              : Colors.black.withValues(alpha: 0.04),
           border: Border.all(
-            color: isDark
-                ? Colors.cyanAccent.withValues(alpha: 0.3)
-                : Colors.orangeAccent.withValues(alpha: 0.3),
-            width: 1.5,
+            color: activeColor.withValues(alpha: 0.25),
+            width: 1,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: isDark
-                  ? Colors.cyanAccent.withValues(alpha: 0.1)
-                  : Colors.orange.withValues(alpha: 0.1),
-              blurRadius: 8,
-              spreadRadius: 1,
-            ),
-          ],
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: Stack(
-            children: [
-              // Cosmic Background Effect
-              Positioned.fill(
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: isDark
-                          ? [
-                              Colors.purple.withValues(alpha: 0.2),
-                              Colors.blue.withValues(alpha: 0.2),
-                            ]
-                          : [
-                              Colors.orange.withValues(alpha: 0.1),
-                              Colors.yellow.withValues(alpha: 0.1),
-                            ],
-                    ),
+        child: Center(
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 400),
+            switchInCurve: Curves.easeOutBack,
+            switchOutCurve: Curves.easeIn,
+            transitionBuilder: (child, animation) {
+              return RotationTransition(
+                turns: Tween(begin: 0.0, end: 0.5).animate(animation),
+                child: ScaleTransition(
+                  scale: animation,
+                  child: FadeTransition(opacity: animation, child: child),
+                ),
+              );
+            },
+            child: isDark
+                ? Icon(
+                    Icons.dark_mode_rounded,
+                    key: const ValueKey('dark'),
+                    size: 20,
+                    color: activeColor.withValues(alpha: 0.9),
+                  )
+                : Icon(
+                    Icons.light_mode_rounded,
+                    key: const ValueKey('light'),
+                    size: 20,
+                    color: activeColor.withValues(alpha: 0.9),
                   ),
-                ),
-              ),
-
-              // Stars/Sparkles for Dark Mode
-              if (isDark) ...[
-                Positioned(
-                  top: 8,
-                  left: 10,
-                  child: _buildSimpleSparkle(2, 0.8),
-                ),
-                Positioned(
-                  bottom: 10,
-                  right: 12,
-                  child: _buildSimpleSparkle(3, 0.6),
-                ),
-              ],
-
-              // Icon with Scale/Rotate transition
-              Center(
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 500),
-                  transitionBuilder: (child, animation) {
-                    return ScaleTransition(
-                      scale: animation,
-                      child: FadeTransition(opacity: animation, child: child),
-                    );
-                  },
-                  child: isDark
-                      ? Icon(
-                          Icons.nightlight_round,
-                          key: const ValueKey('moon'),
-                          size: 20,
-                          color: Colors.cyanAccent.withValues(alpha: 0.9),
-                        )
-                      : const Icon(
-                          Icons.wb_sunny_rounded,
-                          key: ValueKey('sun'),
-                          size: 20,
-                          color: Colors.orangeAccent,
-                        ),
-                ),
-              ),
-            ],
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildSimpleSparkle(double size, double opacity) {
-    return AnimatedBuilder(
-      animation: _sparkle1Controller,
-      builder: (context, child) {
-        final glow =
-            (opacity + 0.2 * math.sin(_sparkle1Controller.value * 2 * math.pi))
-                .clamp(0.0, 1.0);
-        return Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: glow),
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.white.withValues(alpha: glow),
-                blurRadius: 4,
-              ),
-            ],
-          ),
-        );
-      },
     );
   }
 }

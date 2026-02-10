@@ -39,6 +39,20 @@ class AzkarListScreen extends StatefulWidget {
 
 class _AzkarListScreenState extends State<AzkarListScreen> {
   bool _isLoaded = false;
+  int _currentIndex = 0;
+  late PageController _pageController;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController();
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
 
   @override
   void didChangeDependencies() {
@@ -87,7 +101,18 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
                     }
 
                     if (state is AzkarItemsLoaded) {
-                      return _buildAzkarList(state.items, responsive);
+                      if (state.items.isEmpty) {
+                        return Center(
+                          child: Text(
+                            'No azkar found',
+                            style: TextStyle(
+                              fontSize: responsive.fontSize(16),
+                              color: isDark ? Colors.white : Colors.black87,
+                            ),
+                          ),
+                        );
+                      }
+                      return _buildAzkarStories(state.items, responsive, isDark);
                     }
 
                     if (state is AzkarError) {
@@ -154,32 +179,91 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
     );
   }
 
-  Widget _buildAzkarList(List<ZikrItemEntity> items, Responsive responsive) {
-    return ListView.separated(
-      padding: EdgeInsets.fromLTRB(
-        responsive.sp(16),
-        0,
-        responsive.sp(16),
-        responsive.sp(100),
-      ),
-      itemCount: items.length,
-      separatorBuilder: (_, __) => SizedBox(height: responsive.sp(12)),
-      itemBuilder: (context, index) {
-        final item = items[index];
-        // Use the category audio URL since individual items may not have audio
-        final audioUrl = item.audioUrl.isNotEmpty
-            ? item.audioUrl
-            : widget.category.audioUrl;
+  Widget _buildAzkarStories(
+    List<ZikrItemEntity> items,
+    Responsive responsive,
+    bool isDark,
+  ) {
+    return Column(
+      children: [
+        // Story progress indicators
+        _buildStoryIndicators(items.length, responsive),
+        SizedBox(height: responsive.sp(12)),
+        // PageView with single card
+        Expanded(
+          child: PageView.builder(
+            controller: _pageController,
+            itemCount: items.length,
+            physics: const NeverScrollableScrollPhysics(), // Disable swipe
+            onPageChanged: (index) {
+              setState(() => _currentIndex = index);
+            },
+            itemBuilder: (context, index) {
+              final item = items[index];
+              final audioUrl = item.audioUrl.isNotEmpty
+                  ? item.audioUrl
+                  : widget.category.audioUrl;
 
-        return _ZikrCard(
-          zikr: item,
-          audioUrl: audioUrl,
-          gradient: widget.gradient,
-          onTap: () => widget.onSelect(item),
-          responsive: responsive,
-        );
-      },
+              return Center(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: responsive.sp(16),
+                  ),
+                  child: _ZikrCard(
+                    key: ValueKey(item.id),
+                    zikr: item,
+                    audioUrl: audioUrl,
+                    gradient: widget.gradient,
+                    onTap: () => widget.onSelect(item),
+                    responsive: responsive,
+                    onCompleted: () => _moveToNext(items.length),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
+  }
+
+  Widget _buildStoryIndicators(int count, Responsive responsive) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: responsive.sp(16)),
+      child: Row(
+        children: List.generate(count, (index) {
+          final isActive = index == _currentIndex;
+          final isPassed = index < _currentIndex;
+          
+          return Expanded(
+            child: Container(
+              height: 3,
+              margin: EdgeInsets.symmetric(horizontal: responsive.sp(2)),
+              decoration: BoxDecoration(
+                color: isPassed
+                    ? AzkarTheme.emerald
+                    : (isActive
+                        ? AzkarTheme.emerald.withValues(alpha: 0.5)
+                        : Colors.grey.withValues(alpha: 0.3)),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          );
+        }),
+      ),
+    );
+  }
+
+  void _moveToNext(int totalCount) {
+    if (_currentIndex < totalCount - 1) {
+      _pageController.nextPage(
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeInOut,
+      );
+    } else {
+      // All azkar completed
+      widget.onBack();
+    }
   }
 
   Widget _buildErrorWidget(String message, Responsive responsive) {
@@ -243,13 +327,16 @@ class _ZikrCard extends StatefulWidget {
   final List<Color> gradient;
   final VoidCallback onTap; // For future use (e.g., detail view)
   final Responsive responsive;
+  final VoidCallback onCompleted; // Called when target is reached
 
   const _ZikrCard({
+    super.key,
     required this.zikr,
     required this.audioUrl,
     required this.gradient,
     required this.onTap,
     required this.responsive,
+    required this.onCompleted,
   });
 
   @override
@@ -348,6 +435,13 @@ class _ZikrCardState extends State<_ZikrCard>
       _hasCompletedOnce = true;
       HapticFeedback.heavyImpact();
       _confettiController.play();
+      
+      // Auto-advance to next after celebration
+      Future.delayed(const Duration(milliseconds: 1500), () {
+        if (mounted) {
+          widget.onCompleted();
+        }
+      });
     }
   }
 

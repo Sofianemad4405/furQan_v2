@@ -494,35 +494,6 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
-
-                  // Note about independence
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.amber.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: Colors.amber.withValues(alpha: 0.3),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.info_outline,
-                          color: Colors.amber,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'khatmah_independent_note'.tr(),
-                            style: TextStyle(fontSize: 12, color: subColor),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                 ],
               ),
             ),

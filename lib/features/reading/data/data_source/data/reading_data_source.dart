@@ -3,7 +3,6 @@ import 'package:furqan/features/reading/data/data_source/data/local_tafsir_data_
 import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source.dart';
 import 'package:furqan/features/reading/data/models/surah_model.dart'
     as local_model;
-import 'package:furqan/features/reading/data/models/surah_meta_model.dart';
 import 'package:furqan/core/entities/tafsir_entity.dart';
 import 'package:furqan/core/models/external_models/audio_model.dart';
 import 'package:furqan/core/models/external_models/surah_base.dart';

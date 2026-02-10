@@ -1,6 +1,6 @@
 import 'dart:developer';
 import 'dart:ui';
-import 'package:furqan/features/reading/presentation/widgets/tafsir_provider_card.dart';
+import 'package:furqan/features/reading/presentation/widgets/unified_tafsir_dialog.dart';
 
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
@@ -100,7 +100,9 @@ class _AyahCardState extends State<AyahCard> {
     try {
       final getAllSurahMetaUseCase = sl<GetAllSurahMetaUseCase>();
       final surahs = await getAllSurahMetaUseCase();
-      if (mounted && widget.surahIndex > 0 && widget.surahIndex <= surahs.length) {
+      if (mounted &&
+          widget.surahIndex > 0 &&
+          widget.surahIndex <= surahs.length) {
         setState(() {
           _surahMeta = surahs[widget.surahIndex - 1];
         });
@@ -223,224 +225,20 @@ class _AyahCardState extends State<AyahCard> {
     );
   }
 
-  /// Show Islamic-styled Tafsir dialog
+  /// Show unified Tafsir dialog
   void _showTafsirDialog(BuildContext context, dynamic surah, dynamic verse) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final readingRepo = sl<ReadingRepo>();
 
     showDialog(
       context: context,
-      builder: (dialogContext) {
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.all(20),
-          child: Container(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.of(dialogContext).size.height * 0.75,
-            ),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: isDark
-                    ? [const Color(0xFF0A2E2E), const Color(0xFF0F3D3E)]
-                    : [Colors.white, const Color(0xFFF0F9FF)],
-              ),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(
-                color: const Color(0xFFD4AF37).withValues(alpha: 0.4),
-                width: 1.5,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.3),
-                  blurRadius: 20,
-                  offset: const Offset(0, 10),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Header
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 16,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(
-                        0xFFD4AF37,
-                      ).withValues(alpha: isDark ? 0.2 : 0.1),
-                      border: Border(
-                        bottom: BorderSide(
-                          color: const Color(0xFFD4AF37).withValues(alpha: 0.3),
-                        ),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: const Color(
-                              0xFFD4AF37,
-                            ).withValues(alpha: 0.2),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.auto_stories_rounded,
-                            color: Color(0xFFD4AF37),
-                            size: 24,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'تفسير الآية',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  fontFamily: 'Amiri',
-                                  color: isDark ? Colors.white : Colors.black87,
-                                ),
-                              ),
-                              Text(
-                                'Verse ${verse.verseNumber == 0 ? "Basmala" : verse.verseNumber} - ${surah.name}',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: isDark
-                                      ? Colors.white60
-                                      : Colors.black54,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: () => Navigator.pop(dialogContext),
-                          child: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? Colors.white10
-                                  : Colors.black.withValues(alpha: 0.05),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.close_rounded,
-                              size: 20,
-                              color: isDark ? Colors.white60 : Colors.black45,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // Content
-                  Flexible(
-                    child: FutureBuilder<List<TafsirProviderEntity>>(
-                      future: readingRepo.getTafsirProviders(),
-                      builder: (context, providersSnapshot) {
-                        if (providersSnapshot.connectionState ==
-                            ConnectionState.waiting) {
-                          return Padding(
-                            padding: const EdgeInsets.all(40),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                CircularProgressIndicator(
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                    isDark
-                                        ? const Color(0xFFD4AF37)
-                                        : const Color(0xFF059669),
-                                  ),
-                                ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  'Loading Tafsir...',
-                                  style: TextStyle(
-                                    color: isDark
-                                        ? Colors.white60
-                                        : Colors.black54,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        }
-
-                        if (providersSnapshot.hasError ||
-                            !providersSnapshot.hasData) {
-                          return Padding(
-                            padding: const EdgeInsets.all(40),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.error_outline_rounded,
-                                  size: 48,
-                                  color: isDark
-                                      ? Colors.white38
-                                      : Colors.black26,
-                                ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  'Unable to load tafsir',
-                                  style: TextStyle(
-                                    color: isDark
-                                        ? Colors.white60
-                                        : Colors.black54,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        }
-
-                        final providers = providersSnapshot.data!;
-                        if (providers.isEmpty) {
-                          return Padding(
-                            padding: const EdgeInsets.all(40),
-                            child: Text(
-                              'No tafsir available',
-                              style: TextStyle(
-                                color: isDark ? Colors.white60 : Colors.black54,
-                              ),
-                            ),
-                          );
-                        }
-
-                        return ListView.builder(
-                          shrinkWrap: true,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          itemCount: providers.length,
-                          itemBuilder: (context, index) {
-                            final provider = providers[index];
-                            return TafsirProviderCard(
-                              provider: provider,
-                              surahNo: int.parse(surah.index.toString()),
-                              ayahNo: verse.verseNumber,
-                              isDark: isDark,
-                              readingRepo: readingRepo,
-                            );
-                          },
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
+      builder: (dialogContext) => UnifiedTafsirDialog(
+        surahNumber: int.parse(surah.index.toString()),
+        ayahNumber: verse.verseNumber,
+        ayahText: verse.text,
+        surahNameArabic: surah.arabicName,
+        surahNameEnglish: surah.name,
+        isDark: isDark,
+      ),
     );
   }
 
@@ -461,10 +259,12 @@ class _AyahCardState extends State<AyahCard> {
         // Always rebuild if surah changed
         if (previous.surah?.index != current.surah?.index) return true;
         // Rebuild if verse count changed
-        if (previous.surah?.verses.length != current.surah?.verses.length) return true;
+        if (previous.surah?.verses.length != current.surah?.verses.length)
+          return true;
         // Rebuild if this specific verse's bookmark state changed
-        if (previous.surah != null && current.surah != null &&
-            widget.verseNumber > 0 && 
+        if (previous.surah != null &&
+            current.surah != null &&
+            widget.verseNumber > 0 &&
             widget.verseNumber <= current.surah!.verses.length) {
           final prevVerse = previous.surah!.verses[widget.verseNumber - 1];
           final currVerse = current.surah!.verses[widget.verseNumber - 1];
@@ -866,7 +666,8 @@ class _AnimatedBookmarkButton extends StatefulWidget {
   final VoidCallback onTap;
 
   @override
-  State<_AnimatedBookmarkButton> createState() => _AnimatedBookmarkButtonState();
+  State<_AnimatedBookmarkButton> createState() =>
+      _AnimatedBookmarkButtonState();
 }
 
 class _AnimatedBookmarkButtonState extends State<_AnimatedBookmarkButton>
@@ -913,7 +714,9 @@ class _AnimatedBookmarkButtonState extends State<_AnimatedBookmarkButton>
       child: ScaleTransition(
         scale: _scaleAnimation,
         child: Icon(
-          widget.isBookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+          widget.isBookmarked
+              ? Icons.bookmark_rounded
+              : Icons.bookmark_border_rounded,
           color: widget.isBookmarked
               ? const Color(0xFF059669)
               : (widget.isDark ? Colors.white54 : Colors.black45),

@@ -9,12 +9,14 @@ import 'package:furqan/features/hadith/presentation/widgets/ahadith_theme.dart';
 
 /// Screen displaying all hadith books/collections in a grid layout
 class AhadithBooksScreen extends StatefulWidget {
+  final ScrollController? scrollController;
   final Function(BookModel, int) onSelect;
   final VoidCallback onSearch;
   final VoidCallback? onBack;
 
   const AhadithBooksScreen({
     super.key,
+    this.scrollController,
     required this.onSelect,
     required this.onSearch,
     this.onBack,
@@ -87,7 +89,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'ahadith_title'.tr(),
+                  'كتب الحديث',
                   style: AhadithTheme.mainFont.copyWith(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
@@ -139,6 +141,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
         final padding = isLandscape ? 12.0 : 16.0;
 
         return GridView.builder(
+          controller: widget.scrollController,
           padding: EdgeInsets.fromLTRB(padding, padding, padding, 100),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: crossAxisCount,

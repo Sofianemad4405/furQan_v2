@@ -18,8 +18,9 @@ import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart';
 import 'package:furqan/features/reading/presentation/cubit/reading_state.dart';
 import 'package:furqan/features/reading/presentation/screens/mushaf_text_view_screen.dart';
 import 'package:furqan/features/reading/presentation/screens/reading_session.dart';
+import 'package:furqan/features/reading/presentation/screens/qcf_mushaf_viewer_screen.dart';
 
-enum ModeType { reading, listening, pages, uthmani }
+enum ModeType { reading, listening, pages, qcfMushaf }
 
 class ModeSelectionScreen extends StatefulWidget {
   final int surahNumber;
@@ -263,6 +264,18 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                     responsive: responsive,
                     isLandscape: false,
                   ),
+                  SizedBox(height: responsive.sp(16)),
+                  _buildModeCard(
+                    context: context,
+                    mode: ModeType.qcfMushaf,
+                    title: 'reading_qcf_mushaf_mode'.tr(),
+                    subtitle: 'reading_mode_qcf_mushaf_subtitle'.tr(),
+                    icon: Icons.chrome_reader_mode_rounded,
+                    highlight: false,
+                    isDark: isDark,
+                    responsive: responsive,
+                    isLandscape: false,
+                  ),
                   //SizedBox(height: responsive.sp(16)),
                   //_buildModeCard(
                   //  context: context,
@@ -375,6 +388,18 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                   responsive: responsive,
                   isLandscape: true,
                 ),
+                const SizedBox(height: 8),
+                _buildModeCard(
+                  context: context,
+                  mode: ModeType.qcfMushaf,
+                  title: 'reading_qcf_mushaf_mode'.tr(),
+                  subtitle: 'reading_mode_qcf_mushaf_subtitle'.tr(),
+                  icon: Icons.chrome_reader_mode_rounded,
+                  highlight: false,
+                  isDark: isDark,
+                  responsive: responsive,
+                  isLandscape: true,
+                ),
                 // const SizedBox(height: 8),
                 // _buildModeCard(
                 //   context: context,
@@ -447,6 +472,17 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                   // initialAyahIndex is now passed as 1-indexed ayah number
                   initialAyahNumber: widget.initialAyahIndex,
                 ),
+              ),
+            ),
+          );
+        } else if (mode == ModeType.qcfMushaf) {
+          // Navigate to QCF Mushaf Viewer
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => QcfMushafViewerScreen(
+                initialSurahNumber: widget.surahNumber,
+                initialAyahNumber: widget.initialAyahIndex,
               ),
             ),
           );

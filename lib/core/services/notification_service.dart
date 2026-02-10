@@ -1,6 +1,10 @@
+import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
+import 'dart:ui' as ui;
 
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -9,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:furqan/core/constants/challenges.dart';
 import 'dart:math' as math;
 import 'package:furqan/core/services/adhan_service.dart';
+import 'package:path_provider/path_provider.dart';
 
 /// Notification Service for FurQan app
 /// Handles:
@@ -27,8 +32,8 @@ class NotificationService {
   static const String _prayerChannelId = 'prayer_notifications';
   static const String _prePrayerChannelId = 'pre_prayer_notifications';
   static const String _challengeChannelId = 'challenge_reminders';
-  static const String _readingChannelId = 'reading_reminders';
   static const String _khatmahChannelId = 'khatmah_reminders';
+
 
   // Notification IDs
   static const int _fajrNotificationId = 1;
@@ -44,23 +49,28 @@ class NotificationService {
   static const int _maghribAtTimeNotificationId = 14;
   static const int _ishaAtTimeNotificationId = 15;
 
+  // Adhkar notification IDs (10 min after prayer)
+  static const int _fajrAdhkarNotificationId = 21;
+  static const int _dhuhrAdhkarNotificationId = 22;
+  static const int _asrAdhkarNotificationId = 23;
+  static const int _maghribAdhkarNotificationId = 24;
+  static const int _ishaAdhkarNotificationId = 25;
+
   static const int _challenge9amId = 101;
   static const int _challenge6pmId = 102;
   static const int _challenge9pmId = 103;
 
-  // Reading reminder IDs
-  static const int _reading12pmId = 201;
-  static const int _reading6pmId = 202;
-
-  // Khatmah ID
-  static const int _khatmahNotificationId = 301;
+  // Khatmah reminder IDs  
+  static const int _khatmah12pmId = 201;
+  static const int _khatmah6pmId = 202;
+  static const int _khatmahNotificationId = 301; // For daily khatmah plan notification
 
   // SharedPreferences keys
   static const String _prayerNotificationsEnabledKey =
       'prayer_notifications_enabled';
   static const String _challengeRemindersEnabledKey =
       'challenge_reminders_enabled';
-  static const String _readingRemindersEnabledKey = 'reading_reminders_enabled';
+  static const String _khatmahRemindersEnabledKey = 'khatmah_reminders_enabled';
 
   bool _isInitialized = false;
 
@@ -115,7 +125,7 @@ class NotificationService {
     );
 
     const readingChannel = AndroidNotificationChannel(
-      _readingChannelId,
+      _khatmahChannelId,
       'Quran Reading',
       description: 'Reminders to read Quran',
       importance: Importance.defaultImportance,
@@ -140,10 +150,22 @@ class NotificationService {
     await androidPlugin?.createNotificationChannel(khatmahChannel);
   }
 
-  /// Schedule daily Khatmah reminder at specific time
-  Future<void> scheduleKhatmahReminder(int hour, int minute) async {
+  /// Schedule daily Khatmah reminder at specific time (per-plan custom reminder)
+  Future<void> scheduleKhatmahReminder(int hour, int minute, {bool isArabic = false}) async {
     try {
       await cancelKhatmahReminder();
+
+      // Detect locale if not provided
+      if (!isArabic) {
+        final prefs = await SharedPreferences.getInstance();
+        isArabic = prefs.getString('locale') == 'ar';
+      }
+
+      // Get message with today's page range
+      final message = await _getKhatmahReminderMessage(
+        isArabic ? 'تذكير' : 'Reminder',
+        isArabic,
+      );
 
       final now = tz.TZDateTime.now(tz.local);
       var scheduledDate = tz.TZDateTime(
@@ -161,27 +183,30 @@ class NotificationService {
 
       await _notifications.zonedSchedule(
         _khatmahNotificationId,
-        'Daily Khatmah Reminder',
-        'Time to read your daily Quran portion',
+        message['title']!,
+        message['body']!,
         scheduledDate,
-        const NotificationDetails(
+        NotificationDetails(
           android: AndroidNotificationDetails(
             _khatmahChannelId,
-            'Khatmah Reminders',
-            channelDescription: 'Daily reminders for your Khatmah plan',
+            isArabic ? 'تذكيرات الختمة' : 'Khatmah Reminders',
+            channelDescription: isArabic
+                ? 'تذكيرات يومية لخطة الختمة'
+                : 'Daily reminders for your Khatmah plan',
             importance: Importance.high,
             priority: Priority.high,
           ),
-          iOS: DarwinNotificationDetails(
+          iOS: const DarwinNotificationDetails(
             presentAlert: true,
             presentBadge: true,
             presentSound: true,
           ),
         ),
+        payload: message['payload'] ?? 'khatmah_reminder',
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         matchDateTimeComponents: DateTimeComponents.time,
       );
-      log('Scheduled Khatmah reminder for $hour:$minute');
+      log('Scheduled Khatmah reminder for $hour:$minute (locale: ${isArabic ? "ar" : "en"})');
     } catch (e) {
       log('Error scheduling Khatmah reminder: $e');
     }
@@ -298,12 +323,59 @@ class NotificationService {
   /// Handle notification tap
   void _onNotificationTap(NotificationResponse response) {
     log('Notification tapped: ${response.payload}');
+    
+    // Handle stop adhan action
     if (response.actionId == 'stop_adhan') {
       if (response.id != null) {
         _notifications.cancel(response.id!);
         log('🛑 Adhan stopped via notification action');
       }
+      return;
     }
+    
+    // Handle adhkar notification tap
+    // Payload format: 'adhkar_25' where 25 is the adhkar category ID
+    if (response.payload?.startsWith('adhkar_') == true) {
+      final categoryId = int.tryParse(response.payload!.split('_').last);
+      log('📿 Adhkar notification tapped - Category ID: $categoryId');
+      // Navigation handled by app's global navigator
+      _navigationPayload = 'adhkar_$categoryId';
+      return;
+    }
+    
+    // Handle challenge notification tap → Navigate to home and scroll to challenges
+    // Payload format: 'challenge_12' where 12 is the challenge ID
+    if (response.payload?.startsWith('challenge_') == true) {
+      log('🎯 Challenge notification tapped');
+      _navigationPayload = 'challenges';
+      return;
+    }
+    
+    // Handle khatmah notification tap → Navigate to khatmah page viewer
+    // Payload format: 'khatmah_1:20' where 1 is start page, 20 is end page
+    if (response.payload?.startsWith('khatmah_') == true) {
+      log('📖 Khatmah notification tapped');
+      _navigationPayload = response.payload!;
+      return;
+    }
+    
+    // Handle prayer notification tap → Open Adhan screen
+    // Payload format: 'prayer_at_Fajr' where Fajr is the prayer name
+    if (response.payload?.startsWith('prayer_at_') == true) {
+      log('🕌 Prayer notification tapped - Opening Adhan screen');
+      _navigationPayload = response.payload!;
+      return;
+    }
+  }
+  
+  // Navigation payload that app can check and handle
+  String? _navigationPayload;
+  
+  /// Get pending navigation payload and clear it
+  String? consumeNavigationPayload() {
+    final payload = _navigationPayload;
+    _navigationPayload = null;
+    return payload;
   }
 
   /// Request notification permissions (mainly for iOS)
@@ -337,6 +409,21 @@ class NotificationService {
       return (notificationResult ?? true) && (exactAlarmResult ?? true);
     }
     return true;
+  }
+  
+  /// Check if the app has notification permission (Android 13+)
+  Future<bool> hasNotificationPermission() async {
+    if (Platform.isAndroid) {
+      final androidPlugin = _notifications
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      
+      // On Android 13+, we can check the permission status
+      final result = await androidPlugin?.areNotificationsEnabled();
+      return result ?? true; // Assume true for devices < Android 13
+    }
+    return true; // iOS handles this differently
   }
 
   // ============================================
@@ -666,9 +753,77 @@ class NotificationService {
         isAdhan: true,
         isArabic: isArabic,
       );
+
+      // Schedule adhkar notification 10 minutes AFTER prayer time
+      await _scheduleAdhkarNotification(
+        prayerName: prayerName,
+        prayerKey: prayerKey,
+        prayerTime: atTime,
+        isArabic: isArabic,
+      );
+
       log('------------------------------');
     } catch (e) {
       log('❌ Error scheduling $prayerName notifications: $e');
+    }
+  }
+
+  /// Schedule adhkar notification 10 minutes after prayer time
+  Future<void> _scheduleAdhkarNotification({
+    required String prayerName,
+    required String prayerKey,
+    required DateTime prayerTime,
+    required bool isArabic,
+  }) async {
+    try {
+      // Determine the notification ID based on prayer
+      int adhkarId;
+      switch (prayerKey.toLowerCase()) {
+        case 'fajr':
+          adhkarId = _fajrAdhkarNotificationId;
+          break;
+        case 'dhuhr':
+          adhkarId = _dhuhrAdhkarNotificationId;
+          break;
+        case 'asr':
+          adhkarId = _asrAdhkarNotificationId;
+          break;
+        case 'maghrib':
+          adhkarId = _maghribAdhkarNotificationId;
+          break;
+        case 'isha':
+          adhkarId = _ishaAdhkarNotificationId;
+          break;
+        default:
+          log('Unknown prayer key: $prayerKey');
+          return;
+      }
+
+      // Schedule notification 10 minutes AFTER prayer time
+      final adhkarTime = prayerTime.add(const Duration(minutes: 10));
+
+      final title = isArabic
+          ? '🤲 تذكير بأذكار ما بعد الصلاة'
+          : '🤲 Post-Prayer Adhkar Reminder';
+      
+      final body = isArabic
+          ? 'لا تنسَ أذكار ما بعد صلاة $prayerName - اضغط للوصول إلى الأذكار'
+          : 'Don\'t forget your post-$prayerName adhkar - Tap to view adhkar';
+
+      await _scheduleNotification(
+        id: adhkarId,
+        title: title,
+        body: body,
+        scheduledDate: adhkarTime,
+        channelId: _prePrayerChannelId,
+        payload: 'adhkar_25', // Adhkar ID 25: "What to say after completing the prayer"
+        prayerName: '$prayerName (Adhkar)',
+        isArabic: isArabic,
+      );
+
+      log('✅ Adhkar reminder scheduled for $prayerName at $adhkarTime');
+    } catch (e) {
+      log('❌ Error scheduling adhkar notification for $prayerName: $e');
     }
   }
 
@@ -687,6 +842,12 @@ class NotificationService {
     await _notifications.cancel(_asrAtTimeNotificationId);
     await _notifications.cancel(_maghribAtTimeNotificationId);
     await _notifications.cancel(_ishaAtTimeNotificationId);
+    // Cancel adhkar notifications
+    await _notifications.cancel(_fajrAdhkarNotificationId);
+    await _notifications.cancel(_dhuhrAdhkarNotificationId);
+    await _notifications.cancel(_asrAdhkarNotificationId);
+    await _notifications.cancel(_maghribAdhkarNotificationId);
+    await _notifications.cancel(_ishaAdhkarNotificationId);
     if (logAsCancelled) {
       log('🔕 Prayer notifications cancelled (disabled by user)');
     }
@@ -782,24 +943,31 @@ class NotificationService {
       final challengeTitle = isArabic
           ? (challenge['title_ar'] ?? challenge['title'])
           : challenge['title'];
-      final icon = challenge['icon'] ?? '📿';
+      final iconName = challenge['icon'] ?? 'check';
 
       final title = isArabic
-          ? '$icon تذكير تحدي $timeOfDay'
-          : '$icon $timeOfDay Challenge Reminder';
+          ? '🎯 تذكير تحدي $timeOfDay'
+          : '🎯 $timeOfDay Challenge Reminder';
 
       final body = isArabic
           ? 'لا تنسَ: $challengeTitle - افتح التطبيق لإكمال تحدياتك اليومية!'
           : 'Don\'t forget: $challengeTitle - Open the app to complete your daily challenges!';
 
-      await _scheduleDailyRepeatingNotification(
+      // Get challenge icon as large icon bitmap
+      String? largeIconPath;
+      try {
+        largeIconPath = await _createIconBitmapFile(iconName);
+      } catch (e) {
+        log('⚠️ Could not create icon bitmap: $e');
+      }
+
+      await _scheduleChallengeNotification(
         id: id,
         title: title,
         body: body,
-        hour: hour,
-        minute: minute,
-        channelId: _challengeChannelId,
+        scheduledDate: scheduledDate,
         payload: 'challenge_${challenge['id']}',
+        largeIconPath: largeIconPath,
       );
 
       log(
@@ -808,6 +976,121 @@ class NotificationService {
     } catch (e) {
       log('❌ Error scheduling challenge reminder: $e');
     }
+  }
+  
+  /// Create a bitmap file from icon name for large notification icon
+  Future<String?> _createIconBitmapFile(String iconName) async {
+    try {
+      // Get the challenge icon
+      final challengeIcon = getChallengeIcon(iconName);
+      
+      // Create a custom painter to draw the icon with background
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder);
+      final size = const Size(192, 192); // Notification large icon size
+      
+      // Draw background circle
+      final bgPaint = Paint()
+        ..color = challengeIcon.color
+        ..style = PaintingStyle.fill;
+      canvas.drawCircle(
+        Offset(size.width / 2, size.height / 2),
+        size.width / 2,
+        bgPaint,
+      );
+      
+      // Draw icon in white
+      final textPainter = TextPainter(
+        textDirection: TextDirection.ltr,
+      );
+      textPainter.text = TextSpan(
+        text: String.fromCharCode(challengeIcon.icon.codePoint),
+        style: TextStyle(
+          fontSize: 96,
+          fontFamily: challengeIcon.icon.fontFamily,
+          package: challengeIcon.icon.fontPackage,
+          color: Colors.white,
+        ),
+      );
+      textPainter.layout();
+      textPainter.paint(
+        canvas,
+        Offset(
+          (size.width - textPainter.width) / 2,
+          (size.height - textPainter.height) / 2,
+        ),
+      );
+      
+      // Convert to image
+      final picture = recorder.endRecording();
+      final img = await picture.toImage(size.width.toInt(), size.height.toInt());
+      final byteData = await img.toByteData(format: ui.ImageByteFormat.png);
+      final buffer = byteData!.buffer.asUint8List();
+      
+      // Save to temporary file
+      final tempDir = await getTemporaryDirectory();
+      final file = File('${tempDir.path}/challenge_icon_$iconName.png');
+      await file.writeAsBytes(buffer);
+      
+      return file.path;
+    } catch (e) {
+      log('❌ Error creating icon bitmap: $e');
+      return null;
+    }
+  }
+  
+  /// Schedule a challenge notification with custom icon
+  Future<void> _scheduleChallengeNotification({
+    required int id,
+    required String title,
+    required String body,
+    required DateTime scheduledDate,
+    required String payload,
+    String? largeIconPath,
+  }) async {
+    final androidDetails = AndroidNotificationDetails(
+      _challengeChannelId,
+      'Daily Challenges',
+      channelDescription: 'Reminders for daily Islamic challenges',
+      importance: Importance.high,
+      priority: Priority.high,
+      icon: '@mipmap/ic_launcher',
+      largeIcon: largeIconPath != null 
+          ? FilePathAndroidBitmap(largeIconPath)
+          : null,
+      styleInformation: largeIconPath != null
+          ? BigPictureStyleInformation(
+              FilePathAndroidBitmap(largeIconPath),
+              contentTitle: title,
+              summaryText: body,
+              hideExpandedLargeIcon: false,
+            )
+          : null,
+    );
+
+    const iosDetails = DarwinNotificationDetails(
+      presentAlert: true,
+      presentBadge: true,
+      presentSound: true,
+    );
+
+    final notificationDetails = NotificationDetails(
+      android: androidDetails,
+      iOS: iosDetails,
+    );
+
+    final scheduledTZ = tz.TZDateTime.from(scheduledDate, tz.local);
+
+    await _notifications.zonedSchedule(
+      id,
+      title,
+      body,
+      scheduledTZ,
+      notificationDetails,
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      matchDateTimeComponents: DateTimeComponents.time,
+      payload: payload,
+    );
   }
 
   /// Get random challenges for notifications
@@ -846,25 +1129,25 @@ class NotificationService {
   }
 
   // ============================================
-  // READING REMINDERS
+  // KHATMAH REMINDERS
   // ============================================
 
-  /// Schedule daily reading reminder notifications at 12pm and 6pm
-  Future<void> scheduleReadingReminders({bool isArabic = false}) async {
+  /// Schedule daily khatmah reminder notifications at 12pm and 6pm
+  Future<void> scheduleKhatmahReminders({bool isArabic = false}) async {
     final prefs = await SharedPreferences.getInstance();
-    final enabled = prefs.getBool(_readingRemindersEnabledKey) ?? true;
+    final enabled = prefs.getBool(_khatmahRemindersEnabledKey) ?? true;
 
     if (!enabled) {
-      log('🔔 Reading reminders disabled by user');
+      log('🔔 Khatmah reminders disabled by user');
       return;
     }
 
-    // Cancel existing reading reminders
-    await cancelReadingReminders();
+    // Cancel existing khatmah reminders
+    await cancelKhatmahReminders();
 
     // Schedule at 12:00 PM - Midday reminder
-    await _scheduleReadingReminder(
-      id: _reading12pmId,
+    await _scheduleKhatmahReminder(
+      id: _khatmah12pmId,
       hour: 12,
       minute: 0,
       isArabic: isArabic,
@@ -872,22 +1155,55 @@ class NotificationService {
     );
 
     // Schedule at 6:00 PM - Evening reminder
-    await _scheduleReadingReminder(
-      id: _reading6pmId,
+    await _scheduleKhatmahReminder(
+      id: _khatmah6pmId,
       hour: 18,
       minute: 0,
       isArabic: isArabic,
       timeOfDay: isArabic ? 'المساء' : 'Evening',
     );
 
-    log('✅ Reading reminders scheduled (12pm, 6pm)');
+    log('✅ Khatmah reminders scheduled (12pm, 6pm)');
   }
 
-  /// Get reading reminder messages
-  Map<String, String> _getReadingReminderMessage(
+  /// Get khatmah reminder message with today's pages
+  Future<Map<String, String>> _getKhatmahReminderMessage(
     String timeOfDay,
     bool isArabic,
-  ) {
+  ) async {
+    // Try to load active khatmah plan
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final khatmahJson = prefs.getString('khatmah_plan');
+      
+      if (khatmahJson != null) {
+        final decoded = jsonDecode(khatmahJson) as Map<String, dynamic>;
+        final startPage = decoded['startPage'] as int? ?? 1;
+        final currentDay = decoded['currentDay'] as int? ?? 1;
+        final pagesPerDay = decoded['pagesPerDay'] as int? ?? 10;
+        final completed = decoded['completed'] as bool? ?? false;
+        
+        if (completed) {
+          // Plan is completed, skip khatmah-specific message
+        } else {
+          // Calculate today's page range
+          final todayStart = (startPage + (currentDay - 1) * pagesPerDay).clamp(1, 604);
+          final todayEnd = (todayStart + pagesPerDay - 1).clamp(1, 604);
+          
+          return {
+            'title': isArabic ? '📖 وقت الختمة' : '📖 Khatmah Time',
+            'body': isArabic 
+                ? 'وردك اليوم: صفحة $todayStart إلى $todayEnd ($pagesPerDay صفحات) 💫'
+                : 'Today\'s wird: pages $todayStart-$todayEnd ($pagesPerDay pages) 💫',
+            'payload': 'khatmah_$todayStart:$todayEnd',
+          };
+        }
+      }
+    } catch (e) {
+      log('⚠️ Could not load khatmah plan: $e');
+    }
+    
+    // Fallback to generic reading message
     final messages = [
       {
         'ar_title': '📖 وقت القراءة',
@@ -911,13 +1227,6 @@ class NotificationService {
         'en_body':
             'Open the Mushaf and read. The Quran will intercede for its companion on the Day of Judgment 🤲',
       },
-      {
-        'ar_title': '✨ رسالة قرآنية',
-        'ar_body': 'أفضل ما تقضي به وقتك هو تلاوة كتاب الله، ابدأ الآن 📖',
-        'en_title': '✨ Quranic Reminder',
-        'en_body':
-            'The best way to spend your time is reciting the Book of Allah. Start now 📖',
-      },
     ];
 
     final random = math.Random();
@@ -926,11 +1235,12 @@ class NotificationService {
     return {
       'title': isArabic ? message['ar_title']! : message['en_title']!,
       'body': isArabic ? message['ar_body']! : message['en_body']!,
+      'payload': 'khatmah_reminder',
     };
   }
 
-  /// Schedule a single reading reminder
-  Future<void> _scheduleReadingReminder({
+  /// Schedule a single khatmah reminder
+  Future<void> _scheduleKhatmahReminder({
     required int id,
     required int hour,
     required int minute,
@@ -938,7 +1248,7 @@ class NotificationService {
     required String timeOfDay,
   }) async {
     try {
-      final message = _getReadingReminderMessage(timeOfDay, isArabic);
+      final message = await _getKhatmahReminderMessage(timeOfDay, isArabic);
 
       await _scheduleDailyRepeatingNotification(
         id: id,
@@ -946,42 +1256,42 @@ class NotificationService {
         body: message['body']!,
         hour: hour,
         minute: minute,
-        channelId: _readingChannelId,
-        payload: 'reading_reminder_$timeOfDay',
+        channelId: _khatmahChannelId,
+        payload: message['payload'] ?? 'khatmah_reminder_$timeOfDay',
       );
 
       log(
-        '📅 Scheduled reading reminder for $hour:${minute.toString().padLeft(2, '0')}',
+        '📅 Scheduled khatmah reminder for $hour:${minute.toString().padLeft(2, '0')}',
       );
     } catch (e) {
-      log('❌ Error scheduling reading reminder: $e');
+      log('❌ Error scheduling khatmah reminder: $e');
     }
   }
 
-  /// Cancel all reading reminder notifications
+  /// Cancel all khatmah reminder notifications
   /// Set [logAsCancelled] to true only when user explicitly disables notifications
-  Future<void> cancelReadingReminders({bool logAsCancelled = false}) async {
-    await _notifications.cancel(_reading12pmId);
-    await _notifications.cancel(_reading6pmId);
+  Future<void> cancelKhatmahReminders({bool logAsCancelled = false}) async {
+    await _notifications.cancel(_khatmah12pmId);
+    await _notifications.cancel(_khatmah6pmId);
     if (logAsCancelled) {
-      log('🔕 Reading reminders cancelled (disabled by user)');
+      log('🔕 Khatmah reminders cancelled (disabled by user)');
     }
   }
 
-  /// Enable/disable reading reminders
-  Future<void> setReadingRemindersEnabled(bool enabled) async {
+  /// Enable/disable khatmah reminders
+  Future<void> setKhatmahRemindersEnabled(bool enabled) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_readingRemindersEnabledKey, enabled);
+    await prefs.setBool(_khatmahRemindersEnabledKey, enabled);
 
     if (!enabled) {
-      await cancelReadingReminders(logAsCancelled: true);
+      await cancelKhatmahReminders(logAsCancelled: true);
     }
   }
 
-  /// Check if reading reminders are enabled
-  Future<bool> areReadingRemindersEnabled() async {
+  /// Check if khatmah reminders are enabled
+  Future<bool> areKhatmahRemindersEnabled() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(_readingRemindersEnabledKey) ?? true;
+    return prefs.getBool(_khatmahRemindersEnabledKey) ?? true;
   }
 
   // ============================================
@@ -1000,37 +1310,67 @@ class NotificationService {
     bool isAdhan = false,
     bool isArabic = false,
   }) async {
-    final androidDetails = AndroidNotificationDetails(
-      channelId,
-      channelId == _prayerChannelId || channelId == _prePrayerChannelId
-          ? (channelId == _prePrayerChannelId
-                ? 'Pre-Prayer Reminders'
-                : 'Prayer Times')
-          : 'Daily Challenges',
-      channelDescription: channelId == _prePrayerChannelId
-          ? 'Silent reminders 5 minutes before prayer'
-          : (channelId.startsWith('prayer_notifications')
-                ? 'Notifications for prayer times'
-                : 'Reminders for daily Islamic challenges'),
-      importance: channelId == _prePrayerChannelId
-          ? Importance.low
-          : Importance.max,
-      priority: channelId == _prePrayerChannelId ? Priority.low : Priority.high,
-      icon: '@mipmap/ic_launcher',
-      category: AndroidNotificationCategory.alarm,
-      audioAttributesUsage: AudioAttributesUsage.alarm,
-      visibility: NotificationVisibility.public,
-      actions: isAdhan
-          ? <AndroidNotificationAction>[
-              AndroidNotificationAction(
-                'stop_adhan',
-                isArabic ? 'إيقاف' : 'Stop',
-                showsUserInterface: true,
-                cancelNotification: true,
-              ),
-            ]
-          : null,
-    );
+    // Create full-screen intent for adhan notifications
+    AndroidNotificationDetails androidDetails;
+    
+    if (isAdhan) {
+      // Full-screen adhan notification - opens app automatically at prayer time
+      androidDetails = AndroidNotificationDetails(
+        channelId,
+        channelId == _prayerChannelId || channelId == _prePrayerChannelId
+            ? (channelId == _prePrayerChannelId
+                  ? 'Pre-Prayer Reminders'
+                  : 'Prayer Times')
+            : 'Daily Challenges',
+        channelDescription: channelId == _prePrayerChannelId
+            ? 'Silent reminders 5 minutes before prayer'
+            : (channelId.startsWith('prayer_notifications')
+                  ? 'Notifications for prayer times'
+                  : 'Reminders for daily Islamic challenges'),
+        importance: Importance.max,
+        priority: Priority.max,
+        icon: '@mipmap/ic_launcher',
+        category: AndroidNotificationCategory.alarm,
+        audioAttributesUsage: AudioAttributesUsage.alarm,
+        visibility: NotificationVisibility.public,
+        ongoing: true,
+        autoCancel: false,
+        fullScreenIntent: true, // Full-screen alarm-style notification
+        actions: <AndroidNotificationAction>[
+          AndroidNotificationAction(
+            'stop_adhan',
+            isArabic ? 'إيقاف' : 'Stop',
+            showsUserInterface: false,
+            cancelNotification: true,
+          ),
+        ],
+      );
+    } else {
+      // Regular notification (no full-screen)
+      androidDetails = AndroidNotificationDetails(
+        channelId,
+        channelId == _prayerChannelId || channelId == _prePrayerChannelId
+            ? (channelId == _prePrayerChannelId
+                  ? 'Pre-Prayer Reminders'
+                  : 'Prayer Times')
+            : 'Daily Challenges',
+        channelDescription: channelId == _prePrayerChannelId
+            ? 'Silent reminders 5 minutes before prayer'
+            : (channelId.startsWith('prayer_notifications')
+                  ? 'Notifications for prayer times'
+                  : 'Reminders for daily Islamic challenges'),
+        importance: channelId == _prePrayerChannelId
+            ? Importance.low
+            : Importance.max,
+        priority: channelId == _prePrayerChannelId ? Priority.low : Priority.high,
+        icon: '@mipmap/ic_launcher',
+        category: AndroidNotificationCategory.alarm,
+        audioAttributesUsage: AudioAttributesUsage.alarm,
+        visibility: NotificationVisibility.public,
+        ongoing: false,
+        autoCancel: true,
+      );
+    }
 
     final iosDetails = DarwinNotificationDetails(
       presentAlert: true,

@@ -247,6 +247,8 @@
   "chat_audio_message": "Audio Message",
   "// ---- Prayer ----": "",
   "prayer_location_unavailable": "Location Unavailable",
+  "prayer_turn_on_location": "Please enable location services to get accurate prayer times for your area.",
+  "prayer_location_help": "Make sure location permission and GPS are enabled in your device settings.",
 
   "prayer_request_location": "Request Location",
   "prayer_allow_location": "Allow location to see prayer times",
@@ -572,6 +574,8 @@
   "reading_mode_pages_subtitle": "Read traditional Mushaf pages",
   "reading_uthmani_mode": "Uthmani Mode",
   "reading_mode_uthmani_subtitle": "Continuous Uthmani script reading",
+  "reading_qcf_mushaf_mode": "Mushaf Mode",
+  "reading_mode_qcf_mushaf_subtitle": "Read the Quran in Mushaf style",
   "reading_total_ayahs": "Total",
   "reading_ayah": "Ayah",
   "reading_surah": "Surah",
@@ -1045,5 +1049,12 @@
   "khatmah_verse_ref_3": "Verse 82, Surah Al-Isra",
   "khatmah_verse_ref_4": "Verse 185, Surah Al-Baqarah",
   "khatmah_verse_ref_5": "Verse 1, Surah Al-Alaq",
-  "khatmah_verse_ref_6": "Verse 29, Surah Sad"
+  "khatmah_verse_ref_6": "Verse 29, Surah Sad",
+  "khatmah_share_subject": "Quran Page {page} - FurQan",
+  "khatmah_pages_selected": "pages selected",
+  "khatmah_wird_progress": "Wird Progress",
+  "khatmah_pages_completed": "{completed} of {total} pages",
+  "khatmah_daily_progress": "Daily Progress",
+  "khatmah_ayahs_today": "{count} ayahs read today",
+  "shared_from_furqan": "Shared from FurQan - Your Quran Companion"
 }

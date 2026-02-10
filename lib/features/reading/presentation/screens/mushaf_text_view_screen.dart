@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:furqan/features/reading/presentation/widgets/similarity_match_sheet.dart';
+import 'package:furqan/features/reading/presentation/widgets/unified_tafsir_dialog.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -18,7 +19,6 @@ import 'package:share_plus/share_plus.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/features/reading/data/repos/reading_repo.dart';
-import 'package:furqan/features/tafsir/presentation/entities/tafsir_provider_entity.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/features/reading/domain/entities/mushaf_text_ayah.dart';
 import 'package:furqan/features/reading/domain/entities/mushaf_text_surah.dart';
@@ -26,7 +26,6 @@ import 'package:furqan/features/reading/domain/entities/surah.dart';
 import 'package:furqan/features/reading/domain/entities/verse.dart';
 import 'package:furqan/features/reading/presentation/cubit/mushaf_text_cubit.dart';
 import 'package:furqan/features/reading/presentation/cubit/mushaf_text_state.dart';
-import 'package:furqan/features/reading/presentation/widgets/tafsir_provider_card.dart';
 import 'package:furqan/features/reading/presentation/widgets/mushaf_surah_header.dart';
 import 'package:furqan/features/reading/presentation/widgets/shareable_verse_card.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
@@ -1313,7 +1312,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
 
   // Audio player for ayah recitation (local to this widget)
   AudioPlayer? _ayahAudioPlayer;
-  int? _currentlyPlayingAyah;
+  // int? _currentlyPlayingAyah; // Unused
   StreamSubscription? _playerStateSubscription;
 
   @override
@@ -1970,102 +1969,15 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
   }
 
   void _showTafsirSheet(MushafTextAyah ayah, bool isDark) {
-    final rootContext = context;
-    final isArabic = rootContext.locale.languageCode == 'ar';
-    final responsive = Responsive(rootContext);
-
-    showModalBottomSheet(
-      context: rootContext,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (sheetContext) => SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(sheetContext).size.height * 0.85,
-          ),
-          child: Container(
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF0F172A) : Colors.white,
-              borderRadius: BorderRadius.vertical(
-                top: Radius.circular(responsive.radius(24)),
-              ),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: responsive.sp(40),
-                    height: responsive.sp(4),
-                    margin: EdgeInsets.symmetric(vertical: responsive.sp(16)),
-                    decoration: BoxDecoration(
-                      color: Colors.grey[400],
-                      borderRadius: BorderRadius.circular(responsive.radius(2)),
-                    ),
-                  ),
-                ),
-                Text(
-                  'reading_tafsir'.tr(),
-                  style: TextStyle(
-                    fontSize: responsive.fontSize(18),
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : Colors.black,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: responsive.sp(8)),
-                Text(
-                  '${ayah.surahNameEnglish} - ${isArabic ? 'آية' : 'Verse'} ${ayah.ayahNumber}',
-                  style: TextStyle(
-                    fontSize: responsive.fontSize(14),
-                    color: const Color(0xFF059669),
-                    fontWeight: FontWeight.w500,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: responsive.sp(20)),
-                Expanded(
-                  child: FutureBuilder<List<TafsirProviderEntity>>(
-                    future: sl<ReadingRepo>().getTafsirProviders(),
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
-                      if (snapshot.hasError || !snapshot.hasData) {
-                        return Center(child: Text('error_no_data'.tr()));
-                      }
-
-                      final providers = snapshot.data!;
-                      return ListView.builder(
-                        itemCount: providers.length,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: responsive.sp(16),
-                        ),
-                        itemBuilder: (context, index) {
-                          return TafsirProviderCard(
-                            provider: providers[index],
-                            surahNo: ayah.surahNumber,
-                            ayahNo: ayah.ayahNumber,
-                            isDark: isDark,
-                            readingRepo: sl<ReadingRepo>(),
-                          );
-                        },
-                      );
-                    },
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.all(responsive.sp(16)),
-                  child: TextButton(
-                    onPressed: () => Navigator.pop(sheetContext),
-                    child: Text('common_cancel'.tr()),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+    showDialog(
+      context: context,
+      builder: (context) => UnifiedTafsirDialog(
+        surahNumber: ayah.surahNumber,
+        ayahNumber: ayah.ayahNumber,
+        ayahText: ayah.arabicText,
+        surahNameArabic: ayah.surahNameArabic,
+        surahNameEnglish: ayah.surahNameEnglish,
+        isDark: isDark,
       ),
     );
   }
@@ -2316,7 +2228,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
 
       // Set the currently playing ayah for highlighting
       setState(() {
-        _currentlyPlayingAyah = ayah.ayahNumber;
+        // _currentlyPlayingAyah = ayah.ayahNumber; // Field unused
         _temporaryHighlightAyah = ayah.ayahNumber;
         _isAudioHighlight = true;
       });
@@ -2340,7 +2252,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
         if (state.processingState == ProcessingState.completed) {
           if (mounted) {
             setState(() {
-              _currentlyPlayingAyah = null;
+              // _currentlyPlayingAyah = null; // Field unused
               _temporaryHighlightAyah = null;
               _isAudioHighlight = false;
             });
@@ -2351,7 +2263,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
     } catch (e) {
       dev.log('❌ Error playing ayah: $e');
       setState(() {
-        _currentlyPlayingAyah = null;
+        // _currentlyPlayingAyah = null; // Field unused
         _temporaryHighlightAyah = null;
         _isAudioHighlight = false;
       });

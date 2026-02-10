@@ -128,15 +128,8 @@ class LocationService {
       log('Location service enabled: $serviceEnabled');
 
       if (!serviceEnabled) {
-        log('Location service disabled, NOT opening settings (non-blocking)');
-        // Don't open settings - just return cached or default
-        final cached = cachedPosition;
-        if (cached != null) {
-          log('📦 Using cached position (service disabled)');
-          return cached;
-        }
-        log('📍 Using default position (Makkah)');
-        return defaultPosition;
+        log('Location service disabled');
+        return null;
       }
 
       LocationPermission permission = await Geolocator.checkPermission();
@@ -146,16 +139,9 @@ class LocationService {
       // with proper UI explanation first
       if (permission == LocationPermission.denied ||
           permission == LocationPermission.deniedForever) {
-        log('Permission not granted, returning cached/default');
+        log('Permission not granted, returning null');
         await saveLocationPermission(false);
-        // Return cached or default instead of null
-        final cached = cachedPosition;
-        if (cached != null) {
-          log('📦 Using cached position (permission denied)');
-          return cached;
-        }
-        log('📍 Using default position (Makkah)');
-        return defaultPosition;
+        return null;
       }
 
       log('Permission granted, fetching position...');
@@ -181,15 +167,7 @@ class LocationService {
       log('Error type: ${e.runtimeType}');
       log('Error: $e');
       await saveLocationPermission(false);
-      
-      // Return cached or default instead of null
-      final cached = cachedPosition;
-      if (cached != null) {
-        log('📦 Using cached position (on error)');
-        return cached;
-      }
-      log('📍 Using default position (Makkah) on error');
-      return defaultPosition;
+      return null;
     }
   }
 

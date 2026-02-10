@@ -28,6 +28,9 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
 
+  // Load environment variables
+//  await dotenv.load(fileName: ".env");
+
   // Initialize Hive
   await Hive.initFlutter();
   Hive.registerAdapter(SurahBaseEntityAdapter());
@@ -65,7 +68,7 @@ Future<void> main() async {
     notificationService.requestPermissions().then((granted) {
       log('🔔 Notification permissions granted: $granted');
       notificationService.scheduleDailyChallengeReminders(isArabic: isArabic);
-      notificationService.scheduleReadingReminders(isArabic: isArabic);
+      notificationService.scheduleKhatmahReminders(isArabic: isArabic);
     });
   } catch (e) {
     log('❌ Notification Service initialization failed: $e');

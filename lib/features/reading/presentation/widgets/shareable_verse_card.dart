@@ -74,6 +74,7 @@ class IslamicPatternPainter extends CustomPainter {
     paint.strokeWidth = 1.0; // Reset
   }
 
+  // ignore: unused_element
   void _drawEightPointedStar(
     Canvas canvas,
     Offset center,
@@ -120,6 +121,7 @@ class IslamicPatternPainter extends CustomPainter {
     canvas.drawPath(innerPath, strokePaint);
   }
 
+  // ignore: unused_element
   void _drawCrescentMoon(
     Canvas canvas,
     Offset center,
@@ -138,6 +140,7 @@ class IslamicPatternPainter extends CustomPainter {
     canvas.drawArc(innerRect, -math.pi / 4, math.pi * 1.5, false, paint);
   }
 
+  // ignore: unused_element
   void _drawGeometricRosette(
     Canvas canvas,
     Offset center,
@@ -155,6 +158,7 @@ class IslamicPatternPainter extends CustomPainter {
     }
   }
 
+  // ignore: unused_element
   void _drawCornerOrnaments(
     Canvas canvas,
     Size size,
@@ -285,6 +289,7 @@ class IslamicPatternPainter extends CustomPainter {
     canvas.drawPath(path, paint);
   }
 
+  // ignore: unused_element
   void _drawSideFloral(
     Canvas canvas,
     Offset center,

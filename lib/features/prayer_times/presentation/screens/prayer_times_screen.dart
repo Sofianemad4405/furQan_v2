@@ -162,19 +162,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
           _userAddress = address;
         });
       } else if (mounted && _userAddress == null) {
-        // Only show error if we have no cached data AND fresh fetch failed
-        setState(() {
-          _userAddress = ['prayer_location_unavailable'.tr()];
-        });
+        // Keep it null - don't set to translated string
+        // The UI will handle null properly
       }
     } catch (e) {
       log('Background location refresh failed: $e');
-      // Don't show error if we have cached data
-      if (mounted && _userAddress == null) {
-        setState(() {
-          _userAddress = ['prayer_location_unavailable'.tr()];
-        });
-      }
+      // Don't show error if we have cached data - keep null
     }
   }
 
@@ -189,7 +182,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     final address = await locationService.getUserAddress(context);
     if (mounted) {
       setState(() {
-        _userAddress = address ?? ['prayer_location_unavailable'.tr()];
+        _userAddress = address; // Can be null
         _isLoading = false;
       });
 
@@ -474,7 +467,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     });
 
     // Save to SharedPreferences only if minute changed to avoid disk spam
-    if (now.minute != _lastSavedMinute && nextPrayerInfo != null) {
+    if (now.minute != _lastSavedMinute) {
       _lastSavedMinute = now.minute;
       final prefs = await SharedPreferences.getInstance();
 
@@ -500,11 +493,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     // Check if location is available
     final bool hasLocation =
         _userAddress != null &&
-        _userAddress!.length >= 2 &&
-        _userAddress![1] != null &&
-        _userAddress![1] != 'null' &&
-        _userAddress![1] != 'prayer_location_unavailable'.tr() &&
-        _userAddress![1]!.trim().isNotEmpty;
+        _userAddress!.isNotEmpty &&
+        _userAddress!.first != null &&
+        _userAddress!.first!.trim().isNotEmpty;
 
     return Stack(
       children: [
@@ -737,26 +728,26 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
           );
         }
         if (state is PrayerTimesLoaded) {
-          // If location is not available, show only the location card centered
+          // If location is not available, show header at top and big unavailable card
           if (!hasLocation) {
-            return Center(
-              child: SingleChildScrollView(
-                child: Padding(
+            return Column(
+              children: [
+                Padding(
                   padding: EdgeInsets.all(responsive.sp(24)),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      _buildHeader(isDark, responsive),
-                      VGap(responsive.sp(20)),
-                      _buildLocationCard(
+                  child: _buildHeader(isDark, responsive),
+                ),
+                Expanded(
+                  child: Center(
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.all(responsive.sp(24)),
+                      child: _buildLocationUnavailableCard(
                         isDark,
-                        state.prayerResponseEntity.timezone,
                         responsive,
                       ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
+              ],
             );
           }
 
@@ -979,11 +970,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     final isLandscape = responsive.isLandscape;
     final bool hasLocation =
         _userAddress != null &&
-        _userAddress!.length >= 2 &&
-        _userAddress![1] != null &&
-        _userAddress![1] != 'null' &&
-        _userAddress![1] != 'prayer_location_unavailable'.tr() &&
-        _userAddress![1]!.trim().isNotEmpty;
+        _userAddress!.isNotEmpty &&
+        _userAddress!.first != null &&
+        _userAddress!.first!.trim().isNotEmpty;
 
     return SlideTransition(
       position: Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero)
@@ -1172,6 +1161,153 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                   ),
                 ],
               ),
+      ),
+    );
+  }
+
+  /// Build big informative card when location is unavailable
+  Widget _buildLocationUnavailableCard(
+    bool isDark,
+    Responsive responsive,
+  ) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(responsive.sp(32)),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isDark
+              ? [
+                  const Color(0xFF92400E).withValues(alpha: 0.2),
+                  const Color(0xFFF59E0B).withValues(alpha: 0.1),
+                ]
+              : [
+                  const Color(0xFFFEF3C7),
+                  const Color(0xFFFDE68A),
+                ],
+        ),
+        borderRadius: BorderRadius.circular(responsive.radius(24)),
+        border: Border.all(
+          color: const Color(0xFFF59E0B).withValues(alpha: 0.3),
+          width: 2,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFFF59E0B).withValues(alpha: 0.2),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Icon
+          Container(
+            padding: EdgeInsets.all(responsive.sp(20)),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.location_off_rounded,
+              size: responsive.iconSize(64),
+              color: const Color(0xFFF59E0B),
+            ),
+          ),
+          VGap(responsive.sp(24)),
+          // Title
+          Text(
+            'prayer_location_unavailable'.tr(),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: responsive.fontSize(24),
+              fontWeight: FontWeight.bold,
+              color: isDark ? Colors.white : const Color(0xFF92400E),
+            ),
+          ),
+          VGap(responsive.sp(12)),
+          // Description
+          Text(
+            'prayer_turn_on_location'.tr(),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: responsive.fontSize(16),
+              color: isDark ? Colors.white70 : const Color(0xFF78350F),
+              height: 1.5,
+            ),
+          ),
+          VGap(responsive.sp(32)),
+          // Action buttons
+          Row(
+            children: [
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: () async {
+                    await _loadCoordinates();
+                    await _loadAddress();
+                    _loadPrayerTimes();
+                  },
+                  icon: Icon(
+                    Icons.refresh_rounded,
+                    size: responsive.iconSize(20),
+                  ),
+                  label: Text(
+                    'common_retry'.tr(),
+                    style: TextStyle(
+                      fontSize: responsive.fontSize(16),
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFF59E0B),
+                    foregroundColor: Colors.white,
+                    padding: EdgeInsets.symmetric(
+                      vertical: responsive.sp(16),
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(
+                        responsive.radius(16),
+                      ),
+                    ),
+                    elevation: 0,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          VGap(responsive.sp(16)),
+          // Info text
+          Container(
+            padding: EdgeInsets.all(responsive.sp(16)),
+            decoration: BoxDecoration(
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.05)
+                  : Colors.white.withValues(alpha: 0.5),
+              borderRadius: BorderRadius.circular(responsive.radius(12)),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.info_outline_rounded,
+                  size: responsive.iconSize(20),
+                  color: const Color(0xFFF59E0B),
+                ),
+                SizedBox(width: responsive.sp(12)),
+                Expanded(
+                  child: Text(
+                    'prayer_location_help'.tr(),
+                    style: TextStyle(
+                      fontSize: responsive.fontSize(14),
+                      color: isDark ? Colors.white60 : const Color(0xFF78350F),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1572,25 +1708,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildOrnamentLine(double width, {bool flip = false}) {
-    return Transform.scale(
-      scaleX: flip ? -1 : 1,
-      child: Container(
-        width: width,
-        height: 3,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              const Color(0xFFD4AF37),
-              const Color(0xFFD4AF37).withValues(alpha: 0.2),
-            ],
-          ),
-          borderRadius: BorderRadius.circular(2),
         ),
       ),
     );

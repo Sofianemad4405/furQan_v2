@@ -102,6 +102,7 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
+            behavior: SnackBarBehavior.floating,
             content: Text(
               'settings_adhan_updated'.tr(),
               style: const TextStyle(color: Colors.white),

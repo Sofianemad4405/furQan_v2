@@ -23,6 +23,8 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen>
   double _progress = 0.0;
   String _currentTask = '';
   bool _isComplete = false;
+  bool _hasError = false;
+  // String _errorMessage = ''; // Unused
   late AnimationController _animationController;
   late Animation<double> _scaleAnimation;
 
@@ -47,6 +49,12 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen>
   }
 
   Future<void> _startSetup() async {
+    setState(() {
+      _hasError = false;
+      // _errorMessage = ''; // Field unused
+      _progress = 0.0;
+    });
+
     try {
       // Start loading hadith database
       setState(() {
@@ -96,11 +104,18 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen>
       }
     } catch (e) {
       log('❌ Setup error: $e');
-      // Even on error, proceed to main app
       if (mounted) {
-        widget.onComplete();
+        setState(() {
+          _hasError = true;
+          // _errorMessage = e.toString(); // Field unused
+          _currentTask = 'Download failed';
+        });
       }
     }
+  }
+
+  void _retry() {
+    _startSetup();
   }
 
   @override
@@ -212,38 +227,110 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen>
                       ),
                       const SizedBox(height: 48),
 
-                      // One-time message
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? Colors.white.withValues(alpha: 0.05)
-                              : Colors.grey.shade100,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
+                      // One-time message or error/retry
+                      if (_hasError)
+                        Column(
                           children: [
-                            Icon(
-                              Icons.info_outline_rounded,
-                              size: 18,
-                              color: isDark ? Colors.white60 : Colors.grey.shade600,
+                            Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: Colors.red.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: Colors.red.withValues(alpha: 0.3),
+                                  width: 1,
+                                ),
+                              ),
+                              child: Column(
+                                children: [
+                                  Icon(
+                                    Icons.cloud_off_rounded,
+                                    size: 48,
+                                    color: Colors.red.shade400,
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Text(
+                                    isArabic
+                                        ? 'فشل تنزيل قاعدة البيانات'
+                                        : 'Download Failed',
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold,
+                                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                                      color: isDark ? Colors.white : Colors.red.shade700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    isArabic
+                                        ? 'يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى'
+                                        : 'Please check your internet connection and try again',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                                      color: isDark ? Colors.white70 : Colors.grey.shade700,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ],
+                              ),
                             ),
-                            const SizedBox(width: 8),
-                            Text(
-                              'setup_one_time'.tr(),
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                                color: isDark ? Colors.white60 : Colors.grey.shade600,
+                            const SizedBox(height: 16),
+                            ElevatedButton.icon(
+                              onPressed: _retry,
+                              icon: const Icon(Icons.refresh_rounded),
+                              label: Text(
+                                isArabic ? 'إعادة المحاولة' : 'Retry',
+                                style: TextStyle(
+                                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                                ),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF10B981),
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 32,
+                                  vertical: 16,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
                               ),
                             ),
                           ],
+                        )
+                      else
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isDark
+                                ? Colors.white.withValues(alpha: 0.05)
+                                : Colors.grey.shade100,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.info_outline_rounded,
+                                size: 18,
+                                color: isDark ? Colors.white60 : Colors.grey.shade600,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'setup_one_time'.tr(),
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                                  color: isDark ? Colors.white60 : Colors.grey.shade600,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ),

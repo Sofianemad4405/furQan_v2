@@ -18,8 +18,8 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   StreamSubscription<int?>? _currentIndexSubscription;
   
   // Current media info
-  String _currentSurahName = '';
-  String _currentReciterName = '';
+  // String _currentSurahName = ''; // Unused
+  // String _currentReciterName = ''; // Unused
   int _currentSurahNumber = 1;
   
   /// Get the underlying audio player for direct control
@@ -109,8 +109,8 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     String? artworkUrl,
   }) async {
     _currentSurahNumber = surahNumber;
-    _currentSurahName = surahNameArabic;
-    _currentReciterName = reciterName;
+    // _currentSurahName = surahNameArabic; // Field unused
+    // _currentReciterName = reciterName; // Field unused
 
     // Create media item for notification
     final item = MediaItem(
@@ -149,8 +149,8 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     String? artworkUrl,
   }) {
     _currentSurahNumber = surahNumber;
-    _currentSurahName = surahNameArabic;
-    _currentReciterName = reciterName;
+    // _currentSurahName = surahNameArabic; // Field unused
+    // _currentReciterName = reciterName; // Field unused
 
     final item = MediaItem(
       id: 'surah_$surahNumber',

@@ -4,8 +4,10 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
+import 'package:furqan/core/services/notification_service.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/features/home/presentation/screens/home.dart';
+import 'package:furqan/features/prayer_times/presentation/screens/adhan_screen.dart';
 import 'package:furqan/features/reading/presentation/screens/reading_landing.dart';
 import 'package:furqan/features/settings/presentation/screens/settings.dart';
 import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_cubit.dart';
@@ -17,6 +19,7 @@ import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/widgets/app_bar.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
+import 'package:furqan/features/khatmah/presentation/widgets/khatmah_page_viewer.dart';
 import '../features/home/presentation/screens/daily_challenges.dart';
 
 class RootPage extends StatefulWidget {
@@ -55,12 +58,100 @@ class _RootPageState extends State<RootPage> {
   void initState() {
     super.initState();
     _loadUserProgress();
+    _handleNotificationPayload();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         // Load settings to sync profile picture
         context.read<SettingsCubit>().loadSettings();
       }
     });
+  }
+
+  /// Check for notification tap navigation and handle routing
+  Future<void> _handleNotificationPayload() async {
+    final notificationService = sl<NotificationService>();
+    
+    // Delay to ensure widget tree is built
+    await Future.delayed(const Duration(milliseconds: 500));
+    
+    if (!mounted) return;
+    
+    final payload = notificationService.consumeNavigationPayload();
+    
+    if (payload != null) {
+      log('📬 Processing notification payload: $payload');
+      
+      if (payload == 'challenges') {
+        // Navigate to home tab and scroll to challenges
+        setState(() {
+          _currentIndex = 0;
+        });
+        
+        // Wait for home screen to build, then show challenges
+        await Future.delayed(const Duration(milliseconds: 300));
+        if (mounted) {
+          final homeState = context.read<HomeCubit>().state;
+          if (!homeState.isLoading) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) {
+                  return DailyChallengesScreen(
+                    onBack: () {
+                      Navigator.pop(context);
+                    },
+                  );
+                },
+              ),
+            );
+          }
+        }
+      } else if (payload.startsWith('khatmah_')) {
+        // Navigate to KhatmahPageViewer with page range
+        // Payload format: 'khatmah_startPage:endPage' or 'khatmah_daily' or 'khatmah_reminder'
+        int? startPage;
+        int? endPage;
+        
+        final parts = payload.replaceFirst('khatmah_', '').split(':');
+        if (parts.length == 2) {
+          startPage = int.tryParse(parts[0]);
+          endPage = int.tryParse(parts[1]);
+        }
+        
+        if (startPage != null && endPage != null) {
+          // Navigate directly to KhatmahPageViewer with extracted page range
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => KhatmahPageViewer(
+                startPage: startPage!,
+                endPage: endPage!,
+              ),
+            ),
+          );
+        } else {
+          // Fallback: Navigate to reading tab (khatmah landing)
+          setState(() {
+            _currentIndex = 1; // Reading tab
+          });
+        }
+      } else if (payload.startsWith('prayer_at_')) {
+        // Extract prayer name from payload (e.g., "prayer_at_Fajr")
+        final prayerName = payload.replaceFirst('prayer_at_', '');
+        
+        // Open Adhan screen
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) {
+              return AdhanScreen(
+                prayerName: prayerName,
+              );
+            },
+          ),
+        );
+      }
+    }
   }
 
   Future<void> _loadUserProgress() async {

@@ -43,35 +43,11 @@ class LocalTafsirProviderInfo {
 const List<LocalTafsirProviderInfo> _availableTafsirs = [
   // Arabic Tafsirs
   LocalTafsirProviderInfo(
-    id: 'ar-tafseer-al-qurtubi',
-    fileName: 'ar-tafseer-al-qurtubi.db',
-    name: 'تفسير القرطبي',
-    nameEn: 'Tafsir Al-Qurtubi',
-    author: 'القرطبي',
-    language: 'ar',
-  ),
-  LocalTafsirProviderInfo(
     id: 'ar-tafseer-al-saddi',
     fileName: 'ar-tafseer-al-saddi.db',
     name: 'تفسير السعدي',
     nameEn: 'Tafsir Al-Saadi',
     author: 'عبد الرحمن السعدي',
-    language: 'ar',
-  ),
-  LocalTafsirProviderInfo(
-    id: 'ar-tafsir-al-tabari',
-    fileName: 'ar-tafsir-al-tabari.db',
-    name: 'تفسير الطبري',
-    nameEn: 'Tafsir Al-Tabari',
-    author: 'ابن جرير الطبري',
-    language: 'ar',
-  ),
-  LocalTafsirProviderInfo(
-    id: 'ar-tafsir-ibn-kathir',
-    fileName: 'ar-tafsir-ibn-kathir.db',
-    name: 'تفسير ابن كثير',
-    nameEn: 'Tafsir Ibn Kathir (Arabic)',
-    author: 'ابن كثير',
     language: 'ar',
   ),
   LocalTafsirProviderInfo(

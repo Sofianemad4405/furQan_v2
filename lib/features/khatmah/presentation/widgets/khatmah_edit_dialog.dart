@@ -150,126 +150,133 @@ class _KhatmahEditDialogState extends State<KhatmahEditDialog> {
         textAlign: TextAlign.center,
         style: TextStyle(fontWeight: FontWeight.bold, color: textColor),
       ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Toggle
-          Container(
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            padding: const EdgeInsets.all(3),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _MiniToggle(
-                    label: 'khatmah_by_days'.tr(),
-                    selected: _editByDays,
-                    onTap: () => _toggle(true),
-                  ),
-                ),
-                Expanded(
-                  child: _MiniToggle(
-                    label: 'khatmah_by_pages'.tr(),
-                    selected: !_editByDays,
-                    onTap: () => _toggle(false),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _controller,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: textColor,
-            ),
-            decoration: InputDecoration(
-              filled: true,
-              fillColor: isDark
-                  ? const Color(0xFF0F172A)
-                  : const Color(0xFFF1F5F9),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide.none,
-              ),
-              hintText: _editByDays
-                  ? 'khatmah_enter_days'.tr()
-                  : 'khatmah_enter_pages'.tr(),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 14,
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'khatmah_edit_hint'.tr(),
-            style: TextStyle(
-              fontSize: 12,
-              color: isDark ? Colors.blueGrey[400] : Colors.blueGrey[500],
-            ),
-          ),
-          const SizedBox(height: 16),
-          // Reminder Time Picker
-          GestureDetector(
-            onTap: _pickTime,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Toggle
+            Container(
               decoration: BoxDecoration(
                 color: isDark
                     ? const Color(0xFF0F172A)
                     : const Color(0xFFF1F5F9),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: _reminderTime != null
-                      ? EmeraldColors.emerald500
-                      : Colors.transparent,
-                  width: 1,
-                ),
               ),
+              padding: const EdgeInsets.all(3),
               child: Row(
                 children: [
-                  Icon(
-                    Icons.notifications_active_rounded,
-                    color: EmeraldColors.emerald500,
-                    size: 18,
-                  ),
-                  const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
-                      'khatmah_daily_reminder'.tr(),
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: textColor,
-                      ),
+                    child: _MiniToggle(
+                      label: 'khatmah_by_days'.tr(),
+                      selected: _editByDays,
+                      onTap: () => _toggle(true),
                     ),
                   ),
-                  Text(
-                    _reminderTime != null
-                        ? _reminderTime!.format(context)
-                        : 'khatmah_set_reminder'.tr(),
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: _reminderTime != null
-                          ? EmeraldColors.emerald600
-                          : Colors.grey,
-                      fontWeight: _reminderTime != null
-                          ? FontWeight.bold
-                          : FontWeight.normal,
+                  Expanded(
+                    child: _MiniToggle(
+                      label: 'khatmah_by_pages'.tr(),
+                      selected: !_editByDays,
+                      onTap: () => _toggle(false),
                     ),
                   ),
                 ],
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: 16),
+            TextField(
+              controller: _controller,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: textColor,
+              ),
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: isDark
+                    ? const Color(0xFF0F172A)
+                    : const Color(0xFFF1F5F9),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+                hintText: _editByDays
+                    ? 'khatmah_enter_days'.tr()
+                    : 'khatmah_enter_pages'.tr(),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'khatmah_edit_hint'.tr(),
+              style: TextStyle(
+                fontSize: 12,
+                color: isDark ? Colors.blueGrey[400] : Colors.blueGrey[500],
+              ),
+            ),
+            const SizedBox(height: 16),
+            // Reminder Time Picker
+            GestureDetector(
+              onTap: _pickTime,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? const Color(0xFF0F172A)
+                      : const Color(0xFFF1F5F9),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: _reminderTime != null
+                        ? EmeraldColors.emerald500
+                        : Colors.transparent,
+                    width: 1,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.notifications_active_rounded,
+                      color: EmeraldColors.emerald500,
+                      size: 18,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'khatmah_daily_reminder'.tr(),
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: textColor,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      _reminderTime != null
+                          ? _reminderTime!.format(context)
+                          : 'khatmah_set_reminder'.tr(),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: _reminderTime != null
+                            ? EmeraldColors.emerald600
+                            : Colors.grey,
+                        fontWeight: _reminderTime != null
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
       actions: [
         TextButton(

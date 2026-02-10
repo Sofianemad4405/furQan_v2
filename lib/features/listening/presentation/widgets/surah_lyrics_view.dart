@@ -24,7 +24,7 @@ import 'package:furqan/features/reading/presentation/cubit/mushaf_text_cubit.dar
 import 'package:furqan/features/reading/presentation/cubit/mushaf_text_state.dart';
 import 'package:furqan/features/reading/presentation/widgets/shareable_verse_card.dart';
 import 'package:furqan/features/reading/presentation/widgets/similarity_match_sheet.dart';
-import 'package:furqan/features/reading/presentation/widgets/tafsir_provider_card.dart';
+import 'package:furqan/features/reading/presentation/widgets/unified_tafsir_dialog.dart';
 
 class SurahLyricsView extends StatefulWidget {
   final int surahNumber;
@@ -865,35 +865,15 @@ class _SurahLyricsViewState extends State<SurahLyricsView> {
   }
 
   void _showTafsirSheet(MushafTextAyah ayah, bool isDark) {
-    showModalBottomSheet(
+    showDialog(
       context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (ctx) => Container(
-        height: MediaQuery.of(ctx).size.height * 0.8,
-        decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        child: FutureBuilder(
-          future: sl<ReadingRepo>().getTafsirProviders(),
-          builder: (c, s) {
-            if (!s.hasData) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            final list = s.data as List;
-            return ListView.builder(
-              itemCount: list.length,
-              itemBuilder: (c, i) => TafsirProviderCard(
-                provider: list[i],
-                surahNo: ayah.surahNumber,
-                ayahNo: ayah.ayahNumber,
-                isDark: isDark,
-                readingRepo: sl<ReadingRepo>(),
-              ),
-            );
-          },
-        ),
+      builder: (context) => UnifiedTafsirDialog(
+        surahNumber: ayah.surahNumber,
+        ayahNumber: ayah.ayahNumber,
+        ayahText: ayah.arabicText,
+        surahNameArabic: ayah.surahNameArabic,
+        surahNameEnglish: ayah.surahNameEnglish,
+        isDark: isDark,
       ),
     );
   }

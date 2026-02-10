@@ -12,7 +12,7 @@ import '../databases/daos/user_daily_challenges_dao.dart';
 class LocalUserProgressRepository implements UserProgressRepository {
   final UserProgressDao _userProgressDao;
   final UserDailyProgressDao _dailyProgressDao;
-  final UserDailyChallengesDao _challengesDao;
+  // final UserDailyChallengesDao _challengesDao; // Unused
   final AchievementEngine _achievementEngine;
   final StreakService _streakService;
   final String _userId;
@@ -20,7 +20,7 @@ class LocalUserProgressRepository implements UserProgressRepository {
   LocalUserProgressRepository(
     this._userProgressDao,
     this._dailyProgressDao,
-    this._challengesDao,
+    UserDailyChallengesDao challengesDao, // Unused but kept for compatibility
     this._achievementEngine,
     this._userId,
   ) : _streakService = const StreakService();
@@ -54,11 +54,9 @@ class LocalUserProgressRepository implements UserProgressRepository {
           isMeaningfulActivity = true;
           break;
         case 'read_ayahs':
-          // Batch read ayahs - call _handleReadAyah for each
+          // Batch read ayahs - handle all at once for correct increment
           final ayahsPayload = payload as ReadAyahsPayload;
-          for (final ayah in ayahsPayload.ayahs) {
-            await _handleReadAyah(ayah);
-          }
+          await _handleReadAyahsBatch(ayahsPayload.ayahs);
           isMeaningfulActivity = true;
           break;
         case 'finish_surah':
@@ -207,6 +205,62 @@ class LocalUserProgressRepository implements UserProgressRepository {
     );
 
     // Challenges are now independent - no automatic updates from activities
+  }
+
+  /// Batch handler for multiple ayahs - single DB read+write for correct increment
+  Future<void> _handleReadAyahsBatch(List<ReadAyahPayload> ayahs) async {
+    if (ayahs.isEmpty) return;
+
+    // 1. Update Cumulative Progress (single read + single write)
+    final progress = await _userProgressDao.getOrCreateProgress(_userId);
+    final currentAyahs = progress.ayahsRead.map(
+      (k, v) => MapEntry(k, List<int>.from(v)),
+    );
+    int newAyahsCount = 0;
+
+    for (final p in ayahs) {
+      final surahId = p.surahId.toString();
+      final surahAyahs = currentAyahs[surahId] ?? <int>[];
+      if (!surahAyahs.contains(p.ayahId)) {
+        surahAyahs.add(p.ayahId);
+        currentAyahs[surahId] = surahAyahs;
+      }
+      newAyahsCount++;
+    }
+
+    await _userProgressDao.updateProgress(
+      _userId,
+      UserProgressTableCompanion(
+        ayahsRead: Value(currentAyahs),
+        totalAyahsRead: Value(progress.totalAyahsRead + newAyahsCount),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+
+    // 2. Update Daily Progress (single read + single write)
+    final daily = await _dailyProgressDao.getOrCreateTodayProgress(_userId);
+    final currentDailyAyahs = daily.ayahsRead.map(
+      (k, v) => MapEntry(k, List<int>.from(v)),
+    );
+
+    for (final p in ayahs) {
+      final surahId = p.surahId.toString();
+      final dailySurahAyahs = currentDailyAyahs[surahId] ?? <int>[];
+      if (!dailySurahAyahs.contains(p.ayahId)) {
+        dailySurahAyahs.add(p.ayahId);
+        currentDailyAyahs[surahId] = dailySurahAyahs;
+      }
+    }
+
+    await _dailyProgressDao.updateTodayProgress(
+      _userId,
+      UserDailyProgressTableCompanion(
+        ayahsRead: Value(currentDailyAyahs),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+
+    log('📊 Batch tracked ${ayahs.length} ayahs (totalAyahsRead: ${progress.totalAyahsRead + newAyahsCount})');
   }
 
   Future<void> _handleFinishSurah(FinishSurahPayload p) async {
@@ -389,29 +443,30 @@ class LocalUserProgressRepository implements UserProgressRepository {
     );
   }
 
-  Future<void> _rewardUser(int challengeId, int reward) async {
-    final progress = await _userProgressDao.getOrCreateProgress(_userId);
-    await _userProgressDao.updateProgress(
-      _userId,
-      UserProgressTableCompanion(
-        challengesCompleted: Value(progress.challengesCompleted + 1),
-      ),
-    );
+  // Commented out unused method
+  // Future<void> _rewardUser(int challengeId, int reward) async {
+  //   final progress = await _userProgressDao.getOrCreateProgress(_userId);
+  //   await _userProgressDao.updateProgress(
+  //     _userId,
+  //     UserProgressTableCompanion(
+  //       challengesCompleted: Value(progress.challengesCompleted + 1),
+  //     ),
+  //   );
 
-    final daily = await _dailyProgressDao.getOrCreateTodayProgress(_userId);
-    final completedChallenges = List<int>.from(daily.completedChallengesIds);
-    if (!completedChallenges.contains(challengeId)) {
-      completedChallenges.add(challengeId);
-    }
+  //   final daily = await _dailyProgressDao.getOrCreateTodayProgress(_userId);
+  //   final completedChallenges = List<int>.from(daily.completedChallengesIds);
+  //   if (!completedChallenges.contains(challengeId)) {
+  //     completedChallenges.add(challengeId);
+  //   }
 
-    await _dailyProgressDao.updateTodayProgress(
-      _userId,
-      UserDailyProgressTableCompanion(
-        dailyChallengesCompleted: Value(daily.dailyChallengesCompleted + 1),
-        completedChallengesIds: Value(completedChallenges),
-      ),
-    );
-  }
+  //   await _dailyProgressDao.updateTodayProgress(
+  //     _userId,
+  //     UserDailyProgressTableCompanion(
+  //       dailyChallengesCompleted: Value(daily.dailyChallengesCompleted + 1),
+  //       completedChallengesIds: Value(completedChallenges),
+  //     ),
+  //   );
+  // }
 
   UserProgress _mapEntryToUserProgress(UserProgressEntry entry) {
     return UserProgress(

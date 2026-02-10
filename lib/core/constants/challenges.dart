@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 
-/// Challenge icon data - maps icon names to Material Icons
+/// Challenge icon data - maps icon names to Islamic Icons
 class ChallengeIcon {
   final IconData icon;
   final Color color;
@@ -27,17 +28,17 @@ const _kWhite = Color(0xFFFFFFFF);
 /// Map of icon names to ChallengeIcon instances
 const Map<String, ChallengeIcon> _challengeIcons = {
   // Reading icons
-  'book': ChallengeIcon(Icons.menu_book_rounded, _kBlue),
-  'book_open': ChallengeIcon(Icons.auto_stories_rounded, _kIndigo),
-  'mosque': ChallengeIcon(Icons.mosque_rounded, _kGreen),
-  'quran': ChallengeIcon(Icons.book_rounded, _kEmerald),
-  'scroll': ChallengeIcon(Icons.article_rounded, _kPurple),
-  'page': ChallengeIcon(Icons.description_rounded, _kSky),
+  'book': ChallengeIcon(FlutterIslamicIcons.solidQuran, _kBlue),
+  'book_open': ChallengeIcon(FlutterIslamicIcons.quran, _kIndigo),
+  'mosque': ChallengeIcon(FlutterIslamicIcons.solidMosque, _kGreen),
+  'quran': ChallengeIcon(FlutterIslamicIcons.solidQuran2, _kEmerald),
+  'scroll': ChallengeIcon(FlutterIslamicIcons.quran, _kPurple),
+  'page': ChallengeIcon(FlutterIslamicIcons.quran, _kSky),
   'ten': ChallengeIcon(Icons.looks_one_rounded, _kAmber),
   'night': ChallengeIcon(Icons.nightlight_rounded, _kIndigo),
   'wind': ChallengeIcon(Icons.air_rounded, _kTeal),
   'headphones': ChallengeIcon(Icons.headphones_rounded, _kPink),
-  
+
   // Dhikr icons
   'sparkles': ChallengeIcon(Icons.auto_awesome_rounded, _kAmber),
   'dove': ChallengeIcon(Icons.flutter_dash_rounded, _kGreen),
@@ -46,41 +47,41 @@ const Map<String, ChallengeIcon> _challengeIcons = {
   'heart_yellow': ChallengeIcon(Icons.favorite_rounded, _kAmber),
   'heart_green': ChallengeIcon(Icons.favorite_rounded, _kGreen),
   'heart_blue': ChallengeIcon(Icons.favorite_rounded, _kBlue),
-  'beads': ChallengeIcon(Icons.radio_button_checked_rounded, _kPurple),
-  'hands': ChallengeIcon(Icons.volunteer_activism_rounded, _kGreen),
-  'moon': ChallengeIcon(Icons.bedtime_rounded, _kIndigo),
-  'kaaba': ChallengeIcon(Icons.location_city_rounded, _kSlate),
+  'beads': ChallengeIcon(FlutterIslamicIcons.tasbih, _kPurple),
+  'hands': ChallengeIcon(FlutterIslamicIcons.prayer, _kGreen),
+  'moon': ChallengeIcon(FlutterIslamicIcons.solidCrescentMoon, _kIndigo),
+  'kaaba': ChallengeIcon(FlutterIslamicIcons.solidKaaba, _kSlate),
   'star': ChallengeIcon(Icons.star_rounded, _kAmber),
-  
+
   // Prayer icons
-  'prayer': ChallengeIcon(Icons.self_improvement_rounded, _kGreen),
-  'person_praying': ChallengeIcon(Icons.accessibility_new_rounded, _kIndigo),
+  'prayer': ChallengeIcon(FlutterIslamicIcons.solidPrayingPerson, _kGreen),
+  'person_praying': ChallengeIcon(FlutterIslamicIcons.prayingPerson, _kIndigo),
   'sun': ChallengeIcon(Icons.wb_sunny_rounded, _kAmber),
   'galaxy': ChallengeIcon(Icons.nights_stay_rounded, _kPurple),
   'water': ChallengeIcon(Icons.water_drop_rounded, _kSky),
-  
+
   // Fasting icons
   'milk': ChallengeIcon(Icons.local_cafe_rounded, _kWhite),
   'calendar': ChallengeIcon(Icons.calendar_month_rounded, _kBlue),
   'full_moon': ChallengeIcon(Icons.circle_rounded, _kAmber),
-  
+
   // Charity icons
-  'charity': ChallengeIcon(Icons.volunteer_activism_rounded, _kGreen),
+  'charity': ChallengeIcon(FlutterIslamicIcons.zakat, _kGreen),
   'drop': ChallengeIcon(Icons.water_drop_rounded, _kSky),
   'utensils': ChallengeIcon(Icons.restaurant_rounded, _kAmber),
   'handshake': ChallengeIcon(Icons.handshake_rounded, _kGreen),
   'plant': ChallengeIcon(Icons.eco_rounded, _kLime),
   'trash': ChallengeIcon(Icons.delete_rounded, _kGray),
   'infinity': ChallengeIcon(Icons.all_inclusive_rounded, _kPurple),
-  
+
   // Learning icons
-  'books': ChallengeIcon(Icons.library_books_rounded, _kBlue),
+  'books': ChallengeIcon(FlutterIslamicIcons.solidQuran, _kBlue),
   'brain': ChallengeIcon(Icons.psychology_rounded, _kPink),
   'refresh': ChallengeIcon(Icons.refresh_rounded, _kGreen),
   'graduation': ChallengeIcon(Icons.school_rounded, _kAmber),
   'lightbulb': ChallengeIcon(Icons.lightbulb_rounded, _kAmber),
   'teacher': ChallengeIcon(Icons.person_rounded, _kIndigo),
-  
+
   // Behavior icons
   'no': ChallengeIcon(Icons.block_rounded, _kRed),
   'phone': ChallengeIcon(Icons.phone_rounded, _kGreen),
@@ -89,7 +90,7 @@ const Map<String, ChallengeIcon> _challengeIcons = {
   'hospital': ChallengeIcon(Icons.local_hospital_rounded, _kRed),
   'family': ChallengeIcon(Icons.family_restroom_rounded, _kBlue),
   'eye': ChallengeIcon(Icons.visibility_rounded, _kGray),
-  'meditation': ChallengeIcon(Icons.self_improvement_rounded, _kGreen),
+  'meditation': ChallengeIcon(FlutterIslamicIcons.prayer, _kGreen),
   'check': ChallengeIcon(Icons.check_circle_rounded, _kGreen),
   'peace': ChallengeIcon(Icons.sentiment_satisfied_alt_rounded, _kGreen),
   'bow': ChallengeIcon(Icons.accessibility_rounded, _kPurple),
@@ -104,7 +105,10 @@ const Map<String, ChallengeIcon> _challengeIcons = {
 };
 
 /// Default icon when icon name is not found
-const ChallengeIcon _defaultIcon = ChallengeIcon(Icons.check_circle_rounded, _kGreen);
+const ChallengeIcon _defaultIcon = ChallengeIcon(
+  Icons.check_circle_rounded,
+  _kGreen,
+);
 
 /// Get the Material Icon for a challenge based on its icon name
 ChallengeIcon getChallengeIcon(String iconName) {
@@ -193,7 +197,7 @@ const List<Map<String, dynamic>> kDailyChallengesTemplates = [
     "description_ar": "اقرأ آية الكرسي مرة واحدة",
     "reward": 50,
   },
-  
+
   // --- قسم الاستماع (Listening) ---
   {
     "id": 9,
