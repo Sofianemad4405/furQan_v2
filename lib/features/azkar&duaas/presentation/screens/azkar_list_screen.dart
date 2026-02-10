@@ -525,22 +525,26 @@ class _ZikrCardState extends State<_ZikrCard>
             ),
           ],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header with progress indicator
-            _buildHeader(isDark, responsive),
+        child: SingleChildScrollView(
+          physics: const NeverScrollableScrollPhysics(),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header with progress indicator
+              _buildHeader(isDark, responsive),
 
-            // Arabic text - TAP TO COUNT
-            _buildCounterArea(isDark, responsive),
+              // Arabic text - TAP TO COUNT
+              _buildCounterArea(isDark, responsive),
 
-            // Audio controls row
-            _buildAudioControls(isDark, responsive),
+              // Audio controls row
+              _buildAudioControls(isDark, responsive),
 
-            // Translation (expandable)
-            if (_showTranslation && widget.zikr.translatedText.isNotEmpty)
-              _buildTranslation(isDark, responsive),
-          ],
+              // Translation (expandable)
+              if (_showTranslation && widget.zikr.translatedText.isNotEmpty)
+                _buildTranslation(isDark, responsive),
+            ],
+          ),
         ),
       ),
     );
