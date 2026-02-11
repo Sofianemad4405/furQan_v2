@@ -31,6 +31,7 @@ import 'package:furqan/features/reading/domain/entities/verse.dart';
 import 'package:furqan/features/reading/presentation/widgets/shareable_verse_card.dart';
 import 'package:furqan/features/reading/presentation/widgets/similarity_match_sheet.dart';
 import 'package:furqan/features/reading/presentation/widgets/unified_tafsir_dialog.dart';
+import 'package:furqan/features/reading/presentation/widgets/verse_selection_dialog.dart';
 
 /// QCF Mushaf viewer screen for reading the Quran using QCF fonts.
 /// Shows all 604 pages with RTL page flipping.
@@ -215,8 +216,109 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen> {
 
   void _shareCurrentPage() async {
     if (_isSharing) return;
+
+    // Show verse selection dialog
+    showDialog(
+      context: context,
+      builder: (context) => VerseSelectionDialog(
+        pageNumber: _currentPage,
+        onConfirm: (selectedVerses) {
+          _shareSelectedVerses(selectedVerses);
+        },
+      ),
+    );
+  }
+
+  /// Share selected verses as a card
+  Future<void> _shareSelectedVerses(List<VerseInfo> verses) async {
+    if (_isSharing || verses.isEmpty) return;
     setState(() => _isSharing = true);
 
+    try {
+      // Check if all verses on the page are selected
+      final pageData = getPageData(_currentPage);
+      int totalVersesOnPage = 0;
+      for (final range in pageData) {
+        final start = int.tryParse(range['start'].toString());
+        final end = int.tryParse(range['end'].toString());
+        if (start != null && end != null) {
+          totalVersesOnPage += (end - start + 1);
+        }
+      }
+
+      // If all verses are selected, share the full page using screenshot
+      if (verses.length == totalVersesOnPage) {
+        await _shareFullPageScreenshot();
+        return;
+      }
+
+      // Otherwise, share selected verses as a card
+      // Create a GlobalKey for the RepaintBoundary
+      final repaintBoundaryKey = GlobalKey();
+      final isDark = Theme.of(context).brightness == Brightness.dark;
+      final isArabic = context.locale.languageCode == 'ar';
+
+      // Show temporary widget off-screen to capture
+      final overlay = Overlay.of(context);
+      final overlayEntry = OverlayEntry(
+        builder: (context) => Positioned(
+          left: -10000, // Position off-screen
+          child: MultiVerseShareableCard(
+            verses: verses,
+            repaintBoundaryKey: repaintBoundaryKey,
+            isArabic: isArabic,
+            isDarkMode: isDark,
+          ),
+        ),
+      );
+
+      overlay.insert(overlayEntry);
+
+      // Wait for the widget to be built
+      await Future.delayed(const Duration(milliseconds: 500));
+
+      // Capture the image
+      final boundary = repaintBoundaryKey.currentContext?.findRenderObject()
+          as RenderRepaintBoundary?;
+      if (boundary != null) {
+        final ui.Image image = await boundary.toImage(pixelRatio: 3.0);
+        final ByteData? byteData = await image.toByteData(
+          format: ui.ImageByteFormat.png,
+        );
+        if (byteData != null) {
+          final Uint8List pngBytes = byteData.buffer.asUint8List();
+          final tempDir = await getTemporaryDirectory();
+          final fileName =
+              'furqan_verses_${_currentPage}_${DateTime.now().millisecondsSinceEpoch}.png';
+          final file = File('${tempDir.path}/$fileName');
+          await file.writeAsBytes(pngBytes);
+
+          final surahName = verses.first.surahNameEnglish;
+          final isArabic = context.locale.languageCode == 'ar';
+
+          await SharePlus.instance.share(
+            ShareParams(
+              files: [XFile(file.path)],
+              text: isArabic
+                  ? 'آيات من ${verses.first.surahNameArabic} - تطبيق فرقان'
+                  : 'Verses from $surahName - FurQan App',
+              subject: 'Quran Verses - FurQan App',
+            ),
+          );
+        }
+      }
+
+      // Remove the overlay entry
+      overlayEntry.remove();
+    } catch (e) {
+      dev.log('❌ Error sharing selected verses: $e');
+    } finally {
+      if (mounted) setState(() => _isSharing = false);
+    }
+  }
+
+  /// Share full page using screenshot
+  Future<void> _shareFullPageScreenshot() async {
     try {
       final image = await _screenshotController.capture();
       if (image == null) return;
@@ -239,9 +341,7 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen> {
         ),
       );
     } catch (e) {
-      dev.log('❌ Error sharing page: $e');
-    } finally {
-      if (mounted) setState(() => _isSharing = false);
+      dev.log('❌ Error sharing full page: $e');
     }
   }
 

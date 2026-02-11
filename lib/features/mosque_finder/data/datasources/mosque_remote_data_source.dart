@@ -14,18 +14,18 @@ class MosqueRemoteDataSource {
     // Overpass API URL
     const String baseUrl = 'https://overpass-api.de/api/interpreter';
 
-    // Query: Specifically look for Muslim places of worship
+    // Query: Specifically look for Muslim places of worship (5km radius)
     final String query =
         '[out:json];('
-        'node(around:10000,$lat,$lon)["amenity"="place_of_worship"]["religion"="muslim"];'
-        'way(around:10000,$lat,$lon)["amenity"="place_of_worship"]["religion"="muslim"];'
-        'rel(around:10000,$lat,$lon)["amenity"="place_of_worship"]["religion"="muslim"];'
-        'node(around:10000,$lat,$lon)["building"="mosque"];'
-        'way(around:10000,$lat,$lon)["building"="mosque"];'
-        'rel(around:10000,$lat,$lon)["building"="mosque"];'
-        'node(around:10000,$lat,$lon)["amenity"="mosque"];'
-        'way(around:10000,$lat,$lon)["amenity"="mosque"];'
-        'rel(around:10000,$lat,$lon)["amenity"="mosque"];'
+        'node(around:5000,$lat,$lon)["amenity"="place_of_worship"]["religion"="muslim"];'
+        'way(around:5000,$lat,$lon)["amenity"="place_of_worship"]["religion"="muslim"];'
+        'rel(around:5000,$lat,$lon)["amenity"="place_of_worship"]["religion"="muslim"];'
+        'node(around:5000,$lat,$lon)["building"="mosque"];'
+        'way(around:5000,$lat,$lon)["building"="mosque"];'
+        'rel(around:5000,$lat,$lon)["building"="mosque"];'
+        'node(around:5000,$lat,$lon)["amenity"="mosque"];'
+        'way(around:5000,$lat,$lon)["amenity"="mosque"];'
+        'rel(around:5000,$lat,$lon)["amenity"="mosque"];'
         ');out center;';
 
     try {

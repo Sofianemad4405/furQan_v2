@@ -6,6 +6,7 @@ import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/core/utils/responsive_ui.dart' hide Gap;
 import 'package:furqan/core/widgets/app_back_button.dart';
+import 'package:furqan/features/islamic_content/presentation/widgets/spiritual_verse_card.dart';
 import 'package:furqan/features/ramadan/data/datasources/ramadan_local_data_source.dart';
 import 'package:furqan/features/ramadan/data/models/ramadan_section.dart';
 import 'package:furqan/features/ramadan/presentation/cubit/ramadan_cubit.dart';
@@ -95,7 +96,7 @@ class RamadanPage extends StatelessWidget {
                       Expanded(
                         flex: 3,
                         child: ListView.builder(
-                          physics: const BouncingScrollPhysics(),
+                          // physics: const BouncingScrollPhysics(),
                           padding: const EdgeInsets.all(16),
                           itemCount: state.categories.length,
                           itemBuilder: (context, index) {
@@ -113,9 +114,15 @@ class RamadanPage extends StatelessWidget {
                         flex: 2,
                         child: Padding(
                           padding: const EdgeInsets.all(16),
-                          child: _SpiritualCard(
+                          child: SpiritualVerseCard(
                             isDark: isDark,
                             isArabic: isArabic,
+                            verseText:
+                                'شَهْرُ رَمَضَانَ الَّذِي أُنزِلَ فِيهِ الْقُرْآنُ هُدًى لِّلنَّاسِ وَبَيِّنَاتٍ مِّنَ الْهُدَىٰ وَالْفُرْقَانِ',
+                            verseTranslation:
+                                'The month of Ramadan in which the Quran was revealed as guidance for the people',
+                            verseReferenceAr: 'سورة البقرة: ١٨٥',
+                            verseReferenceEn: 'Surah Al-Baqarah: 185',
                           ),
                         ),
                       ),
@@ -125,7 +132,7 @@ class RamadanPage extends StatelessWidget {
 
                 // In portrait mode: single column with card at bottom
                 return ListView(
-                  physics: const BouncingScrollPhysics(),
+                  // physics: const BouncingScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
                   children: [
                     ...List.generate(
@@ -138,9 +145,15 @@ class RamadanPage extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 24),
-                    _SpiritualCard(
+                    SpiritualVerseCard(
                       isDark: isDark,
                       isArabic: isArabic,
+                      verseText:
+                          'شَهْرُ رَمَضَانَ الَّذِي أُنزِلَ فِيهِ الْقُرْآنُ هُدًى لِّلنَّاسِ وَبَيِّنَاتٍ مِّنَ الْهُدَىٰ وَالْفُرْقَانِ',
+                      verseTranslation:
+                          'The month of Ramadan in which the Quran was revealed as guidance for the people',
+                      verseReferenceAr: 'سورة البقرة: ١٨٥',
+                      verseReferenceEn: 'Surah Al-Baqarah: 185',
                     ),
                   ],
                 );
@@ -272,216 +285,6 @@ class _CategoryCard extends StatelessWidget {
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Spiritual card with Quranic verse about Ramadan.
-class _SpiritualCard extends StatelessWidget {
-  final bool isDark;
-  final bool isArabic;
-
-  const _SpiritualCard({
-    required this.isDark,
-    required this.isArabic,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    const goldColor = Color(0xFFD4AF37);
-    
-    final cardColor = isDark
-        ? Colors.white.withValues(alpha: 0.08)
-        : Colors.white.withValues(alpha: 0.85);
-    final borderColor = isDark
-        ? goldColor.withValues(alpha: 0.2)
-        : goldColor.withValues(alpha: 0.3);
-
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: cardColor,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: borderColor, width: 1.5),
-        boxShadow: [
-          BoxShadow(
-            color: goldColor.withValues(alpha: isDark ? 0.1 : 0.15),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-          if (!isDark)
-            BoxShadow(
-              color: EmeraldColors.emerald700.withValues(alpha: 0.08),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-        ],
-      ),
-      child: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Decorative top ornament
-            Stack(
-              alignment: Alignment.center,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      FlutterIslamicIcons.solidCrescentMoon,
-                      size: 18,
-                      color: goldColor.withValues(alpha: 0.5),
-                    ),
-                    const SizedBox(width: 40),
-                    Icon(
-                      FlutterIslamicIcons.solidCrescentMoon,
-                      size: 18,
-                      color: goldColor.withValues(alpha: 0.5),
-                    ),
-                  ],
-                ),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: goldColor.withValues(alpha: 0.3),
-                      width: 1.5,
-                    ),
-                    gradient: RadialGradient(
-                      colors: [
-                        goldColor.withValues(alpha: 0.15),
-                        goldColor.withValues(alpha: 0.05),
-                      ],
-                    ),
-                  ),
-                  child: Icon(
-                    FlutterIslamicIcons.ramadan,
-                    size: 22,
-                    color: goldColor,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            
-            // Complete Quranic verse as one continuous text
-            RichText(
-              textAlign: TextAlign.center,
-              text: TextSpan(
-                style: TextStyle(
-                  fontFamily: 'Amiri',
-                  fontSize: 22,
-                  height: 1.9,
-                  fontWeight: FontWeight.bold,
-                  color: isDark ? Colors.white : const Color(0xFF0F172A),
-                  letterSpacing: 0.3,
-                ),
-                children: const [
-                  TextSpan(
-                    text: 'شَهْرُ رَمَضَانَ الَّذِي أُنزِلَ فِيهِ الْقُرْآنُ ',
-                  ),
-                  TextSpan(
-                    text: 'هُدًى لِّلنَّاسِ وَبَيِّنَاتٍ مِّنَ الْهُدَىٰ وَالْفُرْقَانِ',
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            
-            // Translation
-            if (!isArabic)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Text(
-                  'The month of Ramadan in which the Quran was revealed as guidance for the people',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: 'IBM Plex Sans Arabic',
-                    fontSize: 13,
-                    height: 1.5,
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.65)
-                        : Colors.black54,
-                    fontStyle: FontStyle.italic,
-                  ),
-                ),
-              ),
-            if (!isArabic) const SizedBox(height: 16),
-            
-            // Decorative divider with ornaments
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  FlutterIslamicIcons.lantern,
-                  size: 12,
-                  color: goldColor.withValues(alpha: 0.4),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  height: 1.5,
-                  width: 50,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        goldColor.withValues(alpha: 0.0),
-                        goldColor,
-                        goldColor.withValues(alpha: 0.0),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Icon(
-                  FlutterIslamicIcons.lantern,
-                  size: 12,
-                  color: goldColor.withValues(alpha: 0.4),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            
-            // Surah reference badge
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? goldColor.withValues(alpha: 0.12)
-                    : goldColor.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: goldColor.withValues(alpha: 0.2),
-                  width: 0.5,
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    FlutterIslamicIcons.solidQuran,
-                    size: 11,
-                    color: goldColor,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    isArabic ? 'سورة البقرة: ١٨٥' : 'Surah Al-Baqarah: 185',
-                    style: TextStyle(
-                      fontFamily: 'IBM Plex Sans Arabic',
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: goldColor,
-                      letterSpacing: 0.2,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
         ),
       ),
     );

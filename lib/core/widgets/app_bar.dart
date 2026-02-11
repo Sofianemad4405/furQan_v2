@@ -373,8 +373,8 @@ class _ModernAppBarState extends State<ModernAppBar>
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeOutCubic,
+        width: 40,
         height: 36,
-        width: 56,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           color: isDark
@@ -385,75 +385,24 @@ class _ModernAppBarState extends State<ModernAppBar>
             width: 1,
           ),
         ),
-        child: Stack(
-          children: [
-            // Sliding indicator
-            AnimatedPositioned(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOutCubic,
-              left: isArabic ? 30 : 2,
-              top: 2,
-              child: Container(
-                width: 24,
-                height: 30,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(9),
-                  color: activeColor,
-                  boxShadow: [
-                    BoxShadow(
-                      color: activeColor.withValues(alpha: 0.35),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
+        child: Center(
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            transitionBuilder: (Widget child, Animation<double> animation) {
+              return ScaleTransition(scale: animation, child: child);
+            },
+            child: Text(
+              isArabic ? 'ع' : 'En',
+              key: ValueKey<String>(isArabic ? 'ar' : 'en'),
+              style: TextStyle(
+                color: activeColor,
+                fontWeight: FontWeight.w900,
+                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : 'Ubuntu',
+                fontSize: isArabic ? 18 : 14,
+                height: isArabic ? 1.2 : null,
               ),
             ),
-            // Labels - EN always on left, ع always on right
-            Positioned.fill(
-              child: Row(
-                textDirection: ui.TextDirection.ltr,
-                children: [
-                  Expanded(
-                    child: Center(
-                      child: AnimatedDefaultTextStyle(
-                        duration: const Duration(milliseconds: 200),
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.3,
-                          color: !isArabic
-                              ? Colors.white
-                              : (isDark
-                                    ? Colors.white.withValues(alpha: 0.45)
-                                    : Colors.black.withValues(alpha: 0.4)),
-                        ),
-                        child: const Text('EN'),
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Center(
-                      child: AnimatedDefaultTextStyle(
-                        duration: const Duration(milliseconds: 200),
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          fontFamily: 'IBM Plex Sans Arabic',
-                          color: isArabic
-                              ? Colors.white
-                              : (isDark
-                                    ? Colors.white.withValues(alpha: 0.45)
-                                    : Colors.black.withValues(alpha: 0.4)),
-                        ),
-                        child: const Text('ع'),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

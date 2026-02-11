@@ -63,6 +63,7 @@ dependencies:
   vibration: ^2.0.0
   hadith: ^1.0.1
   flutter_islamic_icons: ^1.0.2
+  home_widget: ^0.7.0
 
 dev_dependencies:
   build_runner: ^2.4.7
@@ -103,7 +104,7 @@ flutter:
     - assets/data/
     - assets/syllables/
     - assets/topics/
-    - assets/islamics/ramadan/
+    - assets/jsons/
     - assets/basmalah.mp3
     - .env
   fonts:

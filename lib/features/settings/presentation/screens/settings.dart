@@ -1,5 +1,6 @@
 import 'dart:developer';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
@@ -41,11 +42,13 @@ import 'package:furqan/features/settings/presentation/widgets/dialogs/feedback_d
 //     as settings_dialogs;
 import 'package:share_plus/share_plus.dart';
 import 'package:furqan/features/settings/presentation/widgets/dialogs/privacy_dialog.dart';
+import 'package:home_widget/home_widget.dart';
 
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_state.dart';
+import 'package:furqan/features/home_widget/services/home_widget_service.dart';
 
 class SettingsScreen extends StatefulWidget {
   final VoidCallback toggleTheme;
@@ -148,6 +151,59 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await _loadDownloadedVerses();
     if (mounted) {
       context.read<SettingsCubit>().loadSettings();
+    }
+  }
+
+  /// Renders the prayer widget image and pins it to the home screen.
+  Future<void> _pinPrayerWidget(BuildContext context, bool isDark) async {
+    try {
+      // First render the latest widget image
+      await HomeWidgetService.updateHomeScreenWidget();
+
+      // Check if pin-to-home is supported (Android 8.0+)
+      final supported = await HomeWidget.isRequestPinWidgetSupported() ?? false;
+      if (supported) {
+        await HomeWidget.requestPinWidget(
+          name: 'PrayerTimesWidgetProvider',
+          qualifiedAndroidName: 'com.sofian.furqaaan.PrayerTimesWidgetProvider',
+        );
+      } else {
+        // Fallback: tell the user to add manually
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'widget_pin_not_supported'.tr(),
+                style: const TextStyle(color: Colors.white),
+              ),
+              backgroundColor: isDark
+                  ? const Color(0xFF1E293B)
+                  : Colors.black87,
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      log('❌ Pin widget failed: $e');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'widget_pin_error'.tr(),
+              style: const TextStyle(color: Colors.white),
+            ),
+            backgroundColor: Colors.red.shade700,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        );
+      }
     }
   }
 
@@ -1178,6 +1234,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         subTextColor,
                       ),
                       SizedBox(height: responsive.sp(24)),
+                      _buildWidgetSection(
+                        isDark,
+                        textColor,
+                        subTextColor,
+                        cardColor,
+                        borderColor,
+                      ),
+                      SizedBox(height: responsive.sp(24)),
                     ],
                   );
                 } else {
@@ -1200,6 +1264,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         responsive,
                         subTextColor,
                         isArabic,
+                      ),
+                      SizedBox(height: responsive.sp(24)),
+                      _buildWidgetSection(
+                        isDark,
+                        textColor,
+                        subTextColor,
+                        cardColor,
+                        borderColor,
                       ),
                       SizedBox(height: responsive.sp(24)),
                       _buildNotificationsSection(
@@ -1282,6 +1354,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     );
                   },
+                ),
+                QuickActionBtn(
+                  label: 'settings_quick_actions_add_widget'.tr(),
+                  icon: Icons.widgets_rounded,
+                  gradient: const [Color(0xFF7C3AED), Color(0xFFA78BFA)],
+                  onTap: () => _pinPrayerWidget(context, isDark),
                 ),
               ],
             ),
@@ -2043,45 +2121,94 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _buildTwoStateLanguageSwitch(bool isDark, bool isArabic) {
-    const activeColor = Color(0xFF10B981); // Emerald green
+    const activeColor = Color(0xFF10B981);
+    final inactiveTextColor = isDark
+        ? Colors.white.withValues(alpha: 0.45)
+        : Colors.black.withValues(alpha: 0.45);
 
     return GestureDetector(
       onTap: () {
         context.read<LocaleCubit>().toggleLocale(context);
       },
-      child: Container(
-        height: 36,
-        padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOutCubic,
+        height: 40,
+        width: 100,
+        padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(20),
           color: isDark
-              ? Colors.white.withValues(alpha: 0.08)
-              : Colors.black.withValues(alpha: 0.04),
+              ? Colors.white.withValues(alpha: 0.06)
+              : Colors.grey.shade200,
           border: Border.all(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.12)
-                : Colors.black.withValues(alpha: 0.08),
+            color: activeColor.withValues(alpha: 0.2),
             width: 1,
           ),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
+        child: Stack(
           children: [
-            // English Option
-            _buildLanguageOption(
-              label: 'EN',
-              isSelected: !isArabic,
-              isDark: isDark,
-              activeColor: activeColor,
+            // Sliding indicator
+            AnimatedPositioned(
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeOutCubic,
+              left: isArabic ? 48 : 0,
+              top: 0,
+              bottom: 0,
+              child: Container(
+                width: 48,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(17),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF059669), Color(0xFF10B981)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: activeColor.withValues(alpha: 0.35),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+              ),
             ),
-            const SizedBox(width: 4),
-            // Arabic Option
-            _buildLanguageOption(
-              label: 'عربي',
-              isSelected: isArabic,
-              isDark: isDark,
-              activeColor: activeColor,
-              isArabic: true,
+            // Labels
+            Positioned.fill(
+              child: Row(
+                textDirection: ui.TextDirection.ltr,
+                children: [
+                  Expanded(
+                    child: Center(
+                      child: AnimatedDefaultTextStyle(
+                        duration: const Duration(milliseconds: 250),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.5,
+                          color: !isArabic ? Colors.white : inactiveTextColor,
+                        ),
+                        child: const Text('EN'),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Center(
+                      child: AnimatedDefaultTextStyle(
+                        duration: const Duration(milliseconds: 250),
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          fontFamily: 'IBM Plex Sans Arabic',
+                          color: isArabic ? Colors.white : inactiveTextColor,
+                        ),
+                        child: const Text('عربي'),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -2089,46 +2216,67 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _buildLanguageOption({
-    required String label,
-    required bool isSelected,
-    required bool isDark,
-    required Color activeColor,
-    bool isArabic = false,
-  }) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      curve: Curves.easeOutCubic,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      height: 28,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
-        color: isSelected ? activeColor : Colors.transparent,
-        boxShadow: isSelected
-            ? [
-                BoxShadow(
-                  color: activeColor.withValues(alpha: 0.3),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
+  Widget _buildWidgetSection(
+    bool isDark,
+    Color textColor,
+    Color subTextColor,
+    Color cardColor,
+    Color borderColor,
+  ) {
+    final responsive = Responsive(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionTitle(
+          title: 'settings_quick_actions_add_widget'.tr().toUpperCase(),
+          color: subTextColor,
+        ),
+        Container(
+          decoration: BoxDecoration(
+            color: cardColor,
+            borderRadius: BorderRadius.circular(responsive.radius(20)),
+            border: Border.all(color: borderColor),
+          ),
+          child: ListTile(
+            leading: Icon(
+              Icons.widgets_rounded,
+              color: const Color(0xFF7C3AED),
+              size: responsive.iconSize(24),
+            ),
+            title: Text(
+              'settings_quick_actions_add_widget'.tr(),
+              style: TextStyle(
+                color: textColor,
+                fontSize: responsive.fontSize(16),
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            subtitle: Text(
+              'settings_widget_subtitle'.tr(),
+              style: TextStyle(
+                color: subTextColor,
+                fontSize: responsive.fontSize(12),
+              ),
+            ),
+            trailing: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: const Color(0xFF7C3AED).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                'ADD',
+                style: TextStyle(
+                  color: const Color(0xFF7C3AED),
+                  fontWeight: FontWeight.bold,
+                  fontSize: responsive.fontSize(10),
                 ),
-              ]
-            : null,
-      ),
-      child: Center(
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: isArabic ? 13 : 11,
-            fontWeight: FontWeight.bold,
-            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-            color: isSelected
-                ? Colors.white
-                : (isDark
-                      ? Colors.white.withValues(alpha: 0.5)
-                      : Colors.black.withValues(alpha: 0.5)),
+              ),
+            ),
+            onTap: () => _pinPrayerWidget(context, isDark),
           ),
         ),
-      ),
+      ],
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
@@ -509,10 +510,28 @@ class _KhatmahReadingBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // View pages button
-        SizedBox(
-          height: 52,
-          child: OutlinedButton.icon(
+        // View pages button with Islamic icon and green gradient
+        Container(
+          height: 56,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [
+                EmeraldColors.emerald500,
+                EmeraldColors.emerald600,
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: EmeraldColors.emerald500.withValues(alpha: 0.3),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: ElevatedButton.icon(
             onPressed: () {
               Navigator.of(context, rootNavigator: true).push(
                 MaterialPageRoute(
@@ -523,46 +542,56 @@ class _KhatmahReadingBody extends StatelessWidget {
                 ),
               );
             },
-            icon: const Icon(Icons.menu_book_outlined),
+            icon: const Icon(
+              FlutterIslamicIcons.quran2,
+              size: 24,
+              color: Colors.white,
+            ),
             label: Text(
               'khatmah_view_pages'.tr(),
-              style: const TextStyle(fontFamily: "IBM Plex Sans Arabic"),
+              style: const TextStyle(
+                fontFamily: "IBM Plex Sans Arabic",
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
             ),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: EmeraldColors.emerald600,
-              side: const BorderSide(color: EmeraldColors.emerald500),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.transparent,
+              shadowColor: Colors.transparent,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
+              padding: const EdgeInsets.symmetric(vertical: 16),
             ),
           ),
         ),
-
       ],
     );
   }
 
-  Widget _buildIndependentNote(Color subColor) {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: Colors.amber.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.info_outline, color: Colors.amber, size: 16),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(
-              'khatmah_independent_note'.tr(),
-              style: TextStyle(fontSize: 11, color: subColor),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  // Commented out unused method - keeping for future use
+  // Widget _buildIndependentNote(Color subColor) {
+  //   return Container(
+  //     padding: const EdgeInsets.all(10),
+  //     decoration: BoxDecoration(
+  //       color: Colors.amber.withValues(alpha: 0.08),
+  //       borderRadius: BorderRadius.circular(10),
+  //     ),
+  //     child: Row(
+  //       children: [
+  //         const Icon(Icons.info_outline, color: Colors.amber, size: 16),
+  //         const SizedBox(width: 6),
+  //         Expanded(
+  //           child: Text(
+  //             'khatmah_independent_note'.tr(),
+  //             style: TextStyle(fontSize: 11, color: subColor),
+  //           ),
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
 
 
 

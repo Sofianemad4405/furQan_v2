@@ -455,7 +455,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                                       : subColor,
                                   fontWeight: _reminderTime != null
                                       ? FontWeight.bold
-                                      : FontWeight.normal,
+                                       : FontWeight.normal,
                                 ),
                               ),
                             ],

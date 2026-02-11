@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'dart:ui' as ui;
 import 'package:furqan/features/hadith/data/models/hadith_model.dart';
@@ -266,7 +267,7 @@ class _HadithSearchCardState extends State<HadithSearchCard> {
               ),
               child: const Center(
                 child: Icon(
-                  Icons.menu_book_rounded,
+                  FlutterIslamicIcons.solidQuran,
                   color: Color(0xFFD97706),
                   size: 18,
                 ),
@@ -390,7 +391,7 @@ class _HadithSearchCardState extends State<HadithSearchCard> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Icon(
-                          Icons.menu_book_rounded,
+                          FlutterIslamicIcons.solidQuran,
                           color: Color(0xFFD97706),
                           size: 14,
                         ),

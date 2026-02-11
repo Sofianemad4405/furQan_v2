@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:furqan/core/entities/prayer_response_entity.dart';
 import 'package:furqan/core/services/location_service.dart';
@@ -20,7 +21,6 @@ import 'package:geolocator/geolocator.dart';
 import 'dart:async';
 
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:furqan/features/mosque_finder/presentation/screens/nearest_mosque_screen.dart';
 import 'package:furqan/features/qibla/presentation/screens/qibla_screen.dart';
 
 class PrayerTimesScreen extends StatefulWidget {
@@ -35,7 +35,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   late AnimationController _animationController;
   bool _isLoading = false;
   bool _hasLocationPermission = true; // Track permission state
-  String? _error;
+  // String? _error; // Comment out - only used in commented _buildErrorCard method
   PrayerResponseEntity? _prayerTimes;
   NextPrayerInfo? _nextPrayer;
   late LocationService locationService;
@@ -263,7 +263,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     try {
       setState(() {
         _isLoading = true;
-        _error = null;
+        // _error = null; // Commented out
       });
 
       // Use provided position, or fall back to userPosition state
@@ -283,14 +283,14 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
           'prayer_fajr'.tr(),
           response.timings.fajr,
           'prayer_dawn_prayer'.tr(),
-          Icons.wb_twilight,
+          FlutterIslamicIcons.solidCrescentMoon,
         ),
         PrayerListItem(
           'prayer_sunrise',
           'prayer_sunrise'.tr(),
           response.timings.sunrise,
           'prayer_sunrise_no_prayer'.tr(),
-          Icons.wb_sunny,
+          FlutterIslamicIcons.ramadan,
         ),
         // Show Jumu'ah on Fridays, Dhuhr on other days
         PrayerListItem(
@@ -304,28 +304,35 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
           DateTime.now().weekday == DateTime.friday
               ? 'prayer_friday_prayer'.tr()
               : 'prayer_midday_prayer'.tr(),
-          Icons.wb_sunny,
+          FlutterIslamicIcons.solidMosque,
         ),
         PrayerListItem(
           'prayer_asr',
           'prayer_asr'.tr(),
           response.timings.asr,
           'prayer_afternoon_prayer'.tr(),
-          Icons.wb_sunny,
+          FlutterIslamicIcons.prayer,
         ),
         PrayerListItem(
           'prayer_maghrib',
           'prayer_maghrib'.tr(),
           response.timings.maghrib,
           'prayer_sunset_prayer'.tr(),
-          Icons.wb_twilight,
+          FlutterIslamicIcons.crescentMoon,
         ),
         PrayerListItem(
           'prayer_isha',
           'prayer_isha'.tr(),
           response.timings.isha,
           'prayer_night_prayer'.tr(),
-          Icons.nightlight,
+          FlutterIslamicIcons.solidCrescentMoon,
+        ),
+        PrayerListItem(
+          'prayer_last_third',
+          'prayer_last_third'.tr(),
+          _calculateLastThird(response.timings.maghrib, response.timings.fajr),
+          'prayer_last_third_benefit'.tr(),
+          FlutterIslamicIcons.lantern,
         ),
       ];
 
@@ -349,7 +356,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
 
       setState(() {
         _isLoading = false;
-        _error = e.toString();
+        // _error = e.toString(); // Commented out
       });
     }
   }
@@ -562,7 +569,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
-                        Icons.location_off_rounded,
+                        FlutterIslamicIcons.locationMosque,
                         size: responsive.iconSize(40),
                         color: const Color(0xFFD97706),
                       ),
@@ -598,7 +605,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       child: ElevatedButton.icon(
                         onPressed: _requestLocationPermission,
                         icon: Icon(
-                          Icons.location_on_rounded,
+                          FlutterIslamicIcons.solidMosque,
                           size: responsive.iconSize(20),
                         ),
                         label: Text(
@@ -666,7 +673,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
-                      Icons.wifi_off_rounded,
+                      FlutterIslamicIcons.solidMosque,
                       size: responsive.iconSize(64),
                       color: Colors.redAccent,
                     ),
@@ -698,7 +705,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       _loadPrayerTimes();
                     },
                     icon: Icon(
-                      Icons.refresh_rounded,
+                      FlutterIslamicIcons.solidQuran,
                       size: responsive.iconSize(20),
                     ),
                     label: Text(
@@ -740,10 +747,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                   child: Center(
                     child: SingleChildScrollView(
                       padding: EdgeInsets.all(responsive.sp(24)),
-                      child: _buildLocationUnavailableCard(
-                        isDark,
-                        responsive,
-                      ),
+                      child: _buildLocationUnavailableCard(isDark, responsive),
                     ),
                   ),
                 ),
@@ -782,7 +786,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                             const SizedBox(height: 10),
                             _buildQiblaButton(isDark, responsive),
                             const SizedBox(height: 10),
-                            _buildMosqueFinderButton(isDark, responsive),
+                            //  _buildMosqueFinderButton(isDark, responsive),
                           ],
                           const SizedBox(height: 12),
                           if (_nextPrayer != null)
@@ -837,15 +841,11 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                         VGap(responsive.sp(12)),
                         _buildQiblaButton(isDark, responsive),
                         VGap(responsive.sp(12)),
-                        _buildMosqueFinderButton(isDark, responsive),
+                        // _buildMosqueFinderButton(isDark, responsive),
                         VGap(responsive.sp(16)),
                       ],
                       if (_nextPrayer != null) ...[
                         _buildNextPrayerCard(isDark, responsive),
-                        VGap(responsive.sp(16)),
-                      ],
-                      if (_error != null) ...[
-                        _buildErrorCard(isDark, responsive),
                         VGap(responsive.sp(16)),
                       ],
                       if (_isLoading && _prayerTimes == null) ...[
@@ -949,7 +949,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               turns: _isLoading ? 1 : 0,
               duration: const Duration(seconds: 1),
               child: Icon(
-                Icons.refresh,
+                FlutterIslamicIcons.solidQuran,
                 size: isLandscape ? 22 : responsive.iconSize(24),
                 color: isDark
                     ? const Color(0xFF6EE7B7)
@@ -1022,7 +1022,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       ),
                     ),
                     child: Icon(
-                      Icons.location_on_rounded,
+                      FlutterIslamicIcons.solidMosque,
                       color: Colors.white,
                       // Smaller icon in landscape
                       size: isLandscape ? 18 : responsive.iconSize(24),
@@ -1048,7 +1048,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                         Row(
                           children: [
                             Icon(
-                              Icons.access_time_rounded,
+                              FlutterIslamicIcons.ramadan,
                               size: isLandscape ? 12 : responsive.iconSize(14),
                               color: isDark
                                   ? const Color(0xFF6EE7B7)
@@ -1110,7 +1110,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
-                      Icons.check_circle_rounded,
+                      FlutterIslamicIcons.solidMosque,
                       color: const Color(0xFF10B981),
                       size: isLandscape ? 16 : responsive.iconSize(20),
                     ),
@@ -1128,7 +1128,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
-                      Icons.location_off_rounded,
+                      FlutterIslamicIcons.locationMosque,
                       color: const Color(0xFFF59E0B),
                       size: isLandscape ? 18 : responsive.iconSize(24),
                     ),
@@ -1166,10 +1166,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   }
 
   /// Build big informative card when location is unavailable
-  Widget _buildLocationUnavailableCard(
-    bool isDark,
-    Responsive responsive,
-  ) {
+  Widget _buildLocationUnavailableCard(bool isDark, Responsive responsive) {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(responsive.sp(32)),
@@ -1182,10 +1179,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                   const Color(0xFF92400E).withValues(alpha: 0.2),
                   const Color(0xFFF59E0B).withValues(alpha: 0.1),
                 ]
-              : [
-                  const Color(0xFFFEF3C7),
-                  const Color(0xFFFDE68A),
-                ],
+              : [const Color(0xFFFEF3C7), const Color(0xFFFDE68A)],
         ),
         borderRadius: BorderRadius.circular(responsive.radius(24)),
         border: Border.all(
@@ -1211,7 +1205,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               shape: BoxShape.circle,
             ),
             child: Icon(
-              Icons.location_off_rounded,
+              FlutterIslamicIcons.locationMosque,
               size: responsive.iconSize(64),
               color: const Color(0xFFF59E0B),
             ),
@@ -1250,7 +1244,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                     _loadPrayerTimes();
                   },
                   icon: Icon(
-                    Icons.refresh_rounded,
+                    FlutterIslamicIcons.solidQuran,
                     size: responsive.iconSize(20),
                   ),
                   label: Text(
@@ -1263,9 +1257,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFFF59E0B),
                     foregroundColor: Colors.white,
-                    padding: EdgeInsets.symmetric(
-                      vertical: responsive.sp(16),
-                    ),
+                    padding: EdgeInsets.symmetric(vertical: responsive.sp(16)),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(
                         responsive.radius(16),
@@ -1290,7 +1282,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
             child: Row(
               children: [
                 Icon(
-                  Icons.info_outline_rounded,
+                  FlutterIslamicIcons.solidMosque,
                   size: responsive.iconSize(20),
                   color: const Color(0xFFF59E0B),
                 ),
@@ -1353,7 +1345,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                 borderRadius: BorderRadius.circular(responsive.radius(12)),
               ),
               child: Icon(
-                Icons.explore_rounded,
+                FlutterIslamicIcons.solidQibla,
                 color: Colors.white,
                 size: isLandscape ? 22 : responsive.iconSize(26),
               ),
@@ -1385,7 +1377,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               ),
             ),
             Icon(
-              Icons.arrow_forward_ios_rounded,
+              FlutterIslamicIcons.solidCrescentMoon,
               color: Colors.white.withValues(alpha: 0.8),
               size: isLandscape ? 16 : responsive.iconSize(18),
             ),
@@ -1396,7 +1388,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   }
 
   Widget _buildNextPrayerCard(bool isDark, Responsive responsive) {
+    // Add null check to prevent platform exception
+    if (_nextPrayer == null) {
+      return const SizedBox.shrink();
+    }
+
     final isLandscape = responsive.isLandscape;
+    final nextPrayer = _nextPrayer!; // Safe to use after null check
 
     return SlideTransition(
       position: Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero)
@@ -1478,7 +1476,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                 top: 20,
                 left: 20,
                 child: Icon(
-                  Icons.star,
+                  FlutterIslamicIcons.solidCrescentMoon,
                   color: const Color(0xFFD4AF37).withValues(alpha: 0.6),
                   size: isLandscape ? 12 : responsive.iconSize(16),
                 ),
@@ -1551,7 +1549,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
 
                       // Prayer name
                       Text(
-                        _nextPrayer!.name,
+                        nextPrayer.name,
                         style: TextStyle(
                           color: Colors.white,
                           // Drastically reduced font size for landscape
@@ -1572,7 +1570,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                               fit: BoxFit.scaleDown,
                               child: Text(
                                 _formatTime12Hour(
-                                  _nextPrayer!.time,
+                                  nextPrayer.time,
                                   localize: true,
                                 ),
                                 style: TextStyle(
@@ -1628,14 +1626,14 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              Icons.timer_outlined,
+                              FlutterIslamicIcons.ramadan,
                               color: const Color(0xFFD4AF37),
                               size: isLandscape ? 12 : responsive.iconSize(16),
                             ),
                             SizedBox(width: responsive.sp(6)),
                             Flexible(
                               child: Text(
-                                '${'prayer_in'.tr()} ${_nextPrayer!.remaining}',
+                                '${'prayer_in'.tr()} ${nextPrayer.remaining}',
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontSize: isLandscape
@@ -1671,7 +1669,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                           child: Row(
                             children: [
                               Icon(
-                                Icons.format_quote_rounded,
+                                FlutterIslamicIcons.solidQuran,
                                 color: const Color(
                                   0xFFD4AF37,
                                 ).withValues(alpha: 0.8),
@@ -1682,11 +1680,11 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                                 child: Text(
                                   // Show Friday hadith if it's Friday and next prayer is Dhuhr/Jumuah
                                   (DateTime.now().weekday == DateTime.friday &&
-                                          (_nextPrayer!.key == 'prayer_dhuhr' ||
-                                              _nextPrayer!.key ==
+                                          (nextPrayer.key == 'prayer_dhuhr' ||
+                                              nextPrayer.key ==
                                                   'prayer_jumuah'))
                                       ? 'prayer_friday_hadith'.tr()
-                                      : '${_nextPrayer!.key}_hadith'.tr(),
+                                      : '${nextPrayer.key}_hadith'.tr(),
                                   style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.9),
                                     fontSize: responsive.fontSize(12),
@@ -1713,45 +1711,51 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     );
   }
 
-  Widget _buildErrorCard(bool isDark, Responsive responsive) {
-    return Container(
-      padding: EdgeInsets.all(responsive.sp(16)),
-      decoration: BoxDecoration(
-        color: isDark
-            ? const Color(0xFF7F1D1D).withAlpha(51)
-            : const Color(0xFFFEF2F2),
-        borderRadius: BorderRadius.circular(responsive.radius(16)),
-        border: Border.all(
-          color: isDark ? const Color(0xFF991B1B) : const Color(0xFFFECACA),
-        ),
-      ),
-      child: Column(
-        children: [
-          Text(
-            _error!,
-            style: TextStyle(
-              color: isDark ? const Color(0xFFFCA5A5) : const Color(0xFFB91C1C),
-              fontSize: responsive.fontSize(14),
-            ),
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(height: responsive.sp(12)),
-          ElevatedButton(
-            onPressed: _loadPrayerTimes,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: isDark
-                  ? const Color(0xFF991B1B)
-                  : Colors.red.shade100,
-              foregroundColor: isDark
-                  ? const Color(0xFFFCA5A5)
-                  : const Color(0xFFB91C1C),
-            ),
-            child: Text('common.retry'.tr()),
-          ),
-        ],
-      ),
-    );
-  }
+  // Commented out unused method - keeping for future use
+  // Widget _buildErrorCard(bool isDark, Responsive responsive) {
+  //   // Add null check to prevent platform exception
+  //   if (_error == null) {
+  //     return const SizedBox.shrink();
+  //   }
+
+  //   return Container(
+  //     padding: EdgeInsets.all(responsive.sp(16)),
+  //     decoration: BoxDecoration(
+  //       color: isDark
+  //           ? const Color(0xFF7F1D1D).withAlpha(51)
+  //           : const Color(0xFFFEF2F2),
+  //       borderRadius: BorderRadius.circular(responsive.radius(16)),
+  //       border: Border.all(
+  //         color: isDark ? const Color(0xFF991B1B) : const Color(0xFFFECACA),
+  //       ),
+  //     ),
+  //     child: Column(
+  //       children: [
+  //         Text(
+  //           _error!,
+  //           style: TextStyle(
+  //             color: isDark ? const Color(0xFFFCA5A5) : const Color(0xFFB91C1C),
+  //             fontSize: responsive.fontSize(14),
+  //           ),
+  //           textAlign: TextAlign.center,
+  //         ),
+  //         SizedBox(height: responsive.sp(12)),
+  //         ElevatedButton(
+  //           onPressed: _loadPrayerTimes,
+  //           style: ElevatedButton.styleFrom(
+  //             backgroundColor: isDark
+  //                 ? const Color(0xFF991B1B)
+  //                 : Colors.red.shade100,
+  //             foregroundColor: isDark
+  //                 ? const Color(0xFFFCA5A5)
+  //                 : const Color(0xFFB91C1C),
+  //           ),
+  //           child: Text('common.retry'.tr()),
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
 
   Widget _buildLoadingCard(bool isDark, Responsive responsive) {
     return Container(
@@ -1937,7 +1941,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       ),
                     ),
                     child: Icon(
-                      Icons.check,
+                      FlutterIslamicIcons.solidMosque,
                       color: Colors.white,
                       size: isLandscape ? 8 : responsive.iconSize(10),
                     ),
@@ -2083,14 +2087,14 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                   children: [
                     if (isNext) ...[
                       Icon(
-                        Icons.timer_outlined,
+                        FlutterIslamicIcons.ramadan,
                         color: Colors.white,
                         size: isLandscape ? 10 : responsive.iconSize(12),
                       ),
                       SizedBox(width: responsive.sp(4)),
                     ] else if (isPassed) ...[
                       Icon(
-                        Icons.check_circle_outline,
+                        FlutterIslamicIcons.solidMosque,
                         color: isDark
                             ? Colors.grey.shade500
                             : Colors.grey.shade600,
@@ -2267,7 +2271,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       Row(
                         children: [
                           Icon(
-                            Icons.format_quote_rounded,
+                            FlutterIslamicIcons.solidQuran,
                             color: goldAccent,
                             size: isDialogLandscape ? 16 : 20,
                           ),
@@ -2407,7 +2411,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
-                  Icons.mosque_rounded,
+                  FlutterIslamicIcons.solidMosque,
                   size: isLandscape ? 20 : responsive.iconSize(28),
                   color: isDark
                       ? goldAccent
@@ -2472,90 +2476,138 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     return '$hour12:$minute $period';
   }
 
-  Widget _buildMosqueFinderButton(bool isDark, Responsive responsive) {
-    final isLandscape = responsive.isLandscape;
-    final isArabic = context.locale.languageCode == 'ar';
-    return Container(
-      margin: EdgeInsets.zero,
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B) : Colors.white,
-        borderRadius: BorderRadius.circular(
-          responsive.radius(isLandscape ? 12 : 16),
-        ),
-        border: Border.all(
-          color: isDark ? Colors.white10 : Colors.grey.withValues(alpha: 0.1),
-        ),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(
-            responsive.radius(isLandscape ? 12 : 16),
-          ),
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const NearestMosqueScreen(),
-              ),
-            );
-          },
-          child: Padding(
-            padding: EdgeInsets.all(isLandscape ? 12 : responsive.sp(16)),
-            child: Row(
-              children: [
-                Container(
-                  padding: EdgeInsets.all(isLandscape ? 8 : responsive.sp(10)),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF10B981).withValues(alpha: 0.1),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.mosque_rounded,
-                    color: const Color(0xFF10B981),
-                    size: isLandscape ? 20 : responsive.iconSize(24),
-                  ),
-                ),
-                SizedBox(width: isLandscape ? 12 : responsive.sp(16)),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'mosque_finder_title'.tr(),
-                        style: TextStyle(
-                          fontSize: isLandscape ? 14 : responsive.fontSize(16),
-                          fontWeight: FontWeight.bold,
-                          color: isDark ? Colors.white : Colors.black87,
-                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                        ),
-                      ),
-                      if (!isLandscape) SizedBox(height: responsive.sp(4)),
-                      if (!isLandscape)
-                        Text(
-                          'find_nearest_mosque'.tr(),
-                          style: TextStyle(
-                            fontSize: responsive.fontSize(12),
-                            color: isDark ? Colors.white60 : Colors.black54,
-                            fontFamily: isArabic
-                                ? 'IBM Plex Sans Arabic'
-                                : null,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                Icon(
-                  Icons.arrow_forward_ios_rounded,
-                  color: isDark ? Colors.white30 : Colors.black26,
-                  size: isLandscape ? 14 : responsive.iconSize(16),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+  // Commented out unused method - keeping for future use
+  // Widget _buildMosqueFinderButton(bool isDark, Responsive responsive) {
+  //   final isLandscape = responsive.isLandscape;
+  //   final isArabic = context.locale.languageCode == 'ar';
+  //   return Container(
+  //     margin: EdgeInsets.zero,
+  //     decoration: BoxDecoration(
+  //       color: isDark ? const Color(0xFF1E293B) : Colors.white,
+  //       borderRadius: BorderRadius.circular(
+  //         responsive.radius(isLandscape ? 12 : 16),
+  //       ),
+  //       border: Border.all(
+  //         color: isDark ? Colors.white10 : Colors.grey.withValues(alpha: 0.1),
+  //       ),
+  //     ),
+  //     child: Material(
+  //       color: Colors.transparent,
+  //       child: InkWell(
+  //         borderRadius: BorderRadius.circular(
+  //           responsive.radius(isLandscape ? 12 : 16),
+  //         ),
+  //         onTap: () {
+  //           Navigator.push(
+  //             context,
+  //             MaterialPageRoute(
+  //               builder: (context) => const NearestMosqueScreen(),
+  //             ),
+  //           );
+  //         },
+  //         child: Padding(
+  //           padding: EdgeInsets.all(isLandscape ? 12 : responsive.sp(16)),
+  //           child: Row(
+  //             children: [
+  //               Container(
+  //                 padding: EdgeInsets.all(isLandscape ? 8 : responsive.sp(10)),
+  //                 decoration: BoxDecoration(
+  //                   color: const Color(0xFF10B981).withValues(alpha: 0.1),
+  //                   shape: BoxShape.circle,
+  //                 ),
+  //                 child: Icon(
+  //                   FlutterIslamicIcons.solidMosque,
+  //                   color: const Color(0xFF10B981),
+  //                   size: isLandscape ? 20 : responsive.iconSize(24),
+  //                 ),
+  //             ),
+  //             SizedBox(width: isLandscape ? 12 : responsive.sp(16)),
+  //             Expanded(
+  //               child: Column(
+  //                 crossAxisAlignment: CrossAxisAlignment.start,
+  //                 children: [
+  //                   Text(
+  //                     'mosque_finder_title'.tr(),
+  //                     style: TextStyle(
+  //                       fontSize: isLandscape ? 14 : responsive.fontSize(16),
+  //                       fontWeight: FontWeight.bold,
+  //                       color: isDark ? Colors.white : Colors.black87,
+  //                       fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+  //                     ),
+  //                   ),
+  //                   if (!isLandscape) SizedBox(height: responsive.sp(4)),
+  //                   if (!isLandscape)
+  //                     Text(
+  //                       'find_nearest_mosque'.tr(),
+  //                       style: TextStyle(
+  //                         fontSize: responsive.fontSize(12),
+  //                         color: isDark ? Colors.white60 : Colors.black54,
+  //                         fontFamily: isArabic
+  //                             ? 'IBM Plex Sans Arabic'
+  //                             : null,
+  //                       ),
+  //                     ),
+  //                 ],
+  //               ),
+  //             ),
+  //             Icon(
+  //               FlutterIslamicIcons.solidCrescentMoon,
+  //               color: isDark ? Colors.white30 : Colors.black26,
+  //               size: isLandscape ? 14 : responsive.iconSize(16),
+  //             ),
+  //           ],
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
+
+  String _calculateLastThird(String maghribTime, String fajrTime) {
+    try {
+      final now = DateTime.now();
+
+      final maghribParts = maghribTime.split(':');
+      final maghrib = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        int.parse(maghribParts[0]),
+        int.parse(maghribParts[1]),
+      );
+
+      final fajrParts = fajrTime.split(':');
+      var fajr = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        int.parse(fajrParts[0]),
+        int.parse(fajrParts[1]),
+      );
+
+      // If fajr is before maghrib, it means fajr is tomorrow relative to today
+      // e.g. Maghrib 18:00, Fajr 05:00
+      // But if we parsed today's date, 05:00 < 18:00.
+      if (fajr.isBefore(maghrib)) {
+        fajr = fajr.add(const Duration(days: 1));
+      } else {
+        // Even if it's after (unlikely for Fajr vs Maghrib of same day unless looking backwards),
+        // The "Night" starts at Maghrib and ends at following Fajr.
+        // So Fajr is always +1 day relative to Maghrib date if Maghrib is in evening.
+        fajr = fajr.add(const Duration(days: 1));
+      }
+
+      final nightDuration = fajr.difference(maghrib);
+      final thirdDuration = Duration(seconds: nightDuration.inSeconds ~/ 3);
+
+      final lastThirdStart = fajr.subtract(thirdDuration);
+
+      final hour = lastThirdStart.hour.toString().padLeft(2, '0');
+      final minute = lastThirdStart.minute.toString().padLeft(2, '0');
+
+      return "$hour:$minute";
+    } catch (e) {
+      return "00:00";
+    }
   }
 }
 

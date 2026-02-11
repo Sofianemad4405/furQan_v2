@@ -1,5 +1,6 @@
 import 'package:furqan/features/azkar&duaas/data/models/zikr_item_model.dart';
 import 'package:furqan/features/azkar&duaas/domain/entities/azkar_category_entity.dart';
+import 'package:furqan/features/azkar&duaas/domain/entities/zikr_item_entity.dart';
 
 /// Model representing an Azkar category from JSON
 class AzkarCategoryModel extends AzkarCategoryEntity {
@@ -9,19 +10,24 @@ class AzkarCategoryModel extends AzkarCategoryEntity {
     required super.audioUrl,
     required super.textUrl,
     super.azkar,
+    super.itemCount,
   });
 
   factory AzkarCategoryModel.fromJson(Map<String, dynamic> json) {
+    final azkarList = json['AZKAR'] != null
+        ? (json['AZKAR'] as List)
+              .map((i) => ZikrItemModel.fromJson(i as Map<String, dynamic>))
+              .toList()
+              .cast<ZikrItemEntity>()
+        : null;
+
     return AzkarCategoryModel(
       id: json['ID'] as int,
       title: json['TITLE'] as String,
       audioUrl: json['AUDIO_URL'] as String,
       textUrl: json['TEXT'] as String,
-      azkar: json['AZKAR'] != null
-          ? (json['AZKAR'] as List)
-                .map((i) => ZikrItemModel.fromJson(i as Map<String, dynamic>))
-                .toList()
-          : null,
+      azkar: azkarList,
+      itemCount: azkarList?.length ?? 0,
     );
   }
 
@@ -54,6 +60,7 @@ class AzkarCategoryModel extends AzkarCategoryEntity {
       audioUrl: audioUrl,
       textUrl: textUrl,
       azkar: azkar,
+      itemCount: itemCount,
     );
   }
 }

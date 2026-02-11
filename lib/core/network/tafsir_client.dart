@@ -8,7 +8,7 @@ part 'tafsir_client.g.dart';
 
 @RestApi(baseUrl: 'http://api.quran-tafseer.com')
 abstract class TafsirClient {
-  factory TafsirClient(Dio dio, {ParseErrorLogger? errorLogger}) =
+  factory TafsirClient(Dio dio, {String? baseUrl, ParseErrorLogger? errorLogger}) =
       _TafsirClient;
 
   ///https://quranapi.pages.dev/api/tafseer/{tafseer_id}/{sura_number}/{ayah_number}

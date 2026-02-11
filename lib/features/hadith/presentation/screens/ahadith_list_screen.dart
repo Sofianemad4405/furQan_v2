@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/features/hadith/data/models/book_model.dart';
 import 'package:furqan/features/hadith/data/models/chapter_model.dart';
@@ -138,7 +139,7 @@ class _AhadithListScreenState extends State<AhadithListScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
-            Icons.menu_book_rounded,
+            FlutterIslamicIcons.solidQuran,
             size: 64,
             color: AhadithTheme.textSec.withValues(alpha: 0.5),
           ),

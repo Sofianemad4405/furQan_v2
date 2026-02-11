@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 
 /// Theme constants for the Azkar & Duaas feature
 class AzkarTheme {
@@ -22,13 +23,13 @@ class AzkarTheme {
   static final List<_CategoryData> _categoryData = [
     _CategoryData(
       keywords: ['morning', 'صباح', 'الصباح'],
-      icon: Icons.wb_sunny_rounded,
+      icon: FlutterIslamicIcons.solidPrayer,
       emoji: '🌅',
       gradient: [Colors.orange.shade400, Colors.amber.shade700],
     ),
     _CategoryData(
       keywords: ['evening', 'مساء', 'المساء'],
-      icon: Icons.nightlight_round,
+      icon: FlutterIslamicIcons.solidCrescentMoon,
       emoji: '🌙',
       gradient: [Colors.indigo.shade500, Colors.purple.shade700],
     ),
@@ -40,13 +41,13 @@ class AzkarTheme {
     ),
     _CategoryData(
       keywords: ['wake', 'waking', 'استيقاظ', 'الاستيقاظ'],
-      icon: Icons.alarm_rounded,
+      icon: FlutterIslamicIcons.solidTasbih,
       emoji: '⏰',
       gradient: [Colors.teal.shade400, Colors.cyan.shade600],
     ),
     _CategoryData(
       keywords: ['prayer', 'salah', 'صلاة', 'الصلاة', 'sujood', 'ruku'],
-      icon: Icons.mosque_rounded,
+      icon: FlutterIslamicIcons.solidPrayer,
       emoji: '🕌',
       gradient: [Colors.green.shade400, Colors.teal.shade600],
     ),
@@ -58,7 +59,7 @@ class AzkarTheme {
     ),
     _CategoryData(
       keywords: ['ablution', 'wudu', 'وضوء', 'الوضوء'],
-      icon: Icons.water_drop_rounded,
+      icon: FlutterIslamicIcons.solidWudhu,
       emoji: '💧',
       gradient: [Colors.lightBlue.shade400, Colors.blue.shade600],
     ),
@@ -70,13 +71,13 @@ class AzkarTheme {
     ),
     _CategoryData(
       keywords: ['mosque', 'masjid', 'مسجد', 'المسجد'],
-      icon: Icons.mosque_rounded,
+      icon: FlutterIslamicIcons.solidMosque,
       emoji: '🕌',
       gradient: [Colors.green.shade500, Colors.teal.shade700],
     ),
     _CategoryData(
       keywords: ['athan', 'adhan', 'call', 'أذان', 'الأذان'],
-      icon: Icons.campaign_rounded,
+      icon: Icons.campaign_rounded, // No specific icon for this yet
       emoji: '📢',
       gradient: [Colors.purple.shade400, Colors.indigo.shade600],
     ),
@@ -107,7 +108,7 @@ class AzkarTheme {
     ),
     _CategoryData(
       keywords: ['fasting', 'fast', 'iftar', 'صيام', 'الصيام', 'إفطار'],
-      icon: Icons.nights_stay_rounded,
+      icon: FlutterIslamicIcons.solidLantern,
       emoji: '🌙',
       gradient: [Colors.purple.shade500, Colors.deepPurple.shade700],
     ),
@@ -125,7 +126,7 @@ class AzkarTheme {
     ),
     _CategoryData(
       keywords: ['worry', 'grief', 'anxiety', 'anguish', 'هم', 'غم', 'حزن'],
-      icon: Icons.self_improvement_rounded,
+      icon: FlutterIslamicIcons.solidTasbihHand,
       emoji: '💪',
       gradient: [Colors.teal.shade500, Colors.green.shade700],
     ),
@@ -137,7 +138,7 @@ class AzkarTheme {
     ),
     _CategoryData(
       keywords: ['dead', 'death', 'funeral', 'grave', 'موت', 'جنازة', 'قبر'],
-      icon: Icons.volunteer_activism_rounded,
+      icon: FlutterIslamicIcons.crescentMoon,
       emoji: '🤲',
       gradient: [Colors.grey.shade500, Colors.blueGrey.shade700],
     ),
@@ -155,13 +156,13 @@ class AzkarTheme {
     ),
     _CategoryData(
       keywords: ['hajj', 'umrah', 'pilgrimage', 'حج', 'عمرة'],
-      icon: Icons.location_on_rounded,
+      icon: FlutterIslamicIcons.solidKaaba,
       emoji: '🕋',
       gradient: [Colors.amber.shade600, Colors.brown.shade700],
     ),
     _CategoryData(
       keywords: ['qunut', 'witr', 'قنوت', 'وتر'],
-      icon: Icons.dark_mode_rounded,
+      icon: FlutterIslamicIcons.solidTasbih2,
       emoji: '🌙',
       gradient: [Colors.deepPurple.shade400, Colors.indigo.shade700],
     ),

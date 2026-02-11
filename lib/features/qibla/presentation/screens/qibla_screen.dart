@@ -5,6 +5,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_compass/flutter_compass.dart';
+import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/services/location_service.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
@@ -40,6 +41,11 @@ class _QiblaScreenState extends State<QiblaScreen>
   @override
   void initState() {
     super.initState();
+    // Lock to portrait mode
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1500),
@@ -56,6 +62,13 @@ class _QiblaScreenState extends State<QiblaScreen>
   void dispose() {
     _compassSubscription?.cancel();
     _pulseController.dispose();
+    // Restore all orientations when leaving
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     super.dispose();
   }
 
@@ -610,7 +623,7 @@ class _QiblaScreenState extends State<QiblaScreen>
               ],
             ),
             child: Icon(
-              Icons.mosque_rounded,
+              FlutterIslamicIcons.solidMosque,
               color: Colors.white,
               size: responsive.isLandscape ? 14 : responsive.iconSize(20),
             ),

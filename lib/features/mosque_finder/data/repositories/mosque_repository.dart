@@ -70,6 +70,11 @@ class MosqueRepository {
     // Sort by distance (nearest first)
     mosques.sort((a, b) => a.distance.compareTo(b.distance));
 
+    // Return only the 20 nearest mosques
+    if (mosques.length > 20) {
+      return mosques.sublist(0, 20);
+    }
+
     return mosques;
   }
 }

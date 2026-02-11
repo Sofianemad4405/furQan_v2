@@ -89,7 +89,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'كتب الحديث',
+                  'ahadith_books_title'.tr(),
                   style: AhadithTheme.mainFont.copyWith(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,

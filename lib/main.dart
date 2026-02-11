@@ -22,6 +22,7 @@ import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:furqan/features/reading/domain/entities/surah_base_entity.dart';
 import 'package:furqan/features/reading/data/data_source/local/quran_db_data_source.dart';
 import 'package:furqan/features/khatmah/presentation/cubit/khatmah_cubit.dart';
+import 'package:furqan/features/home_widget/services/home_widget_service.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 Future<void> main() async {
@@ -81,6 +82,20 @@ Future<void> main() async {
     prayerNotificationService.start();
   } catch (e) {
     log('❌ Prayer Notification Service initialization failed: $e');
+  }
+
+  // Initialize Home Screen Widget (prayer times)
+  try {
+    await HomeWidgetService.initialize();
+    // Fire-and-forget first render
+    HomeWidgetService.updateHomeScreenWidget().then((_) {
+      log('✅ Home screen prayer widget rendered');
+    }).catchError((e) {
+      log('❌ Home screen widget render failed: $e');
+      return null;
+    });
+  } catch (e) {
+    log('❌ Home Widget Service initialization failed: $e');
   }
 
   // Initialize audio cubit (Singleton) - NON-BLOCKING to prevent ANR

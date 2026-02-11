@@ -1,7 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:furqan/features/mosque_finder/domain/entities/mosque.dart';
 import 'package:furqan/features/mosque_finder/presentation/cubit/mosque_cubit.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -61,25 +63,74 @@ class NearestMosqueScreen extends StatelessWidget {
                     ),
                   );
                 } else if (state is MosqueError) {
+                  final isDark = Theme.of(context).brightness == Brightness.dark;
                   return Center(
                     child: Padding(
-                      padding: const EdgeInsets.all(16.0),
+                      padding: const EdgeInsets.all(24.0),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(
-                            Icons.error_outline,
-                            color: Colors.red,
-                            size: 48,
+                          Container(
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? Colors.red.withValues(alpha: 0.1)
+                                  : Colors.red.withValues(alpha: 0.05),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              state.isPermissionError
+                                  ? Icons.location_off_rounded
+                                  : Icons.error_outline_rounded,
+                              color: isDark ? Colors.red[300] : Colors.red[400],
+                              size: 56,
+                            ),
                           ),
-                          const SizedBox(height: 16),
-                          Text(state.message.tr(), textAlign: TextAlign.center),
-                          const SizedBox(height: 16),
-                          ElevatedButton(
+                          const SizedBox(height: 20),
+                          Text(
+                            state.message.tr(),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                              fontFamily: 'IBM Plex Sans Arabic',
+                              color: isDark ? Colors.white70 : Colors.black87,
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          if (state.isPermissionError)
+                            ElevatedButton.icon(
+                              onPressed: () => Geolocator.openAppSettings(),
+                              icon: const Icon(Icons.settings_rounded),
+                              label: Text('mosque_open_settings'.tr()),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.teal,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 24,
+                                  vertical: 12,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            ),
+                          const SizedBox(height: 12),
+                          OutlinedButton.icon(
                             onPressed: () {
                               context.read<MosqueCubit>().findMosques();
                             },
-                            child: Text('retry'.tr()),
+                            icon: const Icon(Icons.refresh_rounded),
+                            label: Text('retry'.tr()),
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 24,
+                                vertical: 12,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -92,12 +143,20 @@ class NearestMosqueScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           const Icon(
-                            Icons.mosque_outlined,
+                            FlutterIslamicIcons.solidMosque,
                             size: 48,
                             color: Colors.grey,
                           ),
                           const SizedBox(height: 16),
-                          Text('no_mosques_found'.tr()),
+                          Text(
+                            'no_mosques_found'.tr(),
+                            style: TextStyle(
+                              fontFamily: 'IBM Plex Sans Arabic',
+                              color: Theme.of(context).brightness == Brightness.dark
+                                  ? Colors.white70
+                                  : Colors.black54,
+                            ),
+                          ),
                           const SizedBox(height: 16),
                           ElevatedButton(
                             onPressed: () {
@@ -153,7 +212,7 @@ class _MosqueItem extends StatelessWidget {
       child: ListTile(
         leading: const CircleAvatar(
           backgroundColor: Colors.teal,
-          child: Icon(Icons.mosque, color: Colors.white),
+          child: Icon(FlutterIslamicIcons.solidMosque, color: Colors.white),
         ),
         title: Text(
           mosque.name,

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:furqan/core/services/location_permission_handler.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/features/prayer_times/presentation/cubit/prayer_times_cubit.dart';
@@ -171,7 +172,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
               child: Icon(
                 !_hasLocationPermission
                     ? Icons.location_off_rounded
-                    : Icons.mosque_rounded,
+                    : FlutterIslamicIcons.solidMosque,
                 size: scaledSp(18),
                 color: !_hasLocationPermission
                     ? const Color(0xFFD97706)

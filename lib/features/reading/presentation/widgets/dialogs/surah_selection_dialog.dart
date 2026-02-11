@@ -62,7 +62,7 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
           maxHeight: isLandscape
               ? screenSize.height *
                     0.85 // More height in landscape
-              : screenSize.height * 0.7,
+              : screenSize.height * 0.6,
           maxWidth: isLandscape ? 1000 : 500, // Wider width in landscape
         ),
         decoration: BoxDecoration(

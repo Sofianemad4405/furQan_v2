@@ -49,7 +49,7 @@ class SectionReaderScreen extends StatelessWidget {
             centerTitle: true,
           ),
           body: ListView.builder(
-            physics: const BouncingScrollPhysics(),
+           // physics: const BouncingScrollPhysics(),
             padding: EdgeInsets.fromLTRB(
               responsive.sp(16),
               responsive.sp(12),
@@ -63,7 +63,7 @@ class SectionReaderScreen extends StatelessWidget {
 
               return _SectionCard(
                 index: index,
-                title: section.title,
+                title: section.getTitle(isArabic),
                 content: content,
                 isDark: isDark,
                 isArabic: isArabic,
@@ -146,8 +146,9 @@ class _SectionCardState extends State<_SectionCard>
     final borderColor = widget.isDark
         ? Colors.white.withValues(alpha: 0.1)
         : Colors.white.withValues(alpha: 0.3);
-    final accentColor =
-        widget.isDark ? EmeraldColors.emerald400 : EmeraldColors.emerald600;
+    final accentColor = widget.isDark
+        ? EmeraldColors.emerald400
+        : EmeraldColors.emerald600;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),

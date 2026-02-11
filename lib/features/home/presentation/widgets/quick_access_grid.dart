@@ -1,15 +1,20 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_cubit.dart';
 import 'package:furqan/features/azkar&duaas/presentation/screens/azkar_navigator.dart';
 import 'package:furqan/features/hadith/presentation/cubit/ahadith_cubit.dart';
 import 'package:furqan/features/hadith/presentation/screens/ahadith_navigator.dart';
+import 'package:furqan/features/islamic_content/data/datasources/islamic_content_data_source.dart';
+import 'package:furqan/features/islamic_content/presentation/cubit/islamic_content_cubit.dart';
+import 'package:furqan/features/islamic_content/presentation/screens/islamic_content_page.dart';
 import 'package:furqan/features/prayer_times/presentation/screens/prayer_times_screen.dart';
 import 'package:furqan/features/tafsir/presentation/cubit/tafsir_cubit.dart';
 import 'package:furqan/features/tafsir/presentation/screens/tafsir_main_page.dart';
+import 'package:furqan/features/zakat/presentation/screens/zakat_screen.dart';
 
 class QuickAccessGrid extends StatelessWidget {
   final bool isDark;
@@ -27,7 +32,7 @@ class QuickAccessGrid extends StatelessWidget {
       _GridItem(
         label: 'home_quick_tafsir'.tr(),
         subtitle: 'home_quick_tafsir_subtitle'.tr(),
-        icon: Icons.menu_book_rounded,
+        icon: FlutterIslamicIcons.solidQuran,
         color: Colors.teal,
         onTap: () {
           Navigator.of(context, rootNavigator: true).push(
@@ -52,7 +57,7 @@ class QuickAccessGrid extends StatelessWidget {
       _GridItem(
         label: 'home_quick_adhkar_and_duaas'.tr(),
         subtitle: 'home_quick_adhkar_and_duaas_subtitle'.tr(),
-        icon: Icons.wb_sunny_rounded,
+        icon: FlutterIslamicIcons.tasbih,
         color: Colors.amber,
         onTap: () {
           Navigator.of(context, rootNavigator: true).push(
@@ -77,7 +82,7 @@ class QuickAccessGrid extends StatelessWidget {
       _GridItem(
         label: 'home_quick_prayer_times'.tr(),
         subtitle: prayerSubtitle,
-        icon: Icons.nightlight_round,
+        icon: FlutterIslamicIcons.prayer,
         color: Colors.indigo,
         onTap: () {
           Navigator.of(context, rootNavigator: true).push(
@@ -99,7 +104,7 @@ class QuickAccessGrid extends StatelessWidget {
       _GridItem(
         label: 'home_quick_ahadith'.tr(),
         subtitle: 'home_quick_ahadith_subtitle'.tr(),
-        icon: Icons.auto_stories_rounded,
+        icon: FlutterIslamicIcons.quran,
         color: const Color(0xFF6366F1),
         onTap: () {
           Navigator.of(context, rootNavigator: true).push(
@@ -117,6 +122,114 @@ class QuickAccessGrid extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+      // ── Seerah ──
+      _GridItem(
+        label: 'home_quick_seerah'.tr(),
+        subtitle: 'home_quick_seerah_subtitle'.tr(),
+        icon: FlutterIslamicIcons.solidMosque,
+        color: const Color(0xFF8B5CF6),
+        onTap: () {
+          Navigator.of(context, rootNavigator: true).push(
+            MaterialPageRoute(
+              builder: (context) => BlocProvider(
+                create: (_) =>
+                    IslamicContentCubit(const SeerahDataSource())
+                      ..loadCategories(),
+                child: const IslamicContentPage(
+                  titleAr: 'السيرة النبوية',
+                  titleEn: 'Prophetic Biography',
+                  categoryIcons: [
+                    FlutterIslamicIcons.solidMosque,
+                    FlutterIslamicIcons.solidQuran,
+                    FlutterIslamicIcons.prayer,
+                    FlutterIslamicIcons.solidCrescentMoon,
+                  ],
+                  verseText: 'وَإِنَّكَ لَعَلَىٰ خُلُقٍ عَظِيمٍ',
+                  verseTranslation:
+                      'And indeed, you are of a great moral character',
+                  verseReferenceAr: 'سورة القلم: ٤',
+                  verseReferenceEn: 'Surah Al-Qalam: 4',
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+      // ── Islamic Stories ──
+      _GridItem(
+        label: 'home_quick_stories'.tr(),
+        subtitle: 'home_quick_stories_subtitle'.tr(),
+        icon: FlutterIslamicIcons.solidQuran2,
+        color: const Color(0xFFE67E22),
+        onTap: () {
+          Navigator.of(context, rootNavigator: true).push(
+            MaterialPageRoute(
+              builder: (context) => BlocProvider(
+                create: (_) =>
+                    IslamicContentCubit(const IslamicStoriesDataSource())
+                      ..loadCategories(),
+                child: const IslamicContentPage(
+                  titleAr: 'قصص إسلامية',
+                  titleEn: 'Islamic Stories',
+                  categoryIcons: [
+                    FlutterIslamicIcons.solidQuran,
+                    FlutterIslamicIcons.solidQuran2,
+                    FlutterIslamicIcons.solidMosque,
+                    FlutterIslamicIcons.prayer,
+                    FlutterIslamicIcons.tasbih,
+                    FlutterIslamicIcons.solidCrescentMoon,
+                  ],
+                  verseText: 'نَحْنُ نَقُصُّ عَلَيْكَ أَحْسَنَ الْقَصَصِ',
+                  verseTranslation: 'We relate to you the best of stories',
+                  verseReferenceAr: 'سورة يوسف: ٣',
+                  verseReferenceEn: 'Surah Yusuf: 3',
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+      // ── Zakat Calculator ──
+      _GridItem(
+        label: 'zakat_title'.tr(),
+        subtitle: 'zakat_subtitle'.tr(),
+        icon: Icons.calculate_outlined,
+        color: const Color(0xFF10B981),
+        onTap: () {
+          Navigator.of(
+            context,
+            rootNavigator: true,
+          ).push(MaterialPageRoute(builder: (context) => const ZakatScreen()));
+        },
+      ),
+      // ── General Islamic Content (last item) ──
+      _GridItem(
+        label: 'home_quick_general'.tr(),
+        subtitle: 'home_quick_general_subtitle'.tr(),
+        icon: FlutterIslamicIcons.lantern,
+        color: const Color(0xFF10B981),
+        onTap: () {
+          Navigator.of(context, rootNavigator: true).push(
+            MaterialPageRoute(
+              builder: (context) => BlocProvider(
+                create: (_) =>
+                    IslamicContentCubit(const GeneralIslamicDataSource())
+                      ..loadCategories(),
+                child: const IslamicContentPage(
+                  titleAr: 'محتوى إسلامي',
+                  titleEn: 'Islamic Content',
+                  verseText:
+                      'إِنَّ هَٰذَا الْقُرْآنَ يَهْدِي لِلَّتِي هِيَ أَقْوَمُ',
+                  verseTranslation:
+                      'Indeed, this Quran guides to that which is most suitable',
+                  verseReferenceAr: 'سورة الإسراء: ٩',
+                  verseReferenceEn: 'Surah Al-Isra: 9',
                 ),
               ),
             ),

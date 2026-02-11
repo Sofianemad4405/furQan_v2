@@ -620,9 +620,9 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
           Expanded(
             flex: 1,
             child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(
-                parent: AlwaysScrollableScrollPhysics(),
-              ),
+              //physics: const BouncingScrollPhysics(
+              //  parent: AlwaysScrollableScrollPhysics(),
+              //),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -699,9 +699,9 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
           Expanded(
             flex: 1,
             child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(
-                parent: AlwaysScrollableScrollPhysics(),
-              ),
+              //physics: const BouncingScrollPhysics(
+              //  //parent: AlwaysScrollableScrollPhysics(),
+              //),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

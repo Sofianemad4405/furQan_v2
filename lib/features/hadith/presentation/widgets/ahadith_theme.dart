@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 
 /// Theme constants for Ahadith feature styling
 class AhadithTheme {
@@ -51,25 +52,25 @@ class AhadithTheme {
   static IconData getIconForBook(int bookId) {
     switch (bookId) {
       case 1: // Bukhari
-        return Icons.auto_stories_rounded;
+        return FlutterIslamicIcons.solidQuran;
       case 2: // Muslim
-        return Icons.menu_book_rounded;
+        return FlutterIslamicIcons.quran;
       case 3: // Tirmidhi
-        return Icons.library_books_rounded;
+        return FlutterIslamicIcons.solidQuran2;
       case 4: // Abu Dawud
-        return Icons.book_rounded;
+        return FlutterIslamicIcons.quran;
       case 5: // Nasai
-        return Icons.chrome_reader_mode_rounded;
+        return FlutterIslamicIcons.solidQuran;
       case 6: // Ibn Majah
-        return Icons.import_contacts_rounded;
+        return FlutterIslamicIcons.quran;
       case 7: // Malik
-        return Icons.collections_bookmark_rounded;
+        return FlutterIslamicIcons.solidQuran2;
       case 8: // Ahmed
-        return Icons.bookmark_rounded;
+        return FlutterIslamicIcons.quran;
       case 9: // Darimi
-        return Icons.bookmark_border_rounded;
+        return FlutterIslamicIcons.solidQuran;
       default:
-        return Icons.auto_stories_rounded;
+        return FlutterIslamicIcons.solidQuran;
     }
   }
 
@@ -92,15 +93,15 @@ class AhadithTheme {
   /// Get icon for index (fallback)
   static IconData getIconForIndex(int index) {
     final icons = [
-      Icons.auto_stories_rounded,
-      Icons.menu_book_rounded,
-      Icons.library_books_rounded,
-      Icons.book_rounded,
-      Icons.chrome_reader_mode_rounded,
-      Icons.import_contacts_rounded,
-      Icons.collections_bookmark_rounded,
-      Icons.bookmark_rounded,
-      Icons.bookmark_border_rounded,
+      FlutterIslamicIcons.solidQuran,
+      FlutterIslamicIcons.quran,
+      FlutterIslamicIcons.solidQuran2,
+      FlutterIslamicIcons.quran,
+      FlutterIslamicIcons.solidQuran,
+      FlutterIslamicIcons.quran,
+      FlutterIslamicIcons.solidQuran2,
+      FlutterIslamicIcons.quran,
+      FlutterIslamicIcons.solidQuran,
     ];
     return icons[index % icons.length];
   }

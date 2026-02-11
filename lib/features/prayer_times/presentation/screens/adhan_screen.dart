@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/services/adhan_service.dart';
 import 'package:just_audio/just_audio.dart';
@@ -278,7 +279,7 @@ class _AdhanScreenState extends State<AdhanScreen> {
 
 /// Pulsing mosque icon animation widget
 class _PulsingMosqueIcon extends StatefulWidget {
-  const _PulsingMosqueIcon({super.key});
+  const _PulsingMosqueIcon();
 
   @override
   State<_PulsingMosqueIcon> createState() => _PulsingMosqueIconState();
@@ -316,7 +317,7 @@ class _PulsingMosqueIconState extends State<_PulsingMosqueIcon>
         return Transform.scale(
           scale: _scaleAnimation.value,
           child: Icon(
-            Icons.mosque,
+            FlutterIslamicIcons.solidMosque,
             size: 120,
             color: Colors.white.withOpacity(0.7),
           ),

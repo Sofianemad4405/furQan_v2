@@ -60,8 +60,20 @@ class MosqueCubit extends Cubit<MosqueState> {
       );
 
       emit(MosqueLoaded(mosques, position.latitude, position.longitude));
+    } on Exception catch (e) {
+      final msg = e.toString();
+      if (msg.contains('SocketException') ||
+          msg.contains('ClientException') ||
+          msg.contains('TimeoutException') ||
+          msg.contains('HandshakeException')) {
+        emit(MosqueError('mosque_error_network'));
+      } else if (msg.contains('LocationServiceDisabledException')) {
+        emit(MosqueError('mosque_error_service_disabled'));
+      } else {
+        emit(MosqueError('mosque_error_general'));
+      }
     } catch (e) {
-      emit(MosqueError(e.toString()));
+      emit(MosqueError('mosque_error_general'));
     }
   }
 }

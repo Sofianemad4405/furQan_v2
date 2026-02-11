@@ -461,6 +461,8 @@ class _LandingPageState extends State<LandingPage> {
   }
 
   Widget _buildReciterStep() {
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     final isArabic = _selectedLang == 'ar';
     final textColor = _isDark ? Colors.white : Colors.black;
     final subTextColor = _isDark
@@ -470,19 +472,21 @@ class _LandingPageState extends State<LandingPage> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.all(24.0),
+          padding: EdgeInsets.all(isLandscape ? 12.0 : 24.0),
           child: Column(
             children: [
-              Text(
-                "landing_default_reciter".tr(),
-                style: TextStyle(
-                  fontFamily: 'IBM Plex Sans Arabic',
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: _isDark ? Colors.white : Colors.black,
+              if (!isLandscape) ...[
+                Text(
+                  "landing_default_reciter".tr(),
+                  style: TextStyle(
+                    fontFamily: 'IBM Plex Sans Arabic',
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: _isDark ? Colors.white : Colors.black,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
+                const SizedBox(height: 16),
+              ],
               TextField(
                 onChanged: _filterReciters,
                 style: TextStyle(color: _isDark ? Colors.white : Colors.black),
@@ -494,13 +498,16 @@ class _LandingPageState extends State<LandingPage> {
                   ),
                   filled: true,
                   fillColor: _isDark ? Colors.white10 : Colors.grey.shade100,
+                  contentPadding: isLandscape
+                      ? const EdgeInsets.symmetric(horizontal: 16, vertical: 8)
+                      : null,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
                     borderSide: BorderSide.none,
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: isLandscape ? 8 : 12),
               // View toggle and count
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

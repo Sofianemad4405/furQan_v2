@@ -1235,7 +1235,7 @@ class _PageContentState extends State<_PageContent> {
             child: SingleChildScrollView(
               controller: _scrollController,
               // If font size is default (24.0) or smaller, disable scrolling
-              physics: const BouncingScrollPhysics(),
+              //physics: const BouncingScrollPhysics(),
               child: Column(
                 children: [
                   if (widget.isFirstPage) ...[

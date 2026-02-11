@@ -31,6 +31,11 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
   String _searchQuery = '';
 
   @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!_isLoaded) {
@@ -228,7 +233,7 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
           if (filteredCategories.isEmpty) {
             return _buildEmptySearchState(isDark, responsive);
           }
-          return _buildCategoriesGrid(
+          return _buildCategoriesList(
             filteredCategories,
             responsive,
             isLandscape,
@@ -376,36 +381,17 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
     );
   }
 
-  Widget _buildCategoriesGrid(
+  Widget _buildCategoriesList(
     List<AzkarCategoryEntity> categories,
     Responsive responsive,
     bool isLandscape,
   ) {
-    // Landscape Mode: 4 columns
-    // Portrait Mode: 2 (mobile) to 4 (desktop)
-    final crossAxisCount = isLandscape
-        ? 4
-        : responsive.gridColumns(mobile: 2, tablet: 3, desktop: 4);
-
-    final childAspectRatio = isLandscape ? 0.7 : 1.0;
-
-    // In landscape, we use slightly tighter spacing to fit more content vertically
-    final spacing = isLandscape ? responsive.sp(10) : responsive.sp(12);
-
-    return GridView.builder(
+    return ListView.builder(
       padding: EdgeInsets.fromLTRB(
         responsive.sp(16),
-        isLandscape
-            ? responsive.sp(16)
-            : 0, // Top padding needed in landscape (no header above)
+        isLandscape ? responsive.sp(16) : 0,
         responsive.sp(16),
         responsive.sp(100),
-      ),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: crossAxisCount,
-        crossAxisSpacing: spacing,
-        mainAxisSpacing: spacing,
-        childAspectRatio: childAspectRatio,
       ),
       itemCount: categories.length,
       itemBuilder: (context, index) {
@@ -414,7 +400,7 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
         final icon = AzkarTheme.getIconForCategory(category.title);
         final isCurrentlyPlaying = _playingIndex == index && _isPlaying;
 
-        return _CategoryGridCard(
+        return _CategoryListCard(
           category: category,
           gradient: gradient,
           icon: icon,
@@ -423,8 +409,7 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
           onTap: () => widget.onSelect(category),
           onPlayTap: () => _playAudio(index, category.audioUrl),
           responsive: responsive,
-          isCompact:
-              isLandscape, // Enables the compact visual style for landscape cards
+          isDark: Theme.of(context).brightness == Brightness.dark,
         );
       },
     );
@@ -507,7 +492,7 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
   }
 }
 
-class _CategoryGridCard extends StatelessWidget {
+class _CategoryListCard extends StatelessWidget {
   final AzkarCategoryEntity category;
   final List<Color> gradient;
   final IconData icon;
@@ -516,9 +501,9 @@ class _CategoryGridCard extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onPlayTap;
   final Responsive responsive;
-  final bool isCompact;
+  final bool isDark;
 
-  const _CategoryGridCard({
+  const _CategoryListCard({
     required this.category,
     required this.gradient,
     required this.icon,
@@ -527,172 +512,184 @@ class _CategoryGridCard extends StatelessWidget {
     required this.onTap,
     required this.onPlayTap,
     required this.responsive,
-    this.isCompact = false,
+    required this.isDark,
   });
 
   @override
   Widget build(BuildContext context) {
-    // Compact sizing logic ensures landscape cards don't look "blown up"
-    final borderRadius = isCompact ? 14.0 : responsive.radius(20);
-    final padding = isCompact ? 12.0 : responsive.sp(16);
-    final iconContainerSize = isCompact ? 36.0 : responsive.sp(48);
-    final iconSize = isCompact ? 20.0 : responsive.iconSize(26);
-    final titleFontSize = isCompact ? 12.0 : responsive.fontSize(14);
-    final countFontSize = isCompact ? 10.0 : responsive.fontSize(12);
-    final playButtonSize = isCompact ? 28.0 : responsive.sp(32);
-    final playIconSize = isCompact ? 16.0 : responsive.iconSize(18);
+    // Adjust height based on orientation for better landscape display
+    final cardHeight = responsive.isLandscape
+        ? 90.0 // Taller in landscape
+        : responsive.sp(110); // Even taller in portrait
 
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        clipBehavior: Clip.antiAlias,
+        height: cardHeight,
+        margin: EdgeInsets.only(bottom: responsive.sp(8)),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(borderRadius),
           gradient: LinearGradient(
             colors: gradient,
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
+          borderRadius: BorderRadius.circular(responsive.radius(20)),
           boxShadow: [
             BoxShadow(
               color: gradient.first.withValues(alpha: 0.3),
-              blurRadius: isCompact ? 8 : responsive.sp(12),
-              offset: Offset(0, isCompact ? 3 : responsive.sp(4)),
+              blurRadius: responsive.sp(12),
+              offset: Offset(0, responsive.sp(4)),
             ),
           ],
         ),
-        child: Stack(
-          children: [
-            // Background Icon
-            Positioned(
-              right: isCompact ? -10 : responsive.sp(-15),
-              bottom: isCompact ? -10 : responsive.sp(-15),
-              child: Icon(
-                icon,
-                size: isCompact ? 60 : responsive.iconSize(90),
-                color: Colors.white.withValues(alpha: 0.15),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(responsive.radius(20)),
+          child: Stack(
+            children: [
+              // Big opacity category icon as background
+              Positioned(
+                right: responsive.sp(-10),
+                top: responsive.sp(-20),
+                child: Opacity(
+                  opacity: 0.15,
+                  child: Icon(
+                    icon,
+                    size: responsive.iconSize(100),
+                    color: Colors.white,
+                  ),
+                ),
               ),
-            ),
 
-            // Content
-            Padding(
-              padding: EdgeInsets.all(padding),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Icon Container
-                  Container(
-                    width: iconContainerSize,
-                    height: iconContainerSize,
+              // Progress bar overlay if playing
+              if (isPlaying)
+                Positioned(
+                  left: 0,
+                  bottom: 0,
+                  top: 0,
+                  child: Container(
+                    width: MediaQuery.of(context).size.width * playProgress,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.25),
-                      borderRadius: BorderRadius.circular(
-                        isCompact ? 10 : responsive.radius(14),
-                      ),
-                    ),
-                    child: Center(
-                      child: Icon(icon, size: iconSize, color: Colors.white),
+                      color: Colors.white.withValues(alpha: 0.2),
                     ),
                   ),
-                  const Spacer(),
+                ),
 
-                  // Title
-                  Text(
-                    category.title,
-                    style: AzkarTheme.mainFont.copyWith(
-                      fontSize: titleFontSize,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      height: 1.2,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  SizedBox(height: isCompact ? 6 : responsive.sp(8)),
-
-                  // Bottom Row: Count & Play Button
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      if (category.itemCount > 0)
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: isCompact ? 6 : responsive.sp(8),
-                            vertical: isCompact ? 3 : responsive.sp(4),
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(
-                              isCompact ? 6 : responsive.radius(8),
-                            ),
-                          ),
-                          child: Text(
-                            '${category.itemCount}',
-                            style: AzkarTheme.mainFont.copyWith(
-                              fontSize: countFontSize,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                          ),
-                        )
-                      else
-                        const SizedBox.shrink(),
-
-                      // Play Button
-                      GestureDetector(
-                        onTap: onPlayTap,
-                        child: Container(
-                          width: playButtonSize,
-                          height: playButtonSize,
-                          decoration: BoxDecoration(
-                            color: isPlaying
-                                ? Colors.white
-                                : Colors.white.withValues(alpha: 0.25),
-                            borderRadius: BorderRadius.circular(
-                              isCompact ? 8 : responsive.radius(10),
-                            ),
-                          ),
-                          child: Icon(
-                            isPlaying
-                                ? Icons.pause_rounded
-                                : Icons.play_arrow_rounded,
-                            color: isPlaying ? gradient.first : Colors.white,
-                            size: playIconSize,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  // Playing progress bar
-                  if (isPlaying) ...[
-                    SizedBox(height: responsive.sp(8)),
+              // Content
+              Padding(
+                padding: EdgeInsets.all(responsive.sp(8)),
+                child: Row(
+                  children: [
+                    // Category icon container
                     Container(
-                      height: responsive.sp(3),
+                      width: responsive.sp(45),
+                      height: responsive.sp(45),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.3),
+                        color: Colors.white.withValues(alpha: 0.25),
                         borderRadius: BorderRadius.circular(
-                          responsive.radius(2),
+                          responsive.radius(16),
+                        ),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.4),
+                          width: 2,
                         ),
                       ),
-                      child: FractionallySizedBox(
-                        alignment: Alignment.centerLeft,
-                        widthFactor: playProgress,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(
-                              responsive.radius(2),
+                      child: Center(
+                        child: Icon(
+                          icon,
+                          color: Colors.white,
+                          size: responsive.iconSize(20),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: responsive.sp(12)),
+
+                    // Title and count
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            category.title,
+                            style: AzkarTheme.mainFont.copyWith(
+                              fontSize: responsive.fontSize(16),
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                              height: 1.1,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          SizedBox(height: responsive.sp(4)),
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: responsive.sp(8),
+                              vertical: responsive.sp(2),
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(
+                                responsive.radius(12),
+                              ),
+                            ),
+                            child: Text(
+                              'adhkar_items_count'.tr(
+                                namedArgs: {'count': '${category.itemCount}'},
+                              ),
+                              style: AzkarTheme.mainFont.copyWith(
+                                fontSize: responsive.fontSize(10),
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white.withValues(alpha: 0.95),
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ),
+                    ),
+
+                    // Play button and arrow
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (category.audioUrl.isNotEmpty)
+                          GestureDetector(
+                            onTap: onPlayTap,
+                            child: Container(
+                              padding: EdgeInsets.all(responsive.sp(6)),
+                              decoration: BoxDecoration(
+                                color: isPlaying
+                                    ? Colors.white
+                                    : Colors.white.withValues(alpha: 0.25),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.3),
+                                  width: 1.5,
+                                ),
+                              ),
+                              child: Icon(
+                                isPlaying
+                                    ? Icons.pause_rounded
+                                    : Icons.play_arrow_rounded,
+                                color: isPlaying
+                                    ? gradient.first
+                                    : Colors.white,
+                                size: responsive.iconSize(18),
+                              ),
+                            ),
+                          ),
+                        SizedBox(height: responsive.sp(4)),
+                        Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: responsive.iconSize(14),
+                          color: Colors.white.withValues(alpha: 0.7),
+                        ),
+                      ],
                     ),
                   ],
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

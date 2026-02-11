@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/features/reading/domain/entities/surah_meta.dart';
 import 'package:furqan/features/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
@@ -182,7 +183,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
         ],
       ),
       child: Icon(
-        Icons.menu_book_rounded,
+        FlutterIslamicIcons.solidQuran,
         size: iconSize,
         color: isDark ? const Color(0xFF34D399) : const Color(0xFF059669),
       ),
@@ -277,12 +278,23 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
 
     if (!mounted) return;
 
-    showDialog(
+    showGeneralDialog(
       // ignore: use_build_context_synchronously
       context: context,
       barrierDismissible: true,
       barrierLabel: 'reading_select_surah'.tr(),
-      builder: (_) => SurahSelectionDialog(surahs: surahs),
+      pageBuilder: (context, anim1, anim2) =>
+          SurahSelectionDialog(surahs: surahs),
+      transitionDuration: const Duration(milliseconds: 300),
+      transitionBuilder: (context, anim1, anim2, child) {
+        return Transform.scale(
+          scale: CurvedAnimation(
+            parent: anim1,
+            curve: Curves.easeOutBack,
+          ).value,
+          child: Opacity(opacity: anim1.value, child: child),
+        );
+      },
     );
   }
 }

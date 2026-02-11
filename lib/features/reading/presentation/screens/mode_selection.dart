@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -230,10 +231,10 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                 children: [
                   _buildModeCard(
                     context: context,
-                    mode: ModeType.pages,
-                    title: 'reading_pages_mode'.tr(),
-                    subtitle: 'reading_mode_pages_subtitle'.tr(),
-                    icon: Icons.auto_stories_rounded,
+                    mode: ModeType.qcfMushaf,
+                    title: 'reading_qcf_mushaf_mode'.tr(),
+                    subtitle: 'reading_mode_qcf_mushaf_subtitle'.tr(),
+                    icon: FlutterIslamicIcons.quran,
                     highlight: false,
                     isDark: isDark,
                     responsive: responsive,
@@ -258,19 +259,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                     mode: ModeType.reading,
                     title: 'reading_reading_mode'.tr(),
                     subtitle: 'reading_mode_read_subtitle'.tr(),
-                    icon: Icons.menu_book_rounded,
-                    highlight: false,
-                    isDark: isDark,
-                    responsive: responsive,
-                    isLandscape: false,
-                  ),
-                  SizedBox(height: responsive.sp(16)),
-                  _buildModeCard(
-                    context: context,
-                    mode: ModeType.qcfMushaf,
-                    title: 'reading_qcf_mushaf_mode'.tr(),
-                    subtitle: 'reading_mode_qcf_mushaf_subtitle'.tr(),
-                    icon: Icons.chrome_reader_mode_rounded,
+                    icon: FlutterIslamicIcons.solidQuran,
                     highlight: false,
                     isDark: isDark,
                     responsive: responsive,
@@ -355,10 +344,10 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
               children: [
                 _buildModeCard(
                   context: context,
-                  mode: ModeType.pages,
-                  title: 'reading_pages_mode'.tr(),
-                  subtitle: 'reading_mode_pages_subtitle'.tr(),
-                  icon: Icons.auto_stories_rounded,
+                  mode: ModeType.qcfMushaf,
+                  title: 'reading_qcf_mushaf_mode'.tr(),
+                  subtitle: 'reading_mode_qcf_mushaf_subtitle'.tr(),
+                  icon: Icons.chrome_reader_mode_rounded,
                   highlight: false,
                   isDark: isDark,
                   responsive: responsive,
@@ -383,18 +372,6 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                   title: 'reading_reading_mode'.tr(),
                   subtitle: 'reading_mode_read_subtitle'.tr(),
                   icon: Icons.menu_book_rounded,
-                  highlight: false,
-                  isDark: isDark,
-                  responsive: responsive,
-                  isLandscape: true,
-                ),
-                const SizedBox(height: 8),
-                _buildModeCard(
-                  context: context,
-                  mode: ModeType.qcfMushaf,
-                  title: 'reading_qcf_mushaf_mode'.tr(),
-                  subtitle: 'reading_mode_qcf_mushaf_subtitle'.tr(),
-                  icon: Icons.chrome_reader_mode_rounded,
                   highlight: false,
                   isDark: isDark,
                   responsive: responsive,

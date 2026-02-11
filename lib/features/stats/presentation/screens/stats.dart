@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'dart:developer';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/features/reading/domain/entities/surah_meta.dart';
@@ -387,7 +388,7 @@ class _StatsView extends StatelessWidget {
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
-                            Icons.emoji_events_rounded,
+                            Icons.emoji_events,
                             color: Colors.orange,
                             size: responsive.iconSize(isLandscape ? 20 : 28),
                           ),
@@ -492,7 +493,7 @@ class _StatsView extends StatelessWidget {
                                         ),
                                       )
                                     : Icon(
-                                        Icons.star_rounded,
+                                        Icons.emoji_events,
                                         color: Colors.orange,
                                         size: responsive.iconSize(
                                           isLandscape ? 18 : 22,
@@ -746,7 +747,7 @@ class _StatsView extends StatelessWidget {
                             context,
                           ),
                           subtitle: 'stats_ayahs_read'.tr(),
-                          icon: Icons.menu_book_rounded,
+                          icon: FlutterIslamicIcons.quran,
                           gradientColors: const [
                             Color(0xFF059669),
                             Color(0xFF115E59),
@@ -755,7 +756,7 @@ class _StatsView extends StatelessWidget {
                             context,
                             'stats_ayahs_read'.tr(),
                             '${'stats_ayahs_read_desc'.tr()}\n${localizeNumber(monthlyStats?.totalAyahsRead ?? 0, context)}',
-                            Icons.menu_book_rounded,
+                            FlutterIslamicIcons.quran,
                             Colors.green,
                             const [Color(0xFF059669), Color(0xFF115E59)],
                           ),
@@ -789,7 +790,7 @@ class _StatsView extends StatelessWidget {
                             context,
                           ),
                           subtitle: 'stats_surahs_read'.tr(),
-                          icon: Icons.check_circle_outline,
+                          icon: FlutterIslamicIcons.solidMosque,
                           gradientColors: const [
                             Color(0xFF9333EA),
                             Color(0xFF86198F),
@@ -798,7 +799,7 @@ class _StatsView extends StatelessWidget {
                             context,
                             'stats_surahs_read'.tr(),
                             '${'stats_surahs_read_desc'.tr()}\n${localizeNumber(monthlyStats?.surahsCompleted ?? 0, context)}',
-                            Icons.check_circle_outline,
+                            FlutterIslamicIcons.solidMosque,
                             Colors.purpleAccent,
                             const [Color(0xFF9333EA), Color(0xFF86198F)],
                           ),
@@ -1145,7 +1146,7 @@ class _StatsView extends StatelessWidget {
                 // 4. Achievements Grid
                 SectionHeader(
                   title: 'stats_achievements'.tr(),
-                  icon: Icons.emoji_events_outlined,
+                  icon: Icons.emoji_events,
                   color: Colors.amber,
                 ),
                 SizedBox(height: isLandscape ? 8.0 : 16.0),
@@ -1157,6 +1158,12 @@ class _StatsView extends StatelessWidget {
                 SizedBox(height: sectionSpacing),
 
                 // 5. Summary Cards
+                SectionHeader(
+                  title: 'stats_additional'.tr(),
+                  icon: Icons.insights_rounded,
+                  color: Colors.indigo,
+                ),
+                SizedBox(height: isLandscape ? 6.0 : 12.0),
                 Row(
                   children: [
                     Expanded(
@@ -1166,9 +1173,10 @@ class _StatsView extends StatelessWidget {
                           context,
                         ),
                         subtitle: 'stats_azkar_duas'.tr(),
-                        icon: Icons.volunteer_activism_rounded,
+                        icon: FlutterIslamicIcons.solidTasbihHand,
                         color: Colors.indigo,
                         isDark: isDark,
+                        isCompact: isLandscape,
                         onTap: () => _showInfoDialog(
                           context,
                           'stats_azkar_duas'.tr(),
@@ -1180,13 +1188,13 @@ class _StatsView extends StatelessWidget {
                               ),
                             },
                           ),
-                          Icons.volunteer_activism_rounded,
+                          FlutterIslamicIcons.solidTasbihHand,
                           Colors.indigo,
                           [Colors.indigo.shade400, Colors.indigo.shade900],
                         ),
                       ),
                     ),
-                    const SizedBox(width: 16),
+                    SizedBox(width: isLandscape ? 8 : 16),
                     Expanded(
                       child: SummaryCard(
                         title: localizeNumber(
@@ -1194,9 +1202,10 @@ class _StatsView extends StatelessWidget {
                           context,
                         ),
                         subtitle: 'stats_ahadith_read'.tr(),
-                        icon: Icons.auto_stories_rounded,
+                        icon: FlutterIslamicIcons.quran,
                         color: Colors.teal,
                         isDark: isDark,
+                        isCompact: isLandscape,
                         onTap: () => _showInfoDialog(
                           context,
                           'stats_ahadith_read'.tr(),
@@ -1208,7 +1217,7 @@ class _StatsView extends StatelessWidget {
                               ),
                             },
                           ),
-                          Icons.auto_stories_rounded,
+                          FlutterIslamicIcons.quran,
                           Colors.teal,
                           [Colors.teal.shade400, Colors.teal.shade900],
                         ),
