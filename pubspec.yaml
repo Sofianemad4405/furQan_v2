@@ -64,6 +64,8 @@ dependencies:
   hadith: ^1.0.1
   flutter_islamic_icons: ^1.0.2
   home_widget: ^0.7.0
+  in_app_update: ^4.2.5
+  upgrader: ^12.5.0
 
 dev_dependencies:
   build_runner: ^2.4.7

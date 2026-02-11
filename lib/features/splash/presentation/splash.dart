@@ -2,6 +2,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/services/update_service.dart';
+
 class SplashScreen extends StatefulWidget {
   final VoidCallback onComplete;
   const SplashScreen({super.key, required this.onComplete});
@@ -41,6 +44,11 @@ class _SplashScreenState extends State<SplashScreen>
     _initializeAnimations();
 
     _startAnimation();
+
+    // Check for app updates
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      sl<UpdateService>().checkForUpdate(context);
+    });
   }
 
   void _initializeAnimations() {

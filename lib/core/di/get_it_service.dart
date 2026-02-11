@@ -61,6 +61,7 @@ import 'package:http/http.dart' as http;
 
 // Achievement Engine import
 import 'package:furqan/core/services/achievement_engine.dart';
+import 'package:furqan/core/services/update_service.dart';
 
 // Local Database imports
 import 'package:furqan/data/local/databases/app_data_base.dart';
@@ -127,6 +128,9 @@ Future<void> init() async {
 
   // Singleton Audio Controller (Global)
   sl.registerLazySingleton<AudioCubit>(() => AudioCubit());
+
+  // Update Service
+  sl.registerLazySingleton<UpdateService>(() => UpdateService());
 
   // ========================================
   // LOCAL DATABASE (SQLite with Drift)
