@@ -6,19 +6,12 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.os.SystemClock
+import android.view.View
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetProvider
 import java.io.File
 
-/**
- * Native Android widget provider for the "Glassy Prayer Times" home-screen widget.
- *
- * Uses the **render-to-image** approach:
- * 1. Flutter renders [GlassyPrayerHomeWidget] to a PNG via `HomeWidget.renderFlutterWidget`.
- * 2. The path is stored under the key `prayer_widget_image` in SharedPreferences.
- * 3. This provider reads the bitmap and pushes it into the [ImageView] defined
- *    in `res/layout/prayer_times_widget.xml`.
- */
 class PrayerTimesWidgetProvider : HomeWidgetProvider() {
 
     override fun onUpdate(
@@ -30,7 +23,6 @@ class PrayerTimesWidgetProvider : HomeWidgetProvider() {
         for (appWidgetId in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.prayer_times_widget)
 
-            // ── Load rendered image ──
             val imagePath = widgetData.getString("prayer_widget_image", null)
             if (imagePath != null) {
                 val imageFile = File(imagePath)
@@ -40,14 +32,59 @@ class PrayerTimesWidgetProvider : HomeWidgetProvider() {
                 }
             }
 
-            // ── Tap → open app ──
-            val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)
+            val nextPrayerTimestamp =
+                widgetData.getLong("next_prayer_timestamp", 0L)
+
+            val isArabic = widgetData.getBoolean("is_arabic", false)
+
+            val activeChronometerId =
+                if (isArabic) R.id.prayer_widget_chronometer_right
+                else R.id.prayer_widget_chronometer_left
+
+            val hiddenChronometerId =
+                if (isArabic) R.id.prayer_widget_chronometer_left
+                else R.id.prayer_widget_chronometer_right
+
+            views.setViewVisibility(hiddenChronometerId, View.GONE)
+
+            if (nextPrayerTimestamp > System.currentTimeMillis()) {
+
+                val nowWall = System.currentTimeMillis()
+                val nowElapsed = SystemClock.elapsedRealtime()
+
+                val remaining = nextPrayerTimestamp - nowWall
+                val base = nowElapsed + remaining
+
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
+                    views.setChronometerCountDown(activeChronometerId, true)
+                }
+
+                views.setChronometer(
+                    activeChronometerId,
+                    base,
+                    null,
+                    true
+                )
+
+                views.setViewVisibility(activeChronometerId, View.VISIBLE)
+            } else {
+                views.setViewVisibility(activeChronometerId, View.GONE)
+            }
+
+            val intent =
+                context.packageManager.getLaunchIntentForPackage(context.packageName)
+
             if (intent != null) {
                 val pendingIntent = PendingIntent.getActivity(
-                    context, 200, intent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                    context,
+                    200,
+                    intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
-                views.setOnClickPendingIntent(R.id.prayer_widget_root, pendingIntent)
+                views.setOnClickPendingIntent(
+                    R.id.prayer_widget_root,
+                    pendingIntent
+                )
             }
 
             appWidgetManager.updateAppWidget(appWidgetId, views)

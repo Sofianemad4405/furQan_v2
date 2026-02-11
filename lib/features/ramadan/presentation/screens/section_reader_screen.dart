@@ -49,7 +49,7 @@ class SectionReaderScreen extends StatelessWidget {
             centerTitle: true,
           ),
           body: ListView.builder(
-           // physics: const BouncingScrollPhysics(),
+            // physics: const BouncingScrollPhysics(),
             padding: EdgeInsets.fromLTRB(
               responsive.sp(16),
               responsive.sp(12),
@@ -61,9 +61,18 @@ class SectionReaderScreen extends StatelessWidget {
               final section = sections[index];
               final content = section.getContent(isArabic);
 
+              String title = section.getTitle(isArabic);
+              if (title.isEmpty) {
+                if (content.length > 50) {
+                  title = '${content.substring(0, 50)}...';
+                } else {
+                  title = content;
+                }
+              }
+
               return _SectionCard(
                 index: index,
-                title: section.getTitle(isArabic),
+                title: title,
                 content: content,
                 isDark: isDark,
                 isArabic: isArabic,

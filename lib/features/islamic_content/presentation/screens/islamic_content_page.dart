@@ -283,7 +283,7 @@ class _ContentCategoryCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        category.displayName,
+                        category.getDisplayName(isArabic),
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,

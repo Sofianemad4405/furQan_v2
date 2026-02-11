@@ -107,6 +107,8 @@ class _ZakatScreenState extends State<ZakatScreen> {
     final primaryColor = isDark
         ? const Color(0xFF10B981)
         : const Color(0xFF059669);
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
 
     return Stack(
       children: [
@@ -119,106 +121,170 @@ class _ZakatScreenState extends State<ZakatScreen> {
               child: Column(
                 children: [
                   _buildHeader(isDark, responsive),
-                  SizedBox(height: responsive.sp(24)),
+                  SizedBox(height: responsive.sp(isLandscape ? 12 : 24)),
                   Expanded(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        children: [
-                          _buildInputCard(
-                            title: 'zakat_cash'.tr(),
-                            icon: Icons.attach_money,
-                            controller: _cashController,
-                            isDark: isDark,
-                            responsive: responsive,
+                    child: isLandscape
+                        ? _buildLandscapeLayout(
+                            responsive,
+                            isDark,
+                            primaryColor,
+                          )
+                        : _buildPortraitLayout(
+                            responsive,
+                            isDark,
+                            primaryColor,
                           ),
-                          SizedBox(height: responsive.sp(12)),
-                          _buildInputCard(
-                            title: 'zakat_gold'.tr(),
-                            icon: FlutterIslamicIcons
-                                .solidMosque, // Use appropriate icon
-                            controller: _goldController,
-                            isDark: isDark,
-                            responsive: responsive,
-                          ),
-                          SizedBox(height: responsive.sp(12)),
-                          _buildInputCard(
-                            title: 'zakat_business'.tr(),
-                            icon: FlutterIslamicIcons
-                                .quran2, // Use appropriate icon
-                            controller: _businessController,
-                            isDark: isDark,
-                            responsive: responsive,
-                          ),
-                          SizedBox(height: responsive.sp(12)),
-                          _buildInputCard(
-                            title: 'zakat_liabilities'.tr(),
-                            icon: Icons.remove_circle_outline,
-                            controller: _liabilitiesController,
-                            isDark: isDark,
-                            responsive: responsive,
-                            isDeduction: true,
-                          ),
-                          SizedBox(height: responsive.sp(12)),
-                          _buildInputCard(
-                            title: 'zakat_gold_price'.tr(),
-                            icon: Icons.monetization_on_outlined,
-                            controller: _goldPriceController,
-                            isDark: isDark,
-                            responsive: responsive,
-                            suffix: 'zakat_gram'.tr(),
-                          ),
-
-                          SizedBox(height: responsive.sp(24)),
-
-                          Row(
-                            children: [
-                              Expanded(
-                                child: ElevatedButton(
-                                  onPressed: _calculateZakat,
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: primaryColor,
-                                    padding: EdgeInsets.symmetric(
-                                      vertical: responsive.sp(16),
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                  ),
-                                  child: Text(
-                                    'zakat_calculate'.tr(),
-                                    style: TextStyle(
-                                      fontSize: responsive.fontSize(16),
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(width: responsive.sp(12)),
-                              TextButton(
-                                onPressed: _reset,
-                                style: TextButton.styleFrom(
-                                  foregroundColor: Colors.redAccent,
-                                ),
-                                child: Text('zakat_reset'.tr()),
-                              ),
-                            ],
-                          ),
-
-                          if (_calculated) ...[
-                            SizedBox(height: responsive.sp(24)),
-                            _buildResultCard(isDark, responsive),
-                          ],
-
-                          SizedBox(height: responsive.sp(40)),
-                        ],
-                      ),
-                    ),
                   ),
                 ],
               ),
             ),
           ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPortraitLayout(
+    Responsive responsive,
+    bool isDark,
+    Color primaryColor,
+  ) {
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          ..._buildInputFields(responsive, isDark),
+          SizedBox(height: responsive.sp(24)),
+          _buildActionButtons(responsive, isDark, primaryColor),
+          if (_calculated) ...[
+            SizedBox(height: responsive.sp(24)),
+            _buildResultCard(isDark, responsive),
+          ],
+          SizedBox(height: responsive.sp(40)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLandscapeLayout(
+    Responsive responsive,
+    bool isDark,
+    Color primaryColor,
+  ) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          flex: 4,
+          child: SingleChildScrollView(
+            primary: false,
+            child: Column(
+              children: [
+                ..._buildInputFields(responsive, isDark),
+                SizedBox(height: responsive.sp(24)),
+              ],
+            ),
+          ),
+        ),
+        SizedBox(width: responsive.sp(24)),
+        Expanded(
+          flex: 3,
+          child: SingleChildScrollView(
+            primary: false,
+            child: Column(
+              children: [
+                _buildActionButtons(responsive, isDark, primaryColor),
+                if (_calculated) ...[
+                  SizedBox(height: responsive.sp(24)),
+                  _buildResultCard(isDark, responsive),
+                ],
+                SizedBox(height: responsive.sp(40)),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  List<Widget> _buildInputFields(Responsive responsive, bool isDark) {
+    return [
+      _buildInputCard(
+        title: 'zakat_cash'.tr(),
+        icon: Icons.attach_money,
+        controller: _cashController,
+        isDark: isDark,
+        responsive: responsive,
+      ),
+      SizedBox(height: responsive.sp(12)),
+      _buildInputCard(
+        title: 'zakat_gold'.tr(),
+        icon: FlutterIslamicIcons.solidMosque, // Use appropriate icon
+        controller: _goldController,
+        isDark: isDark,
+        responsive: responsive,
+      ),
+      SizedBox(height: responsive.sp(12)),
+      _buildInputCard(
+        title: 'zakat_business'.tr(),
+        icon: FlutterIslamicIcons.quran2, // Use appropriate icon
+        controller: _businessController,
+        isDark: isDark,
+        responsive: responsive,
+      ),
+      SizedBox(height: responsive.sp(12)),
+      _buildInputCard(
+        title: 'zakat_liabilities'.tr(),
+        icon: Icons.remove_circle_outline,
+        controller: _liabilitiesController,
+        isDark: isDark,
+        responsive: responsive,
+        isDeduction: true,
+      ),
+      SizedBox(height: responsive.sp(12)),
+      _buildInputCard(
+        title: 'zakat_gold_price'.tr(),
+        icon: Icons.monetization_on_outlined,
+        controller: _goldPriceController,
+        isDark: isDark,
+        responsive: responsive,
+        suffix: 'zakat_gram'.tr(),
+      ),
+    ];
+  }
+
+  Widget _buildActionButtons(
+    Responsive responsive,
+    bool isDark,
+    Color primaryColor,
+  ) {
+    return Row(
+      children: [
+        Expanded(
+          child: ElevatedButton(
+            onPressed: _calculateZakat,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: primaryColor,
+              padding: EdgeInsets.symmetric(vertical: responsive.sp(16)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+            child: Text(
+              'zakat_calculate'.tr(),
+              style: TextStyle(
+                fontFamily: "IBM Plex Sans Arabic",
+                fontSize: responsive.fontSize(16),
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ),
+        SizedBox(width: responsive.sp(12)),
+        TextButton(
+          onPressed: _reset,
+          style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+          child: Text('zakat_reset'.tr()),
         ),
       ],
     );
@@ -332,6 +398,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
                     color: isDark ? Colors.white : Colors.black87,
                   ),
                   decoration: InputDecoration(
+                    filled: false,
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(vertical: 8),
                     border: InputBorder.none,

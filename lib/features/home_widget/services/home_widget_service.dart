@@ -57,10 +57,26 @@ class HomeWidgetService {
       final prefs = await SharedPreferences.getInstance();
       final repo = UnifiedPrayerTimesRepository(prefs);
 
-      // Try to get last known location from prefs; fallback to Cairo
-      final lat = prefs.getDouble('user_latitude') ?? 30.5727787;
-      final lng = prefs.getDouble('user_longitude') ?? 31.582086;
-      final cityName = prefs.getString('user_city') ?? 'Cairo, Egypt';
+      // Get cached location from LocationService keys
+      final lat =
+          prefs.getDouble('cached_latitude') ?? 21.4225; // Default Makkah
+      final lng = prefs.getDouble('cached_longitude') ?? 39.8262;
+
+      // Get city name from cached address
+      String cityName = 'Makkah, KSA';
+      final addressList = prefs.getStringList('user_address');
+      final isArabic = (prefs.getString('locale') ?? '').contains('ar');
+
+      if (addressList != null && addressList.isNotEmpty) {
+        // Address is stored as [line1, line2]
+        // We join them or pick the most relevant one.
+        // Usually line1 is City, Region
+        cityName = addressList.join(isArabic ? ' - ' : ', ');
+      } else {
+        cityName =
+            prefs.getString('user_city') ??
+            (isArabic ? 'مكة المكرمة' : 'Makkah');
+      }
 
       final response = await repo.getPrayerTimes(
         latitude: lat,
@@ -68,7 +84,8 @@ class HomeWidgetService {
         date: DateTime.now(),
       );
 
-      return _fromPrayerResponse(response, cityName);
+      final widget = await _fromPrayerResponse(response, cityName, isArabic);
+      return widget;
     } catch (e) {
       log('⚠️ Using demo widget data: $e');
       return GlassyPrayerHomeWidget.demo();
@@ -76,10 +93,11 @@ class HomeWidgetService {
   }
 
   /// Maps a [PrayerResponseEntity] to the widget UI.
-  static GlassyPrayerHomeWidget _fromPrayerResponse(
+  static Future<GlassyPrayerHomeWidget> _fromPrayerResponse(
     PrayerResponseEntity response,
     String cityName,
-  ) {
+    bool isArabic,
+  ) async {
     final t = response.timings;
     final now = DateTime.now();
     final currentMinutes = now.hour * 60 + now.minute;
@@ -94,48 +112,87 @@ class HomeWidgetService {
     ];
 
     // Find next prayer
-    String nextName = rawPrayers.last.name;
-    int nextMins = 0;
+    String nextNameKey = rawPrayers.last.name;
+    String nextTimeStr = rawPrayers.last.time;
     bool foundNext = false;
 
     for (final p in rawPrayers) {
       final mins = _timeToMinutes(p.time);
       if (mins > currentMinutes && !foundNext) {
-        nextName = p.name;
-        nextMins = mins - currentMinutes;
+        nextNameKey = p.name;
+        nextTimeStr = p.time;
         foundNext = true;
       }
     }
 
     if (!foundNext) {
       // All prayers passed – next is tomorrow's Fajr
-      nextName = 'Fajr';
-      final fajrMins = _timeToMinutes(rawPrayers.first.time);
-      nextMins = (24 * 60 - currentMinutes) + fajrMins;
+      nextNameKey = 'Fajr';
+      nextTimeStr = rawPrayers.first.time;
     }
 
-    // Format countdown
-    final hours = nextMins ~/ 60;
-    final mins = nextMins % 60;
-    final secs = 60 - now.second;
-    final countdown =
-        '${hours.toString().padLeft(2, '0')}:${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
+    final nextNameLocalized = _getLocalizedPrayerName(nextNameKey, isArabic);
+
+    // Format Next Prayer Time
+    final nextTimeFormatted = _formatTime12Short(nextTimeStr, isArabic);
+
+    // Calculate target timestamp for Native Chronometer
+    final nextTimeParts = nextTimeStr.split(':');
+    final nextH = int.parse(nextTimeParts[0]);
+    final nextM = int.parse(nextTimeParts[1]);
+
+    var targetDate = DateTime(now.year, now.month, now.day, nextH, nextM);
+    // If target is earlier than now (plus a buffer), it must be tomorrow
+    // actually _timeToMinutes logic handled the diff, but here we need absolute time.
+    // If nextPrayerMinutes < currentMinutes, it's tomorrow.
+    final nextPrayerMinutes = _timeToMinutes(
+      nextTimeStr,
+    ); // Recalculate for comparison
+    if (nextPrayerMinutes < currentMinutes) {
+      targetDate = targetDate.add(const Duration(days: 1));
+    }
+
+    final targetMillis = targetDate.millisecondsSinceEpoch;
+
+    // Save data for Native Widget (if supported)
+    await HomeWidget.saveWidgetData('next_prayer_timestamp', targetMillis);
+    await HomeWidget.saveWidgetData('is_arabic', isArabic);
+
+    // Calculate countdown duration
+    final durationUntilNextPrayer = targetDate.difference(now);
+    final diffMinutes = durationUntilNextPrayer.inMinutes;
+    final diffSecs = durationUntilNextPrayer.inSeconds % 60;
+
+    // Format for Flutter Widget (Static Text)
+    // We display this as a fallback.
+    // If the Native App is rebuilt, the Chronometer might overlay this.
+    // Ideally we would hide this if Chronometer is active, but we can't easily detect that from here.
+    // For now, we restore the text so it's not empty.
+    final hours = diffMinutes ~/ 60;
+    final mins = diffMinutes % 60;
+    final secs = diffSecs;
+
+    final countdown = isArabic
+        ? '${_toArabicDigits(hours.toString())}س ${_toArabicDigits(mins.toString())}د ${_toArabicDigits(secs.toString())}ث'
+        : '${hours}h ${mins}m ${secs}s';
 
     // Build prayer data list – highlight the next prayer
     final prayers = rawPrayers.map((p) {
       return PrayerWidgetData(
-        name: p.name,
-        time: _formatTime12Short(p.time),
+        name: _getLocalizedPrayerName(p.name, isArabic),
+        time: _formatTime12Short(p.time, isArabic),
         icon: p.icon,
-        isHighlighted: p.name == nextName,
+        isHighlighted: p.name == nextNameKey,
       );
     }).toList();
 
     return GlassyPrayerHomeWidget(
       locationName: cityName,
-      nextPrayerName: nextName,
+      nextPrayerName: nextNameLocalized,
+      nextPrayerTime: nextTimeFormatted,
       countdown: countdown,
       prayers: prayers,
+      isArabic: isArabic,
     );
   }
 
@@ -146,15 +203,50 @@ class HomeWidgetService {
     return int.parse(parts[0]) * 60 + int.parse(parts[1]);
   }
 
-  static String _formatTime12Short(String time24) {
+  static String _formatTime12Short(String time24, bool isArabic) {
     final cleaned = time24.split(' ').first.split('(').first.trim();
     final parts = cleaned.split(':');
     final hour = int.parse(parts[0]);
     final minute = parts[1];
-    final h12 = hour > 12
-        ? hour - 12
-        : (hour == 0 ? 12 : hour);
-    return '$h12:$minute';
+
+    // Standard 12h logic
+    final h12 = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
+
+    final String timeEn = '$h12:$minute';
+
+    if (isArabic) {
+      return _toArabicDigits(timeEn);
+    }
+    return timeEn;
+  }
+
+  static String _getLocalizedPrayerName(String key, bool isArabic) {
+    if (!isArabic) return key;
+    switch (key) {
+      case 'Fajr':
+        return 'الفجر';
+      case 'Dhuhr':
+        return 'الظهر';
+      case 'Asr':
+        return 'العصر';
+      case 'Maghrib':
+        return 'المغرب';
+      case 'Isha':
+        return 'العشاء';
+      default:
+        return key;
+    }
+  }
+
+  static String _toArabicDigits(String input) {
+    const english = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    const arabic = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
+    String result = input;
+    for (int i = 0; i < english.length; i++) {
+      result = result.replaceAll(english[i], arabic[i]);
+    }
+    return result;
   }
 }
 

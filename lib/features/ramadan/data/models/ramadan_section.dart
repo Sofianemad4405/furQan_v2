@@ -16,8 +16,9 @@ class RamadanSection {
     return RamadanSection(
       titleAr: (json['number'] as String?) ?? '',
       titleEn: (json['number-en'] as String?) ?? '',
-      contentAr: (json['label'] as String?) ?? '',
-      contentEn: (json['label-en'] as String?) ?? '',
+      contentAr: (json['label'] as String?) ?? (json['text'] as String?) ?? '',
+      contentEn:
+          (json['label-en'] as String?) ?? (json['text-en'] as String?) ?? '',
     );
   }
 

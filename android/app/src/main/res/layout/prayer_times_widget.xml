@@ -17,4 +17,30 @@
         android:background="@android:color/transparent"
         android:contentDescription="Prayer Times Widget" />
 
+    <Chronometer
+        android:id="@+id/prayer_widget_chronometer_left"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical|left"
+        android:layout_marginLeft="24dp"
+        android:textColor="#FFFFFF"
+        android:textSize="32sp"
+        android:fontFamily="sans-serif-light"
+        android:includeFontPadding="false"
+        android:countDown="true"
+        android:visibility="gone" />
+
+    <Chronometer
+        android:id="@+id/prayer_widget_chronometer_right"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical|right"
+        android:layout_marginRight="24dp"
+        android:textColor="#FFFFFF"
+        android:textSize="32sp"
+        android:fontFamily="sans-serif-light"
+        android:includeFontPadding="false"
+        android:countDown="true"
+        android:visibility="gone" />
+
 </FrameLayout>

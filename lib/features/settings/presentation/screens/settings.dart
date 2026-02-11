@@ -2122,51 +2122,44 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Widget _buildTwoStateLanguageSwitch(bool isDark, bool isArabic) {
     const activeColor = Color(0xFF10B981);
-    final inactiveTextColor = isDark
-        ? Colors.white.withValues(alpha: 0.45)
-        : Colors.black.withValues(alpha: 0.45);
 
     return GestureDetector(
       onTap: () {
         context.read<LocaleCubit>().toggleLocale(context);
       },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOutCubic,
-        height: 40,
-        width: 100,
-        padding: const EdgeInsets.all(3),
+      child: Container(
+        height: 44,
+        width: 140,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
           color: isDark
-              ? Colors.white.withValues(alpha: 0.06)
-              : Colors.grey.shade200,
+              ? Colors.white.withValues(alpha: 0.05)
+              : Colors.grey.shade100,
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: activeColor.withValues(alpha: 0.2),
-            width: 1,
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.08)
+                : Colors.grey.shade300,
           ),
         ),
         child: Stack(
           children: [
-            // Sliding indicator
-            AnimatedPositioned(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOutCubic,
-              left: isArabic ? 48 : 0,
-              top: 0,
-              bottom: 0,
+            // Sliding Indicator
+            AnimatedAlign(
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeOutBack,
+              alignment: isArabic
+                  ? Alignment.centerRight
+                  : Alignment.centerLeft,
               child: Container(
-                width: 48,
+                width: 70, // Half of 140
+                height: double.infinity,
+                margin: const EdgeInsets.all(2),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(17),
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF059669), Color(0xFF10B981)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
+                  color: activeColor,
+                  borderRadius: BorderRadius.circular(12),
                   boxShadow: [
                     BoxShadow(
-                      color: activeColor.withValues(alpha: 0.35),
+                      color: activeColor.withValues(alpha: 0.3),
                       blurRadius: 8,
                       offset: const Offset(0, 2),
                     ),
@@ -2174,41 +2167,43 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
             ),
+
             // Labels
-            Positioned.fill(
-              child: Row(
-                textDirection: ui.TextDirection.ltr,
-                children: [
-                  Expanded(
-                    child: Center(
-                      child: AnimatedDefaultTextStyle(
-                        duration: const Duration(milliseconds: 250),
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.5,
-                          color: !isArabic ? Colors.white : inactiveTextColor,
-                        ),
-                        child: const Text('EN'),
+            Row(
+              textDirection: ui.TextDirection.ltr,
+              children: [
+                Expanded(
+                  child: Center(
+                    child: AnimatedDefaultTextStyle(
+                      duration: const Duration(milliseconds: 200),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: !isArabic
+                            ? Colors.white
+                            : (isDark ? Colors.grey[400] : Colors.grey[600]),
                       ),
+                      child: const Text('English'),
                     ),
                   ),
-                  Expanded(
-                    child: Center(
-                      child: AnimatedDefaultTextStyle(
-                        duration: const Duration(milliseconds: 250),
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          fontFamily: 'IBM Plex Sans Arabic',
-                          color: isArabic ? Colors.white : inactiveTextColor,
-                        ),
-                        child: const Text('عربي'),
+                ),
+                Expanded(
+                  child: Center(
+                    child: AnimatedDefaultTextStyle(
+                      duration: const Duration(milliseconds: 200),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        fontFamily: 'IBM Plex Sans Arabic',
+                        color: isArabic
+                            ? Colors.white
+                            : (isDark ? Colors.grey[400] : Colors.grey[600]),
                       ),
+                      child: const Text('العربية'),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ],
         ),
@@ -2265,7 +2260,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
-                'ADD',
+                'common_add'.tr(),
                 style: TextStyle(
                   color: const Color(0xFF7C3AED),
                   fontWeight: FontWeight.bold,

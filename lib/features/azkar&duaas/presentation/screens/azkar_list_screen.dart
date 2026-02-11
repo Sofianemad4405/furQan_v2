@@ -42,6 +42,11 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
   int _currentIndex = 0;
   late PageController _pageController;
 
+  // Search state
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+  bool _isSearching = false;
+
   @override
   void initState() {
     super.initState();
@@ -51,6 +56,7 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
   @override
   void dispose() {
     _pageController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -80,7 +86,15 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) {
-          widget.onBack();
+          if (_isSearching) {
+            setState(() {
+              _isSearching = false;
+              _searchQuery = '';
+              _searchController.clear();
+            });
+          } else {
+            widget.onBack();
+          }
         }
       },
       child: Scaffold(
@@ -101,18 +115,37 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
                     }
 
                     if (state is AzkarItemsLoaded) {
-                      if (state.items.isEmpty) {
+                      final filteredItems = _getFilteredItems(state.items);
+
+                      if (filteredItems.isEmpty) {
                         return Center(
-                          child: Text(
-                            'No azkar found',
-                            style: TextStyle(
-                              fontSize: responsive.fontSize(16),
-                              color: isDark ? Colors.white : Colors.black87,
-                            ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.search_off_rounded,
+                                size: responsive.iconSize(48),
+                                color: isDark
+                                    ? Colors.white.withOpacity(0.5)
+                                    : Colors.black.withOpacity(0.5),
+                              ),
+                              SizedBox(height: responsive.sp(16)),
+                              Text(
+                                'azkar_no_results'.tr(),
+                                style: TextStyle(
+                                  fontSize: responsive.fontSize(16),
+                                  color: isDark ? Colors.white : Colors.black87,
+                                ),
+                              ),
+                            ],
                           ),
                         );
                       }
-                      return _buildAzkarStories(state.items, responsive, isDark);
+                      return _buildAzkarStories(
+                        filteredItems,
+                        responsive,
+                        isDark,
+                      );
                     }
 
                     if (state is AzkarError) {
@@ -130,6 +163,15 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
     );
   }
 
+  List<ZikrItemEntity> _getFilteredItems(List<ZikrItemEntity> items) {
+    if (_searchQuery.isEmpty) return items;
+    final query = _searchQuery.toLowerCase();
+    return items.where((item) {
+      return item.arabicText.contains(query) ||
+          item.translatedText.toLowerCase().contains(query);
+    }).toList();
+  }
+
   Widget _buildHeader(
     BuildContext context,
     bool isDark,
@@ -142,6 +184,97 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
     final iconSize = isLandscape ? 16.0 : responsive.iconSize(20);
     final fontSize = isLandscape ? 14.0 : responsive.fontSize(18);
     final borderRadius = isLandscape ? 8.0 : responsive.radius(12);
+
+    if (_isSearching) {
+      return Container(
+        padding: EdgeInsets.fromLTRB(
+          horizontalPadding,
+          padding,
+          horizontalPadding,
+          padding,
+        ),
+        child: Row(
+          children: [
+            GestureDetector(
+              onTap: () {
+                setState(() {
+                  _isSearching = false;
+                  _searchQuery = '';
+                  _searchController.clear();
+                  // Reset pagination if needed
+                  if (_pageController.hasClients) {
+                    _pageController.jumpToPage(0);
+                  }
+                  _currentIndex = 0;
+                });
+              },
+              child: Container(
+                width: backButtonSize,
+                height: backButtonSize,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(borderRadius),
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  Icons.close_rounded,
+                  size: iconSize,
+                  color: isDark ? Colors.white : const Color(0xFF0F172A),
+                ),
+              ),
+            ),
+            SizedBox(width: isLandscape ? 12 : responsive.sp(16)),
+            Expanded(
+              child: Container(
+                height: backButtonSize,
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.1)
+                      : Colors.grey.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(borderRadius),
+                ),
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: (value) {
+                    setState(() {
+                      _searchQuery = value;
+                      _currentIndex = 0;
+                      if (_pageController.hasClients) {
+                        _pageController.jumpToPage(0);
+                      }
+                    });
+                  },
+                  autofocus: true,
+                  style: TextStyle(
+                    color: isDark ? Colors.white : Colors.black87,
+                    fontSize: fontSize,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: 'azkar_search'.tr(),
+                    hintStyle: TextStyle(
+                      color: isDark ? Colors.white54 : Colors.black45,
+                      fontSize: fontSize,
+                    ),
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical:
+                          (backButtonSize - fontSize * 1.5) /
+                          2, // Centering text vertically
+                    ),
+                    prefixIcon: Icon(
+                      Icons.search,
+                      color: isDark ? Colors.white54 : Colors.black45,
+                      size: iconSize,
+                    ),
+                  ),
+                  cursorColor: AzkarTheme.emerald,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
     return Container(
       padding: EdgeInsets.fromLTRB(
@@ -173,7 +306,36 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          SizedBox(width: isLandscape ? 44 : responsive.sp(56)),
+          SizedBox(width: isLandscape ? 12 : responsive.sp(16)),
+          // Search button
+          Container(
+            width: backButtonSize,
+            height: backButtonSize,
+            decoration: BoxDecoration(
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.05)
+                  : Colors.black.withValues(alpha: 0.03),
+              borderRadius: BorderRadius.circular(borderRadius),
+              border: Border.all(
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.1)
+                    : Colors.black.withValues(alpha: 0.1),
+              ),
+            ),
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              icon: Icon(
+                Icons.search_rounded,
+                size: iconSize,
+                color: isDark ? Colors.white : Colors.black87,
+              ),
+              onPressed: () {
+                setState(() {
+                  _isSearching = true;
+                });
+              },
+            ),
+          ),
         ],
       ),
     );
@@ -194,7 +356,7 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
           child: PageView.builder(
             controller: _pageController,
             itemCount: items.length,
-            physics: const NeverScrollableScrollPhysics(), // Disable swipe
+            // physics: const NeverScrollableScrollPhysics(), // Disable swipe
             onPageChanged: (index) {
               setState(() => _currentIndex = index);
             },
@@ -206,9 +368,7 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
 
               return Center(
                 child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: responsive.sp(16),
-                  ),
+                  padding: EdgeInsets.symmetric(horizontal: responsive.sp(16)),
                   child: _ZikrCard(
                     key: ValueKey(item.id),
                     zikr: item,
@@ -234,7 +394,7 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
         children: List.generate(count, (index) {
           final isActive = index == _currentIndex;
           final isPassed = index < _currentIndex;
-          
+
           return Expanded(
             child: Container(
               height: 3,
@@ -243,8 +403,8 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
                 color: isPassed
                     ? AzkarTheme.emerald
                     : (isActive
-                        ? AzkarTheme.emerald.withValues(alpha: 0.5)
-                        : Colors.grey.withValues(alpha: 0.3)),
+                          ? AzkarTheme.emerald.withValues(alpha: 0.5)
+                          : Colors.grey.withValues(alpha: 0.3)),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -435,7 +595,7 @@ class _ZikrCardState extends State<_ZikrCard>
       _hasCompletedOnce = true;
       HapticFeedback.heavyImpact();
       _confettiController.play();
-      
+
       // Auto-advance to next after celebration
       Future.delayed(const Duration(milliseconds: 1500), () {
         if (mounted) {

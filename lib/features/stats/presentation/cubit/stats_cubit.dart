@@ -16,7 +16,7 @@ class StatsCubit extends Cubit<StatsState> {
   StatsCubit(this._repo, this._achievementEngine) : super(StatsState.initial());
 
   Future<void> loadStats() async {
-    emit(state.copyWith(isLoading: true, error: null));
+    // emit(state.copyWith(isLoading: true, error: null));
 
     try {
       final monthly = await _repo.getMonthlyStats();
