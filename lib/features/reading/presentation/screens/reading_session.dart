@@ -29,10 +29,10 @@ class ReadingSessionScreen extends StatefulWidget {
   const ReadingSessionScreen({
     super.key,
     required this.surahIndex,
-    this.initialAyahIndex,
+    this.initialAyahNumber,
   });
   final int surahIndex;
-  final int? initialAyahIndex;
+  final int? initialAyahNumber;
 
   @override
   State<ReadingSessionScreen> createState() => _ReadingSessionScreenState();
@@ -65,7 +65,9 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
 
     _player = AudioPlayer();
     _currentSurahIndex = widget.surahIndex;
-    _pageController = PageController(initialPage: widget.initialAyahIndex ?? 0);
+    _pageController = PageController(
+      initialPage: (widget.initialAyahNumber ?? 1) - 1,
+    );
     _startTimer();
     _loadSurahs();
     _setupAutoPlayListener();
@@ -365,15 +367,15 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                 // Sync PageController with cubit state
                 WidgetsBinding.instance.addPostFrameCallback((_) {
                   if (_pageController.hasClients) {
-                    // If we have an initialAyahIndex and haven't scrolled yet, use it
-                    if (widget.initialAyahIndex != null &&
+                    // If we have an initialAyahNumber and haven't scrolled yet, use it
+                    if (widget.initialAyahNumber != null &&
                         _pageController.page == 0 &&
                         currentVerseIndex == 0) {
                       // The verses array is now DB-aligned:
                       // Ayah 1 is at index 0, ayah 2 at index 1, etc.
-                      // initialAyahIndex is passed as 1-indexed ayah number,
+                      // initialAyahNumber is passed as 1-indexed ayah number,
                       // so we convert to 0-indexed: index = ayahNumber - 1
-                      final targetIndex = (widget.initialAyahIndex! - 1).clamp(
+                      final targetIndex = (widget.initialAyahNumber! - 1).clamp(
                         0,
                         surah.verses.length - 1,
                       );

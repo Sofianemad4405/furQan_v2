@@ -1,3 +1,6 @@
+import 'dart:developer';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -7,6 +10,7 @@ import 'package:furqan/features/hadith/data/models/chapter_model.dart';
 import 'package:furqan/features/hadith/presentation/cubit/ahadith_cubit.dart';
 import 'package:furqan/features/hadith/presentation/cubit/ahadith_state.dart';
 import 'package:furqan/features/hadith/presentation/widgets/ahadith_theme.dart';
+import 'package:furqan/core/utils/arabic_normalizer.dart';
 
 /// Screen displaying chapters for a hadith book
 class AhadithChaptersScreen extends StatefulWidget {
@@ -38,6 +42,7 @@ class _AhadithChaptersScreenState extends State<AhadithChaptersScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!_isLoaded) {
+      log("yabdany");
       _isLoaded = true;
       context.read<AhadithCubit>().loadChapters(widget.book);
     }
@@ -78,6 +83,9 @@ class _AhadithChaptersScreenState extends State<AhadithChaptersScreen> {
                   }
 
                   if (state is AhadithChaptersLoaded) {
+                    if (state.chapters.isEmpty) {
+                      return _buildEmptyState(isDark);
+                    }
                     final filteredChapters = _filterChapters(
                       state.chapters,
                       locale,
@@ -85,7 +93,11 @@ class _AhadithChaptersScreenState extends State<AhadithChaptersScreen> {
                     if (filteredChapters.isEmpty) {
                       return _buildEmptySearchState(isDark);
                     }
-                    return _buildChaptersList(filteredChapters, locale);
+                    return _buildChaptersList(
+                      filteredChapters,
+                      locale,
+                      widget.book.id,
+                    );
                   }
 
                   if (state is AhadithError) {
@@ -231,14 +243,65 @@ class _AhadithChaptersScreenState extends State<AhadithChaptersScreen> {
     );
   }
 
-  Widget _buildChaptersList(List<ChapterModel> chapters, String locale) {
+  Widget _buildEmptyState(bool isDark) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.menu_book_rounded,
+            size: 64,
+            color: AhadithTheme.textSec.withValues(alpha: 0.5),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'No chapters found',
+            style: AhadithTheme.mainFont.copyWith(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: isDark ? Colors.white : Colors.black87,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'This book might still be importing...',
+            style: AhadithTheme.mainFont.copyWith(
+              fontSize: 14,
+              color: AhadithTheme.textSec,
+            ),
+          ),
+          const SizedBox(height: 24),
+          ElevatedButton.icon(
+            onPressed: () =>
+                context.read<AhadithCubit>().loadChapters(widget.book),
+            icon: const Icon(Icons.refresh),
+            label: Text('common_refresh'.tr()),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AhadithTheme.primary,
+              foregroundColor: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildChaptersList(
+    List<ChapterModel> chapters,
+    String locale,
+    int key,
+  ) {
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
       itemCount: chapters.length,
+      key: PageStorageKey('ahadith_chapters_list $key'),
       separatorBuilder: (_, __) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
         final chapter = chapters[index];
         final isDark = Theme.of(context).brightness == Brightness.dark;
+
+        final title = chapter.getTitle(locale);
+        final isArabic = ArabicNormalizer.containsArabic(title);
 
         return GestureDetector(
           onTap: () => widget.onSelect(chapter),
@@ -282,14 +345,18 @@ class _AhadithChaptersScreenState extends State<AhadithChaptersScreen> {
                 // Chapter title
                 Expanded(
                   child: Text(
-                    chapter.getTitle(locale),
+                    title,
                     style: AhadithTheme.mainFont.copyWith(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                       color: isDark ? Colors.white : Colors.black87,
+                      fontFamily: isArabic ? 'Uthmanic' : null,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
+                    textDirection: isArabic
+                        ? ui.TextDirection.rtl
+                        : ui.TextDirection.ltr,
                   ),
                 ),
                 // Arrow

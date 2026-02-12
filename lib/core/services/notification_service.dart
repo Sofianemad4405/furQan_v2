@@ -3,8 +3,11 @@ import 'dart:developer';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'dart:typed_data'; // Added for Int32List
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -72,11 +75,14 @@ class NotificationService {
       'challenge_reminders_enabled';
   static const String _khatmahRemindersEnabledKey = 'khatmah_reminders_enabled';
 
+  // static const bool mockAdhanMode = true; // Disabled for production flow
+
   bool _isInitialized = false;
 
   /// Initialize the notification service
-  Future<void> initialize() async {
-    if (_isInitialized) return;
+  /// Always re-initializes on hot restart to re-schedule mock adhan
+  Future<void> initialize({bool force = false}) async {
+    if (_isInitialized && !force) return;
 
     tz_data.initializeTimeZones();
     await _setLocalTimezone();
@@ -105,6 +111,9 @@ class NotificationService {
 
     _isInitialized = true;
     log('✅ NotificationService initialized');
+
+    // Run Mock Adhan Scheduler if enabled
+    // Mock scheduling removed from init - call triggerInstantAdhan() manually if needed
   }
 
   /// Create Android notification channels
@@ -148,6 +157,108 @@ class NotificationService {
     await androidPlugin?.createNotificationChannel(challengeChannel);
     await androidPlugin?.createNotificationChannel(readingChannel);
     await androidPlugin?.createNotificationChannel(khatmahChannel);
+  }
+
+  // ============================================
+  // MOCK ADHAN SCHEDULER
+  // ============================================
+
+  /// Trigger an instant Adhan notification (e.g. for testing or app open)
+  Future<void> triggerInstantAdhan() async {
+    log('🧪 Triggering Instant Adhan...');
+
+    // Ensure we have a valid reciter
+    final prefs = await SharedPreferences.getInstance();
+    final adhanReciterId =
+        prefs.getString('selected_adhan_reciter') ?? 'makkah';
+    final channelId =
+        'prayer_notifications_mock_$adhanReciterId'; // Dynamic channel per reciter
+
+    // Determine sound based on selected reciter (same logic as actual prayers)
+    AndroidNotificationSound sound;
+    if (adhanReciterId == 'makkah') {
+      sound = const RawResourceAndroidNotificationSound('athan_makkah');
+    } else {
+      final path = await _adhanService.getAdhanFilePath(adhanReciterId);
+      if (path != null) {
+        // Convert file path to URI format for Android notifications
+        final uri = 'file://$path';
+        sound = UriAndroidNotificationSound(uri);
+        log('🔊 Mock adhan using file URI: $uri');
+      } else {
+        // Fallback to Makkah if selected adhan not downloaded
+        log(
+          '⚠️ Mock adhan file not found for $adhanReciterId, falling back to Makkah',
+        );
+        sound = const RawResourceAndroidNotificationSound('athan_makkah');
+      }
+    }
+
+    // Setup channel manually if needed to ensure sound plays
+    if (Platform.isAndroid) {
+      final androidPlugin = _notifications
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+
+      // ALWAYS delete existing mock channels to force sound/importance update
+      try {
+        final pendingChannels = await androidPlugin?.getNotificationChannels();
+        if (pendingChannels != null) {
+          for (final ch in pendingChannels) {
+            if (ch.id.startsWith('prayer_notifications_mock_')) {
+              await androidPlugin?.deleteNotificationChannel(ch.id);
+              log('🗑️ Force deleted mock channel: ${ch.id}');
+            }
+          }
+        }
+      } catch (e) {
+        log('⚠️ Could not delete old mock channels: $e');
+      }
+
+      final channel = AndroidNotificationChannel(
+        channelId,
+        'Mock Prayer Adhan ($adhanReciterId)',
+        description: 'Mock Adhan notification for testing - $adhanReciterId',
+        importance: Importance.max,
+        playSound: true, // Force sound
+        sound: sound,
+        enableVibration: true,
+        audioAttributesUsage: AudioAttributesUsage.alarm,
+      );
+
+      await androidPlugin?.createNotificationChannel(channel);
+      log(
+        '🔊 Created fresh mock notification channel with sound: $adhanReciterId',
+      );
+    }
+
+    final now = DateTime.now();
+    log('🕒 Current Mock Time Basis: $now');
+
+    const delay = 5; // Increased to 5s for reliability
+    final name = 'Test Adhan';
+    final key = 'fajr';
+
+    // Exact time for triggering
+    final triggerTime = now.add(const Duration(seconds: delay));
+
+    log('🗓 Scheduling $name at $triggerTime (${delay}s from now)');
+
+    await _schedulePrayerNotification(
+      idBefore: 1000 + delay, // Unique mock IDs
+      idAtTime: 2000 + delay,
+      prayerName: name,
+      prayerKey: key,
+      timeString: '00:00', // Ignored due to exactTime
+      now: now,
+      isArabic: prefs.getString('locale') == 'ar',
+      channelId: channelId,
+      adhanReciterId: adhanReciterId,
+      exactTime: triggerTime, // ⚡ PASS EXACT TIME
+    );
+
+    log('✅ 🧪 Mock Adhan Scheduled ($delay s)');
   }
 
   /// Schedule daily Khatmah reminder at specific time (per-plan custom reminder)
@@ -446,6 +557,12 @@ class NotificationService {
     required String isha,
     bool isArabic = false,
   }) async {
+    // 🛑 INTERCEPT: If in mock mode, ignore production scheduling
+    // if (mockAdhanMode) {
+    //   log('⚠️ mocking enabled - ignoring production prayer schedule request');
+    //   return;
+    // }
+
     final prefs = await SharedPreferences.getInstance();
     final enabled = prefs.getBool(_prayerNotificationsEnabledKey) ?? true;
 
@@ -472,9 +589,15 @@ class NotificationService {
     } else {
       final path = await _adhanService.getAdhanFilePath(adhanReciterId);
       if (path != null) {
-        sound = UriAndroidNotificationSound(path);
+        // Convert file path to URI format for Android notifications
+        final uri = 'file://$path';
+        sound = UriAndroidNotificationSound(uri);
+        log('🔊 Prayer notification using file URI: $uri');
       } else {
         // Fallback if selected but not downloaded (shouldn't happen if UI blocks it, but for safety)
+        log(
+          '⚠️ Prayer adhan file not found for $adhanReciterId, falling back to Makkah',
+        );
         sound = const RawResourceAndroidNotificationSound('athan_makkah');
       }
     }
@@ -489,14 +612,19 @@ class NotificationService {
           >();
 
       // Delete old channels to force sound update
-      final pendingChannels = await androidPlugin?.getNotificationChannels();
-      if (pendingChannels != null) {
-        for (final ch in pendingChannels) {
-          if (ch.id.startsWith('prayer_notifications_') && ch.id != channelId) {
-            await androidPlugin?.deleteNotificationChannel(ch.id);
-            log('🗑️ Deleted old prayer channel: ${ch.id}');
+      try {
+        final pendingChannels = await androidPlugin?.getNotificationChannels();
+        if (pendingChannels != null) {
+          for (final ch in pendingChannels) {
+            if (ch.id.startsWith('prayer_notifications_') &&
+                ch.id != channelId) {
+              await androidPlugin?.deleteNotificationChannel(ch.id);
+              log('🗑️ Deleted old prayer channel: ${ch.id}');
+            }
           }
         }
+      } catch (e) {
+        log('⚠️ Could not delete old prayer channels: $e');
       }
 
       final channel = AndroidNotificationChannel(
@@ -710,23 +838,30 @@ class NotificationService {
     required String prayerKey,
     required String timeString,
     required DateTime now,
-
     required bool isArabic,
     required String channelId,
     required String adhanReciterId,
+    DateTime? exactTime, // ⚡ Optional exact time for testing
   }) async {
     try {
-      // Parse time string (e.g., "05:30" or "05:30 (EET)")
-      final cleanTime = timeString.split(' ')[0]; // Remove timezone info
-      final parts = cleanTime.split(':');
-      if (parts.length < 2) return;
+      DateTime prayerTime;
 
-      final hour = int.tryParse(parts[0]);
-      final minute = int.tryParse(parts[1]);
-      if (hour == null || minute == null) return;
+      if (exactTime != null) {
+        // Use exact time if provided (Mock Mode)
+        prayerTime = exactTime;
+      } else {
+        // Parse time string (e.g., "05:30")
+        final cleanTime = timeString.split(' ')[0];
+        final parts = cleanTime.split(':');
+        if (parts.length < 2) return;
 
-      // Calculate actual prayer time in local timezone
-      var prayerTime = DateTime(now.year, now.month, now.day, hour, minute);
+        final hour = int.tryParse(parts[0]);
+        final minute = int.tryParse(parts[1]);
+        if (hour == null || minute == null) return;
+
+        // Calculate actual prayer time in local timezone
+        prayerTime = DateTime(now.year, now.month, now.day, hour, minute);
+      }
 
       // Log current status for Requirement 1 & 2
       log('--- Scheduling $prayerName ---');
@@ -734,8 +869,13 @@ class NotificationService {
       log('Calculated Prayer Time: ${prayerTime.toString()}');
 
       // Schedule notification 5 minutes BEFORE prayer time
+      // For mock mode, this will result in a time in the past (now + 10s - 5m)
+      // which is fine, zonedSchedule handles past times by ignoring or scheduling next day.
+      // But we just want the Adhan (At Time) for testing.
       var beforeTime = prayerTime.subtract(const Duration(minutes: 5));
-      if (beforeTime.isBefore(now)) {
+      if (beforeTime.isBefore(now) && exactTime == null) {
+        // Only rolling over to next day for production, not mock
+        // Mock times are short-lived.
         beforeTime = beforeTime.add(const Duration(days: 1));
       }
 
@@ -745,27 +885,29 @@ class NotificationService {
       log('Is in Future: ${beforeTime.isAfter(now)}');
 
       final beforeMessage = _getPrayerBeforeMessage(prayerKey, isArabic);
-      await _scheduleNotification(
-        id: idBefore,
-        title: beforeMessage['title']!,
-        body: beforeMessage['body']!,
-        scheduledDate: beforeTime,
-        channelId: _prePrayerChannelId, // Always silent
-        payload: 'prayer_before_$prayerKey',
-        prayerName: '$prayerName (Before)',
-        isArabic: isArabic,
-      );
+
+      if (beforeTime.isAfter(now)) {
+        await _scheduleNotification(
+          id: idBefore,
+          title: beforeMessage['title']!,
+          body: beforeMessage['body']!,
+          scheduledDate: beforeTime,
+          channelId: _prePrayerChannelId, // Always silent
+          payload: 'prayer_before_$prayerKey',
+          prayerName: '$prayerName (Before)',
+          isArabic: isArabic,
+        );
+      }
 
       // Schedule notification AT prayer time
       var atTime = prayerTime;
-      if (atTime.isBefore(now)) {
+      if (atTime.isBefore(now) && exactTime == null) {
         atTime = atTime.add(const Duration(days: 1));
       }
 
-      final atDiff = atTime.difference(now).inMinutes;
+      final atDiff = atTime.difference(now).inSeconds;
       log('Scheduled (At time) Time: $atTime');
-      log('Time Difference: $atDiff minutes');
-      log('Is in Future: ${atTime.isAfter(now)}');
+      log('Time Difference: $atDiff seconds');
 
       final atTimeMessage = _getPrayerAtTimeMessage(prayerKey, isArabic);
       await _scheduleNotification(
@@ -776,7 +918,7 @@ class NotificationService {
         channelId: channelId, // Use the dynamic channel ID
         payload: 'prayer_at_$prayerKey',
         prayerName: '$prayerName (At time)',
-        isAdhan: true,
+        isAdhan: true, // This enables full screen intent & sound
         isArabic: isArabic,
         adhanReciterId: adhanReciterId,
       );
@@ -1330,6 +1472,10 @@ class NotificationService {
   // HELPER METHODS
   // ============================================
 
+  // ============================================
+  // HELPER METHODS
+  // ============================================
+
   /// Schedule a one-time notification
   Future<void> _scheduleNotification({
     required int id,
@@ -1355,8 +1501,15 @@ class NotificationService {
         } else {
           final path = await _adhanService.getAdhanFilePath(adhanReciterId);
           if (path != null) {
-            sound = UriAndroidNotificationSound(path);
+            // Convert file path to URI format for Android notifications
+            // Note: internal files might need FileProvider or be in external storage to play as notification sound
+            final uri = 'file://$path';
+            sound = UriAndroidNotificationSound(uri);
+            log('🔊 Using adhan file URI: $uri');
           } else {
+            log(
+              '⚠️ Adhan file not found for $adhanReciterId, falling back to Makkah',
+            );
             sound = const RawResourceAndroidNotificationSound('athan_makkah');
           }
         }
@@ -1378,6 +1531,7 @@ class NotificationService {
         importance: Importance.max,
         priority: Priority.max,
         icon: '@mipmap/ic_launcher',
+        // largeIcon removed as requested
         category: AndroidNotificationCategory.alarm,
         audioAttributesUsage: AudioAttributesUsage.alarm,
         visibility: NotificationVisibility.public,
@@ -1387,6 +1541,7 @@ class NotificationService {
         playSound: true,
         sound: sound,
         timeoutAfter: 5 * 60 * 1000, // Auto-dismiss after 5 minutes
+        additionalFlags: Int32List.fromList(<int>[4]), // FLAG_INSISTENT
         actions: <AndroidNotificationAction>[
           AndroidNotificationAction(
             'stop_adhan',

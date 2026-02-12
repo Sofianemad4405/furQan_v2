@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_islamic_icons/flutter_islamic_icons.dart'; // Added
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/features/khatmah/presentation/cubit/khatmah_cubit.dart';
@@ -89,7 +90,7 @@ class _KhatmahCompletionScreenState extends State<KhatmahCompletionScreen>
                           ],
                         ),
                         child: const Icon(
-                          Icons.emoji_events_rounded,
+                          FlutterIslamicIcons.solidQuran, // Updated
                           color: Colors.white,
                           size: 64,
                         ),
@@ -142,7 +143,7 @@ class _KhatmahCompletionScreenState extends State<KhatmahCompletionScreen>
                             child: Column(
                               children: [
                                 const Icon(
-                                  Icons.format_quote_rounded,
+                                  FlutterIslamicIcons.quran, // Updated
                                   color: Colors.amber,
                                   size: 28,
                                 ),
@@ -186,7 +187,9 @@ class _KhatmahCompletionScreenState extends State<KhatmahCompletionScreen>
                                     .dismissCompletion();
                                 Navigator.of(context).pop();
                               },
-                              icon: const Icon(Icons.replay_rounded),
+                              icon: const Icon(
+                                FlutterIslamicIcons.quran2,
+                              ), // Updated
                               label: Text(
                                 'khatmah_start_new'.tr(),
                                 style: const TextStyle(

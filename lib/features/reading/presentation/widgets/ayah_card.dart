@@ -173,47 +173,89 @@ class _AyahCardState extends State<AyahCard> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                // Share button
+                // Share buttons
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: () async {
-                        try {
-                          await VerseShareUtils.shareVerse(
-                            repaintBoundaryKey: _shareCardKey,
-                            surah: surah,
-                            verseNumber: displayVerseNumber,
-                            isBasmala: isBasmala,
-                          );
-                        } catch (e) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('Error sharing: $e'),
-                                backgroundColor: Colors.red,
-                              ),
-                            );
-                          }
-                        }
-                      },
-                      icon: const Icon(Icons.share_rounded),
-                      label: Text(
-                        'reading_share_as_image'.tr(),
-                        style: const TextStyle(
-                          fontFamily: "IBM Plex Sans Arabic",
+                  child: Column(
+                    children: [
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: () async {
+                            try {
+                              await VerseShareUtils.shareVerse(
+                                repaintBoundaryKey: _shareCardKey,
+                                surah: surah,
+                                verseNumber: displayVerseNumber,
+                                isBasmala: isBasmala,
+                              );
+                            } catch (e) {
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Error sharing: $e'),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                              }
+                            }
+                          },
+                          icon: const Icon(Icons.image_outlined),
+                          label: Text(
+                            'reading_share_as_image'.tr(),
+                            style: const TextStyle(
+                              fontFamily: "IBM Plex Sans Arabic",
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF059669),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
                         ),
                       ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF059669),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () async {
+                            try {
+                              await VerseShareUtils.shareVerseLink(
+                                surah: surah,
+                                verseNumber: displayVerseNumber,
+                              );
+                            } catch (e) {
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Error sharing link: $e'),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                              }
+                            }
+                          },
+                          icon: const Icon(Icons.link_rounded),
+                          label: Text(
+                            'reading_share_link'.tr(),
+                            style: const TextStyle(
+                              fontFamily: "IBM Plex Sans Arabic",
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFF059669),
+                            side: const BorderSide(color: Color(0xFF059669)),
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 32),
@@ -231,14 +273,24 @@ class _AyahCardState extends State<AyahCard> {
 
     showDialog(
       context: context,
-      builder: (dialogContext) => UnifiedTafsirDialog(
-        surahNumber: int.parse(surah.index.toString()),
-        ayahNumber: verse.verseNumber,
-        ayahText: verse.text,
-        surahNameArabic: surah.arabicName,
-        surahNameEnglish: surah.name,
-        isDark: isDark,
-      ),
+      builder: (dialogContext) {
+        // Fallback for surah names
+        String surahNameArabic;
+        try {
+          surahNameArabic = _surahMeta?.titleAr ?? surah.name;
+        } catch (_) {
+          surahNameArabic = surah.name;
+        }
+
+        return UnifiedTafsirDialog(
+          surahNumber: int.parse(surah.index.toString()),
+          ayahNumber: verse.verseNumber,
+          ayahText: verse.text,
+          surahNameArabic: surahNameArabic,
+          surahNameEnglish: surah.name,
+          isDark: isDark,
+        );
+      },
     );
   }
 

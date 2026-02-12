@@ -1,3 +1,4 @@
+import 'package:audio_session/audio_session.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
@@ -46,24 +47,76 @@ class _AdhanScreenState extends State<AdhanScreen> {
         _error = null;
       });
 
+      // Configure audio session so adhan keeps playing when:
+      // - Notification shade is opened
+      // - Screen turns off
+      // - User switches apps
+      final session = await AudioSession.instance;
+      await session.configure(const AudioSessionConfiguration(
+        avAudioSessionCategory: AVAudioSessionCategory.playback,
+        avAudioSessionMode: AVAudioSessionMode.defaultMode,
+        androidAudioAttributes: AndroidAudioAttributes(
+          contentType: AndroidAudioContentType.music,
+          usage: AndroidAudioUsage.alarm,
+          flags: AndroidAudioFlags.audibilityEnforced,
+        ),
+        androidAudioFocusGainType: AndroidAudioFocusGainType.gain,
+        androidWillPauseWhenDucked: false,
+      ));
+
       // Get selected reciter from preferences
       final prefs = await SharedPreferences.getInstance();
       final selectedReciterId =
           prefs.getString('selected_adhan_reciter') ?? 'makkah';
 
-      // Load and play adhan
+      debugPrint('🔊 Playing adhan for reciter: $selectedReciterId');
+
+      // Load adhan audio: local file first, then URL, then bundled asset
+      bool audioLoaded = false;
+
       if (selectedReciterId == 'makkah') {
-        // Use bundled Makkah adhan
-        await _audioPlayer.setAsset('assets/Sounds/athan_makkah.mp3');
+        // Use bundled Makkah adhan from assets
+        try {
+          await _audioPlayer.setAsset('assets/Sounds/athan_makkah.mp3');
+          audioLoaded = true;
+          debugPrint('✅ Loaded Makkah adhan from assets');
+        } catch (e) {
+          debugPrint('⚠️ Failed to load Makkah asset: $e');
+        }
       } else {
-        // Use downloaded adhan file
+        // Try loading from local storage first
         final path = await _adhanService.getAdhanFilePath(selectedReciterId);
         if (path != null) {
-          await _audioPlayer.setFilePath(path);
-        } else {
-          // Fallback to Makkah if file not found
-          await _audioPlayer.setAsset('assets/Sounds/athan_makkah.mp3');
+          try {
+            await _audioPlayer.setFilePath(path);
+            audioLoaded = true;
+            debugPrint('✅ Loaded adhan from local file: $path');
+          } catch (e) {
+            debugPrint('⚠️ Failed to load local file: $e');
+          }
         }
+
+        // If not downloaded, try streaming from URL
+        if (!audioLoaded) {
+          try {
+            final reciters = await _adhanService.getReciters();
+            final reciter = reciters.firstWhere(
+              (r) => r.id == selectedReciterId,
+              orElse: () => reciters.first,
+            );
+            await _audioPlayer.setUrl(reciter.audioUrl);
+            audioLoaded = true;
+            debugPrint('✅ Streaming adhan from URL: ${reciter.audioUrl}');
+          } catch (e) {
+            debugPrint('⚠️ Failed to stream from URL: $e');
+          }
+        }
+      }
+
+      // Final fallback to bundled Makkah adhan
+      if (!audioLoaded) {
+        debugPrint('⚠️ All sources failed, falling back to bundled Makkah');
+        await _audioPlayer.setAsset('assets/Sounds/athan_makkah.mp3');
       }
 
       // Listen to player state changes

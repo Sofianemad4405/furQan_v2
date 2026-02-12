@@ -34,7 +34,7 @@ class AhadithCubit extends Cubit<AhadithState> {
 
   /// Load chapters for a book
   Future<void> loadChapters(BookModel book) async {
-    emit(AhadithChaptersLoading(book: book));
+    //emit(AhadithChaptersLoading(book: book));
 
     try {
       final chapters = await repository.getChapters(book.id);
@@ -50,12 +50,12 @@ class AhadithCubit extends Cubit<AhadithState> {
     required BookModel book,
     required ChapterModel chapter,
   }) async {
-   // emit(AhadithHadithsLoading(book: book, chapter: chapter));
+    // emit(AhadithHadithsLoading(book: book, chapter: chapter));
 
     try {
       final hadiths = await repository.getHadithsByChapter(
         bookId: book.id,
-        chapterId: chapter.chapterId,
+        chapterId: chapter.id,
       );
       emit(
         AhadithHadithsLoaded(book: book, chapter: chapter, hadiths: hadiths),

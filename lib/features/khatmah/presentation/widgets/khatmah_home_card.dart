@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_islamic_icons/flutter_islamic_icons.dart'; // Added
 import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/features/khatmah/data/models/khatmah_plan.dart';
@@ -83,7 +84,7 @@ class _ActiveCard extends StatelessWidget {
         Row(
           children: [
             const Icon(
-              Icons.menu_book_rounded,
+              FlutterIslamicIcons.quran2, // Updated
               color: Colors.white70,
               size: 20,
             ),
@@ -351,7 +352,7 @@ class _InviteCard extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               child: const Icon(
-                Icons.menu_book_rounded,
+                FlutterIslamicIcons.quran2, // Updated
                 color: EmeraldColors.emerald500,
                 size: 24,
               ),

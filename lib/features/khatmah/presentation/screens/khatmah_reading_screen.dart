@@ -233,7 +233,6 @@ class _KhatmahReadingBody extends StatelessWidget {
           // Buttons
           _buildActionButtons(context, isDark),
           const SizedBox(height: 16),
-
         ],
       ),
     );
@@ -346,7 +345,7 @@ class _KhatmahReadingBody extends StatelessWidget {
       child: Column(
         children: [
           Icon(
-            Icons.auto_stories_rounded,
+            FlutterIslamicIcons.quran2, // Updated
             color: EmeraldColors.emerald500,
             size: 32,
           ),
@@ -395,7 +394,7 @@ class _KhatmahReadingBody extends StatelessWidget {
       children: [
         Expanded(
           child: _StatTile(
-            icon: Icons.check_circle_outline_rounded,
+            icon: FlutterIslamicIcons.solidQuran, // Updated
             value: localizeNumber(plan.pagesRead, context),
             label: 'khatmah_pages_read'.tr(),
             color: EmeraldColors.emerald500,
@@ -405,7 +404,7 @@ class _KhatmahReadingBody extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: _StatTile(
-            icon: Icons.hourglass_bottom_rounded,
+            icon: FlutterIslamicIcons.quran2, // Updated
             value: localizeNumber(plan.pagesRemaining, context),
             label: 'khatmah_pages_left'.tr(),
             color: Colors.orange,
@@ -415,7 +414,7 @@ class _KhatmahReadingBody extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: _StatTile(
-            icon: Icons.calendar_today_rounded,
+            icon: FlutterIslamicIcons.calendar, // Updated
             value: localizeNumber(plan.daysRemaining, context),
             label: 'khatmah_days_left'.tr(),
             color: Colors.blueAccent,
@@ -439,7 +438,11 @@ class _KhatmahReadingBody extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const Icon(Icons.format_quote_rounded, color: Colors.amber, size: 24),
+          const Icon(
+            FlutterIslamicIcons.quran,
+            color: Colors.amber,
+            size: 24,
+          ), // Updated
           const SizedBox(height: 8),
           Text(
             _getMotivationalVerse(),
@@ -515,10 +518,7 @@ class _KhatmahReadingBody extends StatelessWidget {
           height: 56,
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [
-                EmeraldColors.emerald500,
-                EmeraldColors.emerald600,
-              ],
+              colors: [EmeraldColors.emerald500, EmeraldColors.emerald600],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -592,8 +592,6 @@ class _KhatmahReadingBody extends StatelessWidget {
   //     ),
   //   );
   // }
-
-
 
   void _showResetConfirmation(BuildContext context) {
     showDialog(

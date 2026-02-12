@@ -2,6 +2,10 @@ import 'package:bloc/bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/services/prefs.dart';
+import 'dart:developer';
+import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/services/location_service.dart';
+import 'package:furqan/features/home_widget/services/home_widget_service.dart';
 import 'package:get/get.dart';
 
 part 'locale_state.dart';
@@ -30,6 +34,18 @@ class LocaleCubit extends Cubit<Locale> {
     emit(newLocale); // Emit the new locale to trigger rebuilds
 
     await prefs.saveLocale(languageCode);
+
+    // Refresh location and update widget with new locale
+    try {
+      final locationService = sl<LocationService>();
+      // Refresh address using the new locale context
+      await locationService.getUserAddress(context);
+
+      // Update the home widget with the new localized address
+      await HomeWidgetService.updateHomeScreenWidget();
+    } catch (e) {
+      log('Error refreshing location/widget on locale change: $e');
+    }
   }
 
   /// Toggle between English and Arabic

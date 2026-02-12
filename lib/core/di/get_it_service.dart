@@ -33,6 +33,7 @@ import 'package:furqan/core/network/prayer_times_client.dart';
 import 'package:furqan/core/network/retrofit_client.dart';
 import 'package:furqan/core/network/tafsir_client.dart';
 import 'package:furqan/core/services/location_service.dart';
+import 'package:furqan/core/services/place_search_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:furqan/features/prayer_times/data/prayer_times_abstract.dart';
@@ -91,6 +92,11 @@ import 'package:furqan/features/reading/presentation/cubit/mushaf_text_cubit.dar
 import 'package:furqan/features/reading/data/data_source/local/uthmani_local_data_source.dart';
 import 'package:furqan/features/reading/data/repos/uthmani_repository.dart';
 import 'package:furqan/features/reading/presentation/cubit/uthmani_cubit.dart';
+
+// Tajweed Reading feature imports
+import 'package:furqan/features/reading/data/data_source/local/tajweed_local_data_source.dart';
+import 'package:furqan/features/reading/data/repos/tajweed_repository.dart';
+import 'package:furqan/features/reading/presentation/cubit/tajweed_cubit.dart';
 
 // Search feature imports
 import 'package:furqan/features/search/data/data_source/local_search_data_source.dart';
@@ -292,6 +298,17 @@ Future<void> init() async {
     () => UthmaniCubit(repository: sl<UthmaniRepository>()),
   );
 
+  // Tajweed Reading feature
+  sl.registerLazySingleton<TajweedLocalDataSource>(
+    () => TajweedLocalDataSource(),
+  );
+  sl.registerLazySingleton<TajweedRepository>(
+    () => TajweedRepository(sl<TajweedLocalDataSource>()),
+  );
+  sl.registerFactory<TajweedCubit>(
+    () => TajweedCubit(repository: sl<TajweedRepository>()),
+  );
+
   // Mosque Finder
   sl.registerLazySingleton<MosqueRemoteDataSource>(
     () => MosqueRemoteDataSource(),
@@ -445,6 +462,8 @@ Future<void> setupLocator() async {
   sl.registerLazySingleton<LocationService>(
     () => LocationService(sl<SharedPreferences>()),
   );
+
+  sl.registerLazySingleton<PlaceSearchService>(() => PlaceSearchService());
 
   // Daily Challenges Cache (still useful for caching)
   sl.registerLazySingleton<DailyChallengesCache>(

@@ -32,6 +32,7 @@ class HadithSearchCard extends StatefulWidget {
 
 class _HadithSearchCardState extends State<HadithSearchCard> {
   bool _isMarkedAsRead = false;
+  bool _showSecondaryContent = false;
 
   /// Get the book name for display
   String _getBookName(String locale) {
@@ -281,6 +282,11 @@ class _HadithSearchCardState extends State<HadithSearchCard> {
 
   /// Full card for portrait mode
   Widget _buildFullCard(bool isArabic) {
+    // Determine if English translation is available and valid
+    final bool hasEnglish = widget.hadith.hasEnglishTranslation;
+    // We show Arabic as primary if the app is in Arabic mode OR if English is missing
+    final bool useArabicPrimary = isArabic || !hasEnglish;
+
     return GestureDetector(
       onTap: widget.onTap,
       child: Container(
@@ -414,81 +420,130 @@ class _HadithSearchCardState extends State<HadithSearchCard> {
               ),
               const SizedBox(height: 12),
 
-              // Arabic text
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: widget.isDark
-                      ? Colors.white.withValues(alpha: 0.05)
-                      : const Color(0xFFD97706).withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: widget.isDark
-                        ? Colors.white.withValues(alpha: 0.1)
-                        : const Color(0xFFD97706).withValues(alpha: 0.1),
-                  ),
-                ),
-                child: _buildHighlightedText(
-                  widget.hadith.arabic,
-                  TextStyle(
-                    fontFamily: 'Amiri',
-                    fontSize: 18,
-                    height: 1.8,
-                    color: widget.isDark ? Colors.white : Colors.black87,
-                  ),
-                  isRtl: true,
-                ),
-              ),
+              // Primary Content
+              useArabicPrimary ? _buildArabicContent() : _buildEnglishContent(),
 
-              // English translation if available
-              if (widget.hadith.hasEnglishTranslation && !isArabic) ...[
+              // Toggle Button
+              // Only modify display if we actually have English to toggle TO or FROM.
+              if (hasEnglish) ...[
                 const SizedBox(height: 8),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: widget.isDark
-                        ? Colors.white.withValues(alpha: 0.03)
-                        : Colors.grey.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (widget.hadith.narratorEn != null &&
-                          widget.hadith.narratorEn!.isNotEmpty)
-                        Text(
-                          widget.hadith.narratorEn!,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontStyle: FontStyle.italic,
-                            color: widget.isDark
-                                ? Colors.white60
-                                : Colors.black54,
+                Center(
+                  child: InkWell(
+                    onTap: () => setState(
+                      () => _showSecondaryContent = !_showSecondaryContent,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            _showSecondaryContent
+                                ? (useArabicPrimary
+                                      ? 'ahadith_hide_translation'.tr()
+                                      : 'Hide Arabic')
+                                : (useArabicPrimary
+                                      ? 'ahadith_show_translation'.tr()
+                                      : 'Show Arabic'),
+                            style: const TextStyle(
+                              color: Color(0xFFD97706),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                        ),
-                      if (widget.hadith.textEn != null &&
-                          widget.hadith.textEn!.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        _buildHighlightedText(
-                          widget.hadith.textEn!,
-                          TextStyle(
-                            fontSize: 13,
-                            height: 1.5,
-                            color: widget.isDark
-                                ? Colors.white70
-                                : Colors.black87,
+                          const SizedBox(width: 4),
+                          Icon(
+                            _showSecondaryContent
+                                ? Icons.keyboard_arrow_up
+                                : Icons.keyboard_arrow_down,
+                            color: const Color(0xFFD97706),
+                            size: 16,
                           ),
-                        ),
-                      ],
-                    ],
+                        ],
+                      ),
+                    ),
                   ),
                 ),
+
+                // Secondary Content
+                if (_showSecondaryContent) ...[
+                  const SizedBox(height: 4),
+                  useArabicPrimary
+                      ? _buildEnglishContent()
+                      : _buildArabicContent(),
+                ],
               ],
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildArabicContent() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: widget.isDark
+            ? Colors.white.withValues(alpha: 0.05)
+            : const Color(0xFFD97706).withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: widget.isDark
+              ? Colors.white.withValues(alpha: 0.1)
+              : const Color(0xFFD97706).withValues(alpha: 0.1),
+        ),
+      ),
+      child: _buildHighlightedText(
+        widget.hadith.arabic,
+        TextStyle(
+          fontFamily: 'Amiri',
+          fontSize: 18,
+          height: 1.8,
+          color: widget.isDark ? Colors.white : Colors.black87,
+        ),
+        isRtl: true,
+      ),
+    );
+  }
+
+  Widget _buildEnglishContent() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: widget.isDark
+            ? Colors.white.withValues(alpha: 0.03)
+            : Colors.grey.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (widget.hadith.narratorEn != null &&
+              widget.hadith.narratorEn!.isNotEmpty)
+            Text(
+              widget.hadith.narratorEn!,
+              style: TextStyle(
+                fontSize: 11,
+                fontStyle: FontStyle.italic,
+                color: widget.isDark ? Colors.white60 : Colors.black54,
+              ),
+            ),
+          if (widget.hadith.textEn != null &&
+              widget.hadith.textEn!.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            _buildHighlightedText(
+              widget.hadith.textEn!,
+              TextStyle(
+                fontSize: 13,
+                height: 1.5,
+                color: widget.isDark ? Colors.white70 : Colors.black87,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

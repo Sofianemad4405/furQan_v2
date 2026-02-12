@@ -164,11 +164,13 @@ class _AhadithListScreenState extends State<AhadithListScreen> {
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final hadith = hadiths[index];
-        return _HadithCard(
-          hadith: hadith,
-          gradient: widget.gradient,
-          isDark: isDark,
-        );
+        return index != 12
+            ? _HadithCard(
+                hadith: hadith,
+                gradient: widget.gradient,
+                isDark: isDark,
+              )
+            : null;
       },
     );
   }
@@ -219,7 +221,7 @@ class _HadithCard extends StatefulWidget {
 }
 
 class _HadithCardState extends State<_HadithCard> {
-  bool _showTranslation = false;
+  bool _showSecondaryContent = false;
   bool _isMarkedAsRead = false;
 
   void _copyHadith() {
@@ -249,6 +251,10 @@ ${widget.hadith.textEn ?? ''}
 
   @override
   Widget build(BuildContext context) {
+    final isArabicLocale = context.locale.languageCode == 'ar';
+    final bool hasEnglish = widget.hadith.hasEnglishTranslation;
+    final bool useArabicPrimary = isArabicLocale || !hasEnglish;
+
     return Container(
       decoration: BoxDecoration(
         color: widget.isDark ? AhadithTheme.cardDark : Colors.white,
@@ -357,23 +363,16 @@ ${widget.hadith.textEn ?? ''}
             ),
           ),
 
-          // Arabic text
+          // Primary Content
           Padding(
             padding: const EdgeInsets.all(16),
-            child: Text(
-              widget.hadith.arabic,
-              style: AhadithTheme.arabicFont.copyWith(
-                fontSize: 18,
-                height: 1.8,
-                color: widget.isDark ? Colors.white : Colors.black87,
-              ),
-              textAlign: TextAlign.right,
-              textDirection: ui.TextDirection.rtl,
-            ),
+            child: useArabicPrimary
+                ? _buildArabicText(context)
+                : _buildEnglishText(context),
           ),
 
-          // Toggle translation button
-          if (widget.hadith.hasEnglishTranslation) ...[
+          // Toggle secondary button
+          if (hasEnglish) ...[
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
@@ -386,15 +385,20 @@ ${widget.hadith.textEn ?? ''}
                 ),
               ),
               child: GestureDetector(
-                onTap: () =>
-                    setState(() => _showTranslation = !_showTranslation),
+                onTap: () => setState(
+                  () => _showSecondaryContent = !_showSecondaryContent,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      _showTranslation
-                          ? 'ahadith_hide_translation'.tr()
-                          : 'ahadith_show_translation'.tr(),
+                      _showSecondaryContent
+                          ? (useArabicPrimary
+                                ? 'ahadith_hide_translation'.tr()
+                                : 'Hide Arabic')
+                          : (useArabicPrimary
+                                ? 'ahadith_show_translation'.tr()
+                                : 'Show Arabic'),
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -403,7 +407,7 @@ ${widget.hadith.textEn ?? ''}
                     ),
                     const SizedBox(width: 4),
                     Icon(
-                      _showTranslation
+                      _showSecondaryContent
                           ? Icons.keyboard_arrow_up
                           : Icons.keyboard_arrow_down,
                       color: AhadithTheme.primary,
@@ -414,44 +418,62 @@ ${widget.hadith.textEn ?? ''}
               ),
             ),
 
-            // Translation (expandable)
-            if (_showTranslation)
+            // Secondary Content (expandable)
+            if (_showSecondaryContent)
               Container(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (widget.hadith.narratorEn != null &&
-                        widget.hadith.narratorEn!.isNotEmpty) ...[
-                      Text(
-                        widget.hadith.narratorEn!,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          fontStyle: FontStyle.italic,
-                          color: widget.isDark
-                              ? Colors.white70
-                              : Colors.black54,
-                        ),
-                        textDirection: ui.TextDirection.ltr,
-                      ),
-                      const SizedBox(height: 8),
-                    ],
-                    Text(
-                      widget.hadith.textEn ?? '',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: widget.isDark ? Colors.white70 : Colors.black54,
-                        height: 1.6,
-                      ),
-                      textDirection: ui.TextDirection.ltr,
-                    ),
-                  ],
-                ),
+                width: double.infinity,
+                child: useArabicPrimary
+                    ? _buildEnglishText(context)
+                    : _buildArabicText(context),
               ),
           ],
         ],
       ),
+    );
+  }
+
+  Widget _buildArabicText(BuildContext context) {
+    return Text(
+      widget.hadith.arabic,
+      style: AhadithTheme.arabicFont.copyWith(
+        fontSize: 18,
+        height: 1.8,
+        color: widget.isDark ? Colors.white : Colors.black87,
+      ),
+      textAlign: TextAlign.right,
+      textDirection: ui.TextDirection.rtl,
+    );
+  }
+
+  Widget _buildEnglishText(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (widget.hadith.narratorEn != null &&
+            widget.hadith.narratorEn!.isNotEmpty) ...[
+          Text(
+            widget.hadith.narratorEn!,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              fontStyle: FontStyle.italic,
+              color: widget.isDark ? Colors.white70 : Colors.black54,
+            ),
+            textDirection: ui.TextDirection.ltr,
+          ),
+          const SizedBox(height: 8),
+        ],
+        Text(
+          widget.hadith.textEn ?? '',
+          style: TextStyle(
+            fontSize: 14,
+            color: widget.isDark ? Colors.white70 : Colors.black54,
+            height: 1.6,
+          ),
+          textDirection: ui.TextDirection.ltr,
+        ),
+      ],
     );
   }
 }

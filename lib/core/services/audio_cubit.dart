@@ -316,15 +316,18 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     }
   }
 
-  /// Generate and cache artwork for Quran notification
+  /// Generate custom artwork with surah number displayed
+  /// Creates unique artwork for each surah showing the surah number prominently
   Future<Uri?> _getArtworkUri(int surahNumber, String surahNameArabic) async {
     try {
+      // Generate artwork with surah number (now works reliably!)
       final file = await NotificationArtworkGenerator.generateQuranArtwork(
         surahNumber: surahNumber,
         surahNameArabic: surahNameArabic,
       );
 
       if (file != null && await file.exists()) {
+        debugPrint('✅ Generated artwork for Surah $surahNumber');
         return Uri.file(file.path);
       }
     } catch (e) {

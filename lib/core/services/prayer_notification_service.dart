@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:developer';
 import 'dart:io';
 
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/entities/prayer_status_entity.dart';
@@ -133,7 +132,12 @@ class PrayerNotificationService {
 
   /// Start the persistent notification service
   Future<void> start() async {
-    if (_isRunning) return;
+    // On hot restart, _isRunning may be stale - always allow re-start
+    if (_isRunning) {
+      // Already running, just refresh
+      await refresh();
+      return;
+    }
 
     final enabled = await isEnabled();
     if (!enabled) {
@@ -227,12 +231,18 @@ class PrayerNotificationService {
     final status = _cachedStatus!;
     final isIqama = status.type == PrayerStatusType.iqama;
 
-    // Use localized prayer name
-    final prayerName = status.nextPrayerNameKey.tr(); // e.g. "Fajr"
+    // Get user locale from prefs (cannot use .tr() in service context
+    // because EasyLocalization may not be initialized yet)
+    final prefs = sl<Prefs>();
+    final isArabic = prefs.locale == 'ar';
+
+    // Resolve prayer name using hardcoded map (safe for service context)
+    final prayerName = _getLocalizedPrayerName(status.nextPrayerNameKey, isArabic);
     // Title: "Next: Fajr" or "Iqama: Fajr"
-    final title = isIqama
-        ? '${'notification_iqama'.tr()}: $prayerName'
-        : '${'notification_next_prayer'.tr()}: $prayerName';
+    final prefix = isIqama
+        ? (isArabic ? '\u0625\u0642\u0627\u0645\u0629 \u0627\u0644\u0635\u0644\u0627\u0629' : 'Iqama')
+        : (isArabic ? '\u0627\u0644\u0635\u0644\u0627\u0629 \u0627\u0644\u0642\u0627\u062f\u0645\u0629' : 'Next Prayer');
+    final title = '$prefix: $prayerName';
 
     final body = '''📍 ${_cachedCity ?? 'Unknown'}
 📅 ${_cachedGregorianDate ?? ''} | ${_cachedHijriDate ?? ''}''';
@@ -277,6 +287,29 @@ class PrayerNotificationService {
     if (!_isRunning) return;
     await _loadPrayerData();
     await _updateNotification();
+  }
+
+  /// Resolve prayer name key to localized string without EasyLocalization context
+  /// This avoids the issue where .tr() returns raw keys when called from services
+  String _getLocalizedPrayerName(String key, bool isArabic) {
+    const enMap = {
+      'prayer_fajr': 'Fajr',
+      'prayer_sunrise': 'Sunrise',
+      'prayer_dhuhr': 'Dhuhr',
+      'prayer_asr': 'Asr',
+      'prayer_maghrib': 'Maghrib',
+      'prayer_isha': 'Isha',
+    };
+    const arMap = {
+      'prayer_fajr': '\u0627\u0644\u0641\u062c\u0631',
+      'prayer_sunrise': '\u0627\u0644\u0634\u0631\u0648\u0642',
+      'prayer_dhuhr': '\u0627\u0644\u0638\u0647\u0631',
+      'prayer_asr': '\u0627\u0644\u0639\u0635\u0631',
+      'prayer_maghrib': '\u0627\u0644\u0645\u063a\u0631\u0628',
+      'prayer_isha': '\u0627\u0644\u0639\u0634\u0627\u0621',
+    };
+    final map = isArabic ? arMap : enMap;
+    return map[key] ?? key;
   }
 
   /// Get current status

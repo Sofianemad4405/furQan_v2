@@ -49,6 +49,7 @@ import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_state.dart';
 import 'package:furqan/features/home_widget/services/home_widget_service.dart';
+import 'package:furqan/features/home_widget/services/azkar_widget_service.dart'; // Import Azkar Service
 
 class SettingsScreen extends StatefulWidget {
   final VoidCallback toggleTheme;
@@ -160,12 +161,60 @@ class _SettingsScreenState extends State<SettingsScreen> {
       // First render the latest widget image
       await HomeWidgetService.updateHomeScreenWidget();
 
+      // Check if pin-to-home is supported and handle single instance
+      final success = await HomeWidgetService.requestPinWidget();
+      if (!success) {
+        // Fallback: tell the user to add manually if not supported
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'widget_pin_not_supported'.tr(),
+                style: const TextStyle(color: Colors.white),
+              ),
+              backgroundColor: isDark
+                  ? const Color(0xFF1E293B)
+                  : Colors.black87,
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      log('❌ Pin widget failed: $e');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'widget_pin_error'.tr(),
+              style: const TextStyle(color: Colors.white),
+            ),
+            backgroundColor: Colors.red.shade700,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        );
+      }
+    }
+  }
+
+  /// Renders the azkar widget image and pins it to the home screen.
+  Future<void> _pinAzkarWidget(BuildContext context, bool isDark) async {
+    try {
+      // First render the latest widget image
+      await AzkarWidgetService.updateWidget();
+
       // Check if pin-to-home is supported (Android 8.0+)
       final supported = await HomeWidget.isRequestPinWidgetSupported() ?? false;
       if (supported) {
         await HomeWidget.requestPinWidget(
-          name: 'PrayerTimesWidgetProvider',
-          qualifiedAndroidName: 'com.sofian.furqaaan.PrayerTimesWidgetProvider',
+          name: 'AzkarWidgetProvider',
+          qualifiedAndroidName: 'com.sofian.furqaaan.AzkarWidgetProvider',
         );
       } else {
         // Fallback: tell the user to add manually
@@ -188,7 +237,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         }
       }
     } catch (e) {
-      log('❌ Pin widget failed: $e');
+      log('❌ Pin azkar widget failed: $e');
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -1349,15 +1398,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         text:
                             'Check out FurQan - Your Ultimate Quranic Companion!\n'
                             'Read, listen, and explore the Holy Quran with translations, prayer times, and more.\n\n'
-                            'Download now: https://play.google.com/store/apps/details?id=com.furqan.app',
+                            'Download now: https://play.google.com/store/apps/details?id=com.sofian.furqaaan',
                         subject: 'FurQan App',
                       ),
                     );
                   },
                 ),
                 QuickActionBtn(
-                  label: 'settings_quick_actions_add_widget'.tr(),
-                  icon: Icons.widgets_rounded,
+                  label: 'settings_quick_actions_add_widget'
+                      .tr(), // "Add Widget" (Prayer)
+                  icon: Icons.access_time_filled_rounded,
                   gradient: const [Color(0xFF7C3AED), Color(0xFFA78BFA)],
                   onTap: () => _pinPrayerWidget(context, isDark),
                 ),
@@ -1796,7 +1846,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         builder: (context) => ModeSelectionScreen(
                           surahNumber: surahIndex,
                           surahName: ayah.surahName,
-                          initialAyahIndex: ayah.verseNumber,
+                          initialAyahNumber: ayah.verseNumber,
                         ),
                       ),
                     );

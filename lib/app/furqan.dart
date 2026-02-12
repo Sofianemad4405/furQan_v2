@@ -13,6 +13,8 @@ import 'package:furqan/core/services/prefs.dart';
 
 import '../features/splash/presentation/splash.dart';
 
+import 'package:furqan/core/services/deep_link_service.dart';
+
 // import 'package:furqan/features/splash/presentation/splash.dart';
 
 class Furqan extends StatefulWidget {
@@ -32,13 +34,21 @@ class _FurqanState extends State<Furqan> {
     super.initState();
     _checkScreenFlow();
     context.read<ThemeCubit>().init();
+
+    // Initialize DeepLinkService after UI is built so navigation context is available
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      DeepLinkService().init();
+    });
   }
 
   void _checkScreenFlow() {
     final prefs = sl<Prefs>();
     _showLanding = !prefs.isLandingShown;
     // Show setup only if landing was shown, data not initialized, AND setup screen not shown before
-    _showSetup = prefs.isLandingShown && !prefs.isDataInitialized && !prefs.isSetupScreenShown;
+    _showSetup =
+        prefs.isLandingShown &&
+        !prefs.isDataInitialized &&
+        !prefs.isSetupScreenShown;
   }
 
   void _handleLandingComplete() {
@@ -102,9 +112,7 @@ class _FurqanState extends State<Furqan> {
                         },
                       )
                     : _showSetup
-                    ? FirstTimeSetupScreen(
-                        onComplete: _handleSetupComplete,
-                      )
+                    ? FirstTimeSetupScreen(onComplete: _handleSetupComplete)
                     : const RootPage(),
               ),
             );

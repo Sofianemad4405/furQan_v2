@@ -6,6 +6,8 @@ import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:furqan/features/islamic_content/presentation/widgets/spiritual_verse_card.dart';
+
 class ZakatScreen extends StatefulWidget {
   const ZakatScreen({super.key});
 
@@ -159,6 +161,8 @@ class _ZakatScreenState extends State<ZakatScreen> {
             SizedBox(height: responsive.sp(24)),
             _buildResultCard(isDark, responsive),
           ],
+          SizedBox(height: responsive.sp(24)),
+          _buildAyahCard(isDark, responsive),
           SizedBox(height: responsive.sp(40)),
         ],
       ),
@@ -197,6 +201,8 @@ class _ZakatScreenState extends State<ZakatScreen> {
                   SizedBox(height: responsive.sp(24)),
                   _buildResultCard(isDark, responsive),
                 ],
+                SizedBox(height: responsive.sp(24)),
+                _buildAyahCard(isDark, responsive),
                 SizedBox(height: responsive.sp(40)),
               ],
             ),
@@ -399,6 +405,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
                   ),
                   decoration: InputDecoration(
                     filled: false,
+                    focusedBorder: InputBorder.none,
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(vertical: 8),
                     border: InputBorder.none,
@@ -521,6 +528,22 @@ class _ZakatScreenState extends State<ZakatScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildAyahCard(bool isDark, Responsive responsive) {
+    // English translation for fallback/context
+    const translation =
+        "Indeed, the men who practice charity and the women who practice charity and [they who] have loaned Allah a goodly loan - it will be multiplied for them, and they will have a noble reward.";
+
+    return SpiritualVerseCard(
+      isDark: isDark,
+      isArabic: context.locale.languageCode == 'ar',
+      verseText:
+          "إِنَّ الْمُصَّدِّقِينَ وَالْمُصَّدِّقَاتِ وَأَقْرَضُوا اللَّهَ قَرْضًا حَسَنًا يُضَاعَفُ لَهُمْ وَلَهُمْ أَجْرٌ كَرِيمٌ",
+      verseTranslation: translation,
+      verseReferenceAr: "سورة الحديد - ١٨",
+      verseReferenceEn: "Al-Hadid - 57:18",
     );
   }
 }

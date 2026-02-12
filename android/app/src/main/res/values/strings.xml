@@ -2,4 +2,5 @@
 <resources>
     <string name="challenges_widget_description">Track your daily Islamic challenges</string>
     <string name="prayer_widget_description">Glassy prayer times at a glance</string>
+    <string name="azkar_widget_desc">Morning/Evening Azkar reminders</string>
 </resources>

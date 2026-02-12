@@ -10,6 +10,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:minSdkVersion="31" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <uses-permission android:name="android.permission.VIBRATE" />
 
     <!-- Audio Service / Foreground service permission -->
@@ -62,6 +64,14 @@
                 <data android:scheme="io.supabase.flutter" android:host="login-callback"/>
             </intent-filter>
 
+            <!-- Furqan Ayah Sharing Deep Link -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="furqan" android:host="ayah" />
+            </intent-filter>
+
         </activity>
 
         <meta-data
@@ -92,6 +102,17 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/prayer_times_widget_info" />
+        </receiver>
+
+        <!-- Azkar Home Screen Widget -->
+        <receiver android:name=".AzkarWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/azkar_widget_info" />
         </receiver>
     </application>
 

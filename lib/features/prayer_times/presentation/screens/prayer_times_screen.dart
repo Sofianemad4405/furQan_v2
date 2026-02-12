@@ -22,6 +22,8 @@ import 'dart:async';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:furqan/features/qibla/presentation/screens/qibla_screen.dart';
+import 'package:furqan/core/services/place_search_service.dart';
+import 'package:furqan/core/di/get_it_service.dart';
 
 class PrayerTimesScreen extends StatefulWidget {
   const PrayerTimesScreen({super.key});
@@ -949,7 +951,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               turns: _isLoading ? 1 : 0,
               duration: const Duration(seconds: 1),
               child: Icon(
-                FlutterIslamicIcons.solidQuran,
+                Icons.refresh,
                 size: isLandscape ? 22 : responsive.iconSize(24),
                 color: isDark
                     ? const Color(0xFF6EE7B7)
@@ -957,7 +959,63 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               ),
             ),
           ),
+          IconButton(
+            onPressed: _showSearchDialog,
+            icon: Icon(
+              Icons.search_rounded,
+              size: isLandscape ? 22 : responsive.iconSize(24),
+              color: isDark ? const Color(0xFF6EE7B7) : const Color(0xFF047857),
+            ),
+          ),
         ],
+      ),
+    );
+  }
+
+  void _showSearchDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => _SearchLocationDialog(
+        isDark: Theme.of(context).brightness == Brightness.dark,
+        onPlaceSelected: (place) async {
+          setState(() {
+            _isLoading = true;
+          });
+
+          // Update user position
+          final newPosition = Position(
+            longitude: place.lon,
+            latitude: place.lat,
+            timestamp: DateTime.now(),
+            accuracy: 0,
+            altitude: 0,
+            heading: 0,
+            speed: 0,
+            speedAccuracy: 0,
+            altitudeAccuracy: 0,
+            headingAccuracy: 0,
+          );
+
+          userPosition = newPosition;
+
+          // Parse address components
+          final parts = place.displayName.split(',');
+          final city = parts.isNotEmpty
+              ? parts.first.trim()
+              : place.displayName;
+          final country = parts.length > 1 ? parts.last.trim() : '';
+
+          _userAddress = [city, country];
+
+          // Load prayer times for new location
+          await _loadPrayerTimes(position: newPosition);
+
+          if (mounted) {
+            setState(() {
+              _isLoading = false;
+            });
+          }
+        },
       ),
     );
   }
@@ -1250,6 +1308,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                   label: Text(
                     'common_retry'.tr(),
                     style: TextStyle(
+                      fontFamily: "IBM Plex Sans Arabic",
                       fontSize: responsive.fontSize(16),
                       fontWeight: FontWeight.bold,
                     ),
@@ -2614,3 +2673,156 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
 // Data Models
 
 enum PrayerStatus { next, passed, upcoming }
+
+class _SearchLocationDialog extends StatefulWidget {
+  final bool isDark;
+  final Function(PlaceResult) onPlaceSelected;
+
+  const _SearchLocationDialog({
+    required this.isDark,
+    required this.onPlaceSelected,
+  });
+
+  @override
+  State<_SearchLocationDialog> createState() => _SearchLocationDialogState();
+}
+
+class _SearchLocationDialogState extends State<_SearchLocationDialog> {
+  final TextEditingController _searchController = TextEditingController();
+  List<PlaceResult> _results = [];
+  bool _isLoading = false;
+  String? _error;
+
+  Future<void> _search() async {
+    final query = _searchController.text.trim();
+    if (query.isEmpty) return;
+
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+
+    try {
+      final results = await sl<PlaceSearchService>().searchPlace(query);
+      if (mounted) {
+        setState(() {
+          _results = results;
+          if (results.isEmpty) {
+            _error = 'prayer_no_results_found'.tr();
+          }
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = 'prayer_search_failed'.tr();
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bgColor = widget.isDark ? const Color(0xFF1E293B) : Colors.white;
+    final textColor = widget.isDark ? Colors.white : Colors.black87;
+    final hintColor = widget.isDark ? Colors.white38 : Colors.black38;
+
+    return Dialog(
+      backgroundColor: bgColor,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'prayer_search_location_title'.tr(),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: textColor,
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _searchController,
+              style: TextStyle(color: textColor),
+              decoration: InputDecoration(
+                hintText: 'prayer_search_city_hint'.tr(),
+                hintStyle: TextStyle(color: hintColor),
+                filled: true,
+                fillColor: widget.isDark
+                    ? Colors.black.withValues(alpha: 0.2)
+                    : Colors.grey.shade100,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    Icons.search,
+                    color: widget.isDark
+                        ? const Color(0xFF10B981)
+                        : const Color(0xFF059669),
+                  ),
+                  onPressed: _search,
+                ),
+              ),
+              onSubmitted: (_) => _search(),
+            ),
+            const SizedBox(height: 12),
+            if (_isLoading)
+              const Padding(
+                padding: EdgeInsets.all(16.0),
+                child: CircularProgressIndicator(),
+              ),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Text(
+                  _error!,
+                  style: const TextStyle(color: Colors.redAccent),
+                ),
+              ),
+            if (_results.isNotEmpty)
+              Flexible(
+                child: SizedBox(
+                  height: 200, // Limit height
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: _results.length,
+                    separatorBuilder: (context, index) => Divider(
+                      color: widget.isDark
+                          ? Colors.white10
+                          : Colors.grey.shade200,
+                    ),
+                    itemBuilder: (context, index) {
+                      final place = _results[index];
+                      return ListTile(
+                        title: Text(
+                          place.displayName,
+                          style: TextStyle(color: textColor, fontSize: 14),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        onTap: () {
+                          widget.onPlaceSelected(place);
+                          Navigator.of(context).pop();
+                        },
+                      );
+                    },
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

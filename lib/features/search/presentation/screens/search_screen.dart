@@ -541,9 +541,9 @@ class _SearchScreenState extends State<SearchScreen> {
           builder: (_) => ModeSelectionScreen(
             surahNumber: ayah.surah.number,
             surahName: isArabic ? ayah.surah.name : ayah.surah.englishName,
-            // initialAyahIndex is now 1-indexed (matches ayah numberInSurah)
+            // initialAyahNumber is now 1-indexed (matches ayah numberInSurah)
             // ReadingSessionScreen handles conversion to 0-indexed array position
-            initialAyahIndex: ayah.numberInSurah,
+            initialAyahNumber: ayah.numberInSurah,
           ),
         ),
       );

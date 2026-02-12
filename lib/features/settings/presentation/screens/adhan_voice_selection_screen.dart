@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/services/adhan_service.dart';
+import 'package:furqan/core/services/notification_service.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -102,6 +103,7 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
+            backgroundColor: Colors.green,
             behavior: SnackBarBehavior.floating,
             content: Text(
               'settings_adhan_updated'.tr(),
@@ -130,23 +132,25 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
         _playingReciterId = reciter.id;
       });
 
-      // Check if text is 'makkah' or if downloaded
+      // Priority: 1) Local storage (if downloaded), 2) URL stream
       if (reciter.id == 'makkah') {
-        // Use asset if available, but since I deleted duplicates, ensuring makkah asset exists is key.
-        // Assuming athan_makkah.mp3 is valid path in assets/Sounds/ (Wait, I deleted it? No, I excluded it.)
-        // The path is assets/Sounds/athan_makkah.mp3
+        // Use bundled asset for Makkah
         await _audioPlayer.setAsset('assets/Sounds/athan_makkah.mp3');
-      } else if (_downloadedReciters.contains(reciter.id)) {
+      } else {
+        // Check local storage first
         final path = await _adhanService.getAdhanFilePath(reciter.id);
         if (path != null) {
+          // Use downloaded file from local storage
+          debugPrint('📂 Playing from local storage: $path');
           await _audioPlayer.setFilePath(path);
         } else {
-          // Fallback to URL if file missing despite check?
-          await _audioPlayer.setUrl(reciter.audioUrl);
+          // Stream from URL if not downloaded
+          debugPrint('🌐 Streaming from URL: ${reciter.audioUrl}');
+          await _audioPlayer.setUrl(
+            reciter.audioUrl,
+            headers: {'User-Agent': 'FurQanApp/1.0', 'Accept': '*/*'},
+          );
         }
-      } else {
-        // Stream from URL
-        await _audioPlayer.setUrl(reciter.audioUrl);
       }
 
       await _audioPlayer.play();
@@ -198,6 +202,7 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
+            behavior: SnackBarBehavior.floating,
             content: Text(
               'common_download_completed'.tr(),
               style: const TextStyle(color: Colors.white),
@@ -243,6 +248,28 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
               ),
               onPressed: () => Navigator.pop(context),
             ),
+            actions: [
+              TextButton.icon(
+                onPressed: () async {
+                  await NotificationService().triggerInstantAdhan();
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Test Adhan scheduled (5s delay)'),
+                        backgroundColor: Colors.blue,
+                      ),
+                    );
+                  }
+                },
+                icon: const Icon(Icons.notification_important, size: 18),
+                label: const Text('Test Alert'),
+                style: TextButton.styleFrom(
+                  foregroundColor: isDark
+                      ? const Color(0xFF10B981)
+                      : const Color(0xFF059669),
+                ),
+              ),
+            ],
           ),
           body: _isLoading
               ? const Center(child: CircularProgressIndicator())
@@ -303,29 +330,17 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
                                                 : Colors.grey.shade100),
                                       shape: BoxShape.circle,
                                     ),
-                                    child: isDownloading
-                                        ? SizedBox(
-                                            height: 24,
-                                            width: 24,
-                                            child: CircularProgressIndicator(
-                                              value: progress,
-                                              strokeWidth: 2,
-                                              color: isPlaying
-                                                  ? Colors.white
-                                                  : const Color(0xFF10B981),
-                                            ),
-                                          )
-                                        : Icon(
-                                            isPlaying
-                                                ? Icons.stop_rounded
-                                                : Icons.play_arrow_rounded,
-                                            color: isPlaying
-                                                ? Colors.white
-                                                : (isDark
-                                                      ? Colors.white70
-                                                      : Colors.black87),
-                                            size: 24,
-                                          ),
+                                    child: Icon(
+                                      isPlaying
+                                          ? Icons.stop_rounded
+                                          : Icons.play_arrow_rounded,
+                                      color: isPlaying
+                                          ? Colors.white
+                                          : (isDark
+                                                ? Colors.white70
+                                                : Colors.black87),
+                                      size: 24,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: 16),
@@ -360,18 +375,30 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
                                 ),
                                 // Download/Select Button
                                 if (!isDownloaded)
-                                  IconButton(
-                                    onPressed: isDownloading
-                                        ? null
-                                        : () => _downloadAdhan(reciter),
-                                    icon: Icon(
-                                      Icons.download_rounded,
-                                      color: isDark
-                                          ? Colors.white70
-                                          : Colors.grey.shade600,
-                                    ),
-                                    tooltip: 'common_download'.tr(),
-                                  )
+                                  isDownloading
+                                      ? SizedBox(
+                                          height: 40,
+                                          width: 40,
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(8.0),
+                                            child: CircularProgressIndicator(
+                                              value: progress,
+                                              strokeWidth: 2,
+                                              color: const Color(0xFF10B981),
+                                            ),
+                                          ),
+                                        )
+                                      : IconButton(
+                                          onPressed: () =>
+                                              _downloadAdhan(reciter),
+                                          icon: Icon(
+                                            Icons.download_rounded,
+                                            color: isDark
+                                                ? Colors.white70
+                                                : Colors.grey.shade600,
+                                          ),
+                                          tooltip: 'common_download'.tr(),
+                                        )
                                 else if (!isSelected)
                                   TextButton(
                                     onPressed: () => _selectReciter(reciter.id),

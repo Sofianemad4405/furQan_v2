@@ -1763,9 +1763,13 @@ class VerseShareUtils {
       final file = File('${tempDir.path}/$fileName');
       await file.writeAsBytes(pngBytes);
 
+      // Deep link to the verse
+      // Using furqan:// scheme as primary
+      final link = 'furqan://ayah?surah=${surah.index}&ayah=$verseNumber';
+
       final shareText = isBasmala
-          ? 'Basmala from Surah ${surah.name}'
-          : 'Verse $verseNumber from Surah ${surah.name}';
+          ? 'Basmala from Surah ${surah.name}\n$link'
+          : '$link';
 
       await SharePlus.instance.share(
         ShareParams(
@@ -1777,6 +1781,17 @@ class VerseShareUtils {
     } catch (e) {
       rethrow;
     }
+  }
+
+  /// Shares valid deep link for the verse
+  static Future<void> shareVerseLink({
+    required Surah surah,
+    required int verseNumber,
+  }) async {
+    final link = 'furqan://ayah?surah=${surah.index}&ayah=$verseNumber';
+    await SharePlus.instance.share(
+      ShareParams(text: link, subject: 'Quran Verse - FurQan App'),
+    );
   }
 }
 
@@ -1807,7 +1822,7 @@ class MultiVerseShareableCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (verses.isEmpty) return const SizedBox.shrink();
-    
+
     return RepaintBoundary(
       key: repaintBoundaryKey,
       child: isDarkMode ? _buildDarkModeCard() : _buildLightModeCard(),
@@ -2051,10 +2066,10 @@ class MultiVerseShareableCard extends StatelessWidget {
 
   List<Widget> _buildVerses({required bool isDark}) {
     final List<Widget> widgets = [];
-    
+
     for (int i = 0; i < verses.length; i++) {
       final verse = verses[i];
-      
+
       // Arabic text with ayah marker
       widgets.add(
         Text(
@@ -2070,13 +2085,13 @@ class MultiVerseShareableCard extends StatelessWidget {
           ),
         ),
       );
-      
+
       // Add spacing between verses if multiple
       if (i < verses.length - 1) {
         widgets.add(const SizedBox(height: 12));
       }
     }
-    
+
     return widgets;
   }
 
@@ -2093,10 +2108,10 @@ class MultiVerseShareableCard extends StatelessWidget {
   Widget _buildSurahBadge({required bool isDark}) {
     final firstVerse = verses.first;
     final lastVerse = verses.last;
-    
+
     String verseRangeText;
     if (verses.length == 1) {
-      verseRangeText = isArabic 
+      verseRangeText = isArabic
           ? 'آية ${_toArabicNumber(firstVerse.ayahNumber)}'
           : 'Verse ${firstVerse.ayahNumber}';
     } else {
@@ -2104,14 +2119,20 @@ class MultiVerseShareableCard extends StatelessWidget {
           ? 'آية ${_toArabicNumber(firstVerse.ayahNumber)} - ${_toArabicNumber(lastVerse.ayahNumber)}'
           : 'Verses ${firstVerse.ayahNumber}-${lastVerse.ayahNumber}';
     }
-    
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: isDark
-              ? [_goldAccent.withValues(alpha: 0.35), _goldAccent.withValues(alpha: 0.25)]
-              : [_goldAccent.withValues(alpha: 0.25), _goldAccent.withValues(alpha: 0.15)],
+              ? [
+                  _goldAccent.withValues(alpha: 0.35),
+                  _goldAccent.withValues(alpha: 0.25),
+                ]
+              : [
+                  _goldAccent.withValues(alpha: 0.25),
+                  _goldAccent.withValues(alpha: 0.15),
+                ],
         ),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
@@ -2157,7 +2178,9 @@ class MultiVerseShareableCard extends StatelessWidget {
             gradient: LinearGradient(
               colors: [
                 Colors.transparent,
-                isDark ? _goldAccent.withValues(alpha: 0.5) : _goldAccent.withValues(alpha: 0.35),
+                isDark
+                    ? _goldAccent.withValues(alpha: 0.5)
+                    : _goldAccent.withValues(alpha: 0.35),
                 Colors.transparent,
               ],
             ),
@@ -2304,7 +2327,7 @@ class MultiVerseShareableCard extends StatelessWidget {
   }
 }
 
-/// Data class for verse information 
+/// Data class for verse information
 class VerseInfo {
   final int surahNumber;
   final int ayahNumber;

@@ -186,7 +186,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
       final isArabic = context.locale.languageCode == 'ar';
 
       final notificationService = NotificationService();
-      await notificationService.initialize();
+      // await notificationService.initialize();
 
       await notificationService.schedulePrayerNotifications(
         fajr: timings.fajr,
@@ -692,7 +692,6 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
               ),
             ),
           ),
-
           SizedBox(width: responsive.sp(16)),
 
           // RIGHT COLUMN: Challenges, Quick Access

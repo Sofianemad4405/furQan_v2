@@ -15,7 +15,7 @@ class HadithDatabase {
   HadithDatabase._init();
 
   /// Database version - increment when schema changes
-  static const int _dbVersion = 5;
+  static const int _dbVersion = 6;
 
   /// Key for tracking initialization status
   static const String _initKey = 'hadith_db_initialized_v$_dbVersion';
@@ -36,9 +36,7 @@ class HadithDatabase {
     final exists = await databaseExists(path);
 
     if (!exists) {
-      log(
-        '📦 [HadithDB] Database not found in storage, creating from JSON...',
-      );
+      log('📦 [HadithDB] Database not found in storage, creating from JSON...');
       try {
         await Directory(dirname(path)).create(recursive: true);
       } catch (e) {
@@ -134,13 +132,24 @@ class HadithDatabase {
   /// Handle database upgrades
   Future<void> _upgradeDB(Database db, int oldVersion, int newVersion) async {
     log('📦 [HadithDB] Upgrading database from v$oldVersion to v$newVersion');
-    // For now, simplicity: recreate indexes or add new columns if needed
-    await _createIndexes(db);
+
+    // Drop existing tables to force full re-import with correct foreign keys
+    await db.execute('DROP TABLE IF EXISTS hadiths');
+    await db.execute('DROP TABLE IF EXISTS chapters');
+    await db.execute('DROP TABLE IF EXISTS books');
+
+    // Recreate tables
+    await _createDB(db, newVersion);
   }
 
-  /// Check if database is already populated
+  /// Check if database is already populated and initialized for current version
   Future<bool> isInitialized() async {
     try {
+      final prefs = await SharedPreferences.getInstance();
+      final isInit = prefs.getBool(_initKey) ?? false;
+
+      if (!isInit) return false;
+
       final dbPath = await getDatabasesPath();
       final path = join(dbPath, 'hadith.db');
       return await File(path).exists();
@@ -154,23 +163,10 @@ class HadithDatabase {
     void Function(String collection, int current, int total)? onProgress,
   }) async {
     final db = await database;
-    
-    // Check if already populated
-    final count = Sqflite.firstIntValue(
-      await db.rawQuery('SELECT COUNT(*) FROM books'),
-    );
-    if (count != null && count > 0) {
-      log('✅ [HadithDB] Database already populated with $count books');
-      return;
-    }
 
-    log('📦 [HadithDB] Starting JSON import...');
-
-    // Import all hadith collections from JSON files
-    await _importFromJson(
-      db,
-      'assets/ahadith/by_book/the_9_books',
-      [
+    // Define all book collections to verify
+    final allCollections = <String, List<String>>{
+      'assets/ahadith/by_book/the_9_books': [
         'bukhari',
         'muslim',
         'abudawud',
@@ -181,32 +177,44 @@ class HadithDatabase {
         'ahmed',
         'darimi',
       ],
-      onProgress: onProgress,
-    );
-
-    await _importFromJson(
-      db,
-      'assets/ahadith/by_book/other_books',
-      [
+      'assets/ahadith/by_book/other_books': [
         'riyad_assalihin',
         'bulugh_almaram',
         'aladab_almufrad',
         'shamail_muhammadiyah',
         'mishkat_almasabih',
       ],
-      onProgress: onProgress,
-    );
+      'assets/ahadith/by_book/forties': ['nawawi40'],
+    };
 
-    await _importFromJson(
-      db,
-      'assets/ahadith/by_book/forties',
-      [
-        'nawawi40',
-      ],
-      onProgress: onProgress,
-    );
+    int totalBooksToCheck = 0;
+    for (final books in allCollections.values) {
+      totalBooksToCheck += books.length;
+    }
 
-    log('✅ [HadithDB] JSON import complete');
+    log('📦 [HadithDB] Verifying $totalBooksToCheck books...');
+
+    int currentBook = 0;
+    for (final entry in allCollections.entries) {
+      final basePath = entry.key;
+      final bookNames = entry.value;
+
+      await _importFromJson(
+        db,
+        basePath,
+        bookNames,
+        onProgress: (name, _, __) {
+          currentBook++;
+          onProgress?.call(name, currentBook, totalBooksToCheck);
+        },
+      );
+    }
+
+    // Mark as initialized for this version
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_initKey, true);
+
+    log('✅ [HadithDB] JSON verification/import complete (v$_dbVersion)');
   }
 
   /// Import hadith data from JSON files
@@ -216,85 +224,125 @@ class HadithDatabase {
     List<String> bookNames, {
     void Function(String collection, int current, int total)? onProgress,
   }) async {
-    final total = bookNames.length;
-    
-    for (var i = 0; i < total; i++) {
-      final bookName = bookNames[i];
-      final path = '$basePath/$bookName.json';
-      
-      onProgress?.call(bookName, i + 1, total);
+    for (final bookName in bookNames) {
+      onProgress?.call(bookName, 0, 0); // Progress is now handled by caller
+
+      // Check if book exists and has content
+      final List<Map<String, dynamic>> existing = await db.query(
+        'books',
+        columns: ['hadith_count'],
+        where: 'name = ?',
+        whereArgs: [bookName],
+      );
+
+      if (existing.isNotEmpty) {
+        final count = existing.first['hadith_count'] as int? ?? 0;
+        if (count > 0) {
+          // Check actual hadiths count in table to be sure
+          final bookIdCursor = await db.query(
+            'books',
+            columns: ['id'],
+            where: 'name = ?',
+            whereArgs: [bookName],
+          );
+          if (bookIdCursor.isNotEmpty) {
+            final bookId = bookIdCursor.first['id'] as int;
+            final actualCount =
+                Sqflite.firstIntValue(
+                  await db.rawQuery(
+                    'SELECT COUNT(*) FROM hadiths WHERE book_id = ?',
+                    [bookId],
+                  ),
+                ) ??
+                0;
+
+            if (actualCount > 0) {
+              log(
+                '✅ [HadithDB] Skipping $bookName (already exists with $actualCount hadiths)',
+              );
+              continue;
+            }
+          }
+        }
+      }
+
       log('📖 [HadithDB] Importing $bookName...');
-      
+
       try {
+        final path = '$basePath/$bookName.json';
         final jsonString = await rootBundle.loadString(path);
         final jsonData = json.decode(jsonString) as Map<String, dynamic>;
-        
+
         // Extract metadata
         final bookId = jsonData['id'] as int;
         final metadata = jsonData['metadata'] as Map<String, dynamic>;
         final arabicMeta = metadata['arabic'] as Map<String, dynamic>;
         final englishMeta = metadata['english'] as Map<String, dynamic>;
-        
+
         // Insert book record
-        await db.insert(
-          'books',
-          {
-            'id': bookId,
-            'name': bookName,
-            'title_ar': arabicMeta['title'] ?? '',
-            'title_en': englishMeta['title'] ?? '',
-            'author_ar': arabicMeta['author'] ?? '',
-            'author_en': englishMeta['author'] ?? '',
-            'hadith_count': (jsonData['hadiths'] as List).length,
-          },
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
-        
-        // Insert chapters
+        await db.insert('books', {
+          'id': bookId,
+          'name': bookName,
+          'title_ar': arabicMeta['title'] ?? '',
+          'title_en': englishMeta['title'] ?? '',
+          'author_ar': arabicMeta['author'] ?? '',
+          'author_en': englishMeta['author'] ?? '',
+          'hadith_count': (jsonData['hadiths'] as List).length,
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
+
+        // Insert chapters and build map of JSON ID -> DB ID
         final chapters = jsonData['chapters'] as List;
+        final Map<dynamic, int> chapterIdMap = {};
+
         for (final chapter in chapters) {
           final chapterMap = chapter as Map<String, dynamic>;
-          await db.insert(
-            'chapters',
-            {
-              'chapter_id': chapterMap['id'],
-              'book_id': chapterMap['bookId'],
-              'title_ar': chapterMap['arabic'] ?? '',
-              'title_en': chapterMap['english'] ?? '',
-            },
-            conflictAlgorithm: ConflictAlgorithm.replace,
-          );
+          final jsonId = chapterMap['id'] ?? 0;
+
+          final dbId = await db.insert('chapters', {
+            'chapter_id': jsonId,
+            'book_id': chapterMap['bookId'],
+            'title_ar': chapterMap['arabic'] ?? '',
+            'title_en': chapterMap['english'] ?? '',
+          }, conflictAlgorithm: ConflictAlgorithm.replace);
+
+          chapterIdMap[jsonId] = dbId;
         }
-        
+
         // Insert hadiths in batches for better performance
         final hadiths = jsonData['hadiths'] as List;
         final batch = db.batch();
-        
+
         for (final hadith in hadiths) {
           final hadithMap = hadith as Map<String, dynamic>;
           final english = hadithMap['english'] as Map<String, dynamic>?;
-          
+
           final arabicText = hadithMap['arabic'] as String? ?? '';
           final narratorEn = english?['narrator'] as String? ?? '';
           final textEn = english?['text'] as String? ?? '';
-          
-          batch.insert(
-            'hadiths',
-            {
-              'hadith_id': hadithMap['id'],
-              'id_in_book': hadithMap['idInBook'],
-              'chapter_id': hadithMap['chapterId'],
-              'book_id': hadithMap['bookId'],
-              'arabic': arabicText,
-              'arabic_normalized': ArabicNormalizer.normalize(arabicText),
-              'narrator_en': narratorEn,
-              'text_en': textEn,
-              'text_en_normalized': textEn.toLowerCase(),
-            },
-            conflictAlgorithm: ConflictAlgorithm.replace,
-          );
+
+          final jsonChapterId = hadithMap['chapterId'] ?? 0;
+          final dbChapterId = chapterIdMap[jsonChapterId];
+
+          if (dbChapterId == null) {
+            log(
+              '⚠️ [HadithDB] Skipping hadith ${hadithMap['id']} - Chapter $jsonChapterId not found',
+            );
+            continue;
+          }
+
+          batch.insert('hadiths', {
+            'hadith_id': hadithMap['id'],
+            'id_in_book': hadithMap['idInBook'],
+            'chapter_id': dbChapterId,
+            'book_id': hadithMap['bookId'],
+            'arabic': arabicText,
+            'arabic_normalized': ArabicNormalizer.normalize(arabicText),
+            'narrator_en': narratorEn,
+            'text_en': textEn,
+            'text_en_normalized': textEn.toLowerCase(),
+          }, conflictAlgorithm: ConflictAlgorithm.replace);
         }
-        
+
         await batch.commit(noResult: true);
         log('✅ [HadithDB] Imported ${hadiths.length} hadiths from $bookName');
       } catch (e) {

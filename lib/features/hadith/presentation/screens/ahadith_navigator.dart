@@ -27,6 +27,7 @@ class _AhadithNavigatorState extends State<AhadithNavigator> {
   int selectedBookIndex = 0;
   bool isSearching = false;
   bool isLoadingChapters = false;
+  bool _skippedChaptersScreen = false;
   final ScrollController _booksScrollController = ScrollController();
 
   @override
@@ -55,17 +56,20 @@ class _AhadithNavigatorState extends State<AhadithNavigator> {
         setState(() {
           selectedChapter = chapters.first;
           isLoadingChapters = false;
+          _skippedChaptersScreen = true;
         });
       } else {
         // Multiple chapters, show chapters screen
         setState(() {
           isLoadingChapters = false;
+          _skippedChaptersScreen = false;
         });
       }
     } catch (e) {
       if (!mounted) return;
       setState(() {
         isLoadingChapters = false;
+        _skippedChaptersScreen = false;
       });
     }
   }
@@ -86,7 +90,13 @@ class _AhadithNavigatorState extends State<AhadithNavigator> {
         chapter: selectedChapter!,
         gradient: AhadithTheme.getGradientForIndex(selectedBookIndex),
         icon: AhadithTheme.getIconForIndex(selectedBookIndex),
-        onBack: () => setState(() => selectedChapter = null),
+        onBack: () => setState(() {
+          selectedChapter = null;
+          if (_skippedChaptersScreen) {
+            selectedBook = null;
+            _skippedChaptersScreen = false;
+          }
+        }),
       );
     }
 
@@ -100,7 +110,10 @@ class _AhadithNavigatorState extends State<AhadithNavigator> {
           selectedBook = null;
           selectedChapter = null;
         }),
-        onSelect: (chapter) => setState(() => selectedChapter = chapter),
+        onSelect: (chapter) => setState(() {
+          selectedChapter = chapter;
+          _skippedChaptersScreen = false;
+        }),
       );
     }
 

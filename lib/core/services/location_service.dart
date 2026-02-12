@@ -103,10 +103,10 @@ class LocationService {
 
   /// Get current location with cache-first strategy.
   /// Never blocks the app - returns cached/default immediately if location unavailable.
-  /// 
+  ///
   /// If [forceRefresh] is true, skips cache and tries to get fresh location.
   /// If location is unavailable, returns cached position or default (Makkah).
-  /// 
+  ///
   /// NOTE: This method does NOT request permission. Permission must be requested
   /// via LocationPermissionHandler.requestPermissionWithExplanation() first.
   Future<Position?> getCurrentLocation({bool forceRefresh = false}) async {
@@ -117,7 +117,9 @@ class LocationService {
       if (!forceRefresh) {
         final cached = cachedPosition;
         if (cached != null) {
-          log('📦 Using cached position: lat=${cached.latitude}, lon=${cached.longitude}');
+          log(
+            '📦 Using cached position: lat=${cached.latitude}, lon=${cached.longitude}',
+          );
           // Try to refresh in background (non-blocking)
           _refreshLocationInBackground();
           return cached;
@@ -154,11 +156,11 @@ class LocationService {
       log(
         'Position obtained: lat=${position.latitude}, lon=${position.longitude}',
       );
-      
+
       // Cache the position for next time
       await saveCachedPosition(position);
       log('💾 Position cached successfully');
-      
+
       log('=== getCurrentLocation SUCCESS ===');
 
       return position;
@@ -179,7 +181,8 @@ class LocationService {
 
       final permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) return;
+          permission == LocationPermission.deniedForever)
+        return;
 
       final position = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.high,
@@ -192,54 +195,53 @@ class LocationService {
     }
   }
 
-Future<List<String?>?> getUserAddress(BuildContext context) async {
-  try {
-    Position? position = await getCurrentLocation();
-    if (position == null) {
+  Future<List<String?>?> getUserAddress(BuildContext context) async {
+    try {
+      Position? position = await getCurrentLocation();
+      if (position == null) {
+        final cached = cachedUserAddress;
+        if (cached != null && cached.isNotEmpty) {
+          return cached;
+        }
+        return null;
+      }
+      // ignore: use_build_context_synchronously
+      await setLocaleIdentifier(context.locale.toString());
+      List<Placemark> placemarks = await placemarkFromCoordinates(
+        position.latitude,
+        position.longitude,
+      ).timeout(const Duration(seconds: 10));
+
+      Placemark place = placemarks.first;
+
+      // Localized comma separator
+      final isArabic = context.locale.languageCode == 'ar';
+      final separator = isArabic ? ' ، ' : ', ';
+
+      final line1 = [
+        place.locality,
+        place.subAdministrativeArea,
+      ].where((e) => e != null && e.trim().isNotEmpty).join(separator);
+
+      log("line 1 $line1");
+
+      final line2 = [
+        place.administrativeArea,
+        place.country,
+      ].where((e) => e != null && e.trim().isNotEmpty).join(separator);
+
+      log("line 2 $line2");
+
+      final address = [line1, line2];
+
+      await _saveUserAddress(address);
+      return address;
+    } catch (_) {
       final cached = cachedUserAddress;
       if (cached != null && cached.isNotEmpty) {
         return cached;
       }
       return null;
     }
-    // ignore: use_build_context_synchronously
-    await setLocaleIdentifier(context.locale.toString());
-    List<Placemark> placemarks = await placemarkFromCoordinates(
-      position.latitude,
-      position.longitude, 
-    ).timeout(const Duration(seconds: 10));
-
-    Placemark place = placemarks.first;
-
-// Localized comma separator
-final isArabic = context.locale.languageCode == 'ar';
-final separator = isArabic ? ' ، ' : ', ';
-
-final line1 = [
-  place.locality,
-  place.subAdministrativeArea,
-].where((e) => e != null && e.trim().isNotEmpty).join(separator);
-
-log("line 1 $line1");
-
-final line2 = [
-  place.administrativeArea,
-  place.country,
-].where((e) => e != null && e.trim().isNotEmpty).join(separator);
-
-log("line 2 $line2");
-
-final address = [line1, line2];
-
-    await _saveUserAddress(address);
-    return address;
-  } catch (_) {
-    final cached = cachedUserAddress;
-    if (cached != null && cached.isNotEmpty) {
-      return cached;
-    }
-    return null;
   }
-}
-
 }

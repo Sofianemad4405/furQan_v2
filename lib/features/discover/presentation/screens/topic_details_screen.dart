@@ -196,8 +196,8 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
                                         context.locale.languageCode == 'ar'
                                         ? ayahData.surahNameArabic
                                         : _getSurahEnglishName(surahNo),
-                                    // initialAyahIndex is now 1-indexed
-                                    initialAyahIndex: ayahNo,
+                                    // initialAyahNumber is now 1-indexed
+                                    initialAyahNumber: ayahNo,
                                   ),
                                 ),
                               );

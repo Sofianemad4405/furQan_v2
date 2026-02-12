@@ -2,10 +2,12 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/features/khatmah/presentation/cubit/khatmah_cubit.dart';
+import 'package:furqan/features/khatmah/presentation/screens/khatmah_landing_screen.dart';
 
 /// Setup screen where the user creates a new Khatmah plan.
 /// Shown when no plan exists yet.
@@ -123,7 +125,10 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
         reminderMinute: _reminderTime?.minute,
       );
     }
-    Navigator.of(context).pop();
+    // Navigator.of(context).pop();
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (context) => const KhatmahLandingScreen()),
+    );
   }
 
   @override
@@ -188,7 +193,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                         ],
                       ),
                       child: const Icon(
-                        Icons.menu_book_rounded,
+                        FlutterIslamicIcons.quran2,
                         color: Colors.white,
                         size: 40,
                       ),
@@ -324,7 +329,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                             _PreviewStat(
                               label: 'khatmah_total_days'.tr(),
                               value: localizeNumber(_previewDays, context),
-                              icon: Icons.calendar_today_rounded,
+                              icon: FlutterIslamicIcons.calendar,
                             ),
                             Container(
                               width: 1,
@@ -337,7 +342,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                                 _previewPagesPerDay,
                                 context,
                               ),
-                              icon: Icons.auto_stories_rounded,
+                              icon: FlutterIslamicIcons.quran2,
                             ),
                             Container(
                               width: 1,
@@ -347,7 +352,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                             _PreviewStat(
                               label: 'khatmah_total_pages'.tr(),
                               value: localizeNumber(604, context),
-                              icon: Icons.book_rounded,
+                              icon: FlutterIslamicIcons.solidQuran,
                             ),
                           ],
                         ),
@@ -427,7 +432,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(
-                              Icons.notifications_active_rounded,
+                              FlutterIslamicIcons.solidLantern,
                               color: EmeraldColors.emerald500,
                               size: 20,
                             ),
@@ -455,7 +460,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                                       : subColor,
                                   fontWeight: _reminderTime != null
                                       ? FontWeight.bold
-                                       : FontWeight.normal,
+                                      : FontWeight.normal,
                                 ),
                               ),
                             ],

@@ -10,6 +10,7 @@ import 'package:furqan/core/services/prayer_notification_service.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/core/services/storage_manager.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_cubit.dart';
+import 'package:furqan/features/home_widget/services/azkar_widget_service.dart';
 import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_cubit.dart';
 import 'package:furqan/features/stats/presentation/cubit/stats_cubit.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
@@ -24,13 +25,15 @@ import 'package:furqan/features/reading/data/data_source/local/quran_db_data_sou
 import 'package:furqan/features/khatmah/presentation/cubit/khatmah_cubit.dart';
 import 'package:furqan/features/home_widget/services/home_widget_service.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:furqan/features/hadith/data/services/hadith_init_service.dart';
+import 'package:home_widget/home_widget.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
 
   // Load environment variables
-//  await dotenv.load(fileName: ".env");
+  //  await dotenv.load(fileName: ".env");
 
   // Initialize Hive
   await Hive.initFlutter();
@@ -53,6 +56,19 @@ Future<void> main() async {
         return null;
       });
 
+  // Initialize Hadith Database (check version and import if needed)
+  // This ensures upgrades happen even for existing users who skip onboarding
+  try {
+    // We don't await this to keep startup fast, but it handles its own locking
+    // HadithInitService uses the new version-aware check so it only runs if needed
+    HadithInitService.instance
+        .initialize()
+        .then((_) => log('✅ Hadith Database check/init started'))
+        .catchError((e) => log('❌ Hadith Database init failed: $e'));
+  } catch (e) {
+    log('❌ Failed to start Hadith init: $e');
+  }
+
   // Initialize animation and decorations notifiers with stored preference values
   sl<Prefs>().initAnimationsNotifier();
   sl<Prefs>().initDecorationsNotifier();
@@ -60,7 +76,9 @@ Future<void> main() async {
   // Initialize Notification Service
   try {
     final notificationService = NotificationService();
-    await notificationService.initialize();
+    await notificationService.initialize(
+      force: true,
+    ); // force: true ensures mock adhan re-schedules after hot restart
     // Non-blocking permission request
     // Get stored locale to schedule notifications in correct language
     final prefs = sl<Prefs>();
@@ -68,8 +86,11 @@ Future<void> main() async {
 
     notificationService.requestPermissions().then((granted) {
       log('🔔 Notification permissions granted: $granted');
-      notificationService.scheduleDailyChallengeReminders(isArabic: isArabic);
+      // notificationService.scheduleDailyChallengeReminders(isArabic: isArabic);
       notificationService.scheduleKhatmahReminders(isArabic: isArabic);
+
+      // Trigger instant adhan on startup for testing/user request
+      notificationService.triggerInstantAdhan();
     });
   } catch (e) {
     log('❌ Notification Service initialization failed: $e');
@@ -87,13 +108,30 @@ Future<void> main() async {
   // Initialize Home Screen Widget (prayer times)
   try {
     await HomeWidgetService.initialize();
+
+    // RED FLAG: registerBackgroundCallback must be a top-level function or static method.
+    // Ensure AzkarWidgetService.backgroundCallback is static (it is).
+    await HomeWidget.registerBackgroundCallback(
+      AzkarWidgetService.backgroundCallback,
+    );
+
     // Fire-and-forget first render
-    HomeWidgetService.updateHomeScreenWidget().then((_) {
-      log('✅ Home screen prayer widget rendered');
-    }).catchError((e) {
-      log('❌ Home screen widget render failed: $e');
-      return null;
-    });
+    HomeWidgetService.updateHomeScreenWidget()
+        .then((_) {
+          log('✅ Home screen prayer widget rendered');
+        })
+        .catchError((e) {
+          log('❌ Home screen widget render failed: $e');
+          return null;
+        });
+
+    AzkarWidgetService.updateWidget()
+        .then((_) {
+          log('✅ Azkar widget rendered');
+        })
+        .catchError((e) {
+          log('❌ Azkar widget render failed: $e');
+        });
   } catch (e) {
     log('❌ Home Widget Service initialization failed: $e');
   }

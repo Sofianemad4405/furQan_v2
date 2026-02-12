@@ -20,19 +20,21 @@ import 'package:furqan/features/reading/presentation/cubit/reading_state.dart';
 import 'package:furqan/features/reading/presentation/screens/mushaf_text_view_screen.dart';
 import 'package:furqan/features/reading/presentation/screens/reading_session.dart';
 import 'package:furqan/features/reading/presentation/screens/qcf_mushaf_viewer_screen.dart';
+import 'package:furqan/features/reading/presentation/screens/tajweed_viewer_screen.dart';
+import 'package:furqan/features/reading/presentation/cubit/tajweed_cubit.dart';
 
-enum ModeType { reading, listening, pages, qcfMushaf }
+enum ModeType { reading, listening, pages, qcfMushaf, tajweed }
 
 class ModeSelectionScreen extends StatefulWidget {
   final int surahNumber;
   final String surahName;
-  final int? initialAyahIndex;
+  final int? initialAyahNumber;
 
   const ModeSelectionScreen({
     super.key,
     required this.surahNumber,
     required this.surahName,
-    this.initialAyahIndex,
+    this.initialAyahNumber,
   });
 
   @override
@@ -240,6 +242,18 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                     responsive: responsive,
                     isLandscape: false,
                   ),
+                  //SizedBox(height: responsive.sp(16)),
+                  //_buildModeCard(
+                  //  context: context,
+                  //  mode: ModeType.tajweed,
+                  //  title: 'reading_tajweed_mode'.tr(),
+                  //  subtitle: 'reading_mode_tajweed_subtitle'.tr(),
+                  //  icon: FlutterIslamicIcons.solidQuran,
+                  //  highlight: false,
+                  //  isDark: isDark,
+                  //  responsive: responsive,
+                  //  isLandscape: false,
+                  //),
                   SizedBox(height: responsive.sp(16)),
 
                   _buildModeCard(
@@ -356,6 +370,18 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                 const SizedBox(height: 8),
                 _buildModeCard(
                   context: context,
+                  mode: ModeType.tajweed,
+                  title: 'reading_tajweed_mode'.tr(),
+                  subtitle: 'reading_mode_tajweed_subtitle'.tr(),
+                  icon: Icons.palette_outlined,
+                  highlight: false,
+                  isDark: isDark,
+                  responsive: responsive,
+                  isLandscape: true,
+                ),
+                const SizedBox(height: 8),
+                _buildModeCard(
+                  context: context,
                   mode: ModeType.listening,
                   title: 'reading_listening_mode'.tr(),
                   subtitle: 'reading_mode_listen_subtitle'.tr(),
@@ -429,7 +455,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
             MaterialPageRoute(
               builder: (_) => ReadingSessionScreen(
                 surahIndex: widget.surahNumber,
-                initialAyahIndex: widget.initialAyahIndex,
+                initialAyahNumber: widget.initialAyahNumber,
               ),
             ),
           );
@@ -446,8 +472,8 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                 create: (_) => sl<MushafTextCubit>(),
                 child: MushafTextViewScreen(
                   initialSurahNumber: widget.surahNumber,
-                  // initialAyahIndex is now passed as 1-indexed ayah number
-                  initialAyahNumber: widget.initialAyahIndex,
+                  // initialAyahNumber is passed as 1-indexed ayah number
+                  initialAyahNumber: widget.initialAyahNumber,
                 ),
               ),
             ),
@@ -459,7 +485,25 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
             MaterialPageRoute(
               builder: (_) => QcfMushafViewerScreen(
                 initialSurahNumber: widget.surahNumber,
-                initialAyahNumber: widget.initialAyahIndex,
+                initialAyahNumber: widget.initialAyahNumber,
+              ),
+            ),
+          );
+        } else if (mode == ModeType.tajweed) {
+          // Navigate to Tajweed Viewer
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => BlocProvider<TajweedCubit>(
+                create: (_) => sl<TajweedCubit>()
+                  ..loadSurah(
+                    surahNumber: widget.surahNumber,
+                    initialAyahNumber: widget.initialAyahNumber,
+                  ),
+                child: TajweedViewerScreen(
+                  initialSurahNumber: widget.surahNumber,
+                  initialAyahNumber: widget.initialAyahNumber,
+                ),
               ),
             ),
           );

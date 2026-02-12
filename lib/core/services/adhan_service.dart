@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -46,7 +47,7 @@ class AdhanService {
   }
 
   Future<String> _getDownloadPath() async {
-    final directory = await getApplicationDocumentsDirectory();
+    final directory = await getApplicationSupportDirectory();
     final adhanDir = Directory('${directory.path}/adhans');
     if (!await adhanDir.exists()) {
       await adhanDir.create(recursive: true);
@@ -56,17 +57,46 @@ class AdhanService {
 
   Future<bool> isAdhanDownloaded(String reciterId) async {
     if (reciterId == 'makkah') return true; // Bundled
-    final path = await _getDownloadPath();
-    final file = File('$path/adhan_$reciterId.mp3');
-    return file.exists();
+    final path = await getAdhanFilePath(reciterId);
+    return path != null;
   }
 
   Future<String?> getAdhanFilePath(String reciterId) async {
-    final path = await _getDownloadPath();
-    final file = File('$path/adhan_$reciterId.mp3');
-    if (await file.exists()) {
-      return file.path;
+    final fileName = 'adhan_$reciterId.mp3';
+    final newPath = await _getDownloadPath();
+    final newFile = File('$newPath/$fileName');
+
+    if (await newFile.exists()) {
+      return newFile.path;
     }
+
+    // Migration/Check old paths (Documents or External)
+    try {
+      final List<Directory> oldDirs = [
+        await getApplicationDocumentsDirectory(),
+      ];
+
+      if (Platform.isAndroid) {
+        final List<Directory>? extDirs = await getExternalStorageDirectories(
+          type: StorageDirectory.music,
+        );
+        if (extDirs != null) oldDirs.addAll(extDirs);
+      }
+
+      for (final oldDir in oldDirs) {
+        final oldFile = File('${oldDir.path}/adhans/$fileName');
+        if (await oldFile.exists()) {
+          if (oldFile.path != newFile.path) {
+            await oldFile.copy(newFile.path);
+            log('🚚 Migrated adhan file for $reciterId to $newPath');
+          }
+          return newFile.path;
+        }
+      }
+    } catch (e) {
+      log('⚠️ Error checking old adhan path: $e');
+    }
+
     return null;
   }
 
@@ -80,6 +110,9 @@ class AdhanService {
     await _dio.download(
       reciter.audioUrl,
       savePath,
+      options: Options(
+        headers: {'User-Agent': 'FurQanApp/1.0', 'Accept': '*/*'},
+      ),
       onReceiveProgress: (received, total) {
         if (total != -1) {
           onProgress(received / total);

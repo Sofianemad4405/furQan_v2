@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_islamic_icons/flutter_islamic_icons.dart'; // Added
 import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/features/khatmah/data/models/khatmah_plan.dart';
 import 'package:furqan/features/khatmah/presentation/cubit/khatmah_cubit.dart';
@@ -242,7 +243,7 @@ class _KhatmahEditDialogState extends State<KhatmahEditDialog> {
                 child: Row(
                   children: [
                     Icon(
-                      Icons.notifications_active_rounded,
+                      FlutterIslamicIcons.solidLantern, // Updated
                       color: EmeraldColors.emerald500,
                       size: 18,
                     ),

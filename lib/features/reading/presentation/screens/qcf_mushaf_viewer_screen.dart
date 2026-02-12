@@ -263,6 +263,27 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen> {
     return '';
   }
 
+  /// Get the Juz name for the current page
+  String _getCurrentJuzInfo() {
+    try {
+      final pageRanges = getPageData(_currentPage);
+      if (pageRanges.isNotEmpty) {
+        final firstRange = pageRanges.first;
+        final surah = int.tryParse(firstRange['surah'].toString());
+        final ayah = int.tryParse(firstRange['start'].toString());
+
+        if (surah != null && ayah != null) {
+          final juzNumber = getJuzNumber(surah, ayah);
+          final isArabic = context.locale.languageCode == 'ar';
+          return isArabic
+              ? 'الجزء ${localizeNumber(juzNumber, context)}'
+              : 'Juz $juzNumber';
+        }
+      }
+    } catch (_) {}
+    return '';
+  }
+
   /// Handle verse tap - show actions bottom sheet
   void _onVerseTap(int surahNumber, int verseNumber) {
     _showAyahActionsSheet(surahNumber, verseNumber);
@@ -1221,16 +1242,38 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen> {
                 fontFamily: "IBM Plex Sans Arabic",
               ),
             ),
-            Text(
-              'khatmah_page_label'.tr(
-                namedArgs: {'current': localizeNumber(_currentPage, context)},
-              ),
-              style: TextStyle(
-                color: const Color(0xFF0F172A).withValues(alpha: 0.6),
-                fontSize: 12,
-                fontWeight: FontWeight.w400,
-                fontFamily: "IBM Plex Sans Arabic",
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'khatmah_page_label'.tr(
+                    namedArgs: {
+                      'current': localizeNumber(_currentPage, context),
+                    },
+                  ),
+                  style: TextStyle(
+                    color: const Color(0xFF0F172A).withValues(alpha: 0.6),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w400,
+                    fontFamily: "IBM Plex Sans Arabic",
+                  ),
+                ),
+                const HGap(5),
+                // Juz name below page number
+                if (_getCurrentJuzInfo().isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      _getCurrentJuzInfo(),
+                      style: TextStyle(
+                        color: const Color(0xFF059669).withValues(alpha: 0.8),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                        fontFamily: "IBM Plex Sans Arabic",
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ],
         ),

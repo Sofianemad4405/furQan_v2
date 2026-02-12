@@ -132,6 +132,10 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
   }
 
   Widget _buildBooksGrid(List<BookModel> books, String locale) {
+    if (books.isEmpty) {
+      return _buildEmptyState();
+    }
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final isLandscape = constraints.maxWidth > constraints.maxHeight;
@@ -143,6 +147,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
         return GridView.builder(
           controller: widget.scrollController,
           padding: EdgeInsets.fromLTRB(padding, padding, padding, 100),
+          key: const PageStorageKey('ahadith_books_grid'),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: crossAxisCount,
             childAspectRatio: childAspectRatio,
@@ -166,6 +171,48 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
           },
         );
       },
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.menu_book_rounded, size: 64, color: Colors.grey),
+          const SizedBox(height: 16),
+          Text(
+            'No books found',
+            style: AhadithTheme.mainFont.copyWith(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? Colors.white
+                  : Colors.black87,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Please wait a moment and try refreshing',
+            style: AhadithTheme.mainFont.copyWith(
+              fontSize: 14,
+              color: Colors.grey,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 24),
+          ElevatedButton.icon(
+            onPressed: () => context.read<AhadithCubit>().loadBooks(),
+            icon: const Icon(Icons.refresh),
+            label: Text('common_refresh'.tr()),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AhadithTheme.primary,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/azkar_widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="0dp">
+
+    <!-- Rendered Flutter Image -->
+    <ImageView
+        android:id="@+id/azkar_widget_image"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:adjustViewBounds="true"
+        android:scaleType="fitXY"
+        android:background="#00000000"
+        android:contentDescription="Azkar Widget" />
+
+    <!-- Control Overlays -->
+    <!-- These transparent buttons map to the locations of controls in the Flutter layout -->
+    
+    <!-- Next Button (Bottom Right) -->
+    <!-- Positioned to match Flutter button location (36dp circle + 8dp margin) -->
+    <FrameLayout
+        android:id="@+id/azkar_widget_next"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginBottom="12dp"
+        android:layout_marginEnd="16dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:background="#00000000"/>
+
+    <!-- Counter Button (Bottom Left) -->
+    <!-- Positioned to match Flutter button location (36dp height + 8dp margin) -->
+    <FrameLayout
+        android:id="@+id/azkar_widget_counter"
+        android:layout_width="140dp"
+        android:layout_height="52dp"
+        android:layout_gravity="bottom|start"
+        android:layout_marginBottom="12dp"
+        android:layout_marginStart="16dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:background="#00000000"/>
+
+</FrameLayout>

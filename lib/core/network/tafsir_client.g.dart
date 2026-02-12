@@ -6,7 +6,7 @@ part of 'tafsir_client.dart';
 // RetrofitGenerator
 // **************************************************************************
 
-// ignore_for_file: unnecessary_brace_in_string_interps,no_leading_underscores_for_local_identifiers,unused_element,avoid_unused_constructor_parameters,unused_field
+// ignore_for_file: unnecessary_brace_in_string_interps,no_leading_underscores_for_local_identifiers,unused_element
 
 class _TafsirClient implements TafsirClient {
   _TafsirClient(

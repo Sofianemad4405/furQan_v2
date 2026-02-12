@@ -1,6 +1,7 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:furqan/core/entities/prayer_response_entity.dart';
 import 'package:furqan/core/services/unified_prayer_times_repository.dart';
 import 'package:furqan/features/home_widget/presentation/glassy_prayer_home_widget.dart';
@@ -13,6 +14,7 @@ class HomeWidgetService {
   static const _androidWidgetName = 'PrayerTimesWidgetProvider';
   static const _iOSWidgetName = 'PrayerTimesWidget';
   static const _imageKey = 'prayer_widget_image';
+  static const _channel = MethodChannel('com.sofian.furqaaan/widget');
 
   /// One-time setup – call from [main].
   static Future<void> initialize() async {
@@ -21,6 +23,44 @@ class HomeWidgetService {
       log('✅ HomeWidget initialized');
     } catch (e) {
       log('❌ HomeWidget init failed: $e');
+    }
+  }
+
+  /// Requests to pin the widget to the home screen.
+  /// If a widget is already added, updates it instead of creating a new one.
+  /// Returns [true] if the widget was updated or pin requested successfully.
+  /// Returns [false] if pinning is not supported.
+  static Future<bool> requestPinWidget() async {
+    try {
+      // Check if widget already exists
+      // Check if widget already exists
+      final List<int>? rawIds = await _channel.invokeListMethod<int>(
+        'getPrayerWidgetIds',
+      );
+      final widgetIds = rawIds ?? [];
+
+      if (widgetIds.isNotEmpty) {
+        log(
+          'ℹ️ Widget already exists (ID: ${widgetIds.first}), updating instead of creating new one.',
+        );
+        await updateHomeScreenWidget();
+        return true;
+      }
+
+      // Check if pin-to-home is supported (Android 8.0+)
+      final supported = await HomeWidget.isRequestPinWidgetSupported() ?? false;
+      if (supported) {
+        await HomeWidget.requestPinWidget(
+          name: _androidWidgetName,
+          qualifiedAndroidName: 'com.sofian.furqaaan.$_androidWidgetName',
+        );
+        return true;
+      }
+
+      return false;
+    } catch (e) {
+      log('❌ Pin widget failed: $e');
+      rethrow;
     }
   }
 
@@ -69,13 +109,21 @@ class HomeWidgetService {
 
       if (addressList != null && addressList.isNotEmpty) {
         // Address is stored as [line1, line2]
-        // We join them or pick the most relevant one.
-        // Usually line1 is City, Region
-        cityName = addressList.join(isArabic ? ' - ' : ', ');
+        // Translate city names to match current locale
+        cityName = _translateCityName(
+          addressList.join(isArabic ? ' - ' : ', '),
+          isArabic,
+        );
       } else {
-        cityName =
-            prefs.getString('user_city') ??
-            (isArabic ? 'مكة المكرمة' : 'Makkah');
+        // Fallback or explicit user city
+        String storedCity = prefs.getString('user_city') ?? 'Makkah';
+        // Normalize Makkah check
+        if (storedCity.toLowerCase().trim() == 'makkah' ||
+            storedCity.toLowerCase().trim() == 'mecca') {
+          cityName = isArabic ? 'مكة المكرمة' : 'Makkah';
+        } else {
+          cityName = storedCity;
+        }
       }
 
       final response = await repo.getPrayerTimes(
@@ -88,7 +136,10 @@ class HomeWidgetService {
       return widget;
     } catch (e) {
       log('⚠️ Using demo widget data: $e');
-      return GlassyPrayerHomeWidget.demo();
+      // Pass locale to demo fallback
+      final prefs = await SharedPreferences.getInstance();
+      final isArabic = (prefs.getString('locale') ?? '').contains('ar');
+      return GlassyPrayerHomeWidget.demo(isArabic: isArabic);
     }
   }
 
@@ -99,6 +150,7 @@ class HomeWidgetService {
     bool isArabic,
   ) async {
     final t = response.timings;
+    // Capture a single time snapshot for all calculations
     final now = DateTime.now();
     final currentMinutes = now.hour * 60 + now.minute;
 
@@ -111,44 +163,46 @@ class HomeWidgetService {
       _RawPrayer('Isha', t.isha, Icons.dark_mode_rounded),
     ];
 
-    // Find next prayer
-    String nextNameKey = rawPrayers.last.name;
-    String nextTimeStr = rawPrayers.last.time;
+    // Find next prayer (single pass, deterministic)
+    String nextNameKey = rawPrayers.first.name;
+    String nextTimeStr = rawPrayers.first.time;
     bool foundNext = false;
 
     for (final p in rawPrayers) {
       final mins = _timeToMinutes(p.time);
-      if (mins > currentMinutes && !foundNext) {
+      if (mins > currentMinutes) {
         nextNameKey = p.name;
         nextTimeStr = p.time;
         foundNext = true;
+        break; // First future prayer is the next one
       }
     }
 
-    if (!foundNext) {
-      // All prayers passed – next is tomorrow's Fajr
+    // If no prayer found in the future, wrap to tomorrow's Fajr
+    final bool isTomorrow = !foundNext;
+    if (isTomorrow) {
       nextNameKey = 'Fajr';
       nextTimeStr = rawPrayers.first.time;
     }
 
+    // ── Compute all derived values from the same snapshot ──
     final nextNameLocalized = _getLocalizedPrayerName(nextNameKey, isArabic);
-
-    // Format Next Prayer Time
+    final nextPrayerLabel = isArabic ? 'الصلاة القادمة' : 'Next Prayer';
     final nextTimeFormatted = _formatTime12Short(nextTimeStr, isArabic);
 
-    // Calculate target timestamp for Native Chronometer
-    final nextTimeParts = nextTimeStr.split(':');
+    // Calculate absolute target DateTime
+    final nextTimeParts = nextTimeStr
+        .split(' ')
+        .first
+        .split('(')
+        .first
+        .trim()
+        .split(':');
     final nextH = int.parse(nextTimeParts[0]);
     final nextM = int.parse(nextTimeParts[1]);
 
     var targetDate = DateTime(now.year, now.month, now.day, nextH, nextM);
-    // If target is earlier than now (plus a buffer), it must be tomorrow
-    // actually _timeToMinutes logic handled the diff, but here we need absolute time.
-    // If nextPrayerMinutes < currentMinutes, it's tomorrow.
-    final nextPrayerMinutes = _timeToMinutes(
-      nextTimeStr,
-    ); // Recalculate for comparison
-    if (nextPrayerMinutes < currentMinutes) {
+    if (isTomorrow || _timeToMinutes(nextTimeStr) <= currentMinutes) {
       targetDate = targetDate.add(const Duration(days: 1));
     }
 
@@ -158,19 +212,12 @@ class HomeWidgetService {
     await HomeWidget.saveWidgetData('next_prayer_timestamp', targetMillis);
     await HomeWidget.saveWidgetData('is_arabic', isArabic);
 
-    // Calculate countdown duration
+    // Calculate countdown from the same `now` snapshot
     final durationUntilNextPrayer = targetDate.difference(now);
-    final diffMinutes = durationUntilNextPrayer.inMinutes;
-    final diffSecs = durationUntilNextPrayer.inSeconds % 60;
-
-    // Format for Flutter Widget (Static Text)
-    // We display this as a fallback.
-    // If the Native App is rebuilt, the Chronometer might overlay this.
-    // Ideally we would hide this if Chronometer is active, but we can't easily detect that from here.
-    // For now, we restore the text so it's not empty.
-    final hours = diffMinutes ~/ 60;
-    final mins = diffMinutes % 60;
-    final secs = diffSecs;
+    final totalSeconds = durationUntilNextPrayer.inSeconds;
+    final hours = totalSeconds ~/ 3600;
+    final mins = (totalSeconds % 3600) ~/ 60;
+    final secs = totalSeconds % 60;
 
     final countdown = isArabic
         ? '${_toArabicDigits(hours.toString())}س ${_toArabicDigits(mins.toString())}د ${_toArabicDigits(secs.toString())}ث'
@@ -190,6 +237,7 @@ class HomeWidgetService {
       locationName: cityName,
       nextPrayerName: nextNameLocalized,
       nextPrayerTime: nextTimeFormatted,
+      nextPrayerLabel: nextPrayerLabel,
       countdown: countdown,
       prayers: prayers,
       isArabic: isArabic,
@@ -247,6 +295,77 @@ class HomeWidgetService {
       result = result.replaceAll(english[i], arabic[i]);
     }
     return result;
+  }
+
+  /// Translate common city names to match locale
+  static String _translateCityName(String address, bool isArabic) {
+    // Map of English city names to Arabic
+    const cityTranslations = {
+      // Saudi Arabia
+      'Makkah': 'مكة المكرمة',
+      'Mecca': 'مكة المكرمة',
+      'Medina': 'المدينة المنورة',
+      'Madinah': 'المدينة المنورة',
+      'Riyadh': 'الرياض',
+      'Jeddah': 'جدة',
+      'Dammam': 'الدمام',
+      'Taif': 'الطائف',
+      // Egypt
+      'Cairo': 'القاهرة',
+      'Alexandria': 'الإسكندرية',
+      'Giza': 'الجيزة',
+      // UAE
+      'Dubai': 'دبي',
+      'Abu Dhabi': 'أبوظبي',
+      'Sharjah': 'الشارقة',
+      // Jordan
+      'Amman': 'عمان',
+      // Kuwait
+      'Kuwait': 'الكويت',
+      'Kuwait City': 'مدينة الكويت',
+      // Qatar
+      'Doha': 'الدوحة',
+      // Bahrain
+      'Manama': 'المنامة',
+      // Palestine
+      'Jerusalem': 'القدس',
+      'Gaza': 'غزة',
+      'Ramallah': 'رام الله',
+      // Lebanon
+      'Beirut': 'بيروت',
+      // Syria
+      'Damascus': 'دمشق',
+      'Aleppo': 'حلب',
+      // Iraq
+      'Baghdad': 'بغداد',
+      'Basra': 'البصرة',
+      // Other major cities
+      'Istanbul': 'إسطنبول',
+      'Ankara': 'أنقرة',
+      'Casablanca': 'الدار البيضاء',
+      'Rabat': 'الرباط',
+      'Tunis': 'تونس',
+      'Algiers': 'الجزائر',
+      'Khartoum': 'الخرطوم',
+    };
+
+    if (isArabic) {
+      // English to Arabic: Check each English key
+      for (var entry in cityTranslations.entries) {
+        if (address.contains(entry.key)) {
+          address = address.replaceAll(entry.key, entry.value);
+        }
+      }
+    } else {
+      // Arabic to English: Check each Arabic value
+      for (var entry in cityTranslations.entries) {
+        if (address.contains(entry.value)) {
+          address = address.replaceAll(entry.value, entry.key);
+        }
+      }
+    }
+
+    return address;
   }
 }
 
