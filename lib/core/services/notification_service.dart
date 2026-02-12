@@ -36,6 +36,7 @@ class NotificationService {
   static const String _prePrayerChannelId = 'pre_prayer_notifications';
   static const String _challengeChannelId = 'challenge_reminders';
   static const String _khatmahChannelId = 'khatmah_reminders';
+  static const String _azkarChannelId = 'azkar_reminders';
 
   // Notification IDs
   static const int _fajrNotificationId = 1;
@@ -148,6 +149,14 @@ class NotificationService {
       playSound: true,
     );
 
+    const azkarChannel = AndroidNotificationChannel(
+      _azkarChannelId,
+      'Azkar Reminders',
+      description: 'Scheduled reminders for Azkar',
+      importance: Importance.high,
+      playSound: true,
+    );
+
     final androidPlugin = _notifications
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
@@ -157,6 +166,7 @@ class NotificationService {
     await androidPlugin?.createNotificationChannel(challengeChannel);
     await androidPlugin?.createNotificationChannel(readingChannel);
     await androidPlugin?.createNotificationChannel(khatmahChannel);
+    await androidPlugin?.createNotificationChannel(azkarChannel);
   }
 
   // ============================================
@@ -336,6 +346,69 @@ class NotificationService {
       log('Cancelled Khatmah reminder');
     } catch (e) {
       log('Error cancelling Khatmah reminder: $e');
+    }
+  }
+
+  /// Schedule Azkar reminder
+  Future<void> scheduleAzkarReminder({
+    required int id,
+    required int hour,
+    required int minute,
+    required String title,
+    required String body,
+    String? payload,
+  }) async {
+    try {
+      final now = tz.TZDateTime.now(tz.local);
+      var scheduledDate = tz.TZDateTime(
+        tz.local,
+        now.year,
+        now.month,
+        now.day,
+        hour,
+        minute,
+      );
+
+      if (scheduledDate.isBefore(now)) {
+        scheduledDate = scheduledDate.add(const Duration(days: 1));
+      }
+
+      await _notifications.zonedSchedule(
+        id,
+        title,
+        body,
+        scheduledDate,
+        NotificationDetails(
+          android: AndroidNotificationDetails(
+            _azkarChannelId,
+            'Azkar Reminders',
+            channelDescription: 'Scheduled reminders for Azkar',
+            importance: Importance.high,
+            priority: Priority.high,
+          ),
+          iOS: const DarwinNotificationDetails(
+            presentAlert: true,
+            presentBadge: true,
+            presentSound: true,
+          ),
+        ),
+        payload: payload,
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        matchDateTimeComponents: DateTimeComponents.time,
+      );
+      log('Scheduled Azkar reminder ($id) for $hour:$minute');
+    } catch (e) {
+      log('Error scheduling Azkar reminder: $e');
+    }
+  }
+
+  /// Cancel Azkar reminder
+  Future<void> cancelAzkarReminder(int id) async {
+    try {
+      await _notifications.cancel(id);
+      log('Cancelled Azkar reminder ($id)');
+    } catch (e) {
+      log('Error cancelling Azkar reminder: $e');
     }
   }
 

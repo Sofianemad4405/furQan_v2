@@ -27,6 +27,7 @@ import 'package:furqan/features/home_widget/services/home_widget_service.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:furqan/features/hadith/data/services/hadith_init_service.dart';
 import 'package:home_widget/home_widget.dart';
+import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_interaction_cubit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -75,7 +76,7 @@ Future<void> main() async {
 
   // Initialize Notification Service
   try {
-    final notificationService = NotificationService();
+    final notificationService = sl<NotificationService>();
     await notificationService.initialize(
       force: true,
     ); // force: true ensures mock adhan re-schedules after hot restart
@@ -190,6 +191,11 @@ Future<void> main() async {
           BlocProvider(create: (context) => sl<SettingsCubit>()),
           BlocProvider(create: (context) => sl<UserProgressCubit>()..load()),
           BlocProvider(create: (context) => sl<KhatmahCubit>()..loadPlan()),
+          BlocProvider(
+            create: (context) =>
+                sl<AzkarInteractionCubit>()
+                  ..loadData(locale: sl<Prefs>().locale ?? 'en'),
+          ),
         ],
         // Removed HadithDatabaseInitializer - now handled in FirstTimeSetupScreen
         child: const Furqan(),

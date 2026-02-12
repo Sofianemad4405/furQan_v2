@@ -83,6 +83,10 @@ import 'package:furqan/features/azkar&duaas/data/data_sources/azkar_cache_data_s
 import 'package:furqan/features/azkar&duaas/domain/repositories/azkar_repository.dart';
 import 'package:furqan/features/azkar&duaas/data/repositories/azkar_repository_impl.dart';
 import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_cubit.dart';
+import 'package:furqan/features/azkar&duaas/domain/repositories/azkar_interaction_repository.dart';
+import 'package:furqan/features/azkar&duaas/data/repositories/azkar_interaction_repository_impl.dart';
+import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_interaction_cubit.dart';
+import 'package:furqan/core/services/notification_service.dart';
 
 // Mushaf Text View feature imports
 import 'package:furqan/features/reading/data/repos/mushaf_text_repository.dart';
@@ -137,6 +141,9 @@ Future<void> init() async {
 
   // Update Service
   sl.registerLazySingleton<UpdateService>(() => UpdateService());
+
+  // Notification Service
+  sl.registerLazySingleton<NotificationService>(() => NotificationService());
 
   // ========================================
   // LOCAL DATABASE (SQLite with Drift)
@@ -516,6 +523,19 @@ Future<void> setupLocator() async {
   // Azkar feature - Cubit
   sl.registerFactory<AzkarCubit>(
     () => AzkarCubit(repository: sl<AzkarRepository>()),
+  );
+
+  // Azkar Interaction
+  sl.registerLazySingleton<AzkarInteractionRepository>(
+    () => AzkarInteractionRepositoryImpl(),
+  );
+
+  sl.registerFactory<AzkarInteractionCubit>(
+    () => AzkarInteractionCubit(
+      interactionRepository: sl<AzkarInteractionRepository>(),
+      azkarRepository: sl<AzkarRepository>(),
+      notificationService: sl<NotificationService>(),
+    ),
   );
 
   // Khatmah feature (independent from reading progress)

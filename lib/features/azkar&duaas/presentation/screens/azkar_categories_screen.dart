@@ -9,6 +9,7 @@ import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_cubit.dart'
 import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_state.dart';
 import 'package:furqan/features/azkar&duaas/presentation/widgets/azkar_theme.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
+import 'package:furqan/features/azkar&duaas/presentation/screens/favorites_azkar_screen.dart';
 
 /// Screen displaying all azkar categories in a grid layout
 class AzkarCategoriesScreen extends StatefulWidget {
@@ -308,6 +309,23 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
                 ),
               ],
             ),
+          ),
+          IconButton(
+            icon: Icon(
+              Icons.favorite_rounded,
+              color: isDark ? Colors.redAccent : Colors.red,
+              size: responsive.iconSize(isLandscape ? 20 : 28),
+            ),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => FavoritesAzkarScreen(
+                    onBack: () => Navigator.pop(context),
+                  ),
+                ),
+              );
+            },
           ),
         ],
       ),

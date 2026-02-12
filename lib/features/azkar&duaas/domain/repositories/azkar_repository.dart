@@ -14,6 +14,12 @@ abstract class AzkarRepository {
     bool forceRefresh = false,
   });
 
+  /// Get favorite azkar items by IDs
+  Future<List<ZikrItemEntity>> getFavoriteAzkar({
+    required List<int> ids,
+    required String locale,
+  });
+
   /// Clear the cache
   Future<void> clearCache();
 }
