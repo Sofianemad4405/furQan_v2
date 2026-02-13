@@ -150,68 +150,96 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
     );
   }
 
-  /// Split-screen landscape layout
+  /// Split-screen landscape layout - similar to home page
   Widget _buildLandscapeLayout(
     BuildContext context,
     bool isDark,
     Responsive responsive,
     bool isLandscape,
   ) {
-    final size = MediaQuery.of(context).size;
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Left Side: Context & Navigation
-        SizedBox(
-          width: size.width * 0.35, // Fixed 35% width for navigation
-          child: Center(
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: responsive.sp(16),
+        vertical: responsive.sp(8),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // LEFT COLUMN: Header & Search
+          Expanded(
+            flex: 1,
             child: SingleChildScrollView(
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Padding(
-                    padding: EdgeInsets.only(left: responsive.sp(8)),
-                    child: _buildHeader(
-                      context,
-                      isDark,
-                      responsive,
-                      isLandscape,
-                    ),
-                  ),
+                  _buildHeader(context, isDark, responsive, isLandscape),
+                  SizedBox(height: responsive.sp(8)),
                   _buildSearchBar(isDark, responsive, true),
-                  SizedBox(height: responsive.sp(20)),
-                  // Decorative divider hint
-                  Center(
-                    child: Container(
-                      width: responsive.sp(40),
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? Colors.white10
-                            : Colors.black.withOpacity(0.05),
-                        borderRadius: BorderRadius.circular(2),
+                  SizedBox(height: responsive.sp(24)),
+                  // Decorative info card
+                  Container(
+                    padding: EdgeInsets.all(responsive.sp(16)),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          AzkarTheme.emerald.withValues(alpha: 0.1),
+                          AzkarTheme.emerald.withValues(alpha: 0.05),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(
+                        responsive.radius(16),
+                      ),
+                      border: Border.all(
+                        color: AzkarTheme.emerald.withValues(alpha: 0.2),
+                        width: 1,
                       ),
                     ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.lightbulb_outline_rounded,
+                              color: AzkarTheme.emerald,
+                              size: responsive.iconSize(20),
+                            ),
+                            SizedBox(width: responsive.sp(8)),
+                            Text(
+                              'azkar_tip'.tr(),
+                              style: AzkarTheme.mainFont.copyWith(
+                                fontSize: responsive.fontSize(12),
+                                fontWeight: FontWeight.bold,
+                                color: isDark ? Colors.white : Colors.black87,
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: responsive.sp(8)),
+                        Text(
+                          'azkar_tip_message'.tr(),
+                          style: AzkarTheme.mainFont.copyWith(
+                            fontSize: responsive.fontSize(10),
+                            color: AzkarTheme.textSec,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  SizedBox(height: responsive.sp(20)),
                 ],
               ),
             ),
           ),
-        ),
+          SizedBox(width: responsive.sp(16)),
 
-        // Vertical Divider
-        Container(
-          width: 1,
-          height: double.infinity,
-          color: isDark ? Colors.white10 : Colors.black.withOpacity(0.05),
-        ),
-
-        // Right Side: Grid Content
-        Expanded(child: _buildContentArea(isDark, responsive, true)),
-      ],
+          // RIGHT COLUMN: Grid Content
+          Expanded(flex: 1, child: _buildContentArea(isDark, responsive, true)),
+        ],
+      ),
     );
   }
 
@@ -311,11 +339,6 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
             ),
           ),
           IconButton(
-            icon: Icon(
-              Icons.favorite_rounded,
-              color: isDark ? Colors.redAccent : Colors.red,
-              size: responsive.iconSize(isLandscape ? 20 : 28),
-            ),
             onPressed: () {
               Navigator.push(
                 context,
@@ -326,6 +349,11 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
                 ),
               );
             },
+            icon: Icon(
+              Icons.favorite_border,
+              // color: isDark ? Colors.redAccent : Colors.red,
+              size: responsive.iconSize(isLandscape ? 16 : 26),
+            ),
           ),
         ],
       ),
@@ -537,7 +565,7 @@ class _CategoryListCard extends StatelessWidget {
   Widget build(BuildContext context) {
     // Adjust height based on orientation for better landscape display
     final cardHeight = responsive.isLandscape
-        ? 90.0 // Taller in landscape
+        ? 120.0 // Taller in landscape
         : responsive.sp(110); // Even taller in portrait
 
     return GestureDetector(
@@ -668,6 +696,7 @@ class _CategoryListCard extends StatelessWidget {
                     // Play button and arrow
                     Column(
                       mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         if (category.audioUrl.isNotEmpty)
                           GestureDetector(

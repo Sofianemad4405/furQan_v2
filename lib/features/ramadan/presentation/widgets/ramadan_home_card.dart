@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
-import 'package:furqan/core/themes/emerald_colors.dart';
+
 import 'package:furqan/features/ramadan/data/datasources/ramadan_local_data_source.dart';
 import 'package:furqan/features/ramadan/presentation/cubit/ramadan_cubit.dart';
 import 'package:furqan/features/ramadan/presentation/screens/ramadan_page.dart';
@@ -16,6 +16,7 @@ class RamadanHomeCard extends StatelessWidget {
 
   // Gold accent consistent with app's AnimatedBackground gold (#D4AF37)
   static const Color _gold = Color(0xFFD4AF37);
+  static const Color _goldAr = Color.fromARGB(255, 255, 231, 150);
 
   @override
   Widget build(BuildContext context) {
@@ -28,151 +29,143 @@ class RamadanHomeCard extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: isDark
-                ? [const Color(0xFF064E3B), const Color(0xFF0F172A)]
-                : [EmeraldColors.emerald600, EmeraldColors.emerald800],
+                ? [
+                    const Color(0xFF0F172A), // Dark slate
+                    const Color(0xFF1E293B),
+                  ]
+                : [
+                    const Color(0xFF10B981), // Emerald 500
+                    const Color(0xFF34D399), // Emerald 400
+                  ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.08)
-                : EmeraldColors.emerald400.withValues(alpha: 0.3),
-          ),
+          borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: EmeraldColors.emerald700.withValues(alpha: isDark ? 0.25 : 0.3),
-              blurRadius: 20,
+              color: isDark
+                  ? Colors.black.withValues(alpha: 0.2)
+                  : const Color(0xFF10B981).withValues(alpha: 0.25),
+              blurRadius: 15,
               offset: const Offset(0, 8),
             ),
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           child: Stack(
             children: [
-              // ─── Subtle ornamental layer ───
+              // ─── BACKGROUND PATTERN ───
+              // Big Crescent
               Positioned(
-                right: isArabic ? null : -20,
-                left: isArabic ? -20 : null,
-                top: -10,
+                right: isArabic ? null : -30,
+                left: isArabic ? -30 : null,
+                top: -20,
                 child: Icon(
-                  FlutterIslamicIcons.solidCrescentMoon,
-                  size: 90,
-                  color: _gold.withValues(alpha: 0.08),
+                  FlutterIslamicIcons.crescentMoon,
+                  size: 140,
+                  color: Colors.white.withValues(alpha: 0.05),
                 ),
               ),
-              Positioned(
-                left: isArabic ? null : 60,
-                right: isArabic ? 60 : null,
-                top: 12,
-                child: Icon(
-                  FlutterIslamicIcons.ramadan,
-                  size: 14,
-                  color: _gold.withValues(alpha: 0.15),
+              // Mosque Silhouette at bottom
+              const Positioned(
+                left: 0,
+                right: 0,
+                bottom: -20,
+                child: Opacity(
+                  opacity: 0.08,
+                  child: Icon(
+                    FlutterIslamicIcons.mosque,
+                    size: 100,
+                    color: Colors.white,
+                  ),
                 ),
               ),
+              // Star/Lantern accents
               Positioned(
-                left: isArabic ? null : 95,
-                right: isArabic ? 95 : null,
-                top: 4,
+                top: 20,
+                right: isArabic ? null : 60,
+                left: isArabic ? 60 : null,
                 child: Icon(
                   FlutterIslamicIcons.lantern,
-                  size: 10,
-                  color: _gold.withValues(alpha: 0.1),
-                ),
-              ),
-              Positioned(
-                right: isArabic ? 0 : null,
-                left: isArabic ? null : 0,
-                bottom: -15,
-                child: Icon(
-                  FlutterIslamicIcons.solidMosque,
-                  size: 70,
-                  color: Colors.white.withValues(alpha: 0.04),
-                ),
-              ),
-              Positioned(
-                left: isArabic ? 16 : null,
-                right: isArabic ? null : 16,
-                top: 8,
-                child: Icon(
-                  FlutterIslamicIcons.lantern,
-                  size: 28,
-                  color: _gold.withValues(alpha: 0.18),
+                  size: 24,
+                  color: isArabic
+                      ? _goldAr.withValues(alpha: 0.2)
+                      : _gold.withValues(alpha: 0.2),
                 ),
               ),
 
-              // ─── Content ───
+              // ─── CONTENT ───
               Padding(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 20,
+                ),
                 child: Row(
                   children: [
-                    // Icon container
-                    Container(
-                      width: 52,
-                      height: 52,
-                      decoration: BoxDecoration(
-                        color: _gold.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: _gold.withValues(alpha: 0.2),
-                        ),
-                      ),
-                      child: Icon(
-                        FlutterIslamicIcons.solidCrescentMoon,
-                        size: 24,
-                        color: _gold.withValues(alpha: 0.9),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-
-                    // Text
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
                         children: [
+                          Row(
+                            children: [
+                              Icon(
+                                FlutterIslamicIcons.solidLantern,
+                                size: 18,
+                                color: isArabic ? _goldAr : _gold,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                isArabic ? 'رمضان المبارك' : 'Ramadan Kareem',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: isArabic ? _goldAr : _gold,
+                                  fontFamily: 'IBM Plex Sans Arabic',
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
                           Text(
-                            isArabic ? 'رمضان المبارك' : 'Blessed Ramadan',
+                            isArabic
+                                ? 'ابدأ أيام رمضان بالذكر والقرآن'
+                                : 'Start Ramadan with Quran and Azkar',
                             style: const TextStyle(
-                              fontSize: 18,
+                              fontSize: 20,
                               fontWeight: FontWeight.bold,
                               color: Colors.white,
                               fontFamily: 'IBM Plex Sans Arabic',
-                              height: 1.3,
+                              height: 1.2,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             isArabic
-                                ? 'رحلة روحانية في رمضان'
-                                : 'A spiritual journey in Ramadan',
+                                ? 'محتوى يساعدك على التقرب إلى الله في رمضان'
+                                : 'Content to inspire your Ramadan moments',
                             style: TextStyle(
                               fontSize: 13,
                               color: Colors.white.withValues(alpha: 0.7),
                               fontFamily: 'IBM Plex Sans Arabic',
-                              height: 1.4,
                             ),
                           ),
                         ],
                       ),
                     ),
-
-                    // Arrow
+                    // Arrow Button
                     Container(
-                      width: 36,
-                      height: 36,
+                      width: 40,
+                      height: 40,
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(10),
+                        shape: BoxShape.circle,
                       ),
-                      child: Icon(
-                        isArabic
-                            ? Icons.arrow_back_ios_new_rounded
-                            : Icons.arrow_forward_ios_rounded,
-                        size: 14,
-                        color: Colors.white.withValues(alpha: 0.7),
+                      child: const Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        size: 16,
+                        color: Colors.white,
                       ),
                     ),
                   ],

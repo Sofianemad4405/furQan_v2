@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:furqan/features/azkar&duaas/domain/entities/zikr_item_entity.dart';
+import 'package:furqan/core/bgs/bgs.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
@@ -39,10 +40,7 @@ class _FavoritesAzkarScreenState extends State<FavoritesAzkarScreen> {
     }
   }
 
-  Future<void> _showTimePicker(
-    BuildContext context,
-    ZikrItemEntity item,
-  ) async {
+  Future<void> _showTimePicker(BuildContext context) async {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final now = TimeOfDay.now();
     final pickedTime = await showTimePicker(
@@ -67,10 +65,10 @@ class _FavoritesAzkarScreenState extends State<FavoritesAzkarScreen> {
       );
 
       context.read<AzkarInteractionCubit>().addReminder(
-        zekrId: item.id,
+        zekrId: 0,
         time: dt,
         title: "azkar_reminder_title".tr(),
-        body: "azkar_reminder_body".tr(),
+        body: "azkar_favorites_reminder_body".tr(),
       );
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -96,94 +94,103 @@ class _FavoritesAzkarScreenState extends State<FavoritesAzkarScreen> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _buildHeader(context, isDark, responsive),
-            Expanded(
-              child: BlocBuilder<AzkarInteractionCubit, AzkarInteractionState>(
-                builder: (context, state) {
-                  if (state.status == AzkarInteractionStatus.loading) {
-                    return const Center(
-                      child: CircularProgressIndicator(
-                        color: AzkarTheme.emerald,
-                      ),
-                    );
-                  }
-
-                  if (state.favoriteItems.isEmpty) {
-                    return Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.favorite_border,
-                            size: responsive.iconSize(48),
-                            color: isDark ? Colors.white54 : Colors.black45,
-                          ),
-                          SizedBox(height: responsive.sp(16)),
-                          Text(
-                            'azkar_no_favorites'.tr(),
-                            style: TextStyle(
-                              fontSize: responsive.fontSize(16),
-                              color: isDark ? Colors.white : Colors.black87,
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-
-                  return Column(
-                    children: [
-                      _buildStoryIndicators(
-                        state.favoriteItems.length,
-                        responsive,
-                      ),
-                      SizedBox(height: responsive.sp(12)),
-                      Expanded(
-                        child: PageView.builder(
-                          controller: _pageController,
-                          itemCount: state.favoriteItems.length,
-                          onPageChanged: (index) {
-                            setState(() => _currentIndex = index);
-                          },
-                          itemBuilder: (context, index) {
-                            final item = state.favoriteItems[index];
-
-                            return Center(
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: responsive.sp(16),
-                                ),
-                                child: ZikrCard(
-                                  key: ValueKey(item.id),
-                                  zikr: item,
-                                  audioUrl: item.audioUrl,
-                                  gradient: gradient,
-                                  onTap: () {},
-                                  responsive: responsive,
-                                  onCompleted: () =>
-                                      _moveToNext(state.favoriteItems.length),
-                                  isFavorite: true,
-                                  onFavoriteToggle: (_) => context
-                                      .read<AzkarInteractionCubit>()
-                                      .toggleFavorite(item),
-                                  onReminderTap: () =>
-                                      _showTimePicker(context, item),
-                                ),
+      body: Stack(
+        children: [
+          const Positioned.fill(child: AnimatedBackground()),
+          SafeArea(
+            child: Column(
+              children: [
+                _buildHeader(context, isDark, responsive),
+                Expanded(
+                  child:
+                      BlocBuilder<AzkarInteractionCubit, AzkarInteractionState>(
+                        builder: (context, state) {
+                          if (state.status == AzkarInteractionStatus.loading) {
+                            return const Center(
+                              child: CircularProgressIndicator(
+                                color: AzkarTheme.emerald,
                               ),
                             );
-                          },
-                        ),
+                          }
+
+                          if (state.favoriteItems.isEmpty) {
+                            return Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.favorite_border,
+                                    size: responsive.iconSize(48),
+                                    color: isDark
+                                        ? Colors.white54
+                                        : Colors.black45,
+                                  ),
+                                  SizedBox(height: responsive.sp(16)),
+                                  Text(
+                                    'azkar_no_favorites'.tr(),
+                                    style: TextStyle(
+                                      fontSize: responsive.fontSize(16),
+                                      color: isDark
+                                          ? Colors.white
+                                          : Colors.black87,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }
+
+                          return Column(
+                            children: [
+                              _buildStoryIndicators(
+                                state.favoriteItems.length,
+                                responsive,
+                              ),
+                              SizedBox(height: responsive.sp(12)),
+                              Expanded(
+                                child: PageView.builder(
+                                  controller: _pageController,
+                                  itemCount: state.favoriteItems.length,
+                                  onPageChanged: (index) {
+                                    setState(() => _currentIndex = index);
+                                  },
+                                  itemBuilder: (context, index) {
+                                    final item = state.favoriteItems[index];
+
+                                    return Center(
+                                      child: Padding(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: responsive.sp(16),
+                                        ),
+                                        child: ZikrCard(
+                                          key: ValueKey(item.id),
+                                          zikr: item,
+                                          audioUrl: item.audioUrl,
+                                          gradient: gradient,
+                                          onTap: () {},
+                                          responsive: responsive,
+                                          onCompleted: () => _moveToNext(
+                                            state.favoriteItems.length,
+                                          ),
+                                          isFavorite: true,
+                                          onFavoriteToggle: (_) => context
+                                              .read<AzkarInteractionCubit>()
+                                              .toggleFavorite(item),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ],
+                          );
+                        },
                       ),
-                    ],
-                  );
-                },
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -215,6 +222,15 @@ class _FavoritesAzkarScreenState extends State<FavoritesAzkarScreen> {
               fontSize: responsive.fontSize(18),
               fontWeight: FontWeight.bold,
               color: isDark ? Colors.white : Colors.black87,
+            ),
+          ),
+          const Spacer(),
+          IconButton(
+            onPressed: () => _showTimePicker(context),
+            icon: Icon(
+              Icons.alarm,
+              color: isDark ? Colors.white : Colors.black87,
+              size: responsive.iconSize(24),
             ),
           ),
         ],

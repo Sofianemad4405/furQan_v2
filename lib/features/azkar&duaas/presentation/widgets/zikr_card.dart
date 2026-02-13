@@ -23,7 +23,6 @@ class ZikrCard extends StatefulWidget {
   final VoidCallback onCompleted;
   final bool isFavorite;
   final ValueChanged<bool>? onFavoriteToggle;
-  final VoidCallback? onReminderTap;
 
   const ZikrCard({
     super.key,
@@ -35,7 +34,6 @@ class ZikrCard extends StatefulWidget {
     required this.onCompleted,
     this.isFavorite = false,
     this.onFavoriteToggle,
-    this.onReminderTap,
   });
 
   @override
@@ -214,20 +212,53 @@ class _ZikrCardState extends State<ZikrCard>
             ),
           ],
         ),
-        child: SingleChildScrollView(
-          physics: const NeverScrollableScrollPhysics(),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildHeader(isDark, responsive),
-              _buildCounterArea(isDark, responsive),
-              _buildAudioControls(isDark, responsive),
-              _buildActionButtons(isDark, responsive),
-              if (_showTranslation && widget.zikr.translatedText.isNotEmpty)
-                _buildTranslation(isDark, responsive),
-            ],
-          ),
+        child: Stack(
+          children: [
+            SingleChildScrollView(
+              // physics: const NeverScrollableScrollPhysics(),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildHeader(isDark, responsive),
+                  _buildCounterArea(isDark, responsive),
+                  _buildAudioControls(isDark, responsive),
+                  // Action buttons removed as requested
+                  if (_showTranslation && widget.zikr.translatedText.isNotEmpty)
+                    _buildTranslation(isDark, responsive),
+                ],
+              ),
+            ),
+            // Favorite Button - Top Left
+            if (widget.onFavoriteToggle != null)
+              Positioned(
+                top: responsive.sp(8),
+                left: responsive.sp(8),
+                child: GestureDetector(
+                  onTap: () => widget.onFavoriteToggle!(!widget.isFavorite),
+                  child: Container(
+                    padding: EdgeInsets.all(responsive.sp(8)),
+                    decoration: BoxDecoration(
+                      color: widget.isFavorite
+                          ? Colors.red.withValues(alpha: 0.1)
+                          : (isDark
+                                ? Colors.white.withValues(alpha: 0.1)
+                                : Colors.grey.shade100),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      widget.isFavorite
+                          ? Icons.favorite
+                          : Icons.favorite_border,
+                      color: widget.isFavorite
+                          ? Colors.red
+                          : (isDark ? Colors.white54 : Colors.black45),
+                      size: responsive.iconSize(20),
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
@@ -547,69 +578,6 @@ class _ZikrCardState extends State<ZikrCard>
               ),
             ],
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildActionButtons(bool isDark, Responsive responsive) {
-    if (widget.onFavoriteToggle == null && widget.onReminderTap == null) {
-      return const SizedBox.shrink();
-    }
-
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: responsive.sp(16),
-        vertical: responsive.sp(8),
-      ),
-      decoration: BoxDecoration(
-        color: isDark
-            ? Colors.white.withValues(alpha: 0.02)
-            : Colors.grey.withValues(alpha: 0.02),
-        borderRadius: BorderRadius.vertical(
-          bottom: Radius.circular(responsive.radius(20)),
-        ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          // Favorite Button
-          if (widget.onFavoriteToggle != null)
-            TextButton.icon(
-              onPressed: () => widget.onFavoriteToggle!(!widget.isFavorite),
-              icon: Icon(
-                widget.isFavorite ? Icons.favorite : Icons.favorite_border,
-                color: widget.isFavorite
-                    ? Colors.red
-                    : (isDark ? Colors.white54 : Colors.black45),
-                size: responsive.iconSize(20),
-              ),
-              label: Text(
-                widget.isFavorite ? 'Saved' : 'Save',
-                style: TextStyle(
-                  color: isDark ? Colors.white70 : Colors.black87,
-                  fontSize: responsive.fontSize(12),
-                ),
-              ),
-            ),
-
-          // Reminder Button
-          if (widget.onReminderTap != null)
-            TextButton.icon(
-              onPressed: widget.onReminderTap,
-              icon: Icon(
-                Icons.notifications_active_outlined,
-                color: isDark ? Colors.white54 : Colors.black45,
-                size: responsive.iconSize(20),
-              ),
-              label: Text(
-                'Reminder',
-                style: TextStyle(
-                  color: isDark ? Colors.white70 : Colors.black87,
-                  fontSize: responsive.fontSize(12),
-                ),
-              ),
-            ),
         ],
       ),
     );

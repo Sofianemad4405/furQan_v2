@@ -309,9 +309,7 @@ class _ContentCategoryCard extends StatelessWidget {
                   ),
                 ),
                 Icon(
-                  isArabic
-                      ? Icons.arrow_back_ios_new_rounded
-                      : Icons.arrow_forward_ios_rounded,
+                  Icons.arrow_forward_ios_rounded,
                   size: 14,
                   color: isDark ? Colors.white30 : Colors.grey.shade400,
                 ),

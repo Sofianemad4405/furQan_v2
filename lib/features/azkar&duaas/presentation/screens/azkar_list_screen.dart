@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -75,50 +74,6 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
     );
   }
 
-  Future<void> _showTimePicker(
-    BuildContext context,
-    ZikrItemEntity item,
-  ) async {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final now = TimeOfDay.now();
-    final pickedTime = await showTimePicker(
-      context: context,
-      initialTime: now,
-      builder: (context, child) {
-        return Theme(
-          data: isDark ? ThemeData.dark() : ThemeData.light(),
-          child: child!,
-        );
-      },
-    );
-
-    if (pickedTime != null && mounted) {
-      final now = DateTime.now();
-      final dt = DateTime(
-        now.year,
-        now.month,
-        now.day,
-        pickedTime.hour,
-        pickedTime.minute,
-      );
-
-      context.read<AzkarInteractionCubit>().addReminder(
-        zekrId: item.id,
-        time: dt,
-        title: "azkar_reminder_title".tr(),
-        body: "azkar_reminder_body".tr(),
-      );
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            '${"azkar_reminder_set".tr()} ${pickedTime.format(context)}',
-          ),
-        ),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -167,6 +122,7 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
                         return Center(
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
                                 Icons.search_off_rounded,
@@ -433,7 +389,6 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
                             onFavoriteToggle: (_) => context
                                 .read<AzkarInteractionCubit>()
                                 .toggleFavorite(item),
-                            onReminderTap: () => _showTimePicker(context, item),
                           );
                         },
                       ),

@@ -56,7 +56,6 @@ android {
                 "proguard-rules.pro"
             )
         }
-        
     }
 }
 
