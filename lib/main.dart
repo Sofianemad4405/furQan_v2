@@ -91,7 +91,7 @@ Future<void> main() async {
       notificationService.scheduleKhatmahReminders(isArabic: isArabic);
 
       // Trigger instant adhan on startup for testing/user request
-      notificationService.triggerInstantAdhan();
+      // notificationService.triggerInstantAdhan();
     });
   } catch (e) {
     log('❌ Notification Service initialization failed: $e');

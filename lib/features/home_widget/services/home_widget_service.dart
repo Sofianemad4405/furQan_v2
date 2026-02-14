@@ -214,7 +214,9 @@ class HomeWidgetService {
 
     // Calculate countdown from the same `now` snapshot
     final durationUntilNextPrayer = targetDate.difference(now);
-    final totalSeconds = durationUntilNextPrayer.inSeconds;
+    final totalSeconds = durationUntilNextPrayer.inSeconds < 0
+        ? 0
+        : durationUntilNextPrayer.inSeconds;
     final hours = totalSeconds ~/ 3600;
     final mins = (totalSeconds % 3600) ~/ 60;
     final secs = totalSeconds % 60;

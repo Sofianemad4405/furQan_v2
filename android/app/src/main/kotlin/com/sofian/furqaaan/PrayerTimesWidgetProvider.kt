@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetProvider
@@ -32,9 +31,6 @@ class PrayerTimesWidgetProvider : HomeWidgetProvider() {
                 }
             }
 
-            val nextPrayerTimestamp =
-                widgetData.getLong("next_prayer_timestamp", 0L)
-
             val isArabic = widgetData.getBoolean("is_arabic", false)
 
             val activeChronometerId =
@@ -46,30 +42,9 @@ class PrayerTimesWidgetProvider : HomeWidgetProvider() {
                 else R.id.prayer_widget_chronometer_right
 
             views.setViewVisibility(hiddenChronometerId, View.GONE)
-
-            if (nextPrayerTimestamp > System.currentTimeMillis()) {
-
-                val nowWall = System.currentTimeMillis()
-                val nowElapsed = SystemClock.elapsedRealtime()
-
-                val remaining = nextPrayerTimestamp - nowWall
-                val base = nowElapsed + remaining
-
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
-                    views.setChronometerCountDown(activeChronometerId, true)
-                }
-
-                views.setChronometer(
-                    activeChronometerId,
-                    base,
-                    null,
-                    true
-                )
-
-                views.setViewVisibility(activeChronometerId, View.VISIBLE)
-            } else {
-                views.setViewVisibility(activeChronometerId, View.GONE)
-            }
+            // Countdown is rendered by Flutter into the background image so it
+            // stays localized and never goes negative.
+            views.setViewVisibility(activeChronometerId, View.GONE)
 
             val intent =
                 context.packageManager.getLaunchIntentForPackage(context.packageName)

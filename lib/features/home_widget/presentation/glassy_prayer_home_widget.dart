@@ -243,20 +243,21 @@ class GlassyPrayerHomeWidget extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4), // Space between label and countdown
-              // Placeholder for native Chronometer (approx 40dp height)
-              // The native chronometer sits exactly here in the layout.
-              const SizedBox(
+              SizedBox(
                 height: 40,
                 width: double.infinity,
-                child: Center(
-                  // Optional: Show static countdown for preview/debug
-                  // but hide it in valid widget to avoid overlap if native is visible
+                child: Align(
+                  alignment: Alignment.centerLeft,
                   child: Text(
-                    "", // Empty text since native handles it
-                    style: TextStyle(
-                      color: Colors.transparent,
+                    countdown,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: _white,
                       fontFamily: font,
-                      fontSize: 32,
+                      fontSize: 30,
+                      fontWeight: FontWeight.w500,
+                      decoration: TextDecoration.none,
                     ),
                   ),
                 ),
