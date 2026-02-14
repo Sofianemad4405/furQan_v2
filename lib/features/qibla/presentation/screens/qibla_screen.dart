@@ -623,7 +623,7 @@ class _QiblaScreenState extends State<QiblaScreen>
               ],
             ),
             child: Icon(
-              FlutterIslamicIcons.solidMosque,
+              FlutterIslamicIcons.mosque,
               color: Colors.white,
               size: responsive.isLandscape ? 14 : responsive.iconSize(20),
             ),

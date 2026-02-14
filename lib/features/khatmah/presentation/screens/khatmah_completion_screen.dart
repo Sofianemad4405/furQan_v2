@@ -90,7 +90,7 @@ class _KhatmahCompletionScreenState extends State<KhatmahCompletionScreen>
                           ],
                         ),
                         child: const Icon(
-                          FlutterIslamicIcons.solidQuran, // Updated
+                          FlutterIslamicIcons.quran, // Updated
                           color: Colors.white,
                           size: 64,
                         ),

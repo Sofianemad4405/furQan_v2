@@ -172,7 +172,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
               child: Icon(
                 !_hasLocationPermission
                     ? Icons.location_off_rounded
-                    : FlutterIslamicIcons.solidMosque,
+                    : FlutterIslamicIcons.mosque,
                 size: scaledSp(18),
                 color: !_hasLocationPermission
                     ? const Color(0xFFD97706)

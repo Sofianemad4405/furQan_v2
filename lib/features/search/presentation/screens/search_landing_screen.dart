@@ -226,7 +226,7 @@ class SearchLandingScreen extends StatelessWidget {
         _buildModernButton(
           context: context,
           label: 'search_mode_title'.tr(),
-          icon: FlutterIslamicIcons.solidQuran,
+          icon: FlutterIslamicIcons.quran,
           gradientColors: const [Color(0xFF059669), Color(0xFF10B981)],
           isArabic: isArabic,
           onPressed: () {
@@ -244,7 +244,7 @@ class SearchLandingScreen extends StatelessWidget {
         _buildModernButton(
           context: context,
           label: 'topics_mode_title'.tr(),
-          icon: FlutterIslamicIcons.solidMosque,
+          icon: FlutterIslamicIcons.mosque,
           gradientColors: const [Color(0xFF6366F1), Color(0xFF818CF8)],
           isArabic: isArabic,
           onPressed: () {

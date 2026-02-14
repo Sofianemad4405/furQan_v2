@@ -191,15 +191,15 @@ class IslamicContentPage extends StatelessWidget {
   }
 
   static const List<IconData> _defaultIcons = [
-    FlutterIslamicIcons.solidQuran,
+    FlutterIslamicIcons.quran,
     FlutterIslamicIcons.prayer,
     FlutterIslamicIcons.tasbih,
-    FlutterIslamicIcons.solidCrescentMoon,
-    FlutterIslamicIcons.solidQuran2,
-    FlutterIslamicIcons.solidMosque,
+    FlutterIslamicIcons.crescentMoon,
+    FlutterIslamicIcons.quran2,
+    FlutterIslamicIcons.mosque,
     FlutterIslamicIcons.lantern,
     FlutterIslamicIcons.ramadan,
-    FlutterIslamicIcons.solidCrescentMoon,
+    FlutterIslamicIcons.crescentMoon,
   ];
 }
 

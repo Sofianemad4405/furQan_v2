@@ -12,6 +12,7 @@ import 'package:furqan/features/settings/presentation/widgets/avatar_upload.dart
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:furqan/core/ui/snackbar_helper.dart';
 
 class EditProfileView extends StatefulWidget {
   const EditProfileView({
@@ -126,8 +127,10 @@ class _EditProfileViewState extends State<EditProfileView>
       await prefs.savePhoto(_profileImagePath!);
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
+        if (mounted) {
+          SnackBarHelper.showSnackBarOnce(
+            context,
+            'success_updated'.tr(),
             content: Row(
               children: [
                 const Icon(Icons.check_circle, color: Colors.white),
@@ -148,14 +151,12 @@ class _EditProfileViewState extends State<EditProfileView>
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
-          ),
-        );
+          );
+        }
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('common_error'.tr() + ': $e')));
+        SnackBarHelper.showSnackBarOnce(context, 'common_error'.tr() + ': $e');
       }
     } finally {
       if (mounted) {
@@ -180,27 +181,27 @@ class _EditProfileViewState extends State<EditProfileView>
         }
 
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Row(
-                children: [
-                  const Icon(Icons.check_circle, color: Colors.white),
-                  const SizedBox(width: 12),
-                  Text(
-                    'success_updated'.tr(),
-                    style: TextStyle(
-                      fontFamily: context.locale.languageCode == 'ar'
-                          ? 'IBM Plex Sans Arabic'
-                          : null,
-                    ),
+          SnackBarHelper.showSnackBarOnce(
+            context,
+            'success_updated'.tr(),
+            content: Row(
+              children: [
+                const Icon(Icons.check_circle, color: Colors.white),
+                const SizedBox(width: 12),
+                Text(
+                  'success_updated'.tr(),
+                  style: TextStyle(
+                    fontFamily: context.locale.languageCode == 'ar'
+                        ? 'IBM Plex Sans Arabic'
+                        : null,
                   ),
-                ],
-              ),
-              backgroundColor: const Color(0xFF10B981),
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
+                ),
+              ],
+            ),
+            backgroundColor: const Color(0xFF10B981),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
             ),
           );
 
@@ -210,9 +211,10 @@ class _EditProfileViewState extends State<EditProfileView>
       } catch (e) {
         if (mounted) {
           log(e.toString());
-          ScaffoldMessenger.of(
+          SnackBarHelper.showSnackBarOnce(
             context,
-          ).showSnackBar(SnackBar(content: Text('common_error'.tr() + ': $e')));
+            'common_error'.tr() + ': $e',
+          );
         }
       } finally {
         if (mounted) {

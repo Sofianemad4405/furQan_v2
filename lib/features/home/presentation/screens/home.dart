@@ -27,6 +27,7 @@ import 'package:furqan/core/utils/constants.dart' as consts;
 import 'package:furqan/core/widgets/shimmers/home_shimmer.dart';
 import 'package:furqan/features/prayer_times/presentation/cubit/prayer_times_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:furqan/core/ui/snackbar_helper.dart';
 
 /// --------------------------------------------------------------------------
 /// 1. HOME LANDING SCREEN (Dashboard)
@@ -345,14 +346,13 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
         body: BlocConsumer<HomeCubit, HomeState>(
           listener: (context, state) {
             if (state.error != null && state.userDailyProgress != null) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(state.error!.tr()),
-                  backgroundColor: Colors.redAccent,
-                  behavior: SnackBarBehavior.floating,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(responsive.radius(10)),
-                  ),
+              SnackBarHelper.showSnackBarOnce(
+                context,
+                state.error!.tr(),
+                backgroundColor: Colors.redAccent,
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(responsive.radius(10)),
                 ),
               );
             }
@@ -591,7 +591,19 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
           KhatmahHomeCard(isDark: isDark),
           SizedBox(height: responsive.sp(32)),
 
-          // --- Quick Access Grid ---
+          // --- Quick Access Section ---
+          Padding(
+            padding: EdgeInsets.only(bottom: responsive.sp(12)),
+            child: Text(
+              'home_quick_access'.tr().toUpperCase(),
+              style: TextStyle(
+                fontSize: responsive.fontSize(11),
+                fontWeight: FontWeight.w600,
+                color: subTextColor,
+                letterSpacing: 0.5,
+              ),
+            ),
+          ),
           QuickAccessGrid(isDark: isDark, nextPrayer: nextPrayerDisplay ?? ''),
         ],
       ),
@@ -688,13 +700,32 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
 
                   // --- Khatmah Journey Card ---
                   KhatmahHomeCard(isDark: isDark),
+                  SizedBox(height: responsive.sp(12)),
+
+                  // --- Quick Access Section ---
+                  Padding(
+                    padding: EdgeInsets.only(bottom: responsive.sp(12)),
+                    child: Text(
+                      'home_quick_access'.tr().toUpperCase(),
+                      style: TextStyle(
+                        fontSize: responsive.fontSize(11),
+                        fontWeight: FontWeight.w600,
+                        color: subTextColor,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ),
+                  QuickAccessGrid(
+                    isDark: isDark,
+                    nextPrayer: nextPrayerDisplay ?? '',
+                  ),
                 ],
               ),
             ),
           ),
           SizedBox(width: responsive.sp(16)),
 
-          // RIGHT COLUMN: Challenges, Quick Access
+          // RIGHT COLUMN: Challenges
           Expanded(
             flex: 1,
             child: SingleChildScrollView(

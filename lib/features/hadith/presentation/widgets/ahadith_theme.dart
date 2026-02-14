@@ -52,25 +52,25 @@ class AhadithTheme {
   static IconData getIconForBook(int bookId) {
     switch (bookId) {
       case 1: // Bukhari
-        return FlutterIslamicIcons.solidQuran;
+        return FlutterIslamicIcons.quran;
       case 2: // Muslim
         return FlutterIslamicIcons.quran;
       case 3: // Tirmidhi
-        return FlutterIslamicIcons.solidQuran2;
+        return FlutterIslamicIcons.quran2;
       case 4: // Abu Dawud
         return FlutterIslamicIcons.quran;
       case 5: // Nasai
-        return FlutterIslamicIcons.solidQuran;
+        return FlutterIslamicIcons.quran;
       case 6: // Ibn Majah
         return FlutterIslamicIcons.quran;
       case 7: // Malik
-        return FlutterIslamicIcons.solidQuran2;
+        return FlutterIslamicIcons.quran2;
       case 8: // Ahmed
         return FlutterIslamicIcons.quran;
       case 9: // Darimi
-        return FlutterIslamicIcons.solidQuran;
+        return FlutterIslamicIcons.quran;
       default:
-        return FlutterIslamicIcons.solidQuran;
+        return FlutterIslamicIcons.quran;
     }
   }
 
@@ -93,15 +93,15 @@ class AhadithTheme {
   /// Get icon for index (fallback)
   static IconData getIconForIndex(int index) {
     final icons = [
-      FlutterIslamicIcons.solidQuran,
       FlutterIslamicIcons.quran,
-      FlutterIslamicIcons.solidQuran2,
       FlutterIslamicIcons.quran,
-      FlutterIslamicIcons.solidQuran,
+      FlutterIslamicIcons.quran2,
       FlutterIslamicIcons.quran,
-      FlutterIslamicIcons.solidQuran2,
       FlutterIslamicIcons.quran,
-      FlutterIslamicIcons.solidQuran,
+      FlutterIslamicIcons.quran,
+      FlutterIslamicIcons.quran2,
+      FlutterIslamicIcons.quran,
+      FlutterIslamicIcons.quran,
     ];
     return icons[index % icons.length];
   }

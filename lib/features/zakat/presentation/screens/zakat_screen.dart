@@ -224,7 +224,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
       SizedBox(height: responsive.sp(12)),
       _buildInputCard(
         title: 'zakat_gold'.tr(),
-        icon: FlutterIslamicIcons.solidMosque, // Use appropriate icon
+        icon: FlutterIslamicIcons.mosque, // Use appropriate icon
         controller: _goldController,
         isDark: isDark,
         responsive: responsive,

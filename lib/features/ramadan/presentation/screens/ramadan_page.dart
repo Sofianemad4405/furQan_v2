@@ -20,10 +20,10 @@ class RamadanPage extends StatelessWidget {
 
   static const List<IconData> _categoryIcons = [
     FlutterIslamicIcons.prayer,              // Duas
-    FlutterIslamicIcons.solidQuran,           // Rulings
+    FlutterIslamicIcons.quran,           // Rulings
     FlutterIslamicIcons.tasbih,              // Health
-    FlutterIslamicIcons.solidQuran2,          // Quran completion
-    FlutterIslamicIcons.solidCrescentMoon,   // Tips
+    FlutterIslamicIcons.quran2,          // Quran completion
+    FlutterIslamicIcons.crescentMoon,   // Tips
   ];
 
   @override
@@ -275,10 +275,8 @@ class _CategoryCard extends StatelessWidget {
                   ),
                 ),
                 // Arrow
-                Icon(
-                  isArabic
-                      ? Icons.arrow_back_ios_new_rounded
-                      : Icons.arrow_forward_ios_rounded,
+                Icon( 
+                  Icons.arrow_forward_ios_rounded,
                   size: 14,
                   color: isDark ? Colors.white30 : Colors.grey.shade400,
                 ),

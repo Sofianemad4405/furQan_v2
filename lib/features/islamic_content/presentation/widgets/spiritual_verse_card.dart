@@ -102,7 +102,7 @@ class SpiritualVerseCard extends StatelessWidget {
             top: 10,
             right: 14,
             child: Icon(
-              FlutterIslamicIcons.solidCrescentMoon,
+              FlutterIslamicIcons.crescentMoon,
               size: 14,
               color: goldColor.withValues(alpha: 0.25),
             ),
@@ -113,7 +113,7 @@ class SpiritualVerseCard extends StatelessWidget {
             bottom: 10,
             left: 14,
             child: Icon(
-              FlutterIslamicIcons.solidCrescentMoon,
+              FlutterIslamicIcons.crescentMoon,
               size: 14,
               color: goldColor.withValues(alpha: 0.25),
             ),
@@ -249,7 +249,7 @@ class SpiritualVerseCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                     Icon(
-                      FlutterIslamicIcons.solidCrescentMoon,
+                      FlutterIslamicIcons.crescentMoon,
                       size: 10,
                       color: goldColor.withValues(alpha: 0.5),
                     ),
@@ -297,7 +297,7 @@ class SpiritualVerseCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        FlutterIslamicIcons.solidQuran,
+                        FlutterIslamicIcons.quran,
                         size: 11,
                         color: goldColor,
                       ),

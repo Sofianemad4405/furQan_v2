@@ -72,6 +72,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
+    final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
 
     // Use almost full screen in landscape for better scrolling
     final sheetHeight = isLandscape
@@ -83,8 +84,11 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
       borderRadius: BorderRadius.vertical(top: Radius.circular(borderRadius)),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          height: sheetHeight,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          height: isLandscape && keyboardHeight > 0 
+              ? MediaQuery.of(context).size.height * 0.5
+              : sheetHeight,
           decoration: BoxDecoration(
             gradient: isDark
                 ? LinearGradient(
@@ -164,7 +168,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                         ],
                       ),
                       child: const Icon(
-                        FlutterIslamicIcons.solidQuran,
+                        FlutterIslamicIcons.quran,
                         color: Colors.white,
                         size: 22,
                       ),
@@ -369,7 +373,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                                 ),
                               ),
                               child: Icon(
-                                FlutterIslamicIcons.solidQuran,
+                                FlutterIslamicIcons.quran,
                                 size: 48,
                                 color: const Color(0xFF10B981).withValues(alpha: 0.5),
                               ),
@@ -530,7 +534,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                   alignment: Alignment.center,
                   children: [
                     Icon(
-                      FlutterIslamicIcons.solidQuran,
+                      FlutterIslamicIcons.quran,
                       size: isLandscape ? 16 : 20,
                       color: isCurrentSurah
                           ? Colors.white.withValues(alpha: 0.9)

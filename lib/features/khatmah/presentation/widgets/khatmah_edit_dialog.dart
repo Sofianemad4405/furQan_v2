@@ -243,7 +243,7 @@ class _KhatmahEditDialogState extends State<KhatmahEditDialog> {
                 child: Row(
                   children: [
                     Icon(
-                      FlutterIslamicIcons.solidLantern, // Updated
+                      FlutterIslamicIcons.lantern, // Updated
                       color: EmeraldColors.emerald500,
                       size: 18,
                     ),

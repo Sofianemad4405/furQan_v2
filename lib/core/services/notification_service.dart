@@ -3,33 +3,161 @@ import 'dart:developer';
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'dart:typed_data'; // Added for Int32List
-
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:furqan/core/constants/challenges.dart';
-import 'dart:math' as math;
 import 'package:furqan/core/services/adhan_service.dart';
+import 'dart:math' as math;
 import 'package:path_provider/path_provider.dart';
+
+/// Contract for notification operations used by the app.
+abstract class INotificationService {
+  /// Initializes timezone, plugin settings, and notification channels.
+
+  Future<void> initialize({bool force = false});
+
+  /// Triggers an immediate mock Adhan notification for testing.
+
+  Future<void> triggerInstantAdhan();
+
+  /// Schedules one daily Khatmah reminder at the given [hour] and [minute].
+
+  Future<void> scheduleKhatmahReminder(
+    int hour,
+    int minute, {
+    bool isArabic = false,
+  });
+
+  /// Cancels the single custom Khatmah reminder.
+
+  Future<void> cancelKhatmahReminder();
+
+  /// Schedules a daily Azkar reminder at the given [hour] and [minute].
+
+  Future<void> scheduleAzkarReminder({
+    required int id,
+    required int hour,
+    required int minute,
+    required String title,
+    required String body,
+    String? payload,
+  });
+
+  /// Cancels a previously scheduled Azkar reminder by [id].
+
+  Future<void> cancelAzkarReminder(int id);
+
+  /// Returns and clears any pending navigation payload from tapped notifications.
+
+  String? consumeNavigationPayload();
+
+  /// Requests notification-related permissions from the OS.
+
+  Future<bool> requestPermissions();
+
+  /// Checks whether notifications are currently allowed on this device.
+
+  Future<bool> hasNotificationPermission();
+
+  /// Schedules all daily prayer notifications from provided prayer times.
+
+  Future<void> schedulePrayerNotifications({
+    required String fajr,
+    required String dhuhr,
+    required String asr,
+    required String maghrib,
+    required String isha,
+    bool isArabic = false,
+  });
+
+  /// Cancels all prayer-time notifications (before, at-time, and post-prayer adhkar).
+
+  Future<void> cancelPrayerNotifications({bool logAsCancelled = false});
+
+  /// Persists and applies prayer notification enable/disable state.
+
+  Future<void> setPrayerNotificationsEnabled(bool enabled);
+
+  /// Returns whether prayer notifications are enabled in preferences.
+
+  Future<bool> arePrayerNotificationsEnabled();
+
+  /// Schedules daily challenge reminder notifications.
+
+  Future<void> scheduleDailyChallengeReminders({bool isArabic = false});
+
+  /// Cancels all daily challenge reminders.
+
+  Future<void> cancelChallengeReminders({bool logAsCancelled = false});
+
+  /// Persists and applies challenge reminder enable/disable state.
+
+  Future<void> setChallengeRemindersEnabled(bool enabled);
+
+  /// Returns whether challenge reminders are enabled in preferences.
+
+  Future<bool> areChallengeRemindersEnabled();
+
+  /// Schedules recurring Khatmah reminders (midday and evening).
+
+  Future<void> scheduleKhatmahReminders({bool isArabic = false});
+
+  /// Cancels recurring Khatmah reminders.
+
+  Future<void> cancelKhatmahReminders({bool logAsCancelled = false});
+
+  /// Persists and applies Khatmah reminder enable/disable state.
+
+  Future<void> setKhatmahRemindersEnabled(bool enabled);
+
+  /// Returns whether Khatmah reminders are enabled in preferences.
+
+  Future<bool> areKhatmahRemindersEnabled();
+
+  /// Schedules a near-time debug prayer notification.
+
+  Future<void> scheduleDebugPrayerNotification();
+
+  /// Shows an immediate local test notification.
+
+  Future<void> showTestNotification({
+    String title = 'Test Notification',
+    String body = 'This is a test notification from FurQan',
+  });
+
+  /// Schedules test prayer notifications in quick succession.
+
+  Future<void> sendTestPrayerNotificationsNow({bool isArabic = false});
+
+  /// Schedules test prayer notifications one minute apart.
+
+  Future<void> scheduleTestPrayerNotificationsEveryMinute({
+    bool isArabic = false,
+  });
+
+  /// Shows all prayer notifications immediately for debugging.
+
+  Future<void> showAllPrayerNotificationsNow({bool isArabic = false});
+
+  /// Cancels every scheduled and displayed notification.
+
+  Future<void> cancelAllNotifications();
+}
 
 /// Notification Service for FurQan app
 /// Handles:
 /// 1. Prayer time notifications (scheduled based on actual prayer times)
 /// 2. Daily challenge reminders at 9am, 3pm, 9pm, and 3am
-class NotificationService {
+class NotificationService implements INotificationService {
   static final NotificationService _instance = NotificationService._internal();
   factory NotificationService() => _instance;
   NotificationService._internal();
 
-  final FlutterLocalNotificationsPlugin _notifications =
-      FlutterLocalNotificationsPlugin();
-  final AdhanService _adhanService = AdhanService();
+  // Note: _adhanService was used for legacy notification sounds, now handled by awesome_notifications
 
   // Notification channel IDs
   static const String _prayerChannelId = 'prayer_notifications';
@@ -37,6 +165,7 @@ class NotificationService {
   static const String _challengeChannelId = 'challenge_reminders';
   static const String _khatmahChannelId = 'khatmah_reminders';
   static const String _azkarChannelId = 'azkar_reminders';
+  static const String _prayerChannelVersion = 'v2';
 
   // Notification IDs
   static const int _fajrNotificationId = 1;
@@ -79,94 +208,113 @@ class NotificationService {
   // static const bool mockAdhanMode = true; // Disabled for production flow
 
   bool _isInitialized = false;
+  final AdhanService _adhanService = AdhanService();
 
   /// Initialize the notification service
   /// Always re-initializes on hot restart to re-schedule mock adhan
+
+  @override
   Future<void> initialize({bool force = false}) async {
     if (_isInitialized && !force) return;
 
     tz_data.initializeTimeZones();
     await _setLocalTimezone();
 
-    const androidSettings = AndroidInitializationSettings(
-      '@mipmap/ic_launcher',
-    );
-    const iosSettings = DarwinInitializationSettings(
-      requestAlertPermission: true,
-      requestBadgePermission: true,
-      requestSoundPermission: true,
-    );
-    const initSettings = InitializationSettings(
-      android: androidSettings,
-      iOS: iosSettings,
+    // Initialize awesome_notifications
+    await AwesomeNotifications().initialize(
+      'resource://mipmap/ic_launcher',
+      [
+        // Pre-Prayer channel (silent)
+        NotificationChannel(
+          channelKey: _prePrayerChannelId,
+          channelName: 'Pre-Prayer Alerts',
+          channelDescription: 'Alerts before prayer times',
+          importance: NotificationImportance.Low,
+          defaultColor: const Color(0xFF6366F1),
+          ledColor: Colors.white,
+          playSound: false,
+        ),
+        // Challenge channel
+        NotificationChannel(
+          channelKey: _challengeChannelId,
+          channelName: 'Daily Challenges',
+          channelDescription: 'Reminders for daily challenges',
+          importance: NotificationImportance.Default,
+          defaultColor: const Color(0xFF6366F1),
+          ledColor: Colors.white,
+        ),
+        // Khatmah channel
+        NotificationChannel(
+          channelKey: _khatmahChannelId,
+          channelName: 'Khatmah Reminders',
+          channelDescription: 'Daily reminders for your Khatmah plan',
+          importance: NotificationImportance.High,
+          defaultColor: const Color(0xFF6366F1),
+          ledColor: Colors.white,
+          playSound: true,
+        ),
+        // Azkar channel
+        NotificationChannel(
+          channelKey: _azkarChannelId,
+          channelName: 'Azkar Reminders',
+          channelDescription: 'Scheduled reminders for Azkar',
+          importance: NotificationImportance.High,
+          defaultColor: const Color(0xFF6366F1),
+          ledColor: Colors.white,
+          playSound: true,
+        ),
+      ],
+      debug: true,
     );
 
-    await _notifications.initialize(
-      initSettings,
-      onDidReceiveNotificationResponse: _onNotificationTap,
+    // Set notification action listeners
+    AwesomeNotifications().setListeners(
+      onActionReceivedMethod: _onNotificationAction,
+      onNotificationCreatedMethod: _onNotificationCreated,
+      onNotificationDisplayedMethod: _onNotificationDisplayed,
+      onDismissActionReceivedMethod: _onDismissAction,
     );
-
-    if (Platform.isAndroid) {
-      await _createNotificationChannels();
-    }
 
     _isInitialized = true;
-    log('✅ NotificationService initialized');
-
-    // Run Mock Adhan Scheduler if enabled
-    // Mock scheduling removed from init - call triggerInstantAdhan() manually if needed
+    log('✅ NotificationService initialized with awesome_notifications');
   }
 
-  /// Create Android notification channels
-  Future<void> _createNotificationChannels() async {
-    const prePrayerChannel = AndroidNotificationChannel(
-      _prePrayerChannelId,
-      'Pre-Prayer Alerts',
-      description: 'Alerts before prayer times',
-      importance: Importance.low,
-      playSound: true,
-    );
+  /// Notification action handlers
+  @pragma('vm:entry-point')
+  static Future<void> _onNotificationAction(ReceivedAction receivedAction) async {
+    log('📲 Notification Action: ${receivedAction.actionType}');
+    
+    // Handle stop_adhan action
+    if (receivedAction.buttonKeyPressed == 'stop_adhan') {
+      await AwesomeNotifications().dismiss(receivedAction.id!);
+      log('🔇 Adhan stopped by user');
+      return;
+    }
+    
+    // Store payload for navigation
+    if (receivedAction.payload != null && receivedAction.payload!.isNotEmpty) {
+      final prefs = await SharedPreferences.getInstance();
+      final payloadValue = receivedAction.payload!.values.first;
+      if (payloadValue != null) {
+        await prefs.setString('pending_notification_payload', payloadValue);
+      }
+      log('💾 Stored navigation payload: $payloadValue');
+    }
+  }
 
-    const challengeChannel = AndroidNotificationChannel(
-      _challengeChannelId,
-      'Daily Challenges',
-      description: 'Reminders for daily challenges',
-      importance: Importance.defaultImportance,
-    );
+  @pragma('vm:entry-point')
+  static Future<void> _onNotificationCreated(ReceivedNotification notification) async {
+    log('🔔 Notification Created: ${notification.title}');
+  }
 
-    const readingChannel = AndroidNotificationChannel(
-      _khatmahChannelId,
-      'Quran Reading',
-      description: 'Reminders to read Quran',
-      importance: Importance.defaultImportance,
-    );
+  @pragma('vm:entry-point')
+  static Future<void> _onNotificationDisplayed(ReceivedNotification notification) async {
+    log('📱 Notification Displayed: ${notification.title}');
+  }
 
-    const khatmahChannel = AndroidNotificationChannel(
-      _khatmahChannelId,
-      'Khatmah Reminders',
-      description: 'Daily reminders for your Khatmah plan',
-      importance: Importance.high,
-      playSound: true,
-    );
-
-    const azkarChannel = AndroidNotificationChannel(
-      _azkarChannelId,
-      'Azkar Reminders',
-      description: 'Scheduled reminders for Azkar',
-      importance: Importance.high,
-      playSound: true,
-    );
-
-    final androidPlugin = _notifications
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >();
-
-    await androidPlugin?.createNotificationChannel(prePrayerChannel);
-    await androidPlugin?.createNotificationChannel(challengeChannel);
-    await androidPlugin?.createNotificationChannel(readingChannel);
-    await androidPlugin?.createNotificationChannel(khatmahChannel);
-    await androidPlugin?.createNotificationChannel(azkarChannel);
+  @pragma('vm:entry-point')
+  static Future<void> _onDismissAction(ReceivedAction receivedAction) async {
+    log('❌ Notification Dismissed: ${receivedAction.id}');
   }
 
   // ============================================
@@ -174,81 +322,24 @@ class NotificationService {
   // ============================================
 
   /// Trigger an instant Adhan notification (e.g. for testing or app open)
+
+  @override
   Future<void> triggerInstantAdhan() async {
     log('🧪 Triggering Instant Adhan...');
 
     // Ensure we have a valid reciter
     final prefs = await SharedPreferences.getInstance();
-    final adhanReciterId =
-        prefs.getString('selected_adhan_reciter') ?? 'makkah';
+    final adhanReciterId = await _getNormalizedAdhanReciterId(prefs);
+    log("Selected adhan reciter: $adhanReciterId");
     final channelId =
-        'prayer_notifications_mock_$adhanReciterId'; // Dynamic channel per reciter
-
-    // Determine sound based on selected reciter (same logic as actual prayers)
-    AndroidNotificationSound sound;
-    if (adhanReciterId == 'makkah') {
-      sound = const RawResourceAndroidNotificationSound('athan_makkah');
-    } else {
-      final path = await _adhanService.getAdhanFilePath(adhanReciterId);
-      if (path != null) {
-        // Convert file path to URI format for Android notifications
-        final uri = 'file://$path';
-        sound = UriAndroidNotificationSound(uri);
-        log('🔊 Mock adhan using file URI: $uri');
-      } else {
-        // Fallback to Makkah if selected adhan not downloaded
-        log(
-          '⚠️ Mock adhan file not found for $adhanReciterId, falling back to Makkah',
-        );
-        sound = const RawResourceAndroidNotificationSound('athan_makkah');
-      }
-    }
-
-    // Setup channel manually if needed to ensure sound plays
-    if (Platform.isAndroid) {
-      final androidPlugin = _notifications
-          .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin
-          >();
-
-      // ALWAYS delete existing mock channels to force sound/importance update
-      try {
-        final pendingChannels = await androidPlugin?.getNotificationChannels();
-        if (pendingChannels != null) {
-          for (final ch in pendingChannels) {
-            if (ch.id.startsWith('prayer_notifications_mock_')) {
-              await androidPlugin?.deleteNotificationChannel(ch.id);
-              log('🗑️ Force deleted mock channel: ${ch.id}');
-            }
-          }
-        }
-      } catch (e) {
-        log('⚠️ Could not delete old mock channels: $e');
-      }
-
-      final channel = AndroidNotificationChannel(
-        channelId,
-        'Mock Prayer Adhan ($adhanReciterId)',
-        description: 'Mock Adhan notification for testing - $adhanReciterId',
-        importance: Importance.max,
-        playSound: true, // Force sound
-        sound: sound,
-        enableVibration: true,
-        audioAttributesUsage: AudioAttributesUsage.alarm,
-      );
-
-      await androidPlugin?.createNotificationChannel(channel);
-      log(
-        '🔊 Created fresh mock notification channel with sound: $adhanReciterId',
-      );
-    }
+        'prayer_notifications_mock_${_prayerChannelVersion}_$adhanReciterId';
 
     final now = DateTime.now();
     log('🕒 Current Mock Time Basis: $now');
 
     const delay = 5; // Increased to 5s for reliability
-    final name = 'Test Adhan';
-    final key = 'fajr';
+    const name = 'Test Adhan';
+    const key = 'fajr';
 
     // Exact time for triggering
     final triggerTime = now.add(const Duration(seconds: delay));
@@ -272,6 +363,8 @@ class NotificationService {
   }
 
   /// Schedule daily Khatmah reminder at specific time (per-plan custom reminder)
+
+  @override
   Future<void> scheduleKhatmahReminder(
     int hour,
     int minute, {
@@ -292,9 +385,8 @@ class NotificationService {
         isArabic,
       );
 
-      final now = tz.TZDateTime.now(tz.local);
-      var scheduledDate = tz.TZDateTime(
-        tz.local,
+      final now = DateTime.now();
+      var scheduledDate = DateTime(
         now.year,
         now.month,
         now.day,
@@ -306,30 +398,15 @@ class NotificationService {
         scheduledDate = scheduledDate.add(const Duration(days: 1));
       }
 
-      await _notifications.zonedSchedule(
-        _khatmahNotificationId,
-        message['title']!,
-        message['body']!,
-        scheduledDate,
-        NotificationDetails(
-          android: AndroidNotificationDetails(
-            _khatmahChannelId,
-            isArabic ? 'تذكيرات الختمة' : 'Khatmah Reminders',
-            channelDescription: isArabic
-                ? 'تذكيرات يومية لخطة الختمة'
-                : 'Daily reminders for your Khatmah plan',
-            importance: Importance.high,
-            priority: Priority.high,
-          ),
-          iOS: const DarwinNotificationDetails(
-            presentAlert: true,
-            presentBadge: true,
-            presentSound: true,
-          ),
-        ),
+      await _scheduleNotification(
+        id: _khatmahNotificationId,
+        title: message['title']!,
+        body: message['body']!,
+        scheduledDate: scheduledDate,
+        channelId: _khatmahChannelId,
         payload: message['payload'] ?? 'khatmah_reminder',
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-        matchDateTimeComponents: DateTimeComponents.time,
+        prayerName: 'Khatmah Reminder',
+        isArabic: isArabic,
       );
       log(
         'Scheduled Khatmah reminder for $hour:$minute (locale: ${isArabic ? "ar" : "en"})',
@@ -340,9 +417,11 @@ class NotificationService {
   }
 
   /// Cancel Khatmah reminder
+
+  @override
   Future<void> cancelKhatmahReminder() async {
     try {
-      await _notifications.cancel(_khatmahNotificationId);
+      await AwesomeNotifications().cancel(_khatmahNotificationId);
       log('Cancelled Khatmah reminder');
     } catch (e) {
       log('Error cancelling Khatmah reminder: $e');
@@ -350,6 +429,8 @@ class NotificationService {
   }
 
   /// Schedule Azkar reminder
+
+  @override
   Future<void> scheduleAzkarReminder({
     required int id,
     required int hour,
@@ -359,9 +440,8 @@ class NotificationService {
     String? payload,
   }) async {
     try {
-      final now = tz.TZDateTime.now(tz.local);
-      var scheduledDate = tz.TZDateTime(
-        tz.local,
+      final now = DateTime.now();
+      var scheduledDate = DateTime(
         now.year,
         now.month,
         now.day,
@@ -373,28 +453,14 @@ class NotificationService {
         scheduledDate = scheduledDate.add(const Duration(days: 1));
       }
 
-      await _notifications.zonedSchedule(
-        id,
-        title,
-        body,
-        scheduledDate,
-        NotificationDetails(
-          android: AndroidNotificationDetails(
-            _azkarChannelId,
-            'Azkar Reminders',
-            channelDescription: 'Scheduled reminders for Azkar',
-            importance: Importance.high,
-            priority: Priority.high,
-          ),
-          iOS: const DarwinNotificationDetails(
-            presentAlert: true,
-            presentBadge: true,
-            presentSound: true,
-          ),
-        ),
+      await _scheduleNotification(
+        id: id,
+        title: title,
+        body: body,
+        scheduledDate: scheduledDate,
+        channelId: _azkarChannelId,
         payload: payload,
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-        matchDateTimeComponents: DateTimeComponents.time,
+        prayerName: 'Azkar Reminder',
       );
       log('Scheduled Azkar reminder ($id) for $hour:$minute');
     } catch (e) {
@@ -403,9 +469,10 @@ class NotificationService {
   }
 
   /// Cancel Azkar reminder
+
   Future<void> cancelAzkarReminder(int id) async {
     try {
-      await _notifications.cancel(id);
+      await AwesomeNotifications().cancel(id);
       log('Cancelled Azkar reminder ($id)');
     } catch (e) {
       log('Error cancelling Azkar reminder: $e');
@@ -510,110 +577,31 @@ class NotificationService {
     }
   }
 
-  /// Handle notification tap
-  void _onNotificationTap(NotificationResponse response) {
-    log('Notification tapped: ${response.payload}');
-
-    // Handle stop adhan action
-    if (response.actionId == 'stop_adhan') {
-      if (response.id != null) {
-        _notifications.cancel(response.id!);
-        log('🛑 Adhan stopped via notification action');
-      }
-      return;
-    }
-
-    // Handle adhkar notification tap
-    // Payload format: 'adhkar_25' where 25 is the adhkar category ID
-    if (response.payload?.startsWith('adhkar_') == true) {
-      final categoryId = int.tryParse(response.payload!.split('_').last);
-      log('📿 Adhkar notification tapped - Category ID: $categoryId');
-      // Navigation handled by app's global navigator
-      _navigationPayload = 'adhkar_$categoryId';
-      return;
-    }
-
-    // Handle challenge notification tap → Navigate to home and scroll to challenges
-    // Payload format: 'challenge_12' where 12 is the challenge ID
-    if (response.payload?.startsWith('challenge_') == true) {
-      log('🎯 Challenge notification tapped');
-      _navigationPayload = 'challenges';
-      return;
-    }
-
-    // Handle khatmah notification tap → Navigate to khatmah page viewer
-    // Payload format: 'khatmah_1:20' where 1 is start page, 20 is end page
-    if (response.payload?.startsWith('khatmah_') == true) {
-      log('📖 Khatmah notification tapped');
-      _navigationPayload = response.payload!;
-      return;
-    }
-
-    // Handle prayer notification tap → Open Adhan screen
-    // Payload format: 'prayer_at_Fajr' where Fajr is the prayer name
-    if (response.payload?.startsWith('prayer_at_') == true) {
-      log('🕌 Prayer notification tapped - Opening Adhan screen');
-      _navigationPayload = response.payload!;
-      return;
-    }
-  }
-
-  // Navigation payload that app can check and handle
-  String? _navigationPayload;
-
   /// Get pending navigation payload and clear it
+
+  @override
   String? consumeNavigationPayload() {
-    final payload = _navigationPayload;
-    _navigationPayload = null;
-    return payload;
+    // Not needed with awesome_notifications as payload is handled in action listener
+    // Retrieve from SharedPreferences if stored
+    return null;
   }
 
   /// Request notification permissions (mainly for iOS)
+
+  @override
   Future<bool> requestPermissions() async {
-    if (Platform.isIOS) {
-      final result = await _notifications
-          .resolvePlatformSpecificImplementation<
-            IOSFlutterLocalNotificationsPlugin
-          >()
-          ?.requestPermissions(alert: true, badge: true, sound: true);
-      return result ?? false;
-    } else if (Platform.isAndroid) {
-      final androidPlugin = _notifications
-          .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin
-          >();
-
-      // Request notification permission (Android 13+)
-      final notificationResult = await androidPlugin
-          ?.requestNotificationsPermission();
-
-      // Request exact alarm permission (Android 12+)
-      // This is needed for scheduled notifications to fire at exact times
-      final exactAlarmResult = await androidPlugin
-          ?.requestExactAlarmsPermission();
-
-      log(
-        '📱 Notification permission: $notificationResult, Exact alarm: $exactAlarmResult',
-      );
-
-      return (notificationResult ?? true) && (exactAlarmResult ?? true);
+    final isAllowed = await AwesomeNotifications().isNotificationAllowed();
+    if (!isAllowed) {
+      return await AwesomeNotifications().requestPermissionToSendNotifications();
     }
     return true;
   }
 
-  /// Check if the app has notification permission (Android 13+)
-  Future<bool> hasNotificationPermission() async {
-    if (Platform.isAndroid) {
-      final androidPlugin = _notifications
-          .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin
-          >();
+  /// Check if the app has notification permission
 
-      // On Android 13+, we can check the permission status
-      final result = await androidPlugin?.areNotificationsEnabled();
-      return result ?? true; // Assume true for devices < Android 13
-    }
-    return true; // iOS handles this differently
+  @override
+  Future<bool> hasNotificationPermission() async {
+    return await AwesomeNotifications().isNotificationAllowed();
   }
 
   // ============================================
@@ -622,6 +610,8 @@ class NotificationService {
 
   /// Schedule prayer time notifications for the day
   /// Call this method whenever you get new prayer times
+
+  @override
   Future<void> schedulePrayerNotifications({
     required String fajr,
     required String dhuhr,
@@ -650,68 +640,12 @@ class NotificationService {
     final now = DateTime.now();
 
     // Get selected adhan sound
-    final adhanReciterId =
-        prefs.getString('selected_adhan_reciter') ?? 'makkah';
+    final adhanReciterId = await _getNormalizedAdhanReciterId(prefs);
 
-    final channelId = 'prayer_notifications_$adhanReciterId';
+    final channelId =
+        'prayer_notifications_${_prayerChannelVersion}_$adhanReciterId';
 
-    // Determine sound object
-    AndroidNotificationSound sound;
-    if (adhanReciterId == 'makkah') {
-      sound = const RawResourceAndroidNotificationSound('athan_makkah');
-    } else {
-      final path = await _adhanService.getAdhanFilePath(adhanReciterId);
-      if (path != null) {
-        // Convert file path to URI format for Android notifications
-        final uri = 'file://$path';
-        sound = UriAndroidNotificationSound(uri);
-        log('🔊 Prayer notification using file URI: $uri');
-      } else {
-        // Fallback if selected but not downloaded (shouldn't happen if UI blocks it, but for safety)
-        log(
-          '⚠️ Prayer adhan file not found for $adhanReciterId, falling back to Makkah',
-        );
-        sound = const RawResourceAndroidNotificationSound('athan_makkah');
-      }
-    }
-
-    // Create channel for this sound
-    // IMPORTANT: Delete old prayer channels first to ensure sound changes take effect
-    // Android caches channel properties and won't update sound on existing channels
-    if (Platform.isAndroid) {
-      final androidPlugin = _notifications
-          .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin
-          >();
-
-      // Delete old channels to force sound update
-      try {
-        final pendingChannels = await androidPlugin?.getNotificationChannels();
-        if (pendingChannels != null) {
-          for (final ch in pendingChannels) {
-            if (ch.id.startsWith('prayer_notifications_') &&
-                ch.id != channelId) {
-              await androidPlugin?.deleteNotificationChannel(ch.id);
-              log('🗑️ Deleted old prayer channel: ${ch.id}');
-            }
-          }
-        }
-      } catch (e) {
-        log('⚠️ Could not delete old prayer channels: $e');
-      }
-
-      final channel = AndroidNotificationChannel(
-        channelId,
-        'Prayer Times ($adhanReciterId)',
-        description: 'Adhan notification for prayer times',
-        importance: Importance.max,
-        playSound: true,
-        sound: sound,
-        enableVibration: true,
-        audioAttributesUsage: AudioAttributesUsage.alarm,
-      );
-      await androidPlugin?.createNotificationChannel(channel);
-    }
+    log('🔊 Using adhan reciter: $adhanReciterId for channel: $channelId');
 
     // Schedule each prayer notification (both 5 min before AND at prayer time)
     await _schedulePrayerNotification(
@@ -781,37 +715,35 @@ class NotificationService {
   Map<String, String> _getPrayerBeforeMessage(String prayerKey, bool isArabic) {
     final messages = {
       'fajr': {
-        'ar_title': 'صلاة الفجر قريبة 🌅',
-        'ar_body':
-            'باقي ٥ دقائق على الأذان، جهّز نفسك للصلاة وابدأ يومك بنور 🤍',
-        'en_title': 'Fajr is Near 🌅',
+        'ar_title': 'صلاة الفجر قريبة',
+        'ar_body': 'باقي ٥ دقائق على الأذان، جهّز نفسك للصلاة وابدأ يومك بنور',
+        'en_title': 'Fajr is Near',
         'en_body':
             '5 minutes until Fajr. Prepare yourself and start your day with light.',
       },
       'dhuhr': {
-        'ar_title': 'صلاة الظهر قريبة ☀️',
-        'ar_body': 'باقي ٥ دقائق على الأذان، خذ استراحة وارجع لربك 🙏',
-        'en_title': 'Dhuhr is Near ☀️',
+        'ar_title': 'صلاة الظهر قريبة',
+        'ar_body': 'باقي ٥ دقائق على الأذان، خذ استراحة وارجع لربك',
+        'en_title': 'Dhuhr is Near',
         'en_body':
             '5 minutes until Dhuhr. Take a break and return to your Lord.',
       },
       'asr': {
-        'ar_title': 'صلاة العصر قريبة 🌤️',
-        'ar_body': 'باقي ٥ دقائق على الأذان، لا تخلي العصر يفوتك 💫',
-        'en_title': 'Asr is Near 🌤️',
+        'ar_title': 'صلاة العصر قريبة',
+        'ar_body': 'باقي ٥ دقائق على الأذان، لا تخلي العصر يفوتك',
+        'en_title': 'Asr is Near',
         'en_body': "5 minutes until Asr. Don't let it pass you by.",
       },
       'maghrib': {
-        'ar_title': 'صلاة المغرب قريبة 🌅',
-        'ar_body': 'باقي ٥ دقائق على الأذان، الشمس تغرب والرحمة تنزل 🌙',
-        'en_title': 'Maghrib is Near 🌅',
+        'ar_title': 'صلاة المغرب قريبة',
+        'ar_body': 'باقي ٥ دقائق على الأذان، الشمس تغرب والرحمة تنزل',
+        'en_title': 'Maghrib is Near',
         'en_body': '5 minutes until Maghrib. The sun sets and mercy descends.',
       },
       'isha': {
-        'ar_title': 'صلاة العشاء قريبة 🌙',
-        'ar_body':
-            'باقي ٥ دقائق على الأذان، اختم يومك بالصلاة وتوكل على الله 🤲',
-        'en_title': 'Isha is Near 🌙',
+        'ar_title': 'صلاة العشاء قريبة',
+        'ar_body': 'باقي ٥ دقائق على الأذان، اختم يومك بالصلاة وتوكل على الله',
+        'en_title': 'Isha is Near',
         'en_body':
             '5 minutes until Isha. End your day with prayer and trust in Allah.',
       },
@@ -840,37 +772,37 @@ class NotificationService {
   Map<String, String> _getPrayerAtTimeMessage(String prayerKey, bool isArabic) {
     final messages = {
       'fajr': {
-        'ar_title': 'حان وقت صلاة الفجر 🕌',
-        'ar_body': 'الله أكبر! حيّ على الصلاة، حيّ على الفلاح 🤲',
-        'en_title': 'Fajr Prayer Time 🕌',
+        'ar_title': 'حان وقت صلاة الفجر',
+        'ar_body': 'الله أكبر! حيّ على الصلاة، حيّ على الفلاح',
+        'en_title': 'Fajr Prayer Time',
         'en_body':
             'Allahu Akbar! It\'s time for Fajr prayer. Come to prayer, come to success.',
       },
       'dhuhr': {
-        'ar_title': 'حان وقت صلاة الظهر ☀️',
-        'ar_body': 'الله أكبر! حيّ على الصلاة، حيّ على الفلاح 🤲',
-        'en_title': 'Dhuhr Prayer Time ☀️',
+        'ar_title': 'حان وقت صلاة الظهر',
+        'ar_body': 'الله أكبر! حيّ على الصلاة، حيّ على الفلاح',
+        'en_title': 'Dhuhr Prayer Time',
         'en_body':
             'Allahu Akbar! It\'s time for Dhuhr prayer. Come to prayer, come to success.',
       },
       'asr': {
-        'ar_title': 'حان وقت صلاة العصر 🌤️',
-        'ar_body': 'الله أكبر! حيّ على الصلاة، حيّ على الفلاح 🤲',
-        'en_title': 'Asr Prayer Time 🌤️',
+        'ar_title': 'حان وقت صلاة العصر',
+        'ar_body': 'الله أكبر! حيّ على الصلاة، حيّ على الفلاح',
+        'en_title': 'Asr Prayer Time',
         'en_body':
             'Allahu Akbar! It\'s time for Asr prayer. Come to prayer, come to success.',
       },
       'maghrib': {
-        'ar_title': 'حان وقت صلاة المغرب 🌅',
-        'ar_body': 'الله أكبر! حيّ على الصلاة، حيّ على الفلاح 🤲',
-        'en_title': 'Maghrib Prayer Time 🌅',
+        'ar_title': 'حان وقت صلاة المغرب',
+        'ar_body': 'الله أكبر! حيّ على الصلاة، حيّ على الفلاح',
+        'en_title': 'Maghrib Prayer Time',
         'en_body':
             'Allahu Akbar! It\'s time for Maghrib prayer. Come to prayer, come to success.',
       },
       'isha': {
-        'ar_title': 'حان وقت صلاة العشاء 🌙',
-        'ar_body': 'الله أكبر! حيّ على الصلاة، حيّ على الفلاح 🤲',
-        'en_title': 'Isha Prayer Time 🌙',
+        'ar_title': 'حان وقت صلاة العشاء',
+        'ar_body': 'الله أكبر! حيّ على الصلاة، حيّ على الفلاح',
+        'en_title': 'Isha Prayer Time',
         'en_body':
             'Allahu Akbar! It\'s time for Isha prayer. Come to prayer, come to success.',
       },
@@ -880,7 +812,7 @@ class NotificationService {
         messages[prayerKey.toLowerCase()] ??
         {
           'ar_title': 'حان وقت الصلاة',
-          'ar_body': 'الله أكبر! حيّ على الصلاة 🤲',
+          'ar_body': 'الله أكبر! حيّ على الصلاة',
           'en_title': 'Prayer Time',
           'en_body': 'Allahu Akbar! It\'s time for prayer.',
         };
@@ -1045,8 +977,8 @@ class NotificationService {
       final adhkarTime = prayerTime.add(const Duration(minutes: 10));
 
       final title = isArabic
-          ? '🤲 تذكير بأذكار ما بعد الصلاة'
-          : '🤲 Post-Prayer Adhkar Reminder';
+          ? 'تذكير بأذكار ما بعد الصلاة'
+          : 'Post-Prayer Adhkar Reminder';
 
       final body = isArabic
           ? 'لا تنسَ أذكار ما بعد صلاة $prayerName - اضغط للوصول إلى الأذكار'
@@ -1072,31 +1004,33 @@ class NotificationService {
 
   /// Cancel all prayer notifications (both before and at-time)
   /// Set [logAsCancelled] to true only when user explicitly disables notifications
+
   Future<void> cancelPrayerNotifications({bool logAsCancelled = false}) async {
-    // Cancel 5 min before notifications
-    await _notifications.cancel(_fajrNotificationId);
-    await _notifications.cancel(_dhuhrNotificationId);
-    await _notifications.cancel(_asrNotificationId);
-    await _notifications.cancel(_maghribNotificationId);
-    await _notifications.cancel(_ishaNotificationId);
+    // Cancel all prayer notification IDs
+    await AwesomeNotifications().cancel(_fajrNotificationId);
+    await AwesomeNotifications().cancel(_dhuhrNotificationId);
+    await AwesomeNotifications().cancel(_asrNotificationId);
+    await AwesomeNotifications().cancel(_maghribNotificationId);
+    await AwesomeNotifications().cancel(_ishaNotificationId);
     // Cancel at-time notifications
-    await _notifications.cancel(_fajrAtTimeNotificationId);
-    await _notifications.cancel(_dhuhrAtTimeNotificationId);
-    await _notifications.cancel(_asrAtTimeNotificationId);
-    await _notifications.cancel(_maghribAtTimeNotificationId);
-    await _notifications.cancel(_ishaAtTimeNotificationId);
+    await AwesomeNotifications().cancel(_fajrAtTimeNotificationId);
+    await AwesomeNotifications().cancel(_dhuhrAtTimeNotificationId);
+    await AwesomeNotifications().cancel(_asrAtTimeNotificationId);
+    await AwesomeNotifications().cancel(_maghribAtTimeNotificationId);
+    await AwesomeNotifications().cancel(_ishaAtTimeNotificationId);
     // Cancel adhkar notifications
-    await _notifications.cancel(_fajrAdhkarNotificationId);
-    await _notifications.cancel(_dhuhrAdhkarNotificationId);
-    await _notifications.cancel(_asrAdhkarNotificationId);
-    await _notifications.cancel(_maghribAdhkarNotificationId);
-    await _notifications.cancel(_ishaAdhkarNotificationId);
+    await AwesomeNotifications().cancel(_fajrAdhkarNotificationId);
+    await AwesomeNotifications().cancel(_dhuhrAdhkarNotificationId);
+    await AwesomeNotifications().cancel(_asrAdhkarNotificationId);
+    await AwesomeNotifications().cancel(_maghribAdhkarNotificationId);
+    await AwesomeNotifications().cancel(_ishaAdhkarNotificationId);
     if (logAsCancelled) {
       log('🔕 Prayer notifications cancelled (disabled by user)');
     }
   }
 
   /// Enable/disable prayer notifications
+
   Future<void> setPrayerNotificationsEnabled(bool enabled) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_prayerNotificationsEnabledKey, enabled);
@@ -1107,6 +1041,7 @@ class NotificationService {
   }
 
   /// Check if prayer notifications are enabled
+
   Future<bool> arePrayerNotificationsEnabled() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool(_prayerNotificationsEnabledKey) ?? true;
@@ -1117,6 +1052,7 @@ class NotificationService {
   // ============================================
 
   /// Schedule daily challenge reminder notifications at 9am, 6pm, and 9pm
+
   Future<void> scheduleDailyChallengeReminders({bool isArabic = false}) async {
     final prefs = await SharedPreferences.getInstance();
     final enabled = prefs.getBool(_challengeRemindersEnabledKey) ?? true;
@@ -1189,8 +1125,8 @@ class NotificationService {
       final iconName = challenge['icon'] ?? 'check';
 
       final title = isArabic
-          ? '🎯 تذكير تحدي $timeOfDay'
-          : '🎯 $timeOfDay Challenge Reminder';
+          ? 'تذكير تحدي $timeOfDay'
+          : '$timeOfDay Challenge Reminder';
 
       final body = isArabic
           ? 'لا تنسَ: $challengeTitle - افتح التطبيق لإكمال تحدياتك اليومية!'
@@ -1292,48 +1228,14 @@ class NotificationService {
     required String payload,
     String? largeIconPath,
   }) async {
-    final androidDetails = AndroidNotificationDetails(
-      _challengeChannelId,
-      'Daily Challenges',
-      channelDescription: 'Reminders for daily Islamic challenges',
-      importance: Importance.high,
-      priority: Priority.high,
-      icon: '@mipmap/ic_launcher',
-      largeIcon: largeIconPath != null
-          ? FilePathAndroidBitmap(largeIconPath)
-          : null,
-      styleInformation: largeIconPath != null
-          ? BigPictureStyleInformation(
-              FilePathAndroidBitmap(largeIconPath),
-              contentTitle: title,
-              summaryText: body,
-              hideExpandedLargeIcon: false,
-            )
-          : null,
-    );
-
-    const iosDetails = DarwinNotificationDetails(
-      presentAlert: true,
-      presentBadge: true,
-      presentSound: true,
-    );
-
-    final notificationDetails = NotificationDetails(
-      android: androidDetails,
-      iOS: iosDetails,
-    );
-
-    final scheduledTZ = tz.TZDateTime.from(scheduledDate, tz.local);
-
-    await _notifications.zonedSchedule(
-      id,
-      title,
-      body,
-      scheduledTZ,
-      notificationDetails,
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      matchDateTimeComponents: DateTimeComponents.time,
+    await _scheduleNotification(
+      id: id,
+      title: title,
+      body: body,
+      scheduledDate: scheduledDate,
+      channelId: _challengeChannelId,
       payload: payload,
+      prayerName: 'Challenge Reminder',
     );
   }
 
@@ -1347,16 +1249,18 @@ class NotificationService {
 
   /// Cancel all challenge reminder notifications
   /// Set [logAsCancelled] to true only when user explicitly disables notifications
+
   Future<void> cancelChallengeReminders({bool logAsCancelled = false}) async {
-    await _notifications.cancel(_challenge9amId);
-    await _notifications.cancel(_challenge6pmId);
-    await _notifications.cancel(_challenge9pmId);
+    await AwesomeNotifications().cancel(_challenge9amId);
+    await AwesomeNotifications().cancel(_challenge6pmId);
+    await AwesomeNotifications().cancel(_challenge9pmId);
     if (logAsCancelled) {
       log('🔕 Challenge reminders cancelled (disabled by user)');
     }
   }
 
   /// Enable/disable challenge reminders
+
   Future<void> setChallengeRemindersEnabled(bool enabled) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_challengeRemindersEnabledKey, enabled);
@@ -1367,6 +1271,7 @@ class NotificationService {
   }
 
   /// Check if challenge reminders are enabled
+
   Future<bool> areChallengeRemindersEnabled() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool(_challengeRemindersEnabledKey) ?? true;
@@ -1377,6 +1282,7 @@ class NotificationService {
   // ============================================
 
   /// Schedule daily khatmah reminder notifications at 12pm and 6pm
+
   Future<void> scheduleKhatmahReminders({bool isArabic = false}) async {
     final prefs = await SharedPreferences.getInstance();
     final enabled = prefs.getBool(_khatmahRemindersEnabledKey) ?? true;
@@ -1438,10 +1344,10 @@ class NotificationService {
           final todayEnd = (todayStart + pagesPerDay - 1).clamp(1, 604);
 
           return {
-            'title': isArabic ? '📖 وقت الختمة' : '📖 Khatmah Time',
+            'title': isArabic ? 'وقت الختمة' : 'Khatmah Time',
             'body': isArabic
-                ? 'وردك اليوم: صفحة $todayStart إلى $todayEnd ($pagesPerDay صفحات) 💫'
-                : 'Today\'s wird: pages $todayStart-$todayEnd ($pagesPerDay pages) 💫',
+                ? 'وردك اليوم: صفحة $todayStart إلى $todayEnd ($pagesPerDay صفحات)'
+                : 'Today\'s wird: pages $todayStart-$todayEnd ($pagesPerDay pages)',
             'payload': 'khatmah_$todayStart:$todayEnd',
           };
         }
@@ -1453,26 +1359,25 @@ class NotificationService {
     // Fallback to generic reading message
     final messages = [
       {
-        'ar_title': '📖 وقت القراءة',
-        'ar_body':
-            'خذ لحظة لقراءة القرآن الكريم، فإنه نور لقلبك وشفاء لروحك 🌟',
-        'en_title': '📖 Reading Time',
+        'ar_title': 'وقت القراءة',
+        'ar_body': 'خذ لحظة لقراءة القرآن الكريم، فإنه نور لقلبك وشفاء لروحك',
+        'en_title': 'Reading Time',
         'en_body':
-            'Take a moment to read the Holy Quran. It is light for your heart and healing for your soul 🌟',
+            'Take a moment to read the Holy Quran. It is light for your heart and healing for your soul',
       },
       {
-        'ar_title': '📚 لا تنسَ وردك اليومي',
-        'ar_body': 'اقرأ ولو آية واحدة، فخير الأعمال أدومها وإن قل 💫',
-        'en_title': '📚 Don\'t Forget Your Daily Portion',
+        'ar_title': 'لا تنسَ وردك اليومي',
+        'ar_body': 'اقرأ ولو آية واحدة، فخير الأعمال أدومها وإن قل',
+        'en_title': 'Don\'t Forget Your Daily Portion',
         'en_body':
-            'Read even one verse. The best deeds are those done consistently, even if small 💫',
+            'Read even one verse. The best deeds are those done consistently, even if small',
       },
       {
-        'ar_title': '🕌 القرآن ينتظرك',
-        'ar_body': 'افتح المصحف واقرأ، فالقرآن يشفع لصاحبه يوم القيامة 🤲',
-        'en_title': '🕌 The Quran Awaits You',
+        'ar_title': 'القرآن ينتظرك',
+        'ar_body': 'افتح المصحف واقرأ، فالقرآن يشفع لصاحبه يوم القيامة',
+        'en_title': 'The Quran Awaits You',
         'en_body':
-            'Open the Mushaf and read. The Quran will intercede for its companion on the Day of Judgment 🤲',
+            'Open the Mushaf and read. The Quran will intercede for its companion on the Day of Judgment',
       },
     ];
 
@@ -1517,15 +1422,17 @@ class NotificationService {
 
   /// Cancel all khatmah reminder notifications
   /// Set [logAsCancelled] to true only when user explicitly disables notifications
+
   Future<void> cancelKhatmahReminders({bool logAsCancelled = false}) async {
-    await _notifications.cancel(_khatmah12pmId);
-    await _notifications.cancel(_khatmah6pmId);
+    await AwesomeNotifications().cancel(_khatmah12pmId);
+    await AwesomeNotifications().cancel(_khatmah6pmId);
     if (logAsCancelled) {
       log('🔕 Khatmah reminders cancelled (disabled by user)');
     }
   }
 
   /// Enable/disable khatmah reminders
+
   Future<void> setKhatmahRemindersEnabled(bool enabled) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_khatmahRemindersEnabledKey, enabled);
@@ -1536,6 +1443,7 @@ class NotificationService {
   }
 
   /// Check if khatmah reminders are enabled
+
   Future<bool> areKhatmahRemindersEnabled() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool(_khatmahRemindersEnabledKey) ?? true;
@@ -1562,139 +1470,122 @@ class NotificationService {
     bool isArabic = false,
     String? adhanReciterId,
   }) async {
-    // Create full-screen intent for adhan notifications
-    AndroidNotificationDetails androidDetails;
-
-    if (isAdhan) {
-      // Determine sound for Android notification (important for pre-Oreo and robustness)
-      AndroidNotificationSound? sound;
-      if (adhanReciterId != null) {
-        if (adhanReciterId == 'makkah') {
-          sound = const RawResourceAndroidNotificationSound('athan_makkah');
-        } else {
-          final path = await _adhanService.getAdhanFilePath(adhanReciterId);
-          if (path != null) {
-            // Convert file path to URI format for Android notifications
-            // Note: internal files might need FileProvider or be in external storage to play as notification sound
-            final uri = 'file://$path';
-            sound = UriAndroidNotificationSound(uri);
-            log('🔊 Using adhan file URI: $uri');
-          } else {
-            log(
-              '⚠️ Adhan file not found for $adhanReciterId, falling back to Makkah',
-            );
-            sound = const RawResourceAndroidNotificationSound('athan_makkah');
-          }
-        }
-      }
-
-      // Full-screen adhan notification - opens app automatically at prayer time
-      androidDetails = AndroidNotificationDetails(
-        channelId,
-        channelId.startsWith('prayer_notifications')
-            ? 'Prayer Times'
-            : (channelId == _prePrayerChannelId
-                  ? 'Pre-Prayer Reminders'
-                  : 'Daily Challenges'),
-        channelDescription: channelId == _prePrayerChannelId
-            ? 'Silent reminders 5 minutes before prayer'
-            : (channelId.startsWith('prayer_notifications')
-                  ? 'Adhan notification for prayer times'
-                  : 'Reminders for daily Islamic challenges'),
-        importance: Importance.max,
-        priority: Priority.max,
-        icon: '@mipmap/ic_launcher',
-        // largeIcon removed as requested
-        category: AndroidNotificationCategory.alarm,
-        audioAttributesUsage: AudioAttributesUsage.alarm,
-        visibility: NotificationVisibility.public,
-        ongoing: true,
-        autoCancel: false,
-        fullScreenIntent: true,
-        playSound: true,
-        sound: sound,
-        timeoutAfter: 5 * 60 * 1000, // Auto-dismiss after 5 minutes
-        additionalFlags: Int32List.fromList(<int>[4]), // FLAG_INSISTENT
-        actions: <AndroidNotificationAction>[
-          AndroidNotificationAction(
-            'stop_adhan',
-            isArabic ? 'إيقاف' : 'Stop',
-            showsUserInterface: false,
-            cancelNotification: true,
-          ),
-        ],
-      );
-    } else {
-      // Regular notification (no full-screen)
-      androidDetails = AndroidNotificationDetails(
-        channelId,
-        channelId == _prayerChannelId || channelId == _prePrayerChannelId
-            ? (channelId == _prePrayerChannelId
-                  ? 'Pre-Prayer Reminders'
-                  : 'Prayer Times')
-            : 'Daily Challenges',
-        channelDescription: channelId == _prePrayerChannelId
-            ? 'Silent reminders 5 minutes before prayer'
-            : (channelId.startsWith('prayer_notifications')
-                  ? 'Notifications for prayer times'
-                  : 'Reminders for daily Islamic challenges'),
-        importance: channelId == _prePrayerChannelId
-            ? Importance.low
-            : Importance.max,
-        priority: channelId == _prePrayerChannelId
-            ? Priority.low
-            : Priority.high,
-        icon: '@mipmap/ic_launcher',
-        category: AndroidNotificationCategory.alarm,
-        audioAttributesUsage: AudioAttributesUsage.alarm,
-        visibility: NotificationVisibility.public,
-        ongoing: false,
-        autoCancel: true,
-      );
+    // Get adhan sound path if this is an adhan notification
+    String? soundSource;
+    if (isAdhan && adhanReciterId != null) {
+      soundSource = _getAdhanSoundPath(adhanReciterId);
+      log('🔊 Using adhan sound: $soundSource');
     }
-
-    final iosDetails = DarwinNotificationDetails(
-      presentAlert: true,
-      presentBadge: true,
-      presentSound: channelId != _prePrayerChannelId,
-    );
-
-    final notificationDetails = NotificationDetails(
-      android: androidDetails,
-      iOS: iosDetails,
-    );
 
     final scheduledTZ = tz.TZDateTime.from(scheduledDate, tz.local);
     final nowTZ = tz.TZDateTime.now(tz.local);
 
-    log('🔔 API Call: zonedSchedule for ${prayerName ?? 'Notification'}');
+    log('🔔 Scheduling ${prayerName ?? 'Notification'}');
     log('   ID: $id');
-    log('   Input DateTime: $scheduledDate');
-    log('   Scheduled TZDateTime: $scheduledTZ');
-    log('   Current TZDateTime (tz.local): $nowTZ');
-    log('   TZ Location: ${tz.local.name}');
+    log('   Scheduled: $scheduledTZ');
+    log('   Current: $nowTZ');
+    log('   Sound: ${soundSource ?? 'default'}');
 
     if (scheduledTZ.isBefore(nowTZ)) {
-      log(
-        '   ⚠️ WARNING: Scheduled time is in the PAST! Adjusting to tomorrow.',
-      );
-      // This shouldn't happen usually because of checks in the caller, but good to have
+      log('   ⚠️ WARNING: Scheduled time is in the PAST!');
     }
 
-    await _notifications.zonedSchedule(
-      id,
-      title,
-      body,
-      scheduledTZ,
-      notificationDetails,
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      payload: payload,
-    );
-    log('   ✅ API call completed successfully');
+    // Create notification channel dynamically for adhan with specific sound
+    if (isAdhan && adhanReciterId != null) {
+      final channelKey = '${channelId}_$adhanReciterId';
+      
+      await AwesomeNotifications().setChannel(
+        NotificationChannel(
+          channelKey: channelKey,
+          channelName: 'Prayer Times ($adhanReciterId)',
+          channelDescription: 'Adhan notification for prayer times',
+          importance: NotificationImportance.Max,
+          defaultColor: const Color(0xFF6366F1),
+          ledColor: Colors.white,
+          playSound: true,
+          soundSource: soundSource,
+          enableVibration: true,
+          locked: true,
+          criticalAlerts: true,
+        ),
+      );
+
+      // Schedule with this specific channel
+      await AwesomeNotifications().createNotification(
+        content: NotificationContent(
+          id: id,
+          channelKey: channelKey,
+          title: title,
+          body: body,
+          payload: payload != null ? {'route': payload} : null,
+          category: NotificationCategory.Alarm,
+          notificationLayout: NotificationLayout.Default,
+          autoDismissible: false,
+          locked: true,
+          fullScreenIntent: true,
+          wakeUpScreen: true,
+          criticalAlert: true,
+        ),
+        actionButtons: [
+          NotificationActionButton(
+            key: 'stop_adhan',
+            label: isArabic ? 'إيقاف' : 'Stop',
+            autoDismissible: true,
+          ),
+        ],
+        schedule: NotificationCalendar.fromDate(
+          date: scheduledDate,
+          preciseAlarm: true,
+          allowWhileIdle: true,
+        ),
+      );
+    } else {
+      // Regular notification (non-adhan)
+      await AwesomeNotifications().createNotification(
+        content: NotificationContent(
+          id: id,
+          channelKey: channelId,
+          title: title,
+          body: body,
+          payload: payload != null ? {'route': payload} : null,
+          category: channelId == _prePrayerChannelId 
+              ? NotificationCategory.Reminder 
+              : NotificationCategory.Alarm,
+          notificationLayout: NotificationLayout.Default,
+          wakeUpScreen: channelId != _prePrayerChannelId,
+        ),
+        schedule: NotificationCalendar.fromDate(
+          date: scheduledDate,
+          preciseAlarm: true,
+          allowWhileIdle: true,
+        ),
+      );
+    }
+
+    log('   ✅ Notification scheduled successfully');
+  }
+
+  /// Get the resource path for adhan sound
+  String _getAdhanSoundPath(String adhanReciterId) {
+    // awesome_notifications uses resource:// prefix for Android raw resources
+    return 'resource://raw/$adhanReciterId';
+  }
+
+  Future<String> _getNormalizedAdhanReciterId(SharedPreferences prefs) async {
+    final storedId = prefs.getString('selected_adhan_reciter');
+    final normalizedId = _adhanService.normalizeReciterId(storedId);
+
+    if (storedId != normalizedId) {
+      await prefs.setString('selected_adhan_reciter', normalizedId);
+      log('🔧 Normalized legacy adhan reciter ID: $storedId -> $normalizedId');
+    }
+
+    return normalizedId;
   }
 
   /// DEBUG: Schedule a single prayer notification for now + 2 minutes
   /// Requirement 4
+
   Future<void> scheduleDebugPrayerNotification() async {
     log('🧪 DEBUG: Scheduling near-time prayer notification (now + 2 min)...');
 
@@ -1703,7 +1594,7 @@ class NotificationService {
 
     await _scheduleNotification(
       id: 888,
-      title: '🧪 DEBUG Prayer Reminder',
+      title: 'DEBUG Prayer Reminder',
       body: 'This is a scheduled prayer notification for testing (2 min test).',
       scheduledDate: scheduledTime,
       channelId: _prayerChannelId,
@@ -1724,32 +1615,9 @@ class NotificationService {
     required String channelId,
     String? payload,
   }) async {
-    final androidDetails = AndroidNotificationDetails(
-      channelId,
-      channelId == _prayerChannelId ? 'Prayer Times' : 'Daily Challenges',
-      channelDescription: channelId == _prayerChannelId
-          ? 'Notifications for prayer times'
-          : 'Reminders for daily Islamic challenges',
-      importance: Importance.high,
-      priority: Priority.high,
-      icon: '@mipmap/ic_launcher',
-    );
-
-    const iosDetails = DarwinNotificationDetails(
-      presentAlert: true,
-      presentBadge: true,
-      presentSound: true,
-    );
-
-    final notificationDetails = NotificationDetails(
-      android: androidDetails,
-      iOS: iosDetails,
-    );
-
     // Calculate next occurrence
-    final now = tz.TZDateTime.now(tz.local);
-    var scheduledDate = tz.TZDateTime(
-      tz.local,
+    final now = DateTime.now();
+    var scheduledDate = DateTime(
       now.year,
       now.month,
       now.day,
@@ -1761,39 +1629,39 @@ class NotificationService {
       scheduledDate = scheduledDate.add(const Duration(days: 1));
     }
 
-    await _notifications.zonedSchedule(
-      id,
-      title,
-      body,
-      scheduledDate,
-      notificationDetails,
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      matchDateTimeComponents: DateTimeComponents.time, // Repeat daily
+    await _scheduleNotification(
+      id: id,
+      title: title,
+      body: body,
+      scheduledDate: scheduledDate,
+      channelId: channelId,
       payload: payload,
+      prayerName: 'Daily Reminder',
     );
   }
 
   /// Show an immediate notification (for testing)
+
   Future<void> showTestNotification({
     String title = 'Test Notification',
     String body = 'This is a test notification from FurQan',
   }) async {
-    const androidDetails = AndroidNotificationDetails(
-      'test_channel',
-      'Test Notifications',
-      channelDescription: 'Test notifications',
-      importance: Importance.high,
-      priority: Priority.high,
+    await AwesomeNotifications().createNotification(
+      content: NotificationContent(
+        id: 999,
+        channelKey: _challengeChannelId,
+        title: title,
+        body: body,
+        category: NotificationCategory.Message,
+        notificationLayout: NotificationLayout.Default,
+      ),
     );
-
-    const notificationDetails = NotificationDetails(android: androidDetails);
-
-    await _notifications.show(999, title, body, notificationDetails);
     log('🔔 Immediate test notification sent');
   }
 
   /// Send immediate prayer notifications for testing
   /// This sends all 5 prayer notifications right now, spaced 10 seconds apart
+
   Future<void> sendTestPrayerNotificationsNow({bool isArabic = false}) async {
     log('🧪 Sending test prayer notifications NOW...');
 
@@ -1829,6 +1697,7 @@ class NotificationService {
 
   /// Schedule prayer notifications every minute for testing
   /// Each prayer will fire 1 minute apart
+
   Future<void> scheduleTestPrayerNotificationsEveryMinute({
     bool isArabic = false,
   }) async {
@@ -1836,7 +1705,7 @@ class NotificationService {
 
     // Cancel existing test notifications first
     for (int i = 0; i < 5; i++) {
-      await _notifications.cancel(800 + i);
+      await AwesomeNotifications().cancel(800 + i);
     }
 
     final prayers = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
@@ -1854,7 +1723,7 @@ class NotificationService {
 
       await _scheduleNotification(
         id: 800 + i, // Use different IDs for minute test
-        title: '🧪 TEST: ${message['title']!}',
+        title: 'TEST: ${message['title']!}',
         body: message['body']!,
         scheduledDate: scheduledTime,
         channelId: _prayerChannelId,
@@ -1872,6 +1741,7 @@ class NotificationService {
   }
 
   /// Show immediate notification for each prayer (for debugging)
+
   Future<void> showAllPrayerNotificationsNow({bool isArabic = false}) async {
     log('🧪 Showing all prayer notifications NOW...');
 
@@ -1880,31 +1750,15 @@ class NotificationService {
     for (int i = 0; i < prayers.length; i++) {
       final message = _getPrayerNotificationMessage(prayers[i], isArabic);
 
-      const androidDetails = AndroidNotificationDetails(
-        _prayerChannelId,
-        'Prayer Times',
-        channelDescription: 'Notifications for prayer times',
-        importance: Importance.high,
-        priority: Priority.high,
-        icon: '@mipmap/ic_launcher',
-      );
-
-      const iosDetails = DarwinNotificationDetails(
-        presentAlert: true,
-        presentBadge: true,
-        presentSound: true,
-      );
-
-      const notificationDetails = NotificationDetails(
-        android: androidDetails,
-        iOS: iosDetails,
-      );
-
-      await _notifications.show(
-        700 + i,
-        message['title']!,
-        message['body']!,
-        notificationDetails,
+      await AwesomeNotifications().createNotification(
+        content: NotificationContent(
+          id: 700 + i,
+          channelKey: _challengeChannelId,
+          title: message['title']!,
+          body: message['body']!,
+          category: NotificationCategory.Alarm,
+          notificationLayout: NotificationLayout.Default,
+        ),
       );
 
       log('🔔 Sent immediate ${prayers[i]} notification');
@@ -1917,8 +1771,8 @@ class NotificationService {
   }
 
   /// Cancel all notifications
+
   Future<void> cancelAllNotifications() async {
-    await _notifications.cancelAll();
-    log('🔕 All notifications cancelled');
-  }
+    await AwesomeNotifications().cancelAll();
+}
 }

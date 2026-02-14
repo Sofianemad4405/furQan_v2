@@ -169,9 +169,9 @@ Future<void> init() async {
     () => PrayerTimesClient(sl<DioFactory>().getDio()),
   );
 
-  // Local Search Data Source (offline Quran search)
+  // Local Search Data Source (offline Quran search with FTS5)
   sl.registerLazySingleton<LocalSearchDataSource>(
-    () => LocalSearchDataSource(sl<AppDatabase>()),
+    () => LocalSearchDataSource(),
   );
 
   // Local Tafsir Data Source (offline tafsir)

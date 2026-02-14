@@ -268,7 +268,7 @@ class _HadithSearchCardState extends State<HadithSearchCard> {
               ),
               child: const Center(
                 child: Icon(
-                  FlutterIslamicIcons.solidQuran,
+                  FlutterIslamicIcons.quran,
                   color: Color(0xFFD97706),
                   size: 18,
                 ),
@@ -397,7 +397,7 @@ class _HadithSearchCardState extends State<HadithSearchCard> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Icon(
-                          FlutterIslamicIcons.solidQuran,
+                          FlutterIslamicIcons.quran,
                           color: Color(0xFFD97706),
                           size: 14,
                         ),

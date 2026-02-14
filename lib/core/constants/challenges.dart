@@ -28,10 +28,10 @@ const _kWhite = Color(0xFFFFFFFF);
 /// Map of icon names to ChallengeIcon instances
 const Map<String, ChallengeIcon> _challengeIcons = {
   // Reading icons
-  'book': ChallengeIcon(FlutterIslamicIcons.solidQuran, _kBlue),
+  'book': ChallengeIcon(FlutterIslamicIcons.quran, _kBlue),
   'book_open': ChallengeIcon(FlutterIslamicIcons.quran, _kIndigo),
-  'mosque': ChallengeIcon(FlutterIslamicIcons.solidMosque, _kGreen),
-  'quran': ChallengeIcon(FlutterIslamicIcons.solidQuran2, _kEmerald),
+  'mosque': ChallengeIcon(FlutterIslamicIcons.mosque, _kGreen),
+  'quran': ChallengeIcon(FlutterIslamicIcons.quran2, _kEmerald),
   'scroll': ChallengeIcon(FlutterIslamicIcons.quran, _kPurple),
   'page': ChallengeIcon(FlutterIslamicIcons.quran, _kSky),
   'ten': ChallengeIcon(Icons.looks_one_rounded, _kAmber),
@@ -49,12 +49,12 @@ const Map<String, ChallengeIcon> _challengeIcons = {
   'heart_blue': ChallengeIcon(Icons.favorite_rounded, _kBlue),
   'beads': ChallengeIcon(FlutterIslamicIcons.tasbih, _kPurple),
   'hands': ChallengeIcon(FlutterIslamicIcons.prayer, _kGreen),
-  'moon': ChallengeIcon(FlutterIslamicIcons.solidCrescentMoon, _kIndigo),
-  'kaaba': ChallengeIcon(FlutterIslamicIcons.solidKaaba, _kSlate),
+  'moon': ChallengeIcon(FlutterIslamicIcons.crescentMoon, _kIndigo),
+  'kaaba': ChallengeIcon(FlutterIslamicIcons.kaaba, _kSlate),
   'star': ChallengeIcon(Icons.star_rounded, _kAmber),
 
   // Prayer icons
-  'prayer': ChallengeIcon(FlutterIslamicIcons.solidPrayingPerson, _kGreen),
+  'prayer': ChallengeIcon(FlutterIslamicIcons.prayingPerson, _kGreen),
   'person_praying': ChallengeIcon(FlutterIslamicIcons.prayingPerson, _kIndigo),
   'sun': ChallengeIcon(Icons.wb_sunny_rounded, _kAmber),
   'galaxy': ChallengeIcon(Icons.nights_stay_rounded, _kPurple),
@@ -75,7 +75,7 @@ const Map<String, ChallengeIcon> _challengeIcons = {
   'infinity': ChallengeIcon(Icons.all_inclusive_rounded, _kPurple),
 
   // Learning icons
-  'books': ChallengeIcon(FlutterIslamicIcons.solidQuran, _kBlue),
+  'books': ChallengeIcon(FlutterIslamicIcons.quran, _kBlue),
   'brain': ChallengeIcon(Icons.psychology_rounded, _kPink),
   'refresh': ChallengeIcon(Icons.refresh_rounded, _kGreen),
   'graduation': ChallengeIcon(Icons.school_rounded, _kAmber),

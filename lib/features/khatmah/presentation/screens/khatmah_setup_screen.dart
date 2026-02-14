@@ -352,7 +352,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                             _PreviewStat(
                               label: 'khatmah_total_pages'.tr(),
                               value: localizeNumber(604, context),
-                              icon: FlutterIslamicIcons.solidQuran,
+                              icon: FlutterIslamicIcons.quran,
                             ),
                           ],
                         ),
@@ -432,7 +432,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(
-                              FlutterIslamicIcons.solidLantern,
+                              FlutterIslamicIcons.lantern,
                               color: EmeraldColors.emerald500,
                               size: 20,
                             ),

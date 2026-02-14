@@ -9,6 +9,7 @@ import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_interaction
 import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_interaction_state.dart';
 import 'package:furqan/features/azkar&duaas/presentation/widgets/azkar_theme.dart';
 import 'package:furqan/features/azkar&duaas/presentation/widgets/zikr_card.dart';
+import 'package:furqan/core/ui/snackbar_helper.dart';
 
 class FavoritesAzkarScreen extends StatefulWidget {
   final VoidCallback onBack;
@@ -71,12 +72,9 @@ class _FavoritesAzkarScreenState extends State<FavoritesAzkarScreen> {
         body: "azkar_favorites_reminder_body".tr(),
       );
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            '${"azkar_reminder_set".tr()} ${pickedTime.format(context)}',
-          ),
-        ),
+      SnackBarHelper.showSnackBarOnce(
+        context,
+        '${"azkar_reminder_set".tr()} ${pickedTime.format(context)}',
       );
     }
   }

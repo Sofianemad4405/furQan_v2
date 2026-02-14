@@ -25,6 +25,7 @@ import 'package:furqan/features/reading/presentation/cubit/mushaf_text_state.dar
 import 'package:furqan/features/reading/presentation/widgets/shareable_verse_card.dart';
 import 'package:furqan/features/reading/presentation/widgets/similarity_match_sheet.dart';
 import 'package:furqan/features/reading/presentation/widgets/unified_tafsir_dialog.dart';
+import 'package:furqan/core/ui/snackbar_helper.dart';
 
 class SurahLyricsView extends StatefulWidget {
   final int surahNumber;
@@ -423,14 +424,14 @@ class _SurahLyricsViewState extends State<SurahLyricsView> {
                       onTap: () {
                         Clipboard.setData(ClipboardData(text: ayah.arabicText));
                         Navigator.pop(sheetContext);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'mushaf_copied_clipboard'.tr(),
-                              style: const TextStyle(color: Colors.white),
-                            ),
-                            behavior: SnackBarBehavior.floating,
+                        SnackBarHelper.showSnackBarOnce(
+                          context,
+                          'mushaf_copied_clipboard'.tr(),
+                          content: Text(
+                            'mushaf_copied_clipboard'.tr(),
+                            style: const TextStyle(color: Colors.white),
                           ),
+                          behavior: SnackBarBehavior.floating,
                         );
                       },
                     ),
@@ -616,9 +617,7 @@ class _SurahLyricsViewState extends State<SurahLyricsView> {
 
       if (audioInfo == null || audioInfo.audioUrl.isEmpty) {
         if (mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text('audio_not_found'.tr())));
+          SnackBarHelper.showSnackBarOnce(context, 'audio_not_found'.tr());
         }
         return;
       }

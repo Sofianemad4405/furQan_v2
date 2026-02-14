@@ -183,7 +183,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
         ],
       ),
       child: Icon(
-        FlutterIslamicIcons.solidQuran,
+        FlutterIslamicIcons.quran,
         size: iconSize,
         color: isDark ? const Color(0xFF34D399) : const Color(0xFF059669),
       ),

@@ -733,7 +733,7 @@ class ShareableVerseCard extends StatelessWidget {
     return Row(
       children: [
         Icon(
-          FlutterIslamicIcons.solidCrescentMoon,
+          FlutterIslamicIcons.crescentMoon,
           color: _goldAccent.withValues(alpha: 0.7),
           size: 10,
         ),
@@ -754,7 +754,7 @@ class ShareableVerseCard extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6),
           child: Icon(
-            FlutterIslamicIcons.solidMosque,
+            FlutterIslamicIcons.mosque,
             color: _goldAccent.withValues(alpha: 0.6),
             size: 16,
           ),
@@ -774,7 +774,7 @@ class ShareableVerseCard extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Icon(
-          FlutterIslamicIcons.solidCrescentMoon,
+          FlutterIslamicIcons.crescentMoon,
           color: _goldAccent.withValues(alpha: 0.7),
           size: 10,
         ),
@@ -810,19 +810,19 @@ class ShareableVerseCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                FlutterIslamicIcons.solidCrescentMoon,
+                FlutterIslamicIcons.crescentMoon,
                 color: _goldAccent.withValues(alpha: 0.5),
                 size: 7,
               ),
               const SizedBox(width: 5),
               Icon(
-                FlutterIslamicIcons.solidQuran2,
+                FlutterIslamicIcons.quran2,
                 color: _goldAccent.withValues(alpha: 0.6),
                 size: 12,
               ),
               const SizedBox(width: 5),
               Icon(
-                FlutterIslamicIcons.solidCrescentMoon,
+                FlutterIslamicIcons.crescentMoon,
                 color: _goldAccent.withValues(alpha: 0.5),
                 size: 7,
               ),
@@ -859,7 +859,7 @@ class ShareableVerseCard extends StatelessWidget {
     return Row(
       children: [
         Icon(
-          FlutterIslamicIcons.solidCrescentMoon,
+          FlutterIslamicIcons.crescentMoon,
           color: accentColor.withValues(alpha: 0.6),
           size: 10,
         ),
@@ -900,7 +900,7 @@ class ShareableVerseCard extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Icon(
-          FlutterIslamicIcons.solidCrescentMoon,
+          FlutterIslamicIcons.crescentMoon,
           color: accentColor.withValues(alpha: 0.6),
           size: 10,
         ),
@@ -937,7 +937,7 @@ class ShareableVerseCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                FlutterIslamicIcons.solidCrescentMoon,
+                FlutterIslamicIcons.crescentMoon,
                 color: accentColor.withValues(alpha: 0.4),
                 size: 7,
               ),
@@ -949,7 +949,7 @@ class ShareableVerseCard extends StatelessWidget {
               ),
               const SizedBox(width: 5),
               Icon(
-                FlutterIslamicIcons.solidCrescentMoon,
+                FlutterIslamicIcons.crescentMoon,
                 color: accentColor.withValues(alpha: 0.4),
                 size: 7,
               ),
@@ -1007,7 +1007,7 @@ class ShareableVerseCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            FlutterIslamicIcons.solidQuran2,
+            FlutterIslamicIcons.quran2,
             color: textColor.withValues(alpha: 0.8),
             size: 10,
           ),
@@ -1025,7 +1025,7 @@ class ShareableVerseCard extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Icon(
-            FlutterIslamicIcons.solidQuran2,
+            FlutterIslamicIcons.quran2,
             color: textColor.withValues(alpha: 0.8),
             size: 10,
           ),
@@ -1066,7 +1066,7 @@ class ShareableVerseCard extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Icon(
-                FlutterIslamicIcons.solidCrescentMoon,
+                FlutterIslamicIcons.crescentMoon,
                 color: color.withValues(alpha: isDark ? 0.7 : 0.55),
                 size: 8,
               ),
@@ -1106,7 +1106,7 @@ class ShareableVerseCard extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(FlutterIslamicIcons.solidMosque, color: color, size: 8),
+        Icon(FlutterIslamicIcons.mosque, color: color, size: 8),
         const SizedBox(width: 4),
         Text(
           'FurQan',
@@ -1118,7 +1118,7 @@ class ShareableVerseCard extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 4),
-        Icon(FlutterIslamicIcons.solidMosque, color: color, size: 8),
+        Icon(FlutterIslamicIcons.mosque, color: color, size: 8),
       ],
     );
   }
@@ -2207,7 +2207,7 @@ class MultiVerseShareableCard extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Icon(
-          FlutterIslamicIcons.solidQuran,
+          FlutterIslamicIcons.quran,
           size: 20,
           color: _goldAccent.withValues(alpha: 0.9),
         ),
@@ -2224,7 +2224,7 @@ class MultiVerseShareableCard extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Icon(
-          FlutterIslamicIcons.solidQuran,
+          FlutterIslamicIcons.quran,
           size: 20,
           color: _goldAccent.withValues(alpha: 0.9),
         ),
@@ -2237,7 +2237,7 @@ class MultiVerseShareableCard extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         const Icon(
-          FlutterIslamicIcons.solidQuran,
+          FlutterIslamicIcons.quran,
           size: 20,
           color: Color(0xFF8B6F47),
         ),
@@ -2254,7 +2254,7 @@ class MultiVerseShareableCard extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         const Icon(
-          FlutterIslamicIcons.solidQuran,
+          FlutterIslamicIcons.quran,
           size: 20,
           color: Color(0xFF8B6F47),
         ),
@@ -2304,7 +2304,7 @@ class MultiVerseShareableCard extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Icon(
-          FlutterIslamicIcons.solidMosque,
+          FlutterIslamicIcons.mosque,
           size: 11,
           color: isDark
               ? Colors.white.withValues(alpha: 0.5)

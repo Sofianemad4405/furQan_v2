@@ -143,7 +143,7 @@ class NearestMosqueScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           const Icon(
-                            FlutterIslamicIcons.solidMosque,
+                            FlutterIslamicIcons.mosque,
                             size: 48,
                             color: Colors.grey,
                           ),
@@ -212,7 +212,7 @@ class _MosqueItem extends StatelessWidget {
       child: ListTile(
         leading: const CircleAvatar(
           backgroundColor: Colors.teal,
-          child: Icon(FlutterIslamicIcons.solidMosque, color: Colors.white),
+          child: Icon(FlutterIslamicIcons.mosque, color: Colors.white),
         ),
         title: Text(
           mosque.name,

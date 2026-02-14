@@ -6,7 +6,7 @@ import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:furqan/features/landing/presentation/landing.dart';
-
+import 'package:furqan/core/ui/snackbar_helper.dart';
 
 void showDeleteAccountDialog(BuildContext context, bool isDark) {
   showDialog(
@@ -15,7 +15,7 @@ void showDeleteAccountDialog(BuildContext context, bool isDark) {
     builder: (dialogContext) => BlocConsumer<AuthCubit, AuthState>(
       listener: (context, state) {
         if (state is DeleteAccountSuccess) {
-          Navigator.of(dialogContext).pop(); 
+          Navigator.of(dialogContext).pop();
           Navigator.pushAndRemoveUntil(
             context,
             MaterialPageRoute(
@@ -27,7 +27,9 @@ void showDeleteAccountDialog(BuildContext context, bool isDark) {
                   // Don't show setup screen again since we already have it shown once
                   prefs.saveSetupScreenShown(true);
                   // Navigate to root page
-                  Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
+                  Navigator.of(
+                    context,
+                  ).pushNamedAndRemoveUntil('/', (route) => false);
                 },
                 onThemeChanged: (isDark) {
                   context.read<ThemeCubit>().changeTheme(
@@ -38,22 +40,22 @@ void showDeleteAccountDialog(BuildContext context, bool isDark) {
             ),
             (route) => false,
           );
-          } else if (state is DeleteAccountError) {
+        } else if (state is DeleteAccountError) {
           Navigator.of(dialogContext).pop(); // Close dialog
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                'Error: ${state.error}',
-                style: const TextStyle(fontFamily: 'IBM Plex Sans Arabic'),
-              ),
-              backgroundColor: Colors.red,
+          SnackBarHelper.showSnackBarOnce(
+            context,
+            'Error: ${state.error}',
+            content: Text(
+              'Error: ${state.error}',
+              style: const TextStyle(fontFamily: 'IBM Plex Sans Arabic'),
             ),
+            backgroundColor: Colors.red,
           );
         }
       },
       builder: (context, state) {
         final isDeleting = state is DeleteAccountLoading;
-        
+
         return AlertDialog(
           backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
           title: Text(

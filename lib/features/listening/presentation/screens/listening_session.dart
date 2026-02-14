@@ -26,6 +26,7 @@ import 'package:furqan/features/reading/presentation/cubit/mushaf_text_cubit.dar
 import 'package:furqan/features/reading/presentation/widgets/sheets/surah_selection_sheet.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
+import 'package:furqan/core/ui/snackbar_helper.dart';
 
 class ListeningSessionScreen extends StatefulWidget {
   /// Surah number (1-114)
@@ -465,42 +466,42 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
   /// Show an error snackbar with proper styling
   void _showErrorSnackbar(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          message,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w500,
-          ),
+    SnackBarHelper.showSnackBarOnce(
+      context,
+      message,
+      content: Text(
+        message,
+        style: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w500,
         ),
-        backgroundColor: Colors.redAccent,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        margin: const EdgeInsets.all(16),
-        duration: const Duration(seconds: 3),
       ),
+      backgroundColor: Colors.redAccent,
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      margin: const EdgeInsets.all(16),
+      duration: const Duration(seconds: 3),
     );
   }
 
   /// Show a success snackbar with proper styling
   void _showSuccessSnackbar(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          message,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w500,
-          ),
+    SnackBarHelper.showSnackBarOnce(
+      context,
+      message,
+      content: Text(
+        message,
+        style: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w500,
         ),
-        backgroundColor: const Color(0xFF059669),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        margin: const EdgeInsets.all(16),
-        duration: const Duration(seconds: 3),
       ),
+      backgroundColor: const Color(0xFF059669),
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      margin: const EdgeInsets.all(16),
+      duration: const Duration(seconds: 3),
     );
   }
 
@@ -646,23 +647,23 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       debugPrint('❌ Failed to load audio: $e');
       if (mounted) {
         // Show error snackbar with retry action
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'listening_no_connection'.tr(),
-              style: const TextStyle(color: Colors.white),
-            ),
-            backgroundColor: Colors.redAccent,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            margin: const EdgeInsets.all(16),
-            action: SnackBarAction(
-              label: 'listening_retry'.tr(),
-              textColor: Colors.white,
-              onPressed: () => _loadAudio(),
-            ),
+        SnackBarHelper.showSnackBarOnce(
+          context,
+          'listening_no_connection'.tr(),
+          content: Text(
+            'listening_no_connection'.tr(),
+            style: const TextStyle(color: Colors.white),
+          ),
+          backgroundColor: Colors.redAccent,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          margin: const EdgeInsets.all(16),
+          action: SnackBarAction(
+            label: 'listening_retry'.tr(),
+            textColor: Colors.white,
+            onPressed: () => _loadAudio(),
           ),
         );
       }

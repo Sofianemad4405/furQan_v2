@@ -12,6 +12,7 @@ import 'package:furqan/features/hadith/presentation/cubit/ahadith_cubit.dart';
 import 'package:furqan/features/hadith/presentation/cubit/ahadith_state.dart';
 import 'package:furqan/features/hadith/presentation/widgets/ahadith_theme.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
+import 'package:furqan/core/ui/snackbar_helper.dart';
 
 /// Screen displaying hadiths for a chapter
 class AhadithListScreen extends StatefulWidget {
@@ -139,7 +140,7 @@ class _AhadithListScreenState extends State<AhadithListScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
-            FlutterIslamicIcons.solidQuran,
+            FlutterIslamicIcons.quran,
             size: 64,
             color: AhadithTheme.textSec.withValues(alpha: 0.5),
           ),
@@ -235,17 +236,17 @@ ${widget.hadith.textEn ?? ''}
             .trim();
 
     Clipboard.setData(ClipboardData(text: text));
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'ahadith_copied'.tr(),
-          style: const TextStyle(color: Colors.white),
-        ),
-        backgroundColor: AhadithTheme.primary,
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.all(16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+    SnackBarHelper.showSnackBarOnce(
+      context,
+      'ahadith_copied'.tr(),
+      content: Text(
+        'ahadith_copied'.tr(),
+        style: const TextStyle(color: Colors.white),
       ),
+      backgroundColor: AhadithTheme.primary,
+      behavior: SnackBarBehavior.floating,
+      margin: const EdgeInsets.all(16),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
     );
   }
 

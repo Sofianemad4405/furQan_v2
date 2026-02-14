@@ -6,6 +6,7 @@ import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:gap/gap.dart';
 import '../../domain/models/tafsir_models.dart';
+import 'package:furqan/core/ui/snackbar_helper.dart';
 
 class TafsirListenPage extends StatefulWidget {
   final TafsirAudio audio;
@@ -27,7 +28,7 @@ class TafsirListenPage extends StatefulWidget {
 
 class _TafsirListenPageState extends State<TafsirListenPage> {
   AudioCubit get _audioCubit => context.read<AudioCubit>();
-  
+
   // Local state for seeking to prevent BlocBuilder from fighting user interaction
   bool _isSeeking = false;
   Duration _seekingPosition = Duration.zero;
@@ -42,7 +43,8 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
     try {
       // Check if this exact tafsir audio is already playing
       final currentState = _audioCubit.state;
-      final isAlreadyPlaying = currentState.hasAudio &&
+      final isAlreadyPlaying =
+          currentState.hasAudio &&
           currentState.audioType == AudioType.tafsir &&
           currentState.audioUrl == widget.audio.url &&
           currentState.tafsirTitle == widget.audio.name;
@@ -63,9 +65,7 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
       // If already playing, do nothing - just show the current state
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Error loading audio: $e')));
+        SnackBarHelper.showSnackBarOnce(context, 'Error loading audio: $e');
       }
     }
   }
@@ -313,7 +313,7 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
       builder: (context, state) {
         // Use local seeking position if user is dragging, otherwise use actual position
         final displayPosition = _isSeeking ? _seekingPosition : state.position;
-        
+
         return ProgressBar(
           progress: displayPosition,
           total: state.duration ?? Duration.zero,

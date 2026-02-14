@@ -10,6 +10,7 @@ import 'package:furqan/core/entities/tafsir_entity.dart';
 import 'package:furqan/features/tafsir/presentation/entities/tafsir_provider_entity.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'dart:developer' as logger;
+import 'package:furqan/core/ui/snackbar_helper.dart';
 
 class SearchResultCard extends StatefulWidget {
   final SearchAyah ayah;
@@ -119,9 +120,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
       setState(() => _isLoading = true);
       try {
         // Stop other audio sources (fire-and-forget)
-        GlobalAudioManager().stopAllExcept(
-          'search_${widget.ayah.number}',
-        );
+        GlobalAudioManager().stopAllExcept('search_${widget.ayah.number}');
 
         final repository = sl<ReadingRepo>();
         final surahIndex = widget.ayah.surah.number;
@@ -157,11 +156,10 @@ class _SearchResultCardState extends State<SearchResultCard> {
           _isPlaying = false;
         });
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('errors_audio_play'.tr()),
-              backgroundColor: Colors.red,
-            ),
+          SnackBarHelper.showSnackBarOnce(
+            context,
+            'errors_audio_play'.tr(),
+            backgroundColor: Colors.red,
           );
         }
       }

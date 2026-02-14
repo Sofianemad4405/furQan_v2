@@ -12,6 +12,7 @@ import 'package:furqan/features/listening/domain/entities/reciter.dart';
 import 'package:gap/gap.dart';
 import 'package:provider/provider.dart';
 import 'dart:ui' as ui;
+import 'package:furqan/core/ui/snackbar_helper.dart';
 
 class LandingPage extends StatefulWidget {
   final VoidCallback onNext;
@@ -109,22 +110,22 @@ class _LandingPageState extends State<LandingPage> {
         // Validate English name is not empty
         if (_nameEnController.text.trim().isEmpty) {
           // Show error message
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                'landing_english_name_required'.tr(),
-                style: const TextStyle(
-                  fontFamily: 'IBM Plex Sans Arabic',
-                  color: Colors.white,
-                ),
+          SnackBarHelper.showSnackBarOnce(
+            context,
+            'landing_english_name_required'.tr(),
+            content: Text(
+              'landing_english_name_required'.tr(),
+              style: const TextStyle(
+                fontFamily: 'IBM Plex Sans Arabic',
+                color: Colors.white,
               ),
-              backgroundColor: _isDark
-                  ? const Color(0xFF1E293B)
-                  : const Color(0xFF334155),
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
+            ),
+            backgroundColor: _isDark
+                ? const Color(0xFF1E293B)
+                : const Color(0xFF334155),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
             ),
           );
           return; // Don't proceed
@@ -133,22 +134,22 @@ class _LandingPageState extends State<LandingPage> {
         // Validate English name contains only English characters
         final englishOnly = RegExp(r'^[a-zA-Z\s]+$');
         if (!englishOnly.hasMatch(_nameEnController.text)) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                'landing_english_name_validation'.tr(),
-                style: const TextStyle(
-                  fontFamily: 'IBM Plex Sans Arabic',
-                  color: Colors.white,
-                ),
+          SnackBarHelper.showSnackBarOnce(
+            context,
+            'landing_english_name_validation'.tr(),
+            content: Text(
+              'landing_english_name_validation'.tr(),
+              style: const TextStyle(
+                fontFamily: 'IBM Plex Sans Arabic',
+                color: Colors.white,
               ),
-              backgroundColor: _isDark
-                  ? const Color(0xFF1E293B)
-                  : const Color(0xFF334155),
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
+            ),
+            backgroundColor: _isDark
+                ? const Color(0xFF1E293B)
+                : const Color(0xFF334155),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
             ),
           );
           return; // Don't proceed

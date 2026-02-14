@@ -32,7 +32,7 @@ class QuickAccessGrid extends StatelessWidget {
       _GridItem(
         label: 'home_quick_tafsir'.tr(),
         subtitle: 'home_quick_tafsir_subtitle'.tr(),
-        icon: FlutterIslamicIcons.solidQuran,
+        icon: FlutterIslamicIcons.quran,
         color: Colors.teal,
         onTap: () {
           Navigator.of(context, rootNavigator: true).push(
@@ -132,7 +132,7 @@ class QuickAccessGrid extends StatelessWidget {
       _GridItem(
         label: 'home_quick_seerah'.tr(),
         subtitle: 'home_quick_seerah_subtitle'.tr(),
-        icon: FlutterIslamicIcons.solidMosque,
+        icon: FlutterIslamicIcons.mosque,
         color: const Color(0xFF8B5CF6),
         onTap: () {
           Navigator.of(context, rootNavigator: true).push(
@@ -145,10 +145,10 @@ class QuickAccessGrid extends StatelessWidget {
                   titleAr: 'السيرة النبوية',
                   titleEn: 'Prophetic Biography',
                   categoryIcons: [
-                    FlutterIslamicIcons.solidMosque,
-                    FlutterIslamicIcons.solidQuran,
+                    FlutterIslamicIcons.mosque,
+                    FlutterIslamicIcons.quran,
                     FlutterIslamicIcons.prayer,
-                    FlutterIslamicIcons.solidCrescentMoon,
+                    FlutterIslamicIcons.crescentMoon,
                   ],
                   verseText: 'وَإِنَّكَ لَعَلَىٰ خُلُقٍ عَظِيمٍ',
                   verseTranslation:
@@ -165,7 +165,7 @@ class QuickAccessGrid extends StatelessWidget {
       _GridItem(
         label: 'home_quick_stories'.tr(),
         subtitle: 'home_quick_stories_subtitle'.tr(),
-        icon: FlutterIslamicIcons.solidQuran2,
+        icon: FlutterIslamicIcons.quran2,
         color: const Color(0xFFE67E22),
         onTap: () {
           Navigator.of(context, rootNavigator: true).push(
@@ -178,12 +178,12 @@ class QuickAccessGrid extends StatelessWidget {
                   titleAr: 'قصص إسلامية',
                   titleEn: 'Islamic Stories',
                   categoryIcons: [
-                    FlutterIslamicIcons.solidQuran,
-                    FlutterIslamicIcons.solidQuran2,
-                    FlutterIslamicIcons.solidMosque,
+                    FlutterIslamicIcons.quran,
+                    FlutterIslamicIcons.quran2,
+                    FlutterIslamicIcons.mosque,
                     FlutterIslamicIcons.prayer,
                     FlutterIslamicIcons.tasbih,
-                    FlutterIslamicIcons.solidCrescentMoon,
+                    FlutterIslamicIcons.crescentMoon,
                   ],
                   verseText: 'نَحْنُ نَقُصُّ عَلَيْكَ أَحْسَنَ الْقَصَصِ',
                   verseTranslation: 'We relate to you the best of stories',

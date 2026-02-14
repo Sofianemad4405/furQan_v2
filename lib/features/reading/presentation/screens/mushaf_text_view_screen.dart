@@ -15,6 +15,7 @@ import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:furqan/core/ui/snackbar_helper.dart';
 
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
@@ -238,10 +239,9 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
       final pageKey = _pageKeys[currentPageNumber];
 
       if (pageKey == null || pageKey.currentContext == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Unable to capture page. Please try again.'),
-          ),
+        SnackBarHelper.showSnackBarOnce(
+          context,
+          'Unable to capture page. Please try again.',
         );
         return;
       }
@@ -280,9 +280,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
     } catch (e) {
       dev.log('🔴 Share page error: $e');
       if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Failed to share page')));
+        SnackBarHelper.showSnackBarOnce(context, 'Failed to share page');
       }
     }
   }
@@ -432,16 +430,16 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
     context.read<HomeCubit>().loadHome();
 
     // Show completion feedback
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'reading_surah_completed'.tr(),
-          style: const TextStyle(color: Colors.white),
-        ),
-        backgroundColor: const Color(0xFF059669),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    SnackBarHelper.showSnackBarOnce(
+      context,
+      'reading_surah_completed'.tr(),
+      content: Text(
+        'reading_surah_completed'.tr(),
+        style: const TextStyle(color: Colors.white),
       ),
+      backgroundColor: const Color(0xFF059669),
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     );
   }
 
@@ -1603,14 +1601,14 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
                       onTap: () {
                         Clipboard.setData(ClipboardData(text: ayah.arabicText));
                         Navigator.pop(sheetContext);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'mushaf_copied_clipboard'.tr(),
-                              style: const TextStyle(color: Colors.white),
-                            ),
-                            behavior: SnackBarBehavior.floating,
+                        SnackBarHelper.showSnackBarOnce(
+                          context,
+                          'mushaf_copied_clipboard'.tr(),
+                          content: Text(
+                            'mushaf_copied_clipboard'.tr(),
+                            style: const TextStyle(color: Colors.white),
                           ),
+                          behavior: SnackBarBehavior.floating,
                         );
                       },
                     ),
@@ -2213,14 +2211,11 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
       if (audioInfo == null || audioInfo.audioUrl.isEmpty) {
         dev.log('❌ No audio found for ayah');
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                context.locale.languageCode == 'ar'
-                    ? 'لم يتم العثور على الصوت'
-                    : 'Audio not found',
-              ),
-            ),
+          SnackBarHelper.showSnackBarOnce(
+            context,
+            context.locale.languageCode == 'ar'
+                ? 'لم يتم العثور على الصوت'
+                : 'Audio not found',
           );
         }
         return;
@@ -2268,14 +2263,11 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
         _isAudioHighlight = false;
       });
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              context.locale.languageCode == 'ar'
-                  ? 'حدث خطأ أثناء تشغيل الصوت'
-                  : 'Error playing audio',
-            ),
-          ),
+        SnackBarHelper.showSnackBarOnce(
+          context,
+          context.locale.languageCode == 'ar'
+              ? 'حدث خطأ أثناء تشغيل الصوت'
+              : 'Error playing audio',
         );
       }
     }

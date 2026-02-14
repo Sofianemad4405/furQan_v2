@@ -11,6 +11,7 @@
 // import 'package:furqan/features/auth/presentation/screens/reset_password_screen.dart';
 // import 'package:gap/gap.dart';
 // import 'package:iconsax/iconsax.dart';
+import 'package:furqan/core/ui/snackbar_helper.dart';
 
 // class AuthScreen extends StatefulWidget {
 //   final Function(UserData) onAuthComplete;
@@ -107,16 +108,19 @@
 //             MaterialPageRoute(builder: (_) => const RootPage()),
 //           );
 //         } else if (state is SignInError) {
-//           ScaffoldMessenger.of(context).showSnackBar(
-//             SnackBar(content: Text(state.error.tr())),
+//           SnackBarHelper.showSnackBarOnce(
+//             context,
+//             state.error.tr(),
 //           );
 //         } else if (state is SignUpSuccess) {
-//           ScaffoldMessenger.of(context).showSnackBar(
-//             SnackBar(content: Text('auth_check_email_verify'.tr())),
+//           SnackBarHelper.showSnackBarOnce(
+//             context,
+//             'auth_check_email_verify'.tr(),
 //           );
 //         } else if (state is SignUpError) {
-//           ScaffoldMessenger.of(context).showSnackBar(
-//             SnackBar(content: Text(state.error.tr())),
+//           SnackBarHelper.showSnackBarOnce(
+//             context,
+//             state.error.tr(),
 //           );
 //         }
 //       },
@@ -652,9 +656,7 @@
 //                 MaterialPageRoute(builder: (_) => const RootPage()),
 //               );
 //             } else if (state is GoogleAuthError) {
-//               ScaffoldMessenger.of(
-//                 context,
-//               ).showSnackBar(SnackBar(content: Text(state.error)));
+//               SnackBarHelper.showSnackBarOnce(context, state.error);
 //             }
 //           },
 //           builder: (context, state) {
@@ -681,9 +683,7 @@
 //                 MaterialPageRoute(builder: (_) => const RootPage()),
 //               );
 //             } else if (state is FacebookAuthError) {
-//               ScaffoldMessenger.of(
-//                 context,
-//               ).showSnackBar(SnackBar(content: Text(state.error)));
+//               SnackBarHelper.showSnackBarOnce(context, state.error);
 //             }
 //           },
 //           builder: (context, state) {

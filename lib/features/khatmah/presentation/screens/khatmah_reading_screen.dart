@@ -394,7 +394,7 @@ class _KhatmahReadingBody extends StatelessWidget {
       children: [
         Expanded(
           child: _StatTile(
-            icon: FlutterIslamicIcons.solidQuran, // Updated
+            icon: FlutterIslamicIcons.quran, // Updated
             value: localizeNumber(plan.pagesRead, context),
             label: 'khatmah_pages_read'.tr(),
             color: EmeraldColors.emerald500,

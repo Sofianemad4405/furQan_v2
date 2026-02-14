@@ -30,22 +30,22 @@ class RamadanHomeCard extends StatelessWidget {
           gradient: LinearGradient(
             colors: isDark
                 ? [
-                    const Color(0xFF0F172A), // Dark slate
-                    const Color(0xFF1E293B),
+                    const Color(0xFF1E3A5F), // Deep blue
+                    const Color(0xFF2D4A6F), // Softer blue
                   ]
                 : [
-                    const Color(0xFF10B981), // Emerald 500
-                    const Color(0xFF34D399), // Emerald 400
+                    const Color(0xFF6366F1), // Indigo 500
+                    const Color(0xFF8B5CF6), // Purple 500
                   ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
               color: isDark
-                  ? Colors.black.withValues(alpha: 0.2)
-                  : const Color(0xFF10B981).withValues(alpha: 0.25),
+                  ? Colors.black.withValues(alpha: 0.3)
+                  : const Color(0xFF6366F1).withValues(alpha: 0.25),
               blurRadius: 15,
               offset: const Offset(0, 8),
             ),
@@ -73,7 +73,7 @@ class RamadanHomeCard extends StatelessWidget {
                 right: 0,
                 bottom: -20,
                 child: Opacity(
-                  opacity: 0.08,
+                  opacity: 0.01,
                   child: Icon(
                     FlutterIslamicIcons.mosque,
                     size: 100,
@@ -110,7 +110,7 @@ class RamadanHomeCard extends StatelessWidget {
                           Row(
                             children: [
                               Icon(
-                                FlutterIslamicIcons.solidLantern,
+                                FlutterIslamicIcons.lantern,
                                 size: 18,
                                 color: isArabic ? _goldAr : _gold,
                               ),

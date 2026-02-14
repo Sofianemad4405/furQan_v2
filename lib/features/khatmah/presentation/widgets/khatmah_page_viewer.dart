@@ -14,6 +14,7 @@ import 'package:confetti/confetti.dart';
 import 'dart:developer' as dev;
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
+import 'package:furqan/core/ui/snackbar_helper.dart';
 
 /// Mushaf page viewer using qcf_quran package.
 /// Restricts navigation to the assigned daily wird pages only.
@@ -170,34 +171,40 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
 
       // Show floating snackbar
       final isArabic = context.locale.languageCode == 'ar';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              const Icon(Icons.check_circle_rounded, color: Colors.white, size: 24),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  isArabic
-                      ? 'أحسنت! أكملت ورد اليوم 🎉'
-                      : 'Well done! Today\'s wird completed 🎉',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'IBM Plex Sans Arabic',
-                  ),
+      SnackBarHelper.showSnackBarOnce(
+        context,
+        isArabic
+            ? 'أحسنت! أكملت ورد اليوم 🎉'
+            : 'Well done! Today\'s wird completed 🎉',
+        content: Row(
+          children: [
+            const Icon(
+              Icons.check_circle_rounded,
+              color: Colors.white,
+              size: 24,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                isArabic
+                    ? 'أحسنت! أكملت ورد اليوم 🎉'
+                    : 'Well done! Today\'s wird completed 🎉',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  fontFamily: 'IBM Plex Sans Arabic',
                 ),
               ),
-            ],
-          ),
-          backgroundColor: EmeraldColors.emerald600,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          margin: const EdgeInsets.all(16),
-          duration: const Duration(seconds: 3),
-          dismissDirection: DismissDirection.horizontal,
+            ),
+          ],
         ),
+        backgroundColor: EmeraldColors.emerald600,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        margin: const EdgeInsets.all(16),
+        duration: const Duration(seconds: 3),
+        dismissDirection: DismissDirection.horizontal,
       );
     }
   }
@@ -205,7 +212,7 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
   void _shareCurrentPage() async {
     if (_isSharing) return;
     setState(() => _isSharing = true);
-    
+
     try {
       // Capture screenshot
       final image = await _screenshotController.capture();
@@ -222,7 +229,8 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
       // Share the image
       await Share.shareXFiles(
         [XFile(file.path)],
-        text: 'Page $_currentPage from the Holy Quran\n\n${'shared_from_furqan'.tr()}',
+        text:
+            'Page $_currentPage from the Holy Quran\n\n${'shared_from_furqan'.tr()}',
         subject: 'khatmah_share_subject'.tr(
           namedArgs: {'page': _currentPage.toString()},
         ),
@@ -288,7 +296,10 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
             )
           else
             IconButton(
-              icon: const Icon(Icons.share_rounded, color: EmeraldColors.emerald600),
+              icon: const Icon(
+                Icons.share_rounded,
+                color: EmeraldColors.emerald600,
+              ),
               onPressed: _shareCurrentPage,
               tooltip: 'Share',
             ),
@@ -359,7 +370,6 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
             ],
           ),
         ),
-
       ],
     );
   }

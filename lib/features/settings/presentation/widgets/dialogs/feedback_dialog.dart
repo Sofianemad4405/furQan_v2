@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/features/settings/presentation/widgets/dialogs/dialog_helpers.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:furqan/core/ui/snackbar_helper.dart';
 
 void showFeedbackDialog(BuildContext context, bool isDark) {
   String selectedType = 'Bug Report';
@@ -90,15 +91,12 @@ void showFeedbackDialog(BuildContext context, bool isDark) {
                   // Validate message
                   if (messageController.text.trim().isEmpty) {
                     if (ctx.mounted) {
-                      ScaffoldMessenger.of(ctx).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            context.locale.languageCode == 'ar'
-                                ? 'الرجاء كتابة رسالة'
-                                : 'Please write a message',
-                          ),
-                          backgroundColor: Colors.red,
-                        ),
+                      SnackBarHelper.showSnackBarOnce(
+                        ctx,
+                        context.locale.languageCode == 'ar'
+                            ? 'الرجاء كتابة رسالة'
+                            : 'Please write a message',
+                        backgroundColor: Colors.red,
                       );
                     }
                     return;
@@ -120,7 +118,7 @@ void showFeedbackDialog(BuildContext context, bool isDark) {
                       emailUri,
                       mode: LaunchMode.externalApplication,
                     );
-                    
+
                     if (launched) {
                       if (ctx.mounted) Navigator.pop(ctx);
                     } else {
@@ -129,7 +127,7 @@ void showFeedbackDialog(BuildContext context, bool isDark) {
                         emailUri,
                         mode: LaunchMode.platformDefault,
                       );
-                      
+
                       if (launchedDefault) {
                         if (ctx.mounted) Navigator.pop(ctx);
                       } else {
@@ -139,16 +137,13 @@ void showFeedbackDialog(BuildContext context, bool isDark) {
                   } catch (e) {
                     // Error launching email
                     if (ctx.mounted) {
-                      ScaffoldMessenger.of(ctx).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            context.locale.languageCode == 'ar'
-                                ? 'لا يمكن فتح تطبيق البريد الإلكتروني. الرجاء التأكد من تثبيت تطبيق بريد إلكتروني.'
-                                : 'Cannot open email app. Please ensure you have an email app installed.',
-                          ),
-                          backgroundColor: Colors.red,
-                          duration: const Duration(seconds: 4),
-                        ),
+                      SnackBarHelper.showSnackBarOnce(
+                        ctx,
+                        context.locale.languageCode == 'ar'
+                            ? 'لا يمكن فتح تطبيق البريد الإلكتروني. الرجاء التأكد من تثبيت تطبيق بريد إلكتروني.'
+                            : 'Cannot open email app. Please ensure you have an email app installed.',
+                        backgroundColor: Colors.red,
+                        duration: const Duration(seconds: 4),
                       );
                       Navigator.pop(ctx);
                     }

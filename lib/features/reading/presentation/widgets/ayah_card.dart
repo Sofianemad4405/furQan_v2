@@ -1,6 +1,7 @@
 import 'dart:developer';
 import 'dart:ui';
 import 'package:furqan/features/reading/presentation/widgets/unified_tafsir_dialog.dart';
+import 'package:furqan/core/ui/snackbar_helper.dart';
 
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
@@ -191,11 +192,10 @@ class _AyahCardState extends State<AyahCard> {
                               );
                             } catch (e) {
                               if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('Error sharing: $e'),
-                                    backgroundColor: Colors.red,
-                                  ),
+                                SnackBarHelper.showSnackBarOnce(
+                                  context,
+                                  'Error sharing: $e',
+                                  backgroundColor: Colors.red,
                                 );
                               }
                             }
@@ -229,11 +229,10 @@ class _AyahCardState extends State<AyahCard> {
                               );
                             } catch (e) {
                               if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('Error sharing link: $e'),
-                                    backgroundColor: Colors.red,
-                                  ),
+                                SnackBarHelper.showSnackBarOnce(
+                                  context,
+                                  'Error sharing link: $e',
+                                  backgroundColor: Colors.red,
                                 );
                               }
                             }

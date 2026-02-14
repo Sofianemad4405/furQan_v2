@@ -31,6 +31,7 @@ import 'package:furqan/features/reading/domain/entities/verse.dart';
 import 'package:furqan/features/reading/presentation/widgets/shareable_verse_card.dart';
 import 'package:furqan/features/reading/presentation/widgets/similarity_match_sheet.dart';
 import 'package:furqan/features/reading/presentation/widgets/unified_tafsir_dialog.dart';
+import 'package:furqan/core/ui/snackbar_helper.dart';
 
 /// QCF Mushaf viewer screen for reading the Quran using QCF fonts.
 /// Shows all 604 pages with RTL page flipping.
@@ -448,14 +449,14 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen> {
                       onTap: () {
                         Clipboard.setData(ClipboardData(text: arabicText));
                         Navigator.pop(sheetContext);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'mushaf_copied_clipboard'.tr(),
-                              style: const TextStyle(color: Colors.white),
-                            ),
-                            behavior: SnackBarBehavior.floating,
+                        SnackBarHelper.showSnackBarOnce(
+                          context,
+                          'mushaf_copied_clipboard'.tr(),
+                          content: Text(
+                            'mushaf_copied_clipboard'.tr(),
+                            style: const TextStyle(color: Colors.white),
                           ),
+                          behavior: SnackBarBehavior.floating,
                         );
                       },
                     ),
@@ -1154,14 +1155,11 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen> {
 
       if (audioInfo == null || audioInfo.audioUrl.isEmpty) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                context.locale.languageCode == 'ar'
-                    ? 'لم يتم العثور على الصوت'
-                    : 'Audio not found',
-              ),
-            ),
+          SnackBarHelper.showSnackBarOnce(
+            context,
+            context.locale.languageCode == 'ar'
+                ? 'لم يتم العثور على الصوت'
+                : 'Audio not found',
           );
         }
         return;
@@ -1203,14 +1201,11 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen> {
         _audioHighlightAyah = null;
       });
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              context.locale.languageCode == 'ar'
-                  ? 'حدث خطأ أثناء تشغيل الصوت'
-                  : 'Error playing audio',
-            ),
-          ),
+        SnackBarHelper.showSnackBarOnce(
+          context,
+          context.locale.languageCode == 'ar'
+              ? 'حدث خطأ أثناء تشغيل الصوت'
+              : 'Error playing audio',
         );
       }
     }
@@ -1242,38 +1237,16 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen> {
                 fontFamily: "IBM Plex Sans Arabic",
               ),
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  'khatmah_page_label'.tr(
-                    namedArgs: {
-                      'current': localizeNumber(_currentPage, context),
-                    },
-                  ),
-                  style: TextStyle(
-                    color: const Color(0xFF0F172A).withValues(alpha: 0.6),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w400,
-                    fontFamily: "IBM Plex Sans Arabic",
-                  ),
-                ),
-                const HGap(5),
-                // Juz name below page number
-                if (_getCurrentJuzInfo().isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(
-                      _getCurrentJuzInfo(),
-                      style: TextStyle(
-                        color: const Color(0xFF059669).withValues(alpha: 0.8),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                        fontFamily: "IBM Plex Sans Arabic",
-                      ),
-                    ),
-                  ),
-              ],
+            Text(
+              'khatmah_page_label'.tr(
+                namedArgs: {'current': localizeNumber(_currentPage, context)},
+              ),
+              style: TextStyle(
+                color: const Color(0xFF0F172A).withValues(alpha: 0.6),
+                fontSize: 12,
+                fontWeight: FontWeight.w400,
+                fontFamily: "IBM Plex Sans Arabic",
+              ),
             ),
           ],
         ),

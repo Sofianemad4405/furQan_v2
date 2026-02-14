@@ -28,6 +28,7 @@ import 'package:furqan/features/settings/presentation/widgets/islamic_ayah_card.
 import 'package:furqan/features/reading/presentation/screens/mode_selection.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
+import 'package:furqan/core/ui/snackbar_helper.dart';
 
 import 'package:furqan/features/settings/presentation/widgets/mini_stat.dart';
 import 'package:furqan/features/settings/presentation/widgets/tab_button.dart';
@@ -166,19 +167,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (!success) {
         // Fallback: tell the user to add manually if not supported
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                'widget_pin_not_supported'.tr(),
-                style: const TextStyle(color: Colors.white),
-              ),
-              backgroundColor: isDark
-                  ? const Color(0xFF1E293B)
-                  : Colors.black87,
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
+          SnackBarHelper.showSnackBarOnce(
+            context,
+            'widget_pin_not_supported'.tr(),
+            content: Text(
+              'widget_pin_not_supported'.tr(),
+              style: const TextStyle(color: Colors.white),
+            ),
+            backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.black87,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
             ),
           );
         }
@@ -186,17 +185,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } catch (e) {
       log('❌ Pin widget failed: $e');
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'widget_pin_error'.tr(),
-              style: const TextStyle(color: Colors.white),
-            ),
-            backgroundColor: Colors.red.shade700,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
+        SnackBarHelper.showSnackBarOnce(
+          context,
+          'widget_pin_error'.tr(),
+          content: Text(
+            'widget_pin_error'.tr(),
+            style: const TextStyle(color: Colors.white),
+          ),
+          backgroundColor: Colors.red.shade700,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
           ),
         );
       }
@@ -219,19 +218,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
       } else {
         // Fallback: tell the user to add manually
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                'widget_pin_not_supported'.tr(),
-                style: const TextStyle(color: Colors.white),
-              ),
-              backgroundColor: isDark
-                  ? const Color(0xFF1E293B)
-                  : Colors.black87,
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
+          SnackBarHelper.showSnackBarOnce(
+            context,
+            'widget_pin_not_supported'.tr(),
+            content: Text(
+              'widget_pin_not_supported'.tr(),
+              style: const TextStyle(color: Colors.white),
+            ),
+            backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.black87,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
             ),
           );
         }
@@ -239,17 +236,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } catch (e) {
       log('❌ Pin azkar widget failed: $e');
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'widget_pin_error'.tr(),
-              style: const TextStyle(color: Colors.white),
-            ),
-            backgroundColor: Colors.red.shade700,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
+        SnackBarHelper.showSnackBarOnce(
+          context,
+          'widget_pin_error'.tr(),
+          content: Text(
+            'widget_pin_error'.tr(),
+            style: const TextStyle(color: Colors.white),
+          ),
+          backgroundColor: Colors.red.shade700,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
           ),
         );
       }
@@ -439,20 +436,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
               s.moshafId == surah.moshafId,
         );
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            context.locale.languageCode == 'ar'
-                ? 'تم حذف السورة المحملة'
-                : 'Downloaded surah deleted',
-            style: const TextStyle(color: Colors.white),
-          ),
-          backgroundColor: const Color(0xFF10B981),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      SnackBarHelper.showSnackBarOnce(
+        context,
+        context.locale.languageCode == 'ar'
+            ? 'تم حذف السورة المحملة'
+            : 'Downloaded surah deleted',
+        content: Text(
+          context.locale.languageCode == 'ar'
+              ? 'تم حذف السورة المحملة'
+              : 'Downloaded surah deleted',
+          style: const TextStyle(color: Colors.white),
         ),
+        backgroundColor: const Color(0xFF10B981),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       );
     }
   }
@@ -488,15 +486,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
       }
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'settings_ayah_unbookmarked'.tr(),
-              style: const TextStyle(color: Colors.white),
-            ),
-            behavior: SnackBarBehavior.floating,
-            backgroundColor: const Color(0xFF6366F1),
+        SnackBarHelper.showSnackBarOnce(
+          context,
+          'settings_ayah_unbookmarked'.tr(),
+          content: Text(
+            'settings_ayah_unbookmarked'.tr(),
+            style: const TextStyle(color: Colors.white),
           ),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: const Color(0xFF6366F1),
         );
       }
     } catch (e) {
@@ -522,12 +520,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       });
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('settings_ayah_removed_download'.tr()),
-            behavior: SnackBarBehavior.floating,
-            backgroundColor: const Color(0xFF10B981),
-          ),
+        SnackBarHelper.showSnackBarOnce(
+          context,
+          'settings_ayah_removed_download'.tr(),
+          content: Text('settings_ayah_removed_download'.tr()),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: const Color(0xFF10B981),
         );
       }
     } catch (e) {
@@ -605,15 +603,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
       });
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'settings_all_downloads_removed'.tr(),
-              style: const TextStyle(color: Colors.white),
-            ),
-            behavior: SnackBarBehavior.floating,
-            backgroundColor: const Color(0xFF10B981),
+        SnackBarHelper.showSnackBarOnce(
+          context,
+          'settings_all_downloads_removed'.tr(),
+          content: Text(
+            'settings_all_downloads_removed'.tr(),
+            style: const TextStyle(color: Colors.white),
           ),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: const Color(0xFF10B981),
         );
       }
     } catch (e) {
@@ -682,17 +680,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
       });
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              isArabic
-                  ? 'تم حذف جميع السور المحملة'
-                  : 'All downloaded surahs removed',
-              style: const TextStyle(color: Colors.white),
-            ),
-            behavior: SnackBarBehavior.floating,
-            backgroundColor: const Color(0xFF10B981),
+        SnackBarHelper.showSnackBarOnce(
+          context,
+          isArabic
+              ? 'تم حذف جميع السور المحملة'
+              : 'All downloaded surahs removed',
+          content: Text(
+            isArabic
+                ? 'تم حذف جميع السور المحملة'
+                : 'All downloaded surahs removed',
+            style: const TextStyle(color: Colors.white),
           ),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: const Color(0xFF10B981),
         );
       }
     } catch (e) {
@@ -770,12 +770,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       });
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('settings_all_bookmarks_removed'.tr()),
-            behavior: SnackBarBehavior.floating,
-            backgroundColor: const Color(0xFF6366F1),
-          ),
+        SnackBarHelper.showSnackBarOnce(
+          context,
+          'settings_all_bookmarks_removed'.tr(),
+          content: Text('settings_all_bookmarks_removed'.tr()),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: const Color(0xFF6366F1),
         );
       }
     } catch (e) {
@@ -1330,13 +1330,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         responsive,
                         subTextColor,
                       ),
-                      // _buildAdhanVoiceSection(
-                      //   isDark,
-                      //   textColor,
-                      //   subTextColor,
-                      //   cardColor,
-                      //   borderColor,
-                      // ),
+                      SizedBox(height: responsive.sp(24)),
+                      _buildAdhanVoiceSection(
+                        isDark,
+                        textColor,
+                        subTextColor,
+                        cardColor,
+                        borderColor,
+                      ),
                     ],
                   );
                 }

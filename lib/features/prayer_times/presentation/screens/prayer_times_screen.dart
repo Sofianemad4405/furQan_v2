@@ -285,7 +285,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
           'prayer_fajr'.tr(),
           response.timings.fajr,
           'prayer_dawn_prayer'.tr(),
-          FlutterIslamicIcons.solidCrescentMoon,
+          FlutterIslamicIcons.crescentMoon,
         ),
         PrayerListItem(
           'prayer_sunrise',
@@ -306,7 +306,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
           DateTime.now().weekday == DateTime.friday
               ? 'prayer_friday_prayer'.tr()
               : 'prayer_midday_prayer'.tr(),
-          FlutterIslamicIcons.solidMosque,
+          FlutterIslamicIcons.mosque,
         ),
         PrayerListItem(
           'prayer_asr',
@@ -327,7 +327,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
           'prayer_isha'.tr(),
           response.timings.isha,
           'prayer_night_prayer'.tr(),
-          FlutterIslamicIcons.solidCrescentMoon,
+          FlutterIslamicIcons.crescentMoon,
         ),
         PrayerListItem(
           'prayer_last_third',
@@ -417,8 +417,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
 
         String remaining = '';
         if (hours > 0) remaining += '$hoursStr${'prayer_hours'.tr()} ';
-        if (minutes > 0 || hours > 0)
+        if (minutes > 0 || hours > 0) {
           remaining += '$minutesStr${'prayer_minutes'.tr()} ';
+        }
         remaining += '$secondsStr${'prayer_seconds'.tr()}';
 
         nextPrayerInfo = NextPrayerInfo(
@@ -459,8 +460,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
 
       String remaining = '';
       if (hours > 0) remaining += '$hoursStr${'prayer_hours'.tr()} ';
-      if (minutes > 0 || hours > 0)
+      if (minutes > 0 || hours > 0) {
         remaining += '$minutesStr${'prayer_minutes'.tr()} ';
+      }
       remaining += '$secondsStr${'prayer_seconds'.tr()}';
 
       nextPrayerInfo = NextPrayerInfo(
@@ -607,7 +609,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       child: ElevatedButton.icon(
                         onPressed: _requestLocationPermission,
                         icon: Icon(
-                          FlutterIslamicIcons.solidMosque,
+                          FlutterIslamicIcons.mosque,
                           size: responsive.iconSize(20),
                         ),
                         label: Text(
@@ -675,7 +677,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
-                      FlutterIslamicIcons.solidMosque,
+                      FlutterIslamicIcons.mosque,
                       size: responsive.iconSize(64),
                       color: Colors.redAccent,
                     ),
@@ -707,7 +709,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       _loadPrayerTimes();
                     },
                     icon: Icon(
-                      FlutterIslamicIcons.solidQuran,
+                      FlutterIslamicIcons.quran,
                       size: responsive.iconSize(20),
                     ),
                     label: Text(
@@ -967,6 +969,15 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               color: isDark ? const Color(0xFF6EE7B7) : const Color(0xFF047857),
             ),
           ),
+          IconButton(
+            onPressed: _setCurrentLocationAsDefault,
+            icon: Icon(
+              Icons.push_pin,
+              size: isLandscape ? 22 : responsive.iconSize(24),
+              color: isDark ? const Color(0xFF6EE7B7) : const Color(0xFF047857),
+            ),
+            tooltip: 'Set as default location',
+          ),
         ],
       ),
     );
@@ -1018,6 +1029,76 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         },
       ),
     );
+  }
+
+  Future<void> _setCurrentLocationAsDefault() async {
+    if (userPosition == null) return;
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      
+      // Save current location as default
+      await prefs.setDouble('default_latitude', userPosition!.latitude);
+      await prefs.setDouble('default_longitude', userPosition!.longitude);
+      
+      // Save address if available
+      if (_userAddress != null && _userAddress!.isNotEmpty) {
+        if (_userAddress!.isNotEmpty) {
+          await prefs.setString('default_city', _userAddress![0] ?? '');
+        }
+        if (_userAddress!.length > 1) {
+          await prefs.setString('default_country', _userAddress![1] ?? '');
+        }
+      }
+      
+      // Schedule prayer notifications for this location
+      if (_prayerTimes != null) {
+        final isArabic = context.locale.languageCode == 'ar';
+        final notificationService = NotificationService();
+        await notificationService.schedulePrayerNotifications(
+          fajr: _prayerTimes!.timings.fajr,
+          dhuhr: _prayerTimes!.timings.dhuhr,
+          asr: _prayerTimes!.timings.asr,
+          maghrib: _prayerTimes!.timings.maghrib,
+          isha: _prayerTimes!.timings.isha,
+          isArabic: isArabic,
+        );
+      }
+      
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'common_location_saved'.tr(),
+              style: const TextStyle(color: Colors.white),
+            ),
+            backgroundColor: const Color(0xFF10B981),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      }
+    } catch (e) {
+      log('Error saving default location: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'common_error'.tr(),
+              style: const TextStyle(color: Colors.white),
+            ),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        );
+      }
+    }
   }
 
   Widget _buildLocationCard(
@@ -1080,7 +1161,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       ),
                     ),
                     child: Icon(
-                      FlutterIslamicIcons.solidMosque,
+                      FlutterIslamicIcons.mosque,
                       color: Colors.white,
                       // Smaller icon in landscape
                       size: isLandscape ? 18 : responsive.iconSize(24),
@@ -1168,7 +1249,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
-                      FlutterIslamicIcons.solidMosque,
+                      FlutterIslamicIcons.mosque,
                       color: const Color(0xFF10B981),
                       size: isLandscape ? 16 : responsive.iconSize(20),
                     ),
@@ -1302,7 +1383,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                     _loadPrayerTimes();
                   },
                   icon: Icon(
-                    FlutterIslamicIcons.solidQuran,
+                    FlutterIslamicIcons.quran,
                     size: responsive.iconSize(20),
                   ),
                   label: Text(
@@ -1341,7 +1422,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
             child: Row(
               children: [
                 Icon(
-                  FlutterIslamicIcons.solidMosque,
+                  FlutterIslamicIcons.mosque,
                   size: responsive.iconSize(20),
                   color: const Color(0xFFF59E0B),
                 ),
@@ -1404,7 +1485,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                 borderRadius: BorderRadius.circular(responsive.radius(12)),
               ),
               child: Icon(
-                FlutterIslamicIcons.solidQibla,
+                FlutterIslamicIcons.qibla,
                 color: Colors.white,
                 size: isLandscape ? 22 : responsive.iconSize(26),
               ),
@@ -1436,7 +1517,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               ),
             ),
             Icon(
-              FlutterIslamicIcons.solidCrescentMoon,
+              FlutterIslamicIcons.crescentMoon,
               color: Colors.white.withValues(alpha: 0.8),
               size: isLandscape ? 16 : responsive.iconSize(18),
             ),
@@ -1535,7 +1616,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                 top: 20,
                 left: 20,
                 child: Icon(
-                  FlutterIslamicIcons.solidCrescentMoon,
+                  FlutterIslamicIcons.crescentMoon,
                   color: const Color(0xFFD4AF37).withValues(alpha: 0.6),
                   size: isLandscape ? 12 : responsive.iconSize(16),
                 ),
@@ -1728,7 +1809,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                           child: Row(
                             children: [
                               Icon(
-                                FlutterIslamicIcons.solidQuran,
+                                FlutterIslamicIcons.quran,
                                 color: const Color(
                                   0xFFD4AF37,
                                 ).withValues(alpha: 0.8),
@@ -2000,7 +2081,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       ),
                     ),
                     child: Icon(
-                      FlutterIslamicIcons.solidMosque,
+                      FlutterIslamicIcons.mosque,
                       color: Colors.white,
                       size: isLandscape ? 8 : responsive.iconSize(10),
                     ),
@@ -2153,7 +2234,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       SizedBox(width: responsive.sp(4)),
                     ] else if (isPassed) ...[
                       Icon(
-                        FlutterIslamicIcons.solidMosque,
+                        FlutterIslamicIcons.mosque,
                         color: isDark
                             ? Colors.grey.shade500
                             : Colors.grey.shade600,
@@ -2330,7 +2411,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       Row(
                         children: [
                           Icon(
-                            FlutterIslamicIcons.solidQuran,
+                            FlutterIslamicIcons.quran,
                             color: goldAccent,
                             size: isDialogLandscape ? 16 : 20,
                           ),
@@ -2470,7 +2551,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
-                  FlutterIslamicIcons.solidMosque,
+                  FlutterIslamicIcons.mosque,
                   size: isLandscape ? 20 : responsive.iconSize(28),
                   color: isDark
                       ? goldAccent
@@ -2575,7 +2656,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   //                   shape: BoxShape.circle,
   //                 ),
   //                 child: Icon(
-  //                   FlutterIslamicIcons.solidMosque,
+  //                   FlutterIslamicIcons.mosque,
   //                   color: const Color(0xFF10B981),
   //                   size: isLandscape ? 20 : responsive.iconSize(24),
   //                 ),
@@ -2610,7 +2691,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   //               ),
   //             ),
   //             Icon(
-  //               FlutterIslamicIcons.solidCrescentMoon,
+  //               FlutterIslamicIcons.crescentMoon,
   //               color: isDark ? Colors.white30 : Colors.black26,
   //               size: isLandscape ? 14 : responsive.iconSize(16),
   //             ),
@@ -2732,15 +2813,25 @@ class _SearchLocationDialogState extends State<_SearchLocationDialog> {
     final bgColor = widget.isDark ? const Color(0xFF1E293B) : Colors.white;
     final textColor = widget.isDark ? Colors.white : Colors.black87;
     final hintColor = widget.isDark ? Colors.white38 : Colors.black38;
+    final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
 
     return Dialog(
       backgroundColor: bgColor,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(isLandscape ? 12 : 4)),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: isLandscape 
+              ? MediaQuery.of(context).size.height * 0.8
+              : MediaQuery.of(context).size.height * 0.6,
+          maxWidth: isLandscape 
+              ? MediaQuery.of(context).size.width * 0.5
+              : double.infinity,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
             Text(
               'prayer_search_location_title'.tr(),
               style: TextStyle(
@@ -2793,7 +2884,7 @@ class _SearchLocationDialogState extends State<_SearchLocationDialog> {
             if (_results.isNotEmpty)
               Flexible(
                 child: SizedBox(
-                  height: 200, // Limit height
+                  height: MediaQuery.of(context).orientation == Orientation.landscape ? 150 : 200,
                   child: ListView.separated(
                     shrinkWrap: true,
                     itemCount: _results.length,
@@ -2820,7 +2911,8 @@ class _SearchLocationDialogState extends State<_SearchLocationDialog> {
                   ),
                 ),
               ),
-          ],
+            ],
+          ),
         ),
       ),
     );
