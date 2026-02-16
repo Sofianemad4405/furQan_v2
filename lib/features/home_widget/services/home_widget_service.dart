@@ -11,9 +11,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Service that manages rendering the Glassy Prayer Times Flutter widget
 /// to an image and pushing it to the native home screen widget.
 class HomeWidgetService {
+  /// Background task entry point for periodic widget updates
+  @pragma('vm:entry-point')
+  static Future<void> backgroundCallback(Uri? uri) async {
+    log('🔔 PrayerWidget Background Task: ${uri?.toString() ?? "update"}');
+    try {
+      await updateHomeScreenWidget();
+    } catch (e, stackTrace) {
+      log('❌ Prayer widget background callback error: $e\n$stackTrace');
+    }
+  }
+
   static const _androidWidgetName = 'PrayerTimesWidgetProvider';
   static const _iOSWidgetName = 'PrayerTimesWidget';
   static const _imageKey = 'prayer_widget_image';
+  static const _countdownKey = 'next_prayer_countdown';
   static const _channel = MethodChannel('com.sofian.furqaaan/widget');
 
   /// One-time setup – call from [main].
@@ -207,23 +219,15 @@ class HomeWidgetService {
     }
 
     final targetMillis = targetDate.millisecondsSinceEpoch;
+    final countdownText = _formatCountdown(
+      targetDate.difference(now),
+      isArabic,
+    );
 
     // Save data for Native Widget (if supported)
     await HomeWidget.saveWidgetData('next_prayer_timestamp', targetMillis);
     await HomeWidget.saveWidgetData('is_arabic', isArabic);
-
-    // Calculate countdown from the same `now` snapshot
-    final durationUntilNextPrayer = targetDate.difference(now);
-    final totalSeconds = durationUntilNextPrayer.inSeconds < 0
-        ? 0
-        : durationUntilNextPrayer.inSeconds;
-    final hours = totalSeconds ~/ 3600;
-    final mins = (totalSeconds % 3600) ~/ 60;
-    final secs = totalSeconds % 60;
-
-    final countdown = isArabic
-        ? '${_toArabicDigits(hours.toString())}س ${_toArabicDigits(mins.toString())}د ${_toArabicDigits(secs.toString())}ث'
-        : '${hours}h ${mins}m ${secs}s';
+    await HomeWidget.saveWidgetData(_countdownKey, countdownText);
 
     // Build prayer data list – highlight the next prayer
     final prayers = rawPrayers.map((p) {
@@ -240,7 +244,7 @@ class HomeWidgetService {
       nextPrayerName: nextNameLocalized,
       nextPrayerTime: nextTimeFormatted,
       nextPrayerLabel: nextPrayerLabel,
-      countdown: countdown,
+      targetDate: targetDate,
       prayers: prayers,
       isArabic: isArabic,
     );
@@ -286,6 +290,18 @@ class HomeWidgetService {
       default:
         return key;
     }
+  }
+
+  static String _formatCountdown(Duration remaining, bool isArabic) {
+    final safeRemaining = remaining.isNegative ? Duration.zero : remaining;
+    final totalSeconds = safeRemaining.inSeconds;
+    final hours = totalSeconds ~/ 3600;
+    final minutes = (totalSeconds % 3600) ~/ 60;
+    final seconds = totalSeconds % 60;
+
+    final formatted =
+        '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
+    return isArabic ? _toArabicDigits(formatted) : formatted;
   }
 
   static String _toArabicDigits(String input) {

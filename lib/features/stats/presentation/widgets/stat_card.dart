@@ -47,15 +47,15 @@ class StatCard extends StatelessWidget {
           child: Stack(
             children: [
               // Big opacity icon as spiritual background
-              Positioned(
-                right: -15,
-                top: -15,
-                child: Opacity(
-                  opacity: 0.12,
-                  child: Icon(icon, size: 100, color: Colors.white),
-                ),
-              ),
-
+//              Positioned(
+//                right: -15,
+//                top: -15,
+//                child: Opacity(
+//                  opacity: 0.12,
+//                  child: Icon(icon, size: 100, color: Colors.white),
+//                ),
+//              ),
+//
               // Decorative corner element
               Positioned(
                 left: 0,

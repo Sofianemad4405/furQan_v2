@@ -48,7 +48,7 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
     final horizontalInset = isLandscape
         ? (screenSize.width * 0.05).clamp(20.0, 80.0)
         : 20.0;
-    final verticalInset = isLandscape ? 20.0 : 40.0;
+    final verticalInset = isLandscape ? 8.0 : 40.0;
 
     return Dialog(
       backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
@@ -60,8 +60,7 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
       child: Container(
         constraints: BoxConstraints(
           maxHeight: isLandscape
-              ? screenSize.height *
-                    0.85 // More height in landscape
+              ? screenSize.height * 0.92
               : screenSize.height * 0.6,
           maxWidth: isLandscape ? 1000 : 500, // Wider width in landscape
         ),
@@ -79,11 +78,16 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
           children: [
             // Header with close button
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 20, 16, 16),
+              padding: EdgeInsets.fromLTRB(
+                isLandscape ? 14 : 24,
+                isLandscape ? 10 : 20,
+                isLandscape ? 10 : 16,
+                isLandscape ? 6 : 16,
+              ),
               child: Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(12),
+                    padding: EdgeInsets.all(isLandscape ? 7 : 12),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         colors: [Color(0xFF059669), Color(0xFF10B981)],
@@ -98,21 +102,23 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
                         ),
                       ],
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.menu_book_rounded,
                       color: Colors.white,
-                      size: 24,
+                      size: isLandscape ? 18 : 24,
                     ),
                   ),
-                  const SizedBox(width: 16),
+                  SizedBox(width: isLandscape ? 8 : 16),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           "reading_select_surah".tr(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 22,
+                            fontSize: isLandscape ? 16 : 22,
                             fontWeight: FontWeight.bold,
                             color: isDark
                                 ? Colors.white
@@ -123,8 +129,10 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
                           "reading_surahs_available".tr(
                             args: [widget.surahs.length.toString()],
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: isLandscape ? 10 : 13,
                             color: isDark
                                 ? Colors.grey.shade400
                                 : Colors.grey.shade600,
@@ -156,7 +164,7 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
 
             // Search Bar
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+              padding: EdgeInsets.symmetric(horizontal: isLandscape ? 14 : 24),
               child: Container(
                 decoration: BoxDecoration(
                   color: isDark
@@ -176,6 +184,8 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
                     color: isDark ? Colors.white : const Color(0xFF0F172A),
                   ),
                   decoration: InputDecoration(
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
                     hintText: 'reading_search_surah_hint'.tr(),
                     hintStyle: TextStyle(
                       color: isDark
@@ -206,14 +216,14 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 20,
-                      vertical: 16,
+                      vertical: 10,
                     ),
                   ),
                 ),
               ),
             ),
 
-            const SizedBox(height: 16),
+            SizedBox(height: isLandscape ? 4 : 16),
 
             // Divider
             Divider(

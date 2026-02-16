@@ -203,6 +203,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   /// Renders the azkar widget image and pins it to the home screen.
+  // ignore: unused_element
   Future<void> _pinAzkarWidget(BuildContext context, bool isDark) async {
     try {
       // First render the latest widget image
@@ -1261,6 +1262,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         children: [
                           Expanded(flex: 1, child: profileCard),
                           SizedBox(width: responsive.sp(16)),
+                         
                           Expanded(
                             flex: 1,
                             child: _buildPreferencesSection(
@@ -1275,20 +1277,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ],
                       ),
                       SizedBox(height: responsive.sp(24)),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: _buildAdhanVoiceSection(
+                              isDark,
+                              textColor,
+                              subTextColor,
+                              cardColor,
+                              borderColor,
+                            ),
+                          ),
+                          SizedBox(width: responsive.sp(16)),
+                          Expanded(
+                            child: _buildWidgetSection(
+                              isDark,
+                              textColor,
+                              subTextColor,
+                              cardColor,
+                              borderColor,
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: responsive.sp(24)),
                       _buildNotificationsSection(
                         isDark,
                         cardColor,
                         borderColor,
                         responsive,
                         subTextColor,
-                      ),
-                      SizedBox(height: responsive.sp(24)),
-                      _buildWidgetSection(
-                        isDark,
-                        textColor,
-                        subTextColor,
-                        cardColor,
-                        borderColor,
                       ),
                       SizedBox(height: responsive.sp(24)),
                     ],
@@ -1306,6 +1325,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         borderColor,
                       ),
                       SizedBox(height: responsive.sp(32)),
+                      _buildWidgetSection(
+                        isDark,
+                        textColor,
+                        subTextColor,
+                        cardColor,
+                        borderColor,
+                      ),
+                      SizedBox(height: responsive.sp(24)),
                       _buildPreferencesSection(
                         isDark,
                         cardColor,
@@ -1313,14 +1340,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         responsive,
                         subTextColor,
                         isArabic,
-                      ),
-                      SizedBox(height: responsive.sp(24)),
-                      _buildWidgetSection(
-                        isDark,
-                        textColor,
-                        subTextColor,
-                        cardColor,
-                        borderColor,
                       ),
                       SizedBox(height: responsive.sp(24)),
                       _buildNotificationsSection(
@@ -1331,13 +1350,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         subTextColor,
                       ),
                       SizedBox(height: responsive.sp(24)),
-                      _buildAdhanVoiceSection(
-                        isDark,
-                        textColor,
-                        subTextColor,
-                        cardColor,
-                        borderColor,
-                      ),
+                      // _buildAdhanVoiceSection(
+                      //   isDark,
+                      //   textColor,
+                      //   subTextColor,
+                      //   cardColor,
+                      //   borderColor,
+                      // ),
                     ],
                   );
                 }
@@ -1607,6 +1626,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Color borderColor,
   ) {
     final responsive = Responsive(context);
+    final isCompact = responsive.isLandscape;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1615,36 +1635,45 @@ class _SettingsScreenState extends State<SettingsScreen> {
           color: subTextColor,
         ),
         Container(
+          constraints: BoxConstraints(minHeight: isCompact ? 84 : 96),
           decoration: BoxDecoration(
             color: cardColor,
             borderRadius: BorderRadius.circular(responsive.radius(20)),
             border: Border.all(color: borderColor),
           ),
           child: ListTile(
+            dense: isCompact,
+            minLeadingWidth: isCompact ? 28 : 36,
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: isCompact ? 12 : 16,
+              vertical: isCompact ? 4 : 8,
+            ),
             leading: Icon(
               Icons.volume_up,
               color: const Color(0xFF059669),
-              size: responsive.iconSize(24),
+              size: isCompact ? 20 : responsive.iconSize(24),
             ),
             title: Text(
               'settings_adhan_voice_title'.tr(),
               style: TextStyle(
                 color: textColor,
-                fontSize: responsive.fontSize(16),
+                fontSize: isCompact ? 14 : responsive.fontSize(16),
                 fontWeight: FontWeight.w500,
               ),
             ),
             subtitle: Text(
               'settings_adhan_voice_subtitle'.tr(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: subTextColor,
-                fontSize: responsive.fontSize(12),
+                fontSize: isCompact ? 11 : responsive.fontSize(12),
               ),
             ),
             trailing: Icon(
               Icons.chevron_right,
               color: subTextColor,
-              size: responsive.iconSize(24),
+              size: isCompact ? 20 : responsive.iconSize(24),
             ),
             onTap: () {
               Navigator.of(context, rootNavigator: true).push(
@@ -2059,76 +2088,76 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ],
 
           // Downloaded Verses Section
-          if (_downloadedVerses.isNotEmpty) ...[
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.only(bottom: responsive.sp(12)),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.format_quote_rounded,
-                          color: const Color(0xFF10B981),
-                          size: responsive.iconSize(20),
-                        ),
-                        SizedBox(width: responsive.sp(8)),
-                        Text(
-                          isArabic ? 'الآيات المحملة' : 'Downloaded Verses',
-                          style: TextStyle(
-                            fontSize: responsive.fontSize(16),
-                            fontWeight: FontWeight.bold,
-                            fontFamily: isArabic
-                                ? 'IBM Plex Sans Arabic'
-                                : null,
-                            color: textColor,
-                          ),
-                        ),
-                        SizedBox(width: responsive.sp(8)),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(
-                              0xFF10B981,
-                            ).withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            '${_downloadedVerses.length}',
-                            style: TextStyle(
-                              fontSize: responsive.fontSize(12),
-                              fontWeight: FontWeight.bold,
-                              color: const Color(0xFF10B981),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    TextButton.icon(
-                      onPressed: _removeAllDownloadedVerses,
-                      icon: Icon(
-                        Icons.delete_sweep_rounded,
-                        size: responsive.iconSize(16),
-                        color: Colors.red[400],
-                      ),
-                      label: Text(
-                        isArabic ? 'حذف الكل' : 'Remove All',
-                        style: TextStyle(
-                          color: Colors.red[400],
-                          fontSize: responsive.fontSize(12),
-                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
+          // if (_downloadedVerses.isNotEmpty) ...[
+          //   SliverToBoxAdapter(
+          //     child: Padding(
+          //       padding: EdgeInsets.only(bottom: responsive.sp(12)),
+          //       child: Row(
+          //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          //         children: [
+          //           Row(
+          //             children: [
+          //               Icon(
+          //                 Icons.format_quote_rounded,
+          //                 color: const Color(0xFF10B981),
+          //                 size: responsive.iconSize(20),
+          //               ),
+          //               SizedBox(width: responsive.sp(8)),
+          //               Text(
+          //                 isArabic ? 'الآيات المحملة' : 'Downloaded Verses',
+          //                 style: TextStyle(
+          //                   fontSize: responsive.fontSize(16),
+          //                   fontWeight: FontWeight.bold,
+          //                   fontFamily: isArabic
+          //                       ? 'IBM Plex Sans Arabic'
+          //                       : null,
+          //                   color: textColor,
+          //                 ),
+          //               ),
+          //               SizedBox(width: responsive.sp(8)),
+          //               Container(
+          //                 padding: const EdgeInsets.symmetric(
+          //                   horizontal: 8,
+          //                   vertical: 2,
+          //                 ),
+          //                 decoration: BoxDecoration(
+          //                   color: const Color(
+          //                     0xFF10B981,
+          //                   ).withValues(alpha: 0.15),
+          //                   borderRadius: BorderRadius.circular(10),
+          //                 ),
+          //                 child: Text(
+          //                   '${_downloadedVerses.length}',
+          //                   style: TextStyle(
+          //                     fontSize: responsive.fontSize(12),
+          //                     fontWeight: FontWeight.bold,
+          //                     color: const Color(0xFF10B981),
+          //                   ),
+          //                 ),
+          //               ),
+          //             ],
+          //           ),
+          //           TextButton.icon(
+          //             onPressed: _removeAllDownloadedVerses,
+          //             icon: Icon(
+          //               Icons.delete_sweep_rounded,
+          //               size: responsive.iconSize(16),
+          //               color: Colors.red[400],
+          //             ),
+          //             label: Text(
+          //               isArabic ? 'حذف الكل' : 'Remove All',
+          //               style: TextStyle(
+          //                 color: Colors.red[400],
+          //                 fontSize: responsive.fontSize(12),
+          //                 fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+          //               ),
+          //             ),
+          //           ),
+          //         ],
+          //       ),
+          //     ),
+          //   ),
+          // ],
 
           // List of downloaded ayahs
           if (_downloadedVerses.isNotEmpty)
@@ -2270,6 +2299,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Color borderColor,
   ) {
     final responsive = Responsive(context);
+    final isCompact = responsive.isLandscape;
+    final accentColor = const Color(0xFF0EA5A4);
+    final iconSize = isCompact ? 18.0 : responsive.iconSize(22);
+    final titleFont = isCompact ? 14.0 : responsive.fontSize(16);
+    final subtitleFont = isCompact ? 11.0 : responsive.fontSize(12);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -2277,49 +2312,92 @@ class _SettingsScreenState extends State<SettingsScreen> {
           title: 'settings_quick_actions_add_widget'.tr().toUpperCase(),
           color: subTextColor,
         ),
-        Container(
-          decoration: BoxDecoration(
-            color: cardColor,
-            borderRadius: BorderRadius.circular(responsive.radius(20)),
-            border: Border.all(color: borderColor),
-          ),
-          child: ListTile(
-            leading: Icon(
-              Icons.widgets_rounded,
-              color: const Color(0xFF7C3AED),
-              size: responsive.iconSize(24),
+        InkWell(
+          borderRadius: BorderRadius.circular(responsive.radius(20)),
+          onTap: () => _pinPrayerWidget(context, isDark),
+          child: Container(
+            constraints: BoxConstraints(minHeight: isCompact ? 84 : 96),
+            padding: EdgeInsets.symmetric(
+              horizontal: isCompact ? 12 : 16,
+              vertical: isCompact ? 10 : 14,
             ),
-            title: Text(
-              'settings_quick_actions_add_widget'.tr(),
-              style: TextStyle(
-                color: textColor,
-                fontSize: responsive.fontSize(16),
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            subtitle: Text(
-              'settings_widget_subtitle'.tr(),
-              style: TextStyle(
-                color: subTextColor,
-                fontSize: responsive.fontSize(12),
-              ),
-            ),
-            trailing: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: const Color(0xFF7C3AED).withOpacity(0.1),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                'common_add'.tr(),
-                style: TextStyle(
-                  color: const Color(0xFF7C3AED),
-                  fontWeight: FontWeight.bold,
-                  fontSize: responsive.fontSize(10),
+            decoration: BoxDecoration(
+              color: cardColor,
+              borderRadius: BorderRadius.circular(responsive.radius(20)),
+              border: Border.all(color: borderColor),
+              boxShadow: [
+                BoxShadow(
+                  color: accentColor.withValues(alpha: isDark ? 0.12 : 0.08),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
                 ),
-              ),
+              ],
             ),
-            onTap: () => _pinPrayerWidget(context, isDark),
+            child: Row(
+              children: [
+                Container(
+                  width: isCompact ? 34 : 42,
+                  height: isCompact ? 34 : 42,
+                  decoration: BoxDecoration(
+                    color: accentColor.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    Icons.widgets_rounded,
+                    color: accentColor,
+                    size: iconSize,
+                  ),
+                ),
+                SizedBox(width: isCompact ? 10 : 12),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'settings_quick_actions_add_widget'.tr(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: textColor,
+                          fontSize: titleFont,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      SizedBox(height: isCompact ? 2 : 4),
+                      Text(
+                        'settings_widget_subtitle'.tr(),
+                        maxLines: isCompact ? 1 : 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: subTextColor,
+                          fontSize: subtitleFont,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(width: isCompact ? 8 : 10),
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isCompact ? 10 : 12,
+                    vertical: isCompact ? 6 : 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: accentColor.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    'common_add'.tr(),
+                    style: TextStyle(
+                      color: accentColor,
+                      fontWeight: FontWeight.w700,
+                      fontSize: isCompact ? 10 : responsive.fontSize(11),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ],

@@ -87,7 +87,7 @@ Future<void> main() async {
 
     notificationService.requestPermissions().then((granted) {
       log('🔔 Notification permissions granted: $granted');
-      // notificationService.scheduleDailyChallengeReminders(isArabic: isArabic);
+      // notificationService.scheduleDailyChallengeReminders(isArabic: isArabic)
       notificationService.scheduleKhatmahReminders(isArabic: isArabic);
 
       // Trigger instant adhan on startup for testing/user request
@@ -111,7 +111,10 @@ Future<void> main() async {
     await HomeWidgetService.initialize();
 
     // RED FLAG: registerBackgroundCallback must be a top-level function or static method.
-    // Ensure AzkarWidgetService.backgroundCallback is static (it is).
+    // Register both Prayer and Azkar widget background callbacks
+    await HomeWidget.registerBackgroundCallback(
+      HomeWidgetService.backgroundCallback,
+    );
     await HomeWidget.registerBackgroundCallback(
       AzkarWidgetService.backgroundCallback,
     );

@@ -14,31 +14,51 @@ class SearchInitial extends SearchState {}
 
 class SearchLoading extends SearchState {}
 
-class SearchLoadingMore extends SearchState {
-  final List<SearchAyah> currentResults;
-
-  SearchLoadingMore(this.currentResults);
-
-  @override
-  List<Object?> get props => [currentResults];
-}
-
 /// State for successful Quran search
 class SearchSuccess extends SearchState {
   final List<SearchAyah> results;
   final int totalCount;
+  final int offset;
+  final bool isLoadingMore;
   final bool hasMore;
   final String keyword;
 
   SearchSuccess({
     required this.results,
     required this.totalCount,
+    required this.offset,
+    required this.isLoadingMore,
     required this.hasMore,
     required this.keyword,
   });
 
+  SearchSuccess copyWith({
+    List<SearchAyah>? results,
+    int? totalCount,
+    int? offset,
+    bool? isLoadingMore,
+    bool? hasMore,
+    String? keyword,
+  }) {
+    return SearchSuccess(
+      results: results ?? this.results,
+      totalCount: totalCount ?? this.totalCount,
+      offset: offset ?? this.offset,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+      hasMore: hasMore ?? this.hasMore,
+      keyword: keyword ?? this.keyword,
+    );
+  }
+
   @override
-  List<Object?> get props => [results, totalCount, hasMore, keyword];
+  List<Object?> get props => [
+    results,
+    totalCount,
+    offset,
+    isLoadingMore,
+    hasMore,
+    keyword,
+  ];
 }
 
 class SearchEmpty extends SearchState {
@@ -69,6 +89,8 @@ class SearchCubit extends Cubit<SearchState> {
   String? _lastKeyword;
   int _currentOffset = 0;
   List<SearchAyah> _allResults = [];
+  bool _isLoadingMore = false;
+  bool _currentExactSearch = false;
   static const int _limit = 20; // API maximum
 
   SearchCubit(this.repository) : super(SearchInitial());
@@ -87,8 +109,10 @@ class SearchCubit extends Cubit<SearchState> {
 
     // Reset pagination for new search
     _lastKeyword = keyword;
+    _currentExactSearch = exactSearch;
     _currentOffset = 0;
     _allResults = [];
+    _isLoadingMore = false;
 
     emit(SearchLoading());
 
@@ -120,6 +144,8 @@ class SearchCubit extends Cubit<SearchState> {
           SearchSuccess(
             results: _allResults,
             totalCount: response.data.count,
+            offset: _allResults.length,
+            isLoadingMore: false,
             hasMore: _allResults.length < response.data.count,
             keyword: keyword,
           ),
@@ -142,11 +168,13 @@ class SearchCubit extends Cubit<SearchState> {
   /// Load more results (for pagination)
   Future<void> loadMore() async {
     if (state is! SearchSuccess || _lastKeyword == null) return;
+    if (_isLoadingMore) return;
 
     final currentState = state as SearchSuccess;
     if (!currentState.hasMore) return;
 
-    emit(SearchLoadingMore(_allResults));
+    _isLoadingMore = true;
+    emit(currentState.copyWith(isLoadingMore: true));
 
     try {
       logger.log('📄 LOAD MORE QURAN:');
@@ -156,7 +184,7 @@ class SearchCubit extends Cubit<SearchState> {
 
       final response = await repository.search(
         keyword: _lastKeyword!,
-        exactSearch: false,
+        exactSearch: _currentExactSearch,
         limit: _limit,
         offset: _currentOffset,
       );
@@ -164,20 +192,24 @@ class SearchCubit extends Cubit<SearchState> {
       logger.log('✅ Loaded ${response.data.ayahs.length} more results');
 
       _allResults.addAll(response.data.ayahs);
-      _currentOffset += _limit;
+      _currentOffset = _allResults.length;
+      _isLoadingMore = false;
 
       emit(
         SearchSuccess(
           results: _allResults,
           totalCount: response.data.count,
+          offset: _currentOffset,
+          isLoadingMore: false,
           hasMore: _allResults.length < response.data.count,
           keyword: _lastKeyword!,
         ),
       );
     } catch (e) {
       logger.log('❌ Load more error: $e');
+      _isLoadingMore = false;
       // On error, return to previous success state
-      emit(currentState);
+      emit(currentState.copyWith(isLoadingMore: false));
     }
   }
 
@@ -185,6 +217,20 @@ class SearchCubit extends Cubit<SearchState> {
     _lastKeyword = null;
     _currentOffset = 0;
     _allResults = [];
+    _isLoadingMore = false;
+    _currentExactSearch = false;
     emit(SearchInitial());
+  }
+
+  Future<void> saveSearchQuery(String keyword) async {
+    await repository.saveSearchQuery(keyword);
+  }
+
+  Future<List<String>> getSearchHistory() async {
+    return await repository.getSearchHistory();
+  }
+
+  Future<void> clearSearchHistory() async {
+    await repository.clearSearchHistory();
   }
 }

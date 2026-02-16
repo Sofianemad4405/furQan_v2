@@ -24,20 +24,54 @@ class _SearchScreenState extends State<SearchScreen> {
   final FocusNode _searchFocusNode = FocusNode();
   Timer? _debounce;
   bool _exactSearch = false;
+  List<String> _searchHistory = const [];
+  bool _isHistoryLoading = false;
 
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
+    _searchFocusNode.addListener(_onSearchFocusChanged);
   }
 
   @override
   void dispose() {
     _searchController.dispose();
     _scrollController.dispose();
+    _searchFocusNode.removeListener(_onSearchFocusChanged);
     _searchFocusNode.dispose();
     _debounce?.cancel();
     super.dispose();
+  }
+
+  void _onSearchFocusChanged() {
+    if (_searchFocusNode.hasFocus && _searchController.text.trim().isEmpty) {
+      _loadSearchHistory();
+    }
+  }
+
+  Future<void> _loadSearchHistory() async {
+    if (!mounted) return;
+    setState(() => _isHistoryLoading = true);
+    try {
+      final history = await context.read<SearchCubit>().getSearchHistory();
+      if (!mounted) return;
+      setState(() {
+        _searchHistory = history;
+      });
+    } finally {
+      if (mounted) {
+        setState(() => _isHistoryLoading = false);
+      }
+    }
+  }
+
+  Future<void> _clearSearchHistory() async {
+    await context.read<SearchCubit>().clearSearchHistory();
+    if (!mounted) return;
+    setState(() {
+      _searchHistory = const [];
+    });
   }
 
   void _onScroll() {
@@ -69,6 +103,9 @@ class _SearchScreenState extends State<SearchScreen> {
       final cubit = context.read<SearchCubit>();
       if (query.trim().isEmpty) {
         cubit.clearSearch();
+        if (_searchFocusNode.hasFocus) {
+          _loadSearchHistory();
+        }
       } else if (query.trim().length >= 2) {
         cubit.search(query.trim(), exactSearch: _exactSearch);
       }
@@ -311,6 +348,9 @@ class _SearchScreenState extends State<SearchScreen> {
               onPressed: () {
                 _searchController.clear();
                 context.read<SearchCubit>().clearSearch();
+                if (_searchFocusNode.hasFocus) {
+                  _loadSearchHistory();
+                }
                 setState(() {});
               },
               icon: Icon(
@@ -406,27 +446,27 @@ class _SearchScreenState extends State<SearchScreen> {
         if (previous.runtimeType != current.runtimeType) return true;
         // For SearchSuccess, rebuild if results change
         if (previous is SearchSuccess && current is SearchSuccess) {
-          return previous.results.length != current.results.length;
-        }
-        // For SearchLoadingMore, rebuild if results change
-        if (previous is SearchLoadingMore && current is SearchLoadingMore) {
-          return previous.currentResults.length !=
-              current.currentResults.length;
+          return previous.results.length != current.results.length ||
+              previous.isLoadingMore != current.isLoadingMore ||
+              previous.hasMore != current.hasMore ||
+              previous.offset != current.offset;
         }
         return true;
       },
       builder: (context, state) {
+        if (_searchFocusNode.hasFocus &&
+            _searchController.text.trim().isEmpty) {
+          return _buildSearchHistory(isDark, isArabic, responsive, isLandscape);
+        }
+
         if (state is SearchInitial) {
           return _buildEmptyState(isDark, isArabic, responsive, isLandscape);
         } else if (state is SearchLoading) {
           return _buildLoadingState(isDark, responsive, isLandscape);
-        } else if (state is SearchSuccess || state is SearchLoadingMore) {
-          final results = state is SearchSuccess
-              ? state.results
-              : (state as SearchLoadingMore).currentResults;
+        } else if (state is SearchSuccess) {
           return _buildResultsList(
-            results,
-            state is SearchLoadingMore,
+            state.results,
+            state.isLoadingMore,
             isDark,
             isArabic,
             responsive,
@@ -472,11 +512,11 @@ class _SearchScreenState extends State<SearchScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            SizedBox(
+            const SizedBox(
               width: 40,
               height: 40,
               child: CircularProgressIndicator(
-                color: const Color(0xFF10B981),
+                color: Color(0xFF10B981),
                 strokeWidth: 3,
               ),
             ),
@@ -496,7 +536,7 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Widget _buildResultsList(
-    List results,
+    List<dynamic> results,
     bool isLoadingMore,
     bool isDark,
     bool isArabic,
@@ -531,23 +571,142 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  void _navigateToAyah(dynamic ayah, bool isArabic) {
+  Future<void> _navigateToAyah(dynamic ayah, bool isArabic) async {
+    final cubit = context.read<SearchCubit>();
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final keyword = _searchController.text.trim();
+    if (keyword.isNotEmpty) {
+      await cubit.saveSearchQuery(keyword);
+      if (_searchFocusNode.hasFocus) {
+        await _loadSearchHistory();
+      }
+    }
+
     // Stop any playing audio before navigating
     GlobalAudioManager().stopAll();
 
-    if (context.mounted) {
-      Navigator.of(context, rootNavigator: true).push(
-        MaterialPageRoute(
-          builder: (_) => ModeSelectionScreen(
-            surahNumber: ayah.surah.number,
-            surahName: isArabic ? ayah.surah.name : ayah.surah.englishName,
-            // initialAyahNumber is now 1-indexed (matches ayah numberInSurah)
-            // ReadingSessionScreen handles conversion to 0-indexed array position
-            initialAyahNumber: ayah.numberInSurah,
-          ),
+    if (!mounted) return;
+    navigator.push(
+      MaterialPageRoute(
+        builder: (_) => ModeSelectionScreen(
+          surahNumber: ayah.surah.number,
+          surahName: isArabic ? ayah.surah.name : ayah.surah.englishName,
+          // initialAyahNumber is now 1-indexed (matches ayah numberInSurah)
+          // ReadingSessionScreen handles conversion to 0-indexed array position
+          initialAyahNumber: ayah.numberInSurah,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSearchHistory(
+    bool isDark,
+    bool isArabic,
+    Responsive responsive,
+    bool isLandscape,
+  ) {
+    if (_isHistoryLoading) {
+      return const Center(
+        child: CircularProgressIndicator(
+          color: Color(0xFF10B981),
+          strokeWidth: 2,
         ),
       );
     }
+
+    if (_searchHistory.isEmpty) {
+      return _buildEmptyState(isDark, isArabic, responsive, isLandscape);
+    }
+
+    return ListView.separated(
+      padding: EdgeInsets.fromLTRB(
+        responsive.sp(24),
+        0,
+        responsive.sp(24),
+        responsive.sp(12),
+      ),
+      itemCount: _searchHistory.length + 1,
+      separatorBuilder: (_, index) => index == 0
+          ? const SizedBox(height: 8)
+          : const SizedBox(height: 8),
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                isArabic ? 'عمليات البحث الأخيرة' : 'Recent searches',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                  color: isDark ? Colors.white70 : const Color(0xFF334155),
+                ),
+              ),
+              TextButton(
+                onPressed: _clearSearchHistory,
+                child: Text(
+                  isArabic ? 'مسح' : 'Clear',
+                  style: TextStyle(
+                    color: const Color(0xFF10B981),
+                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                  ),
+                ),
+              ),
+            ],
+          );
+        }
+
+        final query = _searchHistory[index - 1];
+        return InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: () {
+            _searchController.text = query;
+            _searchController.selection = TextSelection.fromPosition(
+              TextPosition(offset: query.length),
+            );
+            context.read<SearchCubit>().search(query, exactSearch: _exactSearch);
+            setState(() {});
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.05)
+                  : Colors.white.withValues(alpha: 0.9),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.08)
+                    : const Color(0xFF10B981).withValues(alpha: 0.15),
+              ),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.history_rounded,
+                  size: 18,
+                  color: Color(0xFF10B981),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    query,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                      color: isDark ? Colors.white : const Color(0xFF0F172A),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   Widget _buildEmptyState(
@@ -569,10 +728,10 @@ class _SearchScreenState extends State<SearchScreen> {
                 shape: BoxShape.circle,
                 color: (const Color(0xFF10B981)).withValues(alpha: 0.1),
               ),
-              child: Icon(
+              child: const Icon(
                 Icons.search_rounded,
                 size: 60,
-                color: const Color(0xFF10B981),
+                color: Color(0xFF10B981),
               ),
             ),
             const SizedBox(height: 24),

@@ -19,6 +19,7 @@ import 'package:furqan/core/ui/snackbar_helper.dart';
 
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
+import 'package:furqan/core/services/deep_link_service.dart';
 import 'package:furqan/features/reading/data/repos/reading_repo.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/features/reading/domain/entities/mushaf_text_ayah.dart';
@@ -2103,10 +2104,13 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
       final file = File('${tempDir.path}/$fileName');
       await file.writeAsBytes(pngBytes);
 
+      // Generate shareable deep link
+      final link = buildAyahLink(ayah.surahNumber, ayah.ayahNumber);
+
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path)],
-          text: 'Verse ${ayah.ayahNumber} from Surah ${ayah.surahNameEnglish}',
+          text: '$link',
           subject: 'Quran Verse - FurQan App',
         ),
       );

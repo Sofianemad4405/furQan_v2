@@ -592,18 +592,18 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
           SizedBox(height: responsive.sp(32)),
 
           // --- Quick Access Section ---
-          Padding(
-            padding: EdgeInsets.only(bottom: responsive.sp(12)),
-            child: Text(
-              'home_quick_access'.tr().toUpperCase(),
-              style: TextStyle(
-                fontSize: responsive.fontSize(11),
-                fontWeight: FontWeight.w600,
-                color: subTextColor,
-                letterSpacing: 0.5,
-              ),
-            ),
-          ),
+        //Padding(
+        //  padding: EdgeInsets.only(bottom: responsive.sp(12)),
+        //  child: Text(
+        //    'home_quick_access'.tr().toUpperCase(),
+        //    style: TextStyle(
+        //      fontSize: responsive.fontSize(11),
+        //      fontWeight: FontWeight.w600,
+        //      color: subTextColor,
+        //      letterSpacing: 0.5,
+        //    ),
+        //  ),
+        //),
           QuickAccessGrid(isDark: isDark, nextPrayer: nextPrayerDisplay ?? ''),
         ],
       ),

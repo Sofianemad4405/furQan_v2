@@ -22,12 +22,12 @@ class PrayerWidgetData {
 ///
 /// **Pure renderer** – it must NOT compute countdown, translations,
 /// or prayer selection. All data must be pre-computed and passed in.
-class GlassyPrayerHomeWidget extends StatelessWidget {
+class GlassyPrayerHomeWidget extends StatefulWidget {
   final String locationName;
   final String nextPrayerName;
   final String nextPrayerTime;
-  final String nextPrayerLabel; // e.g. "Next Prayer" or "الصلاة القادمة"
-  final String countdown;
+  final String nextPrayerLabel;
+  final DateTime targetDate;
   final List<PrayerWidgetData> prayers;
   final bool isArabic;
 
@@ -37,20 +37,23 @@ class GlassyPrayerHomeWidget extends StatelessWidget {
     required this.nextPrayerName,
     required this.nextPrayerTime,
     required this.nextPrayerLabel,
-    required this.countdown,
+    required this.targetDate,
     required this.prayers,
     this.isArabic = false,
   });
 
   /// Factory with hardcoded demo data – useful for preview / first install.
   factory GlassyPrayerHomeWidget.demo({bool isArabic = false}) {
+    final now = DateTime.now();
+    final demoTargetDate = now.add(const Duration(hours: 1, minutes: 15));
+    
     if (isArabic) {
       return GlassyPrayerHomeWidget(
         locationName: 'مكة المكرمة',
         nextPrayerName: 'العصر',
         nextPrayerTime: '٣:٤٥',
         nextPrayerLabel: 'الصلاة القادمة',
-        countdown: '١س ١٥د ٠ث',
+        targetDate: demoTargetDate,
         isArabic: true,
         prayers: const [
           PrayerWidgetData(
@@ -82,12 +85,12 @@ class GlassyPrayerHomeWidget extends StatelessWidget {
         ],
       );
     }
-    return const GlassyPrayerHomeWidget(
+    return GlassyPrayerHomeWidget(
       locationName: 'Cairo, Egypt',
       nextPrayerName: 'Asr',
       nextPrayerTime: '3:45',
       nextPrayerLabel: 'Next Prayer',
-      countdown: '1h 15m 0s',
+      targetDate: demoTargetDate,
       prayers: [
         PrayerWidgetData(
           name: 'Fajr',
@@ -125,13 +128,21 @@ class GlassyPrayerHomeWidget extends StatelessWidget {
   static const _goldDim = Color(0x55D4A843);
   static const _white = Colors.white;
   static const _dimWhite = Color(0x99FFFFFF);
-  static const _bgColor = Color(0x80000000); // 50 % black
+  static const _bgColor = Color(0x80000000); 
+  @override
+  State<GlassyPrayerHomeWidget> createState() => _GlassyPrayerHomeWidgetState();
+}
 
+class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
+  // Note: Timer is not needed for home screen widgets (rendered to static image)
+  // Native Android Chronometer handles live countdown overlay
+  
+ // 50 % black
   @override
   Widget build(BuildContext context) {
     // Fixed logical size – will be rendered at a specific pixel resolution.
     return Directionality(
-      textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+      textDirection: widget.isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: SizedBox(
         width: 380,
         height: 200,
@@ -139,7 +150,7 @@ class GlassyPrayerHomeWidget extends StatelessWidget {
           borderRadius: BorderRadius.circular(24),
           child: Container(
             decoration: BoxDecoration(
-              color: _bgColor,
+              color: GlassyPrayerHomeWidget._bgColor,
               borderRadius: BorderRadius.circular(24),
               border: Border.all(color: Colors.white.withAlpha(20), width: 0.5),
             ),
@@ -163,8 +174,6 @@ class GlassyPrayerHomeWidget extends StatelessWidget {
   }
 
   // ─────────────────────────────────────────────────
-  // TOP: Location (left) – App name & icon (right)
-  // ─────────────────────────────────────────────────
   Widget _buildTopRow() {
     const font = 'IBM Plex Sans Arabic';
     return Row(
@@ -183,9 +192,9 @@ class GlassyPrayerHomeWidget extends StatelessWidget {
         const SizedBox(width: 6),
 
         Text(
-          isArabic ? 'الفرقان' : 'FurQan',
+          widget.isArabic ? 'الفرقان' : 'FurQan',
           style: const TextStyle(
-            color: _white,
+            color: GlassyPrayerHomeWidget._white,
             fontSize: 13,
             fontWeight: FontWeight.w600,
             decoration: TextDecoration.none,
@@ -195,14 +204,14 @@ class GlassyPrayerHomeWidget extends StatelessWidget {
         ),
         const Spacer(),
         // Location
-        const Icon(Icons.location_on_outlined, color: _dimWhite, size: 14),
+        const Icon(Icons.location_on_outlined, color: GlassyPrayerHomeWidget._dimWhite, size: 14),
         const SizedBox(width: 4),
         Flexible(
           flex: 4,
           child: Text(
-            locationName,
+            widget.locationName,
             style: const TextStyle(
-              color: _dimWhite,
+              color: GlassyPrayerHomeWidget._dimWhite,
               fontSize: 12,
               fontWeight: FontWeight.w400,
               decoration: TextDecoration.none,
@@ -215,8 +224,6 @@ class GlassyPrayerHomeWidget extends StatelessWidget {
     );
   }
 
-  // ─────────────────────────────────────────────────
-  // CENTER: Countdown (Big) + Next Prayer Info (Small)
   // ─────────────────────────────────────────────────
   Widget _buildCenter() {
     const font = 'IBM Plex Sans Arabic';
@@ -234,34 +241,16 @@ class GlassyPrayerHomeWidget extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                isArabic ? 'المتبقي' : 'Remaining',
+                widget.isArabic ? 'المتبقي' : 'Remaining',
                 style: const TextStyle(
-                  color: _dimWhite,
+                  color: GlassyPrayerHomeWidget._dimWhite,
                   fontSize: 12,
                   fontWeight: FontWeight.w400,
                   fontFamily: font,
                 ),
               ),
-              const SizedBox(height: 4), // Space between label and countdown
-              SizedBox(
-                height: 40,
-                width: double.infinity,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    countdown,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: _white,
-                      fontFamily: font,
-                      fontSize: 30,
-                      fontWeight: FontWeight.w500,
-                      decoration: TextDecoration.none,
-                    ),
-                  ),
-                ),
-              ),
+              // Space reserved for native Android Chronometer overlay
+              const SizedBox(height: 44),
             ],
           ),
         ),
@@ -274,9 +263,9 @@ class GlassyPrayerHomeWidget extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                nextPrayerLabel,
+                widget.nextPrayerLabel,
                 style: const TextStyle(
-                  color: _dimWhite,
+                  color: GlassyPrayerHomeWidget._dimWhite,
                   fontSize: 10,
                   fontWeight: FontWeight.w400,
                   decoration: TextDecoration.none,
@@ -285,9 +274,9 @@ class GlassyPrayerHomeWidget extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                nextPrayerName,
+                widget.nextPrayerName,
                 style: const TextStyle(
-                  color: _gold,
+                  color: GlassyPrayerHomeWidget._gold,
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   decoration: TextDecoration.none,
@@ -296,9 +285,9 @@ class GlassyPrayerHomeWidget extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                nextPrayerTime,
+                widget.nextPrayerTime,
                 style: const TextStyle(
-                  color: _white, // Secondary info
+                  color: GlassyPrayerHomeWidget._white, // Secondary info
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
                   decoration: TextDecoration.none,
@@ -313,8 +302,6 @@ class GlassyPrayerHomeWidget extends StatelessWidget {
   }
 
   // ─────────────────────────────────────────────────
-  // BOTTOM: 5 prayer times in a row
-  // ─────────────────────────────────────────────────
   Widget _buildPrayerRow() {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
@@ -324,14 +311,14 @@ class GlassyPrayerHomeWidget extends StatelessWidget {
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: prayers.map((p) => _buildPrayerItem(p)).toList(),
+        children: widget.prayers.map((p) => _buildPrayerItem(p)).toList(),
       ),
     );
   }
 
   Widget _buildPrayerItem(PrayerWidgetData prayer) {
-    final color = prayer.isHighlighted ? _gold : _white;
-    final dimColor = prayer.isHighlighted ? _goldDim : _dimWhite;
+    final color = prayer.isHighlighted ? GlassyPrayerHomeWidget._gold : GlassyPrayerHomeWidget._white;
+    final dimColor = prayer.isHighlighted ? GlassyPrayerHomeWidget._goldDim : GlassyPrayerHomeWidget._dimWhite;
 
     return Flexible(
       child: Column(
@@ -345,7 +332,7 @@ class GlassyPrayerHomeWidget extends StatelessWidget {
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: _gold.withAlpha(60),
+                        color: GlassyPrayerHomeWidget._gold.withAlpha(60),
                         blurRadius: 10,
                         spreadRadius: 1,
                       ),
@@ -363,7 +350,7 @@ class GlassyPrayerHomeWidget extends StatelessWidget {
               fontSize: 10,
               fontWeight: FontWeight.w500,
               decoration: TextDecoration.none,
-              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : 'Roboto',
+              fontFamily: widget.isArabic ? 'IBM Plex Sans Arabic' : 'Roboto',
             ),
             textAlign: TextAlign.center,
             maxLines: 1,
@@ -378,7 +365,7 @@ class GlassyPrayerHomeWidget extends StatelessWidget {
               fontSize: 12,
               fontWeight: FontWeight.w600,
               decoration: TextDecoration.none,
-              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : 'Roboto',
+              fontFamily: widget.isArabic ? 'IBM Plex Sans Arabic' : 'Roboto',
             ),
             textAlign: TextAlign.center,
           ),

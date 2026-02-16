@@ -159,136 +159,138 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
           ? const Center(
               child: CircularProgressIndicator(color: Color(0xFF10B981)),
             )
-          : Column(
-              children: [
-                // Search Bar
-                Padding(
-                  padding: EdgeInsets.all(searchPadding),
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: isLandscape ? 8 : 16,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.transparent,
-                      borderRadius: BorderRadius.circular(
-                        isLandscape ? 10 : 16,
+          : SafeArea(
+              child: Column(
+                children: [
+                  // Search Bar
+                  Padding(
+                    padding: EdgeInsets.all(searchPadding),
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: isLandscape ? 8 : 16,
                       ),
-                      border: Border.all(
-                        color: widget.isDark
-                            ? const Color(0xFF10B981).withValues(alpha: 0.3)
-                            : const Color(0xFF10B981).withValues(alpha: 0.5),
-                      ),
-                    ),
-                    child: TextField(
-                      style: TextStyle(
-                        color: textColor,
-                        fontFamily: "IBM Plex Sans Arabic",
-                        fontSize: isLandscape ? 12 : 14,
-                      ),
-                      decoration: InputDecoration(
-                        focusedBorder: InputBorder.none,
-                        filled: false,
-                        icon: Icon(
-                          Icons.search,
-                          color: const Color(0xFF10B981),
-                          size: isLandscape ? 18 : 24,
+                      decoration: BoxDecoration(
+                        color: Colors.transparent,
+                        borderRadius: BorderRadius.circular(
+                          isLandscape ? 10 : 16,
                         ),
-                        border: InputBorder.none,
-                        hintText: isArabic
-                            ? "ابحث عن الشيخ..."
-                            : "Search Sheikh...",
-                        hintStyle: TextStyle(
-                          color: subTextColor,
-                          fontSize: isLandscape ? 11 : 14,
-                        ),
-                        contentPadding: EdgeInsets.symmetric(
-                          vertical: isLandscape ? 8 : 12,
-                        ),
-                      ),
-                      onChanged: _filterReciters,
-                    ),
-                  ),
-                ),
-
-                // Results count and view toggle
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: searchPadding),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        isArabic
-                            ? "${_filteredReciters.length} قارئ"
-                            : "${_filteredReciters.length} Reciters",
-                        style: TextStyle(
-                          color: subTextColor,
-                          fontSize: isLandscape ? 10 : 12,
-                          fontFamily: "IBM Plex Sans Arabic",
-                        ),
-                      ),
-                      // View toggle buttons
-                      Container(
-                        padding: EdgeInsets.all(isLandscape ? 2 : 4),
-                        decoration: BoxDecoration(
+                        border: Border.all(
                           color: widget.isDark
-                              ? Colors.white.withValues(alpha: 0.05)
-                              : Colors.grey.shade100,
-                          borderRadius: BorderRadius.circular(
-                            isLandscape ? 8 : 12,
+                              ? const Color(0xFF10B981).withValues(alpha: 0.3)
+                              : const Color(0xFF10B981).withValues(alpha: 0.5),
+                        ),
+                      ),
+                      child: TextField(
+                        style: TextStyle(
+                          color: textColor,
+                          fontFamily: "IBM Plex Sans Arabic",
+                          fontSize: isLandscape ? 12 : 14,
+                        ),
+                        decoration: InputDecoration(
+                          focusedBorder: InputBorder.none,
+                          filled: false,
+                          icon: Icon(
+                            Icons.search,
+                            color: const Color(0xFF10B981),
+                            size: isLandscape ? 18 : 24,
+                          ),
+                          border: InputBorder.none,
+                          hintText: isArabic
+                              ? "ابحث عن الشيخ..."
+                              : "Search Sheikh...",
+                          hintStyle: TextStyle(
+                            color: subTextColor,
+                            fontSize: isLandscape ? 11 : 14,
+                          ),
+                          contentPadding: EdgeInsets.symmetric(
+                            vertical: isLandscape ? 8 : 12,
                           ),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _buildViewToggleButton(
-                              icon: Icons.view_list_rounded,
-                              isSelected: !_isGridView,
-                              onTap: () {
-                                setState(() => _isGridView = false);
-                                _saveGridViewPreference(false);
-                              },
-                              textColor: textColor,
-                            ),
-                            SizedBox(width: isLandscape ? 2 : 4),
-                            _buildViewToggleButton(
-                              icon: Icons.grid_view_rounded,
-                              isSelected: _isGridView,
-                              onTap: () {
-                                setState(() => _isGridView = true);
-                                _saveGridViewPreference(true);
-                              },
-                              textColor: textColor,
-                            ),
-                          ],
-                        ),
+                        onChanged: _filterReciters,
                       ),
-                    ],
+                    ),
                   ),
-                ),
 
-                SizedBox(height: isLandscape ? 4 : 8),
-
-                // Reciters Grid or List
-                Expanded(
-                  child: _isGridView
-                      ? _buildGridView(
-                          isArabic: isArabic,
-                          textColor: textColor,
-                          subTextColor: subTextColor,
-                          isLandscape: isLandscape,
-                          crossAxisCount: gridCrossAxisCount,
-                          aspectRatio: gridAspectRatio,
-                        )
-                      : _buildListView(
-                          isArabic: isArabic,
-                          cardColor: cardColor,
-                          textColor: textColor,
-                          subTextColor: subTextColor,
-                          borderColor: borderColor,
-                          isLandscape: isLandscape,
+                  // Results count and view toggle
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: searchPadding),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          isArabic
+                              ? "${_filteredReciters.length} قارئ"
+                              : "${_filteredReciters.length} Reciters",
+                          style: TextStyle(
+                            color: subTextColor,
+                            fontSize: isLandscape ? 10 : 12,
+                            fontFamily: "IBM Plex Sans Arabic",
+                          ),
                         ),
-                ),
-              ],
+                        // View toggle buttons
+                        Container(
+                          padding: EdgeInsets.all(isLandscape ? 2 : 4),
+                          decoration: BoxDecoration(
+                            color: widget.isDark
+                                ? Colors.white.withValues(alpha: 0.05)
+                                : Colors.grey.shade100,
+                            borderRadius: BorderRadius.circular(
+                              isLandscape ? 8 : 12,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _buildViewToggleButton(
+                                icon: Icons.view_list_rounded,
+                                isSelected: !_isGridView,
+                                onTap: () {
+                                  setState(() => _isGridView = false);
+                                  _saveGridViewPreference(false);
+                                },
+                                textColor: textColor,
+                              ),
+                              SizedBox(width: isLandscape ? 2 : 4),
+                              _buildViewToggleButton(
+                                icon: Icons.grid_view_rounded,
+                                isSelected: _isGridView,
+                                onTap: () {
+                                  setState(() => _isGridView = true);
+                                  _saveGridViewPreference(true);
+                                },
+                                textColor: textColor,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  SizedBox(height: isLandscape ? 4 : 8),
+
+                  // Reciters Grid or List
+                  Expanded(
+                    child: _isGridView
+                        ? _buildGridView(
+                            isArabic: isArabic,
+                            textColor: textColor,
+                            subTextColor: subTextColor,
+                            isLandscape: isLandscape,
+                            crossAxisCount: gridCrossAxisCount,
+                            aspectRatio: gridAspectRatio,
+                          )
+                        : _buildListView(
+                            isArabic: isArabic,
+                            cardColor: cardColor,
+                            textColor: textColor,
+                            subTextColor: subTextColor,
+                            borderColor: borderColor,
+                            isLandscape: isLandscape,
+                          ),
+                  ),
+                ],
+              ),
             ),
     );
   }

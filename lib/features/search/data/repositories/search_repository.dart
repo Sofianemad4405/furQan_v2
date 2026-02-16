@@ -20,4 +20,16 @@ class SearchRepository {
       offset: offset,
     );
   }
+
+  Future<void> saveSearchQuery(String keyword) async {
+    await localSearchDataSource.saveSearchQuery(keyword);
+  }
+
+  Future<List<String>> getSearchHistory() async {
+    return await localSearchDataSource.getSearchHistory();
+  }
+
+  Future<void> clearSearchHistory() async {
+    await localSearchDataSource.clearSearchHistory();
+  }
 }

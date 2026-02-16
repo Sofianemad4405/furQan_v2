@@ -16,6 +16,7 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
+import 'package:furqan/core/services/deep_link_service.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
@@ -54,7 +55,8 @@ class QcfMushafViewerScreen extends StatefulWidget {
   State<QcfMushafViewerScreen> createState() => _QcfMushafViewerScreenState();
 }
 
-class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen> {
+class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
+    with SingleTickerProviderStateMixin {
   late int _currentPage;
   late PageController _pageController;
   final ScreenshotController _screenshotController = ScreenshotController();
@@ -67,6 +69,14 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen> {
 
   // Bookmarked ayahs tracking
   Map<String, List<int>> _bookmarkedAyahs = {};
+  OverlayEntry? _bookmarkOverlay;
+  late AnimationController _bookmarkAnimationController;
+  late Animation<double> _bookmarkScaleAnimation;
+  late Animation<double> _bookmarkOpacityAnimation;
+  final Map<int, TransformationController> _zoomControllers = {};
+  bool _isZoomed = false;
+  bool _isZoomInteracting = false;
+  int _activePointers = 0;
 
   // Audio player for ayah recitation
   AudioPlayer? _ayahAudioPlayer;
@@ -77,13 +87,37 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen> {
   @override
   void initState() {
     super.initState();
-    // Allow all orientations for landscape support
+    // Keep this viewer portrait-only.
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
     ]);
+    _bookmarkAnimationController = AnimationController(
+      duration: const Duration(milliseconds: 600),
+      vsync: this,
+    );
+    _bookmarkScaleAnimation =
+        TweenSequence<double>([
+          TweenSequenceItem(tween: Tween(begin: 0.0, end: 1.3), weight: 40),
+          TweenSequenceItem(tween: Tween(begin: 1.3, end: 1.0), weight: 30),
+          TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.0), weight: 30),
+        ]).animate(
+          CurvedAnimation(
+            parent: _bookmarkAnimationController,
+            curve: Curves.easeInOut,
+          ),
+        );
+    _bookmarkOpacityAnimation =
+        TweenSequence<double>([
+          TweenSequenceItem(tween: Tween(begin: 0.0, end: 1.0), weight: 30),
+          TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.0), weight: 40),
+          TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.0), weight: 30),
+        ]).animate(
+          CurvedAnimation(
+            parent: _bookmarkAnimationController,
+            curve: Curves.easeInOut,
+          ),
+        );
 
     // Find the page for the given surah + ayah
     final ayah = widget.initialAyahNumber ?? 1;
@@ -130,6 +164,12 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen> {
     _playerStateSubscription?.cancel();
     _ayahAudioPlayer?.stop();
     _ayahAudioPlayer?.dispose();
+    _bookmarkAnimationController.dispose();
+    _bookmarkOverlay?.remove();
+    for (final controller in _zoomControllers.values) {
+      controller.dispose();
+    }
+    _zoomControllers.clear();
     _pageController.dispose();
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
@@ -159,6 +199,7 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen> {
 
   Future<void> _toggleBookmark(int surahNumber, int ayahNumber) async {
     final likedAyahsDataSource = sl<LikedAyahsDataSource>();
+    final wasBookmarked = _isAyahBookmarked(surahNumber, ayahNumber);
     final paddedKey = surahNumber.toString().padLeft(3, '0');
     final plainKey = surahNumber.toString();
     final surahKey = _bookmarkedAyahs.containsKey(paddedKey)
@@ -170,6 +211,51 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen> {
       verseNumber: ayahNumber,
     );
     await _loadBookmarkedAyahs();
+    if (!wasBookmarked && mounted) {
+      _showBookmarkAnimation();
+    }
+  }
+
+  void _showBookmarkAnimation() {
+    _bookmarkOverlay?.remove();
+
+    _bookmarkOverlay = OverlayEntry(
+      builder: (context) => Positioned.fill(
+        child: IgnorePointer(
+          child: Center(
+            child: AnimatedBuilder(
+              animation: _bookmarkAnimationController,
+              builder: (context, child) {
+                return Transform.scale(
+                  scale: _bookmarkScaleAnimation.value,
+                  child: Opacity(
+                    opacity: _bookmarkOpacityAnimation.value,
+                    child: Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF059669).withValues(alpha: 0.9),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Icon(
+                        Icons.bookmark_rounded,
+                        color: Colors.white,
+                        size: 64,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+
+    Overlay.of(context).insert(_bookmarkOverlay!);
+    _bookmarkAnimationController.forward(from: 0).then((_) {
+      _bookmarkOverlay?.remove();
+      _bookmarkOverlay = null;
+    });
   }
 
   /// Track reading progress for a page
@@ -219,6 +305,43 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen> {
     await _shareFullPageScreenshot();
   }
 
+  void _resetZoom() {
+    for (final controller in _zoomControllers.values) {
+      if (controller.value != Matrix4.identity()) {
+        controller.value = Matrix4.identity();
+      }
+    }
+    if (_isZoomed && mounted) {
+      setState(() {
+        _isZoomed = false;
+      });
+    }
+  }
+
+  TransformationController _zoomControllerForPage(int pageNumber) {
+    return _zoomControllers.putIfAbsent(
+      pageNumber,
+      () => TransformationController(),
+    );
+  }
+
+  Widget _buildBasmalaOverride() {
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 4),
+      child: Text(
+        " ﱁ  ﱂﱃﱄ",
+        textAlign: TextAlign.center,
+        textDirection: TextDirection.rtl,
+        style: TextStyle(
+          fontFamily: "QCF_P001",
+          package: 'qcf_quran',
+          fontSize: 24,
+          color: Color(0xFF0F172A),
+        ),
+      ),
+    );
+  }
+
   /// Share full page using screenshot
   Future<void> _shareFullPageScreenshot() async {
     try {
@@ -265,6 +388,7 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen> {
   }
 
   /// Get the Juz name for the current page
+  // ignore: unused_element
   String _getCurrentJuzInfo() {
     try {
       final pageRanges = getPageData(_currentPage);
@@ -1034,10 +1158,13 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen> {
       final file = File('${tempDir.path}/$fileName');
       await file.writeAsBytes(pngBytes);
 
+      // Generate shareable deep link
+      final link = buildAyahLink(surahNumber, verseNumber);
+
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path)],
-          text: 'Verse $verseNumber from Surah $surahName',
+          text: '$link',
           subject: 'Quran Verse - FurQan App',
         ),
       );
@@ -1284,24 +1411,54 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen> {
           child: Column(
             children: [
               Expanded(
-                child: Directionality(
-                  textDirection: TextDirection.rtl,
-                  child: isLandscape
-                      ? _buildLandscapePageView()
-                      : _buildPortraitPageView(),
+                child: Listener(
+                  onPointerDown: (_) {
+                    _activePointers++;
+                    if (_activePointers >= 2 &&
+                        !_isZoomInteracting &&
+                        mounted) {
+                      setState(() {
+                        _isZoomInteracting = true;
+                      });
+                    }
+                  },
+                  onPointerUp: (_) {
+                    _activePointers = (_activePointers - 1).clamp(0, 10);
+                    if (_activePointers < 2 && !_isZoomed && mounted) {
+                      setState(() {
+                        _isZoomInteracting = false;
+                      });
+                    }
+                  },
+                  onPointerCancel: (_) {
+                    _activePointers = (_activePointers - 1).clamp(0, 10);
+                    if (_activePointers < 2 && !_isZoomed && mounted) {
+                      setState(() {
+                        _isZoomInteracting = false;
+                      });
+                    }
+                  },
+                  child: Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: _buildPortraitPageView(),
+                  ),
                 ),
               ),
-              // Footer with app name and page info
+              // const VGap(20),
+              // Compact footer navigation
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     // Previous page
                     IconButton(
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(
+                        minWidth: 28,
+                        minHeight: 28,
+                      ),
+                      splashRadius: 16,
                       onPressed: () {
                         if (_pageController.hasClients) {
                           _pageController.previousPage(
@@ -1312,17 +1469,17 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen> {
                       },
                       icon: Icon(
                         Icons.arrow_back_ios_rounded,
-                        size: 20,
+                        size: 16,
                         color: const Color(0xFF0F172A).withValues(alpha: 0.5),
                       ),
                     ),
-                    // Page info + FurQan branding
+                    // Page info
                     Expanded(
                       child: Center(
                         child: Text(
-                          'FurQan - ${_getCurrentPageInfo()} - ${context.locale.languageCode == 'ar' ? 'صفحة' : 'Page'} $_currentPage',
+                          '${context.locale.languageCode == 'ar' ? 'صفحة' : 'Page'} $_currentPage',
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: 10,
                             color: const Color(
                               0xFF0F172A,
                             ).withValues(alpha: 0.5),
@@ -1334,6 +1491,12 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen> {
                     ),
                     // Next page
                     IconButton(
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(
+                        minWidth: 28,
+                        minHeight: 28,
+                      ),
+                      splashRadius: 16,
                       onPressed: () {
                         if (_pageController.hasClients) {
                           _pageController.nextPage(
@@ -1344,7 +1507,7 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen> {
                       },
                       icon: Icon(
                         Icons.arrow_forward_ios_rounded,
-                        size: 20,
+                        size: 16,
                         color: const Color(0xFF0F172A).withValues(alpha: 0.5),
                       ),
                     ),
@@ -1362,12 +1525,16 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen> {
   Widget _buildPortraitPageView() {
     return PageView.builder(
       controller: _pageController,
+      physics: (_isZoomed || _isZoomInteracting)
+          ? const NeverScrollableScrollPhysics()
+          : const BouncingScrollPhysics(),
       itemCount: totalPagesCount,
       onPageChanged: (index) {
         final pageNumber = index + 1;
         setState(() {
           _currentPage = pageNumber;
         });
+        _resetZoom();
         _trackPageProgress(pageNumber);
       },
       itemBuilder: (context, index) {
@@ -1377,80 +1544,120 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen> {
     );
   }
 
-  /// Landscape: two-page spread view
-  Widget _buildLandscapePageView() {
-    final spreadCount = (totalPagesCount / 2).ceil();
+  Widget _buildSinglePage(int pageNumber) {
+    final controller = _zoomControllerForPage(pageNumber);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        Offset? doubleTapLocalPosition;
+        return SizedBox(
+          width: constraints.maxWidth,
+          height: constraints.maxHeight,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onDoubleTapDown: (details) {
+              doubleTapLocalPosition = details.localPosition;
+            },
+            onDoubleTap: () {
+              final scale = controller.value.getMaxScaleOnAxis();
+              if (scale > 1.01) {
+                controller.value = Matrix4.identity();
+                setState(() {
+                  _isZoomed = false;
+                  _isZoomInteracting = false;
+                });
+                return;
+              }
 
-    return PageView.builder(
-      controller: _pageController,
-      itemCount: spreadCount,
-      onPageChanged: (index) {
-        final rightPage = index * 2 + 1;
-        setState(() {
-          _currentPage = rightPage;
-        });
-        _trackPageProgress(rightPage);
-        final leftPage = rightPage + 1;
-        if (leftPage <= totalPagesCount) {
-          _trackPageProgress(leftPage);
-        }
-      },
-      itemBuilder: (context, index) {
-        final rightPageNum = index * 2 + 1;
-        final leftPageNum = index * 2 + 2;
+              final tap =
+                  doubleTapLocalPosition ??
+                  Offset(constraints.maxWidth / 2, constraints.maxHeight / 2);
+              const targetScale = 2.5;
+              controller.value = Matrix4.identity()
+                ..translateByDouble(
+                  -tap.dx * (targetScale - 1),
+                  -tap.dy * (targetScale - 1),
+                  0,
+                  1,
+                )
+                ..scaleByDouble(targetScale, targetScale, 1, 1);
 
-        return Row(
-          children: [
-            // Right page (first in RTL)
-            Expanded(child: _buildSinglePage(rightPageNum)),
-            // Book spine divider
-            Container(
-              width: 1,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.transparent,
-                    const Color(0xFF0F172A).withValues(alpha: 0.15),
-                    Colors.transparent,
-                  ],
+              setState(() {
+                _isZoomed = true;
+                _isZoomInteracting = false;
+              });
+            },
+            child: InteractiveViewer(
+              transformationController: controller,
+              minScale: 1.0,
+              maxScale: 4.0,
+              panEnabled: true,
+              scaleEnabled: true,
+              panAxis: PanAxis.free,
+              alignment: Alignment.center,
+              constrained: true,
+              clipBehavior: Clip.hardEdge,
+              boundaryMargin: const EdgeInsets.all(120),
+              onInteractionStart: (_) {
+                if (!_isZoomInteracting && mounted) {
+                  setState(() {
+                    _isZoomInteracting = true;
+                  });
+                }
+              },
+              onInteractionUpdate: (_) {
+                final scale = controller.value.getMaxScaleOnAxis();
+                final shouldZoom = scale > 1.01;
+                if (shouldZoom != _isZoomed && mounted) {
+                  setState(() {
+                    _isZoomed = shouldZoom;
+                  });
+                }
+              },
+              onInteractionEnd: (_) {
+                final scale = controller.value.getMaxScaleOnAxis();
+                final shouldZoom = scale > 1.01;
+                if (mounted) {
+                  setState(() {
+                    _isZoomInteracting = false;
+                    _isZoomed = shouldZoom;
+                  });
+                }
+              },
+              child: AbsorbPointer(
+                absorbing: _isZoomInteracting,
+                child: SizedBox(
+                  width: constraints.maxWidth,
+                  height: constraints.maxHeight,
+                  child: QcfPage(
+                    pageNumber: pageNumber,
+                    fontSize: 18,
+                    sp: 0.85,
+                    h: 1.0,
+                    onTap: _isZoomed ? null : _onVerseTap,
+                    theme: QcfThemeData(
+                      pageBackgroundColor: const Color(0xFFFEF8E2),
+                      verseTextColor: const Color(0xFF0F172A),
+                      basmalaBuilder: (_) => _buildBasmalaOverride(),
+                      verseBackgroundColor:
+                          (_highlightSurah != null && _highlightAyah != null)
+                          ? (int surahNumber, int verseNumber) {
+                              if (surahNumber == _highlightSurah &&
+                                  verseNumber == _highlightAyah) {
+                                return const Color(
+                                  0xFF10B981,
+                                ).withValues(alpha: 0.35);
+                              }
+                              return null;
+                            }
+                          : null,
+                    ),
+                  ),
                 ),
               ),
             ),
-            // Left page
-            Expanded(
-              child: leftPageNum <= totalPagesCount
-                  ? _buildSinglePage(leftPageNum)
-                  : const SizedBox.shrink(),
-            ),
-          ],
+          ),
         );
       },
-    );
-  }
-
-  Widget _buildSinglePage(int pageNumber) {
-    return QcfPage(
-      pageNumber: pageNumber,
-      fontSize: 18,
-      sp: 0.85,
-      h: 1.0,
-      onTap: _onVerseTap,
-      theme: QcfThemeData(
-        pageBackgroundColor: const Color(0xFFFEF8E2),
-        verseTextColor: const Color(0xFF0F172A),
-        verseBackgroundColor:
-            (_highlightSurah != null && _highlightAyah != null)
-            ? (int surahNumber, int verseNumber) {
-                if (surahNumber == _highlightSurah &&
-                    verseNumber == _highlightAyah) {
-                  return const Color(0xFF10B981).withValues(alpha: 0.35);
-                }
-                return null;
-              }
-            : null,
-      ),
     );
   }
 }

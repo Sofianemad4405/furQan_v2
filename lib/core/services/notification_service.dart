@@ -889,8 +889,10 @@ class NotificationService implements INotificationService {
       log('Time Difference: $beforeDiff minutes');
       log('Is in Future: ${beforeTime.isAfter(now)}');
 
+      // DISABLED: "Before" notification removed to prevent duplicates
+      // Users only want the adhan at prayer time, not a reminder before
+      /*
       final beforeMessage = _getPrayerBeforeMessage(prayerKey, isArabic);
-
       if (beforeTime.isAfter(now)) {
         await _scheduleNotification(
           id: idBefore,
@@ -903,6 +905,7 @@ class NotificationService implements INotificationService {
           isArabic: isArabic,
         );
       }
+      */
 
       // Schedule notification AT prayer time
       var atTime = prayerTime;
@@ -1505,8 +1508,11 @@ class NotificationService implements INotificationService {
           playSound: true,
           soundSource: soundSource,
           enableVibration: true,
+          enableLights: true,
           locked: true,
           criticalAlerts: true,
+          // Make notification behave more like an alarm
+          defaultRingtoneType: DefaultRingtoneType.Alarm,
         ),
       );
 
@@ -1525,12 +1531,17 @@ class NotificationService implements INotificationService {
           fullScreenIntent: true,
           wakeUpScreen: true,
           criticalAlert: true,
+          backgroundColor: const Color(0xFF6366F1),
+          color: const Color(0xFFFFFFFF),
+          // Keep notification active for 5 minutes (duration of typical adhan)
+          duration: const Duration(minutes: 5),
         ),
         actionButtons: [
           NotificationActionButton(
             key: 'stop_adhan',
             label: isArabic ? 'إيقاف' : 'Stop',
             autoDismissible: true,
+            actionType: ActionType.DismissAction,
           ),
         ],
         schedule: NotificationCalendar.fromDate(

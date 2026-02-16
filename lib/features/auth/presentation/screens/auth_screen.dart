@@ -11,7 +11,6 @@
 // import 'package:furqan/features/auth/presentation/screens/reset_password_screen.dart';
 // import 'package:gap/gap.dart';
 // import 'package:iconsax/iconsax.dart';
-import 'package:furqan/core/ui/snackbar_helper.dart';
 
 // class AuthScreen extends StatefulWidget {
 //   final Function(UserData) onAuthComplete;

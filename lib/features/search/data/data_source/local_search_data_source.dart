@@ -50,6 +50,7 @@ class LocalSearchDataSource {
 
       // Check if FTS table exists and is up to date
       await _initializeFTS();
+      await _initializeSearchHistoryTable();
 
       _isInitialized = true;
       logger.log('📖 Quran $_ftsModule search initialized successfully');
@@ -58,6 +59,16 @@ class LocalSearchDataSource {
       logger.log('❌ Failed to initialize Quran search: $e');
       rethrow;
     }
+  }
+
+  Future<void> _initializeSearchHistoryTable() async {
+    if (_quranDb == null) return;
+    await _quranDb!.execute('''
+      CREATE TABLE IF NOT EXISTS search_history (
+        keyword TEXT PRIMARY KEY,
+        updated_at INTEGER NOT NULL
+      )
+    ''');
   }
 
   /// Copy database from assets to app directory
@@ -95,6 +106,13 @@ class LocalSearchDataSource {
       return;
     }
 
+    // Align runtime module with the actual existing table implementation.
+    final existingModule = await _detectExistingFtsTableModule();
+    if (existingModule != null && existingModule != _ftsModule) {
+      _ftsModule = existingModule;
+      logger.log('📖 Detected existing quran_fts as $_ftsModule');
+    }
+
     // Check metadata table and FTS version
     final metaTableExists = (await _quranDb!.rawQuery(
       "SELECT name FROM sqlite_master WHERE type='table' AND name='quran_fts_meta'",
@@ -118,6 +136,19 @@ class LocalSearchDataSource {
       logger.log('📖 Rebuilding $_ftsModule table with updated normalizer...');
       await _rebuildFTSTable();
     }
+  }
+
+  /// Detect whether existing `quran_fts` is fts4 or fts5 by reading sqlite_master.
+  Future<String?> _detectExistingFtsTableModule() async {
+    if (_quranDb == null) return null;
+    final rows = await _quranDb!.rawQuery(
+      "SELECT sql FROM sqlite_master WHERE type='table' AND name='quran_fts' LIMIT 1",
+    );
+    if (rows.isEmpty) return null;
+    final sql = (rows.first['sql'] as String?)?.toLowerCase() ?? '';
+    if (sql.contains('using fts5')) return 'fts5';
+    if (sql.contains('using fts4')) return 'fts4';
+    return null;
   }
 
   /// Pick the best supported FTS module on the current device.
@@ -231,10 +262,33 @@ class LocalSearchDataSource {
     logger.log('📖 $_ftsModule indexing completed (${ayahs.length} ayahs)');
   }
 
+  /// Build the proper FTS MATCH query string for the current FTS module.
+  ///
+  /// FTS5 supports explicit `AND` / `OR` operators.
+  /// FTS4 uses implicit AND (space-separated) and `OR` keyword.
+  String _buildAndQuery(List<String> escapedTerms) {
+    if (_ftsModule == 'fts5') {
+      return escapedTerms.join(' AND ');
+    }
+    // FTS4: space-separated quoted terms = implicit AND
+    return escapedTerms.join(' ');
+  }
+
+  String _buildOrQuery(List<String> escapedTerms) {
+    // Both FTS4 and FTS5 support OR
+    return escapedTerms.join(' OR ');
+  }
+
   /// Search for ayahs using FTS full-text search
   ///
   /// [exactSearch] = true: Searches for exact phrase
   /// [exactSearch] = false: Searches for any ayah containing the words
+  ///
+  /// Ranking priority (non-exact search):
+  ///   0 = exact phrase match
+  ///   1 = all terms present (but not as exact phrase)
+  ///   2 = some terms present
+  /// Within each tier, results are ranked by bm25 (FTS5) or surah order (FTS4).
   Future<SearchResponse> search({
     required String keyword,
     bool exactSearch = false,
@@ -254,21 +308,54 @@ class LocalSearchDataSource {
       '🔍 $_ftsModule search: "$keyword" -> normalized: "$normalizedKeyword"',
     );
 
-    // Build FTS query
-    String ftsQuery;
-    if (exactSearch) {
-      // Exact phrase search using quotes
-      ftsQuery = '"$normalizedKeyword"';
-    } else {
-      // OR search for all terms
-      final terms = normalizedKeyword
-          .split(' ')
-          .where((t) => t.isNotEmpty)
-          .toList();
-      ftsQuery = terms.join(' OR ');
+    // Build FTS queries for tiered ranking
+    final terms = normalizedKeyword
+        .split(RegExp(r'\s+'))
+        .where((t) => t.isNotEmpty)
+        .toList();
+
+    if (terms.isEmpty) {
+      return SearchResponse(
+        code: 200,
+        status: 'OK',
+        data: SearchData(
+          keyword: keyword,
+          normalizedKeyword: normalizedKeyword,
+          isArabic: isArabic,
+          exactSearch: exactSearch,
+          searchType: isArabic ? 'arabic' : 'transliteration',
+          count: 0,
+          ayahs: [],
+          surahs: [],
+          edition: SearchEdition(
+            identifier: 'quran-uthmani',
+            language: 'ar',
+            name: 'القرآن الكريم',
+            englishName: 'Quran',
+            format: 'text',
+            type: 'quran',
+            direction: 'rtl',
+          ),
+        ),
+      );
     }
 
-    logger.log('🔍 $_ftsModule query: $ftsQuery');
+    final escapedTerms = terms
+        .map((t) => '"${t.replaceAll('"', '""')}"')
+        .toList();
+    final phraseQuery = '"${normalizedKeyword.replaceAll('"', '""')}"';
+    final allTermsQuery = _buildAndQuery(escapedTerms);
+    final anyTermsQuery = _buildOrQuery(escapedTerms);
+
+    // For single-term queries, all three query forms are equivalent
+    final isSingleTerm = terms.length <= 1;
+
+    // Exact search = phrase only; non-exact = broad candidate set (any terms)
+    final candidateQuery = exactSearch ? phraseQuery : anyTermsQuery;
+
+    logger.log(
+      '🔍 $_ftsModule query: candidate=[$candidateQuery], phrase=[$phraseQuery], all=[$allTermsQuery], any=[$anyTermsQuery], singleTerm=$isSingleTerm',
+    );
 
     // Get total count using FTS
     final countResult = await _quranDb!.rawQuery(
@@ -277,7 +364,7 @@ class LocalSearchDataSource {
       FROM quran_fts 
       WHERE AYA_normalized MATCH ?
     ''',
-      [ftsQuery],
+      [candidateQuery],
     );
 
     final totalCount = _asInt(countResult.first['count']) ?? 0;
@@ -287,22 +374,60 @@ class LocalSearchDataSource {
         ? "highlight(quran_fts, 4, '<mark>', '</mark>')"
         : 'fts.AYA';
 
-    final results = await _quranDb!.rawQuery(
-      '''
-      SELECT 
-      fts.SURA_num,
-      fts.SURA,
-      fts.AYA_num,
-      fts.AYA,
-      bm25(quran_fts) as rank,
-      $highlightExpression as highlighted
-      FROM quran_fts fts
-      WHERE fts.AYA_normalized MATCH ?
-      ORDER BY rank
-      LIMIT ? OFFSET ?
-    ''',
-      [ftsQuery, limit, offset],
-    );
+    var useBm25 = _ftsModule == 'fts5';
+    var rankExpression = useBm25 ? 'bm25(quran_fts)' : '0';
+
+    List<Map<String, Object?>> results;
+    try {
+      final sql = _buildSearchSql(
+        exactSearch: exactSearch,
+        isSingleTerm: isSingleTerm,
+        rankExpression: rankExpression,
+        highlightExpression: highlightExpression,
+        useBm25: useBm25,
+      );
+      final params = _buildSearchParams(
+        exactSearch: exactSearch,
+        isSingleTerm: isSingleTerm,
+        phraseQuery: phraseQuery,
+        allTermsQuery: allTermsQuery,
+        anyTermsQuery: anyTermsQuery,
+        limit: limit,
+        offset: offset,
+      );
+
+      results = await _quranDb!.rawQuery(sql, params);
+    } on sqflite.DatabaseException catch (e) {
+      // Some SQLite builds expose FTS but do not provide bm25().
+      if (useBm25) {
+        logger.log(
+          '⚠️ bm25 unavailable, falling back to tiered ranking without bm25: $e',
+        );
+        useBm25 = false;
+        rankExpression = '0';
+
+        final fallbackSql = _buildSearchSql(
+          exactSearch: exactSearch,
+          isSingleTerm: isSingleTerm,
+          rankExpression: rankExpression,
+          highlightExpression: highlightExpression,
+          useBm25: false,
+        );
+        final fallbackParams = _buildSearchParams(
+          exactSearch: exactSearch,
+          isSingleTerm: isSingleTerm,
+          phraseQuery: phraseQuery,
+          allTermsQuery: allTermsQuery,
+          anyTermsQuery: anyTermsQuery,
+          limit: limit,
+          offset: offset,
+        );
+
+        results = await _quranDb!.rawQuery(fallbackSql, fallbackParams);
+      } else {
+        rethrow;
+      }
+    }
 
     // Load surah metadata from JSON for additional info
     final surahMetadata = await _loadSurahMetadata();
@@ -384,12 +509,17 @@ class LocalSearchDataSource {
     final List<dynamic> surahs = jsonDecode(jsonString) as List<dynamic>;
 
     _surahMetadataCache = {};
-    for (final surah in surahs) {
-      _surahMetadataCache![_asInt(surah['number']) ?? 0] = {
-        'transliteration': surah['englishName'] as String,
-        'translation': surah['englishNameTranslation'] as String,
-        'type': surah['revelationType'] as String,
-        'total_verses': _asInt(surah['numberOfAyahs']) ?? 0,
+    for (int i = 0; i < surahs.length; i++) {
+      final surah = surahs[i];
+      // surah.json uses 'index' as a zero-padded string ("001", "002"...) so use i+1
+      final surahNumber =
+          int.tryParse(surah['index']?.toString() ?? '') ?? (i + 1);
+      _surahMetadataCache![surahNumber] = {
+        'transliteration': surah['title'] as String? ?? '',
+        'translation': surah['titleEn'] as String? ?? '',
+        'arabicName': surah['titleAr'] as String? ?? '',
+        'type': surah['type'] as String? ?? 'Makkiyah',
+        'total_verses': _asInt(surah['count']) ?? 0,
       };
     }
 
@@ -439,10 +569,177 @@ class LocalSearchDataSource {
     };
   }
 
+  /// Build the SQL query for search with tiered ranking.
+  String _buildSearchSql({
+    required bool exactSearch,
+    required bool isSingleTerm,
+    required String rankExpression,
+    required String highlightExpression,
+    required bool useBm25,
+  }) {
+    final orderSuffix = useBm25 ? ', rank ASC' : '';
+
+    // Exact search or single term: simple flat query
+    if (exactSearch || isSingleTerm) {
+      return '''
+        SELECT
+          fts.SURA_num,
+          fts.SURA,
+          fts.AYA_num,
+          fts.AYA,
+          $rankExpression as rank,
+          $highlightExpression as highlighted,
+          0 as priority_group
+        FROM quran_fts fts
+        WHERE fts.AYA_normalized MATCH ?
+        ORDER BY ${useBm25 ? 'rank ASC,' : ''} fts.SURA_num ASC, fts.AYA_num ASC
+        LIMIT ? OFFSET ?
+      ''';
+    }
+
+    // Multi-term, non-exact: 3-tier UNION ALL
+    // Tier 0: exact phrase match
+    // Tier 1: all terms present (AND) but NOT an exact phrase
+    // Tier 2: some terms present (OR) but NOT all terms
+    return '''
+      SELECT * FROM (
+        SELECT
+          fts.SURA_num,
+          fts.SURA,
+          fts.AYA_num,
+          fts.AYA,
+          $rankExpression as rank,
+          $highlightExpression as highlighted,
+          0 as priority_group
+        FROM quran_fts fts
+        WHERE fts.AYA_normalized MATCH ?
+
+        UNION ALL
+
+        SELECT
+          fts.SURA_num,
+          fts.SURA,
+          fts.AYA_num,
+          fts.AYA,
+          $rankExpression as rank,
+          $highlightExpression as highlighted,
+          1 as priority_group
+        FROM quran_fts fts
+        WHERE fts.AYA_normalized MATCH ?
+          AND fts.rowid NOT IN (
+            SELECT rowid
+            FROM quran_fts
+            WHERE AYA_normalized MATCH ?
+          )
+
+        UNION ALL
+
+        SELECT
+          fts.SURA_num,
+          fts.SURA,
+          fts.AYA_num,
+          fts.AYA,
+          $rankExpression as rank,
+          $highlightExpression as highlighted,
+          2 as priority_group
+        FROM quran_fts fts
+        WHERE fts.AYA_normalized MATCH ?
+          AND fts.rowid NOT IN (
+            SELECT rowid
+            FROM quran_fts
+            WHERE AYA_normalized MATCH ?
+          )
+      )
+      ORDER BY priority_group ASC$orderSuffix, SURA_num ASC, AYA_num ASC
+      LIMIT ? OFFSET ?
+    ''';
+  }
+
+  /// Build the parameters list for search SQL.
+  List<Object?> _buildSearchParams({
+    required bool exactSearch,
+    required bool isSingleTerm,
+    required String phraseQuery,
+    required String allTermsQuery,
+    required String anyTermsQuery,
+    required int limit,
+    required int offset,
+  }) {
+    // Exact search or single term: just use the phrase/candidate query
+    if (exactSearch || isSingleTerm) {
+      return [exactSearch ? phraseQuery : anyTermsQuery, limit, offset];
+    }
+
+    // Multi-term, non-exact: parameters for 3-tier UNION ALL
+    return [
+      phraseQuery, // Tier 0: exact phrase
+      allTermsQuery, // Tier 1: all terms (AND)
+      phraseQuery, // Tier 1 exclusion: NOT IN phrase matches
+      anyTermsQuery, // Tier 2: any terms (OR)
+      allTermsQuery, // Tier 2 exclusion: NOT IN all-terms matches
+      limit,
+      offset,
+    ];
+  }
+
   /// Dispose resources
   Future<void> dispose() async {
     await _quranDb?.close();
     _quranDb = null;
     _isInitialized = false;
+  }
+
+  Future<void> saveSearchQuery(String keyword) async {
+    await initialize();
+    if (_quranDb == null) {
+      throw Exception('Quran database not initialized');
+    }
+
+    final trimmed = keyword.trim();
+    if (trimmed.isEmpty) return;
+
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await _quranDb!.insert('search_history', {
+      'keyword': trimmed,
+      'updated_at': now,
+    }, conflictAlgorithm: sqflite.ConflictAlgorithm.replace);
+
+    // Keep only latest 10 history records.
+    await _quranDb!.execute('''
+      DELETE FROM search_history
+      WHERE keyword NOT IN (
+        SELECT keyword
+        FROM search_history
+        ORDER BY updated_at DESC
+        LIMIT 10
+      )
+    ''');
+  }
+
+  Future<List<String>> getSearchHistory() async {
+    await initialize();
+    if (_quranDb == null) {
+      throw Exception('Quran database not initialized');
+    }
+
+    final rows = await _quranDb!.rawQuery('''
+      SELECT keyword
+      FROM search_history
+      ORDER BY updated_at DESC
+      LIMIT 10
+    ''');
+
+    return rows
+        .map((row) => (row['keyword'] as String?) ?? '')
+        .where((k) => k.isNotEmpty)
+        .toList();
+  }
+
+  Future<void> clearSearchHistory() async {
+    await initialize();
+    if (_quranDb == null) {
+      throw Exception('Quran database not initialized');
+    }
+    await _quranDb!.delete('search_history');
   }
 }

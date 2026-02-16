@@ -64,12 +64,23 @@
                 <data android:scheme="io.supabase.flutter" android:host="login-callback"/>
             </intent-filter>
 
-            <!-- Furqan Ayah Sharing Deep Link -->
+            <!-- Furqan Ayah Sharing Deep Link (Legacy) -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="furqan" android:host="ayah" />
+            </intent-filter>
+
+            <!-- Android App Links - https://alfurrqan.me/ayah/* -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="alfurrqan.me"
+                    android:pathPrefix="/ayah" />
             </intent-filter>
 
         </activity>

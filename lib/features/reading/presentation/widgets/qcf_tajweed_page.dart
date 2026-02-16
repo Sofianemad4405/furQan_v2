@@ -125,9 +125,7 @@ class QcfTajweedPage extends StatelessWidget {
     // Add header spacing for pages 1 and 2
     if (pageNumber == 2 || pageNumber == 1) {
       verseSpans.add(
-        WidgetSpan(
-          child: SizedBox(height: screenSize.height * .175),
-        ),
+        WidgetSpan(child: SizedBox(height: screenSize.height * .175)),
       );
     }
 
@@ -200,7 +198,8 @@ class QcfTajweedPage extends StatelessWidget {
             ..onTap = () => onTap?.call(surah, v);
         }
 
-        final verseBgColor = theme.verseBackgroundColor?.call(surah, v) ??
+        final verseBgColor =
+            theme.verseBackgroundColor?.call(surah, v) ??
             verseBackgroundColor?.call(surah, v);
 
         // Build verse text with Tajweed coloring
@@ -226,8 +225,7 @@ class QcfTajweedPage extends StatelessWidget {
               package: 'qcf_quran',
               color: theme.verseNumberColor,
               height: theme.verseNumberHeight * h,
-              backgroundColor:
-                  theme.verseNumberBackgroundColor ?? verseBgColor,
+              backgroundColor: theme.verseNumberBackgroundColor ?? verseBgColor,
             ),
           );
         }
@@ -270,15 +268,15 @@ class QcfTajweedPage extends StatelessWidget {
                           fontSize: isPortrait
                               ? baseFontSize
                               : (pageNumber == 1 || pageNumber == 2)
-                                  ? 20 * sp
-                                  : baseFontSize - (17 * sp),
+                              ? 20 * sp
+                              : baseFontSize - (17 * sp),
                           height: isPortrait
                               ? (pageNumber == 1 || pageNumber == 2)
-                                  ? 2.2 * h
-                                  : theme.verseHeight * h
+                                    ? 2.2 * h
+                                    : theme.verseHeight * h
                               : (pageNumber == 1 || pageNumber == 2)
-                                  ? 4 * h
-                                  : 4 * h,
+                              ? 4 * h
+                              : 4 * h,
                           letterSpacing: theme.letterSpacing,
                           wordSpacing: theme.wordSpacing,
                         ),

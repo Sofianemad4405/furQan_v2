@@ -149,7 +149,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
           color: widget.isDark
               ? const Color(0xFF1E293B).withValues(alpha: 0.5)
               : Colors.grey.shade100,
-          borderRadius: BorderRadius.circular(scaledRadius(12)),
+          borderRadius: BorderRadius.circular(scaledRadius(8)),
           border: Border.all(
             color: widget.isDark
                 ? Colors.white.withValues(alpha: 0.05)
@@ -324,7 +324,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                         ]
                       : [const Color(0xFFF0FDF4), const Color(0xFFECFDF5)],
                 ),
-                borderRadius: BorderRadius.circular(scaledRadius(12)),
+                borderRadius: BorderRadius.circular(scaledRadius(8)),
                 border: Border.all(
                   color: widget.isDark
                       ? const Color(0xFF10B981).withValues(alpha: 0.2)

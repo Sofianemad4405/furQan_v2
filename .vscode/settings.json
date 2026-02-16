@@ -9,5 +9,6 @@
     "editor.smoothScrolling": true,
     "editor.mouseWheelScrollSensitivity": 10,
     "editor.fastScrollSensitivity": 20,
-    "editor.cursorSmoothCaretAnimation": "on"
+    "editor.cursorSmoothCaretAnimation": "on",
+    "yaml.schemaStore.enable": false
 }

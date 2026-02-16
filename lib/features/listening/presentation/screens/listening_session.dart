@@ -3,6 +3,7 @@ import 'dart:developer';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_cubit.dart';
 import 'package:furqan/core/di/get_it_service.dart';
@@ -122,6 +123,10 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
   @override
   void initState() {
     super.initState();
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     log("this is the default reciter ${prefs.listeningModeDefaultReciter}");
     _initializeState();
     _initializeAnimation();
@@ -1054,6 +1059,12 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     // Don't dispose the player - it's global and should keep playing
     _surahNoAnimationController.dispose();
     _defaultButtonAnimController.dispose();
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     super.dispose();
   }
 

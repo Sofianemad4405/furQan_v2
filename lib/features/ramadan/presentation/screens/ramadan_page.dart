@@ -21,7 +21,7 @@ class RamadanPage extends StatelessWidget {
   static const List<IconData> _categoryIcons = [
     FlutterIslamicIcons.prayer,              // Duas
     FlutterIslamicIcons.quran,           // Rulings
-    FlutterIslamicIcons.tasbih,              // Health
+    FlutterIslamicIcons.iftar,              // Health
     FlutterIslamicIcons.quran2,          // Quran completion
     FlutterIslamicIcons.crescentMoon,   // Tips
   ];

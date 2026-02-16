@@ -34,9 +34,11 @@ class PrayerTimesScreen extends StatefulWidget {
 
 class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     with SingleTickerProviderStateMixin {
+  static const String _keyUseDefaultLocation = 'use_default_location';
   late AnimationController _animationController;
   bool _isLoading = false;
   bool _hasLocationPermission = true; // Track permission state
+  bool _useDefaultLocation = false;
   // String? _error; // Comment out - only used in commented _buildErrorCard method
   PrayerResponseEntity? _prayerTimes;
   NextPrayerInfo? _nextPrayer;
@@ -73,6 +75,15 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
 
   /// Check if location permission is granted
   Future<void> _checkLocationPermission() async {
+    if (_useDefaultLocation) {
+      if (mounted) {
+        setState(() {
+          _hasLocationPermission = true;
+        });
+      }
+      return;
+    }
+
     final granted = await locationService.isLocationPermissionGranted();
     if (mounted) {
       setState(() {
@@ -120,13 +131,56 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   Future<void> _initLocationService() async {
     final prefs = await SharedPreferences.getInstance();
     locationService = LocationService(prefs);
+    _useDefaultLocation = prefs.getBool(_keyUseDefaultLocation) ?? false;
 
-    // CACHE-FIRST: Load cached address immediately to prevent UI flicker
-    // This ensures the screen shows something meaningful right away
-    await _loadCachedAddress(prefs);
+    if (_useDefaultLocation) {
+      await _loadDefaultLocationData(prefs);
+    } else {
+      // CACHE-FIRST: Load cached address immediately to prevent UI flicker
+      // This ensures the screen shows something meaningful right away
+      await _loadCachedAddress(prefs);
 
-    // THEN: Silently refresh location in the background
-    _refreshAddressInBackground();
+      // THEN: Silently refresh location in the background
+      _refreshAddressInBackground();
+    }
+  }
+
+  Future<void> _loadDefaultLocationData(SharedPreferences prefs) async {
+    final defaultLat = prefs.getDouble('default_latitude');
+    final defaultLon = prefs.getDouble('default_longitude');
+    final defaultCity = prefs.getString('default_city') ?? '';
+    final defaultCountry = prefs.getString('default_country') ?? '';
+
+    if (defaultLat == null || defaultLon == null) {
+      _useDefaultLocation = false;
+      await prefs.setBool(_keyUseDefaultLocation, false);
+      await _loadCachedAddress(prefs);
+      _refreshAddressInBackground();
+      return;
+    }
+
+    final defaultPosition = Position(
+      longitude: defaultLon,
+      latitude: defaultLat,
+      timestamp: DateTime.now(),
+      accuracy: 0,
+      altitude: 0,
+      heading: 0,
+      speed: 0,
+      speedAccuracy: 0,
+      altitudeAccuracy: 0,
+      headingAccuracy: 0,
+    );
+
+    if (mounted) {
+      setState(() {
+        userPosition = defaultPosition;
+        _userAddress = [defaultCity, defaultCountry];
+      });
+    } else {
+      userPosition = defaultPosition;
+      _userAddress = [defaultCity, defaultCountry];
+    }
   }
 
   /// Load cached address from SharedPreferences for instant display
@@ -178,6 +232,18 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   /// Manual refresh triggered by user action (e.g., retry button)
   /// This DOES show loading state since user explicitly requested refresh
   Future<void> _loadAddress() async {
+    if (_useDefaultLocation) {
+      final prefs = await SharedPreferences.getInstance();
+      final defaultCity = prefs.getString('default_city') ?? '';
+      final defaultCountry = prefs.getString('default_country') ?? '';
+      if (mounted) {
+        setState(() {
+          _userAddress = [defaultCity, defaultCountry];
+        });
+      }
+      return;
+    }
+
     setState(() {
       _isLoading = true;
     });
@@ -211,7 +277,39 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
 
   /// Loads the user's current coordinates.
   /// Returns the Position if successful, null otherwise.
-  Future<Position?> _loadCoordinates() async {
+  Future<Position?> _loadCoordinates({bool forceRefresh = false}) async {
+    if (_useDefaultLocation) {
+      final prefs = await SharedPreferences.getInstance();
+      final defaultLat = prefs.getDouble('default_latitude');
+      final defaultLon = prefs.getDouble('default_longitude');
+
+      if (defaultLat != null && defaultLon != null) {
+        final defaultPosition = Position(
+          longitude: defaultLon,
+          latitude: defaultLat,
+          timestamp: DateTime.now(),
+          accuracy: 0,
+          altitude: 0,
+          heading: 0,
+          speed: 0,
+          speedAccuracy: 0,
+          altitudeAccuracy: 0,
+          headingAccuracy: 0,
+        );
+        if (mounted) {
+          setState(() {
+            userPosition = defaultPosition;
+          });
+        } else {
+          userPosition = defaultPosition;
+        }
+        return defaultPosition;
+      }
+
+      _useDefaultLocation = false;
+      await prefs.setBool(_keyUseDefaultLocation, false);
+    }
+
     try {
       // Check if location permission is already granted
       final permissionGranted = await locationService
@@ -240,7 +338,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         }
       }
 
-      final position = await locationService.getCurrentLocation();
+      final position = await locationService.getCurrentLocation(
+        forceRefresh: forceRefresh,
+      );
       if (position != null) {
         setState(() {
           userPosition = position;
@@ -353,6 +453,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
       setState(() {
         _isLoading = false;
       });
+      setState(() {});
     } catch (e) {
       if (!mounted) return;
 
@@ -944,22 +1045,19 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
             ),
           ),
           IconButton(
-            onPressed: () async {
-              await _loadCoordinates();
-              await _loadAddress();
-              _loadPrayerTimes();
-            },
+            onPressed: _backToCurrentLocation,
             icon: AnimatedRotation(
               turns: _isLoading ? 1 : 0,
               duration: const Duration(seconds: 1),
               child: Icon(
-                Icons.refresh,
+                Icons.my_location_rounded,
                 size: isLandscape ? 22 : responsive.iconSize(24),
                 color: isDark
                     ? const Color(0xFF6EE7B7)
                     : const Color(0xFF047857),
               ),
             ),
+            tooltip: 'prayer_tooltip_use_current_location'.tr(),
           ),
           IconButton(
             onPressed: _showSearchDialog,
@@ -968,6 +1066,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               size: isLandscape ? 22 : responsive.iconSize(24),
               color: isDark ? const Color(0xFF6EE7B7) : const Color(0xFF047857),
             ),
+            tooltip: 'prayer_tooltip_search_location'.tr(),
           ),
           IconButton(
             onPressed: _setCurrentLocationAsDefault,
@@ -976,7 +1075,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               size: isLandscape ? 22 : responsive.iconSize(24),
               color: isDark ? const Color(0xFF6EE7B7) : const Color(0xFF047857),
             ),
-            tooltip: 'Set as default location',
+            tooltip: 'prayer_tooltip_set_default_location'.tr(),
           ),
         ],
       ),
@@ -1031,16 +1130,119 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     );
   }
 
+  Future<void> _backToCurrentLocation() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_keyUseDefaultLocation, false);
+
+      if (mounted) {
+        setState(() {
+          _useDefaultLocation = false;
+          _isLoading = true;
+        });
+      } else {
+        _useDefaultLocation = false;
+      }
+
+      await _checkLocationPermission();
+      if (!_hasLocationPermission) return;
+
+      final position = await _loadCoordinates(forceRefresh: true);
+      if (position == null) return;
+
+      // Refresh prayer times immediately from fresh coordinates.
+      // Address reverse-geocoding is slower, so do it in background.
+      await _loadPrayerTimes(position: position);
+      
+      
+      _startNextPrayerTimer();
+      unawaited(() async {
+        final resolved = await _loadAddressForPosition(position);
+        if (!resolved) {
+          await _loadAddress();
+        }
+      }());
+
+      if (mounted) {
+        Navigator.of(context).maybePop();
+      }
+    } catch (e) {
+      log('Error switching to current location: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<bool> _loadAddressForPosition(Position position) async {
+    try {
+      final locale = context.locale;
+      final isArabic = locale.languageCode == 'ar';
+      await setLocaleIdentifier(locale.toString());
+      final placemarks = await placemarkFromCoordinates(
+        position.latitude,
+        position.longitude,
+      ).timeout(const Duration(seconds: 10));
+
+      if (placemarks.isEmpty) return false;
+
+      final place = placemarks.first;
+      final separator = isArabic ? ' ، ' : ', ';
+
+      final line1 = [
+        place.locality,
+        place.subAdministrativeArea,
+      ].where((e) => e != null && e.trim().isNotEmpty).join(separator);
+
+      final line2 = [
+        place.administrativeArea,
+        place.country,
+      ].where((e) => e != null && e.trim().isNotEmpty).join(separator);
+
+      if (mounted) {
+        setState(() {
+          _userAddress = [line1, line2];
+        });
+      } else {
+        _userAddress = [line1, line2];
+      }
+
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('cached_user_city', line1);
+      await prefs.setString('cached_user_country', line2);
+      if (_prayerTimes != null) {
+        await prefs.setString('cached_user_timezone', _prayerTimes!.timezone);
+      }
+
+      return true;
+    } catch (e) {
+      log('Error loading address for position: $e');
+      return false;
+    }
+  }
+
   Future<void> _setCurrentLocationAsDefault() async {
     if (userPosition == null) return;
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      
+
       // Save current location as default
       await prefs.setDouble('default_latitude', userPosition!.latitude);
       await prefs.setDouble('default_longitude', userPosition!.longitude);
-      
+      await prefs.setBool(_keyUseDefaultLocation, true);
+
+      if (mounted) {
+        setState(() {
+          _useDefaultLocation = true;
+        });
+      } else {
+        _useDefaultLocation = true;
+      }
+
       // Save address if available
       if (_userAddress != null && _userAddress!.isNotEmpty) {
         if (_userAddress!.isNotEmpty) {
@@ -1050,7 +1252,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
           await prefs.setString('default_country', _userAddress![1] ?? '');
         }
       }
-      
+
       // Schedule prayer notifications for this location
       if (_prayerTimes != null) {
         final isArabic = context.locale.languageCode == 'ar';
@@ -1064,7 +1266,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
           isArabic: isArabic,
         );
       }
-      
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -1596,21 +1798,21 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                   ),
                 ),
               ),
-              Positioned(
-                bottom: -40,
-                left: -40,
-                child: Opacity(
-                  opacity: 0.08,
-                  child: Container(
-                    width: isLandscape ? 100 : responsive.sp(140),
-                    height: isLandscape ? 100 : responsive.sp(140),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 2),
-                    ),
-                  ),
-                ),
-              ),
+              // Positioned(
+              //   bottom: -40,
+              //   left: -40,
+              //   child: Opacity(
+              //     opacity: 0.08,
+              //     child: Container(
+              //       width: isLandscape ? 100 : responsive.sp(140),
+              //       height: isLandscape ? 100 : responsive.sp(140),
+              //       decoration: BoxDecoration(
+              //         shape: BoxShape.circle,
+              //         border: Border.all(color: Colors.white, width: 2),
+              //       ),
+              //     ),
+              //   ),
+              // ),
               // Stars
               Positioned(
                 top: 20,
@@ -2813,105 +3015,120 @@ class _SearchLocationDialogState extends State<_SearchLocationDialog> {
     final bgColor = widget.isDark ? const Color(0xFF1E293B) : Colors.white;
     final textColor = widget.isDark ? Colors.white : Colors.black87;
     final hintColor = widget.isDark ? Colors.white38 : Colors.black38;
-    final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
 
     return Dialog(
       backgroundColor: bgColor,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(isLandscape ? 12 : 4)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(isLandscape ? 12 : 4),
+      ),
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          maxHeight: isLandscape 
+          maxHeight: isLandscape
               ? MediaQuery.of(context).size.height * 0.8
               : MediaQuery.of(context).size.height * 0.6,
-          maxWidth: isLandscape 
+          maxWidth: isLandscape
               ? MediaQuery.of(context).size.width * 0.5
               : double.infinity,
         ),
         child: Padding(
           padding: const EdgeInsets.all(16.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-            Text(
-              'prayer_search_location_title'.tr(),
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: textColor,
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _searchController,
-              style: TextStyle(color: textColor),
-              decoration: InputDecoration(
-                hintText: 'prayer_search_city_hint'.tr(),
-                hintStyle: TextStyle(color: hintColor),
-                filled: true,
-                fillColor: widget.isDark
-                    ? Colors.black.withValues(alpha: 0.2)
-                    : Colors.grey.shade100,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
-                ),
-                suffixIcon: IconButton(
-                  icon: Icon(
-                    Icons.search,
-                    color: widget.isDark
-                        ? const Color(0xFF10B981)
-                        : const Color(0xFF059669),
-                  ),
-                  onPressed: _search,
-                ),
-              ),
-              onSubmitted: (_) => _search(),
-            ),
-            const SizedBox(height: 12),
-            if (_isLoading)
-              const Padding(
-                padding: EdgeInsets.all(16.0),
-                child: CircularProgressIndicator(),
-              ),
-            if (_error != null)
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Text(
-                  _error!,
-                  style: const TextStyle(color: Colors.redAccent),
-                ),
-              ),
-            if (_results.isNotEmpty)
-              Flexible(
-                child: SizedBox(
-                  height: MediaQuery.of(context).orientation == Orientation.landscape ? 150 : 200,
-                  child: ListView.separated(
-                    shrinkWrap: true,
-                    itemCount: _results.length,
-                    separatorBuilder: (context, index) => Divider(
-                      color: widget.isDark
-                          ? Colors.white10
-                          : Colors.grey.shade200,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final resultsHeight =
+                  (constraints.maxHeight * (isLandscape ? 0.42 : 0.5)).clamp(
+                    120.0,
+                    300.0,
+                  );
+
+              return SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'prayer_search_location_title'.tr(),
+                      style: TextStyle(
+                        fontSize: isLandscape ? 16 : 18,
+                        fontWeight: FontWeight.bold,
+                        color: textColor,
+                      ),
                     ),
-                    itemBuilder: (context, index) {
-                      final place = _results[index];
-                      return ListTile(
-                        title: Text(
-                          place.displayName,
-                          style: TextStyle(color: textColor, fontSize: 14),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+                    SizedBox(height: isLandscape ? 10 : 16),
+                    TextField(
+                      controller: _searchController,
+                      style: TextStyle(color: textColor),
+                      decoration: InputDecoration(
+                        hintText: 'prayer_search_city_hint'.tr(),
+                        hintStyle: TextStyle(color: hintColor),
+                        filled: true,
+                        fillColor: widget.isDark
+                            ? Colors.black.withValues(alpha: 0.2)
+                            : Colors.grey.shade100,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide.none,
                         ),
-                        onTap: () {
-                          widget.onPlaceSelected(place);
-                          Navigator.of(context).pop();
-                        },
-                      );
-                    },
-                  ),
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            Icons.search,
+                            color: widget.isDark
+                                ? const Color(0xFF10B981)
+                                : const Color(0xFF059669),
+                          ),
+                          onPressed: _search,
+                        ),
+                      ),
+                      onSubmitted: (_) => _search(),
+                    ),
+                    SizedBox(height: isLandscape ? 8 : 12),
+                    if (_isLoading)
+                      const Padding(
+                        padding: EdgeInsets.all(16.0),
+                        child: CircularProgressIndicator(),
+                      ),
+                    if (_error != null)
+                      Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Text(
+                          _error!,
+                          style: const TextStyle(color: Colors.redAccent),
+                        ),
+                      ),
+                    if (_results.isNotEmpty)
+                      SizedBox(
+                        height: resultsHeight,
+                        child: ListView.separated(
+                          itemCount: _results.length,
+                          separatorBuilder: (context, index) => Divider(
+                            color: widget.isDark
+                                ? Colors.white10
+                                : Colors.grey.shade200,
+                          ),
+                          itemBuilder: (context, index) {
+                            final place = _results[index];
+                            return ListTile(
+                              title: Text(
+                                place.displayName,
+                                style: TextStyle(
+                                  color: textColor,
+                                  fontSize: 14,
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              onTap: () {
+                                widget.onPlaceSelected(place);
+                                Navigator.of(context).pop();
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                  ],
                 ),
-              ),
-            ],
+              );
+            },
           ),
         ),
       ),

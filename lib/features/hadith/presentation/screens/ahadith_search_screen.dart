@@ -281,25 +281,30 @@ class _AhadithSearchScreenState extends State<AhadithSearchScreen> {
         }
 
         if (_searchController.text.trim().length < 2) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.search,
-                  size: 64,
-                  color: isDark
-                      ? Colors.white10
-                      : Colors.black.withValues(alpha: 0.05),
+          return SingleChildScrollView(
+            child: SizedBox(
+              height: MediaQuery.of(context).size.height * 0.3,
+              child: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.search,
+                      size: 64,
+                      color: isDark
+                          ? Colors.white10
+                          : Colors.black.withValues(alpha: 0.05),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'ahadith_search_hint'.tr(),
+                      style: TextStyle(
+                        color: isDark ? Colors.white38 : Colors.grey,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  'ahadith_search_hint'.tr(),
-                  style: TextStyle(
-                    color: isDark ? Colors.white38 : Colors.grey,
-                  ),
-                ),
-              ],
+              ),
             ),
           );
         }

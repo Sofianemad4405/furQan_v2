@@ -10,7 +10,6 @@ import 'package:furqan/core/themes/theme_system.dart';
 import 'package:get/get_navigation/src/root/get_material_app.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
-import 'package:furqan/core/widgets/ramadan_overlay.dart';
 
 import '../features/splash/presentation/splash.dart';
 

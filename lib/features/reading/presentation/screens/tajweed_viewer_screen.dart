@@ -37,21 +37,21 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
   late PageController _pageController;
   final Set<int> _trackedPages = {};
   final TajweedLocalDataSource _dataSource = sl<TajweedLocalDataSource>();
-  
-  // Highlight state  
+
+  // Highlight state
   int? _highlightSurah;
   int? _highlightAyah;
 
   @override
   void initState() {
     super.initState();
-    
+
     // Start reading session
     startReadingSession(
       surahNumber: widget.initialSurahNumber,
       mode: ReadingMode.page,
     );
-    
+
     // Allow all orientations for landscape support
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
@@ -131,7 +131,7 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
         // Mark each ayah in the range as visited
         for (int verse = start; verse <= end; verse++) {
           final isNewAyah = reportAyahVisible(surah, verse);
-          
+
           if (isNewAyah) {
             dev.log('📖 Tajweed: New ayah read - $surah:$verse');
           }
@@ -279,14 +279,14 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
         verseTextColor: const Color(0xFF0F172A),
         verseBackgroundColor:
             (_highlightSurah != null && _highlightAyah != null)
-                ? (int surahNumber, int verseNumber) {
-                    if (surahNumber == _highlightSurah &&
-                        verseNumber == _highlightAyah) {
-                      return const Color(0xFF10B981).withValues(alpha: 0.35);
-                    }
-                    return null;
-                  }
-                : null,
+            ? (int surahNumber, int verseNumber) {
+                if (surahNumber == _highlightSurah &&
+                    verseNumber == _highlightAyah) {
+                  return const Color(0xFF10B981).withValues(alpha: 0.35);
+                }
+                return null;
+              }
+            : null,
       ),
     );
   }
@@ -306,7 +306,7 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
         final firstRange = pageRanges.first;
         final surah = int.tryParse(firstRange['surah'].toString());
         final ayah = int.tryParse(firstRange['start'].toString());
-        
+
         if (surah != null && ayah != null) {
           final juzNumber = getJuzNumber(surah, ayah);
           return 'Juz $juzNumber';
@@ -367,7 +367,8 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
           // Next page
           IconButton(
             onPressed: () {
-              if (_pageController.hasClients && _currentPage < totalPagesCount) {
+              if (_pageController.hasClients &&
+                  _currentPage < totalPagesCount) {
                 _pageController.nextPage(
                   duration: const Duration(milliseconds: 300),
                   curve: Curves.easeInOut,

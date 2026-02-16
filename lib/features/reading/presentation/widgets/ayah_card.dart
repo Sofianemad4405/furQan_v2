@@ -217,43 +217,44 @@ class _AyahCardState extends State<AyahCard> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 12),
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton.icon(
-                          onPressed: () async {
-                            try {
-                              await VerseShareUtils.shareVerseLink(
-                                surah: surah,
-                                verseNumber: displayVerseNumber,
-                              );
-                            } catch (e) {
-                              if (context.mounted) {
-                                SnackBarHelper.showSnackBarOnce(
-                                  context,
-                                  'Error sharing link: $e',
-                                  backgroundColor: Colors.red,
-                                );
-                              }
-                            }
-                          },
-                          icon: const Icon(Icons.link_rounded),
-                          label: Text(
-                            'reading_share_link'.tr(),
-                            style: const TextStyle(
-                              fontFamily: "IBM Plex Sans Arabic",
-                            ),
-                          ),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFF059669),
-                            side: const BorderSide(color: Color(0xFF059669)),
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                        ),
-                      ),
+                      // const SizedBox(height: 12),
+                      // SizedBox(
+                      //   width: double.infinity,
+                      //   child: OutlinedButton.icon(
+                      //     onPressed: () async {
+                      //       try {
+                      //         await VerseShareUtils.shareVerseLink(
+                      //           surah: surah,
+                      //           verseNumber: displayVerseNumber,
+                      //         );
+                      //       } catch (e) {
+                      //         if (context.mounted) {
+                      //           SnackBarHelper.showSnackBarOnce(
+                      //             context,
+                      //             'Error sharing link: $e',
+                      //             backgroundColor: Colors.red,
+                      //           );
+                      //         }
+                      //       }
+                      //     },
+                      //     icon: const Icon(Icons.link_rounded),
+                      //     label: Text(
+                      //       'reading_share_link'.tr(),
+                      //       style: const TextStyle(
+                      //         fontFamily: "IBM Plex Sans Arabic",
+                      //       ),
+                      //     ),
+                      //     style: OutlinedButton.styleFrom(
+                      //       foregroundColor: const Color(0xFF059669),
+                      //       side: const BorderSide(color: Color(0xFF059669)),
+                      //       padding: const EdgeInsets.symmetric(vertical: 16),
+                      //       shape: RoundedRectangleBorder(
+                      //         borderRadius: BorderRadius.circular(12),
+                      //       ),
+                      //     ),
+                      //   ),
+                      // ),
+                    
                     ],
                   ),
                 ),

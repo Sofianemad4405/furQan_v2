@@ -17,28 +17,29 @@
         android:background="@android:color/transparent"
         android:contentDescription="Prayer Times Widget" />
 
+    <!-- Live countdown timer overlay (RTL/LTR handled by provider visibility toggle) -->
     <Chronometer
-        android:id="@+id/prayer_widget_chronometer_left"
+        android:id="@+id/prayer_widget_chronometer_end"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_vertical|left"
-        android:layout_marginLeft="24dp"
+        android:layout_gravity="center_vertical|end"
+        android:layout_marginEnd="16dp"
         android:textColor="#FFFFFF"
-        android:textSize="32sp"
-        android:fontFamily="sans-serif-light"
+        android:textSize="28sp"
+        android:fontFamily="sans-serif-medium"
         android:includeFontPadding="false"
         android:countDown="true"
         android:visibility="gone" />
 
     <Chronometer
-        android:id="@+id/prayer_widget_chronometer_right"
+        android:id="@+id/prayer_widget_chronometer_start"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_vertical|right"
-        android:layout_marginRight="24dp"
+        android:layout_gravity="center_vertical|start"
+        android:layout_marginStart="16dp"
         android:textColor="#FFFFFF"
-        android:textSize="32sp"
-        android:fontFamily="sans-serif-light"
+        android:textSize="28sp"
+        android:fontFamily="sans-serif-medium"
         android:includeFontPadding="false"
         android:countDown="true"
         android:visibility="gone" />

@@ -195,20 +195,20 @@ class QuickAccessGrid extends StatelessWidget {
           );
         },
       ),
-      // ── Zakat Calculator ──
-      _GridItem(
-        label: 'zakat_title'.tr(),
-        subtitle: 'zakat_subtitle'.tr(),
-        icon: Icons.calculate_outlined,
-        color: const Color(0xFF10B981),
-        onTap: () {
-          Navigator.of(
-            context,
-            rootNavigator: true,
-          ).push(MaterialPageRoute(builder: (context) => const ZakatScreen()));
-        },
-      ),
-      // ── General Islamic Content (last item) ──
+      // // ── Zakat Calculator ──
+      // _GridItem(
+      //   label: 'zakat_title'.tr(),
+      //   subtitle: 'zakat_subtitle'.tr(),
+      //   icon: Icons.calculate_outlined,
+      //   color: const Color(0xFF10B981),
+      //   onTap: () {
+      //     Navigator.of(
+      //       context,
+      //       rootNavigator: true,
+      //     ).push(MaterialPageRoute(builder: (context) => const ZakatScreen()));
+      //   },
+      // ),
+      // // ── General Islamic Content (last item) ──
       _GridItem(
         label: 'home_quick_general'.tr(),
         subtitle: 'home_quick_general_subtitle'.tr(),
