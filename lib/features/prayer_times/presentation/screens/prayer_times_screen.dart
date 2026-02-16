@@ -7,6 +7,7 @@ import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:furqan/core/entities/prayer_response_entity.dart';
 import 'package:furqan/core/services/location_service.dart';
+import 'package:furqan/features/home_widget/services/home_widget_service.dart';
 import 'package:furqan/core/services/location_permission_handler.dart';
 import 'package:furqan/core/services/notification_service.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
@@ -454,6 +455,17 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         _isLoading = false;
       });
       setState(() {});
+
+      // Update home widget whenever prayer times are loaded
+      try {
+        HomeWidgetService.updateHomeScreenWidget().then((_) {
+          log('✅ Home widget updated after prayer times loaded');
+        }).catchError((e) {
+          log('⚠️ Failed to update home widget: $e');
+        });
+      } catch (e) {
+        log('⚠️ Failed to trigger home widget update: $e');
+      }
     } catch (e) {
       if (!mounted) return;
 
@@ -1235,6 +1247,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
       await prefs.setDouble('default_longitude', userPosition!.longitude);
       await prefs.setBool(_keyUseDefaultLocation, true);
 
+      // ALSO save to cached location that the widget reads
+      await prefs.setDouble('cached_latitude', userPosition!.latitude);
+      await prefs.setDouble('cached_longitude', userPosition!.longitude);
+
       if (mounted) {
         setState(() {
           _useDefaultLocation = true;
@@ -1251,6 +1267,11 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         if (_userAddress!.length > 1) {
           await prefs.setString('default_country', _userAddress![1] ?? '');
         }
+        // ALSO save to user_address that the widget reads
+        await prefs.setStringList(
+          'user_address',
+          _userAddress!.map((e) => e ?? '').toList(),
+        );
       }
 
       // Schedule prayer notifications for this location
@@ -1265,6 +1286,14 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
           isha: _prayerTimes!.timings.isha,
           isArabic: isArabic,
         );
+      }
+
+      // Update home widget with new location
+      try {
+        await HomeWidgetService.updateHomeScreenWidget();
+        log('✅ Home widget updated with new default location');
+      } catch (e) {
+        log('⚠️ Failed to update home widget: $e');
       }
 
       if (mounted) {

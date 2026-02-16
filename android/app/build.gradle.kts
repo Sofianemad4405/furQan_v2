@@ -75,6 +75,10 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            
+            // Additional compression settings
+            isCrunchPngs = true  // Compress PNG files aggressively
+            isZipAlignEnabled = true  // Optimize APK for faster loading
         }
     }
 }

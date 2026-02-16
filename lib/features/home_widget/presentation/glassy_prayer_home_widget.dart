@@ -207,7 +207,7 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
         const Icon(Icons.location_on_outlined, color: GlassyPrayerHomeWidget._dimWhite, size: 14),
         const SizedBox(width: 4),
         Flexible(
-          flex: 4,
+          // flex: 4,
           child: Text(
             widget.locationName,
             style: const TextStyle(
