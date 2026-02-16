@@ -214,7 +214,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (supported) {
         await HomeWidget.requestPinWidget(
           name: 'AzkarWidgetProvider',
-          qualifiedAndroidName: 'com.sofian.furqaaan.AzkarWidgetProvider',
+          qualifiedAndroidName: 'com.sofiiiaaan.furqan.AzkarWidgetProvider',
         );
       } else {
         // Fallback: tell the user to add manually
@@ -531,92 +531,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       }
     } catch (e) {
       log('Error removing downloaded verse: $e');
-    }
-  }
-
-  Future<void> _removeAllDownloadedVerses() async {
-    if (_downloadedVerses.isEmpty) return;
-
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
-        title: Text(
-          'settings_remove_all_downloads_title'.tr(),
-          style: TextStyle(
-            color: isDark ? Colors.white : Colors.black,
-            fontFamily: context.locale.languageCode == 'ar'
-                ? 'IBM Plex Sans Arabic'
-                : null,
-          ),
-        ),
-        content: Text(
-          'settings_remove_all_downloads_message'.tr(),
-          style: TextStyle(
-            color: isDark ? Colors.blueGrey[200] : Colors.black87,
-            fontFamily: context.locale.languageCode == 'ar'
-                ? 'IBM Plex Sans Arabic'
-                : null,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(
-              'common_cancel'.tr(),
-              style: TextStyle(
-                fontFamily: context.locale.languageCode == 'ar'
-                    ? 'IBM Plex Sans Arabic'
-                    : null,
-              ),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(
-              'settings_remove_all'.tr(),
-              style: TextStyle(
-                color: Colors.red,
-                fontFamily: context.locale.languageCode == 'ar'
-                    ? 'IBM Plex Sans Arabic'
-                    : null,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true) return;
-
-    try {
-      for (final ayah in List.from(_downloadedVerses)) {
-        await sl<ReadingRepository>().removeVerseAudio(
-          ayah.surahIndex,
-          ayah.verseNumber,
-          reciterId: ayah.reciterId,
-        );
-      }
-
-      setState(() {
-        _downloadedVerses.clear();
-      });
-
-      if (mounted) {
-        SnackBarHelper.showSnackBarOnce(
-          context,
-          'settings_all_downloads_removed'.tr(),
-          content: Text(
-            'settings_all_downloads_removed'.tr(),
-            style: const TextStyle(color: Colors.white),
-          ),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: const Color(0xFF10B981),
-        );
-      }
-    } catch (e) {
-      log('Error removing all downloaded verses: $e');
     }
   }
 
@@ -1418,7 +1332,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         text:
                             'Check out FurQan - Your Ultimate Quranic Companion!\n'
                             'Read, listen, and explore the Holy Quran with translations, prayer times, and more.\n\n'
-                            'Download now: https://play.google.com/store/apps/details?id=com.sofian.furqaaan',
+                            'Download now: https://play.google.com/store/apps/details?id=com.sofiiiaaan.furqan',
                         subject: 'FurQan App',
                       ),
                     );

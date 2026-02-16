@@ -14,7 +14,6 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
-import 'package:furqan/core/services/deep_link_service.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/features/reading/data/repos/reading_repo.dart';
 import 'package:furqan/features/reading/data/data_source/local/recitation_local_data_source.dart';
@@ -760,13 +759,10 @@ class _SurahLyricsViewState extends State<SurahLyricsView> {
       final file = File('${tempDir.path}/$fileName');
       await file.writeAsBytes(pngBytes);
 
-      // Generate shareable deep link
-      final link = buildAyahLink(ayah.surahNumber, ayah.ayahNumber);
-
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path)],
-          text: '$link',
+          text: 'Ayah ${ayah.ayahNumber} from Surah ${ayah.surahNameEnglish}',
           subject: 'FurQan',
         ),
       );

@@ -1,4 +1,4 @@
-package com.sofian.furqaaan
+package com.sofiiiaaan.furqan
 
 import android.app.AlarmManager
 import android.app.PendingIntent

@@ -15,7 +15,7 @@ plugins {
 }
 
 android {
-    namespace = "com.sofian.furqaaan"
+    namespace = "com.sofiiiaaan.furqan"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -30,11 +30,23 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.sofian.furqaaan"
+        applicationId = "com.sofiiiaaan.furqan"
         minSdk = flutter.minSdkVersion  // Android 6.0 (Marshmallow)
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+    
+    // Optimize APK packaging
+    packagingOptions {
+        resources {
+            excludes += listOf(
+                "META-INF/NOTICE",
+                "META-INF/LICENSE",
+                "META-INF/DEPENDENCIES",
+                "META-INF/*.kotlin_module"
+            )
+        }
     }
 
     signingConfigs {
@@ -49,15 +61,21 @@ android {
     buildTypes {
         getByName("release") {
             signingConfig = signingConfigs.getByName("release")
-            // Temporarily disabled to debug audio issues
-            isMinifyEnabled = false
-            isShrinkResources = false
-            // proguardFiles(
-            //     getDefaultProguardFile("proguard-android-optimize.txt"),
-            //     "proguard-rules.pro"
-            // )
+            
+            // ENABLE CODE SHRINKING & OBFUSCATION (R8)
+            // Reduces APK size by ~30-40% by removing unused code
+            isMinifyEnabled = true
+            
+            // ENABLE RESOURCE SHRINKING
+            // Removes unused resources (images, layouts, etc.)
+            isShrinkResources = true
+            
+            // Proguard rules protect audio libraries from being stripped
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
-        
     }
 }
 

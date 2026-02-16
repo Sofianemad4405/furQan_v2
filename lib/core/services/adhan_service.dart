@@ -17,7 +17,7 @@ class AdhanReciter {
 class AdhanService {
   static const String _selectedReciterKey = 'selected_adhan_reciter';
   static const String _defaultReciterId = 'adhan_adhan_mecca';
-  static const String _androidPackageName = 'com.sofian.furqaaan';
+  static const String _androidPackageName = 'com.sofiiiaaan.furqan';
 
   static const List<AdhanReciter> _reciters = [
     AdhanReciter(

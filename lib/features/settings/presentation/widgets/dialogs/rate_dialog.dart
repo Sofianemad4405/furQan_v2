@@ -4,7 +4,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 const String _playStoreUrl =
-    'https://play.google.com/store/apps/details?id=com.sofian.furqaaan';
+    'https://play.google.com/store/apps/details?id=com.sofiiiaaan.furqan';
 
 void showRateDialog(BuildContext context, bool isDark) {
   showDialog(

@@ -1,4 +1,4 @@
-package com.sofian.furqaaan
+package com.sofiiiaaan.furqan
 
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -11,7 +11,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : AudioServiceActivity() {
-    private val CHANNEL = "com.sofian.furqaaan/widget"
+    private val CHANNEL = "com.sofiiiaaan.furqan/widget"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

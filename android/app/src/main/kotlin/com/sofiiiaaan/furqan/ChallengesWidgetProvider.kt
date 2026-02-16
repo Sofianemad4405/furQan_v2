@@ -1,4 +1,4 @@
-package com.sofian.furqaaan
+package com.sofiiiaaan.furqan
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -9,7 +9,7 @@ import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
-import com.sofian.furqaaan.R
+import com.sofiiiaaan.furqan.R
 
 class ChallengesWidgetProvider : AppWidgetProvider() {
     

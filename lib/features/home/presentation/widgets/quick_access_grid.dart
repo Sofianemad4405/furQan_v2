@@ -14,7 +14,6 @@ import 'package:furqan/features/islamic_content/presentation/screens/islamic_con
 import 'package:furqan/features/prayer_times/presentation/screens/prayer_times_screen.dart';
 import 'package:furqan/features/tafsir/presentation/cubit/tafsir_cubit.dart';
 import 'package:furqan/features/tafsir/presentation/screens/tafsir_main_page.dart';
-import 'package:furqan/features/zakat/presentation/screens/zakat_screen.dart';
 
 class QuickAccessGrid extends StatelessWidget {
   final bool isDark;

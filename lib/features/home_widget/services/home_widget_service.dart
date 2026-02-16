@@ -26,12 +26,12 @@ class HomeWidgetService {
   static const _iOSWidgetName = 'PrayerTimesWidget';
   static const _imageKey = 'prayer_widget_image';
   static const _countdownKey = 'next_prayer_countdown';
-  static const _channel = MethodChannel('com.sofian.furqaaan/widget');
+  static const _channel = MethodChannel('com.sofiiiaaan.furqan/widget');
 
   /// One-time setup – call from [main].
   static Future<void> initialize() async {
     try {
-      await HomeWidget.setAppGroupId('group.com.sofian.furqaaan');
+      await HomeWidget.setAppGroupId('group.com.sofiiiaaan.furqan');
       log('✅ HomeWidget initialized');
     } catch (e) {
       log('❌ HomeWidget init failed: $e');
@@ -64,7 +64,7 @@ class HomeWidgetService {
       if (supported) {
         await HomeWidget.requestPinWidget(
           name: _androidWidgetName,
-          qualifiedAndroidName: 'com.sofian.furqaaan.$_androidWidgetName',
+          qualifiedAndroidName: 'com.sofiiiaaan.furqan.$_androidWidgetName',
         );
         return true;
       }

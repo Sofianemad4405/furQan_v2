@@ -8,7 +8,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:furqan/features/reading/domain/entities/surah.dart';
 import 'package:furqan/features/reading/domain/entities/verse.dart';
-import 'package:furqan/core/services/deep_link_service.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -1764,13 +1763,9 @@ class VerseShareUtils {
       final file = File('${tempDir.path}/$fileName');
       await file.writeAsBytes(pngBytes);
 
-      // Deep link to the verse using https://alfurrqan.me
-      final surahNumber = int.parse(surah.index);
-      final link = buildAyahLink(surahNumber, verseNumber);
-
       final shareText = isBasmala
-          ? 'Basmala from Surah ${surah.name}\n$link'
-          : '$link';
+          ? 'Basmala from Surah ${surah.name}'
+          : 'Ayah $verseNumber from Surah ${surah.name}';
 
       await SharePlus.instance.share(
         ShareParams(
@@ -1782,18 +1777,6 @@ class VerseShareUtils {
     } catch (e) {
       rethrow;
     }
-  }
-
-  /// Shares valid deep link for the verse
-  static Future<void> shareVerseLink({
-    required Surah surah,
-    required int verseNumber,
-  }) async {
-    final surahNumber = int.parse(surah.index);
-    final link = buildAyahLink(surahNumber, verseNumber);
-    await SharePlus.instance.share(
-      ShareParams(text: link, subject: 'Quran Verse - FurQan App'),
-    );
   }
 }
 

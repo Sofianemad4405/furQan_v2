@@ -16,7 +16,6 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
-import 'package:furqan/core/services/deep_link_service.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
@@ -1158,13 +1157,10 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
       final file = File('${tempDir.path}/$fileName');
       await file.writeAsBytes(pngBytes);
 
-      // Generate shareable deep link
-      final link = buildAyahLink(surahNumber, verseNumber);
-
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path)],
-          text: '$link',
+          text: 'Ayah $verseNumber from Surah $surahName',
           subject: 'Quran Verse - FurQan App',
         ),
       );
