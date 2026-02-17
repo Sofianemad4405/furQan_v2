@@ -19,7 +19,7 @@ class KhatmahSetupScreen extends StatefulWidget {
 }
 
 class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
-  bool _byDays = true;
+  int _mode = 0; // 0: Days, 1: Pages, 2: Juz
   final _controller = TextEditingController();
   int _previewDays = 30;
   int _previewPagesPerDay = 20;
@@ -42,20 +42,40 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
     final value = int.tryParse(_controller.text);
     if (value == null || value <= 0) return;
     setState(() {
-      if (_byDays) {
+      if (_mode == 0) {
+        // By Days
         _previewDays = value;
         _previewPagesPerDay = (604 / value).ceil();
-      } else {
+      } else if (_mode == 1) {
+        // By Pages
         _previewPagesPerDay = value;
         _previewDays = (604 / value).ceil();
+      } else {
+        // By Juz (1 Juz = 20 pages)
+        int juzCount = value;
+        if (juzCount > 30) {
+          juzCount = 30;
+          _controller.text = '30';
+          _controller.selection = TextSelection.fromPosition(
+            TextPosition(offset: _controller.text.length),
+          );
+        }
+        _previewPagesPerDay = juzCount * 20;
+        _previewDays = (604 / _previewPagesPerDay).ceil();
       }
     });
   }
 
-  void _toggleMode(bool byDays) {
+  void _setMode(int mode) {
     setState(() {
-      _byDays = byDays;
-      _controller.text = byDays ? '30' : '20';
+      _mode = mode;
+      if (mode == 0) {
+        _controller.text = '30';
+      } else if (mode == 1) {
+        _controller.text = '20'; // 1 juz = 20 pages
+      } else {
+        _controller.text = '1'; // 1 juz per day
+      }
       _recalculate();
     });
   }
@@ -112,17 +132,31 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
     if (value == null || value <= 0) return;
 
     final cubit = context.read<KhatmahCubit>();
-    if (_byDays) {
+    if (_mode == 0) {
       cubit.createPlanFromDays(
         value,
         reminderHour: _reminderTime?.hour,
         reminderMinute: _reminderTime?.minute,
+        isJuzBased: true,
       );
-    } else {
+    } else if (_mode == 1) {
       cubit.createPlanFromPagesPerDay(
         value,
         reminderHour: _reminderTime?.hour,
         reminderMinute: _reminderTime?.minute,
+        isJuzBased: false,
+      );
+    } else {
+      // By Juz -> convert to pages per day (1 Juz = 20 pages)
+      int juzCount = value;
+      if (juzCount > 30) {
+        juzCount = 30;
+      }
+      cubit.createPlanFromPagesPerDay(
+        juzCount * 20,
+        reminderHour: _reminderTime?.hour,
+        reminderMinute: _reminderTime?.minute,
+        isJuzBased: true,
       );
     }
     // Navigator.of(context).pop();
@@ -220,7 +254,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                   ),
                   const SizedBox(height: 32),
 
-                  // Toggle: By Days / By Pages
+                  // Toggle: By Days / By Pages / By Juz
                   Container(
                     decoration: BoxDecoration(
                       color: cardColor,
@@ -232,15 +266,22 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                         Expanded(
                           child: _ToggleChip(
                             label: 'khatmah_by_days'.tr(),
-                            selected: _byDays,
-                            onTap: () => _toggleMode(true),
+                            selected: _mode == 0,
+                            onTap: () => _setMode(0),
                           ),
                         ),
                         Expanded(
                           child: _ToggleChip(
                             label: 'khatmah_by_pages'.tr(),
-                            selected: !_byDays,
-                            onTap: () => _toggleMode(false),
+                            selected: _mode == 1,
+                            onTap: () => _setMode(1),
+                          ),
+                        ),
+                        Expanded(
+                          child: _ToggleChip(
+                            label: isArabic ? 'بالأجزاء' : 'By Juz',
+                            selected: _mode == 2,
+                            onTap: () => _setMode(2),
                           ),
                         ),
                       ],
@@ -249,10 +290,15 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                   const SizedBox(height: 24),
 
                   // Input field
+                  // Input field
                   Text(
-                    _byDays
+                    _mode == 0
                         ? 'khatmah_enter_days'.tr()
-                        : 'khatmah_enter_pages'.tr(),
+                        : _mode == 1
+                        ? 'khatmah_enter_pages'.tr()
+                        : isArabic
+                        ? 'أدخل عدد الأجزاء اليومية'
+                        : 'Enter Juz per day',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
@@ -284,7 +330,11 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                           width: 2,
                         ),
                       ),
-                      hintText: _byDays ? '30' : '20',
+                      hintText: _mode == 0
+                          ? '30'
+                          : _mode == 1
+                          ? '20'
+                          : '1',
                       hintStyle: TextStyle(
                         color: subColor.withValues(alpha: 0.5),
                       ),

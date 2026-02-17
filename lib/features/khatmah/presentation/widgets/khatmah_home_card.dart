@@ -129,12 +129,20 @@ class _ActiveCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
+                  const SizedBox(height: 4),
                   Text(
-                    'khatmah_remaining_pages'.tr(
-                      namedArgs: {
-                        'count': localizeNumber(plan.pagesRemaining, context),
-                      },
-                    ),
+                    plan.isJuzBased
+                        ? isArabic
+                              ? 'المتبقي: ${localizeNumber((30 - KhatmahPlan.getJuzFromPage(plan.currentPage) + 1).clamp(0, 30), context)} جزء'
+                              : 'Remaining: ${localizeNumber((30 - KhatmahPlan.getJuzFromPage(plan.currentPage) + 1).clamp(0, 30), context)} Juz'
+                        : 'khatmah_remaining_pages'.tr(
+                            namedArgs: {
+                              'count': localizeNumber(
+                                plan.pagesRemaining,
+                                context,
+                              ),
+                            },
+                          ),
                     style: TextStyle(
                       fontSize: 13,
                       color: Colors.white.withValues(alpha: 0.7),
@@ -142,12 +150,24 @@ class _ActiveCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'khatmah_pages_range'.tr(
-                      namedArgs: {
-                        'start': localizeNumber(plan.todayStartPage, context),
-                        'end': localizeNumber(plan.todayEndPage, context),
-                      },
-                    ),
+                    plan.isJuzBased
+                        ? (KhatmahPlan.getJuzFromPage(plan.todayStartPage) ==
+                                  KhatmahPlan.getJuzFromPage(plan.todayEndPage))
+                              ? isArabic
+                                    ? 'الجزء: ${localizeNumber(KhatmahPlan.getJuzFromPage(plan.todayStartPage), context)}'
+                                    : 'Juz: ${localizeNumber(KhatmahPlan.getJuzFromPage(plan.todayStartPage), context)}'
+                              : isArabic
+                              ? 'الأجزاء: ${localizeNumber(KhatmahPlan.getJuzFromPage(plan.todayStartPage), context)} - ${localizeNumber(KhatmahPlan.getJuzFromPage(plan.todayEndPage), context)}'
+                              : 'Juz: ${localizeNumber(KhatmahPlan.getJuzFromPage(plan.todayStartPage), context)} - ${localizeNumber(KhatmahPlan.getJuzFromPage(plan.todayEndPage), context)}'
+                        : 'khatmah_pages_range'.tr(
+                            namedArgs: {
+                              'start': localizeNumber(
+                                plan.todayStartPage,
+                                context,
+                              ),
+                              'end': localizeNumber(plan.todayEndPage, context),
+                            },
+                          ),
                     style: TextStyle(
                       fontSize: 12,
                       color: Colors.white.withValues(alpha: 0.6),
@@ -226,11 +246,15 @@ class _ActiveCard extends StatelessWidget {
                 ),
               ),
               Text(
-                'khatmah_remaining_pages'.tr(
-                  namedArgs: {
-                    'count': localizeNumber(plan.pagesRemaining, context),
-                  },
-                ),
+                plan.isJuzBased
+                    ? isArabic
+                          ? 'المتبقي: ${localizeNumber((30 - KhatmahPlan.getJuzFromPage(plan.currentPage) + 1).clamp(0, 30), context)} جزء'
+                          : 'Remaining: ${localizeNumber((30 - KhatmahPlan.getJuzFromPage(plan.currentPage) + 1).clamp(0, 30), context)} Juz'
+                    : 'khatmah_remaining_pages'.tr(
+                        namedArgs: {
+                          'count': localizeNumber(plan.pagesRemaining, context),
+                        },
+                      ),
                 style: TextStyle(
                   fontSize: 12,
                   color: Colors.white.withValues(alpha: 0.7),

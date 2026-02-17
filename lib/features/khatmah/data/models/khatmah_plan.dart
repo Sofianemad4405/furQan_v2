@@ -5,16 +5,66 @@ import 'dart:convert';
 class KhatmahPlan {
   static const int totalQuranPages = 604;
 
+  static const List<int> juzStartPages = [
+    1,
+    22,
+    42,
+    62,
+    82,
+    102,
+    122,
+    142,
+    162,
+    182,
+    202,
+    222,
+    242,
+    262,
+    282,
+    302,
+    322,
+    342,
+    362,
+    382,
+    402,
+    422,
+    442,
+    462,
+    482,
+    502,
+    522,
+    542,
+    562,
+    582,
+  ];
+
   final int startPage;
   final int currentPage;
   final int pagesPerDay;
   final int totalDays;
   final int currentDay;
   final DateTime startDate;
+  static int getJuzFromPage(int page) {
+    if (page < 1) return 1;
+    if (page >= 604) return 30; // 604 is last page
+    // Find index where page >= startPage
+    // juzStartPages is [1, 22, 42, ...]
+    // Juz 1 starts 1. Juz 2 starts 22.
+    // If page 21 -> Juz 1.
+    // Binary search or linear scan (only 30 items)
+    for (int i = 0; i < juzStartPages.length; i++) {
+      if (page < juzStartPages[i]) {
+        return i; // Previous one is the Juz (1-based index would be i)
+      }
+    }
+    return 30;
+  }
+
   final bool completed;
   final DateTime? lastReadDate;
   final int? reminderHour;
   final int? reminderMinute;
+  final bool isJuzBased;
 
   const KhatmahPlan({
     this.startPage = 1,
@@ -27,6 +77,7 @@ class KhatmahPlan {
     this.lastReadDate,
     this.reminderHour,
     this.reminderMinute,
+    this.isJuzBased = false,
   });
 
   /// Create a new plan from number of days.
@@ -34,6 +85,7 @@ class KhatmahPlan {
     int days, {
     int? reminderHour,
     int? reminderMinute,
+    bool isJuzBased = false,
   }) {
     final pagesPerDay = (totalQuranPages / days).ceil();
     return KhatmahPlan(
@@ -46,6 +98,7 @@ class KhatmahPlan {
       completed: false,
       reminderHour: reminderHour,
       reminderMinute: reminderMinute,
+      isJuzBased: isJuzBased,
     );
   }
 
@@ -54,6 +107,7 @@ class KhatmahPlan {
     int pagesPerDay, {
     int? reminderHour,
     int? reminderMinute,
+    bool isJuzBased = false,
   }) {
     final days = (totalQuranPages / pagesPerDay).ceil();
     return KhatmahPlan(
@@ -66,17 +120,32 @@ class KhatmahPlan {
       completed: false,
       reminderHour: reminderHour,
       reminderMinute: reminderMinute,
+      isJuzBased: isJuzBased,
     );
   }
 
   /// Today's start page (inclusive).
   int get todayStartPage {
+    if (isJuzBased) {
+      final startJuzIndex = ((currentDay - 1) * 30 / totalDays).floor();
+      // Ensure valid range 0..29
+      final safeIndex = startJuzIndex.clamp(0, 29);
+      return juzStartPages[safeIndex];
+    }
     final start = startPage + (currentDay - 1) * pagesPerDay;
     return start.clamp(1, totalQuranPages);
   }
 
   /// Today's end page (inclusive).
   int get todayEndPage {
+    if (isJuzBased) {
+      final endJuzIndex = (currentDay * 30 / totalDays).floor() - 1;
+      // Ensure valid range 0..29
+      final safeIndex = endJuzIndex.clamp(0, 29);
+      // End page of a Juz is (Start page of next Juz) - 1, or 604 for last Juz
+      if (safeIndex == 29) return 604;
+      return juzStartPages[safeIndex + 1] - 1;
+    }
     final end = todayStartPage + pagesPerDay - 1;
     return end.clamp(1, totalQuranPages);
   }
@@ -119,19 +188,28 @@ class KhatmahPlan {
       days,
       reminderHour: reminderHour,
       reminderMinute: reminderMinute,
+      isJuzBased: isJuzBased,
     );
   }
 
   KhatmahPlan resetWithPagesPerDay(int ppd) {
+    // If resetting with explicit pages per day, we likely want to disable Juz mode
+    // unless the user specifically wants Juz mode with derived days?
+    // Usually "Pages per Day" implies strictly page counts.
     return KhatmahPlan.fromPagesPerDay(
       ppd,
       reminderHour: reminderHour,
       reminderMinute: reminderMinute,
+      isJuzBased: false,
     );
   }
 
   /// Edit: recalculate remaining from current position with new days.
   KhatmahPlan editDays(int newTotalDays) {
+    // For Juz based, we just update days. Logic handles the rest.
+    if (isJuzBased) {
+      return copyWith(totalDays: newTotalDays);
+    }
     final remaining = pagesRemaining;
     final newPpd = (remaining / (newTotalDays - currentDay + 1)).ceil().clamp(
       1,
@@ -144,7 +222,13 @@ class KhatmahPlan {
   KhatmahPlan editPagesPerDay(int newPpd) {
     final remaining = pagesRemaining;
     final newTotalDays = currentDay - 1 + (remaining / newPpd).ceil();
-    return copyWith(pagesPerDay: newPpd, totalDays: newTotalDays);
+    // Switching to explicit pages per day turns off Juz mode?
+    // Let's assume yes, as "Pages Per Day" is the specific setting.
+    return copyWith(
+      pagesPerDay: newPpd,
+      totalDays: newTotalDays,
+      isJuzBased: false,
+    );
   }
 
   KhatmahPlan copyWith({
@@ -158,6 +242,7 @@ class KhatmahPlan {
     DateTime? lastReadDate,
     int? reminderHour,
     int? reminderMinute,
+    bool? isJuzBased,
   }) {
     return KhatmahPlan(
       startPage: startPage ?? this.startPage,
@@ -170,6 +255,7 @@ class KhatmahPlan {
       lastReadDate: lastReadDate ?? this.lastReadDate,
       reminderHour: reminderHour ?? this.reminderHour,
       reminderMinute: reminderMinute ?? this.reminderMinute,
+      isJuzBased: isJuzBased ?? this.isJuzBased,
     );
   }
 
@@ -185,6 +271,7 @@ class KhatmahPlan {
       'lastReadDate': lastReadDate?.toIso8601String(),
       'reminderHour': reminderHour,
       'reminderMinute': reminderMinute,
+      'isJuzBased': isJuzBased,
     };
   }
 
@@ -202,6 +289,7 @@ class KhatmahPlan {
           : null,
       reminderHour: json['reminderHour'] as int?,
       reminderMinute: json['reminderMinute'] as int?,
+      isJuzBased: json['isJuzBased'] as bool? ?? false,
     );
   }
 

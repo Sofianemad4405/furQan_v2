@@ -50,11 +50,13 @@ class KhatmahCubit extends Cubit<KhatmahState> {
     int days, {
     int? reminderHour,
     int? reminderMinute,
+    bool isJuzBased = false,
   }) async {
     final plan = KhatmahPlan.fromDays(
       days,
       reminderHour: reminderHour,
       reminderMinute: reminderMinute,
+      isJuzBased: isJuzBased,
     );
     await _storage.savePlan(plan);
 
@@ -73,11 +75,13 @@ class KhatmahCubit extends Cubit<KhatmahState> {
     int pagesPerDay, {
     int? reminderHour,
     int? reminderMinute,
+    bool isJuzBased = false,
   }) async {
     final plan = KhatmahPlan.fromPagesPerDay(
       pagesPerDay,
       reminderHour: reminderHour,
       reminderMinute: reminderMinute,
+      isJuzBased: isJuzBased,
     );
     await _storage.savePlan(plan);
 
@@ -123,12 +127,21 @@ class KhatmahCubit extends Cubit<KhatmahState> {
     int newDays, {
     int? reminderHour,
     int? reminderMinute,
+    bool? isJuzBased,
   }) async {
     final current = state;
     if (current is KhatmahActive) {
-      final updated = current.plan
-          .editDays(newDays)
-          .copyWith(reminderHour: reminderHour, reminderMinute: reminderMinute);
+      var updated = current.plan.editDays(newDays);
+
+      if (isJuzBased != null) {
+        updated = updated.copyWith(isJuzBased: isJuzBased);
+      }
+
+      updated = updated.copyWith(
+        reminderHour: reminderHour,
+        reminderMinute: reminderMinute,
+      );
+
       await _storage.savePlan(updated);
 
       if (reminderHour != null && reminderMinute != null) {
@@ -158,12 +171,21 @@ class KhatmahCubit extends Cubit<KhatmahState> {
     int newPpd, {
     int? reminderHour,
     int? reminderMinute,
+    bool? isJuzBased,
   }) async {
     final current = state;
     if (current is KhatmahActive) {
-      final updated = current.plan
-          .editPagesPerDay(newPpd)
-          .copyWith(reminderHour: reminderHour, reminderMinute: reminderMinute);
+      var updated = current.plan.editPagesPerDay(newPpd);
+
+      if (isJuzBased != null) {
+        updated = updated.copyWith(isJuzBased: isJuzBased);
+      }
+
+      updated = updated.copyWith(
+        reminderHour: reminderHour,
+        reminderMinute: reminderMinute,
+      );
+
       await _storage.savePlan(updated);
 
       if (reminderHour != null && reminderMinute != null) {
@@ -182,11 +204,13 @@ class KhatmahCubit extends Cubit<KhatmahState> {
     int days, {
     int? reminderHour,
     int? reminderMinute,
+    bool isJuzBased = false,
   }) async {
     final plan = KhatmahPlan.fromDays(
       days,
       reminderHour: reminderHour,
       reminderMinute: reminderMinute,
+      isJuzBased: isJuzBased,
     );
     await _storage.savePlan(plan);
 
@@ -205,11 +229,13 @@ class KhatmahCubit extends Cubit<KhatmahState> {
     int ppd, {
     int? reminderHour,
     int? reminderMinute,
+    bool isJuzBased = false,
   }) async {
     final plan = KhatmahPlan.fromPagesPerDay(
       ppd,
       reminderHour: reminderHour,
       reminderMinute: reminderMinute,
+      isJuzBased: isJuzBased,
     );
     await _storage.savePlan(plan);
 

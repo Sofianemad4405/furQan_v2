@@ -1334,6 +1334,100 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
     }
   }
 
+  int _getCurrentJuzNumber() {
+    try {
+      final pageRanges = getPageData(_currentPage);
+      if (pageRanges.isNotEmpty) {
+        final firstRange = pageRanges.first;
+        final surah = int.tryParse(firstRange['surah'].toString());
+        final ayah = int.tryParse(firstRange['start'].toString());
+
+        if (surah != null && ayah != null) {
+          return getJuzNumber(surah, ayah);
+        }
+      }
+    } catch (_) {}
+    // Fallback based on page
+    if (_currentPage == 1) return 1;
+    if (_currentPage < 22) return 1;
+    return ((_currentPage - 2) ~/ 20) + 1;
+  }
+
+  int _getCurrentHizbNumber() {
+    final juz = _getCurrentJuzNumber();
+    // Approximate Hizb calculation
+    int hizb = (juz - 1) * 2 + 1;
+    final juzStartPage = (juz == 1) ? 1 : (juz - 1) * 20 + 2;
+    // Usually a Hizb is 10 pages. If we are in the second half of the Juz (approx 10 pages in), increment Hizb.
+    if (_currentPage >= juzStartPage + 10) {
+      hizb++;
+    }
+    return hizb;
+  }
+
+  void _navigateToJuz(int juz) {
+    if (juz < 1 || juz > 30) return;
+    // Calculate start page for the selected Juz
+    final targetPage = (juz == 1) ? 1 : (juz - 1) * 20 + 2;
+    if (_pageController.hasClients) {
+      _pageController.jumpToPage(targetPage - 1);
+    }
+    setState(() {
+      _currentPage = targetPage;
+    });
+    _trackPageProgress(targetPage);
+  }
+
+  void _navigateToHizb(int hizb) {
+    if (hizb < 1 || hizb > 60) return;
+
+    // Calculate start page for the selected Hizb (Approximate for Madani Mushaf)
+    // Hizb 1 -> Page 1 (Fatiha) although formula gives 2.
+    // Hizb 2 -> Page 11
+    // Hizb 3 -> Page 22
+    // Formula: (hizb - 1) * 10 + 2
+    int targetPage = (hizb - 1) * 10 + 2;
+    if (hizb == 1) targetPage = 1;
+
+    // Navigate
+    if (_pageController.hasClients) {
+      _pageController.jumpToPage(targetPage - 1);
+    }
+
+    setState(() {
+      _currentPage = targetPage;
+    });
+    _trackPageProgress(targetPage);
+
+    // Highlight first ayah of the page as the start of Hizb
+    // This is an approximation as often Hizb starts at the beginning of the page
+    try {
+      final pageRanges = getPageData(targetPage);
+      if (pageRanges.isNotEmpty) {
+        final firstRange = pageRanges.first;
+        final surah = int.tryParse(firstRange['surah'].toString());
+        final startAyah = int.tryParse(firstRange['start'].toString());
+
+        if (surah != null && startAyah != null) {
+          setState(() {
+            _highlightSurah = surah;
+            _highlightAyah = startAyah;
+          });
+
+          // Clear highlight after delay
+          Future.delayed(const Duration(seconds: 3), () {
+            if (mounted) {
+              setState(() {
+                _highlightSurah = null;
+                _highlightAyah = null;
+              });
+            }
+          });
+        }
+      }
+    } catch (_) {}
+  }
+
   @override
   Widget build(BuildContext context) {
     final isLandscape =
@@ -1441,73 +1535,100 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
                 ),
               ),
               // const VGap(20),
-              // Compact footer navigation
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    // Previous page
-                    IconButton(
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(
-                        minWidth: 28,
-                        minHeight: 28,
-                      ),
-                      splashRadius: 16,
-                      onPressed: () {
-                        if (_pageController.hasClients) {
-                          _pageController.previousPage(
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.easeInOut,
-                          );
-                        }
-                      },
-                      icon: Icon(
-                        Icons.arrow_back_ios_rounded,
-                        size: 16,
-                        color: const Color(0xFF0F172A).withValues(alpha: 0.5),
-                      ),
-                    ),
-                    // Page info
-                    Expanded(
-                      child: Center(
-                        child: Text(
-                          '${context.locale.languageCode == 'ar' ? 'صفحة' : 'Page'} $_currentPage',
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: const Color(
-                              0xFF0F172A,
-                            ).withValues(alpha: 0.5),
-                            fontFamily: 'IBM Plex Sans Arabic',
+              // Footer Navigation (Juz & Hizb)
+              // Footer Navigation (Juz & Hizb)
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      // Left: Juz Dropdown
+                      DropdownButtonHideUnderline(
+                        child: DropdownButton<int>(
+                          value: _getCurrentJuzNumber(),
+                          icon: const Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            color: Color(0xFF059669),
+                            size: 16,
                           ),
-                          textAlign: TextAlign.center,
+                          isDense: true,
+                          dropdownColor: const Color(0xFFFEF8E2),
+                          elevation: 8,
+                          borderRadius: BorderRadius.circular(12),
+                          style: TextStyle(
+                            color: const Color(0xFF059669),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                            fontFamily: context.locale.languageCode == 'ar'
+                                ? 'IBM Plex Sans Arabic'
+                                : null,
+                          ),
+                          onChanged: (int? newValue) {
+                            if (newValue != null) {
+                              _navigateToJuz(newValue);
+                            }
+                          },
+                          items: List.generate(30, (index) => index + 1)
+                              .map<DropdownMenuItem<int>>((int value) {
+                                return DropdownMenuItem<int>(
+                                  value: value,
+                                  child: Text(
+                                    context.locale.languageCode == 'ar'
+                                        ? 'الجزء ${localizeNumber(value, context)}'
+                                        : 'Juz $value',
+                                  ),
+                                );
+                              })
+                              .toList(),
                         ),
                       ),
-                    ),
-                    // Next page
-                    IconButton(
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(
-                        minWidth: 28,
-                        minHeight: 28,
+
+                      // Right: Hizb Dropdown
+                      DropdownButtonHideUnderline(
+                        child: DropdownButton<int>(
+                          value: _getCurrentHizbNumber(),
+                          icon: const Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            color: Color(0xFF0F172A),
+                            size: 16,
+                          ),
+                          isDense: true,
+                          dropdownColor: const Color(0xFFFEF8E2),
+                          elevation: 8,
+                          borderRadius: BorderRadius.circular(12),
+                          style: TextStyle(
+                            color: const Color(
+                              0xFF0F172A,
+                            ).withValues(alpha: 0.8),
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                            fontFamily: context.locale.languageCode == 'ar'
+                                ? 'IBM Plex Sans Arabic'
+                                : null,
+                          ),
+                          onChanged: (int? newValue) {
+                            if (newValue != null) {
+                              _navigateToHizb(newValue);
+                            }
+                          },
+                          items: List.generate(60, (index) => index + 1)
+                              .map<DropdownMenuItem<int>>((int value) {
+                                return DropdownMenuItem<int>(
+                                  value: value,
+                                  child: Text(
+                                    context.locale.languageCode == 'ar'
+                                        ? 'الحزب ${localizeNumber(value, context)}'
+                                        : 'Hizb $value',
+                                  ),
+                                );
+                              })
+                              .toList(),
+                        ),
                       ),
-                      splashRadius: 16,
-                      onPressed: () {
-                        if (_pageController.hasClients) {
-                          _pageController.nextPage(
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.easeInOut,
-                          );
-                        }
-                      },
-                      icon: Icon(
-                        Icons.arrow_forward_ios_rounded,
-                        size: 16,
-                        color: const Color(0xFF0F172A).withValues(alpha: 0.5),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],

@@ -360,12 +360,21 @@ class _KhatmahReadingBody extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'khatmah_pages_range'.tr(
-              namedArgs: {
-                'start': localizeNumber(plan.todayStartPage, context),
-                'end': localizeNumber(plan.todayEndPage, context),
-              },
-            ),
+            plan.isJuzBased
+                ? (KhatmahPlan.getJuzFromPage(plan.todayStartPage) ==
+                          KhatmahPlan.getJuzFromPage(plan.todayEndPage))
+                      ? context.locale.languageCode == 'ar'
+                            ? 'الجزء: ${localizeNumber(KhatmahPlan.getJuzFromPage(plan.todayStartPage), context)}'
+                            : 'Juz: ${localizeNumber(KhatmahPlan.getJuzFromPage(plan.todayStartPage), context)}'
+                      : context.locale.languageCode == 'ar'
+                      ? 'الأجزاء: ${localizeNumber(KhatmahPlan.getJuzFromPage(plan.todayStartPage), context)} - ${localizeNumber(KhatmahPlan.getJuzFromPage(plan.todayEndPage), context)}'
+                      : 'Juz: ${localizeNumber(KhatmahPlan.getJuzFromPage(plan.todayStartPage), context)} - ${localizeNumber(KhatmahPlan.getJuzFromPage(plan.todayEndPage), context)}'
+                : 'khatmah_pages_range'.tr(
+                    namedArgs: {
+                      'start': localizeNumber(plan.todayStartPage, context),
+                      'end': localizeNumber(plan.todayEndPage, context),
+                    },
+                  ),
             style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
@@ -374,9 +383,15 @@ class _KhatmahReadingBody extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'khatmah_pages_count'.tr(
-              namedArgs: {'count': localizeNumber(plan.pagesPerDay, context)},
-            ),
+            plan.isJuzBased
+                ? context.locale.languageCode == 'ar'
+                      ? '${localizeNumber(KhatmahPlan.getJuzFromPage(plan.todayEndPage) - KhatmahPlan.getJuzFromPage(plan.todayStartPage) + 1, context)} جزء'
+                      : '${localizeNumber(KhatmahPlan.getJuzFromPage(plan.todayEndPage) - KhatmahPlan.getJuzFromPage(plan.todayStartPage) + 1, context)} Juz'
+                : 'khatmah_pages_count'.tr(
+                    namedArgs: {
+                      'count': localizeNumber(plan.pagesPerDay, context),
+                    },
+                  ),
             style: TextStyle(fontSize: 13, color: subColor),
           ),
         ],
@@ -390,6 +405,13 @@ class _KhatmahReadingBody extends StatelessWidget {
     Color textColor,
     Color subColor,
   ) {
+    // Calculate pages/Juz remaining
+    final pagesRemVal = localizeNumber(plan.pagesRemaining, context);
+    final juzRemVal = localizeNumber(
+      (30 - KhatmahPlan.getJuzFromPage(plan.currentPage) + 1).clamp(0, 30),
+      context,
+    );
+
     return Row(
       children: [
         Expanded(
@@ -405,8 +427,12 @@ class _KhatmahReadingBody extends StatelessWidget {
         Expanded(
           child: _StatTile(
             icon: FlutterIslamicIcons.quran2, // Updated
-            value: localizeNumber(plan.pagesRemaining, context),
-            label: 'khatmah_pages_left'.tr(),
+            value: plan.isJuzBased ? juzRemVal : pagesRemVal,
+            label: plan.isJuzBased
+                ? (context.locale.languageCode == 'ar'
+                      ? 'أجزاء متبقية'
+                      : 'Juz Left')
+                : 'khatmah_pages_left'.tr(),
             color: Colors.orange,
             isDark: isDark,
           ),

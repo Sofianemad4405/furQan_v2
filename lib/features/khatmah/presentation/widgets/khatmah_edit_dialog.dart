@@ -2,12 +2,12 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_islamic_icons/flutter_islamic_icons.dart'; // Added
+import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/features/khatmah/data/models/khatmah_plan.dart';
 import 'package:furqan/features/khatmah/presentation/cubit/khatmah_cubit.dart';
 
-/// Dialog for editing the Khatmah plan (change days or pages per day).
+/// Dialog for editing the Khatmah plan (change days, pages per day, or by Juz).
 class KhatmahEditDialog extends StatefulWidget {
   final KhatmahPlan plan;
   const KhatmahEditDialog({super.key, required this.plan});
@@ -17,13 +17,14 @@ class KhatmahEditDialog extends StatefulWidget {
 }
 
 class _KhatmahEditDialogState extends State<KhatmahEditDialog> {
-  bool _editByDays = true;
+  int _mode = 0; // 0: Days, 1: Pages, 2: Juz
   late TextEditingController _controller;
   TimeOfDay? _reminderTime;
 
   @override
   void initState() {
     super.initState();
+    // Default to Days mode, user can switch
     _controller = TextEditingController(text: widget.plan.totalDays.toString());
     if (widget.plan.reminderHour != null &&
         widget.plan.reminderMinute != null) {
@@ -40,12 +41,20 @@ class _KhatmahEditDialogState extends State<KhatmahEditDialog> {
     super.dispose();
   }
 
-  void _toggle(bool byDays) {
+  void _setMode(int mode) {
     setState(() {
-      _editByDays = byDays;
-      _controller.text = byDays
-          ? widget.plan.totalDays.toString()
-          : widget.plan.pagesPerDay.toString();
+      _mode = mode;
+      if (mode == 0) {
+        _controller.text = widget.plan.totalDays.toString();
+      } else if (mode == 1) {
+        _controller.text = widget.plan.pagesPerDay.toString();
+      } else {
+        // Estimate Juz (1 Juz = 20 pages)
+        int estimatedJuz = (widget.plan.pagesPerDay / 20).round();
+        if (estimatedJuz < 1) estimatedJuz = 1;
+        if (estimatedJuz > 30) estimatedJuz = 30;
+        _controller.text = estimatedJuz.toString();
+      }
     });
   }
 
@@ -101,17 +110,29 @@ class _KhatmahEditDialogState extends State<KhatmahEditDialog> {
     if (value == null || value <= 0) return;
 
     final cubit = context.read<KhatmahCubit>();
-    if (_editByDays) {
+    if (_mode == 0) {
       cubit.editDays(
         value,
         reminderHour: _reminderTime?.hour,
         reminderMinute: _reminderTime?.minute,
+        isJuzBased: true,
       );
-    } else {
+    } else if (_mode == 1) {
       cubit.editPagesPerDay(
         value,
         reminderHour: _reminderTime?.hour,
         reminderMinute: _reminderTime?.minute,
+        isJuzBased: false,
+      );
+    } else {
+      // By Juz
+      int juzCount = value;
+      if (juzCount > 30) juzCount = 30;
+      cubit.editPagesPerDay(
+        juzCount * 20,
+        reminderHour: _reminderTime?.hour,
+        reminderMinute: _reminderTime?.minute,
+        isJuzBased: true,
       );
     }
     Navigator.of(context).pop();
@@ -122,26 +143,51 @@ class _KhatmahEditDialogState extends State<KhatmahEditDialog> {
     if (value == null || value <= 0) return;
 
     final cubit = context.read<KhatmahCubit>();
-    if (_editByDays) {
+    if (_mode == 0) {
       cubit.resetWithDays(
         value,
         reminderHour: _reminderTime?.hour,
         reminderMinute: _reminderTime?.minute,
+        isJuzBased: true,
       );
-    } else {
+    } else if (_mode == 1) {
       cubit.resetWithPagesPerDay(
         value,
         reminderHour: _reminderTime?.hour,
         reminderMinute: _reminderTime?.minute,
+        isJuzBased: false,
+      );
+    } else {
+      // By Juz
+      int juzCount = value;
+      if (juzCount > 30) juzCount = 30;
+      cubit.resetWithPagesPerDay(
+        juzCount * 20,
+        reminderHour: _reminderTime?.hour,
+        reminderMinute: _reminderTime?.minute,
+        isJuzBased: true,
       );
     }
     Navigator.of(context).pop();
+  }
+
+  void _onTextChanged(String text) {
+    if (_mode == 2) {
+      final value = int.tryParse(text);
+      if (value != null && value > 30) {
+        _controller.text = '30';
+        _controller.selection = TextSelection.fromPosition(
+          TextPosition(offset: _controller.text.length),
+        );
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final isArabic = context.locale.languageCode == 'ar';
 
     return AlertDialog(
       backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
@@ -169,15 +215,22 @@ class _KhatmahEditDialogState extends State<KhatmahEditDialog> {
                   Expanded(
                     child: _MiniToggle(
                       label: 'khatmah_by_days'.tr(),
-                      selected: _editByDays,
-                      onTap: () => _toggle(true),
+                      selected: _mode == 0,
+                      onTap: () => _setMode(0),
                     ),
                   ),
                   Expanded(
                     child: _MiniToggle(
                       label: 'khatmah_by_pages'.tr(),
-                      selected: !_editByDays,
-                      onTap: () => _toggle(false),
+                      selected: _mode == 1,
+                      onTap: () => _setMode(1),
+                    ),
+                  ),
+                  Expanded(
+                    child: _MiniToggle(
+                      label: isArabic ? 'بالأجزاء' : 'By Juz',
+                      selected: _mode == 2,
+                      onTap: () => _setMode(2),
                     ),
                   ),
                 ],
@@ -188,6 +241,7 @@ class _KhatmahEditDialogState extends State<KhatmahEditDialog> {
               controller: _controller,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              onChanged: _onTextChanged,
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -202,9 +256,11 @@ class _KhatmahEditDialogState extends State<KhatmahEditDialog> {
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,
                 ),
-                hintText: _editByDays
+                hintText: _mode == 0
                     ? 'khatmah_enter_days'.tr()
-                    : 'khatmah_enter_pages'.tr(),
+                    : _mode == 1
+                    ? 'khatmah_enter_pages'.tr()
+                    : '1',
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 14,
@@ -243,7 +299,7 @@ class _KhatmahEditDialogState extends State<KhatmahEditDialog> {
                 child: Row(
                   children: [
                     Icon(
-                      FlutterIslamicIcons.lantern, // Updated
+                      FlutterIslamicIcons.lantern,
                       color: EmeraldColors.emerald500,
                       size: 18,
                     ),
