@@ -61,6 +61,7 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
   final ScreenshotController _screenshotController = ScreenshotController();
   bool _isSharing = false;
   final Set<int> _trackedPages = {};
+  bool _readingModeEnabled = false;
 
   // Highlight state
   int? _highlightSurah;
@@ -152,9 +153,11 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
     _ayahAudioPlayer = AudioPlayer();
     _loadBookmarkedAyahs();
 
-    // Track the initial page
+    // Track the initial page (only if reading mode is on)
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _trackPageProgress(_currentPage);
+      if (_readingModeEnabled) {
+        _trackPageProgress(_currentPage);
+      }
     });
   }
 
@@ -259,6 +262,7 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
 
   /// Track reading progress for a page
   void _trackPageProgress(int pageNumber) {
+    if (!_readingModeEnabled) return;
     if (_trackedPages.contains(pageNumber)) return;
     _trackedPages.add(pageNumber);
 
@@ -1428,6 +1432,103 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
     } catch (_) {}
   }
 
+  Widget _buildReadingModeToggle() {
+    final isArabic = context.locale.languageCode == 'ar';
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _readingModeEnabled = !_readingModeEnabled;
+        });
+
+        // Clear any existing snacks to show the new state immediately
+        ScaffoldMessenger.of(context).clearSnackBars();
+
+        if (_readingModeEnabled) {
+          _trackPageProgress(_currentPage);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                isArabic
+                    ? 'أنا أقرأ الآن - تم تفعيل التتبع'
+                    : "I'm reading now - tracking enabled",
+                style: const TextStyle(color: Colors.white),
+              ),
+              behavior: SnackBarBehavior.floating,
+              backgroundColor: EmeraldColors.emerald600,
+              duration: const Duration(seconds: 2),
+            ),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                isArabic ? 'تم إيقاف التتبع' : 'Tracking disabled',
+                style: const TextStyle(color: Colors.white),
+              ),
+              backgroundColor: const Color(0xFF64748B),
+              behavior: SnackBarBehavior.floating,
+              duration: const Duration(seconds: 2),
+            ),
+          );
+        }
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: _readingModeEnabled
+              ? EmeraldColors.emerald600
+              : const Color(0xFF0F172A).withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: _readingModeEnabled
+                ? EmeraldColors.emerald500
+                : Colors.transparent,
+            width: 1.5,
+          ),
+          boxShadow: _readingModeEnabled
+              ? [
+                  BoxShadow(
+                    color: EmeraldColors.emerald500.withValues(alpha: 0.35),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+              : [],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              _readingModeEnabled
+                  ? Icons.auto_stories_rounded
+                  : Icons.auto_stories_outlined,
+              size: 16,
+              color: _readingModeEnabled
+                  ? Colors.white
+                  : const Color(0xFF0F172A).withValues(alpha: 0.5),
+            ),
+            const SizedBox(width: 4),
+            Text(
+              _readingModeEnabled
+                  ? (isArabic ? 'أنا أقرأ' : "I'm reading")
+                  : (isArabic ? 'هل تقرأ؟' : 'Reading?'),
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: _readingModeEnabled
+                    ? Colors.white
+                    : const Color(0xFF0F172A).withValues(alpha: 0.5),
+                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isLandscape =
@@ -1469,6 +1570,8 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
         ),
         centerTitle: true,
         actions: [
+          // Reading Mode toggle
+          _buildReadingModeToggle(),
           if (!isLandscape)
             _isSharing
                 ? const Padding(
@@ -1652,7 +1755,9 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
           _currentPage = pageNumber;
         });
         _resetZoom();
-        _trackPageProgress(pageNumber);
+        if (_readingModeEnabled) {
+          _trackPageProgress(pageNumber);
+        }
       },
       itemBuilder: (context, index) {
         final pageNumber = index + 1;
