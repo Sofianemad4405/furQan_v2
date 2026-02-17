@@ -1439,35 +1439,38 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
         setState(() {
           _readingModeEnabled = !_readingModeEnabled;
         });
-
-        // Clear any existing snacks to show the new state immediately
-        ScaffoldMessenger.of(context).clearSnackBars();
-
         if (_readingModeEnabled) {
+          // Start tracking the current page immediately
           _trackPageProgress(_currentPage);
+          // SnackBarHelper.showSnackBarOnce(
+          //   context,
+          //   isArabic ? 'وضع القراءة مفعّل' : 'Reading Mode ON',
+          //   backgroundColor: EmeraldColors.emerald600,
+          // );
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                isArabic
-                    ? 'أنا أقرأ الآن - تم تفعيل التتبع'
-                    : "I'm reading now - tracking enabled",
+                isArabic ? 'وضع القراءة مفعّل' : 'Reading Mode ON',
                 style: const TextStyle(color: Colors.white),
               ),
               behavior: SnackBarBehavior.floating,
               backgroundColor: EmeraldColors.emerald600,
-              duration: const Duration(seconds: 2),
             ),
           );
         } else {
+          // SnackBarHelper.showSnackBarOnce(
+          //   context,
+          //   isArabic ? 'وضع القراءة متوقف' : 'Reading Mode OFF',
+          //   backgroundColor: const Color(0xFF64748B),
+          // );
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                isArabic ? 'تم إيقاف التتبع' : 'Tracking disabled',
+                isArabic ? 'وضع القراءة متوقف' : 'Reading Mode OFF',
                 style: const TextStyle(color: Colors.white),
               ),
-              backgroundColor: const Color(0xFF64748B),
+              backgroundColor: Colors.red,
               behavior: SnackBarBehavior.floating,
-              duration: const Duration(seconds: 2),
             ),
           );
         }

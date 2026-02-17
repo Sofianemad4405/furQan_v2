@@ -46,7 +46,7 @@ class GlassyPrayerHomeWidget extends StatefulWidget {
   factory GlassyPrayerHomeWidget.demo({bool isArabic = false}) {
     final now = DateTime.now();
     final demoTargetDate = now.add(const Duration(hours: 1, minutes: 15));
-    
+
     if (isArabic) {
       return GlassyPrayerHomeWidget(
         locationName: 'مكة المكرمة',
@@ -128,7 +128,7 @@ class GlassyPrayerHomeWidget extends StatefulWidget {
   static const _goldDim = Color(0x55D4A843);
   static const _white = Colors.white;
   static const _dimWhite = Color(0x99FFFFFF);
-  static const _bgColor = Color(0x80000000); 
+  static const _bgColor = Color(0x80000000);
   @override
   State<GlassyPrayerHomeWidget> createState() => _GlassyPrayerHomeWidgetState();
 }
@@ -136,8 +136,8 @@ class GlassyPrayerHomeWidget extends StatefulWidget {
 class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
   // Note: Timer is not needed for home screen widgets (rendered to static image)
   // Native Android Chronometer handles live countdown overlay
-  
- // 50 % black
+
+  // 50 % black
   @override
   Widget build(BuildContext context) {
     // Fixed logical size – will be rendered at a specific pixel resolution.
@@ -204,7 +204,11 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
         ),
         const Spacer(),
         // Location
-        const Icon(Icons.location_on_outlined, color: GlassyPrayerHomeWidget._dimWhite, size: 14),
+        const Icon(
+          Icons.location_on_outlined,
+          color: GlassyPrayerHomeWidget._dimWhite,
+          size: 14,
+        ),
         const SizedBox(width: 4),
         Flexible(
           // flex: 4,
@@ -317,8 +321,12 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
   }
 
   Widget _buildPrayerItem(PrayerWidgetData prayer) {
-    final color = prayer.isHighlighted ? GlassyPrayerHomeWidget._gold : GlassyPrayerHomeWidget._white;
-    final dimColor = prayer.isHighlighted ? GlassyPrayerHomeWidget._goldDim : GlassyPrayerHomeWidget._dimWhite;
+    final color = prayer.isHighlighted
+        ? GlassyPrayerHomeWidget._gold
+        : GlassyPrayerHomeWidget._white;
+    final dimColor = prayer.isHighlighted
+        ? GlassyPrayerHomeWidget._goldDim
+        : GlassyPrayerHomeWidget._dimWhite;
 
     return Flexible(
       child: Column(
