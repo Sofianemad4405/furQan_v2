@@ -127,114 +127,115 @@ class QuickAccessGrid extends StatelessWidget {
           );
         },
       ),
+
       // ── Seerah ──
-      _GridItem(
-        label: 'home_quick_seerah'.tr(),
-        subtitle: 'home_quick_seerah_subtitle'.tr(),
-        icon: FlutterIslamicIcons.mosque,
-        color: const Color(0xFF8B5CF6),
-        onTap: () {
-          Navigator.of(context, rootNavigator: true).push(
-            MaterialPageRoute(
-              builder: (context) => BlocProvider(
-                create: (_) =>
-                    IslamicContentCubit(const SeerahDataSource())
-                      ..loadCategories(),
-                child: const IslamicContentPage(
-                  titleAr: 'السيرة النبوية',
-                  titleEn: 'Prophetic Biography',
-                  categoryIcons: [
-                    FlutterIslamicIcons.mosque,
-                    FlutterIslamicIcons.quran,
-                    FlutterIslamicIcons.prayer,
-                    FlutterIslamicIcons.crescentMoon,
-                  ],
-                  verseText: 'وَإِنَّكَ لَعَلَىٰ خُلُقٍ عَظِيمٍ',
-                  verseTranslation:
-                      'And indeed, you are of a great moral character',
-                  verseReferenceAr: 'سورة القلم: ٤',
-                  verseReferenceEn: 'Surah Al-Qalam: 4',
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-      // ── Islamic Stories ──
-      _GridItem(
-        label: 'home_quick_stories'.tr(),
-        subtitle: 'home_quick_stories_subtitle'.tr(),
-        icon: FlutterIslamicIcons.quran2,
-        color: const Color(0xFFE67E22),
-        onTap: () {
-          Navigator.of(context, rootNavigator: true).push(
-            MaterialPageRoute(
-              builder: (context) => BlocProvider(
-                create: (_) =>
-                    IslamicContentCubit(const IslamicStoriesDataSource())
-                      ..loadCategories(),
-                child: const IslamicContentPage(
-                  titleAr: 'قصص إسلامية',
-                  titleEn: 'Islamic Stories',
-                  categoryIcons: [
-                    FlutterIslamicIcons.quran,
-                    FlutterIslamicIcons.quran2,
-                    FlutterIslamicIcons.mosque,
-                    FlutterIslamicIcons.prayer,
-                    FlutterIslamicIcons.tasbih,
-                    FlutterIslamicIcons.crescentMoon,
-                  ],
-                  verseText: 'نَحْنُ نَقُصُّ عَلَيْكَ أَحْسَنَ الْقَصَصِ',
-                  verseTranslation: 'We relate to you the best of stories',
-                  verseReferenceAr: 'سورة يوسف: ٣',
-                  verseReferenceEn: 'Surah Yusuf: 3',
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-      // // ── Zakat Calculator ──
       // _GridItem(
-      //   label: 'zakat_title'.tr(),
-      //   subtitle: 'zakat_subtitle'.tr(),
-      //   icon: Icons.calculate_outlined,
-      //   color: const Color(0xFF10B981),
+      //   label: 'home_quick_seerah'.tr(),
+      //   subtitle: 'home_quick_seerah_subtitle'.tr(),
+      //   icon: FlutterIslamicIcons.mosque,
+      //   color: const Color(0xFF8B5CF6),
       //   onTap: () {
-      //     Navigator.of(
-      //       context,
-      //       rootNavigator: true,
-      //     ).push(MaterialPageRoute(builder: (context) => const ZakatScreen()));
+      //     Navigator.of(context, rootNavigator: true).push(
+      //       MaterialPageRoute(
+      //         builder: (context) => BlocProvider(
+      //           create: (_) =>
+      //               IslamicContentCubit(const SeerahDataSource())
+      //                 ..loadCategories(),
+      //           child: const IslamicContentPage(
+      //             titleAr: 'السيرة النبوية',
+      //             titleEn: 'Prophetic Biography',
+      //             categoryIcons: [
+      //               FlutterIslamicIcons.mosque,
+      //               FlutterIslamicIcons.quran,
+      //               FlutterIslamicIcons.prayer,
+      //               FlutterIslamicIcons.crescentMoon,
+      //             ],
+      //             verseText: 'وَإِنَّكَ لَعَلَىٰ خُلُقٍ عَظِيمٍ',
+      //             verseTranslation:
+      //                 'And indeed, you are of a great moral character',
+      //             verseReferenceAr: 'سورة القلم: ٤',
+      //             verseReferenceEn: 'Surah Al-Qalam: 4',
+      //           ),
+      //         ),
+      //       ),
+      //     );
       //   },
       // ),
-      // // ── General Islamic Content (last item) ──
-      _GridItem(
-        label: 'home_quick_general'.tr(),
-        subtitle: 'home_quick_general_subtitle'.tr(),
-        icon: FlutterIslamicIcons.lantern,
-        color: const Color(0xFF10B981),
-        onTap: () {
-          Navigator.of(context, rootNavigator: true).push(
-            MaterialPageRoute(
-              builder: (context) => BlocProvider(
-                create: (_) =>
-                    IslamicContentCubit(const GeneralIslamicDataSource())
-                      ..loadCategories(),
-                child: const IslamicContentPage(
-                  titleAr: 'محتوى إسلامي',
-                  titleEn: 'Islamic Content',
-                  verseText:
-                      'إِنَّ هَٰذَا الْقُرْآنَ يَهْدِي لِلَّتِي هِيَ أَقْوَمُ',
-                  verseTranslation:
-                      'Indeed, this Quran guides to that which is most suitable',
-                  verseReferenceAr: 'سورة الإسراء: ٩',
-                  verseReferenceEn: 'Surah Al-Isra: 9',
-                ),
-              ),
-            ),
-          );
-        },
-      ),
+      // // ── Islamic Stories ──
+      // _GridItem(
+      //   label: 'home_quick_stories'.tr(),
+      //   subtitle: 'home_quick_stories_subtitle'.tr(),
+      //   icon: FlutterIslamicIcons.quran2,
+      //   color: const Color(0xFFE67E22),
+      //   onTap: () {
+      //     Navigator.of(context, rootNavigator: true).push(
+      //       MaterialPageRoute(
+      //         builder: (context) => BlocProvider(
+      //           create: (_) =>
+      //               IslamicContentCubit(const IslamicStoriesDataSource())
+      //                 ..loadCategories(),
+      //           child: const IslamicContentPage(
+      //             titleAr: 'قصص إسلامية',
+      //             titleEn: 'Islamic Stories',
+      //             categoryIcons: [
+      //               FlutterIslamicIcons.quran,
+      //               FlutterIslamicIcons.quran2,
+      //               FlutterIslamicIcons.mosque,
+      //               FlutterIslamicIcons.prayer,
+      //               FlutterIslamicIcons.tasbih,
+      //               FlutterIslamicIcons.crescentMoon,
+      //             ],
+      //             verseText: 'نَحْنُ نَقُصُّ عَلَيْكَ أَحْسَنَ الْقَصَصِ',
+      //             verseTranslation: 'We relate to you the best of stories',
+      //             verseReferenceAr: 'سورة يوسف: ٣',
+      //             verseReferenceEn: 'Surah Yusuf: 3',
+      //           ),
+      //         ),
+      //       ),
+      //     );
+      //   },
+      // ),
+      // // // ── Zakat Calculator ──
+      // // _GridItem(
+      // //   label: 'zakat_title'.tr(),
+      // //   subtitle: 'zakat_subtitle'.tr(),
+      // //   icon: Icons.calculate_outlined,
+      // //   color: const Color(0xFF10B981),
+      // //   onTap: () {
+      // //     Navigator.of(
+      // //       context,
+      // //       rootNavigator: true,
+      // //     ).push(MaterialPageRoute(builder: (context) => const ZakatScreen()));
+      // //   },
+      // // ),
+      // // // ── General Islamic Content (last item) ──
+      // _GridItem(
+      //   label: 'home_quick_general'.tr(),
+      //   subtitle: 'home_quick_general_subtitle'.tr(),
+      //   icon: FlutterIslamicIcons.lantern,
+      //   color: const Color(0xFF10B981),
+      //   onTap: () {
+      //     Navigator.of(context, rootNavigator: true).push(
+      //       MaterialPageRoute(
+      //         builder: (context) => BlocProvider(
+      //           create: (_) =>
+      //               IslamicContentCubit(const GeneralIslamicDataSource())
+      //                 ..loadCategories(),
+      //           child: const IslamicContentPage(
+      //             titleAr: 'محتوى إسلامي',
+      //             titleEn: 'Islamic Content',
+      //             verseText:
+      //                 'إِنَّ هَٰذَا الْقُرْآنَ يَهْدِي لِلَّتِي هِيَ أَقْوَمُ',
+      //             verseTranslation:
+      //                 'Indeed, this Quran guides to that which is most suitable',
+      //             verseReferenceAr: 'سورة الإسراء: ٩',
+      //             verseReferenceEn: 'Surah Al-Isra: 9',
+      //           ),
+      //         ),
+      //       ),
+      //     );
+      //   },
+      // ),
     ];
 
     final isLandscape =
