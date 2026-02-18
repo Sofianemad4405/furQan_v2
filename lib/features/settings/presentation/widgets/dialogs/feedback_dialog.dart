@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:furqan/features/settings/presentation/widgets/dialogs/dialog_helpers.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:furqan/core/ui/snackbar_helper.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 void showFeedbackDialog(BuildContext context, bool isDark) {
   String selectedType = 'Bug Report';
@@ -109,8 +110,10 @@ void showFeedbackDialog(BuildContext context, bool isDark) {
                       ),
                     );
                     final body = Uri.encodeComponent(messageController.text);
+                    final email =
+                        dotenv.env['FEEDBACK_EMAIL'] ?? 'furqanapp44@gmail.com';
                     final emailUri = Uri.parse(
-                      'mailto:sofianemad4405@gmail.com?subject=$subject&body=$body',
+                      'mailto:$email?subject=$subject&body=$body',
                     );
 
                     // Try to launch email directly

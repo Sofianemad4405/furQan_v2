@@ -1176,7 +1176,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         children: [
                           Expanded(flex: 1, child: profileCard),
                           SizedBox(width: responsive.sp(16)),
-                         
+
                           Expanded(
                             flex: 1,
                             child: _buildPreferencesSection(
@@ -1322,22 +1322,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   gradient: const [Colors.teal, Colors.tealAccent],
                   onTap: () => showPrivacyDialog(context, isDark),
                 ),
-                QuickActionBtn(
-                  label: 'settings_quick_actions_share_app'.tr(),
-                  icon: Icons.share_rounded,
-                  gradient: const [Colors.indigo, Colors.indigoAccent],
-                  onTap: () {
-                    SharePlus.instance.share(
-                      ShareParams(
-                        text:
-                            'Check out FurQan - Your Ultimate Quranic Companion!\n'
-                            'Read, listen, and explore the Holy Quran with translations, prayer times, and more.\n\n'
-                            'Download now: https://play.google.com/store/apps/details?id=com.sofiiiaaan.furqan',
-                        subject: 'FurQan App',
-                      ),
-                    );
-                  },
-                ),
+
+                // QuickActionBtn(
+                //   label: 'settings_quick_actions_share_app'.tr(),
+                //   icon: Icons.share_rounded,
+                //   gradient: const [Colors.indigo, Colors.indigoAccent],
+                //   onTap: () {
+                //     SharePlus.instance.share(
+                //       ShareParams(
+                //         text:
+                //             'Check out FurQan - Your Ultimate Quranic Companion!\n'
+                //             'Read, listen, and explore the Holy Quran with translations, prayer times, and more.\n\n'
+                //             'Download now: https://play.google.com/store/apps/details?id=com.sofiiiaaan.furqan',
+                //         subject: 'FurQan App',
+                //       ),
+                //     );
+                //   },
+                // ),
                 QuickActionBtn(
                   label: 'settings_quick_actions_add_widget'
                       .tr(), // "Add Widget" (Prayer)
@@ -1360,17 +1361,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
             ),
-            SizedBox(height: responsive.sp(8)),
-            Center(
-              child: Text(
-                'settings_made_with_love'.tr(),
-                style: TextStyle(
-                  fontSize: responsive.fontSize(11),
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                  color: subTextColor.withValues(alpha: 0.5),
-                ),
-              ),
-            ),
+            //SizedBox(height: responsive.sp(8)),
+            //Center(
+            //  child: Text(
+            //    'settings_made_with_love'.tr(),
+            //    style: TextStyle(
+            //      fontSize: responsive.fontSize(11),
+            //      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+            //      color: subTextColor.withValues(alpha: 0.5),
+            //    ),
+            //  ),
+            //),
             // Bottom spacing for nav bar
             SizedBox(height: responsive.sp(120)),
           ],
