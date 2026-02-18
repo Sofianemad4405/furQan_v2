@@ -109,7 +109,6 @@ flutter:
     - assets/data/
     - assets/syllables/
     - assets/topics/
-    - assets/jsons/
     - assets/basmalah.mp3
     - .env
   fonts:
