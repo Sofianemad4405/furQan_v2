@@ -283,7 +283,7 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
             ),
           ),
           const SizedBox(height: 8),
-          _buildSourceTag(admonition.verseSource),
+          _buildSourceTag(admonition.getVerseSource(isArabic), isArabic),
           // In English mode: show expandable English translation
           if (!isArabic && admonition.verseEn.isNotEmpty)
             ..._translationToggle(
@@ -408,7 +408,7 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
             ],
           ],
           const SizedBox(height: 8),
-          _buildSourceTag(admonition.hadithSource),
+          _buildSourceTag(admonition.getHadithSource(isArabic), isArabic),
         ],
       ),
     );
@@ -530,7 +530,7 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
             ),
           ),
           const SizedBox(height: 8),
-          _buildSourceTag(admonition.duaSource),
+          _buildSourceTag(admonition.getDuaSource(isArabic), isArabic),
           // English mode: show expandable English du'a
           if (!isArabic && admonition.duaEn.isNotEmpty)
             ..._translationToggle(
@@ -576,9 +576,13 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
           spacing: 6,
           runSpacing: 6,
           alignment: WrapAlignment.center,
-          children: admonition.references.map((ref) {
+          children: admonition.getReferences(isArabic).map((ref) {
+            final isRefArabic = isArabic;
             return Directionality(
-              textDirection: TextDirection.rtl,
+              // Keep RTL only for Arabic refs (they contain Arabic surah/book names)
+              textDirection: isRefArabic
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
@@ -733,13 +737,15 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
     );
   }
 
-  /// Source tag chip — always RTL since sources are Arabic Islamic references
-  Widget _buildSourceTag(String source) {
+  /// Source tag chip
+  Widget _buildSourceTag(String source, bool isArabic) {
     final color = isDark ? _gold : _emerald;
+    // In Arabic mode or when source still has Arabic text → force RTL
+    final textDir = isArabic ? TextDirection.rtl : TextDirection.ltr;
     return Align(
       alignment: Alignment.center,
       child: Directionality(
-        textDirection: TextDirection.rtl,
+        textDirection: textDir,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           decoration: BoxDecoration(
@@ -751,7 +757,7 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
             source,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontFamily: 'IBM Plex Sans Arabic',
+              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : 'Ubuntu',
               fontSize: 11,
               fontWeight: FontWeight.w500,
               color: isDark ? color.withValues(alpha: 0.9) : color,

@@ -16,7 +16,19 @@
     "dua_ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الإِخْلَاصَ فِي الْقَوْلِ وَالْعَمَلِ",
     "dua_en": "O Allah, I ask You for sincerity in speech and deed.",
     "dua_source": "من جوامع الدعاء المأثور",
-    "references": ["صحيح البخاري", "صحيح مسلم", "سورة البقرة"]
+    "references": [
+      "صحيح البخاري",
+      "صحيح مسلم",
+      "سورة البقرة"
+    ],
+    "references_en": [
+      "Sahih al-Bukhari",
+      "Sahih Muslim",
+      "Surah Al-Baqarah"
+    ],
+    "dua_source_en": "Authentic collected supplications (Ma'thur)",
+    "verse_source_en": "Surah Al-Baqarah – Verse 183",
+    "hadith_source_en": "Sahih al-Bukhari (38) and Sahih Muslim (760)"
   },
   {
     "day": 2,
@@ -35,7 +47,19 @@
     "dua_ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى",
     "dua_en": "O Allah, I ask You for guidance, piety, chastity, and self-sufficiency.",
     "dua_source": "صحيح مسلم (2721)",
-    "references": ["صحيح مسلم", "سنن الترمذي", "سورة البقرة"]
+    "references": [
+      "صحيح مسلم",
+      "سنن الترمذي",
+      "سورة البقرة"
+    ],
+    "references_en": [
+      "Sahih Muslim",
+      "Jami' al-Tirmidhi",
+      "Surah Al-Baqarah"
+    ],
+    "dua_source_en": "Sahih Muslim (2721)",
+    "verse_source_en": "Surah Al-Baqarah – Verse 197",
+    "hadith_source_en": "Jami' al-Tirmidhi (1987) – Hasan Sahih"
   },
   {
     "day": 3,
@@ -54,7 +78,19 @@
     "dua_ar": "رَبَّنَا أَفْرِغْ عَلَيْنَا صَبْرًا وَثَبِّتْ أَقْدَامَنَا وَانصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ",
     "dua_en": "Our Lord, pour upon us patience and plant firmly our feet and give us victory.",
     "dua_source": "سورة البقرة - آية 250",
-    "references": ["صحيح البخاري", "صحيح مسلم", "سورة البقرة"]
+    "references": [
+      "صحيح البخاري",
+      "صحيح مسلم",
+      "سورة البقرة"
+    ],
+    "references_en": [
+      "Sahih al-Bukhari",
+      "Sahih Muslim",
+      "Surah Al-Baqarah"
+    ],
+    "dua_source_en": "Surah Al-Baqarah – Verse 250",
+    "verse_source_en": "Surah Al-Baqarah – Verse 153",
+    "hadith_source_en": "Sahih al-Bukhari (1904) and Sahih Muslim (1151)"
   },
   {
     "day": 4,
@@ -73,7 +109,19 @@
     "dua_ar": "اللَّهُمَّ اجْعَلِ الْقُرْآنَ رَبِيعَ قَلْبِي وَنُورَ صَدْرِي وَجَلَاءَ حُزْنِي وَذَهَابَ هَمِّي",
     "dua_en": "O Allah, make the Quran the spring of my heart, the light of my chest, the remover of my sadness, and the reliever of my anxiety.",
     "dua_source": "مسند أحمد (3712) - إسناده صحيح",
-    "references": ["صحيح مسلم", "مسند أحمد", "سورة البقرة"]
+    "references": [
+      "صحيح مسلم",
+      "مسند أحمد",
+      "سورة البقرة"
+    ],
+    "references_en": [
+      "Sahih Muslim",
+      "Musnad Ahmad",
+      "Surah Al-Baqarah"
+    ],
+    "dua_source_en": "Musnad Ahmad (3712) – chain is Sahih",
+    "verse_source_en": "Surah Al-Baqarah – Verse 185",
+    "hadith_source_en": "Sahih Muslim (804)"
   },
   {
     "day": 5,
@@ -92,7 +140,17 @@
     "dua_ar": "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
     "dua_en": "Our Lord, give us in this world good and in the Hereafter good and protect us from the punishment of the Fire.",
     "dua_source": "سورة البقرة - آية 201",
-    "references": ["سورة البقرة", "سنن الترمذي"]
+    "references": [
+      "سورة البقرة",
+      "سنن الترمذي"
+    ],
+    "references_en": [
+      "Surah Al-Baqarah",
+      "Jami' al-Tirmidhi"
+    ],
+    "dua_source_en": "Surah Al-Baqarah – Verse 201",
+    "verse_source_en": "Surah Al-Baqarah – Verse 186",
+    "hadith_source_en": "Jami' al-Tirmidhi (3598) – narrated by Al-Bayhaqi and graded Hasan by Al-Albani"
   },
   {
     "day": 6,
@@ -111,7 +169,19 @@
     "dua_ar": "اللَّهُمَّ أَنْفِقْ عَلَيَّ وَلَا تُعَذِّبْنِي، وَأَعْطِنِي وَلَا تَحْرِمْنِي",
     "dua_en": "O Allah, spend upon me and do not punish me, and give me and do not deprive me.",
     "dua_source": "من الأدعية الجامعة",
-    "references": ["صحيح البخاري", "صحيح مسلم", "سورة البقرة"]
+    "references": [
+      "صحيح البخاري",
+      "صحيح مسلم",
+      "سورة البقرة"
+    ],
+    "references_en": [
+      "Sahih al-Bukhari",
+      "Sahih Muslim",
+      "Surah Al-Baqarah"
+    ],
+    "dua_source_en": "Authentic collected supplications (Ma'thur)",
+    "verse_source_en": "Surah Al-Baqarah – Verse 261",
+    "hadith_source_en": "Sahih al-Bukhari (6) and Sahih Muslim (2308)"
   },
   {
     "day": 7,
@@ -130,7 +200,19 @@
     "dua_ar": "رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ إِنَّكَ أَنتَ التَّوَّابُ الرَّحِيمُ",
     "dua_en": "My Lord, forgive me and accept my repentance. Indeed, You are the Accepting of Repentance, the Merciful.",
     "dua_source": "سنن أبي داود (1516) - صححه الألباني",
-    "references": ["صحيح مسلم", "سنن أبي داود", "سورة الزمر"]
+    "references": [
+      "صحيح مسلم",
+      "سنن أبي داود",
+      "سورة الزمر"
+    ],
+    "references_en": [
+      "Sahih Muslim",
+      "Sunan Abu Dawud",
+      "Surah Az-Zumar"
+    ],
+    "dua_source_en": "Sunan Abu Dawud (1516) – graded Sahih by Al-Albani",
+    "verse_source_en": "Surah Az-Zumar – Verse 53",
+    "hadith_source_en": "Sahih Muslim (2759)"
   },
   {
     "day": 8,
@@ -149,7 +231,21 @@
     "dua_ar": "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي",
     "dua_en": "O Allah, You are Pardoning and You love pardon, so pardon me.",
     "dua_source": "سنن الترمذي (3513) وسنن ابن ماجه (3850) - صحيح",
-    "references": ["صحيح البخاري", "صحيح مسلم", "سنن الترمذي", "سورة المزمل"]
+    "references": [
+      "صحيح البخاري",
+      "صحيح مسلم",
+      "سنن الترمذي",
+      "سورة المزمل"
+    ],
+    "references_en": [
+      "Sahih al-Bukhari",
+      "Sahih Muslim",
+      "Jami' al-Tirmidhi",
+      "Surah Al-Muzzammil"
+    ],
+    "dua_source_en": "Jami' al-Tirmidhi (3513) and Sunan Ibn Majah (3850) – Sahih",
+    "verse_source_en": "Surah Al-Muzzammil – Verse 1-2",
+    "hadith_source_en": "Sahih al-Bukhari (37) and Sahih Muslim (759)"
   },
   {
     "day": 9,
@@ -168,7 +264,19 @@
     "dua_ar": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ",
     "dua_en": "Glory be to Allah and praise Him, Glory be to Allah the Most Great.",
     "dua_source": "صحيح البخاري (6682) وصحيح مسلم (2694)",
-    "references": ["صحيح البخاري", "صحيح مسلم", "سورة الرعد"]
+    "references": [
+      "صحيح البخاري",
+      "صحيح مسلم",
+      "سورة الرعد"
+    ],
+    "references_en": [
+      "Sahih al-Bukhari",
+      "Sahih Muslim",
+      "Surah Ar-Ra'd"
+    ],
+    "dua_source_en": "Sahih al-Bukhari (6682) and Sahih Muslim (2694)",
+    "verse_source_en": "Surah Ar-Ra'd – Verse 28",
+    "hadith_source_en": "Sahih al-Bukhari (6407)"
   },
   {
     "day": 10,
@@ -187,7 +295,21 @@
     "dua_ar": "رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا",
     "dua_en": "Our Lord, grant us from among our spouses and offspring comfort to our eyes and make us a leader for the righteous.",
     "dua_source": "سورة الفرقان - آية 74",
-    "references": ["صحيح البخاري", "صحيح مسلم", "سورة النساء", "سورة الفرقان"]
+    "references": [
+      "صحيح البخاري",
+      "صحيح مسلم",
+      "سورة النساء",
+      "سورة الفرقان"
+    ],
+    "references_en": [
+      "Sahih al-Bukhari",
+      "Sahih Muslim",
+      "Surah An-Nisa",
+      "Surah Al-Furqan"
+    ],
+    "dua_source_en": "Surah Al-Furqan – Verse 74",
+    "verse_source_en": "Surah An-Nisa – Verse 1",
+    "hadith_source_en": "Sahih al-Bukhari (5986) and Sahih Muslim (2557)"
   },
   {
     "day": 11,
@@ -206,7 +328,21 @@
     "dua_ar": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ شَرِّ سَمْعِي وَمِنْ شَرِّ بَصَرِي وَمِنْ شَرِّ لِسَانِي وَمِنْ شَرِّ قَلْبِي",
     "dua_en": "O Allah, I seek refuge in You from the evil of my hearing, sight, tongue, and heart.",
     "dua_source": "سنن أبي داود (1551) وسنن الترمذي (3492) - حسن",
-    "references": ["صحيح البخاري", "صحيح مسلم", "سنن أبي داود", "سورة ق"]
+    "references": [
+      "صحيح البخاري",
+      "صحيح مسلم",
+      "سنن أبي داود",
+      "سورة ق"
+    ],
+    "references_en": [
+      "Sahih al-Bukhari",
+      "Sahih Muslim",
+      "Sunan Abu Dawud",
+      "Surah Qaf"
+    ],
+    "dua_source_en": "Sunan Abu Dawud (1551) and Jami' al-Tirmidhi (3492) – Hasan",
+    "verse_source_en": "Surah Qaf – Verse 18",
+    "hadith_source_en": "Sahih al-Bukhari (6018) and Sahih Muslim (47)"
   },
   {
     "day": 12,
@@ -225,7 +361,19 @@
     "dua_ar": "اللَّهُمَّ أَحْسِنْ عَاقِبَتَنَا فِي الْأُمُورِ كُلِّهَا وَأَجِرْنَا مِنْ خِزْيِ الدُّنْيَا وَعَذَابِ الْآخِرَةِ",
     "dua_en": "O Allah, make our ending good in all matters and save us from the disgrace of this world and the punishment of the Hereafter.",
     "dua_source": "مسند أحمد (17623) - صححه الألباني",
-    "references": ["صحيح مسلم", "مسند أحمد", "سورة النحل"]
+    "references": [
+      "صحيح مسلم",
+      "مسند أحمد",
+      "سورة النحل"
+    ],
+    "references_en": [
+      "Sahih Muslim",
+      "Musnad Ahmad",
+      "Surah An-Nahl"
+    ],
+    "dua_source_en": "Musnad Ahmad (17623) – graded Sahih by Al-Albani",
+    "verse_source_en": "Surah An-Nahl – Verse 90",
+    "hadith_source_en": "Sahih Muslim (1955)"
   },
   {
     "day": 13,
@@ -244,7 +392,21 @@
     "dua_ar": "أَسْتَغْفِرُ اللَّهَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ",
     "dua_en": "I seek forgiveness of Allah, besides whom there is no deity, the Ever-Living, the Sustainer, and I repent to Him.",
     "dua_source": "سنن أبي داود (1517) وسنن الترمذي (3577) - صحيح",
-    "references": ["صحيح البخاري", "سنن أبي داود", "سنن الترمذي", "سورة نوح"]
+    "references": [
+      "صحيح البخاري",
+      "سنن أبي داود",
+      "سنن الترمذي",
+      "سورة نوح"
+    ],
+    "references_en": [
+      "Sahih al-Bukhari",
+      "Sunan Abu Dawud",
+      "Jami' al-Tirmidhi",
+      "Surah Nuh"
+    ],
+    "dua_source_en": "Sunan Abu Dawud (1517) and Jami' al-Tirmidhi (3577) – Sahih",
+    "verse_source_en": "Surah Nuh – Verse 10-11",
+    "hadith_source_en": "Sahih al-Bukhari (6307)"
   },
   {
     "day": 14,
@@ -263,7 +425,17 @@
     "dua_ar": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكِبْرِ",
     "dua_en": "O Allah, I seek refuge in You from arrogance.",
     "dua_source": "من الأدعية المأثورة - انظر سنن أبي داود",
-    "references": ["صحيح مسلم", "سورة الفرقان"]
+    "references": [
+      "صحيح مسلم",
+      "سورة الفرقان"
+    ],
+    "references_en": [
+      "Sahih Muslim",
+      "Surah Al-Furqan"
+    ],
+    "dua_source_en": "Authentic supplications – see Sunan Abu Dawud",
+    "verse_source_en": "Surah Al-Furqan – Verse 63",
+    "hadith_source_en": "Sahih Muslim (2588)"
   },
   {
     "day": 15,
@@ -282,7 +454,19 @@
     "dua_ar": "اللَّهُمَّ اهْدِنِي لِأَحْسَنِ الْأَخْلَاقِ لَا يَهْدِي لِأَحْسَنِهَا إِلَّا أَنْتَ",
     "dua_en": "O Allah, guide me to the best of manners, for none can guide to the best of them except You.",
     "dua_source": "صحيح مسلم (771)",
-    "references": ["صحيح البخاري", "صحيح مسلم", "سورة التوبة"]
+    "references": [
+      "صحيح البخاري",
+      "صحيح مسلم",
+      "سورة التوبة"
+    ],
+    "references_en": [
+      "Sahih al-Bukhari",
+      "Sahih Muslim",
+      "Surah At-Tawbah"
+    ],
+    "dua_source_en": "Sahih Muslim (771)",
+    "verse_source_en": "Surah At-Tawbah – Verse 119",
+    "hadith_source_en": "Sahih al-Bukhari (6094) and Sahih Muslim (2607)"
   },
   {
     "day": 16,
@@ -301,7 +485,17 @@
     "dua_ar": "اللَّهُمَّ أَطْعِمْنِي إِذَا أَطْعَمْتُ، وَاسْقِنِي إِذَا سَقَيْتُ",
     "dua_en": "O Allah, feed me when I feed others, and give me drink when I give drink to others.",
     "dua_source": "من الأدعية المأثورة",
-    "references": ["سنن الترمذي", "سورة الإنسان"]
+    "references": [
+      "سنن الترمذي",
+      "سورة الإنسان"
+    ],
+    "references_en": [
+      "Jami' al-Tirmidhi",
+      "Surah Al-Insan"
+    ],
+    "dua_source_en": "Authentic supplications (Ma'thur)",
+    "verse_source_en": "Surah Al-Insan – Verse 8",
+    "hadith_source_en": "Jami' al-Tirmidhi (807) – graded Sahih by Al-Albani"
   },
   {
     "day": 17,
@@ -320,7 +514,17 @@
     "dua_ar": "رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا",
     "dua_en": "My Lord, have mercy upon them as they brought me up when I was small.",
     "dua_source": "سورة الإسراء - آية 24",
-    "references": ["سنن الترمذي", "سورة الإسراء"]
+    "references": [
+      "سنن الترمذي",
+      "سورة الإسراء"
+    ],
+    "references_en": [
+      "Jami' al-Tirmidhi",
+      "Surah Al-Isra"
+    ],
+    "dua_source_en": "Surah Al-Isra – Verse 24",
+    "verse_source_en": "Surah Al-Isra – Verse 23",
+    "hadith_source_en": "Jami' al-Tirmidhi (1899) – graded Sahih by Al-Albani"
   },
   {
     "day": 18,
@@ -339,7 +543,21 @@
     "dua_ar": "رَبَّنَا اغْفِرْ لَنَا وَلِإِخْوَانِنَا الَّذِينَ سَبَقُونَا بِالْإِيمَانِ وَلَا تَجْعَلْ فِي قُلُوبِنَا غِلًّا لِلَّذِينَ آمَنُوا",
     "dua_en": "Our Lord, forgive us and our brothers who preceded us in faith and put not in our hearts resentment toward those who have believed.",
     "dua_source": "سورة الحشر - آية 10",
-    "references": ["صحيح البخاري", "صحيح مسلم", "سورة الحجرات", "سورة الحشر"]
+    "references": [
+      "صحيح البخاري",
+      "صحيح مسلم",
+      "سورة الحجرات",
+      "سورة الحشر"
+    ],
+    "references_en": [
+      "Sahih al-Bukhari",
+      "Sahih Muslim",
+      "Surah Al-Hujurat",
+      "Surah Al-Hashr"
+    ],
+    "dua_source_en": "Surah Al-Hashr – Verse 10",
+    "verse_source_en": "Surah Al-Hujurat – Verse 10",
+    "hadith_source_en": "Sahih al-Bukhari (2442) and Sahih Muslim (2580)"
   },
   {
     "day": 19,
@@ -358,7 +576,19 @@
     "dua_ar": "رَبَّنَا مَا خَلَقْتَ هَٰذَا بَاطِلًا سُبْحَانَكَ فَقِنَا عَذَابَ النَّارِ",
     "dua_en": "Our Lord, You did not create this aimlessly; exalted are You. Then protect us from the punishment of the Fire.",
     "dua_source": "سورة آل عمران - آية 191",
-    "references": ["صحيح البخاري", "صحيح مسلم", "سورة آل عمران"]
+    "references": [
+      "صحيح البخاري",
+      "صحيح مسلم",
+      "سورة آل عمران"
+    ],
+    "references_en": [
+      "Sahih al-Bukhari",
+      "Sahih Muslim",
+      "Surah Al 'Imran"
+    ],
+    "dua_source_en": "Surah Al 'Imran – Verse 191",
+    "verse_source_en": "Surah Al 'Imran – Verse 190",
+    "hadith_source_en": "Sahih al-Bukhari (52) and Sahih Muslim (1599)"
   },
   {
     "day": 20,
@@ -377,7 +607,21 @@
     "dua_ar": "اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",
     "dua_en": "O Allah, help me to remember You, be grateful to You, and worship You well.",
     "dua_source": "سنن أبي داود (1522) - صححه الألباني",
-    "references": ["صحيح البخاري", "صحيح مسلم", "سنن أبي داود", "سورة البقرة"]
+    "references": [
+      "صحيح البخاري",
+      "صحيح مسلم",
+      "سنن أبي داود",
+      "سورة البقرة"
+    ],
+    "references_en": [
+      "Sahih al-Bukhari",
+      "Sahih Muslim",
+      "Sunan Abu Dawud",
+      "Surah Al-Baqarah"
+    ],
+    "dua_source_en": "Sunan Abu Dawud (1522) – graded Sahih by Al-Albani",
+    "verse_source_en": "Surah Al-Baqarah – Verse 187",
+    "hadith_source_en": "Sahih al-Bukhari (2026) and Sahih Muslim (1172)"
   },
   {
     "day": 21,
@@ -396,7 +640,19 @@
     "dua_ar": "اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",
     "dua_en": "O Allah, help me to remember You, be grateful to You, and worship You well.",
     "dua_source": "سنن أبي داود (1522) - صححه الألباني",
-    "references": ["صحيح مسلم", "سنن أبي داود", "سورة إبراهيم"]
+    "references": [
+      "صحيح مسلم",
+      "سنن أبي داود",
+      "سورة إبراهيم"
+    ],
+    "references_en": [
+      "Sahih Muslim",
+      "Sunan Abu Dawud",
+      "Surah Ibrahim"
+    ],
+    "dua_source_en": "Sunan Abu Dawud (1522) – graded Sahih by Al-Albani",
+    "verse_source_en": "Surah Ibrahim – Verse 7",
+    "hadith_source_en": "Sahih Muslim (2999)"
   },
   {
     "day": 22,
@@ -415,7 +671,19 @@
     "dua_ar": "اللَّهُمَّ كَمَا حَسَّنْتَ خَلْقِي فَحَسِّنْ خُلُقِي",
     "dua_en": "O Allah, as You have made my creation good, make my character good.",
     "dua_source": "مسند أحمد (3823) - صححه الألباني",
-    "references": ["سنن الترمذي", "مسند أحمد", "سورة القلم"]
+    "references": [
+      "سنن الترمذي",
+      "مسند أحمد",
+      "سورة القلم"
+    ],
+    "references_en": [
+      "Jami' al-Tirmidhi",
+      "Musnad Ahmad",
+      "Surah Al-Qalam"
+    ],
+    "dua_source_en": "Musnad Ahmad (3823) – graded Sahih by Al-Albani",
+    "verse_source_en": "Surah Al-Qalam – Verse 4",
+    "hadith_source_en": "Jami' al-Tirmidhi (2018) – Hasan"
   },
   {
     "day": 23,
@@ -434,7 +702,21 @@
     "dua_ar": "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي",
     "dua_en": "O Allah, You are Pardoning and You love pardon, so pardon me.",
     "dua_source": "سنن الترمذي (3513) وسنن ابن ماجه (3850) - صحيح",
-    "references": ["صحيح البخاري", "صحيح مسلم", "سنن الترمذي", "سورة القدر"]
+    "references": [
+      "صحيح البخاري",
+      "صحيح مسلم",
+      "سنن الترمذي",
+      "سورة القدر"
+    ],
+    "references_en": [
+      "Sahih al-Bukhari",
+      "Sahih Muslim",
+      "Jami' al-Tirmidhi",
+      "Surah Al-Qadr"
+    ],
+    "dua_source_en": "Jami' al-Tirmidhi (3513) and Sunan Ibn Majah (3850) – Sahih",
+    "verse_source_en": "Surah Al-Qadr – Verse 1-3",
+    "hadith_source_en": "Sahih al-Bukhari (1901) and Sahih Muslim (760)"
   },
   {
     "day": 24,
@@ -453,7 +735,19 @@
     "dua_ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ رَحْمَةً مِنْ عِندِكَ تَهْدِي بِهَا قَلْبِي",
     "dua_en": "O Allah, I ask You for mercy from You that will guide my heart.",
     "dua_source": "سنن الترمذي (3551)",
-    "references": ["سنن أبي داود", "سنن الترمذي", "سورة الأنبياء"]
+    "references": [
+      "سنن أبي داود",
+      "سنن الترمذي",
+      "سورة الأنبياء"
+    ],
+    "references_en": [
+      "Sunan Abu Dawud",
+      "Jami' al-Tirmidhi",
+      "Surah Al-Anbiya"
+    ],
+    "dua_source_en": "Jami' al-Tirmidhi (3551)",
+    "verse_source_en": "Surah Al-Anbiya – Verse 107",
+    "hadith_source_en": "Sunan Abu Dawud (4941) and Jami' al-Tirmidhi (1924) – Sahih"
   },
   {
     "day": 25,
@@ -472,7 +766,19 @@
     "dua_ar": "اللَّهُمَّ اجْعَلِ الْآخِرَةَ أَكْبَرَ هَمِّي وَلَا تَجْعَلِ الدُّنْيَا أَكْبَرَ هَمِّي",
     "dua_en": "O Allah, make the Hereafter my greatest concern and do not make this world my greatest concern.",
     "dua_source": "سنن الترمذي (3502) - حسن",
-    "references": ["صحيح البخاري", "سنن الترمذي", "سورة الحديد"]
+    "references": [
+      "صحيح البخاري",
+      "سنن الترمذي",
+      "سورة الحديد"
+    ],
+    "references_en": [
+      "Sahih al-Bukhari",
+      "Jami' al-Tirmidhi",
+      "Surah Al-Hadid"
+    ],
+    "dua_source_en": "Jami' al-Tirmidhi (3502) – Hasan",
+    "verse_source_en": "Surah Al-Hadid – Verse 20",
+    "hadith_source_en": "Sahih al-Bukhari (6416)"
   },
   {
     "day": 26,
@@ -491,7 +797,19 @@
     "dua_ar": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ قَلْبٍ لَا يَخْشَعُ وَمِنْ دُعَاءٍ لَا يُسْمَعُ",
     "dua_en": "O Allah, I seek refuge in You from a heart that does not humble itself and from a supplication that is not heard.",
     "dua_source": "سنن الترمذي (3482) - صحيح",
-    "references": ["سنن أبي داود", "سنن الترمذي", "سورة المؤمنون"]
+    "references": [
+      "سنن أبي داود",
+      "سنن الترمذي",
+      "سورة المؤمنون"
+    ],
+    "references_en": [
+      "Sunan Abu Dawud",
+      "Jami' al-Tirmidhi",
+      "Surah Al-Mu'minun"
+    ],
+    "dua_source_en": "Jami' al-Tirmidhi (3482) – Sahih",
+    "verse_source_en": "Surah Al-Mu'minun – Verse 1-2",
+    "hadith_source_en": "Sunan Abu Dawud (796) – graded Hasan by Al-Albani"
   },
   {
     "day": 27,
@@ -510,7 +828,19 @@
     "dua_ar": "اللَّهُمَّ إِنَّكَ عَفُوٌّ كَرِيمٌ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي",
     "dua_en": "O Allah, You are Pardoning and Generous, You love pardon, so pardon me.",
     "dua_source": "سنن الترمذي (3513) وسنن ابن ماجه (3850) - صحيح",
-    "references": ["صحيح البخاري", "سنن الترمذي", "سورة القدر"]
+    "references": [
+      "صحيح البخاري",
+      "سنن الترمذي",
+      "سورة القدر"
+    ],
+    "references_en": [
+      "Sahih al-Bukhari",
+      "Jami' al-Tirmidhi",
+      "Surah Al-Qadr"
+    ],
+    "dua_source_en": "Jami' al-Tirmidhi (3513) and Sunan Ibn Majah (3850) – Sahih",
+    "verse_source_en": "Surah Al-Qadr – Verse 4-5",
+    "hadith_source_en": "Sahih al-Bukhari (2017)"
   },
   {
     "day": 28,
@@ -529,7 +859,21 @@
     "dua_ar": "رَبَّنَا تَقَبَّلْ مِنَّا إِنَّكَ أَنتَ السَّمِيعُ الْعَلِيمُ",
     "dua_en": "Our Lord, accept from us. Indeed, You are the Hearing, the Knowing.",
     "dua_source": "سورة البقرة - آية 127",
-    "references": ["صحيح البخاري", "صحيح مسلم", "سورة الأعلى", "سورة البقرة"]
+    "references": [
+      "صحيح البخاري",
+      "صحيح مسلم",
+      "سورة الأعلى",
+      "سورة البقرة"
+    ],
+    "references_en": [
+      "Sahih al-Bukhari",
+      "Sahih Muslim",
+      "Surah Al-A'la",
+      "Surah Al-Baqarah"
+    ],
+    "dua_source_en": "Surah Al-Baqarah – Verse 127",
+    "verse_source_en": "Surah Al-A'la – Verse 14-15",
+    "hadith_source_en": "Sahih al-Bukhari (1503) and Sahih Muslim (984)"
   },
   {
     "day": 29,
@@ -548,7 +892,19 @@
     "dua_ar": "اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي ظُلْمًا كَثِيرًا وَلَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنتَ فَاغْفِرْ لِي مَغْفِرَةً مِنْ عِندِكَ وَارْحَمْنِي إِنَّكَ أَنتَ الْغَفُورُ الرَّحِيمُ",
     "dua_en": "O Allah, I have wronged myself greatly and none can forgive sins but You. So grant me forgiveness from Yourself and have mercy upon me.",
     "dua_source": "صحيح البخاري (834) وصحيح مسلم (2705)",
-    "references": ["صحيح البخاري", "صحيح مسلم", "سورة النور"]
+    "references": [
+      "صحيح البخاري",
+      "صحيح مسلم",
+      "سورة النور"
+    ],
+    "references_en": [
+      "Sahih al-Bukhari",
+      "Sahih Muslim",
+      "Surah An-Nur"
+    ],
+    "dua_source_en": "Sahih al-Bukhari (834) and Sahih Muslim (2705)",
+    "verse_source_en": "Surah An-Nur – Verse 22",
+    "hadith_source_en": "Sahih al-Bukhari (5997) and Sahih Muslim (2318)"
   },
   {
     "day": 30,
@@ -567,6 +923,20 @@
     "dua_ar": "يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ",
     "dua_en": "O Turner of hearts, make my heart firm upon Your religion.",
     "dua_source": "سنن الترمذي (2140) - صحيح",
-    "references": ["صحيح البخاري", "صحيح مسلم", "سنن الترمذي", "سورة الحجر"]
+    "references": [
+      "صحيح البخاري",
+      "صحيح مسلم",
+      "سنن الترمذي",
+      "سورة الحجر"
+    ],
+    "references_en": [
+      "Sahih al-Bukhari",
+      "Sahih Muslim",
+      "Jami' al-Tirmidhi",
+      "Surah Al-Hijr"
+    ],
+    "dua_source_en": "Jami' al-Tirmidhi (2140) – Sahih",
+    "verse_source_en": "Surah Al-Hijr – Verse 99",
+    "hadith_source_en": "Sahih al-Bukhari (6464) and Sahih Muslim (783)"
   }
 ]
