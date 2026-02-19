@@ -19,6 +19,7 @@ import 'package:furqan/features/home/presentation/widgets/today_challenges_previ
 import 'package:furqan/features/home/presentation/widgets/week_row.dart';
 import 'package:furqan/features/khatmah/presentation/widgets/khatmah_home_card.dart';
 import 'package:furqan/features/ramadan/presentation/widgets/ramadan_home_card.dart';
+import 'package:furqan/features/ramadan_admonition/presentation/widgets/admonition_home_card.dart';
 import 'package:furqan/core/services/location_service.dart';
 import 'package:furqan/core/services/notification_service.dart';
 import 'package:furqan/core/services/prefs.dart';
@@ -588,6 +589,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
 
           // --- Ramadan Card ---
           // RamadanHomeCard(isDark: isDark),
+          AdmonitionHomeCard(isDark: isDark),
           SizedBox(height: responsive.sp(16)),
 
           // --- Next Prayer Card ---
@@ -732,6 +734,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
 
                   // --- Ramadan Card ---
                   // RamadanHomeCard(isDark: isDark),
+                  AdmonitionHomeCard(isDark: isDark),
                   SizedBox(height: responsive.sp(12)),
 
                   // --- Next Prayer Card ---

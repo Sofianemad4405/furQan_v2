@@ -275,7 +275,8 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                       color: isDark
                           ? Colors.white.withValues(alpha: 0.06)
                           : Colors.white,
-                      borderRadius: BorderRadius.circular(12),
+
+                      borderRadius: BorderRadius.circular(16),
                       // border: Border.all(
                       //   color: isDark
                       //       ? Colors.white.withValues(alpha: 0.08)
@@ -291,7 +292,6 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                         fontSize: 15,
                       ),
                       decoration: InputDecoration(
-                        
                         enabledBorder: InputBorder.none,
                         focusedBorder: InputBorder.none,
                         hintText: 'reading_surah_selection_search_hint'.tr(),

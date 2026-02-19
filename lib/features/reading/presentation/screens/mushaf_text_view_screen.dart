@@ -1990,93 +1990,135 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
       context: rootContext,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (sheetContext) => SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(sheetContext).size.height * 0.85,
-          ),
-          child: Container(
-            padding: EdgeInsets.all(responsive.sp(24)),
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1A1A2E) : Colors.white,
-              borderRadius: BorderRadius.vertical(
-                top: Radius.circular(responsive.radius(24)),
-              ),
-            ),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: responsive.sp(40),
-                    height: responsive.sp(4),
-                    margin: EdgeInsets.only(bottom: responsive.sp(16)),
-                    decoration: BoxDecoration(
-                      color: Colors.grey[400],
-                      borderRadius: BorderRadius.circular(responsive.radius(2)),
+      builder: (sheetContext) {
+        bool includeTafsir = true;
+
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return SafeArea(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(sheetContext).size.height * 0.9,
+                ),
+                child: Container(
+                  padding: EdgeInsets.all(responsive.sp(24)),
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF1A1A2E) : Colors.white,
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(responsive.radius(24)),
                     ),
                   ),
-                  Text(
-                    'reading_share_verse'.tr(),
-                    style: TextStyle(
-                      fontSize: responsive.fontSize(18),
-                      fontWeight: FontWeight.bold,
-                      color: isDark ? Colors.white : Colors.black,
-                    ),
-                  ),
-                  SizedBox(height: responsive.sp(16)),
-                  Center(
-                    child: ShareableVerseCard(
-                      verse: Verse(
-                        verseNumber: ayah.ayahNumber,
-                        text: ayah.arabicText,
-                        translation: ayah.translationText,
-                        isLiked: false,
-                      ),
-                      surah: Surah(
-                        index: ayah.surahNumber.toString().padLeft(3, '0'),
-                        name: ayah.surahNameEnglish,
-                        verses: [],
-                        count: 0,
-                      ),
-                      displayVerseNumber: ayah.ayahNumber,
-                      repaintBoundaryKey: repaintBoundaryKey,
-                      isBasmala: false,
-                      isArabic: isArabic,
-                      isDarkMode: isDark,
-                      surahNameArabic: ayah.surahNameArabic,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: () async {
-                        await _shareAyahAsCard(
-                          repaintBoundaryKey: repaintBoundaryKey,
-                          ayah: ayah,
-                        );
-                        if (sheetContext.mounted) Navigator.pop(sheetContext);
-                      },
-                      icon: const Icon(Icons.share, size: 20),
-                      label: Text(
-                        'mushaf_share_as_card'.tr(),
-                        style: const TextStyle(
-                          fontFamily: "IBM Plex Sans Arabic",
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: responsive.sp(40),
+                          height: responsive.sp(4),
+                          margin: EdgeInsets.only(bottom: responsive.sp(16)),
+                          decoration: BoxDecoration(
+                            color: Colors.grey[400],
+                            borderRadius: BorderRadius.circular(
+                              responsive.radius(2),
+                            ),
+                          ),
                         ),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF059669),
-                        foregroundColor: Colors.white,
-                      ),
+                        Text(
+                          'reading_share_verse'.tr(),
+                          style: TextStyle(
+                            fontSize: responsive.fontSize(18),
+                            fontWeight: FontWeight.bold,
+                            color: isDark ? Colors.white : Colors.black,
+                          ),
+                        ),
+                        SizedBox(height: responsive.sp(16)),
+
+                        // Tafsir Toggle
+                        SwitchListTile(
+                          value: includeTafsir,
+                          onChanged: (val) {
+                            setState(() {
+                              includeTafsir = val;
+                            });
+                          },
+                          title: Text(
+                            'mushaf_translation'.tr(),
+                            style: TextStyle(
+                              color: isDark ? Colors.white : Colors.black,
+                              fontSize: 14,
+                            ),
+                          ),
+                          activeColor: const Color(0xFF059669),
+                          contentPadding: EdgeInsets.zero,
+                        ),
+
+                        SizedBox(height: responsive.sp(8)),
+
+                        Center(
+                          child: Transform.scale(
+                            scale: 0.9,
+                            child: ShareableVerseCard(
+                              verse: Verse(
+                                verseNumber: ayah.ayahNumber,
+                                text: ayah.arabicText,
+                                translation: includeTafsir
+                                    ? ayah.translationText
+                                    : '',
+                                isLiked: false,
+                              ),
+                              surah: Surah(
+                                index: ayah.surahNumber.toString().padLeft(
+                                  3,
+                                  '0',
+                                ),
+                                name: ayah.surahNameEnglish,
+                                verses: [],
+                                count: 0,
+                              ),
+                              displayVerseNumber: ayah.ayahNumber,
+                              repaintBoundaryKey: repaintBoundaryKey,
+                              isBasmala: false,
+                              isArabic: isArabic,
+                              isDarkMode: isDark,
+                              surahNameArabic: ayah.surahNameArabic,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: () async {
+                              await _shareAyahAsCard(
+                                repaintBoundaryKey: repaintBoundaryKey,
+                                ayah: ayah,
+                              );
+                              if (sheetContext.mounted) {
+                                Navigator.pop(sheetContext);
+                              }
+                            },
+                            icon: const Icon(Icons.share, size: 20),
+                            label: Text(
+                              'mushaf_share_as_card'.tr(),
+                              style: const TextStyle(
+                                fontFamily: "IBM Plex Sans Arabic",
+                              ),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF059669),
+                              foregroundColor: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
+                ),
               ),
-            ),
-          ),
-        ),
-      ),
+            );
+          },
+        );
+      },
     );
   }
 

@@ -166,6 +166,7 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: isLandscape ? 14 : 24),
               child: Container(
+                height: 44,
                 decoration: BoxDecoration(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.05)
@@ -177,13 +178,18 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
                         : Colors.grey.shade300,
                   ),
                 ),
+                alignment: Alignment.center,
                 child: TextField(
                   controller: _searchController,
                   onChanged: (value) => setState(() => _searchQuery = value),
                   style: TextStyle(
                     color: isDark ? Colors.white : const Color(0xFF0F172A),
+                    fontSize: 14,
                   ),
+                  textAlignVertical: TextAlignVertical.center,
                   decoration: InputDecoration(
+                    isDense: true,
+                    border: InputBorder.none,
                     enabledBorder: InputBorder.none,
                     focusedBorder: InputBorder.none,
                     hintText: 'reading_search_surah_hint'.tr(),
@@ -195,6 +201,7 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
                     ),
                     prefixIcon: Icon(
                       Icons.search_rounded,
+                      size: 20,
                       color: isDark
                           ? Colors.grey.shade500
                           : Colors.grey.shade600,
@@ -203,6 +210,7 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
                         ? IconButton(
                             icon: Icon(
                               Icons.clear_rounded,
+                              size: 18,
                               color: isDark
                                   ? Colors.grey.shade500
                                   : Colors.grey.shade600,
@@ -211,13 +219,11 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
                               _searchController.clear();
                               setState(() => _searchQuery = '');
                             },
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
                           )
                         : null,
-                    border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 10,
-                    ),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
                   ),
                 ),
               ),

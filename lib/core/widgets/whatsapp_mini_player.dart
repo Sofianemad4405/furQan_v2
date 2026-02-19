@@ -4,8 +4,6 @@ import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/features/listening/presentation/screens/listening_session.dart';
 import 'package:furqan/features/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
-import 'package:furqan/features/tafsir/presentation/screens/tafsir_listen_page.dart';
-import 'package:furqan/features/tafsir/domain/models/tafsir_models.dart';
 
 /// A WhatsApp-style mini player that appears ABOVE the app content
 ///
@@ -24,12 +22,22 @@ class WhatsAppMiniPlayer extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<AudioCubit, AudioState>(
       builder: (context, state) {
+        // Decide if we should show the player
+        // Show if playing Quran OR if we have a last played Quran session to resume
+        final isPlayingSurah =
+            state.hasAudio && state.audioType == AudioType.quran;
+        final hasLastSurah = state.lastPlayedSurahNumber != null;
+
+        // Show if currently playing Surah OR if we have a last Surah (even if Azkar is playing)
+        // User request: "stop the surah but keep it on the home page" even if Azkar plays
+        final shouldShow = isPlayingSurah || hasLastSurah;
+
         // Animated size transition for smooth show/hide
         return AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeInOut,
-          height: state.hasAudio ? playerHeight : 0,
-          child: state.hasAudio
+          height: shouldShow ? playerHeight : 0,
+          child: shouldShow
               ? _buildPlayer(context, state)
               : const SizedBox.shrink(),
         );
@@ -41,12 +49,34 @@ class WhatsAppMiniPlayer extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final primaryColor = Theme.of(context).colorScheme.primary;
 
+    // Determine what to display (Current Surah or Last Played Surah)
+    final isPlayingSurah = state.hasAudio && state.audioType == AudioType.quran;
+
+    // Fallback to last played if not currently playing Surah
+    final displaySurahNumber = isPlayingSurah
+        ? state.currentSurahNumber
+        : (state.lastPlayedSurahNumber ?? 0);
+
+    final displaySurahName = isPlayingSurah
+        ? (state.currentSurahNameArabic.isNotEmpty
+              ? state.currentSurahNameArabic
+              : state.currentSurahName)
+        : (state.lastPlayedSurahNameArabic ?? state.lastPlayedSurahName ?? '');
+
+    final displayReciterName = isPlayingSurah
+        ? state.reciterName
+        : (state.lastReciterName ?? 'Unknown Reciter');
+
+    // If showing last surah while Azkar is playing, show as Paused in UI
+    final isPlaying = isPlayingSurah && state.isPlaying;
+
     return GestureDetector(
       onTap: () {
-        if (state.audioType == AudioType.quran) {
-          _navigateToListeningSession(context, state);
-        } else if (state.audioType == AudioType.tafsir) {
-          _navigateToTafsirPage(context, state);
+        if (isPlayingSurah) {
+          _navigateToListeningSession(context, state.currentSurahNumber);
+        } else if (state.lastPlayedSurahNumber != null) {
+          // Navigate to last played session
+          _navigateToListeningSession(context, state.lastPlayedSurahNumber!);
         }
       },
       child: Container(
@@ -64,9 +94,13 @@ class WhatsAppMiniPlayer extends StatelessWidget {
         ),
         child: Column(
           children: [
-            // Progress bar at top (thin line like WhatsApp)
+            // Progress bar at top
+            // Only show progress if currently playing Quran, otherwise 0/indeterminate
             LinearProgressIndicator(
-              value: state.duration != null && state.duration!.inSeconds > 0
+              value:
+                  isPlayingSurah &&
+                      state.duration != null &&
+                      state.duration!.inSeconds > 0
                   ? state.position.inSeconds / state.duration!.inSeconds
                   : 0,
               minHeight: 2,
@@ -82,7 +116,7 @@ class WhatsAppMiniPlayer extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Row(
                   children: [
-                    // Close button (X) on the left - like WhatsApp
+                    // Close button (X)
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () {
@@ -105,7 +139,7 @@ class WhatsAppMiniPlayer extends StatelessWidget {
 
                     const SizedBox(width: 8),
 
-                    // Surah number badge (circular) + Surah info side by side
+                    // Surah number badge
                     Container(
                       width: 36,
                       height: 36,
@@ -122,7 +156,7 @@ class WhatsAppMiniPlayer extends StatelessWidget {
                       ),
                       child: Center(
                         child: Text(
-                          '${state.currentSurahNumber}',
+                          '$displaySurahNumber',
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
@@ -134,7 +168,7 @@ class WhatsAppMiniPlayer extends StatelessWidget {
 
                     const SizedBox(width: 10),
 
-                    // Surah name & Reciter - directly next to avatar
+                    // Surah info
                     Expanded(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -142,9 +176,7 @@ class WhatsAppMiniPlayer extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            state.currentSurahNameArabic.isNotEmpty
-                                ? state.currentSurahNameArabic
-                                : state.currentSurahName,
+                            displaySurahName,
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
                               fontSize: 14,
@@ -155,9 +187,7 @@ class WhatsAppMiniPlayer extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            state.reciterName.isNotEmpty
-                                ? state.reciterName
-                                : 'Unknown Reciter',
+                            displayReciterName,
                             style: TextStyle(
                               fontSize: 11,
                               color: isDark
@@ -171,8 +201,8 @@ class WhatsAppMiniPlayer extends StatelessWidget {
                       ),
                     ),
 
-                    // Play/Pause button on the right
-                    if (state.isLoading)
+                    // Play/Pause button
+                    if (state.isLoading && isPlayingSurah)
                       Padding(
                         padding: const EdgeInsets.all(8),
                         child: SizedBox(
@@ -187,11 +217,34 @@ class WhatsAppMiniPlayer extends StatelessWidget {
                     else
                       _buildIconButton(
                         context,
-                        icon: state.isPlaying
+                        icon: isPlaying
                             ? Icons.pause_rounded
                             : Icons.play_arrow_rounded,
-                        onTap: () =>
-                            context.read<AudioCubit>().togglePlayPause(),
+                        onTap: () {
+                          if (isPlayingSurah) {
+                            context.read<AudioCubit>().togglePlayPause();
+                          } else {
+                            // Resume last played surah
+                            if (state.lastAudioUrl != null) {
+                              final isLocal =
+                                  state.lastAudioUrl!.startsWith('/') ||
+                                  state.lastAudioUrl!.startsWith('file://');
+                              context.read<AudioCubit>().loadSurah(
+                                audioUrl: state.lastAudioUrl!,
+                                surahNumber: state.lastPlayedSurahNumber!,
+                                surahName: state.lastPlayedSurahName!,
+                                surahNameArabic:
+                                    state.lastPlayedSurahNameArabic!,
+                                reciterName: state.lastReciterName!,
+                                moshafServer: state.lastMoshafServer,
+                                reciterId: state.lastReciterId,
+                                moshafId: state.lastMoshafId,
+                                autoPlay: true,
+                                isLocalFile: isLocal,
+                              );
+                            }
+                          }
+                        },
                         size: 28,
                         color: primaryColor,
                         backgroundColor: primaryColor.withValues(alpha: 0.1),
@@ -234,21 +287,24 @@ class WhatsAppMiniPlayer extends StatelessWidget {
 
   void _navigateToListeningSession(
     BuildContext context,
-    AudioState state,
+    int surahNumber,
   ) async {
     // Fetch surah metadata to get revelationPlace and totalAyahs
     String revelationPlace = '';
     int totalAyahs = 0;
+    String surahName = '';
+    String surahNameArabic = '';
 
     try {
       final getAllSurahMetaUseCase = sl<GetAllSurahMetaUseCase>();
       final surahs = await getAllSurahMetaUseCase();
 
-      if (state.currentSurahNumber > 0 &&
-          state.currentSurahNumber <= surahs.length) {
-        final surahMeta = surahs[state.currentSurahNumber - 1];
+      if (surahNumber > 0 && surahNumber <= surahs.length) {
+        final surahMeta = surahs[surahNumber - 1];
         revelationPlace = surahMeta.place;
         totalAyahs = surahMeta.count;
+        surahName = surahMeta.title;
+        surahNameArabic = surahMeta.titleAr;
       }
     } catch (e) {
       debugPrint('Error loading surah metadata: $e');
@@ -260,34 +316,12 @@ class WhatsAppMiniPlayer extends StatelessWidget {
       context,
       MaterialPageRoute(
         builder: (context) => ListeningSessionScreen(
-          surahNumber: state.currentSurahNumber,
-          surahName: state.currentSurahName,
-          surahNameArabic: state.currentSurahNameArabic,
+          surahNumber: surahNumber,
+          surahName: surahName,
+          surahNameArabic: surahNameArabic,
           revelationPlace: revelationPlace,
           totalAyahs: totalAyahs,
-          shouldContinueSession:
-              true, // Continue playing from where we left off
-        ),
-      ),
-      (route) => route.isFirst,
-    );
-  }
-
-  void _navigateToTafsirPage(BuildContext context, AudioState state) {
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(
-        builder: (context) => TafsirListenPage(
-          audio: TafsirAudio(
-            id: 0,
-            tafsirId: 0,
-            name: state.tafsirTitle ?? '',
-            url: state.audioUrl ?? '',
-            suraId: state.currentSurahNumber,
-          ),
-          surahName: state.currentSurahName,
-          surahNameArabic: state.currentSurahNameArabic,
-          surahNumber: state.currentSurahNumber,
+          shouldContinueSession: true,
         ),
       ),
       (route) => route.isFirst,

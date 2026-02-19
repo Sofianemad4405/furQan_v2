@@ -59,6 +59,16 @@ class AudioState extends Equatable {
   final String? adhkarTitle;
   final String? adhkarCategory;
 
+  // Last played Surah info (persisted)
+  final int? lastPlayedSurahNumber;
+  final String? lastPlayedSurahName;
+  final String? lastPlayedSurahNameArabic;
+  final String? lastReciterName;
+  final int? lastReciterId;
+  final String? lastMoshafServer;
+  final int? lastMoshafId;
+  final String? lastAudioUrl;
+
   const AudioState({
     this.isPlaying = false,
     this.isLoading = false,
@@ -77,6 +87,14 @@ class AudioState extends Equatable {
     this.tafsirTitle,
     this.adhkarTitle,
     this.adhkarCategory,
+    this.lastPlayedSurahNumber,
+    this.lastPlayedSurahName,
+    this.lastPlayedSurahNameArabic,
+    this.lastReciterName,
+    this.lastReciterId,
+    this.lastMoshafServer,
+    this.lastMoshafId,
+    this.lastAudioUrl,
   });
 
   AudioState copyWith({
@@ -97,6 +115,14 @@ class AudioState extends Equatable {
     String? tafsirTitle,
     String? adhkarTitle,
     String? adhkarCategory,
+    int? lastPlayedSurahNumber,
+    String? lastPlayedSurahName,
+    String? lastPlayedSurahNameArabic,
+    String? lastReciterName,
+    int? lastReciterId,
+    String? lastMoshafServer,
+    int? lastMoshafId,
+    String? lastAudioUrl,
   }) {
     return AudioState(
       isPlaying: isPlaying ?? this.isPlaying,
@@ -117,6 +143,16 @@ class AudioState extends Equatable {
       tafsirTitle: tafsirTitle ?? this.tafsirTitle,
       adhkarTitle: adhkarTitle ?? this.adhkarTitle,
       adhkarCategory: adhkarCategory ?? this.adhkarCategory,
+      lastPlayedSurahNumber:
+          lastPlayedSurahNumber ?? this.lastPlayedSurahNumber,
+      lastPlayedSurahName: lastPlayedSurahName ?? this.lastPlayedSurahName,
+      lastPlayedSurahNameArabic:
+          lastPlayedSurahNameArabic ?? this.lastPlayedSurahNameArabic,
+      lastReciterName: lastReciterName ?? this.lastReciterName,
+      lastReciterId: lastReciterId ?? this.lastReciterId,
+      lastMoshafServer: lastMoshafServer ?? this.lastMoshafServer,
+      lastMoshafId: lastMoshafId ?? this.lastMoshafId,
+      lastAudioUrl: lastAudioUrl ?? this.lastAudioUrl,
     );
   }
 
@@ -139,6 +175,14 @@ class AudioState extends Equatable {
     tafsirTitle,
     adhkarTitle,
     adhkarCategory,
+    lastPlayedSurahNumber,
+    lastPlayedSurahName,
+    lastPlayedSurahNameArabic,
+    lastReciterName,
+    lastReciterId,
+    lastMoshafServer,
+    lastMoshafId,
+    lastAudioUrl,
   ];
 }
 
@@ -729,6 +773,14 @@ class AudioCubit extends Cubit<AudioState> {
         tafsirTitle: null,
         adhkarTitle: null,
         adhkarCategory: null,
+        lastPlayedSurahNumber: surahNumber,
+        lastPlayedSurahName: surahName,
+        lastPlayedSurahNameArabic: surahNameArabic,
+        lastReciterName: reciterName,
+        lastReciterId: reciterId,
+        lastMoshafServer: moshafServer,
+        lastMoshafId: moshafId,
+        lastAudioUrl: audioUrl,
       ),
     );
 
