@@ -221,51 +221,47 @@ class NotificationService implements INotificationService {
     await _setLocalTimezone();
 
     // Initialize awesome_notifications
-    await AwesomeNotifications().initialize(
-      'resource://mipmap/ic_launcher',
-      [
-        // Pre-Prayer channel (silent)
-        NotificationChannel(
-          channelKey: _prePrayerChannelId,
-          channelName: 'Pre-Prayer Alerts',
-          channelDescription: 'Alerts before prayer times',
-          importance: NotificationImportance.Low,
-          defaultColor: const Color(0xFF6366F1),
-          ledColor: Colors.white,
-          playSound: false,
-        ),
-        // Challenge channel
-        NotificationChannel(
-          channelKey: _challengeChannelId,
-          channelName: 'Daily Challenges',
-          channelDescription: 'Reminders for daily challenges',
-          importance: NotificationImportance.Default,
-          defaultColor: const Color(0xFF6366F1),
-          ledColor: Colors.white,
-        ),
-        // Khatmah channel
-        NotificationChannel(
-          channelKey: _khatmahChannelId,
-          channelName: 'Khatmah Reminders',
-          channelDescription: 'Daily reminders for your Khatmah plan',
-          importance: NotificationImportance.High,
-          defaultColor: const Color(0xFF6366F1),
-          ledColor: Colors.white,
-          playSound: true,
-        ),
-        // Azkar channel
-        NotificationChannel(
-          channelKey: _azkarChannelId,
-          channelName: 'Azkar Reminders',
-          channelDescription: 'Scheduled reminders for Azkar',
-          importance: NotificationImportance.High,
-          defaultColor: const Color(0xFF6366F1),
-          ledColor: Colors.white,
-          playSound: true,
-        ),
-      ],
-      debug: true,
-    );
+    await AwesomeNotifications().initialize('resource://mipmap/ic_launcher', [
+      // Pre-Prayer channel (silent)
+      NotificationChannel(
+        channelKey: _prePrayerChannelId,
+        channelName: 'Pre-Prayer Alerts',
+        channelDescription: 'Alerts before prayer times',
+        importance: NotificationImportance.Low,
+        defaultColor: const Color(0xFF6366F1),
+        ledColor: Colors.white,
+        playSound: false,
+      ),
+      // Challenge channel
+      NotificationChannel(
+        channelKey: _challengeChannelId,
+        channelName: 'Daily Challenges',
+        channelDescription: 'Reminders for daily challenges',
+        importance: NotificationImportance.Default,
+        defaultColor: const Color(0xFF6366F1),
+        ledColor: Colors.white,
+      ),
+      // Khatmah channel
+      NotificationChannel(
+        channelKey: _khatmahChannelId,
+        channelName: 'Khatmah Reminders',
+        channelDescription: 'Daily reminders for your Khatmah plan',
+        importance: NotificationImportance.High,
+        defaultColor: const Color(0xFF6366F1),
+        ledColor: Colors.white,
+        playSound: true,
+      ),
+      // Azkar channel
+      NotificationChannel(
+        channelKey: _azkarChannelId,
+        channelName: 'Azkar Reminders',
+        channelDescription: 'Scheduled reminders for Azkar',
+        importance: NotificationImportance.High,
+        defaultColor: const Color(0xFF6366F1),
+        ledColor: Colors.white,
+        playSound: true,
+      ),
+    ], debug: true);
 
     // Set notification action listeners
     AwesomeNotifications().setListeners(
@@ -281,16 +277,18 @@ class NotificationService implements INotificationService {
 
   /// Notification action handlers
   @pragma('vm:entry-point')
-  static Future<void> _onNotificationAction(ReceivedAction receivedAction) async {
+  static Future<void> _onNotificationAction(
+    ReceivedAction receivedAction,
+  ) async {
     log('📲 Notification Action: ${receivedAction.actionType}');
-    
+
     // Handle stop_adhan action
     if (receivedAction.buttonKeyPressed == 'stop_adhan') {
       await AwesomeNotifications().dismiss(receivedAction.id!);
       log('🔇 Adhan stopped by user');
       return;
     }
-    
+
     // Store payload for navigation
     if (receivedAction.payload != null && receivedAction.payload!.isNotEmpty) {
       final prefs = await SharedPreferences.getInstance();
@@ -303,12 +301,16 @@ class NotificationService implements INotificationService {
   }
 
   @pragma('vm:entry-point')
-  static Future<void> _onNotificationCreated(ReceivedNotification notification) async {
+  static Future<void> _onNotificationCreated(
+    ReceivedNotification notification,
+  ) async {
     log('🔔 Notification Created: ${notification.title}');
   }
 
   @pragma('vm:entry-point')
-  static Future<void> _onNotificationDisplayed(ReceivedNotification notification) async {
+  static Future<void> _onNotificationDisplayed(
+    ReceivedNotification notification,
+  ) async {
     log('📱 Notification Displayed: ${notification.title}');
   }
 
@@ -386,13 +388,7 @@ class NotificationService implements INotificationService {
       );
 
       final now = DateTime.now();
-      var scheduledDate = DateTime(
-        now.year,
-        now.month,
-        now.day,
-        hour,
-        minute,
-      );
+      var scheduledDate = DateTime(now.year, now.month, now.day, hour, minute);
 
       if (scheduledDate.isBefore(now)) {
         scheduledDate = scheduledDate.add(const Duration(days: 1));
@@ -441,13 +437,7 @@ class NotificationService implements INotificationService {
   }) async {
     try {
       final now = DateTime.now();
-      var scheduledDate = DateTime(
-        now.year,
-        now.month,
-        now.day,
-        hour,
-        minute,
-      );
+      var scheduledDate = DateTime(now.year, now.month, now.day, hour, minute);
 
       if (scheduledDate.isBefore(now)) {
         scheduledDate = scheduledDate.add(const Duration(days: 1));
@@ -592,7 +582,8 @@ class NotificationService implements INotificationService {
   Future<bool> requestPermissions() async {
     final isAllowed = await AwesomeNotifications().isNotificationAllowed();
     if (!isAllowed) {
-      return await AwesomeNotifications().requestPermissionToSendNotifications();
+      return await AwesomeNotifications()
+          .requestPermissionToSendNotifications();
     }
     return true;
   }
@@ -1493,13 +1484,14 @@ class NotificationService implements INotificationService {
       log('   ⚠️ WARNING: Scheduled time is in the PAST!');
     }
 
-    // Create notification channel dynamically for adhan with specific sound
+    // Create / update dynamic adhan channel with the correct sound.
+    // NOTE: channelId already contains the reciterId suffix
+    // (e.g. 'prayer_notifications_v2_mishari'), so we use it directly
+    // rather than appending again.
     if (isAdhan && adhanReciterId != null) {
-      final channelKey = '${channelId}_$adhanReciterId';
-      
       await AwesomeNotifications().setChannel(
         NotificationChannel(
-          channelKey: channelKey,
+          channelKey: channelId, // ← use as-is, no double-suffix
           channelName: 'Prayer Times ($adhanReciterId)',
           channelDescription: 'Adhan notification for prayer times',
           importance: NotificationImportance.Max,
@@ -1511,16 +1503,14 @@ class NotificationService implements INotificationService {
           enableLights: true,
           locked: true,
           criticalAlerts: true,
-          // Make notification behave more like an alarm
           defaultRingtoneType: DefaultRingtoneType.Alarm,
         ),
       );
 
-      // Schedule with this specific channel
       await AwesomeNotifications().createNotification(
         content: NotificationContent(
           id: id,
-          channelKey: channelKey,
+          channelKey: channelId, // ← same key used for channel above
           title: title,
           body: body,
           payload: payload != null ? {'route': payload} : null,
@@ -1533,7 +1523,6 @@ class NotificationService implements INotificationService {
           criticalAlert: true,
           backgroundColor: const Color(0xFF6366F1),
           color: const Color(0xFFFFFFFF),
-          // Keep notification active for 5 minutes (duration of typical adhan)
           duration: const Duration(minutes: 5),
         ),
         actionButtons: [
@@ -1559,8 +1548,8 @@ class NotificationService implements INotificationService {
           title: title,
           body: body,
           payload: payload != null ? {'route': payload} : null,
-          category: channelId == _prePrayerChannelId 
-              ? NotificationCategory.Reminder 
+          category: channelId == _prePrayerChannelId
+              ? NotificationCategory.Reminder
               : NotificationCategory.Alarm,
           notificationLayout: NotificationLayout.Default,
           wakeUpScreen: channelId != _prePrayerChannelId,
@@ -1628,13 +1617,7 @@ class NotificationService implements INotificationService {
   }) async {
     // Calculate next occurrence
     final now = DateTime.now();
-    var scheduledDate = DateTime(
-      now.year,
-      now.month,
-      now.day,
-      hour,
-      minute,
-    );
+    var scheduledDate = DateTime(now.year, now.month, now.day, hour, minute);
 
     if (scheduledDate.isBefore(now)) {
       scheduledDate = scheduledDate.add(const Duration(days: 1));
@@ -1785,5 +1768,5 @@ class NotificationService implements INotificationService {
 
   Future<void> cancelAllNotifications() async {
     await AwesomeNotifications().cancelAll();
-}
+  }
 }

@@ -5,6 +5,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/services/adhan_service.dart';
+import 'package:furqan/core/services/notification_service.dart';
 import 'package:furqan/core/ui/snackbar_helper.dart';
 import 'package:just_audio/just_audio.dart';
 
@@ -18,11 +19,13 @@ class AdhanVoiceSelectionScreen extends StatefulWidget {
 
 class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
   final AdhanService _adhanService = AdhanService();
+  final NotificationService _notificationService = NotificationService();
   List<AdhanReciter> _reciters = [];
   String _selectedReciterId = 'adhan_adhan_mecca';
   final AudioPlayer _audioPlayer = AudioPlayer();
   String? _playingReciterId;
   bool _isLoading = true;
+  bool _isSendingTest = false;
 
   @override
   void initState() {
@@ -120,6 +123,38 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
     }
   }
 
+  /// Fires a real OS notification in 5 seconds using the currently selected
+  /// adhan reciter, so the user can verify sound + banner without waiting.
+  Future<void> _testNotification() async {
+    if (_isSendingTest) return;
+    setState(() => _isSendingTest = true);
+    try {
+      await _notificationService.initialize();
+      await _notificationService.triggerInstantAdhan();
+      if (mounted) {
+        final isArabic = context.locale.languageCode == 'ar';
+        SnackBarHelper.showSnackBarOnce(
+          context,
+          isArabic
+              ? '✅ ستصلك إشعار الأذان خلال 5 ثوانٍ'
+              : '✅ Adhan notification will arrive in 5 seconds',
+        );
+      }
+    } catch (e) {
+      debugPrint('Error triggering test adhan: $e');
+      if (mounted) {
+        SnackBarHelper.showSnackBarOnce(
+          context,
+          context.locale.languageCode == 'ar'
+              ? '❌ فشل إرسال إشعار الاختبار'
+              : '❌ Failed to send test notification',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isSendingTest = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -147,122 +182,214 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
           ),
           body: _isLoading
               ? const Center(child: CircularProgressIndicator())
-              : ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: _reciters.length,
-                  itemBuilder: (context, index) {
-                    final reciter = _reciters[index];
-                    final isSelected = reciter.id == _selectedReciterId;
-                    final isPlaying = reciter.id == _playingReciterId;
+              : Column(
+                  children: [
+                    // ── Test notification banner ──────────────────────────
+                    // Padding(
+                    //   padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                    //   child: Material(
+                    //     color: Colors.transparent,
+                    //     borderRadius: BorderRadius.circular(14),
+                    //     child: InkWell(
+                    //       onTap: _isSendingTest ? null : _testNotification,
+                    //       borderRadius: BorderRadius.circular(14),
+                    //       child: Ink(
+                    //         decoration: BoxDecoration(
+                    //           gradient: const LinearGradient(
+                    //             colors: [Color(0xFF047857), Color(0xFF10B981)],
+                    //           ),
+                    //           borderRadius: BorderRadius.circular(14),
+                    //         ),
+                    //         child: Padding(
+                    //           padding: const EdgeInsets.symmetric(
+                    //             horizontal: 20,
+                    //             vertical: 14,
+                    //           ),
+                    //           child: Row(
+                    //             mainAxisAlignment: MainAxisAlignment.center,
+                    //             children: [
+                    //               if (_isSendingTest)
+                    //                 const SizedBox(
+                    //                   width: 18,
+                    //                   height: 18,
+                    //                   child: CircularProgressIndicator(
+                    //                     strokeWidth: 2,
+                    //                     color: Colors.white,
+                    //                   ),
+                    //                 )
+                    //               else
+                    //                 const Icon(
+                    //                   Icons.notifications_active_rounded,
+                    //                   color: Colors.white,
+                    //                   size: 20,
+                    //                 ),
+                    //               const SizedBox(width: 10),
+                    //               Text(
+                    //                 isArabic
+                    //                     ? 'اختبار إشعار الأذان'
+                    //                     : 'Test Adhan Notification',
+                    //                 style: TextStyle(
+                    //                   fontFamily: isArabic
+                    //                       ? 'IBM Plex Sans Arabic'
+                    //                       : 'Ubuntu',
+                    //                   color: Colors.white,
+                    //                   fontWeight: FontWeight.w600,
+                    //                   fontSize: 15,
+                    //                 ),
+                    //               ),
+                    //             ],
+                    //           ),
+                    //         ),
+                    //       ),
+                    //     ),
+                    //   ),
+                    // ),
 
-                    return GestureDetector(
-                      onTap: () => _selectReciter(reciter.id),
-                      child: Container(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? const Color(0xFF1E293B).withValues(alpha: 0.8)
-                              : Colors.white.withValues(alpha: 0.9),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: isSelected
-                                ? const Color(0xFF10B981)
-                                : (isDark
-                                      ? Colors.white10
-                                      : Colors.grey.shade200),
-                            width: isSelected ? 2 : 1,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.05),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            children: [
-                              Row(
-                                children: [
-                                  GestureDetector(
-                                    onTap: () => _playPreview(reciter),
-                                    child: Container(
-                                      padding: const EdgeInsets.all(10),
-                                      decoration: BoxDecoration(
-                                        color: isPlaying
-                                            ? const Color(0xFF10B981)
-                                            : (isDark
-                                                  ? Colors.white.withValues(
-                                                      alpha: 0.1,
-                                                    )
-                                                  : Colors.grey.shade100),
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Icon(
-                                        isPlaying
-                                            ? Icons.stop_rounded
-                                            : Icons.play_arrow_rounded,
-                                        color: isPlaying
-                                            ? Colors.white
-                                            : (isDark
-                                                  ? Colors.white70
-                                                  : Colors.black87),
-                                        size: 24,
-                                      ),
-                                    ),
+                    // Padding(
+                    //   padding: const EdgeInsets.symmetric(
+                    //     horizontal: 20,
+                    //     vertical: 4,
+                    //   ),
+                    //   child: Text(
+                    //     isArabic
+                    //         ? 'سيصلك الإشعار مع الأذان المختار خلال 5 ثوانٍ'
+                    //         : 'A real notification with the selected adhan will arrive in 5 sec',
+                    //     textAlign: TextAlign.center,
+                    //     style: TextStyle(
+                    //       fontFamily: isArabic
+                    //           ? 'IBM Plex Sans Arabic'
+                    //           : 'Ubuntu',
+                    //       fontSize: 12,
+                    //       color: isDark ? Colors.white54 : Colors.black45,
+                    //     ),
+                    //   ),
+                    // ),
+                    const SizedBox(height: 8),
+                    // ── Reciter list ─────────────────────────────────────
+                    Expanded(
+                      child: ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        itemCount: _reciters.length,
+                        itemBuilder: (context, index) {
+                          final reciter = _reciters[index];
+                          final isSelected = reciter.id == _selectedReciterId;
+                          final isPlaying = reciter.id == _playingReciterId;
+
+                          return GestureDetector(
+                            onTap: () => _selectReciter(reciter.id),
+                            child: Container(
+                              margin: const EdgeInsets.only(bottom: 12),
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? const Color(
+                                        0xFF1E293B,
+                                      ).withValues(alpha: 0.8)
+                                    : Colors.white.withValues(alpha: 0.9),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? const Color(0xFF10B981)
+                                      : (isDark
+                                            ? Colors.white10
+                                            : Colors.grey.shade200),
+                                  width: isSelected ? 2 : 1,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.05),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
                                   ),
-                                  const SizedBox(width: 16),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          reciter.getName(isArabic),
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 16,
-                                            color: isDark
-                                                ? Colors.white
-                                                : Colors.black87,
-                                          ),
-                                        ),
-                                        if (isSelected) ...[
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            'common_selected'.tr(),
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                              color: Color(0xFF10B981),
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ],
-                                      ],
-                                    ),
-                                  ),
-                                  if (isSelected)
-                                    const Icon(
-                                      Icons.check_circle_rounded,
-                                      color: Color(0xFF10B981),
-                                    )
-                                  else
-                                    Icon(
-                                      Icons.radio_button_unchecked_rounded,
-                                      color: isDark
-                                          ? Colors.white54
-                                          : Colors.grey.shade500,
-                                    ),
                                 ],
                               ),
-                            ],
-                          ),
-                        ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: Column(
+                                  children: [
+                                    Row(
+                                      children: [
+                                        GestureDetector(
+                                          onTap: () => _playPreview(reciter),
+                                          child: Container(
+                                            padding: const EdgeInsets.all(10),
+                                            decoration: BoxDecoration(
+                                              color: isPlaying
+                                                  ? const Color(0xFF10B981)
+                                                  : (isDark
+                                                        ? Colors.white
+                                                              .withValues(
+                                                                alpha: 0.1,
+                                                              )
+                                                        : Colors.grey.shade100),
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: Icon(
+                                              isPlaying
+                                                  ? Icons.stop_rounded
+                                                  : Icons.play_arrow_rounded,
+                                              color: isPlaying
+                                                  ? Colors.white
+                                                  : (isDark
+                                                        ? Colors.white70
+                                                        : Colors.black87),
+                                              size: 24,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 16),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                reciter.getName(isArabic),
+                                                style: TextStyle(
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 16,
+                                                  color: isDark
+                                                      ? Colors.white
+                                                      : Colors.black87,
+                                                ),
+                                              ),
+                                              if (isSelected) ...[
+                                                const SizedBox(height: 4),
+                                                Text(
+                                                  'common_selected'.tr(),
+                                                  style: const TextStyle(
+                                                    fontSize: 12,
+                                                    color: Color(0xFF10B981),
+                                                    fontWeight: FontWeight.w500,
+                                                  ),
+                                                ),
+                                              ],
+                                            ],
+                                          ),
+                                        ),
+                                        if (isSelected)
+                                          const Icon(
+                                            Icons.check_circle_rounded,
+                                            color: Color(0xFF10B981),
+                                          )
+                                        else
+                                          Icon(
+                                            Icons
+                                                .radio_button_unchecked_rounded,
+                                            color: isDark
+                                                ? Colors.white54
+                                                : Colors.grey.shade500,
+                                          ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        },
                       ),
-                    );
-                  },
+                    ),
+                  ],
                 ),
         ),
       ],

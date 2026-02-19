@@ -1376,13 +1376,11 @@ class AudioCubit extends Cubit<AudioState> {
     if (handler != null) {
       debugPrint('🎵 Handler found, calling stop...');
       try {
-        // Use the handler's stop which stops player + clears notification
         await handler.stop();
         debugPrint('✅ Handler.stop() completed');
       } catch (e, stack) {
         debugPrint('❌ Error in handler.stop(): $e');
         debugPrint('Stack: $stack');
-        // Try to stop player directly as fallback
         try {
           await handler.player.stop();
           debugPrint('✅ Fallback player.stop() worked');
@@ -1415,6 +1413,38 @@ class AudioCubit extends Cubit<AudioState> {
       debugPrint('✅ State emitted - hasAudio: false');
     } catch (e) {
       debugPrint('⚠️ Error emitting stop state: $e');
+    }
+  }
+
+  /// Dismiss the miniplayer entirely.
+  ///
+  /// Unlike [stop] (which pauses and keeps the last-played info so the
+  /// miniplayer stays visible for resuming), this method clears ALL
+  /// playback state so the miniplayer fully disappears.
+  Future<void> dismiss() async {
+    debugPrint('❌ AudioCubit.dismiss() called');
+
+    // Reuse stop() to halt the audio + media notification
+    await stop();
+
+    // Now wipe the last-played fields so shouldShow → false
+    try {
+      emit(
+        const AudioState(
+          isPlaying: false,
+          isLoading: false,
+          position: Duration.zero,
+          hasAudio: false,
+          currentSurahNumber: 0,
+          currentSurahName: '',
+          currentSurahNameArabic: '',
+          reciterName: '',
+          // All last* fields default to null → miniplayer hides
+        ),
+      );
+      debugPrint('✅ Dismiss: state cleared, miniplayer will hide');
+    } catch (e) {
+      debugPrint('⚠️ Error emitting dismiss state: $e');
     }
   }
 

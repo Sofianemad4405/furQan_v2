@@ -575,7 +575,7 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
         Wrap(
           spacing: 6,
           runSpacing: 6,
-          alignment: WrapAlignment.center,
+          alignment: WrapAlignment.start,
           children: admonition.getReferences(isArabic).map((ref) {
             final isRefArabic = isArabic;
             return Directionality(

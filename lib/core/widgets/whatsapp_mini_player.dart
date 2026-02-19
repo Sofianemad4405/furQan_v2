@@ -121,7 +121,7 @@ class WhatsAppMiniPlayer extends StatelessWidget {
                       behavior: HitTestBehavior.opaque,
                       onTap: () {
                         debugPrint('🛑 Close button tapped');
-                        context.read<AudioCubit>().stop();
+                        context.read<AudioCubit>().dismiss();
                       },
                       child: Container(
                         width: 36,

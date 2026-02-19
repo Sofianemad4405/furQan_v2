@@ -497,7 +497,7 @@ class ShareableVerseCard extends StatelessWidget {
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 20,
-                          fontFamily: 'Amiri',
+                          fontFamily: 'amiri',
                           height: 1.7,
                           fontWeight: FontWeight.w500,
                         ),
@@ -726,7 +726,6 @@ class ShareableVerseCard extends StatelessWidget {
       ),
     );
   }
-
   // ============ Dark Mode Components ============
 
   Widget _buildDarkHeader() {
