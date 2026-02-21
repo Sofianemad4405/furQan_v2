@@ -252,6 +252,15 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
         duration: const Duration(seconds: 3),
         dismissDirection: DismissDirection.horizontal,
       );
+
+      // Auto-pop back to the reading screen after a short delay so the
+      // user sees the updated (next) wird immediately without having to
+      // manually navigate back, which previously caused the stale-wird bug.
+      Future.delayed(const Duration(milliseconds: 2200), () {
+        if (mounted) {
+          Navigator.of(context, rootNavigator: true).maybePop();
+        }
+      });
     }
   }
 

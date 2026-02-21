@@ -55,13 +55,13 @@ class _LandingPageState extends State<LandingPage> {
   @override
   void initState() {
     super.initState();
-    //    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-
     _loadReciters();
     _isDark = sl<Prefs>().themeMode == "dark";
-    // Note: _selectedLang will be properly initialized in didChangeDependencies
-    // when context is available. Default to 'en' for now.
-    _selectedLang = 'en';
+
+    // Initialize _selectedLang from saved prefs immediately so the first
+    // build renders the correct toggle state before didChangeDependencies runs.
+    final savedLocale = sl<Prefs>().locale;
+    _selectedLang = savedLocale ?? 'en';
   }
 
   @override

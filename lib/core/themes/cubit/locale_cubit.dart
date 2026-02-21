@@ -29,12 +29,24 @@ class LocaleCubit extends Cubit<Locale> {
   Future<void> changeLocale(BuildContext context, String languageCode) async {
     final newLocale = Locale(languageCode);
 
+    // 1. Tell EasyLocalization to switch — this updates .tr() translations
     await context.setLocale(newLocale);
-    Get.updateLocale(newLocale);
-    emit(newLocale); // Emit the new locale to trigger rebuilds
 
+    // 2. Persist to prefs
     await prefs.saveLocale(languageCode);
 
+    // 3. Emit new locale — triggers BlocBuilder<LocaleCubit> rebuild
+    //    (GetMaterialApp.locale is bound to this state)
+    emit(newLocale);
+
+    // 4. Sync GetX locale AFTER EasyLocalization is settled
+    Get.updateLocale(newLocale);
+
+    // 5. Force a second emit on the next frame so EasyLocalization's
+    //    rebuilt delegates are picked up by all .tr() call sites
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!isClosed) emit(newLocale);
+    });
     // Refresh location and update widget with new locale
     try {
       final locationService = sl<LocationService>();

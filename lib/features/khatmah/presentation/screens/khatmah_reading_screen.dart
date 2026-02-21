@@ -71,7 +71,10 @@ class _KhatmahReadingScreenState extends State<KhatmahReadingScreen> {
             }
 
             final plan = state.plan;
-            return _KhatmahReadingBody(plan: plan);
+            return _KhatmahReadingBody(
+              key: ValueKey(plan.currentDay),
+              plan: plan,
+            );
           },
         ),
       ],
@@ -81,7 +84,7 @@ class _KhatmahReadingScreenState extends State<KhatmahReadingScreen> {
 
 class _KhatmahReadingBody extends StatelessWidget {
   final KhatmahPlan plan;
-  const _KhatmahReadingBody({required this.plan});
+  const _KhatmahReadingBody({super.key, required this.plan});
 
   static const List<String> _motivationalVerses = [
     'وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍ',

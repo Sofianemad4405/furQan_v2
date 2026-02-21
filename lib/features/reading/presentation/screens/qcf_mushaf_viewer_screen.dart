@@ -1799,7 +1799,7 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
   /// Portrait: single page view
   Widget _buildPortraitPageView() {
     return PageView.builder(
-      reverse: true,
+      // reverse: true,
       controller: _pageController,
       physics: (_isZoomed || _isZoomInteracting)
           ? const NeverScrollableScrollPhysics()

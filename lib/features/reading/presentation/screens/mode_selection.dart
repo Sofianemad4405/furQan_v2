@@ -23,7 +23,7 @@ import 'package:furqan/features/reading/presentation/screens/qcf_mushaf_viewer_s
 import 'package:furqan/features/reading/presentation/screens/tajweed_viewer_screen.dart';
 import 'package:furqan/features/reading/presentation/cubit/tajweed_cubit.dart';
 
-enum ModeType { reading, listening, pages, qcfMushaf, tajweed }
+enum ModeType { reading, listening, pages, qcfMushaf, tajweed, mushafText }
 
 class ModeSelectionScreen extends StatefulWidget {
   final int surahNumber;
@@ -242,20 +242,19 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                     responsive: responsive,
                     isLandscape: false,
                   ),
-                  //SizedBox(height: responsive.sp(16)),
-                  //_buildModeCard(
-                  //  context: context,
-                  //  mode: ModeType.tajweed,
-                  //  title: 'reading_tajweed_mode'.tr(),
-                  //  subtitle: 'reading_mode_tajweed_subtitle'.tr(),
-                  //  icon: FlutterIslamicIcons.quran,
-                  //  highlight: false,
-                  //  isDark: isDark,
-                  //  responsive: responsive,
-                  //  isLandscape: false,
-                  //),
                   SizedBox(height: responsive.sp(16)),
-
+                  _buildModeCard(
+                    context: context,
+                    mode: ModeType.mushafText,
+                    title: 'reading_mushaf_text_mode'.tr(),
+                    subtitle: 'reading_mode_mushaf_text_subtitle'.tr(),
+                    icon: Icons.format_align_justify_rounded,
+                    highlight: false,
+                    isDark: isDark,
+                    responsive: responsive,
+                    isLandscape: false,
+                  ),
+                  SizedBox(height: responsive.sp(16)),
                   _buildModeCard(
                     context: context,
                     mode: ModeType.listening,
@@ -361,24 +360,24 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                   mode: ModeType.qcfMushaf,
                   title: 'reading_qcf_mushaf_mode'.tr(),
                   subtitle: 'reading_mode_qcf_mushaf_subtitle'.tr(),
-                  icon: Icons.chrome_reader_mode_rounded,
+                  icon: FlutterIslamicIcons.quran,
                   highlight: false,
                   isDark: isDark,
                   responsive: responsive,
                   isLandscape: true,
                 ),
-                // const SizedBox(height: 8),
-                // _buildModeCard(
-                //   context: context,
-                //   mode: ModeType.tajweed,
-                //   title: 'reading_tajweed_mode'.tr(),
-                //   subtitle: 'reading_mode_tajweed_subtitle'.tr(),
-                //   icon: Icons.palette_outlined,
-                //   highlight: false,
-                //   isDark: isDark,
-                //   responsive: responsive,
-                //   isLandscape: true,
-                // ),
+                const SizedBox(height: 8),
+                _buildModeCard(
+                  context: context,
+                  mode: ModeType.mushafText,
+                  title: 'reading_mushaf_text_mode'.tr(),
+                  subtitle: 'reading_mode_mushaf_text_subtitle'.tr(),
+                  icon: Icons.format_align_justify_rounded,
+                  highlight: false,
+                  isDark: isDark,
+                  responsive: responsive,
+                  isLandscape: true,
+                ),
                 const SizedBox(height: 8),
                 _buildModeCard(
                   context: context,
@@ -473,6 +472,20 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                 child: MushafTextViewScreen(
                   initialSurahNumber: widget.surahNumber,
                   // initialAyahNumber is passed as 1-indexed ayah number
+                  initialAyahNumber: widget.initialAyahNumber,
+                ),
+              ),
+            ),
+          );
+        } else if (mode == ModeType.mushafText) {
+          // Navigate to Mushaf Text View
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => BlocProvider<MushafTextCubit>(
+                create: (_) => sl<MushafTextCubit>(),
+                child: MushafTextViewScreen(
+                  initialSurahNumber: widget.surahNumber,
                   initialAyahNumber: widget.initialAyahNumber,
                 ),
               ),
