@@ -81,12 +81,12 @@ void showPrivacyDialog(BuildContext context, bool isDark) {
                       "settings_privacy_section4_title".tr(),
                       "settings_privacy_section4_content".tr(),
                     ),
-                    _buildSection(
-                      context,
-                      isDark,
-                      "settings_privacy_section5_title".tr(),
-                      "settings_privacy_section5_content".tr(),
-                    ),
+                    // _buildSection(
+                    //   context,
+                    //   isDark,
+                    //   "settings_privacy_section5_title".tr(),
+                    //   "settings_privacy_section5_content".tr(),
+                    // ),
                     _buildSection(
                       context,
                       isDark,

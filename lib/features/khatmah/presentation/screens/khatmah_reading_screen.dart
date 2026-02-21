@@ -375,7 +375,7 @@ class _KhatmahReadingBody extends StatelessWidget {
                       'end': localizeNumber(plan.todayEndPage, context),
                     },
                   ),
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
               color: EmeraldColors.emerald600,

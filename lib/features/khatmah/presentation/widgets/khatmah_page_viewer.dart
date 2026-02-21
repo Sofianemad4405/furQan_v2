@@ -14,7 +14,21 @@ import 'package:confetti/confetti.dart';
 import 'dart:developer' as dev;
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
+import 'dart:async';
+import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/ui/snackbar_helper.dart';
+import 'package:furqan/features/reading/data/repos/mushaf_text_repository.dart';
+import 'package:furqan/features/reading/presentation/widgets/unified_tafsir_dialog.dart';
+import 'package:furqan/features/reading/presentation/widgets/similarity_match_sheet.dart';
+import 'package:furqan/features/reading/presentation/widgets/shareable_verse_card.dart';
+import 'package:furqan/features/reading/domain/entities/verse.dart';
+import 'package:furqan/features/reading/domain/entities/surah.dart';
+import 'package:furqan/features/reading/domain/entities/mushaf_text_ayah.dart';
+import 'package:furqan/features/reading/data/data_source/local/recitation_local_data_source.dart';
+import 'package:furqan/features/reading/data/data_source/local/liked_ayahs_data_source.dart';
+import 'package:furqan/core/services/audio_cubit.dart';
+import 'package:furqan/core/utils/responsive_ui.dart';
+import 'package:just_audio/just_audio.dart';
 
 /// Mushaf page viewer using qcf_quran package.
 /// Restricts navigation to the assigned daily wird pages only.
@@ -43,6 +57,22 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
   late ConfettiController _confettiController;
   bool _hasCompletedWird = false;
 
+  // Reading Time Logic
+  Timer? _readingTimer;
+
+  // Highlight state
+  int? _highlightSurah;
+  int? _highlightAyah;
+
+  // Bookmarked ayahs tracking
+  Map<String, List<int>> _bookmarkedAyahs = {};
+
+  // Audio player for ayah recitation
+  AudioPlayer? _ayahAudioPlayer;
+  StreamSubscription? _playerStateSubscription;
+  int? _audioHighlightSurah;
+  int? _audioHighlightAyah;
+
   /// Total pages in the daily wird
   int get _totalPages => widget.endPage - widget.startPage + 1;
 
@@ -59,10 +89,26 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _trackPageProgress(widget.startPage);
     });
+
+    // Initialize audio player
+    _ayahAudioPlayer = AudioPlayer();
+    _loadBookmarkedAyahs();
+
+    // Start reading timer (tracks every 10 seconds)
+    _readingTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+      if (mounted) {
+        // Record ~10 seconds of reading time (10/60 minutes)
+        context.read<UserProgressCubit>().recordReadingTime(minutes: 10 / 60.0);
+      }
+    });
   }
 
   @override
   void dispose() {
+    _readingTimer?.cancel();
+    _playerStateSubscription?.cancel();
+    _ayahAudioPlayer?.stop();
+    _ayahAudioPlayer?.dispose();
     _confettiController.dispose();
     _pageController.dispose();
     SystemChrome.setPreferredOrientations([
@@ -323,6 +369,7 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
                   child: Directionality(
                     textDirection: TextDirection.rtl,
                     child: PageView.builder(
+                      // reverse: true,
                       controller: _pageController,
                       itemCount: _totalPages,
                       onPageChanged: (index) {
@@ -334,15 +381,47 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
                       },
                       itemBuilder: (context, index) {
                         final pageNumber = widget.startPage + index;
-                        return QcfPage(
-                          pageNumber: pageNumber,
-                          fontSize: 18,
-                          sp: 0.85,
-                          h: 1.0,
-                          theme: const QcfThemeData(
-                            pageBackgroundColor: Color(0xFFFEF8E2),
-                            verseTextColor: Color(0xFF0F172A),
-                          ),
+                        return LayoutBuilder(
+                          builder: (context, constraints) {
+                            return MediaQuery(
+                              data: MediaQuery.of(context).copyWith(
+                                size: Size(
+                                  constraints.maxWidth,
+                                  constraints.maxHeight,
+                                ),
+                              ),
+                              child: SizedBox.expand(
+                                child: QcfPage(
+                                  pageNumber: pageNumber,
+                                  fontSize: 18,
+                                  sp: 0.85,
+                                  h: 1.0,
+                                  onTap: (surah, ayah) =>
+                                      _onVerseTap(surah, ayah),
+                                  theme: QcfThemeData(
+                                    pageBackgroundColor: const Color(
+                                      0xFFFEF8E2,
+                                    ),
+                                    verseTextColor: const Color(0xFF0F172A),
+                                    verseBackgroundColor:
+                                        (_highlightSurah != null &&
+                                            _highlightAyah != null)
+                                        ? (int surahNumber, int verseNumber) {
+                                            if (surahNumber ==
+                                                    _highlightSurah &&
+                                                verseNumber == _highlightAyah) {
+                                              return const Color(
+                                                0xFF10B981,
+                                              ).withValues(alpha: 0.35);
+                                            }
+                                            return null;
+                                          }
+                                        : null,
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
                         );
                       },
                     ),
@@ -440,5 +519,794 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
         ],
       ),
     );
+  }
+
+  // ============ Ayah Actions & Helpers ============
+
+  Future<void> _loadBookmarkedAyahs() async {
+    final likedAyahsDataSource = sl<LikedAyahsDataSource>();
+    final bookmarks = await likedAyahsDataSource.getLikedAyahs();
+    if (mounted) {
+      setState(() {
+        _bookmarkedAyahs = bookmarks;
+      });
+    }
+  }
+
+  bool _isAyahBookmarked(int surahNumber, int ayahNumber) {
+    final plainKey = surahNumber.toString();
+    final paddedKey = surahNumber.toString().padLeft(3, '0');
+    return (_bookmarkedAyahs[plainKey]?.contains(ayahNumber) ?? false) ||
+        (_bookmarkedAyahs[paddedKey]?.contains(ayahNumber) ?? false);
+  }
+
+  Future<void> _toggleBookmark(int surahNumber, int ayahNumber) async {
+    final likedAyahsDataSource = sl<LikedAyahsDataSource>();
+    final paddedKey = surahNumber.toString().padLeft(3, '0');
+    final plainKey = surahNumber.toString();
+    final surahKey = _bookmarkedAyahs.containsKey(paddedKey)
+        ? paddedKey
+        : plainKey;
+
+    await likedAyahsDataSource.toggleAyahLike(
+      surahIndex: surahKey,
+      verseNumber: ayahNumber,
+    );
+    await _loadBookmarkedAyahs();
+  }
+
+  /// handle verse tap
+  void _onVerseTap(int surahNumber, int verseNumber) {
+    _showAyahActionsSheet(surahNumber, verseNumber);
+  }
+
+  /// Create a MushafTextAyah from QCF data
+  Future<MushafTextAyah?> _getMushafTextAyah(
+    int surahNumber,
+    int ayahNumber,
+  ) async {
+    try {
+      final repo = sl<MushafTextRepository>();
+      final surah = await repo.getSurah(surahNumber);
+      if (surah != null) {
+        return surah.ayahs.firstWhere((a) => a.ayahNumber == ayahNumber);
+      }
+    } catch (e) {
+      dev.log('❌ Error getting MushafTextAyah: $e');
+    }
+    return null;
+  }
+
+  /// Show ayah actions bottom sheet
+  void _showAyahActionsSheet(int surahNumber, int verseNumber) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isArabic = context.locale.languageCode == 'ar';
+
+    String arabicText;
+    try {
+      arabicText = getVerse(surahNumber, verseNumber);
+    } catch (_) {
+      arabicText = '';
+    }
+
+    String surahName;
+    try {
+      surahName = isArabic
+          ? getSurahNameArabic(surahNumber)
+          : getSurahNameEnglish(surahNumber);
+    } catch (_) {
+      surahName = '';
+    }
+
+    // Temporarily highlight the selected verse
+    setState(() {
+      _highlightSurah = surahNumber;
+      _highlightAyah = verseNumber;
+    });
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) {
+        return Container(
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          child: SafeArea(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 20,
+                  horizontal: 16,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Header
+                    Text(
+                      '$surahName - ${isArabic ? 'آية' : 'Verse'} $verseNumber',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: isDark ? Colors.white : Colors.black,
+                        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 20),
+
+                    // Bookmark
+                    _buildActionButton(
+                      icon: _isAyahBookmarked(surahNumber, verseNumber)
+                          ? Icons.bookmark_rounded
+                          : Icons.bookmark_border_rounded,
+                      label: _isAyahBookmarked(surahNumber, verseNumber)
+                          ? 'mushaf_bookmarked'.tr()
+                          : 'mushaf_bookmark'.tr(),
+                      isDark: isDark,
+                      onTap: () {
+                        Navigator.pop(sheetContext);
+                        _toggleBookmark(surahNumber, verseNumber);
+                      },
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Listen
+                    _buildActionButton(
+                      icon: Icons.headphones_rounded,
+                      label: 'mushaf_listen'.tr(),
+                      isDark: isDark,
+                      onTap: () {
+                        Navigator.pop(sheetContext);
+                        _showReciterSelectionSheet(surahNumber, verseNumber);
+                      },
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Translation
+                    _buildActionButton(
+                      icon: Icons.translate_rounded,
+                      label: 'mushaf_translation'.tr(),
+                      isDark: isDark,
+                      onTap: () {
+                        Navigator.pop(sheetContext);
+                        _showTranslationSheet(
+                          surahNumber,
+                          verseNumber,
+                          arabicText,
+                          surahName,
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Tafsir
+                    _buildActionButton(
+                      icon: Icons.auto_stories_rounded,
+                      label: 'reading_tafsir'.tr(),
+                      isDark: isDark,
+                      onTap: () {
+                        Navigator.pop(sheetContext);
+                        _showTafsirSheet(surahNumber, verseNumber, surahName);
+                      },
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Share Ayah
+                    _buildActionButton(
+                      icon: Icons.share_rounded,
+                      label: 'mushaf_share'.tr(),
+                      isDark: isDark,
+                      onTap: () {
+                        Navigator.pop(sheetContext);
+                        _showShareSheet(
+                          surahNumber,
+                          verseNumber,
+                          arabicText,
+                          surahName,
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Copy
+                    _buildActionButton(
+                      icon: Icons.copy_rounded,
+                      label: 'mushaf_copy'.tr(),
+                      isDark: isDark,
+                      onTap: () {
+                        Clipboard.setData(ClipboardData(text: arabicText));
+                        Navigator.pop(sheetContext);
+                        SnackBarHelper.showSnackBarOnce(
+                          context,
+                          'mushaf_copied_clipboard'.tr(),
+                          content: Text(
+                            'mushaf_copied_clipboard'.tr(),
+                            style: const TextStyle(color: Colors.white),
+                          ),
+                          behavior: SnackBarBehavior.floating,
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Find Similarities
+                    _buildActionButton(
+                      icon: Icons.manage_search_rounded,
+                      label: 'mushaf_find_similarities'.tr(),
+                      isDark: isDark,
+                      onTap: () {
+                        Navigator.pop(sheetContext);
+                        _showSimilaritiesSheet(surahNumber, verseNumber);
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    ).whenComplete(() {
+      // Clear highlight when sheet is dismissed (unless audio is playing)
+      if (_audioHighlightSurah == null) {
+        setState(() {
+          _highlightSurah = null;
+          _highlightAyah = null;
+        });
+      }
+    });
+  }
+
+  Widget _buildActionButton({
+    required IconData icon,
+    required String label,
+    required bool isDark,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+        decoration: BoxDecoration(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.05)
+              : Colors.black.withValues(alpha: 0.03),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.1)
+                : Colors.black.withValues(alpha: 0.1),
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: const Color(0xFF059669), size: 22),
+            const SizedBox(width: 12),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+                color: isDark ? Colors.white : Colors.black,
+                fontFamily: 'IBM Plex Sans Arabic',
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Helper methods for sheets (Translation, Tafsir, etc)
+
+  void _showTranslationSheet(
+    int surahNumber,
+    int verseNumber,
+    String arabicText,
+    String surahName,
+  ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isArabic = context.locale.languageCode == 'ar';
+    final responsive = Responsive(context);
+
+    final translationFuture = _getMushafTextAyah(surahNumber, verseNumber);
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (sheetContext) => FutureBuilder<MushafTextAyah?>(
+        future: translationFuture,
+        builder: (context, snapshot) {
+          final ayah = snapshot.data;
+          final translationText = ayah?.translationText ?? '';
+
+          return SafeArea(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(sheetContext).size.height * 0.75,
+              ),
+              child: Container(
+                padding: EdgeInsets.all(responsive.sp(24)),
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF1A1A2E) : Colors.white,
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(responsive.radius(24)),
+                  ),
+                ),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: responsive.sp(40),
+                          height: responsive.sp(4),
+                          margin: EdgeInsets.only(bottom: responsive.sp(16)),
+                          decoration: BoxDecoration(
+                            color: Colors.grey[400],
+                            borderRadius: BorderRadius.circular(
+                              responsive.radius(2),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Text(
+                        'mushaf_translation'.tr(),
+                        style: TextStyle(
+                          fontSize: responsive.fontSize(18),
+                          fontWeight: FontWeight.bold,
+                          color: isDark ? Colors.white : Colors.black,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      SizedBox(height: responsive.sp(8)),
+                      Text(
+                        '$surahName - ${isArabic ? 'آية' : 'Verse'} $verseNumber',
+                        style: TextStyle(
+                          fontSize: responsive.fontSize(14),
+                          color: const Color(0xFF059669),
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      SizedBox(height: responsive.sp(20)),
+                      Container(
+                        padding: EdgeInsets.all(responsive.sp(16)),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.05)
+                              : Colors.black.withValues(alpha: 0.03),
+                          borderRadius: BorderRadius.circular(
+                            responsive.radius(12),
+                          ),
+                        ),
+                        child: Text(
+                          arabicText,
+                          style: TextStyle(
+                            fontFamily: 'Amiri',
+                            fontSize: responsive.fontSize(22),
+                            height: 1.8,
+                            color: isDark ? Colors.white : Colors.black87,
+                          ),
+                          textDirection: TextDirection.rtl,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                      SizedBox(height: responsive.sp(16)),
+                      if (snapshot.connectionState == ConnectionState.waiting)
+                        const Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(20),
+                            child: CircularProgressIndicator(),
+                          ),
+                        )
+                      else
+                        Container(
+                          padding: EdgeInsets.all(responsive.sp(16)),
+                          decoration: BoxDecoration(
+                            color: const Color(
+                              0xFF059669,
+                            ).withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(
+                              responsive.radius(12),
+                            ),
+                            border: Border.all(
+                              color: const Color(
+                                0xFF059669,
+                              ).withValues(alpha: 0.3),
+                            ),
+                          ),
+                          child: Text(
+                            translationText.isNotEmpty
+                                ? translationText
+                                : 'error_no_data'.tr(),
+                            style: TextStyle(
+                              fontSize: responsive.fontSize(16),
+                              height: 1.6,
+                              color: isDark
+                                  ? Colors.grey[300]
+                                  : Colors.grey[800],
+                            ),
+                            textAlign: TextAlign.start,
+                            textDirection: TextDirection.ltr,
+                          ),
+                        ),
+                      SizedBox(height: responsive.sp(20)),
+                      TextButton(
+                        onPressed: () => Navigator.pop(sheetContext),
+                        child: Text('common_cancel'.tr()),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  void _showTafsirSheet(int surahNumber, int verseNumber, String surahName) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    String arabicText;
+    try {
+      arabicText = getVerse(surahNumber, verseNumber);
+    } catch (_) {
+      arabicText = '';
+    }
+
+    String surahNameArabic;
+    String surahNameEnglish;
+    try {
+      surahNameArabic = getSurahNameArabic(surahNumber);
+      surahNameEnglish = getSurahNameEnglish(surahNumber);
+    } catch (_) {
+      surahNameArabic = surahName;
+      surahNameEnglish = surahName;
+    }
+
+    showDialog(
+      context: context,
+      builder: (context) => UnifiedTafsirDialog(
+        surahNumber: surahNumber,
+        ayahNumber: verseNumber,
+        ayahText: arabicText,
+        surahNameArabic: surahNameArabic,
+        surahNameEnglish: surahNameEnglish,
+        isDark: isDark,
+      ),
+    );
+  }
+
+  void _showShareSheet(
+    int surahNumber,
+    int verseNumber,
+    String arabicText,
+    String surahName,
+  ) async {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isArabic = context.locale.languageCode == 'ar';
+    final responsive = Responsive(context);
+    final repaintBoundaryKey = GlobalKey();
+
+    final ayah = await _getMushafTextAyah(surahNumber, verseNumber);
+    final translationText = ayah?.translationText ?? '';
+    String surahNameArabic;
+    try {
+      surahNameArabic =
+          ayah?.surahNameArabic ?? getSurahNameArabic(surahNumber);
+    } catch (_) {
+      surahNameArabic = surahName;
+    }
+
+    if (!mounted) return;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        bool includeTafsir = true;
+
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return SafeArea(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(sheetContext).size.height * 0.9,
+                ),
+                child: Container(
+                  padding: EdgeInsets.all(responsive.sp(24)),
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF1A1A2E) : Colors.white,
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(responsive.radius(24)),
+                    ),
+                  ),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: responsive.sp(40),
+                          height: responsive.sp(4),
+                          margin: EdgeInsets.only(bottom: responsive.sp(16)),
+                          decoration: BoxDecoration(
+                            color: Colors.grey[400],
+                            borderRadius: BorderRadius.circular(
+                              responsive.radius(2),
+                            ),
+                          ),
+                        ),
+                        Text(
+                          'reading_share_verse'.tr(),
+                          style: TextStyle(
+                            fontSize: responsive.fontSize(18),
+                            fontWeight: FontWeight.bold,
+                            color: isDark ? Colors.white : Colors.black,
+                          ),
+                        ),
+                        SizedBox(height: responsive.sp(16)),
+
+                        // Tafsir Toggle
+                        SwitchListTile(
+                          value: includeTafsir,
+                          onChanged: (val) {
+                            setState(() {
+                              includeTafsir = val;
+                            });
+                          },
+                          title: Text(
+                            'mushaf_translation'.tr(),
+                            style: TextStyle(
+                              color: isDark ? Colors.white : Colors.black,
+                              fontSize: 14,
+                            ),
+                          ),
+                          activeColor: const Color(0xFF059669),
+                          contentPadding: EdgeInsets.zero,
+                        ),
+
+                        SizedBox(height: responsive.sp(8)),
+
+                        Center(
+                          child: Transform.scale(
+                            scale: 0.9,
+                            child: ShareableVerseCard(
+                              verse: Verse(
+                                verseNumber: verseNumber,
+                                text: arabicText,
+                                translation: includeTafsir
+                                    ? translationText
+                                    : '',
+                                isLiked: false,
+                              ),
+                              surah: Surah(
+                                index: surahNumber.toString().padLeft(3, '0'),
+                                name: surahName,
+                                verses: [],
+                                count: 0,
+                              ),
+                              displayVerseNumber: verseNumber,
+                              repaintBoundaryKey: repaintBoundaryKey,
+                              isBasmala: false,
+                              isArabic: isArabic,
+                              isDarkMode: isDark,
+                              surahNameArabic: surahNameArabic,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: () async {
+                              await VerseShareUtils.shareVerse(
+                                repaintBoundaryKey: repaintBoundaryKey,
+                                isBasmala: false,
+                                surah: Surah(
+                                  index: surahNumber.toString().padLeft(3, '0'),
+                                  name: surahName,
+                                  verses: [],
+                                  count: 0,
+                                ),
+                                verseNumber: verseNumber,
+                              );
+                              if (sheetContext.mounted) {
+                                Navigator.pop(sheetContext);
+                              }
+                            },
+                            icon: const Icon(Icons.share, size: 20),
+                            label: Text(
+                              'mushaf_share_as_card'.tr(),
+                              style: const TextStyle(
+                                fontFamily: "IBM Plex Sans Arabic",
+                              ),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF059669),
+                              foregroundColor: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showSimilaritiesSheet(int surahNumber, int verseNumber) async {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final ayah = await _getMushafTextAyah(surahNumber, verseNumber);
+    if (ayah == null || !mounted) return;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (context) => SizedBox(
+        height: MediaQuery.of(context).size.height * 0.7,
+        child: SimilarityMatchSheet(ayah: ayah, isDark: isDark),
+      ),
+    );
+  }
+
+  void _showReciterSelectionSheet(int surahNumber, int verseNumber) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    const reciters = RecitationLocalDataSource.availableReciters;
+    final isArabic = context.locale.languageCode == 'ar';
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.symmetric(vertical: 12),
+                decoration: BoxDecoration(
+                  color: isDark ? Colors.grey[600] : Colors.grey[300],
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  isArabic ? 'اختر القارئ' : 'Select Reciter',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? Colors.white : Colors.black,
+                  ),
+                ),
+              ),
+              Flexible(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: reciters.length,
+                  itemBuilder: (context, index) {
+                    final reciter = reciters[index];
+                    return ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: isDark
+                            ? const Color(0xFF059669)
+                            : const Color(0xFF10B981),
+                        child: const Icon(Icons.person, color: Colors.white),
+                      ),
+                      title: Text(
+                        isArabic ? reciter.nameAr : reciter.nameEn,
+                        style: TextStyle(
+                          color: isDark ? Colors.white : Colors.black,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      onTap: () {
+                        Navigator.pop(sheetContext);
+                        _playAyahWithReciter(surahNumber, verseNumber, reciter);
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _playAyahWithReciter(
+    int surahNumber,
+    int verseNumber,
+    LocalReciterInfo reciter,
+  ) async {
+    try {
+      await context.read<AudioCubit>().stop();
+      await _ayahAudioPlayer?.stop();
+
+      final recitationDataSource = sl<RecitationLocalDataSource>();
+      final audioInfo = await recitationDataSource.getVerseAudioInfo(
+        reciterId: reciter.id,
+        surahNumber: surahNumber,
+        ayahNumber: verseNumber,
+      );
+
+      if (audioInfo == null || audioInfo.audioUrl.isEmpty) {
+        if (mounted) {
+          SnackBarHelper.showSnackBarOnce(
+            context,
+            context.locale.languageCode == 'ar'
+                ? 'لم يتم العثور على الصوت'
+                : 'Audio not found',
+          );
+        }
+        return;
+      }
+
+      setState(() {
+        _highlightSurah = surahNumber;
+        _highlightAyah = verseNumber;
+        _audioHighlightSurah = surahNumber;
+        _audioHighlightAyah = verseNumber;
+      });
+
+      await _ayahAudioPlayer?.setUrl(audioInfo.audioUrl);
+      await _ayahAudioPlayer?.play();
+
+      dev.log('✅ Playing ayah $verseNumber with ${reciter.nameEn}');
+
+      _playerStateSubscription?.cancel();
+      _playerStateSubscription = _ayahAudioPlayer?.playerStateStream.listen((
+        state,
+      ) {
+        if (state.processingState == ProcessingState.completed) {
+          if (mounted) {
+            setState(() {
+              _highlightSurah = null;
+              _highlightAyah = null;
+              _audioHighlightSurah = null;
+              _audioHighlightAyah = null;
+            });
+          }
+        }
+      });
+    } catch (e) {
+      dev.log('❌ Error playing ayah: $e');
+      setState(() {
+        _highlightSurah = null;
+        _highlightAyah = null;
+        _audioHighlightSurah = null;
+        _audioHighlightAyah = null;
+      });
+      if (mounted) {
+        SnackBarHelper.showSnackBarOnce(
+          context,
+          context.locale.languageCode == 'ar'
+              ? 'حدث خطأ أثناء تشغيل الصوت'
+              : 'Error playing audio',
+        );
+      }
+    }
   }
 }

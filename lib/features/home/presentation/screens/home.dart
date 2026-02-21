@@ -18,7 +18,6 @@ import 'package:furqan/features/home/presentation/widgets/next_prayer_card.dart'
 import 'package:furqan/features/home/presentation/widgets/today_challenges_preview.dart';
 import 'package:furqan/features/home/presentation/widgets/week_row.dart';
 import 'package:furqan/features/khatmah/presentation/widgets/khatmah_home_card.dart';
-import 'package:furqan/features/ramadan/presentation/widgets/ramadan_home_card.dart';
 import 'package:furqan/features/ramadan_admonition/presentation/widgets/admonition_home_card.dart';
 import 'package:furqan/core/services/location_service.dart';
 import 'package:furqan/core/services/notification_service.dart';
