@@ -129,6 +129,7 @@ Future<void> main() async {
           log('❌ Azkar widget render failed: $e');
         });
   } catch (e) {
+    /// i want to die as i ofnt want to continue in this life fuck it i wanna die, why the fuck wlad el metnaka bto3 google msh 3ayzeen y2blo l7d enharda
     log('❌ Home Widget Service initialization failed: $e');
   }
 

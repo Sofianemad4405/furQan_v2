@@ -18,6 +18,7 @@ import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
+import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
@@ -164,6 +165,18 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
 
   @override
   void dispose() {
+    // Save QCF Progress
+    try {
+      final pageRanges = getPageData(_currentPage);
+      if (pageRanges.isNotEmpty) {
+        final surah = int.tryParse(pageRanges.first['surah'].toString());
+        final ayah = int.tryParse(pageRanges.first['start'].toString());
+        if (surah != null && ayah != null) {
+          sl<ResumeJourneyService>().saveQcfProgress(surah, ayah);
+        }
+      }
+    } catch (_) {}
+
     _readingTimer?.cancel();
     _playerStateSubscription?.cancel();
     _ayahAudioPlayer?.stop();
@@ -1659,37 +1672,9 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
           child: Column(
             children: [
               Expanded(
-                child: Listener(
-                  onPointerDown: (_) {
-                    _activePointers++;
-                    if (_activePointers >= 2 &&
-                        !_isZoomInteracting &&
-                        mounted) {
-                      setState(() {
-                        _isZoomInteracting = true;
-                      });
-                    }
-                  },
-                  onPointerUp: (_) {
-                    _activePointers = (_activePointers - 1).clamp(0, 10);
-                    if (_activePointers < 2 && !_isZoomed && mounted) {
-                      setState(() {
-                        _isZoomInteracting = false;
-                      });
-                    }
-                  },
-                  onPointerCancel: (_) {
-                    _activePointers = (_activePointers - 1).clamp(0, 10);
-                    if (_activePointers < 2 && !_isZoomed && mounted) {
-                      setState(() {
-                        _isZoomInteracting = false;
-                      });
-                    }
-                  },
-                  child: Directionality(
-                    textDirection: TextDirection.rtl,
-                    child: _buildPortraitPageView(),
-                  ),
+                child: Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: _buildPortraitPageView(),
                 ),
               ),
               // const VGap(20),

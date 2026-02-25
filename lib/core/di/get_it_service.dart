@@ -59,6 +59,7 @@ import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
+import 'package:furqan/core/services/resume_journey_service.dart';
 
 // Achievement Engine import
 import 'package:furqan/core/services/achievement_engine.dart';
@@ -475,6 +476,10 @@ Future<void> setupLocator() async {
   // Daily Challenges Cache (still useful for caching)
   sl.registerLazySingleton<DailyChallengesCache>(
     () => DailyChallengesCacheImpl(sl<SharedPreferences>()),
+  );
+
+  sl.registerLazySingleton<ResumeJourneyService>(
+    () => ResumeJourneyService(sl<SharedPreferences>()),
   );
 
   sl.registerLazySingleton(() => Prefs(prefs));

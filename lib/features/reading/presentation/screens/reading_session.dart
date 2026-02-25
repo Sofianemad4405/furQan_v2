@@ -22,6 +22,7 @@ import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit
 import 'package:furqan/core/utils/arabic_letter_counter.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/utils/responsive_ui.dart' hide Gap;
+import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:gap/gap.dart';
 import 'package:just_audio/just_audio.dart';
 
@@ -266,6 +267,18 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
 
   @override
   void dispose() {
+    // Save Reading Progress
+    try {
+      final currentVerseIndex = context
+          .read<ReadingCubit>()
+          .state
+          .currentVerseIndex;
+      sl<ResumeJourneyService>().saveReadingProgress(
+        _currentSurahIndex,
+        currentVerseIndex + 1,
+      );
+    } catch (_) {}
+
     _timer?.cancel();
     _playerStateSubscription?.cancel();
     GlobalAudioManager().unregisterPlayer('reading_session');

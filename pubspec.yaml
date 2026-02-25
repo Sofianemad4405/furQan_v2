@@ -68,6 +68,7 @@ dependencies:
   upgrader: ^12.5.0
   app_links: ^7.0.0
   awesome_notifications: ^0.11.0
+  flutter_screenutil: ^5.9.3
 
 dev_dependencies:
   build_runner: ^2.4.7
@@ -111,6 +112,7 @@ flutter:
     - assets/topics/
     - assets/basmalah.mp3
     - .env
+    - shorebird.yaml
   fonts:
     - family: Amiri
       fonts:

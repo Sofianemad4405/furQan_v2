@@ -16,6 +16,7 @@ import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:furqan/core/ui/snackbar_helper.dart';
+import 'package:furqan/core/services/resume_journey_service.dart';
 
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
@@ -133,6 +134,25 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
 
   @override
   void dispose() {
+    // Save Mushaf Text Mode Progress
+    try {
+      final state = context.read<MushafTextCubit>().state;
+      final currentSurahNumber = state.currentSurah?.surahNumber;
+      int currentAyahNumber = 1;
+      if (_cachedPages != null && _cachedPages!.length > _lastPageViewIndex) {
+        final pageAyahs = _cachedPages![_lastPageViewIndex];
+        if (pageAyahs.isNotEmpty) {
+          currentAyahNumber = pageAyahs.first.ayahNumber;
+        }
+      }
+      if (currentSurahNumber != null) {
+        sl<ResumeJourneyService>().saveMushafProgress(
+          currentSurahNumber,
+          currentAyahNumber,
+        );
+      }
+    } catch (_) {}
+
     // Report verses on the last page viewed before leaving
     if (_cachedPages != null) {
       _processReadAyahs(_cachedPages!, _lastPageViewIndex, _cachedIsLandscape);

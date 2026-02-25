@@ -18,6 +18,7 @@ import 'package:furqan/features/home/presentation/widgets/next_prayer_card.dart'
 import 'package:furqan/features/home/presentation/widgets/today_challenges_preview.dart';
 import 'package:furqan/features/home/presentation/widgets/week_row.dart';
 import 'package:furqan/features/khatmah/presentation/widgets/khatmah_home_card.dart';
+import 'package:furqan/features/home/presentation/widgets/resume_journey_card.dart';
 import 'package:furqan/features/ramadan_admonition/presentation/widgets/admonition_home_card.dart';
 import 'package:furqan/core/services/location_service.dart';
 import 'package:furqan/core/services/notification_service.dart';
@@ -574,6 +575,8 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
           ),
           SizedBox(height: responsive.sp(32)),
 
+          // --- Resume Journey Card ---
+
           // --- Stats Cards ---
           StatsCardsRow(
             isDark: isDark,
@@ -586,6 +589,9 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
           ),
           SizedBox(height: responsive.sp(16)),
 
+          //ResumeJourneyCard(isDark: isDark),
+
+          //SizedBox(height: responsive.sp(16)),
           // --- Ramadan Card ---
           // RamadanHomeCard(isDark: isDark),
           AdmonitionHomeCard(isDark: isDark),
@@ -716,6 +722,9 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                     subColor: subTextColor ?? Colors.red,
                   ),
                   SizedBox(height: responsive.sp(16)),
+
+                  // --- Resume Journey Card ---
+                  ResumeJourneyCard(isDark: isDark),
 
                   // --- Stats Cards ---
                   StatsCardsRow(

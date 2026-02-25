@@ -9,6 +9,7 @@ import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/services/surah_download_service.dart';
+import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/features/listening/data/datasources/reciters_data_source.dart';
 import 'package:furqan/features/listening/domain/entities/moshaf.dart';
@@ -54,6 +55,9 @@ class ListeningSessionScreen extends StatefulWidget {
   /// Whether to continue the current session if it matches (e.g. from mini player)
   final bool shouldContinueSession;
 
+  /// Whether we are resuming from a saved journey
+  final bool fromResume;
+
   const ListeningSessionScreen({
     super.key,
     required this.surahNumber,
@@ -64,6 +68,7 @@ class ListeningSessionScreen extends StatefulWidget {
     this.initialReciter,
     this.initialMoshaf,
     this.shouldContinueSession = false,
+    this.fromResume = false,
   });
 
   @override
@@ -624,22 +629,28 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
 
       // Load saved position for this surah
       final prefs = await SharedPreferences.getInstance();
-      final positionKey = 'surah_${targetSurah}_position';
       int? savedPosition;
-      try {
-        // Try to get as int first
-        savedPosition = prefs.getInt(positionKey);
-      } catch (e) {
-        // If it was saved as string, try to parse it
-        final stringValue = prefs.getString(positionKey);
-        if (stringValue != null) {
-          savedPosition = int.tryParse(stringValue);
-          // Fix the stored value for future
-          if (savedPosition != null) {
-            await prefs.setInt(positionKey, savedPosition);
+
+      if (widget.fromResume && targetSurah == widget.surahNumber) {
+        savedPosition = sl<ResumeJourneyService>().listeningPosition;
+      } else {
+        final positionKey = 'surah_${targetSurah}_position';
+        try {
+          // Try to get as int first
+          savedPosition = prefs.getInt(positionKey);
+        } catch (e) {
+          // If it was saved as string, try to parse it
+          final stringValue = prefs.getString(positionKey);
+          if (stringValue != null) {
+            savedPosition = int.tryParse(stringValue);
+            // Fix the stored value for future
+            if (savedPosition != null) {
+              await prefs.setInt(positionKey, savedPosition);
+            }
           }
         }
       }
+
       if (savedPosition != null && savedPosition > 0) {
         await _audioCubit.seek(Duration(seconds: savedPosition));
       }
@@ -1052,6 +1063,15 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
 
   @override
   void dispose() {
+    // Save Listening Progress
+    try {
+      sl<ResumeJourneyService>().saveListeningProgress(
+        surah: _currentSurahNumber,
+        ayah: 1, // Ayah not exactly tracked here, using 1
+        positionSeconds: _currentPosition.inSeconds,
+      );
+    } catch (_) {}
+
     _reportListeningActivity();
     _trackingTimer?.cancel();
     _audioCubitSubscription?.cancel();
