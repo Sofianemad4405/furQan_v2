@@ -26,6 +26,9 @@ class ResumeJourneyService extends ChangeNotifier {
   // Listening
   static const _keyListeningSurah = 'resume_listening_last_surah';
   static const _keyListeningAyah = 'resume_listening_last_ayah';
+  // Milliseconds for precise seeking (old seconds key kept for migration)
+  static const _keyListeningPositionMs = 'resume_listening_position_ms';
+  // Deprecated: kept for backward compatibility only
   static const _keyListeningPosition = 'resume_listening_position';
 
   // Core Method: Save Progress for Reading Session
@@ -56,18 +59,25 @@ class ResumeJourneyService extends ChangeNotifier {
   }
 
   // Core Method: Save Progress for Listening Mode
+  // [positionMs] is the preferred high-precision position in milliseconds.
+  // [positionSeconds] is kept for backward compat; ignored when positionMs is provided.
   Future<void> saveListeningProgress({
     required int surah,
     required int ayah,
-    int? positionSeconds,
+    int? positionMs,
+    int? positionSeconds, // deprecated – will be removed in a future version
   }) async {
+    final ms =
+        positionMs ?? (positionSeconds != null ? positionSeconds * 1000 : null);
     dev.log(
-      '💾 Saving Listening Progress: Surah $surah, Ayah $ayah, Position: $positionSeconds',
+      '💾 Saving Listening Progress: Surah $surah, Ayah $ayah, PositionMs: $ms',
     );
     await _prefs.setInt(_keyListeningSurah, surah);
     await _prefs.setInt(_keyListeningAyah, ayah);
-    if (positionSeconds != null) {
-      await _prefs.setInt(_keyListeningPosition, positionSeconds);
+    if (ms != null) {
+      await _prefs.setInt(_keyListeningPositionMs, ms);
+      // Also persist legacy seconds key so older builds can still read it
+      await _prefs.setInt(_keyListeningPosition, ms ~/ 1000);
     }
     await _prefs.setString(_keyLastActiveMode, ActiveMode.listening.name);
     notifyListeners();
@@ -94,5 +104,17 @@ class ResumeJourneyService extends ChangeNotifier {
 
   int? get listeningLastSurah => _prefs.getInt(_keyListeningSurah);
   int? get listeningLastAyah => _prefs.getInt(_keyListeningAyah);
+
+  /// Saved position in **milliseconds** — prefer this over [listeningPosition].
+  /// Falls back to the legacy seconds key (×1000) if the ms key is absent.
+  int? get listeningPositionMs {
+    final ms = _prefs.getInt(_keyListeningPositionMs);
+    if (ms != null) return ms;
+    // Migrate from old seconds-based key
+    final secs = _prefs.getInt(_keyListeningPosition);
+    return secs != null ? secs * 1000 : null;
+  }
+
+  /// Deprecated: use [listeningPositionMs] divided by 1000 where seconds are needed.
   int? get listeningPosition => _prefs.getInt(_keyListeningPosition);
 }

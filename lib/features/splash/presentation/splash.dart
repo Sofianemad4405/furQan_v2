@@ -55,7 +55,7 @@ class _SplashScreenState extends State<SplashScreen>
     // Main controller: 5 seconds total animation
     _mainController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 5000),
+      duration: const Duration(milliseconds: 2000),
     );
 
     // Continuous glow pulse

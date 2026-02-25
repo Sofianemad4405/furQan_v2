@@ -55,6 +55,8 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
   bool _hasNavigatedVerses =
       false; // Track if user has navigated between verses
   StreamSubscription<PlayerState>? _playerStateSubscription;
+  // Track current verse locally so dispose() never reads from a possibly-disposed cubit
+  int _lastKnownVerseIndex = 0;
 
   @override
   void initState() {
@@ -73,6 +75,8 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     _loadSurahs();
     _setupAutoPlayListener();
     GlobalAudioManager().registerPlayer(_player, 'reading_session');
+    // Initialise with the starting ayah so dispose() always has a value
+    _lastKnownVerseIndex = (widget.initialAyahNumber ?? 1) - 1;
   }
 
   void _setupAutoPlayListener() {
@@ -267,17 +271,17 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
 
   @override
   void dispose() {
-    // Save Reading Progress
+    // Save Reading Progress using the locally-tracked verse index.
+    // We deliberately avoid context.read<ReadingCubit>() here because the cubit
+    // tree may already be detaching and accessing it throws.
     try {
-      final currentVerseIndex = context
-          .read<ReadingCubit>()
-          .state
-          .currentVerseIndex;
       sl<ResumeJourneyService>().saveReadingProgress(
         _currentSurahIndex,
-        currentVerseIndex + 1,
+        _lastKnownVerseIndex + 1, // ayah is 1-indexed
       );
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('⚠️ Failed to save reading progress on dispose: $e');
+    }
 
     _timer?.cancel();
     _playerStateSubscription?.cancel();
@@ -376,6 +380,8 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                   0,
                   surah.verses.length - 1,
                 );
+                // Always keep the local tracker up to date so dispose() is safe
+                _lastKnownVerseIndex = currentVerseIndex;
 
                 // Sync PageController with cubit state
                 WidgetsBinding.instance.addPostFrameCallback((_) {

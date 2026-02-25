@@ -280,7 +280,6 @@
   "prayer_location_unavailable": "الموقع غير متاح",
   "prayer_turn_on_location": "الرجاء تفعيل خدمات الموقع للحصول على أوقات صلاة دقيقة لمنطقتك.",
   "prayer_location_help": "تأكد من تفعيل إذن الموقع وGPS في إعدادات جهازك.",
-
   "prayer_request_location": "طلب الموقع",
   "prayer_allow_location": "اسمح بالوصول للموقع لعرض أوقات الصلاة",
   "prayer_dawn_prayer": "صلاة الفجر",
@@ -573,7 +572,6 @@
   "stats_listening_time": "وقت الاستماع",
   "stats_listening_time_desc": "إجمالي الوقت المستغرق في الاستماع إلى تلاوات القرآن.",
   "stats_challenges_done": "التحديات المكتملة",
-
   "reading_reading_mode": "آية بآية",
   "tafsir_tabari": "الخلاصة من تفسير الطبري",
   "reading_listening_mode": "وضع الاستماع",
@@ -585,10 +583,7 @@
   "reading_next_surah": "السورة التالية",
   "reading_back_15s": "رجوع 15 ث",
   "reading_forward_15s": "تقديم 15 ث",
-  "reading_ayah_of": "{ayah} من {total}",
   "reading_reading_time": "وقت\nالقراءة",
-  "reading_ayahs_read": "الآيات\nالمقروءة",
-  "reading_hasanat": "حسنات",
   "reading_tafsir": "التفسير",
   "reading_transliteration": "الترجمة الصوتية",
   "reading_tafsir_ayah": "التفسير - آية {ayah}",
@@ -654,7 +649,6 @@
   "mushaf_switch_to_scroll": "التبديل إلى وضع التمرير",
   "mushaf_more": "المزيد",
   "mushaf_listen": "استمع",
-
   "reading_stat_time": "الوقت",
   "reading_stat_ayahs": "آيات",
   "reading_stat_hasanat": "حسنات",
@@ -682,7 +676,6 @@
   "listening_available_recitations": "القراءات المتاحة",
   "listening_surahs_available": "{count} سورة متاحة",
   "listening_not_available_surah": "غير متاح لهذه السورة",
-  "listening_mode": "وضع الاستماع",
   "listening_complete_surah": "استمع للسورة كاملة",
   "// ---- Settings ----": "",
   "settings_title": "الإعدادات",
@@ -847,7 +840,6 @@
   "settings_dialog_signout_message": "هل أنت متأكد أنك تريد تسجيل الخروج؟ سيتم حفظ تقدمك.",
   "chat_send_message": "إرسال رسالة",
   "chat_chat_history": "سجل المحادثات",
-
   "// ---- Auth ----": "",
   "auth_sign_in": "تسجيل الدخول",
   "auth_sign_up": "إنشاء حساب",
@@ -935,7 +927,6 @@
   "landing_welcome_sub": "لنقم بإعداد ملفك الشخصي",
   "landing_english_name_required": "الرجاء إدخال الاسم بالإنجليزية للمتابعة",
   "landing_english_name_validation": "الرجاء استخدام أحرف إنجليزية فقط (A-Z) للاسم الإنجليزي",
-
   "// ---- Streak System V2 ----": "",
   "streak_title_start": "ابدأ رحلتك",
   "streak_title_active": "سلسلتك",
@@ -950,7 +941,6 @@
   "streak_rule_active": "كن نشطاً مرة واحدة على الأقل يومياً",
   "streak_rule_consecutive": "الأيام المتتالية تبني سلسلتك",
   "streak_rule_reset": "تفويت يوم يُعيد تعيين سلسلتك الحالية",
-
   "streak_msg_no_streak": "ابدأ رحلتك الروحانية اليوم",
   "streak_msg_first_step": "أخذت الخطوة الأولى بالأمس",
   "streak_msg_first_step_active": "بدأت رحلتك",
@@ -966,7 +956,6 @@
   "streak_msg_six_months": "{days} أيام من الالتزام الثابت",
   "streak_msg_one_year": "{days} أيام — سنة من التفاني",
   "streak_msg_legendary": "{days} أيام — تفانٍ ملهم حقاً",
-
   "streak_sub_no_streak": "كل رحلة تبدأ بخطوة واحدة",
   "streak_sub_first_step": "عُد غداً للمتابعة",
   "streak_sub_building": "الثبات هو مفتاح النمو",
@@ -976,7 +965,6 @@
   "streak_sub_legendary": "إلهام للآخرين",
   "streak_sub_at_risk": "لا تنسَ أن تتفاعل اليوم!",
   "streak_sub_active_today": "السلسلة مؤمّنة لليوم ✓",
-
   "streak_tip_1": "اقرأ آية واحدة على الأقل يومياً",
   "streak_tip_2": "حدد وقتاً ثابتاً للقرآن",
   "streak_tip_3": "ابدأ صغيراً وابنِ تدريجياً",
@@ -988,7 +976,6 @@
   "streak_activity_complete": "إكمال سورة",
   "streak_activity_zikr": "الذكر والتسبيح",
   "streak_activity_dua": "الدعاء",
-
   "// ---- Storage Settings ----": "",
   "settings_storage": "التخزين",
   "settings_storage_overview": "نظرة عامة على التخزين",
@@ -1010,12 +997,10 @@
   "settings_hide_translation": "إخفاء الترجمة",
   "cancel": "إلغاء",
   "confirm": "تأكيد",
-
   "// ---- Reading ----": "",
   "reading_completed": "أكملت القراءة",
   "reading_mark_complete": "تأكيد إتمام القراءة",
   "reading_surah_completed": "تم إكمال السورة بنجاح!",
-
   "// ---- First Time Setup ----": "",
   "setup_title": "إعداد فُرْقَان",
   "setup_subtitle": "جارٍ تجهيز رفيقك الروحي...",
@@ -1024,11 +1009,9 @@
   "setup_almost_done": "اكتمل تقريباً...",
   "setup_complete": "اكتمل الإعداد!",
   "setup_one_time": "يحدث هذا مرة واحدة فقط",
-
   "// ---- Prayer Location ----": "",
   "prayer_location_not_available": "مواقيت الصلاة غير متاحة",
   "prayer_enable_for_times": "فعّل الموقع لعرض مواقيت الصلاة",
-
   "// ---- Missing Keys ----": "",
   "common_surah": "سورة",
   "auth_check_email_verify": "يرجى التحقق من بريدك الإلكتروني لتأكيد حسابك",
@@ -1057,9 +1040,7 @@
   "notification_iqama": "إقامة الصلاة",
   "notification_remaining_time": "الوقت المتبقي",
   "notification_next_prayer": "الصلاة القادمة",
-
   "notification_stop_adhan": "إيقاف",
-
   "// ---- Qibla ----": "",
   "qibla_title": "اتجاه القبلة",
   "qibla_subtitle": "اعثر على اتجاه الكعبة المشرفة",
@@ -1137,7 +1118,6 @@
   "khatmah_total_days": "إجمالي الأيام",
   "khatmah_pages_per_day": "صفحة/يوم",
   "khatmah_total_pages": "إجمالي الصفحات",
-
   "khatmah_start_journey": "ابدأ الرحلة",
   "khatmah_edit_hint": "سيتم إعادة حساب الخطة بناءً على المدخلات الجديدة.",
   "// ---- Zakat ----": "",

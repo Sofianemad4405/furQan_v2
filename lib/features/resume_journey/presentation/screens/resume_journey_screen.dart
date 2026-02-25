@@ -129,14 +129,21 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
     );
   }
 
-  String _formatProgressText(int? surah, int? ayah) {
+  String _formatProgressText(int? surah, int? ayah, {int? positionMs}) {
     if (surah == null) return '';
     final meta = _getSurahMeta(surah);
     final surahName = meta != null
         ? (context.locale.languageCode == 'ar' ? meta.titleAr : meta.title)
         : 'Surah $surah';
+    // Listening mode: show saved playback position (mm:ss) instead of ayah
+    if (positionMs != null && positionMs > 0) {
+      final dur = Duration(milliseconds: positionMs);
+      final m = dur.inMinutes.toString().padLeft(2, '0');
+      final s = (dur.inSeconds % 60).toString().padLeft(2, '0');
+      return '$surahName • $m:$s';
+    }
     if (ayah != null) {
-      return '$surahName, Ayah $ayah'; // You could also tr() this
+      return '$surahName, Ayah $ayah';
     }
     return surahName;
   }
@@ -235,7 +242,8 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
                             title: 'reading_listening_mode'.tr(),
                             progress: _formatProgressText(
                               resumeService.listeningLastSurah,
-                              resumeService.listeningLastAyah,
+                              null, // ayah not tracked in listening mode
+                              positionMs: resumeService.listeningPositionMs,
                             ),
                             icon: Icons.headset_rounded,
                             onTap: _resumeListening,

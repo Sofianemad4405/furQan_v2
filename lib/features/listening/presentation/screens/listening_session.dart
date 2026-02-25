@@ -232,9 +232,27 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
           if (_secondsListened - _lastReportedSeconds >= 1) {
             _reportListeningActivity();
           }
+          // Persist position every 10 s so ResumeJourneyScreen always sees a
+          // current timestamp even before the screen is disposed.
+          if (_secondsListened % 10 == 0) {
+            _persistCurrentPosition();
+          }
         }
       }
     });
+  }
+
+  /// Fire-and-forget position save — safe to call from sync contexts.
+  void _persistCurrentPosition() {
+    final posMs =
+        _audioCubit.player?.position.inMilliseconds ??
+        _currentPosition.inMilliseconds;
+    if (posMs <= 0) return;
+    sl<ResumeJourneyService>().saveListeningProgress(
+      surah: _currentSurahNumber,
+      ayah: 1,
+      positionMs: posMs,
+    );
   }
 
   void _reportListeningActivity() {
@@ -627,32 +645,66 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
 
       if (!success) return false;
 
-      // Load saved position for this surah
-      final prefs = await SharedPreferences.getInstance();
-      int? savedPosition;
+      // ----------------------------------------------------------------
+      // Seek to saved position
+      // ----------------------------------------------------------------
+      // Case A: Resuming from the Resume Journey feature → use the ms
+      //          position stored by ResumeJourneyService for precision.
+      // Case B: Normal open → fall back to per-surah SharedPreferences.
+      // In both cases we wait until the player has loaded enough data
+      // before seeking so we avoid playback glitches.
+      // ----------------------------------------------------------------
+      int? seekTargetMs;
 
       if (widget.fromResume && targetSurah == widget.surahNumber) {
-        savedPosition = sl<ResumeJourneyService>().listeningPosition;
+        // HIGH PRECISION resume: use saved milliseconds
+        final savedMs = sl<ResumeJourneyService>().listeningPositionMs;
+        log(
+          '▶️ Resume mode — saved position: ${savedMs}ms for surah $targetSurah',
+        );
+        if (savedMs != null && savedMs > 0) {
+          seekTargetMs = savedMs;
+        }
       } else {
+        // NORMAL open: restore the per-surah last position (seconds granularity)
         final positionKey = 'surah_${targetSurah}_position';
+        final prefs = await SharedPreferences.getInstance();
+        int? savedSeconds;
         try {
-          // Try to get as int first
-          savedPosition = prefs.getInt(positionKey);
-        } catch (e) {
-          // If it was saved as string, try to parse it
+          savedSeconds = prefs.getInt(positionKey);
+        } catch (_) {
           final stringValue = prefs.getString(positionKey);
           if (stringValue != null) {
-            savedPosition = int.tryParse(stringValue);
-            // Fix the stored value for future
-            if (savedPosition != null) {
-              await prefs.setInt(positionKey, savedPosition);
+            savedSeconds = int.tryParse(stringValue);
+            if (savedSeconds != null) {
+              await prefs.setInt(positionKey, savedSeconds);
             }
           }
         }
+        if (savedSeconds != null && savedSeconds > 0) {
+          seekTargetMs = savedSeconds * 1000;
+        }
       }
 
-      if (savedPosition != null && savedPosition > 0) {
-        await _audioCubit.seek(Duration(seconds: savedPosition));
+      if (seekTargetMs != null && seekTargetMs > 0) {
+        // Wait until the player is in a seekable state (buffering complete)
+        // to avoid glitches. Timeout after 8 s to not block indefinitely.
+        const maxWait = Duration(seconds: 8);
+        final waitStarted = DateTime.now();
+        while (true) {
+          final state = _audioCubit.player?.processingState;
+          if (state == ProcessingState.ready ||
+              state == ProcessingState.buffering) {
+            break; // ready is ideal; buffering usually allows seeking too
+          }
+          if (DateTime.now().difference(waitStarted) > maxWait) {
+            log('⚠️ Timed out waiting for player ready state before seeking');
+            break;
+          }
+          await Future.delayed(const Duration(milliseconds: 100));
+        }
+        await _audioCubit.seek(Duration(milliseconds: seekTargetMs));
+        log('⏩ Seeked to ${seekTargetMs}ms');
       }
 
       // Update download status for the new surah
@@ -713,6 +765,8 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     try {
       if (_isPlayerPlaying) {
         await _audioCubit.pause();
+        // Save position immediately on pause so Resume Journey is always current
+        _persistCurrentPosition();
       } else {
         // Check if we need to load audio first
         if (_audioCubit.player?.audioSource == null) {
@@ -1063,14 +1117,23 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
 
   @override
   void dispose() {
-    // Save Listening Progress
+    // Save Listening Progress with millisecond precision.
+    // Prefer the live player position over the polled _currentPosition for accuracy.
     try {
+      final playerPositionMs =
+          _audioCubit.player?.position.inMilliseconds ??
+          _currentPosition.inMilliseconds;
+      log(
+        '💾 Disposing ListeningSession — saving position ${playerPositionMs}ms for surah $_currentSurahNumber',
+      );
       sl<ResumeJourneyService>().saveListeningProgress(
         surah: _currentSurahNumber,
-        ayah: 1, // Ayah not exactly tracked here, using 1
-        positionSeconds: _currentPosition.inSeconds,
+        ayah: 1, // precise ayah tracking not available in this mode
+        positionMs: playerPositionMs,
       );
-    } catch (_) {}
+    } catch (e) {
+      log('⚠️ Failed to save listening progress on dispose: $e');
+    }
 
     _reportListeningActivity();
     _trackingTimer?.cancel();
