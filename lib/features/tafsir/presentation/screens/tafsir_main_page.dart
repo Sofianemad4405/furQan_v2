@@ -358,7 +358,7 @@ class _TafsirMainPageState extends State<TafsirMainPage> {
   Widget _buildFeaturesList(BuildContext context, bool isDark, bool isArabic) {
     final features = [
       {
-        'icon': Icons.headphones_rounded,
+        'icon': Icons.headphones_outlined,
         'title': 'Audio Commentary',
         'title_ar': 'شرح صوتي',
       },

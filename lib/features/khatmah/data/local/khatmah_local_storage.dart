@@ -30,4 +30,15 @@ class KhatmahLocalStorage {
   bool hasPlan() {
     return _prefs.containsKey(_khatmahPlanKey);
   }
+
+  static const String _khatmahCountKey = 'khatmah_finished_count';
+
+  int getCompletedKhatmahCount() {
+    return _prefs.getInt(_khatmahCountKey) ?? 0;
+  }
+
+  Future<void> incrementCompletedKhatmahCount() async {
+    final count = getCompletedKhatmahCount();
+    await _prefs.setInt(_khatmahCountKey, count + 1);
+  }
 }

@@ -409,7 +409,7 @@ List<Widget> statsCards(
       isDark: isDark,
       label: 'home_stat_ayahs'.tr(),
       value: values[0],
-      icon: Icons.auto_stories_rounded,
+      icon: Icons.auto_stories_outlined,
       color: Colors.amber,
       onTap: () => showDialog(
         context,
@@ -428,7 +428,7 @@ List<Widget> statsCards(
       isDark: isDark,
       label: 'home_stat_surahs'.tr(),
       value: values[1],
-      icon: Icons.menu_book_rounded,
+      icon: Icons.check_circle_outline,
       color: Colors.blue,
       onTap: () => showDialog(
         context,
@@ -447,7 +447,7 @@ List<Widget> statsCards(
       isDark: isDark,
       label: 'home_stat_minutes'.tr(),
       value: values[2],
-      icon: Icons.access_time_filled_rounded,
+      icon: Icons.access_time_rounded,
       color: const Color(0xFF10B981),
       onTap: () => showDialog(
         context,

@@ -148,6 +148,7 @@ class _FavoritesAzkarScreenState extends State<FavoritesAzkarScreen> {
                                       child: ZikrCard(
                                         key: ValueKey(item.id),
                                         zikr: item,
+                                        categoryName: 'azkar_title'.tr(),
                                         audioUrl: item.audioUrl,
                                         gradient: gradient,
                                         onTap: () {},

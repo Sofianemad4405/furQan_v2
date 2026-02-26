@@ -433,6 +433,7 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
 
   /// Handle verse tap - show actions bottom sheet
   void _onVerseTap(int surahNumber, int verseNumber) {
+    HapticFeedback.mediumImpact();
     _showAyahActionsSheet(surahNumber, verseNumber);
   }
 
@@ -531,7 +532,7 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
 
                     // Listen
                     _buildActionButton(
-                      icon: Icons.headphones_rounded,
+                      icon: Icons.headphones_outlined,
                       label: 'mushaf_listen'.tr(),
                       isDark: isDark,
                       onTap: () {
@@ -1897,32 +1898,29 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
                     });
                   }
                 },
-                child: AbsorbPointer(
-                  absorbing: _isZoomInteracting,
-                  child: SizedBox.expand(
-                    child: QcfPage(
-                      pageNumber: pageNumber,
-                      fontSize: 18,
-                      sp: 0.85,
-                      h: 1.0,
-                      onTap: _isZoomed ? null : _onVerseTap,
-                      theme: QcfThemeData(
-                        pageBackgroundColor: bgColor,
-                        verseTextColor: textColor,
-                        basmalaBuilder: (_) => _buildBasmalaOverride(textColor),
-                        verseBackgroundColor:
-                            (_highlightSurah != null && _highlightAyah != null)
-                            ? (int surahNumber, int verseNumber) {
-                                if (surahNumber == _highlightSurah &&
-                                    verseNumber == _highlightAyah) {
-                                  return const Color(
-                                    0xFF10B981,
-                                  ).withValues(alpha: 0.35);
-                                }
-                                return null;
+                child: SizedBox.expand(
+                  child: QcfPage(
+                    pageNumber: pageNumber,
+                    fontSize: 18,
+                    sp: 0.85,
+                    h: 1.0,
+                    onLongPress: _onVerseTap,
+                    theme: QcfThemeData(
+                      pageBackgroundColor: bgColor,
+                      verseTextColor: textColor,
+                      basmalaBuilder: (_) => _buildBasmalaOverride(textColor),
+                      verseBackgroundColor:
+                          (_highlightSurah != null && _highlightAyah != null)
+                          ? (int surahNumber, int verseNumber) {
+                              if (surahNumber == _highlightSurah &&
+                                  verseNumber == _highlightAyah) {
+                                return const Color(
+                                  0xFF10B981,
+                                ).withValues(alpha: 0.35);
                               }
-                            : null,
-                      ),
+                              return null;
+                            }
+                          : null,
                     ),
                   ),
                 ),

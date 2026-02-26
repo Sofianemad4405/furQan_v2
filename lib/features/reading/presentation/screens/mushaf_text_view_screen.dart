@@ -1576,7 +1576,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
                     const SizedBox(height: 12),
                     // Listen
                     _buildActionButton(
-                      icon: Icons.headphones_rounded,
+                      icon: Icons.headphones_outlined,
                       label: 'mushaf_listen'.tr(),
                       onTap: () {
                         Navigator.pop(sheetContext);

@@ -1,0 +1,26 @@
+--- lib/features/khatmah/presentation/screens/khatmah_reading_screen.dart
++++ lib/features/khatmah/presentation/screens/khatmah_reading_screen.dart
+@@ -763,12 +763,13 @@
+               onTap: isDone
+                   ? null
+                   : () {
++                      int startJuz = juz;
++                      if (startJuz + plan.juzPerDay - 1 > 30) {
++                        startJuz = 30 - plan.juzPerDay + 1;
++                      }
++                      if (startJuz < 1) startJuz = 1;
++
+                       List<int> selected = [];
+                       for (int k = 0; k < plan.juzPerDay; k++) {
+-                        int nextJuz = juz + k;
+-                        if (nextJuz > 30) {
+-                           nextJuz = nextJuz % 30;
+-                           if (nextJuz == 0) nextJuz = 30;
+-                        }
+-                        selected.add(nextJuz);
++                        if (startJuz + k <= 30) {
++                          selected.add(startJuz + k);
++                        }
+                       }
+                       context.read<KhatmahCubit>().selectJuzs(selected);
+                     },

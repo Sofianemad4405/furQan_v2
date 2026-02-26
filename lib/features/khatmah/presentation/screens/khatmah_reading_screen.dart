@@ -1,12 +1,14 @@
 import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
+import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:furqan/features/khatmah/data/models/khatmah_plan.dart';
 import 'package:furqan/features/khatmah/presentation/cubit/khatmah_cubit.dart';
 import 'package:furqan/features/khatmah/presentation/screens/khatmah_setup_screen.dart';
@@ -82,9 +84,57 @@ class _KhatmahReadingScreenState extends State<KhatmahReadingScreen> {
   }
 }
 
-class _KhatmahReadingBody extends StatelessWidget {
+class _KhatmahReadingBody extends StatefulWidget {
   final KhatmahPlan plan;
   const _KhatmahReadingBody({super.key, required this.plan});
+
+  @override
+  State<_KhatmahReadingBody> createState() => _KhatmahReadingBodyState();
+}
+
+class _KhatmahReadingBodyState extends State<_KhatmahReadingBody> {
+  late final ResumeJourneyService _resumeService;
+
+  @override
+  void initState() {
+    super.initState();
+    _resumeService = sl<ResumeJourneyService>();
+    _resumeService.addListener(_onResumeUpdate);
+  }
+
+  @override
+  void dispose() {
+    _resumeService.removeListener(_onResumeUpdate);
+    super.dispose();
+  }
+
+  void _onResumeUpdate() {
+    if (mounted) setState(() {});
+  }
+
+  /// Compute live pages-read by using the resume service's saved page when
+  /// it belongs to today's wird range. Falls back to widget.plan.pagesRead otherwise.
+  int _livePagesRead() {
+    final savedPage = _resumeService.khatmahCurrentPage;
+    final savedStart = _resumeService.khatmahStartPage;
+    final savedEnd = _resumeService.khatmahEndPage;
+
+    final matchesToday =
+        savedPage != null &&
+        savedStart == widget.plan.todayStartPage &&
+        savedEnd == widget.plan.todayEndPage;
+
+    if (matchesToday) {
+      // Pages read = pages already done before today + pages done today so far
+      final basePages = widget.plan.pagesRead; // pages before today
+      final todayDone = (savedPage - widget.plan.todayStartPage).clamp(
+        0,
+        widget.plan.pagesPerDay,
+      );
+      return basePages + todayDone;
+    }
+    return widget.plan.pagesRead;
+  }
 
   static const List<String> _motivationalVerses = [
     'وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍ',
@@ -105,7 +155,7 @@ class _KhatmahReadingBody extends StatelessWidget {
   ];
 
   int _getVerseIndex() {
-    return (plan.currentDay - 1) % _motivationalVerses.length;
+    return (widget.plan.currentDay - 1) % _motivationalVerses.length;
   }
 
   String _getMotivationalVerse() {
@@ -151,7 +201,7 @@ class _KhatmahReadingBody extends StatelessWidget {
                   context: context,
                   builder: (_) => BlocProvider.value(
                     value: context.read<KhatmahCubit>(),
-                    child: KhatmahEditDialog(plan: plan),
+                    child: KhatmahEditDialog(plan: widget.plan),
                   ),
                 );
               } else if (value == 'reset') {
@@ -205,6 +255,7 @@ class _KhatmahReadingBody extends StatelessWidget {
     Color textColor,
     Color subColor,
   ) {
+    final plan = widget.plan;
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
       child: Column(
@@ -224,6 +275,12 @@ class _KhatmahReadingBody extends StatelessWidget {
           // Stats row
           _buildStatsRow(context, isDark, textColor, subColor),
           const SizedBox(height: 16),
+
+          // Juz selector grid (juz-based plans only)
+          if (plan.isJuzBased) ...[
+            _buildJuzGrid(context, isDark, textColor, subColor),
+            const SizedBox(height: 16),
+          ],
 
           // Estimated Completion
           _buildEstimatedCompletion(context, isDark, textColor, subColor),
@@ -259,7 +316,7 @@ class _KhatmahReadingBody extends StatelessWidget {
               width: size,
               height: size,
               child: TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0.0, end: plan.progress),
+                tween: Tween(begin: 0.0, end: widget.plan.progress),
                 duration: const Duration(milliseconds: 800),
                 curve: Curves.easeOutCubic,
                 builder: (context, value, _) {
@@ -281,7 +338,7 @@ class _KhatmahReadingBody extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  '${localizeNumber((plan.progress * 100).toInt(), context)}%',
+                  '${localizeNumber((widget.plan.progress * 100).toInt(), context)}%',
                   style: TextStyle(
                     fontSize: size * 0.18,
                     fontWeight: FontWeight.bold,
@@ -306,21 +363,58 @@ class _KhatmahReadingBody extends StatelessWidget {
     Color textColor,
     Color subColor,
   ) {
-    return Text(
-      'khatmah_day_of'.tr(
-        namedArgs: {
-          'current': localizeNumber(plan.currentDay, context),
-          'total': localizeNumber(plan.totalDays, context),
-        },
-      ),
-      style: TextStyle(
-        fontSize: 20,
-        fontWeight: FontWeight.bold,
-        color: textColor,
-        fontFamily: context.locale.languageCode == 'ar'
-            ? 'IBM Plex Sans Arabic'
-            : null,
-      ),
+    final khatmahCount = context.read<KhatmahCubit>().completedKhatmahCount;
+
+    return Column(
+      children: [
+        Text(
+          'khatmah_day_of'.tr(
+            namedArgs: {
+              'current': localizeNumber(widget.plan.currentDay, context),
+              'total': localizeNumber(widget.plan.totalDays, context),
+            },
+          ),
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: textColor,
+            fontFamily: context.locale.languageCode == 'ar'
+                ? 'IBM Plex Sans Arabic'
+                : null,
+          ),
+        ),
+        if (khatmahCount > 0) ...[
+          const SizedBox(height: 6),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            decoration: BoxDecoration(
+              color: EmeraldColors.emerald500.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.stars_rounded,
+                  size: 16,
+                  color: EmeraldColors.emerald500,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  context.locale.languageCode == 'ar'
+                      ? 'الختمات المكتملة: ${localizeNumber(khatmahCount, context)}'
+                      : 'Completed Khatmahs: ${localizeNumber(khatmahCount, context)}',
+                  style: const TextStyle(
+                    color: EmeraldColors.emerald600,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
     );
   }
 
@@ -347,7 +441,7 @@ class _KhatmahReadingBody extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Icon(
+          const Icon(
             FlutterIslamicIcons.quran2, // Updated
             color: EmeraldColors.emerald500,
             size: 32,
@@ -363,19 +457,22 @@ class _KhatmahReadingBody extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            plan.isJuzBased
-                ? (KhatmahPlan.getJuzFromPage(plan.todayStartPage) ==
-                          KhatmahPlan.getJuzFromPage(plan.todayEndPage))
+            widget.plan.isJuzBased
+                ? (KhatmahPlan.getJuzFromPage(widget.plan.todayStartPage) ==
+                          KhatmahPlan.getJuzFromPage(widget.plan.todayEndPage))
                       ? context.locale.languageCode == 'ar'
-                            ? 'الجزء: ${localizeNumber(KhatmahPlan.getJuzFromPage(plan.todayStartPage), context)}'
-                            : 'Juz: ${localizeNumber(KhatmahPlan.getJuzFromPage(plan.todayStartPage), context)}'
+                            ? 'الجزء: ${localizeNumber(KhatmahPlan.getJuzFromPage(widget.plan.todayStartPage), context)}'
+                            : 'Juz: ${localizeNumber(KhatmahPlan.getJuzFromPage(widget.plan.todayStartPage), context)}'
                       : context.locale.languageCode == 'ar'
-                      ? 'الأجزاء: ${localizeNumber(KhatmahPlan.getJuzFromPage(plan.todayStartPage), context)} - ${localizeNumber(KhatmahPlan.getJuzFromPage(plan.todayEndPage), context)}'
-                      : 'Juz: ${localizeNumber(KhatmahPlan.getJuzFromPage(plan.todayStartPage), context)} - ${localizeNumber(KhatmahPlan.getJuzFromPage(plan.todayEndPage), context)}'
+                      ? 'الأجزاء: ${localizeNumber(KhatmahPlan.getJuzFromPage(widget.plan.todayStartPage), context)} - ${localizeNumber(KhatmahPlan.getJuzFromPage(widget.plan.todayEndPage), context)}'
+                      : 'Juz: ${localizeNumber(KhatmahPlan.getJuzFromPage(widget.plan.todayStartPage), context)} - ${localizeNumber(KhatmahPlan.getJuzFromPage(widget.plan.todayEndPage), context)}'
                 : 'khatmah_pages_range'.tr(
                     namedArgs: {
-                      'start': localizeNumber(plan.todayStartPage, context),
-                      'end': localizeNumber(plan.todayEndPage, context),
+                      'start': localizeNumber(
+                        widget.plan.todayStartPage,
+                        context,
+                      ),
+                      'end': localizeNumber(widget.plan.todayEndPage, context),
                     },
                   ),
             style: const TextStyle(
@@ -386,13 +483,13 @@ class _KhatmahReadingBody extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            plan.isJuzBased
+            widget.plan.isJuzBased
                 ? context.locale.languageCode == 'ar'
-                      ? '${localizeNumber(KhatmahPlan.getJuzFromPage(plan.todayEndPage) - KhatmahPlan.getJuzFromPage(plan.todayStartPage) + 1, context)} جزء'
-                      : '${localizeNumber(KhatmahPlan.getJuzFromPage(plan.todayEndPage) - KhatmahPlan.getJuzFromPage(plan.todayStartPage) + 1, context)} Juz'
+                      ? '${localizeNumber(KhatmahPlan.getJuzFromPage(widget.plan.todayEndPage) - KhatmahPlan.getJuzFromPage(widget.plan.todayStartPage) + 1, context)} جزء'
+                      : '${localizeNumber(KhatmahPlan.getJuzFromPage(widget.plan.todayEndPage) - KhatmahPlan.getJuzFromPage(widget.plan.todayStartPage) + 1, context)} Juz'
                 : 'khatmah_pages_count'.tr(
                     namedArgs: {
-                      'count': localizeNumber(plan.pagesPerDay, context),
+                      'count': localizeNumber(widget.plan.pagesPerDay, context),
                     },
                   ),
             style: TextStyle(fontSize: 13, color: subColor),
@@ -408,8 +505,14 @@ class _KhatmahReadingBody extends StatelessWidget {
     Color textColor,
     Color subColor,
   ) {
-    // Calculate pages/Juz remaining
-    final pagesRemVal = localizeNumber(plan.pagesRemaining, context);
+    final plan = widget.plan;
+    // Live pages read — updates as the user swipes inside KhatmahPageViewer
+    final livePagesRead = _livePagesRead();
+    final liveRemaining = (KhatmahPlan.totalQuranPages - livePagesRead).clamp(
+      0,
+      KhatmahPlan.totalQuranPages,
+    );
+    final pagesRemVal = localizeNumber(liveRemaining, context);
     final juzRemVal = localizeNumber(
       (30 - KhatmahPlan.getJuzFromPage(plan.currentPage) + 1).clamp(0, 30),
       context,
@@ -419,8 +522,8 @@ class _KhatmahReadingBody extends StatelessWidget {
       children: [
         Expanded(
           child: _StatTile(
-            icon: FlutterIslamicIcons.quran, // Updated
-            value: localizeNumber(plan.pagesRead, context),
+            icon: FlutterIslamicIcons.quran,
+            value: localizeNumber(livePagesRead, context),
             label: 'khatmah_pages_read'.tr(),
             color: EmeraldColors.emerald500,
             isDark: isDark,
@@ -429,7 +532,7 @@ class _KhatmahReadingBody extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: _StatTile(
-            icon: FlutterIslamicIcons.quran2, // Updated
+            icon: FlutterIslamicIcons.quran2,
             value: plan.isJuzBased ? juzRemVal : pagesRemVal,
             label: plan.isJuzBased
                 ? (context.locale.languageCode == 'ar'
@@ -443,7 +546,7 @@ class _KhatmahReadingBody extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: _StatTile(
-            icon: FlutterIslamicIcons.calendar, // Updated
+            icon: FlutterIslamicIcons.calendar,
             value: localizeNumber(plan.daysRemaining, context),
             label: 'khatmah_days_left'.tr(),
             color: Colors.blueAccent,
@@ -506,7 +609,9 @@ class _KhatmahReadingBody extends StatelessWidget {
     Color subColor,
   ) {
     // Estimated completion date = startDate + totalDays
-    final completionDate = plan.startDate.add(Duration(days: plan.totalDays));
+    final completionDate = widget.plan.startDate.add(
+      Duration(days: widget.plan.totalDays),
+    );
 
     return Wrap(
       alignment: WrapAlignment.center,
@@ -539,45 +644,67 @@ class _KhatmahReadingBody extends StatelessWidget {
   }
 
   Widget _buildActionButtons(BuildContext context, bool isDark) {
+    final plan = widget.plan;
+    // For juz-based plans, the user must select a juz before reading
+    final canRead = !plan.isJuzBased || plan.activeJuzs.isNotEmpty;
+    final isAr = context.locale.languageCode == 'ar';
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // View pages button with Islamic icon and green gradient
         Container(
           height: 56,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [EmeraldColors.emerald500, EmeraldColors.emerald600],
+            gradient: LinearGradient(
+              colors: canRead
+                  ? [EmeraldColors.emerald500, EmeraldColors.emerald600]
+                  : [Colors.grey.shade400, Colors.grey.shade500],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
             borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: EmeraldColors.emerald500.withValues(alpha: 0.3),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            boxShadow: canRead
+                ? [
+                    BoxShadow(
+                      color: EmeraldColors.emerald500.withValues(alpha: 0.3),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
+                : [],
           ),
           child: ElevatedButton.icon(
-            onPressed: () {
-              Navigator.of(context, rootNavigator: true).push(
-                MaterialPageRoute(
-                  builder: (_) => KhatmahPageViewer(
-                    startPage: plan.todayStartPage,
-                    endPage: plan.todayEndPage,
-                  ),
-                ),
-              );
-            },
+            onPressed: canRead
+                ? () {
+                    Navigator.of(context, rootNavigator: true).push(
+                      MaterialPageRoute(
+                        builder: (_) => KhatmahPageViewer(
+                          startPage: plan.todayStartPage,
+                          endPage: plan.todayEndPage,
+                          onCompleted: () {
+                            // Advance the plan via KhatmahCubit
+                            if (plan.isJuzBased) {
+                              context
+                                  .read<KhatmahCubit>()
+                                  .completeCurrentJuzs();
+                            } else {
+                              context.read<KhatmahCubit>().completeToday();
+                            }
+                          },
+                        ),
+                      ),
+                    );
+                  }
+                : null,
             icon: const Icon(
               FlutterIslamicIcons.quran2,
               size: 24,
               color: Colors.white,
             ),
             label: Text(
-              'khatmah_view_pages'.tr(),
+              !canRead
+                  ? (isAr ? 'اختر الجزء أولاً' : 'Select a Juz first')
+                  : 'khatmah_view_pages'.tr(),
               style: const TextStyle(
                 fontFamily: "IBM Plex Sans Arabic",
                 fontSize: 16,
@@ -588,11 +715,140 @@ class _KhatmahReadingBody extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.transparent,
               shadowColor: Colors.transparent,
+              disabledBackgroundColor: Colors.transparent,
+              disabledForegroundColor: Colors.white70,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
               padding: const EdgeInsets.symmetric(vertical: 16),
             ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ── Juz Selector Grid ─────────────────────────────────────────────────────
+
+  Widget _buildJuzGrid(
+    BuildContext context,
+    bool isDark,
+    Color textColor,
+    Color subColor,
+  ) {
+    final plan = widget.plan;
+    final isAr = context.locale.languageCode == 'ar';
+    final completed = plan.completedJuzs.toSet();
+    final active = plan.activeJuzs.toSet();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Icon(
+              Icons.grid_view_rounded,
+              size: 18,
+              color: EmeraldColors.emerald600,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              isAr ? 'اختر جزءا للقراءة' : 'Select a Juz to read',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: textColor,
+                fontFamily: isAr ? 'IBM Plex Sans Arabic' : null,
+              ),
+            ),
+            const Spacer(),
+            Text(
+              '${completed.length}/30',
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: EmeraldColors.emerald600,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Center(
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: List.generate(30, (i) {
+              final juz = i + 1;
+              final isDone = completed.contains(juz);
+              final isActive = active.contains(juz);
+
+              Color bg;
+              Color fg;
+              BoxBorder? border;
+
+              if (isDone) {
+                bg = EmeraldColors.emerald500;
+                fg = Colors.white;
+              } else if (isActive) {
+                bg = isDark
+                    ? EmeraldColors.emerald600.withValues(alpha: 0.3)
+                    : EmeraldColors.emerald50;
+                fg = EmeraldColors.emerald700;
+                border = Border.all(color: EmeraldColors.emerald500, width: 2);
+              } else {
+                bg = isDark
+                    ? Colors.white.withValues(alpha: 0.06)
+                    : Colors.grey.shade100;
+                fg = isDark ? Colors.white70 : Colors.grey.shade700;
+              }
+
+              return GestureDetector(
+                onTap: isDone
+                    ? null
+                    : () {
+                        int startJuz = juz;
+                        if (startJuz + plan.juzPerDay - 1 > 30) {
+                          startJuz = 30 - plan.juzPerDay + 1;
+                        }
+                        if (startJuz < 1) startJuz = 1;
+
+                        List<int> selected = [];
+                        for (int k = 0; k < plan.juzPerDay; k++) {
+                          if (startJuz + k <= 30) {
+                            selected.add(startJuz + k);
+                          }
+                        }
+                        context.read<KhatmahCubit>().selectJuzs(selected);
+                      },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: bg,
+                    borderRadius: BorderRadius.circular(12),
+                    border: border,
+                  ),
+                  alignment: Alignment.center,
+                  child: isDone
+                      ? const Icon(
+                          Icons.check_rounded,
+                          color: Colors.white,
+                          size: 20,
+                        )
+                      : Text(
+                          localizeNumber(juz, context),
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: isActive
+                                ? FontWeight.bold
+                                : FontWeight.w500,
+                            color: fg,
+                          ),
+                        ),
+                ),
+              );
+            }),
           ),
         ),
       ],

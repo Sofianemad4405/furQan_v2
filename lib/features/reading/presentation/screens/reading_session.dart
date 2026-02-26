@@ -1003,7 +1003,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
-                              Icons.headphones_rounded,
+                              Icons.headphones_outlined,
                               color: const Color(0xFF059669),
                               size: iconSize,
                             ),

@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/resume_journey_service.dart';
+import 'package:furqan/features/khatmah/data/local/khatmah_local_storage.dart';
+import 'package:furqan/features/khatmah/presentation/widgets/khatmah_page_viewer.dart';
 import 'package:furqan/features/reading/domain/entities/surah_meta.dart';
 import 'package:furqan/features/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
 import 'package:furqan/features/resume_journey/presentation/screens/resume_journey_screen.dart';
@@ -115,6 +117,16 @@ class _ResumeJourneyCardState extends State<ResumeJourneyCard> {
               : 'Last listened: $name · $time';
         }
         return isAr ? 'آخر ما استمعت كان سورة $name' : 'Last listened: $name';
+      case ActiveMode.khatmah:
+        final count = sl<KhatmahLocalStorage>().getCompletedKhatmahCount();
+        final countStr = isAr ? _toArabicNumerals('$count') : '$count';
+        final page = _resumeService.khatmahCurrentPage;
+        final start = _resumeService.khatmahStartPage;
+        final end = _resumeService.khatmahEndPage;
+        if (page == null || start == null || end == null) return '';
+        return isAr
+            ? 'ختمة $countStr · صفحة $page من $start – $end'
+            : 'Khatmah $countStr · Page $page of $start–$end';
     }
   }
 
@@ -141,11 +153,27 @@ class _ResumeJourneyCardState extends State<ResumeJourneyCard> {
       case ActiveMode.reading:
       case ActiveMode.qcf:
       case ActiveMode.mushaf:
+      case ActiveMode.khatmah:
         return FlutterIslamicIcons.quran;
     }
   }
 
   void _navigate() {
+    final mode = _lastMode;
+    if (mode == ActiveMode.khatmah) {
+      final page = _resumeService.khatmahCurrentPage;
+      final start = _resumeService.khatmahStartPage;
+      final end = _resumeService.khatmahEndPage;
+      if (page != null && start != null && end != null) {
+        Navigator.of(context, rootNavigator: true).push(
+          MaterialPageRoute(
+            builder: (_) => KhatmahPageViewer(startPage: start, endPage: end),
+          ),
+        );
+        return;
+      }
+    }
+    // Everything else → full ResumeJourneyScreen
     Navigator.of(
       context,
       rootNavigator: true,

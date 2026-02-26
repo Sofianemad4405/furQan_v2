@@ -10,12 +10,19 @@ import 'package:just_audio/just_audio.dart';
 
 import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
+import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/features/azkar&duaas/domain/entities/zikr_item_entity.dart';
 import 'package:furqan/features/azkar&duaas/presentation/widgets/azkar_theme.dart';
+import 'package:furqan/features/azkar&duaas/presentation/widgets/shareable_zikr_card.dart';
+import 'dart:io';
+import 'package:flutter/rendering.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 class ZikrCard extends StatefulWidget {
   final ZikrItemEntity zikr;
+  final String categoryName;
   final String audioUrl;
   final List<Color> gradient;
   final VoidCallback onTap;
@@ -26,6 +33,7 @@ class ZikrCard extends StatefulWidget {
   const ZikrCard({
     super.key,
     required this.zikr,
+    required this.categoryName,
     required this.audioUrl,
     required this.gradient,
     required this.onTap,
@@ -178,6 +186,116 @@ class _ZikrCardState extends State<ZikrCard>
 
   bool get _isCompleted => _count >= widget.zikr.repeatCount;
 
+  Future<void> _shareZikrAsCard({required GlobalKey repaintBoundaryKey}) async {
+    try {
+      final boundary =
+          repaintBoundaryKey.currentContext?.findRenderObject()
+              as RenderRepaintBoundary?;
+      if (boundary == null) return;
+
+      final ui.Image image = await boundary.toImage(pixelRatio: 3.0);
+      final ByteData? byteData = await image.toByteData(
+        format: ui.ImageByteFormat.png,
+      );
+      if (byteData == null) return;
+
+      final Uint8List pngBytes = byteData.buffer.asUint8List();
+      final tempDir = await getTemporaryDirectory();
+      final fileName =
+          'zikr_${widget.zikr.id}_${DateTime.now().millisecondsSinceEpoch}.png';
+      final file = File('${tempDir.path}/$fileName');
+      await file.writeAsBytes(pngBytes);
+
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path)],
+          text: 'Zikr from FurQan App',
+          subject: 'Zikr - FurQan App',
+        ),
+      );
+    } catch (e) {
+      debugPrint('🔴 Share error: $e');
+    }
+  }
+
+  void _showShareZikrSheet() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isArabic = context.locale.languageCode == 'ar';
+    final repaintBoundaryKey = GlobalKey();
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) {
+        return Container(
+          margin: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF1E293B) : Colors.white,
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'azkar_share'.tr(),
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? Colors.white : Colors.black,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Center(
+                  child: Transform.scale(
+                    scale: 0.9,
+                    child: ShareableZikrCard(
+                      zikr: widget.zikr,
+                      categoryName: widget.categoryName,
+                      repaintBoundaryKey: repaintBoundaryKey,
+                      isArabic: isArabic,
+                      isDarkMode: isDark,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () async {
+                      await _shareZikrAsCard(
+                        repaintBoundaryKey: repaintBoundaryKey,
+                      );
+                      if (sheetContext.mounted) {
+                        Navigator.pop(sheetContext);
+                      }
+                    },
+                    icon: const Icon(Icons.share, size: 20),
+                    label: Text(
+                      'azkar_share'.tr(),
+                      style: const TextStyle(
+                        fontFamily: "IBM Plex Sans Arabic",
+                      ),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AzkarTheme.emerald,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -230,33 +348,54 @@ class _ZikrCardState extends State<ZikrCard>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Top Left: Bookmark Icon
-          if (widget.onBookmarkToggle != null)
-            GestureDetector(
-              onTap: () => widget.onBookmarkToggle!(!widget.isBookmarked),
-              child: Container(
-                padding: EdgeInsets.all(responsive.sp(10)),
-                decoration: BoxDecoration(
-                  color: widget.isBookmarked
-                      ? AzkarTheme.emerald.withValues(alpha: 0.1)
-                      : (isDark
-                            ? Colors.white.withValues(alpha: 0.05)
-                            : Colors.black.withValues(alpha: 0.05)),
-                  shape: BoxShape.circle,
+          // Top Left: Bookmark Icon & Share Icon
+          Row(
+            children: [
+              if (widget.onBookmarkToggle != null) ...[
+                GestureDetector(
+                  onTap: () => widget.onBookmarkToggle!(!widget.isBookmarked),
+                  child: Container(
+                    padding: EdgeInsets.all(responsive.sp(10)),
+                    decoration: BoxDecoration(
+                      color: widget.isBookmarked
+                          ? AzkarTheme.emerald.withValues(alpha: 0.1)
+                          : (isDark
+                                ? Colors.white.withValues(alpha: 0.05)
+                                : Colors.black.withValues(alpha: 0.05)),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      widget.isBookmarked
+                          ? Icons.bookmark_rounded
+                          : Icons.bookmark_border_rounded,
+                      color: widget.isBookmarked
+                          ? AzkarTheme.emerald
+                          : (isDark ? Colors.white70 : Colors.black87),
+                      size: responsive.iconSize(22),
+                    ),
+                  ),
                 ),
-                child: Icon(
-                  widget.isBookmarked
-                      ? Icons.bookmark_rounded
-                      : Icons.bookmark_border_rounded,
-                  color: widget.isBookmarked
-                      ? AzkarTheme.emerald
-                      : (isDark ? Colors.white70 : Colors.black87),
-                  size: responsive.iconSize(22),
-                ),
-              ),
-            )
-          else
-            const SizedBox(), // Placeholder if no toggle
+                SizedBox(width: responsive.sp(8)),
+              ],
+              // GestureDetector(
+              //   onTap: _showShareZikrSheet,
+              //   child: Container(
+              //     padding: EdgeInsets.all(responsive.sp(10)),
+              //     decoration: BoxDecoration(
+              //       color: isDark
+              //           ? Colors.white.withValues(alpha: 0.05)
+              //           : Colors.black.withValues(alpha: 0.05),
+              //       shape: BoxShape.circle,
+              //     ),
+              //     child: Icon(
+              //       Icons.share_rounded,
+              //       color: isDark ? Colors.white70 : Colors.black87,
+              //       size: responsive.iconSize(22),
+              //     ),
+              //   ),
+              // ),
+            ],
+          ),
           // Top Right: Target Indicator
           Container(
             padding: EdgeInsets.symmetric(
@@ -270,7 +409,7 @@ class _ZikrCardState extends State<ZikrCard>
               borderRadius: BorderRadius.circular(responsive.radius(20)),
             ),
             child: Text(
-              '${'azkar_target'.tr()} ${widget.zikr.repeatCount}',
+              '${'azkar_target'.tr()} ${localizeNumber(widget.zikr.repeatCount, context)}',
               style: TextStyle(
                 fontSize: responsive.fontSize(12),
                 fontWeight: FontWeight.w600,
@@ -303,7 +442,7 @@ class _ZikrCardState extends State<ZikrCard>
     return ScaleTransition(
       scale: _scaleAnimation,
       child: GestureDetector(
-        onTap: _count < widget.zikr.repeatCount ? _incrementCount : null,
+        onTap: _incrementCount,
         behavior: HitTestBehavior.opaque,
         child: Column(
           children: [
@@ -355,7 +494,7 @@ class _ZikrCardState extends State<ZikrCard>
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        '$_count',
+                        localizeNumber(_count, context),
                         style: TextStyle(
                           fontSize: responsive.fontSize(48),
                           fontWeight: FontWeight.bold,
@@ -366,7 +505,7 @@ class _ZikrCardState extends State<ZikrCard>
                         ),
                       ),
                       Text(
-                        '/${widget.zikr.repeatCount}',
+                        '/${localizeNumber(widget.zikr.repeatCount, context)}',
                         style: TextStyle(
                           fontSize: responsive.fontSize(16),
                           fontWeight: FontWeight.w600,

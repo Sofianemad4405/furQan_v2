@@ -155,7 +155,7 @@ class _SplashScreenState extends State<SplashScreen>
       _glowController.repeat(reverse: true);
 
       _mainController.forward().then((_) {
-        Future.delayed(const Duration(milliseconds: 800), () {
+        Future.delayed(const Duration(milliseconds: 200), () {
           if (mounted) widget.onComplete();
         });
       });

@@ -24,7 +24,6 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
   int _previewDays = 30;
   int _previewPagesPerDay = 20;
   TimeOfDay? _reminderTime;
-  int _startJuz = 1; // Only relevant when _mode == 2
 
   @override
   void initState() {
@@ -52,7 +51,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
         _previewPagesPerDay = value;
         _previewDays = (604 / value).ceil();
       } else {
-        // By Juz (1 Juz = 20 pages)
+        // By Juz
         int juzCount = value;
         if (juzCount > 30) {
           juzCount = 30;
@@ -62,7 +61,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
           );
         }
         _previewPagesPerDay = juzCount * 20;
-        _previewDays = (604 / _previewPagesPerDay).ceil();
+        _previewDays = (30 / juzCount).ceil();
       }
     });
   }
@@ -156,7 +155,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
         reminderHour: _reminderTime?.hour,
         reminderMinute: _reminderTime?.minute,
         isJuzBased: true,
-        startJuz: _startJuz,
+        juzPerDay: juzCount,
       );
     }
     Navigator.of(context).pushReplacement(
@@ -344,17 +343,6 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
                     ),
                   ),
                   const SizedBox(height: 24),
-
-                  // ── Starting Juz picker (only in Juz mode) ──
-                  if (_mode == 2)
-                    ..._buildStartJuzPicker(
-                      context,
-                      isDark: isDark,
-                      textColor: textColor,
-                      cardColor: cardColor,
-                      subColor: subColor,
-                      isArabic: isArabic,
-                    ),
 
                   // Preview card
                   Container(
@@ -566,68 +554,6 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
         ),
       ],
     );
-  }
-
-  List<Widget> _buildStartJuzPicker(
-    BuildContext context, {
-    required bool isDark,
-    required Color textColor,
-    required Color cardColor,
-    required Color subColor,
-    required bool isArabic,
-  }) {
-    return [
-      Text(
-        isArabic ? 'ابدأ من الجزء' : 'Start from Juz',
-        style: TextStyle(
-          fontSize: 15,
-          fontWeight: FontWeight.w600,
-          color: textColor,
-          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-        ),
-      ),
-      const SizedBox(height: 8),
-      SizedBox(
-        height: 44,
-        child: ListView.builder(
-          scrollDirection: Axis.horizontal,
-          itemCount: 30,
-          itemBuilder: (context, i) {
-            final juz = i + 1;
-            final selected = _startJuz == juz;
-            return GestureDetector(
-              onTap: () => setState(() => _startJuz = juz),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                width: 40,
-                margin: const EdgeInsets.only(right: 6),
-                decoration: BoxDecoration(
-                  color: selected ? EmeraldColors.emerald600 : cardColor,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: selected
-                        ? EmeraldColors.emerald500
-                        : EmeraldColors.emerald500.withValues(alpha: 0.2),
-                    width: selected ? 1.5 : 0.5,
-                  ),
-                ),
-                child: Center(
-                  child: Text(
-                    '$juz',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: selected ? Colors.white : subColor,
-                    ),
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
-      ),
-      const SizedBox(height: 24),
-    ];
   }
 }
 

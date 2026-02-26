@@ -252,6 +252,8 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       surah: _currentSurahNumber,
       ayah: 1,
       positionMs: posMs,
+      reciterId: _selectedReciter?.id,
+      moshafId: _selectedMoshaf?.id,
     );
   }
 
@@ -549,18 +551,28 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
 
       // Check for default reciter first
       int? targetReciterId = prefs.listeningModeDefaultReciter;
+      int? targetMoshafId;
 
-      // If no default, check for last played
-      // if (targetReciterId == null) {
-      //   targetReciterId = prefs.getInt('last_reciter_id');
-      //   targetMoshafId = prefs.getInt('last_moshaf_id');
-      // }
+      if (widget.fromResume) {
+        final savedReciterId = sl<ResumeJourneyService>().listeningReciterId;
+        if (savedReciterId != null) {
+          targetReciterId = savedReciterId;
+          targetMoshafId = sl<ResumeJourneyService>().listeningMoshafId;
+        }
+      }
 
       final reciter = await _dataSource.getReciterById(targetReciterId);
       if (reciter != null && mounted) {
         setState(() {
           _selectedReciter = reciter;
         });
+
+        // Set moshaf if we found a match
+        if (targetMoshafId != null) {
+          _selectedMoshaf = reciter.moshafList
+              .where((m) => m.id == targetMoshafId)
+              .firstOrNull;
+        }
 
         // Fallback to first available moshaf
         if (_selectedMoshaf == null) {
@@ -1130,6 +1142,8 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         surah: _currentSurahNumber,
         ayah: 1, // precise ayah tracking not available in this mode
         positionMs: playerPositionMs,
+        reciterId: _selectedReciter?.id,
+        moshafId: _selectedMoshaf?.id,
       );
     } catch (e) {
       log('⚠️ Failed to save listening progress on dispose: $e');

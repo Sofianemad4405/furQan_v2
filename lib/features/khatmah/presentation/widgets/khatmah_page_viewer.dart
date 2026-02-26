@@ -9,7 +9,7 @@ import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
-import 'package:furqan/features/khatmah/presentation/cubit/khatmah_cubit.dart';
+
 import 'package:confetti/confetti.dart';
 import 'dart:developer' as dev;
 import 'dart:io';
@@ -27,6 +27,7 @@ import 'package:furqan/features/reading/domain/entities/mushaf_text_ayah.dart';
 import 'package:furqan/features/reading/data/data_source/local/recitation_local_data_source.dart';
 import 'package:furqan/features/reading/data/data_source/local/liked_ayahs_data_source.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
+import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:just_audio/just_audio.dart';
 
@@ -38,10 +39,15 @@ class KhatmahPageViewer extends StatefulWidget {
   final int startPage;
   final int endPage;
 
+  /// Called when the user confirms they completed the wird.
+  /// The parent should call KhatmahCubit.completeToday() or completeCurrentJuz().
+  final VoidCallback? onCompleted;
+
   const KhatmahPageViewer({
     super.key,
     required this.startPage,
     required this.endPage,
+    this.onCompleted,
   });
 
   @override
@@ -71,23 +77,49 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
   AudioPlayer? _ayahAudioPlayer;
   StreamSubscription? _playerStateSubscription;
   int? _audioHighlightSurah;
-  int? _audioHighlightAyah;
 
   /// Total pages in the daily wird
   int get _totalPages => widget.endPage - widget.startPage + 1;
+
+  /// Whether the user is currently on the very last page of the wird
+  bool get _isOnLastPage => _currentPage >= widget.endPage;
 
   @override
   void initState() {
     super.initState();
     // SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-    _currentPage = widget.startPage;
-    _pageController = PageController(initialPage: 0);
+
+    // Restore last-saved page for this wird range, falling back to startPage
+    final resumeService = sl<ResumeJourneyService>();
+    final savedPage = resumeService.khatmahCurrentPage;
+    final savedStart = resumeService.khatmahStartPage;
+    final savedEnd = resumeService.khatmahEndPage;
+
+    // Only restore if the saved range exactly matches the current wird range
+    final canRestore =
+        savedPage != null &&
+        savedStart == widget.startPage &&
+        savedEnd == widget.endPage &&
+        savedPage >= widget.startPage &&
+        savedPage <= widget.endPage;
+
+    _currentPage = canRestore ? savedPage : widget.startPage;
+    // Pre-populate visited pages based on restore: treat every page from
+    // startPage up to the restored page as already visited. This keeps the
+    // progress bar consistent with what the user actually read.
+    if (canRestore) {
+      for (int p = widget.startPage; p <= _currentPage; p++) {
+        _visitedPages.add(p);
+      }
+    }
+    final initialOffset = _currentPage - widget.startPage;
+    _pageController = PageController(initialPage: initialOffset);
     _confettiController = ConfettiController(
       duration: const Duration(seconds: 3),
     );
     // Track the first page on open
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _trackPageProgress(widget.startPage);
+      _trackPageProgress(_currentPage);
     });
 
     // Initialize audio player
@@ -101,22 +133,31 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
         context.read<UserProgressCubit>().recordReadingTime(minutes: 10 / 60.0);
       }
     });
+
+    // Persist journey immediately so the mode is set from the first open
+    // (async fire-and-forget – no need to await)
+    sl<ResumeJourneyService>().saveKhatmahProgress(
+      currentPage: _currentPage,
+      startPage: widget.startPage,
+      endPage: widget.endPage,
+    );
   }
 
   @override
   void dispose() {
+    // Persist page so user resumes from same spot on reopen
+    sl<ResumeJourneyService>().saveKhatmahProgress(
+      currentPage: _currentPage,
+      startPage: widget.startPage,
+      endPage: widget.endPage,
+    );
     _readingTimer?.cancel();
     _playerStateSubscription?.cancel();
     _ayahAudioPlayer?.stop();
     _ayahAudioPlayer?.dispose();
     _confettiController.dispose();
     _pageController.dispose();
-    // SystemChrome.setPreferredOrientations([
-    //   DeviceOrientation.portraitUp,
-    //   DeviceOrientation.portraitDown,
-    //   DeviceOrientation.landscapeLeft,
-    //   DeviceOrientation.landscapeRight,
-    // ]);
+    // SystemChrome.setPreferredOrientations([...]);
     super.dispose();
   }
 
@@ -207,55 +248,51 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
     _confettiController.play();
     HapticFeedback.heavyImpact();
 
-    // Commit progress to KhatmahCubit immediately
-    if (mounted) {
-      try {
-        context.read<KhatmahCubit>().completeToday();
-        dev.log('✅ Daily wird auto-completed — waiting for user confirmation');
-      } catch (e) {
-        dev.log('⚠️ KhatmahCubit not available: $e');
-      }
+    // Note: We do NOT auto-advance the plan here.
+    // The user must tap the "أكملت الورد" button, which calls
+    // widget.onCompleted to advance the plan.
 
-      final isArabic = context.locale.languageCode == 'ar';
-      SnackBarHelper.showSnackBarOnce(
-        context,
-        isArabic
-            ? 'أحسنت! أكملت ورد اليوم 🎉'
-            : 'Well done! Today\'s wird completed 🎉',
-        content: Row(
-          children: [
-            const Icon(
-              Icons.check_circle_rounded,
-              color: Colors.white,
-              size: 24,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                isArabic
-                    ? 'أحسنت! أكملت ورد اليوم 🎉'
-                    : 'Well done! Today\'s wird completed 🎉',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: 'IBM Plex Sans Arabic',
-                ),
-              ),
-            ),
-          ],
-        ),
-        backgroundColor: EmeraldColors.emerald600,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        margin: const EdgeInsets.all(16),
-        duration: const Duration(seconds: 3),
-        dismissDirection: DismissDirection.horizontal,
-      );
+    // if (mounted) {
+    //   final isArabic = context.locale.languageCode == 'ar';
+    //   // SnackBarHelper.showSnackBarOnce(
+    //   //   context,
+    //   //   isArabic
+    //   //       ? 'أحسنت! أكملت ورد اليوم 🎉'
+    //   //       : 'Well done! Today\'s wird completed 🎉',
+    //   //   content: Row(
+    //   //     children: [
+    //   //       const Icon(
+    //   //         Icons.check_circle_rounded,
+    //   //         color: Colors.white,
+    //   //         size: 24,
+    //   //       ),
+    //   //       const SizedBox(width: 10),
+    //   //       Expanded(
+    //   //         child: Text(
+    //   //           isArabic
+    //   //               ? 'أحسنت! أكملت ورد اليوم 🎉'
+    //   //               : 'Well done! Today\'s wird completed 🎉',
+    //   //           style: const TextStyle(
+    //   //             color: Colors.white,
+    //   //             fontSize: 14,
+    //   //             fontWeight: FontWeight.bold,
+    //   //             fontFamily: 'IBM Plex Sans Arabic',
+    //   //           ),
+    //   //         ),
+    //   //       ),
+    //   //     ],
+    //   //   ),
+    //   //   backgroundColor: EmeraldColors.emerald600,
+    //   //   behavior: SnackBarBehavior.floating,
+    //   //   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    //   //   margin: const EdgeInsets.all(16),
+    //   //   duration: const Duration(seconds: 3),
+    //   //   dismissDirection: DismissDirection.horizontal,
+    //   // );
 
-      // Rebuild so the confirmation button appears in the footer
-      setState(() {});
-    }
+    //   // Rebuild so the confirmation button appears in the footer
+    //   setState(() {});
+    // }
   }
 
   void _shareCurrentPage() async {
@@ -389,6 +426,12 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
                           _currentPage = pageNumber;
                         });
                         _trackPageProgress(pageNumber);
+                        // Persist so user resumes here if they leave mid-session
+                        sl<ResumeJourneyService>().saveKhatmahProgress(
+                          currentPage: pageNumber,
+                          startPage: widget.startPage,
+                          endPage: widget.endPage,
+                        );
                       },
                       itemBuilder: (context, index) {
                         final pageNumber = widget.startPage + index;
@@ -542,8 +585,10 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
           ),
         ),
 
-        // "أكملت الورد" button — only shown when wird is actually done
-        if (_hasCompletedWird)
+        // "أكملت الورد" button — shown when:
+        //   a) all pages have been visited (_hasCompletedWird), OR
+        //   b) user has scrolled to the last page (_isOnLastPage)
+        if (_hasCompletedWird || _isOnLastPage)
           Container(
             color: bgColor,
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
@@ -554,7 +599,19 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
                 onPressed: () {
                   _confettiController.play();
                   HapticFeedback.heavyImpact();
-                  Navigator.of(context, rootNavigator: true).maybePop();
+                  // Notify parent to advance the plan
+                  widget.onCompleted?.call();
+                  // Clear saved khatmah progress so reopening shows new wird
+                  sl<ResumeJourneyService>().saveKhatmahProgress(
+                    currentPage: widget.startPage,
+                    startPage: 0, // sentinel — range won't match next wird
+                    endPage: 0,
+                  );
+                  Future.delayed(const Duration(milliseconds: 400), () {
+                    if (mounted) {
+                      Navigator.of(context, rootNavigator: true).maybePop();
+                    }
+                  });
                 },
                 icon: const Icon(Icons.check_circle_rounded, size: 20),
                 label: Text(
@@ -1329,7 +1386,6 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
         _highlightSurah = surahNumber;
         _highlightAyah = verseNumber;
         _audioHighlightSurah = surahNumber;
-        _audioHighlightAyah = verseNumber;
       });
 
       await _ayahAudioPlayer?.setUrl(audioInfo.audioUrl);
@@ -1347,7 +1403,6 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
               _highlightSurah = null;
               _highlightAyah = null;
               _audioHighlightSurah = null;
-              _audioHighlightAyah = null;
             });
           }
         }
@@ -1358,7 +1413,6 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
         _highlightSurah = null;
         _highlightAyah = null;
         _audioHighlightSurah = null;
-        _audioHighlightAyah = null;
       });
       if (mounted) {
         SnackBarHelper.showSnackBarOnce(
