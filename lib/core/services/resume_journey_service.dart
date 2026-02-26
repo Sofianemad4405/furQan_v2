@@ -2,7 +2,7 @@ import 'dart:developer' as dev;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-enum ActiveMode { reading, listening, mushaf, qcf }
+enum ActiveMode { reading, listening, mushaf, qcf, khatmah }
 
 class ResumeJourneyService extends ChangeNotifier {
   final SharedPreferences _prefs;
@@ -26,7 +26,17 @@ class ResumeJourneyService extends ChangeNotifier {
   // Listening
   static const _keyListeningSurah = 'resume_listening_last_surah';
   static const _keyListeningAyah = 'resume_listening_last_ayah';
+  static const _keyListeningReciterId = 'resume_listening_reciter_id';
+  static const _keyListeningMoshafId = 'resume_listening_moshaf_id';
+  // Milliseconds for precise seeking (old seconds key kept for migration)
+  static const _keyListeningPositionMs = 'resume_listening_position_ms';
+  // Deprecated: kept for backward compatibility only
   static const _keyListeningPosition = 'resume_listening_position';
+
+  // Khatmah viewer
+  static const _keyKhatmahCurrentPage = 'resume_khatmah_current_page';
+  static const _keyKhatmahStartPage = 'resume_khatmah_start_page';
+  static const _keyKhatmahEndPage = 'resume_khatmah_end_page';
 
   // Core Method: Save Progress for Reading Session
   Future<void> saveReadingProgress(int surah, int ayah) async {
@@ -56,20 +66,48 @@ class ResumeJourneyService extends ChangeNotifier {
   }
 
   // Core Method: Save Progress for Listening Mode
+  // [positionMs] is the preferred high-precision position in milliseconds.
+  // [positionSeconds] is kept for backward compat; ignored when positionMs is provided.
   Future<void> saveListeningProgress({
     required int surah,
     required int ayah,
-    int? positionSeconds,
+    int? positionMs,
+    int? positionSeconds, // deprecated – will be removed in a future version
+    int? reciterId,
+    int? moshafId,
   }) async {
+    final ms =
+        positionMs ?? (positionSeconds != null ? positionSeconds * 1000 : null);
     dev.log(
-      '💾 Saving Listening Progress: Surah $surah, Ayah $ayah, Position: $positionSeconds',
+      '💾 Saving Listening Progress: Surah $surah, Ayah $ayah, PositionMs: $ms',
     );
     await _prefs.setInt(_keyListeningSurah, surah);
     await _prefs.setInt(_keyListeningAyah, ayah);
-    if (positionSeconds != null) {
-      await _prefs.setInt(_keyListeningPosition, positionSeconds);
+    if (ms != null) {
+      await _prefs.setInt(_keyListeningPositionMs, ms);
+      // Also persist legacy seconds key so older builds can still read it
+      await _prefs.setInt(_keyListeningPosition, ms ~/ 1000);
     }
+    if (reciterId != null)
+      await _prefs.setInt(_keyListeningReciterId, reciterId);
+    if (moshafId != null) await _prefs.setInt(_keyListeningMoshafId, moshafId);
     await _prefs.setString(_keyLastActiveMode, ActiveMode.listening.name);
+    notifyListeners();
+  }
+
+  // Core Method: Save Progress for Khatmah Viewer
+  Future<void> saveKhatmahProgress({
+    required int currentPage,
+    required int startPage,
+    required int endPage,
+  }) async {
+    dev.log(
+      '💾 Saving Khatmah Progress: page $currentPage ($startPage–$endPage)',
+    );
+    await _prefs.setInt(_keyKhatmahCurrentPage, currentPage);
+    await _prefs.setInt(_keyKhatmahStartPage, startPage);
+    await _prefs.setInt(_keyKhatmahEndPage, endPage);
+    await _prefs.setString(_keyLastActiveMode, ActiveMode.khatmah.name);
     notifyListeners();
   }
 
@@ -92,7 +130,25 @@ class ResumeJourneyService extends ChangeNotifier {
   int? get qcfLastSurah => _prefs.getInt(_keyQcfLastSurah);
   int? get qcfLastAyah => _prefs.getInt(_keyQcfLastAyah);
 
+  int? get khatmahCurrentPage => _prefs.getInt(_keyKhatmahCurrentPage);
+  int? get khatmahStartPage => _prefs.getInt(_keyKhatmahStartPage);
+  int? get khatmahEndPage => _prefs.getInt(_keyKhatmahEndPage);
+
   int? get listeningLastSurah => _prefs.getInt(_keyListeningSurah);
   int? get listeningLastAyah => _prefs.getInt(_keyListeningAyah);
+  int? get listeningReciterId => _prefs.getInt(_keyListeningReciterId);
+  int? get listeningMoshafId => _prefs.getInt(_keyListeningMoshafId);
+
+  /// Saved position in **milliseconds** — prefer this over [listeningPosition].
+  /// Falls back to the legacy seconds key (×1000) if the ms key is absent.
+  int? get listeningPositionMs {
+    final ms = _prefs.getInt(_keyListeningPositionMs);
+    if (ms != null) return ms;
+    // Migrate from old seconds-based key
+    final secs = _prefs.getInt(_keyListeningPosition);
+    return secs != null ? secs * 1000 : null;
+  }
+
+  /// Deprecated: use [listeningPositionMs] divided by 1000 where seconds are needed.
   int? get listeningPosition => _prefs.getInt(_keyListeningPosition);
 }

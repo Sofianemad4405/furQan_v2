@@ -25,16 +25,12 @@ class ArabicNormalizer {
     '\u0672': '\u0627', // ٲ -> ا (Alef Wavy Hamza Above)
     '\u0673': '\u0627', // ٳ -> ا (Alef Wavy Hamza Below)
     '\u0675': '\u0627', // ٵ -> ا (High Hamza Alef)
-
     // Alef Maksura -> Ya
     '\u0649': '\u064A', // ى -> ي
-
     // Teh Marbuta -> Heh
     '\u0629': '\u0647', // ة -> ه
-
     // Waw with Hamza -> Waw
     '\u0624': '\u0648', // ؤ -> و
-
     // Ya with Hamza -> Ya
     '\u0626': '\u064A', // ئ -> ي
   };
@@ -46,10 +42,10 @@ class ArabicNormalizer {
 
     // First pass: remove all diacritical marks using regex
     String result = text.replaceAll(_diacriticsRegex, '');
-    
+
     // Remove small letters and Quranic marks
     result = result.replaceAll(_smallLettersRegex, '');
-    
+
     // Remove tatweel
     result = result.replaceAll(_tatweel, '');
 

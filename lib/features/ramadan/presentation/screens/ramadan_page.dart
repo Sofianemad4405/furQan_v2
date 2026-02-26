@@ -19,11 +19,11 @@ class RamadanPage extends StatelessWidget {
   const RamadanPage({super.key});
 
   static const List<IconData> _categoryIcons = [
-    FlutterIslamicIcons.prayer,              // Duas
-    FlutterIslamicIcons.quran,           // Rulings
-    FlutterIslamicIcons.iftar,              // Health
-    FlutterIslamicIcons.quran2,          // Quran completion
-    FlutterIslamicIcons.crescentMoon,   // Tips
+    FlutterIslamicIcons.prayer, // Duas
+    FlutterIslamicIcons.quran, // Rulings
+    FlutterIslamicIcons.iftar, // Health
+    FlutterIslamicIcons.quran2, // Quran completion
+    FlutterIslamicIcons.crescentMoon, // Tips
   ];
 
   @override
@@ -32,7 +32,8 @@ class RamadanPage extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isArabic = context.locale.languageCode == 'ar';
     final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
-    final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
 
     return Stack(
       children: [
@@ -198,7 +199,9 @@ class _CategoryCard extends StatelessWidget {
     final iconBgColor = isDark
         ? EmeraldColors.emerald500.withValues(alpha: 0.15)
         : EmeraldColors.emerald500.withValues(alpha: 0.1);
-    final iconColor = isDark ? EmeraldColors.emerald400 : EmeraldColors.emerald600;
+    final iconColor = isDark
+        ? EmeraldColors.emerald400
+        : EmeraldColors.emerald600;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -255,7 +258,9 @@ class _CategoryCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
-                          color: isDark ? Colors.white : const Color(0xFF0F172A),
+                          color: isDark
+                              ? Colors.white
+                              : const Color(0xFF0F172A),
                           fontFamily: 'IBM Plex Sans Arabic',
                           height: 1.4,
                         ),
@@ -275,7 +280,7 @@ class _CategoryCard extends StatelessWidget {
                   ),
                 ),
                 // Arrow
-                Icon( 
+                Icon(
                   Icons.arrow_forward_ios_rounded,
                   size: 14,
                   color: isDark ? Colors.white30 : Colors.grey.shade400,

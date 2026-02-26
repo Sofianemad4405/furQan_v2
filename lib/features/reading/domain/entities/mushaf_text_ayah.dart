@@ -25,7 +25,8 @@ class MushafTextAyah {
   String get ayahSeparator => ' ۝${_toArabicNumber(ayahNumber)} ';
 
   /// Display reference (e.g., "الفاتحة ٧")
-  String get arabicReference => '$surahNameArabic ${_toArabicNumber(ayahNumber)}';
+  String get arabicReference =>
+      '$surahNameArabic ${_toArabicNumber(ayahNumber)}';
 
   /// Display reference (e.g., "Al-Fatihah 7")
   String get englishReference => '$surahNameEnglish $ayahNumber';

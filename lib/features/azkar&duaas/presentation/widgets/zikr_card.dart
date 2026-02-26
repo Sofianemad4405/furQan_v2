@@ -10,30 +10,36 @@ import 'package:just_audio/just_audio.dart';
 
 import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
+import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/features/azkar&duaas/domain/entities/zikr_item_entity.dart';
 import 'package:furqan/features/azkar&duaas/presentation/widgets/azkar_theme.dart';
+import 'package:furqan/features/azkar&duaas/presentation/widgets/shareable_zikr_card.dart';
+import 'dart:io';
+import 'package:flutter/rendering.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 class ZikrCard extends StatefulWidget {
   final ZikrItemEntity zikr;
+  final String categoryName;
   final String audioUrl;
   final List<Color> gradient;
   final VoidCallback onTap;
   final Responsive responsive;
-  final VoidCallback onCompleted;
-  final bool isFavorite;
-  final ValueChanged<bool>? onFavoriteToggle;
+  final bool isBookmarked;
+  final ValueChanged<bool>? onBookmarkToggle;
 
   const ZikrCard({
     super.key,
     required this.zikr,
+    required this.categoryName,
     required this.audioUrl,
     required this.gradient,
     required this.onTap,
     required this.responsive,
-    required this.onCompleted,
-    this.isFavorite = false,
-    this.onFavoriteToggle,
+    this.isBookmarked = false,
+    this.onBookmarkToggle,
   });
 
   @override
@@ -124,12 +130,7 @@ class _ZikrCardState extends State<ZikrCard>
       _hasCompletedOnce = true;
       HapticFeedback.heavyImpact();
       _confettiController.play();
-
-      Future.delayed(const Duration(milliseconds: 1500), () {
-        if (mounted) {
-          widget.onCompleted();
-        }
-      });
+      // No auto flip to next zekr
     }
   }
 
@@ -185,235 +186,125 @@ class _ZikrCardState extends State<ZikrCard>
 
   bool get _isCompleted => _count >= widget.zikr.repeatCount;
 
+  Future<void> _shareZikrAsCard({required GlobalKey repaintBoundaryKey}) async {
+    try {
+      final boundary =
+          repaintBoundaryKey.currentContext?.findRenderObject()
+              as RenderRepaintBoundary?;
+      if (boundary == null) return;
+
+      final ui.Image image = await boundary.toImage(pixelRatio: 3.0);
+      final ByteData? byteData = await image.toByteData(
+        format: ui.ImageByteFormat.png,
+      );
+      if (byteData == null) return;
+
+      final Uint8List pngBytes = byteData.buffer.asUint8List();
+      final tempDir = await getTemporaryDirectory();
+      final fileName =
+          'zikr_${widget.zikr.id}_${DateTime.now().millisecondsSinceEpoch}.png';
+      final file = File('${tempDir.path}/$fileName');
+      await file.writeAsBytes(pngBytes);
+
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path)],
+          text: 'Zikr from FurQan App',
+          subject: 'Zikr - FurQan App',
+        ),
+      );
+    } catch (e) {
+      debugPrint('🔴 Share error: $e');
+    }
+  }
+
+  void _showShareZikrSheet() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isArabic = context.locale.languageCode == 'ar';
+    final repaintBoundaryKey = GlobalKey();
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) {
+        return Container(
+          margin: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF1E293B) : Colors.white,
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'azkar_share'.tr(),
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? Colors.white : Colors.black,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Center(
+                  child: Transform.scale(
+                    scale: 0.9,
+                    child: ShareableZikrCard(
+                      zikr: widget.zikr,
+                      categoryName: widget.categoryName,
+                      repaintBoundaryKey: repaintBoundaryKey,
+                      isArabic: isArabic,
+                      isDarkMode: isDark,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () async {
+                      await _shareZikrAsCard(
+                        repaintBoundaryKey: repaintBoundaryKey,
+                      );
+                      if (sheetContext.mounted) {
+                        Navigator.pop(sheetContext);
+                      }
+                    },
+                    icon: const Icon(Icons.share, size: 20),
+                    label: Text(
+                      'azkar_share'.tr(),
+                      style: const TextStyle(
+                        fontFamily: "IBM Plex Sans Arabic",
+                      ),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AzkarTheme.emerald,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final responsive = widget.responsive;
 
-    return ScaleTransition(
-      scale: _scaleAnimation,
-      child: Container(
-        decoration: BoxDecoration(
-          color: isDark ? AzkarTheme.cardDark : Colors.white,
-          borderRadius: BorderRadius.circular(responsive.radius(20)),
-          border: Border.all(
-            color: _isCompleted
-                ? AzkarTheme.emerald.withValues(alpha: 0.5)
-                : (isDark
-                      ? Colors.white.withValues(alpha: 0.05)
-                      : Colors.black.withValues(alpha: 0.05)),
-            width: _isCompleted ? 2 : 1,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Stack(
-          children: [
-            SingleChildScrollView(
-              // physics: const NeverScrollableScrollPhysics(),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildHeader(isDark, responsive),
-                  _buildCounterArea(isDark, responsive),
-                  _buildAudioControls(isDark, responsive),
-                  // Action buttons removed as requested
-                  if (_showTranslation && widget.zikr.translatedText.isNotEmpty)
-                    _buildTranslation(isDark, responsive),
-                ],
-              ),
-            ),
-            // Favorite Button - Top Left
-            if (widget.onFavoriteToggle != null)
-              Positioned(
-                top: responsive.sp(8),
-                left: responsive.sp(8),
-                child: GestureDetector(
-                  onTap: () => widget.onFavoriteToggle!(!widget.isFavorite),
-                  child: Container(
-                    padding: EdgeInsets.all(responsive.sp(8)),
-                    decoration: BoxDecoration(
-                      color: widget.isFavorite
-                          ? Colors.red.withValues(alpha: 0.1)
-                          : (isDark
-                                ? Colors.white.withValues(alpha: 0.1)
-                                : Colors.grey.shade100),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      widget.isFavorite
-                          ? Icons.favorite
-                          : Icons.favorite_border,
-                      color: widget.isFavorite
-                          ? Colors.red
-                          : (isDark ? Colors.white54 : Colors.black45),
-                      size: responsive.iconSize(20),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeader(bool isDark, Responsive responsive) {
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: responsive.sp(16),
-        vertical: responsive.sp(12),
-      ),
-      decoration: BoxDecoration(
-        color: _isCompleted
-            ? AzkarTheme.emerald.withValues(alpha: 0.1)
-            : Colors.transparent,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(responsive.radius(20)),
-        ),
-        border: Border(
-          bottom: BorderSide(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.05)
-                : Colors.black.withValues(alpha: 0.05),
-          ),
-        ),
-      ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: responsive.sp(42),
-            height: responsive.sp(42),
-            child: Stack(
-              clipBehavior: Clip.none,
-              alignment: Alignment.center,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(2),
-                  child: CircularProgressIndicator(
-                    value: _counterProgress,
-                    strokeWidth: 3,
-                    backgroundColor: isDark
-                        ? Colors.white.withValues(alpha: 0.1)
-                        : Colors.grey.shade200,
-                    valueColor: AlwaysStoppedAnimation(
-                      _isCompleted ? AzkarTheme.emerald : widget.gradient.first,
-                    ),
-                  ),
-                ),
-                Text(
-                  '$_count',
-                  style: TextStyle(
-                    fontSize: responsive.fontSize(14),
-                    fontWeight: FontWeight.bold,
-                    color: _isCompleted
-                        ? AzkarTheme.emerald
-                        : (isDark ? Colors.white : Colors.black87),
-                  ),
-                ),
-                if (_isCompleted)
-                  Positioned(
-                    bottom: -1,
-                    right: -1,
-                    child: Container(
-                      padding: const EdgeInsets.all(1.5),
-                      decoration: BoxDecoration(
-                        color: isDark ? AzkarTheme.cardDark : Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.1),
-                            blurRadius: 4,
-                            spreadRadius: 0,
-                          ),
-                        ],
-                      ),
-                      child: Icon(
-                        Icons.check_circle,
-                        color: AzkarTheme.emerald,
-                        size: responsive.iconSize(14),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          SizedBox(width: responsive.sp(12)),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'azkar_tap_to_count'.tr(),
-                  style: AzkarTheme.mainFont.copyWith(
-                    fontSize: responsive.fontSize(11),
-                    fontWeight: FontWeight.w600,
-                    color: AzkarTheme.emerald,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-                SizedBox(height: responsive.sp(2)),
-                Text(
-                  '${'azkar_target'.tr()}: ${widget.zikr.repeatCount}',
-                  style: TextStyle(
-                    fontSize: responsive.fontSize(10),
-                    color: isDark ? Colors.white54 : Colors.black45,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (_count > 0)
-            GestureDetector(
-              onTap: _resetCount,
-              child: Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: responsive.sp(12),
-                  vertical: responsive.sp(6),
-                ),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.1)
-                      : Colors.grey.shade200,
-                  borderRadius: BorderRadius.circular(responsive.radius(12)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.refresh,
-                      size: responsive.iconSize(14),
-                      color: isDark ? Colors.white70 : Colors.black54,
-                    ),
-                    SizedBox(width: responsive.sp(4)),
-                    Text(
-                      'azkar_reset'.tr(),
-                      style: TextStyle(
-                        fontSize: responsive.fontSize(11),
-                        color: isDark ? Colors.white70 : Colors.black54,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCounterArea(bool isDark, Responsive responsive) {
-    return GestureDetector(
-      onTap: _count < widget.zikr.repeatCount ? _incrementCount : null,
-      behavior: HitTestBehavior.opaque,
+      width: double.infinity,
+      color: Colors.transparent,
       child: Stack(
-        alignment: Alignment.topCenter,
         children: [
           ConfettiWidget(
             confettiController: _confettiController,
@@ -426,29 +317,20 @@ class _ZikrCardState extends State<ZikrCard>
               Colors.pink,
             ],
           ),
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.all(responsive.sp(16)),
+          SingleChildScrollView(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  widget.zikr.arabicText,
-                  style: AzkarTheme.arabicFont.copyWith(
-                    fontSize: responsive.fontSize(20),
-                    height: 1.8,
-                    color: isDark ? Colors.white : Colors.black87,
-                  ),
-                  textAlign: TextAlign.right,
-                  textDirection: ui.TextDirection.rtl,
-                ),
-                SizedBox(height: responsive.sp(8)),
-                Text(
-                  '✨ ${'azkar_tap_anywhere'.tr()}',
-                  style: TextStyle(
-                    fontSize: responsive.fontSize(11),
-                    color: isDark ? Colors.white38 : Colors.black26,
-                  ),
-                ),
+                _buildHeader(isDark, responsive),
+                SizedBox(height: responsive.sp(16)),
+                _buildArabicText(isDark, responsive),
+                SizedBox(height: responsive.sp(32)),
+                _buildCleanCounter(isDark, responsive),
+                SizedBox(height: responsive.sp(24)),
+                _buildAudioControls(isDark, responsive),
+                if (_showTranslation && widget.zikr.translatedText.isNotEmpty)
+                  _buildTranslation(isDark, responsive),
+                SizedBox(height: responsive.sp(32)),
               ],
             ),
           ),
@@ -457,148 +339,384 @@ class _ZikrCardState extends State<ZikrCard>
     );
   }
 
-  Widget _buildAudioControls(bool isDark, Responsive responsive) {
-    return Container(
+  Widget _buildHeader(bool isDark, Responsive responsive) {
+    return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: responsive.sp(16),
-        vertical: responsive.sp(12),
+        vertical: responsive.sp(8),
       ),
-      decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.05)
-                : Colors.black.withValues(alpha: 0.05),
-          ),
-        ),
-      ),
-      child: Column(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
+          // Top Left: Bookmark Icon & Share Icon
           Row(
             children: [
-              GestureDetector(
-                onTap: _seekBackward,
-                child: Icon(
-                  Icons.replay_10,
-                  color: isDark ? Colors.white54 : Colors.black45,
-                  size: responsive.iconSize(22),
-                ),
-              ),
-              SizedBox(width: responsive.sp(12)),
-              GestureDetector(
-                onTap: _togglePlay,
-                child: Container(
-                  width: responsive.sp(40),
-                  height: responsive.sp(40),
-                  decoration: const BoxDecoration(
-                    color: AzkarTheme.emerald,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    _isPlaying ? Icons.pause : Icons.play_arrow,
-                    color: Colors.white,
-                    size: responsive.iconSize(24),
-                  ),
-                ),
-              ),
-              SizedBox(width: responsive.sp(12)),
-              GestureDetector(
-                onTap: _seekForward,
-                child: Icon(
-                  Icons.forward_10,
-                  color: isDark ? Colors.white54 : Colors.black45,
-                  size: responsive.iconSize(22),
-                ),
-              ),
-              SizedBox(width: responsive.sp(16)),
-              Expanded(
-                child: Column(
-                  children: [
-                    Container(
-                      height: responsive.sp(4),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.1)
-                            : Colors.grey.shade200,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                      child: FractionallySizedBox(
-                        alignment: Alignment.centerLeft,
-                        widthFactor: _progress,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: AzkarTheme.emerald,
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                      ),
+              if (widget.onBookmarkToggle != null) ...[
+                GestureDetector(
+                  onTap: () => widget.onBookmarkToggle!(!widget.isBookmarked),
+                  child: Container(
+                    padding: EdgeInsets.all(responsive.sp(10)),
+                    decoration: BoxDecoration(
+                      color: widget.isBookmarked
+                          ? AzkarTheme.emerald.withValues(alpha: 0.1)
+                          : (isDark
+                                ? Colors.white.withValues(alpha: 0.05)
+                                : Colors.black.withValues(alpha: 0.05)),
+                      shape: BoxShape.circle,
                     ),
-                    if (_duration.inSeconds > 0)
-                      Padding(
-                        padding: EdgeInsets.only(top: responsive.sp(4)),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              _formatDuration(_position),
-                              style: TextStyle(
-                                fontSize: responsive.fontSize(9),
-                                color: isDark ? Colors.white38 : Colors.black38,
-                              ),
-                            ),
-                            Text(
-                              _formatDuration(_duration),
-                              style: TextStyle(
-                                fontSize: responsive.fontSize(9),
-                                color: isDark ? Colors.white38 : Colors.black38,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              SizedBox(width: responsive.sp(12)),
-              GestureDetector(
-                onTap: () =>
-                    setState(() => _showTranslation = !_showTranslation),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      _showTranslation
-                          ? Icons.keyboard_arrow_up
-                          : Icons.keyboard_arrow_down,
-                      color: AzkarTheme.textSec,
-                      size: responsive.iconSize(24),
+                    child: Icon(
+                      widget.isBookmarked
+                          ? Icons.bookmark_rounded
+                          : Icons.bookmark_border_rounded,
+                      color: widget.isBookmarked
+                          ? AzkarTheme.emerald
+                          : (isDark ? Colors.white70 : Colors.black87),
+                      size: responsive.iconSize(22),
                     ),
-                  ],
+                  ),
                 ),
-              ),
+                SizedBox(width: responsive.sp(8)),
+              ],
+              // GestureDetector(
+              //   onTap: _showShareZikrSheet,
+              //   child: Container(
+              //     padding: EdgeInsets.all(responsive.sp(10)),
+              //     decoration: BoxDecoration(
+              //       color: isDark
+              //           ? Colors.white.withValues(alpha: 0.05)
+              //           : Colors.black.withValues(alpha: 0.05),
+              //       shape: BoxShape.circle,
+              //     ),
+              //     child: Icon(
+              //       Icons.share_rounded,
+              //       color: isDark ? Colors.white70 : Colors.black87,
+              //       size: responsive.iconSize(22),
+              //     ),
+              //   ),
+              // ),
             ],
+          ),
+          // Top Right: Target Indicator
+          Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: responsive.sp(12),
+              vertical: responsive.sp(6),
+            ),
+            decoration: BoxDecoration(
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.05)
+                  : Colors.black.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(responsive.radius(20)),
+            ),
+            child: Text(
+              '${'azkar_target'.tr()} ${localizeNumber(widget.zikr.repeatCount, context)}',
+              style: TextStyle(
+                fontSize: responsive.fontSize(12),
+                fontWeight: FontWeight.w600,
+                color: isDark ? Colors.white70 : Colors.black87,
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 
+  Widget _buildArabicText(bool isDark, Responsive responsive) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: responsive.sp(24)),
+      child: Text(
+        widget.zikr.arabicText,
+        style: AzkarTheme.arabicFont.copyWith(
+          fontSize: responsive.fontSize(24),
+          height: 1.8,
+          color: isDark ? Colors.white : Colors.black87,
+        ),
+        textAlign: TextAlign.center,
+        textDirection: ui.TextDirection.rtl,
+      ),
+    );
+  }
+
+  Widget _buildCleanCounter(bool isDark, Responsive responsive) {
+    return ScaleTransition(
+      scale: _scaleAnimation,
+      child: GestureDetector(
+        onTap: _incrementCount,
+        behavior: HitTestBehavior.opaque,
+        child: Column(
+          children: [
+            Container(
+              width: responsive.sp(160),
+              height: responsive.sp(160),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: _isCompleted
+                    ? AzkarTheme.emerald
+                    : (isDark
+                          ? Colors.white.withValues(alpha: 0.05)
+                          : Colors.black.withValues(alpha: 0.03)),
+                boxShadow: _isCompleted
+                    ? [
+                        BoxShadow(
+                          color: AzkarTheme.emerald.withValues(alpha: 0.4),
+                          blurRadius: 20,
+                          offset: const Offset(0, 8),
+                        ),
+                      ]
+                    : [],
+                border: Border.all(
+                  color: _isCompleted
+                      ? AzkarTheme.emerald
+                      : (isDark
+                            ? Colors.white.withValues(alpha: 0.1)
+                            : Colors.black.withValues(alpha: 0.1)),
+                  width: 2,
+                ),
+              ),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  if (!_isCompleted)
+                    SizedBox(
+                      width: responsive.sp(160),
+                      height: responsive.sp(160),
+                      child: CircularProgressIndicator(
+                        value: _counterProgress,
+                        strokeWidth: 4,
+                        backgroundColor: Colors.transparent,
+                        valueColor: AlwaysStoppedAnimation(
+                          widget.gradient.first,
+                        ),
+                      ),
+                    ),
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        localizeNumber(_count, context),
+                        style: TextStyle(
+                          fontSize: responsive.fontSize(48),
+                          fontWeight: FontWeight.bold,
+                          color: _isCompleted
+                              ? Colors.white
+                              : (isDark ? Colors.white : Colors.black),
+                          height: 1.1,
+                        ),
+                      ),
+                      Text(
+                        '/${localizeNumber(widget.zikr.repeatCount, context)}',
+                        style: TextStyle(
+                          fontSize: responsive.fontSize(16),
+                          fontWeight: FontWeight.w600,
+                          color: _isCompleted
+                              ? Colors.white70
+                              : (isDark ? Colors.white54 : Colors.black54),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: responsive.sp(24)),
+            // Replaced reset button outside the bookmark area, put here instead
+            if (_count > 0 && !_isCompleted)
+              GestureDetector(
+                onTap: _resetCount,
+                child: Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: responsive.sp(16),
+                    vertical: responsive.sp(8),
+                  ),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.05)
+                        : Colors.black.withValues(alpha: 0.05),
+                    borderRadius: BorderRadius.circular(responsive.radius(20)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.refresh_rounded,
+                        size: responsive.iconSize(16),
+                        color: isDark ? Colors.white70 : Colors.black54,
+                      ),
+                      SizedBox(width: responsive.sp(8)),
+                      Text(
+                        'azkar_reset'.tr(),
+                        style: TextStyle(
+                          fontSize: responsive.fontSize(12),
+                          color: isDark ? Colors.white70 : Colors.black54,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAudioControls(bool isDark, Responsive responsive) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: responsive.sp(24)),
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: responsive.sp(16),
+          vertical: responsive.sp(12),
+        ),
+        decoration: BoxDecoration(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.03)
+              : Colors.black.withValues(alpha: 0.03),
+          borderRadius: BorderRadius.circular(responsive.radius(16)),
+        ),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                GestureDetector(
+                  onTap: _seekBackward,
+                  child: Icon(
+                    Icons.replay_10_rounded,
+                    color: isDark ? Colors.white54 : Colors.black45,
+                    size: responsive.iconSize(24),
+                  ),
+                ),
+                SizedBox(width: responsive.sp(14)),
+                GestureDetector(
+                  onTap: _togglePlay,
+                  child: Container(
+                    width: responsive.sp(44),
+                    height: responsive.sp(44),
+                    decoration: const BoxDecoration(
+                      color: AzkarTheme.emerald,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      _isPlaying
+                          ? Icons.pause_rounded
+                          : Icons.play_arrow_rounded,
+                      color: Colors.white,
+                      size: responsive.iconSize(26),
+                    ),
+                  ),
+                ),
+                SizedBox(width: responsive.sp(14)),
+                GestureDetector(
+                  onTap: _seekForward,
+                  child: Icon(
+                    Icons.forward_10_rounded,
+                    color: isDark ? Colors.white54 : Colors.black45,
+                    size: responsive.iconSize(24),
+                  ),
+                ),
+                SizedBox(width: responsive.sp(20)),
+                Expanded(
+                  child: Column(
+                    children: [
+                      Container(
+                        height: responsive.sp(6),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.1)
+                              : Colors.grey.shade300,
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                        child: FractionallySizedBox(
+                          alignment: Alignment.centerLeft,
+                          widthFactor: _progress,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: AzkarTheme.emerald,
+                              borderRadius: BorderRadius.circular(3),
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (_duration.inSeconds > 0)
+                        Padding(
+                          padding: EdgeInsets.only(top: responsive.sp(6)),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                _formatDuration(_position),
+                                style: TextStyle(
+                                  fontSize: responsive.fontSize(10),
+                                  color: isDark
+                                      ? Colors.white54
+                                      : Colors.black54,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              Text(
+                                _formatDuration(_duration),
+                                style: TextStyle(
+                                  fontSize: responsive.fontSize(10),
+                                  color: isDark
+                                      ? Colors.white54
+                                      : Colors.black54,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                SizedBox(width: responsive.sp(14)),
+                GestureDetector(
+                  onTap: () =>
+                      setState(() => _showTranslation = !_showTranslation),
+                  child: Container(
+                    padding: EdgeInsets.all(responsive.sp(6)),
+                    decoration: BoxDecoration(
+                      color: _showTranslation
+                          ? AzkarTheme.emerald.withValues(alpha: 0.1)
+                          : Colors.transparent,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.translate_rounded,
+                      color: _showTranslation
+                          ? AzkarTheme.emerald
+                          : (isDark ? Colors.white54 : Colors.black54),
+                      size: responsive.iconSize(22),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildTranslation(bool isDark, Responsive responsive) {
-    return Container(
+    return Padding(
       padding: EdgeInsets.fromLTRB(
+        responsive.sp(24),
         responsive.sp(16),
+        responsive.sp(24),
         0,
-        responsive.sp(16),
-        responsive.sp(16),
       ),
       child: Text(
         widget.zikr.translatedText,
         textDirection: ui.TextDirection.ltr,
         style: TextStyle(
-          fontSize: responsive.fontSize(14),
-          color: isDark ? Colors.white70 : Colors.black54,
-          height: 1.5,
+          fontSize: responsive.fontSize(15),
+          color: isDark ? Colors.white70 : Colors.black87,
+          height: 1.6,
         ),
+        textAlign: TextAlign.center,
       ),
     );
   }

@@ -55,7 +55,7 @@ class _SplashScreenState extends State<SplashScreen>
     // Main controller: 5 seconds total animation
     _mainController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 5000),
+      duration: const Duration(milliseconds: 2000),
     );
 
     // Continuous glow pulse
@@ -155,7 +155,7 @@ class _SplashScreenState extends State<SplashScreen>
       _glowController.repeat(reverse: true);
 
       _mainController.forward().then((_) {
-        Future.delayed(const Duration(milliseconds: 800), () {
+        Future.delayed(const Duration(milliseconds: 200), () {
           if (mounted) widget.onComplete();
         });
       });

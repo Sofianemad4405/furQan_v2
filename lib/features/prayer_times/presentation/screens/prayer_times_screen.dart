@@ -458,11 +458,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
 
       // Update home widget whenever prayer times are loaded
       try {
-        HomeWidgetService.updateHomeScreenWidget().then((_) {
-          log('✅ Home widget updated after prayer times loaded');
-        }).catchError((e) {
-          log('⚠️ Failed to update home widget: $e');
-        });
+        HomeWidgetService.updateHomeScreenWidget()
+            .then((_) {
+              log('✅ Home widget updated after prayer times loaded');
+            })
+            .catchError((e) {
+              log('⚠️ Failed to update home widget: $e');
+            });
       } catch (e) {
         log('⚠️ Failed to trigger home widget update: $e');
       }
@@ -1165,8 +1167,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
       // Refresh prayer times immediately from fresh coordinates.
       // Address reverse-geocoding is slower, so do it in background.
       await _loadPrayerTimes(position: position);
-      
-      
+
       _startNextPrayerTimer();
       unawaited(() async {
         final resolved = await _loadAddressForPosition(position);

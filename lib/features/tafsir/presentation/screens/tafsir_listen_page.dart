@@ -128,7 +128,7 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
                     ),
                   ),
                   child: const Icon(
-                    Icons.headphones_rounded,
+                    Icons.headphones_outlined,
                     size: 40,
                     color: Color(0xFF059669),
                   ),
@@ -279,7 +279,7 @@ class _TafsirListenPageState extends State<TafsirListenPage> {
               ),
             ),
             child: const Icon(
-              Icons.headphones_rounded,
+              Icons.headphones_outlined,
               size: 60,
               color: Color(0xFF059669),
             ),

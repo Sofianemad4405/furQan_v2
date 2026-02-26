@@ -5,23 +5,23 @@ import 'package:audio_service/audio_service.dart';
 import 'package:just_audio/just_audio.dart';
 
 /// Quran Audio Handler for system media controls
-/// 
+///
 /// This handler integrates with the system notification bar and lock screen
 /// to provide professional media playback controls similar to Spotify/WhatsApp.
 class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   final AudioPlayer _player = AudioPlayer();
-  
+
   // Stream subscriptions
   StreamSubscription<Duration>? _positionSubscription;
   StreamSubscription<Duration?>? _durationSubscription;
   StreamSubscription<PlayerState>? _playerStateSubscription;
   StreamSubscription<int?>? _currentIndexSubscription;
-  
+
   // Current media info
   // String _currentSurahName = ''; // Unused
   // String _currentReciterName = ''; // Unused
   int _currentSurahNumber = 1;
-  
+
   /// Get the underlying audio player for direct control
   AudioPlayer get player => _player;
 
@@ -32,9 +32,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   Future<void> _init() async {
     // Listen to position changes
     _positionSubscription = _player.positionStream.listen((position) {
-      playbackState.add(playbackState.value.copyWith(
-        updatePosition: position,
-      ));
+      playbackState.add(playbackState.value.copyWith(updatePosition: position));
     });
 
     // Listen to duration changes
@@ -58,30 +56,32 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     final playing = _player.playing;
     final processingState = _player.processingState;
 
-    playbackState.add(PlaybackState(
-      controls: [
-        MediaControl.skipToPrevious,
-        playing ? MediaControl.pause : MediaControl.play,
-        MediaControl.stop,
-        MediaControl.skipToNext,
-      ],
-      systemActions: const {
-        MediaAction.seek,
-        MediaAction.seekForward,
-        MediaAction.seekBackward,
-        MediaAction.play,
-        MediaAction.pause,
-        MediaAction.stop,
-        MediaAction.skipToNext,
-        MediaAction.skipToPrevious,
-      },
-      androidCompactActionIndices: const [0, 1, 3],
-      processingState: _mapProcessingState(processingState),
-      playing: playing,
-      updatePosition: _player.position,
-      bufferedPosition: _player.bufferedPosition,
-      speed: _player.speed,
-    ));
+    playbackState.add(
+      PlaybackState(
+        controls: [
+          MediaControl.skipToPrevious,
+          playing ? MediaControl.pause : MediaControl.play,
+          MediaControl.stop,
+          MediaControl.skipToNext,
+        ],
+        systemActions: const {
+          MediaAction.seek,
+          MediaAction.seekForward,
+          MediaAction.seekBackward,
+          MediaAction.play,
+          MediaAction.pause,
+          MediaAction.stop,
+          MediaAction.skipToNext,
+          MediaAction.skipToPrevious,
+        },
+        androidCompactActionIndices: const [0, 1, 3],
+        processingState: _mapProcessingState(processingState),
+        playing: playing,
+        updatePosition: _player.position,
+        bufferedPosition: _player.bufferedPosition,
+        speed: _player.speed,
+      ),
+    );
   }
 
   AudioProcessingState _mapProcessingState(ProcessingState state) {
@@ -184,10 +184,12 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   @override
   Future<void> stop() async {
     await _player.stop();
-    playbackState.add(playbackState.value.copyWith(
-      processingState: AudioProcessingState.idle,
-      playing: false,
-    ));
+    playbackState.add(
+      playbackState.value.copyWith(
+        processingState: AudioProcessingState.idle,
+        playing: false,
+      ),
+    );
   }
 
   @override
@@ -198,13 +200,19 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   @override
   Future<void> skipToNext() async {
     // Emit event for UI to handle surah switching
-    customEvent.add({'action': 'skipToNext', 'surahNumber': _currentSurahNumber});
+    customEvent.add({
+      'action': 'skipToNext',
+      'surahNumber': _currentSurahNumber,
+    });
   }
 
   @override
   Future<void> skipToPrevious() async {
     // Emit event for UI to handle surah switching
-    customEvent.add({'action': 'skipToPrevious', 'surahNumber': _currentSurahNumber});
+    customEvent.add({
+      'action': 'skipToPrevious',
+      'surahNumber': _currentSurahNumber,
+    });
   }
 
   @override
@@ -290,13 +298,14 @@ QuranAudioHandler? _audioHandler;
 /// Initialize the audio service
 Future<QuranAudioHandler> initAudioService() async {
   if (_audioHandler != null) return _audioHandler!;
-  
+
   _audioHandler = await AudioService.init(
     builder: () => QuranAudioHandler(),
     config: AudioServiceConfig(
       androidNotificationChannelId: 'com.furqan.quran.audio',
       androidNotificationChannelName: 'Quran Audio',
-      androidNotificationChannelDescription: 'Audio playback for Quran recitation',
+      androidNotificationChannelDescription:
+          'Audio playback for Quran recitation',
       androidNotificationOngoing: true,
       androidStopForegroundOnPause: false,
       androidNotificationIcon: 'drawable/ic_notification',
@@ -304,7 +313,7 @@ Future<QuranAudioHandler> initAudioService() async {
       rewindInterval: const Duration(seconds: 10),
     ),
   );
-  
+
   return _audioHandler!;
 }
 

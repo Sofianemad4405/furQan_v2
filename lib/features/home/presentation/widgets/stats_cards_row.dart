@@ -7,9 +7,12 @@ import 'package:furqan/core/utils/localization_utils.dart';
 String _getStatDescription(String statType, String value) {
   // Try to extract numeric value (handle both numbers and time strings like "1h 30m")
   int numericValue = 0;
-  
+
   // For time strings, extract total minutes
-  if (value.contains('h') || value.contains('m') || value.contains('س') || value.contains('د')) {
+  if (value.contains('h') ||
+      value.contains('m') ||
+      value.contains('س') ||
+      value.contains('د')) {
     // Parse time format like "1h 30m" or "1س 30د"
     final hourMatch = RegExp(r'(\d+)[hس]').firstMatch(value);
     final minMatch = RegExp(r'(\d+)[mد]').firstMatch(value);
@@ -20,7 +23,7 @@ String _getStatDescription(String statType, String value) {
     // Regular numeric value
     numericValue = int.tryParse(value) ?? 0;
   }
-  
+
   // Return appropriate message based on value
   if (numericValue == 0) {
     return 'home_stat_${statType}_zero'.tr();
@@ -334,50 +337,51 @@ class StatsCardsRow extends StatelessWidget {
               title,
               style: TextStyle(
                 fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white70 : Colors.grey[600],
-              letterSpacing: 1,
-            ),
-          ),
-          const SizedBox(height: 12),
-          _buildAnimatedOrStaticValue(context, value, isDark, fontSize: 52),
-          const SizedBox(height: 20),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.calendar_today_rounded, size: 14, color: color),
-                const SizedBox(width: 8),
-                Text(
-                  'home_today_progress'.tr(),
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: color,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text(
-              description,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                color: isDark ? Colors.white70 : Colors.grey[700],
-                height: 1.5,
+                fontWeight: FontWeight.w600,
+                color: isDark ? Colors.white70 : Colors.grey[600],
+                letterSpacing: 1,
               ),
             ),
-          ),  ],
-      ),
+            const SizedBox(height: 12),
+            _buildAnimatedOrStaticValue(context, value, isDark, fontSize: 52),
+            const SizedBox(height: 20),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.calendar_today_rounded, size: 14, color: color),
+                  const SizedBox(width: 8),
+                  Text(
+                    'home_today_progress'.tr(),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: color,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text(
+                description,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: isDark ? Colors.white70 : Colors.grey[700],
+                  height: 1.5,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -405,7 +409,7 @@ List<Widget> statsCards(
       isDark: isDark,
       label: 'home_stat_ayahs'.tr(),
       value: values[0],
-      icon: Icons.auto_stories_rounded,
+      icon: Icons.auto_stories_outlined,
       color: Colors.amber,
       onTap: () => showDialog(
         context,
@@ -424,7 +428,7 @@ List<Widget> statsCards(
       isDark: isDark,
       label: 'home_stat_surahs'.tr(),
       value: values[1],
-      icon: Icons.menu_book_rounded,
+      icon: Icons.check_circle_outline,
       color: Colors.blue,
       onTap: () => showDialog(
         context,
@@ -443,7 +447,7 @@ List<Widget> statsCards(
       isDark: isDark,
       label: 'home_stat_minutes'.tr(),
       value: values[2],
-      icon: Icons.access_time_filled_rounded,
+      icon: Icons.access_time_rounded,
       color: const Color(0xFF10B981),
       onTap: () => showDialog(
         context,

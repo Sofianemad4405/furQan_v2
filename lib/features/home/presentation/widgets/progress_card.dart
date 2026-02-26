@@ -131,10 +131,7 @@ class _ProgressCardState extends State<ProgressCard> {
           TweenAnimationBuilder<double>(
             duration: const Duration(milliseconds: 500),
             curve: Curves.easeInOut,
-            tween: Tween<double>(
-              begin: 0,
-              end: widget.progress,
-            ),
+            tween: Tween<double>(begin: 0, end: widget.progress),
             builder: (context, value, _) {
               return ClipRRect(
                 borderRadius: BorderRadius.circular(8),

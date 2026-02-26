@@ -26,6 +26,7 @@ class _AdmonitionPageState extends State<AdmonitionPage> {
   static const double _pillStep = 46.0;
 
   bool _initialized = false;
+  bool _ramadanJumpDone = false; // ensure we only auto-jump once
 
   @override
   void initState() {
@@ -39,11 +40,56 @@ class _AdmonitionPageState extends State<AdmonitionPage> {
     super.didChangeDependencies();
     if (!_initialized) {
       _initialized = true;
-      // Scroll day-1 pill to visible on first frame
+      // Scroll the day strip to day 1 on first frame.
+      // The Ramadan auto-jump is handled in the BlocConsumer listener once
+      // AdmonitionLoaded fires and the PageController is attached.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _scrollDayToVisible(1);
       });
     }
+  }
+
+  /// Returns today's Ramadan day (1–30) if we are currently in Ramadan,
+  /// or null if we are outside Ramadan.
+  ///
+  /// Uses the Kuwaiti/standard algorithmic Gregorian→Hijri conversion.
+  /// Accuracy: ±1 day (same as most Islamic calendar apps).
+  int? _todaysRamadanDay() {
+    final now = DateTime.now();
+    // ── Gregorian → Julian Day Number ──────────────────────────────────────
+    final y = now.year;
+    final m = now.month;
+    final d = now.day;
+    final a = ((14 - m) / 12).floor();
+    final ya = y + 4800 - a;
+    final ma = m + 12 * a - 3;
+    final jdn =
+        d +
+        ((153 * ma + 2) / 5).floor() +
+        365 * ya +
+        (ya / 4).floor() -
+        (ya / 100).floor() +
+        (ya / 400).floor() -
+        32045;
+    // ── Julian Day Number → Hijri ───────────────────────────────────────────
+    final l = jdn - 1948440 + 10632;
+    final n = ((l - 1) / 10631).floor();
+    final l1 = l - 10631 * n + 354;
+    final j =
+        (((10985 - l1) / 5316).floor() * ((50 * l1) / 17179).floor()) -
+        (((l1) / 5670).floor() * ((43 * l1) / 15238).floor());
+    final l2 =
+        l1 -
+        (((30 - j) / 15).floor() * ((17179 * j) / 1020).floor()) +
+        (((j) / 16).floor() * ((15238 * j) / 1020).floor()) -
+        29;
+    final hijriMonth = (24 * l2 / 709).floor();
+    final hijriDay = l2 - (709 * hijriMonth / 24).floor();
+    // Ramadan is month 9 in the Hijri calendar
+    if (hijriMonth == 9 && hijriDay >= 1 && hijriDay <= 30) {
+      return hijriDay;
+    }
+    return null;
   }
 
   @override
@@ -116,7 +162,20 @@ class _AdmonitionPageState extends State<AdmonitionPage> {
           ),
           body: BlocConsumer<AdmonitionCubit, AdmonitionState>(
             listener: (context, state) {
-              if (state is AdmonitionLoaded) {
+              if (state is AdmonitionLoaded && !_ramadanJumpDone) {
+                _ramadanJumpDone = true;
+                final ramadanDay = _todaysRamadanDay();
+                if (ramadanDay != null) {
+                  // During Ramadan: jump to today's day now that PageView is rendered
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    context.read<AdmonitionCubit>().goToDay(ramadanDay);
+                    _animatePage(ramadanDay);
+                    _scrollDayToVisible(ramadanDay);
+                  });
+                } else {
+                  _scrollDayToVisible(state.currentDay);
+                }
+              } else if (state is AdmonitionLoaded) {
                 _scrollDayToVisible(state.currentDay);
               }
             },

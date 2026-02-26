@@ -70,23 +70,23 @@ class _RootPageState extends State<RootPage> {
   /// Check for notification tap navigation and handle routing
   Future<void> _handleNotificationPayload() async {
     final notificationService = sl<NotificationService>();
-    
+
     // Delay to ensure widget tree is built
     await Future.delayed(const Duration(milliseconds: 500));
-    
+
     if (!mounted) return;
-    
+
     final payload = notificationService.consumeNavigationPayload();
-    
+
     if (payload != null) {
       log('📬 Processing notification payload: $payload');
-      
+
       if (payload == 'challenges') {
         // Navigate to home tab and scroll to challenges
         setState(() {
           _currentIndex = 0;
         });
-        
+
         // Wait for home screen to build, then show challenges
         await Future.delayed(const Duration(milliseconds: 300));
         if (mounted) {
@@ -111,22 +111,20 @@ class _RootPageState extends State<RootPage> {
         // Payload format: 'khatmah_startPage:endPage' or 'khatmah_daily' or 'khatmah_reminder'
         int? startPage;
         int? endPage;
-        
+
         final parts = payload.replaceFirst('khatmah_', '').split(':');
         if (parts.length == 2) {
           startPage = int.tryParse(parts[0]);
           endPage = int.tryParse(parts[1]);
         }
-        
+
         if (startPage != null && endPage != null) {
           // Navigate directly to KhatmahPageViewer with extracted page range
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => KhatmahPageViewer(
-                startPage: startPage!,
-                endPage: endPage!,
-              ),
+              builder: (context) =>
+                  KhatmahPageViewer(startPage: startPage!, endPage: endPage!),
             ),
           );
         } else {
@@ -138,15 +136,13 @@ class _RootPageState extends State<RootPage> {
       } else if (payload.startsWith('prayer_at_')) {
         // Extract prayer name from payload (e.g., "prayer_at_Fajr")
         final prayerName = payload.replaceFirst('prayer_at_', '');
-        
+
         // Open Adhan screen
         Navigator.push(
           context,
           MaterialPageRoute(
             builder: (context) {
-              return AdhanScreen(
-                prayerName: prayerName,
-              );
+              return AdhanScreen(prayerName: prayerName);
             },
           ),
         );

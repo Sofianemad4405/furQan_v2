@@ -626,9 +626,8 @@ class _SearchScreenState extends State<SearchScreen> {
         responsive.sp(12),
       ),
       itemCount: _searchHistory.length + 1,
-      separatorBuilder: (_, index) => index == 0
-          ? const SizedBox(height: 8)
-          : const SizedBox(height: 8),
+      separatorBuilder: (_, index) =>
+          index == 0 ? const SizedBox(height: 8) : const SizedBox(height: 8),
       itemBuilder: (context, index) {
         if (index == 0) {
           return Row(
@@ -665,7 +664,10 @@ class _SearchScreenState extends State<SearchScreen> {
             _searchController.selection = TextSelection.fromPosition(
               TextPosition(offset: query.length),
             );
-            context.read<SearchCubit>().search(query, exactSearch: _exactSearch);
+            context.read<SearchCubit>().search(
+              query,
+              exactSearch: _exactSearch,
+            );
             setState(() {});
           },
           child: Container(

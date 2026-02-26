@@ -121,7 +121,7 @@ class SpiritualVerseCard extends StatelessWidget {
 
           // ─── Main content ───
           SingleChildScrollView(
-          //  physics: const BouncingScrollPhysics(),
+            //  physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -195,8 +195,7 @@ class SpiritualVerseCard extends StatelessWidget {
                       fontSize: 22,
                       height: 2.0,
                       fontWeight: FontWeight.bold,
-                      color:
-                          isDark ? Colors.white : const Color(0xFF0F172A),
+                      color: isDark ? Colors.white : const Color(0xFF0F172A),
                       letterSpacing: 0.3,
                     ),
                   ),

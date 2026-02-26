@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
+import 'package:iconsax/iconsax.dart';
 
 /// Theme constants for the Azkar & Duaas feature
 class AzkarTheme {
@@ -23,7 +24,7 @@ class AzkarTheme {
   static final List<_CategoryData> _categoryData = [
     _CategoryData(
       keywords: ['morning', 'صباح', 'الصباح'],
-      icon: FlutterIslamicIcons.prayer,
+      icon: Iconsax.sun_14,
       emoji: '🌅',
       gradient: [Colors.orange.shade400, Colors.amber.shade700],
     ),

@@ -9,7 +9,7 @@ class QuranSpiritualBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -49,11 +49,13 @@ class QuranSpiritualBackground extends StatelessWidget {
             child: Opacity(
               opacity: isDark ? 0.03 : 0.04,
               child: CustomPaint(
-                size: Size(MediaQuery.of(context).size.width * 0.6, 
-                           MediaQuery.of(context).size.width * 0.6),
+                size: Size(
+                  MediaQuery.of(context).size.width * 0.6,
+                  MediaQuery.of(context).size.width * 0.6,
+                ),
                 painter: _IslamicStarPainter(
-                  color: isDark 
-                      ? const Color(0xFFD4AF37) 
+                  color: isDark
+                      ? const Color(0xFFD4AF37)
                       : const Color(0xFF1A4D2E),
                 ),
               ),
@@ -117,7 +119,10 @@ class _CornerOrnament extends StatelessWidget {
               child: Container(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: color.withValues(alpha: color.a * 0.7), width: 0.5),
+                  border: Border.all(
+                    color: color.withValues(alpha: color.a * 0.7),
+                    width: 0.5,
+                  ),
                 ),
               ),
             ),
@@ -129,7 +134,10 @@ class _CornerOrnament extends StatelessWidget {
               child: Container(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: color.withValues(alpha: color.a * 0.5), width: 0.5),
+                  border: Border.all(
+                    color: color.withValues(alpha: color.a * 0.5),
+                    width: 0.5,
+                  ),
                 ),
               ),
             ),

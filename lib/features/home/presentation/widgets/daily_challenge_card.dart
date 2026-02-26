@@ -39,7 +39,9 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
             ? (widget.isDark
                   ? const Color(0xFF064E3B).withValues(alpha: 0.3)
                   : const Color(0xFFECFDF5))
-            : (widget.isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white),
+            : (widget.isDark
+                  ? Colors.white.withValues(alpha: 0.05)
+                  : Colors.white),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: widget.isCompleted
@@ -201,7 +203,9 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
                 ElevatedButton(
                   onPressed: widget.onComplete,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.2),
+                    backgroundColor: const Color(
+                      0xFF10B981,
+                    ).withValues(alpha: 0.2),
                     foregroundColor: const Color(0xFF10B981),
                     elevation: 0,
                     shape: RoundedRectangleBorder(

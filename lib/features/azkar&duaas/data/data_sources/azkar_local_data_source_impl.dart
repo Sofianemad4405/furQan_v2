@@ -23,11 +23,64 @@ class AzkarLocalDataSourceImpl implements AzkarLocalDataSource {
     final String key = locale == 'ar' ? 'العربية' : 'English';
     final List<dynamic> categoriesList = jsonMap[key] as List<dynamic>;
 
-    return categoriesList
+    final List<AzkarCategoryModel> loadedCategories = categoriesList
         .map(
           (json) => AzkarCategoryModel.fromJson(json as Map<String, dynamic>),
         )
         .toList();
+
+    // Refactoring Morning & Evening Azkar (ID 27) into Morning (271) and Evening (272)
+    final splitIndex = loadedCategories.indexWhere((c) => c.id == 27);
+    if (splitIndex != -1) {
+      final original = loadedCategories[splitIndex];
+      final originalAzkar = original.azkar ?? [];
+
+      final morningAzkar = <ZikrItemModel>[];
+      final eveningAzkar = <ZikrItemModel>[];
+
+      for (final zekr in originalAzkar) {
+        // Safe to cast since we know AzkarCategoryModel uses ZikrItemModel
+        final z = zekr as ZikrItemModel;
+        final text = z.arabicText;
+
+        final hasMorning = text.contains("أصبح") || text.contains("هذا اليوم");
+        final hasEvening = text.contains("أمسى") || text.contains("هذه الليلة");
+
+        if (hasMorning && !hasEvening) {
+          morningAzkar.add(z);
+        } else if (hasEvening && !hasMorning) {
+          eveningAzkar.add(z);
+        } else {
+          // Contains both or neither
+          morningAzkar.add(z);
+          eveningAzkar.add(z);
+        }
+      }
+
+      final morningCategory = AzkarCategoryModel(
+        id: 271,
+        title: locale == 'ar' ? "أذكار الصباح" : "Morning Azkar",
+        audioUrl: original.audioUrl,
+        textUrl: original.textUrl,
+        azkar: morningAzkar,
+        itemCount: morningAzkar.length,
+      );
+
+      final eveningCategory = AzkarCategoryModel(
+        id: 272,
+        title: locale == 'ar' ? "أذكار المساء" : "Evening Azkar",
+        audioUrl: original.audioUrl,
+        textUrl: original.textUrl,
+        azkar: eveningAzkar,
+        itemCount: eveningAzkar.length,
+      );
+
+      loadedCategories.removeAt(splitIndex);
+      loadedCategories.insert(splitIndex, eveningCategory);
+      loadedCategories.insert(splitIndex, morningCategory);
+    }
+
+    return loadedCategories;
   }
 
   @override

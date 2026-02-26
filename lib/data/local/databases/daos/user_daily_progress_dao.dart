@@ -57,10 +57,9 @@ class UserDailyProgressDao extends DatabaseAccessor<AppDatabase>
         .write(companion);
   }
 
-  Stream<UserDailyProgressEntry?> watchTodayProgress(String userId) { 
+  Stream<UserDailyProgressEntry?> watchTodayProgress(String userId) {
     final today = _normalizedDate(DateTime.now());
     return (select(userDailyProgressTable)
-    
           ..where((t) => t.userId.equals(userId) & t.day.equals(today)))
         .watchSingleOrNull();
   }

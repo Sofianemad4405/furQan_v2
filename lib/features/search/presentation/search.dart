@@ -53,5 +53,4 @@
 
 // }
 
-
 // https://api.quranhub.com/v1/search/allah?exactSearch=true&limit=10&offset=0

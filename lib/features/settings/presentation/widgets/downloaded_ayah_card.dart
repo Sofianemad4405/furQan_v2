@@ -93,7 +93,9 @@ class _DownloadedAyahCardState extends State<DownloadedAyahCard> {
       // The path contains reciterId_surahIndex_vVerseNumber
       // Format: s{reciterId}_{surahIndex}_v{verseNumber}.mp3
       final cacheReciterId = widget.ayah.reciterId ?? 'default';
-      final surahPadded = int.parse(widget.ayah.surahIndex).toString().padLeft(3, '0');
+      final surahPadded = int.parse(
+        widget.ayah.surahIndex,
+      ).toString().padLeft(3, '0');
       return uri.contains(
         's${cacheReciterId}_${surahPadded}_v${widget.ayah.verseNumber}',
       );
@@ -111,7 +113,7 @@ class _DownloadedAyahCardState extends State<DownloadedAyahCard> {
       try {
         // Stop all other audio sources first (fire-and-forget)
         GlobalAudioManager().stopAllExcept('settings_player');
-        
+
         final cacheDataSource = sl<ReadingCacheDataSource>();
         // Construct the cache key with reciterId if available
         final cacheReciterId = widget.ayah.reciterId ?? 'default';

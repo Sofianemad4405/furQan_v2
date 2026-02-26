@@ -8,7 +8,7 @@ import 'package:path_provider/path_provider.dart';
 /// Creates a calm, respectful visual for Quran audio playback
 class MediaArtworkGenerator {
   static const int artworkSize = 512;
-  
+
   /// Generate artwork for a specific surah
   /// Returns a file URI that can be used with MediaItem.artUri
   static Future<Uri?> generateSurahArtwork({
@@ -22,19 +22,19 @@ class MediaArtworkGenerator {
 
       // Draw the spiritual background
       _drawSpiritualBackground(canvas, size);
-      
+
       // Draw decorative Islamic pattern
       _drawIslamicPattern(canvas, size);
-      
+
       // Draw central medallion with surah number
       _drawCentralMedallion(canvas, size, surahNumber);
-      
+
       // Draw headphones icon subtly
       _drawHeadphonesIcon(canvas, size);
-      
+
       // Draw surah number prominently
       _drawSurahNumber(canvas, size, surahNumber);
-      
+
       // Draw app branding
       _drawBranding(canvas, size);
 
@@ -42,14 +42,14 @@ class MediaArtworkGenerator {
       final picture = recorder.endRecording();
       final image = await picture.toImage(artworkSize, artworkSize);
       final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
-      
+
       if (byteData == null) return null;
-      
+
       // Save to temporary file
       final tempDir = await getTemporaryDirectory();
       final file = File('${tempDir.path}/surah_artwork_$surahNumber.png');
       await file.writeAsBytes(byteData.buffer.asUint8List());
-      
+
       return file.uri;
     } catch (e) {
       debugPrint('Error generating artwork: $e');
@@ -73,13 +73,13 @@ class MediaArtworkGenerator {
       final picture = recorder.endRecording();
       final image = await picture.toImage(artworkSize, artworkSize);
       final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
-      
+
       if (byteData == null) return null;
-      
+
       final tempDir = await getTemporaryDirectory();
       final file = File('${tempDir.path}/quran_default_artwork.png');
       await file.writeAsBytes(byteData.buffer.asUint8List());
-      
+
       return file.uri;
     } catch (e) {
       debugPrint('Error generating default artwork: $e');
@@ -130,7 +130,7 @@ class MediaArtworkGenerator {
       ..strokeWidth = 1.0;
 
     final center = Offset(size.width / 2, size.height / 2);
-    
+
     // Draw concentric 8-pointed stars
     for (int ring = 1; ring <= 3; ring++) {
       final radius = size.width * 0.15 * ring;
@@ -143,16 +143,49 @@ class MediaArtworkGenerator {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
 
-    _drawCornerArabesque(canvas, const Offset(0, 0), size.width * 0.25, cornerPaint, false, false);
-    _drawCornerArabesque(canvas, Offset(size.width, 0), size.width * 0.25, cornerPaint, true, false);
-    _drawCornerArabesque(canvas, Offset(0, size.height), size.width * 0.25, cornerPaint, false, true);
-    _drawCornerArabesque(canvas, Offset(size.width, size.height), size.width * 0.25, cornerPaint, true, true);
+    _drawCornerArabesque(
+      canvas,
+      const Offset(0, 0),
+      size.width * 0.25,
+      cornerPaint,
+      false,
+      false,
+    );
+    _drawCornerArabesque(
+      canvas,
+      Offset(size.width, 0),
+      size.width * 0.25,
+      cornerPaint,
+      true,
+      false,
+    );
+    _drawCornerArabesque(
+      canvas,
+      Offset(0, size.height),
+      size.width * 0.25,
+      cornerPaint,
+      false,
+      true,
+    );
+    _drawCornerArabesque(
+      canvas,
+      Offset(size.width, size.height),
+      size.width * 0.25,
+      cornerPaint,
+      true,
+      true,
+    );
   }
 
   /// Draw 8-pointed star pattern
-  static void _draw8PointedStar(Canvas canvas, Offset center, double radius, Paint paint) {
+  static void _draw8PointedStar(
+    Canvas canvas,
+    Offset center,
+    double radius,
+    Paint paint,
+  ) {
     final path = Path();
-    
+
     for (int i = 0; i < 8; i++) {
       final angle = (i * math.pi / 4) - math.pi / 2;
       final outerPoint = Offset(
@@ -173,12 +206,19 @@ class MediaArtworkGenerator {
       path.lineTo(innerPoint.dx, innerPoint.dy);
     }
     path.close();
-    
+
     canvas.drawPath(path, paint);
   }
 
   /// Draw corner arabesque pattern
-  static void _drawCornerArabesque(Canvas canvas, Offset corner, double size, Paint paint, bool flipX, bool flipY) {
+  static void _drawCornerArabesque(
+    Canvas canvas,
+    Offset corner,
+    double size,
+    Paint paint,
+    bool flipX,
+    bool flipY,
+  ) {
     final xDir = flipX ? -1.0 : 1.0;
     final yDir = flipY ? -1.0 : 1.0;
 
@@ -186,18 +226,25 @@ class MediaArtworkGenerator {
     final path = Path();
     path.moveTo(corner.dx, corner.dy + yDir * size);
     path.quadraticBezierTo(
-      corner.dx + xDir * size * 0.3, corner.dy + yDir * size * 0.3,
-      corner.dx + xDir * size, corner.dy,
+      corner.dx + xDir * size * 0.3,
+      corner.dy + yDir * size * 0.3,
+      corner.dx + xDir * size,
+      corner.dy,
     );
 
     canvas.drawPath(path, paint);
 
     // Secondary flourish
     final flourishPath = Path();
-    flourishPath.moveTo(corner.dx + xDir * size * 0.2, corner.dy + yDir * size * 0.5);
+    flourishPath.moveTo(
+      corner.dx + xDir * size * 0.2,
+      corner.dy + yDir * size * 0.5,
+    );
     flourishPath.quadraticBezierTo(
-      corner.dx + xDir * size * 0.4, corner.dy + yDir * size * 0.4,
-      corner.dx + xDir * size * 0.5, corner.dy + yDir * size * 0.2,
+      corner.dx + xDir * size * 0.4,
+      corner.dy + yDir * size * 0.4,
+      corner.dx + xDir * size * 0.5,
+      corner.dy + yDir * size * 0.2,
     );
 
     canvas.drawPath(flourishPath, paint..strokeWidth = 1.0);
@@ -212,7 +259,7 @@ class MediaArtworkGenerator {
     final glowPaint = Paint()
       ..color = const Color(0xFFD4AF37).withOpacity(0.15)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 20);
-    
+
     canvas.drawCircle(center, radius + 10, glowPaint);
 
     // Main circle border
@@ -238,10 +285,10 @@ class MediaArtworkGenerator {
   /// Draw surah number in the center
   static void _drawSurahNumber(Canvas canvas, Size size, int surahNumber) {
     final center = Offset(size.width / 2, size.height / 2);
-    
+
     // Convert to Arabic numerals
     final arabicNumber = _toArabicNumerals(surahNumber);
-    
+
     final textPainter = TextPainter(
       text: TextSpan(
         text: arabicNumber,
@@ -254,7 +301,7 @@ class MediaArtworkGenerator {
       ),
       textDirection: TextDirection.rtl,
     );
-    
+
     textPainter.layout();
     textPainter.paint(
       canvas,
@@ -279,7 +326,11 @@ class MediaArtworkGenerator {
     // Headband arc
     final headbandPath = Path();
     headbandPath.addArc(
-      Rect.fromCenter(center: center, width: iconSize * 2, height: iconSize * 1.5),
+      Rect.fromCenter(
+        center: center,
+        width: iconSize * 2,
+        height: iconSize * 1.5,
+      ),
       math.pi,
       math.pi,
     );
@@ -322,21 +373,18 @@ class MediaArtworkGenerator {
       ),
       textDirection: TextDirection.rtl,
     );
-    
+
     textPainter.layout();
     textPainter.paint(
       canvas,
-      Offset(
-        size.width / 2 - textPainter.width / 2,
-        size.height * 0.12,
-      ),
+      Offset(size.width / 2 - textPainter.width / 2, size.height * 0.12),
     );
   }
 
   /// Draw default center design (when no surah specified)
   static void _drawDefaultCenterDesign(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    
+
     // Draw Quran icon representation
     final bookPaint = Paint()
       ..color = const Color(0xFFD4AF37).withOpacity(0.4)
@@ -348,10 +396,12 @@ class MediaArtworkGenerator {
 
     // Book outline
     final bookPath = Path();
-    bookPath.addRRect(RRect.fromRectAndRadius(
-      Rect.fromCenter(center: center, width: bookWidth, height: bookHeight),
-      const Radius.circular(4),
-    ));
+    bookPath.addRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: center, width: bookWidth, height: bookHeight),
+        const Radius.circular(4),
+      ),
+    );
     canvas.drawPath(bookPath, bookPaint);
 
     // Book spine
@@ -365,8 +415,14 @@ class MediaArtworkGenerator {
     for (int i = 1; i <= 3; i++) {
       final offset = bookWidth * 0.1 * i;
       canvas.drawLine(
-        Offset(center.dx - bookWidth / 4 + offset / 2, center.dy - bookHeight / 3),
-        Offset(center.dx - bookWidth / 4 + offset / 2, center.dy + bookHeight / 3),
+        Offset(
+          center.dx - bookWidth / 4 + offset / 2,
+          center.dy - bookHeight / 3,
+        ),
+        Offset(
+          center.dx - bookWidth / 4 + offset / 2,
+          center.dy + bookHeight / 3,
+        ),
         bookPaint..strokeWidth = 0.5,
       );
     }

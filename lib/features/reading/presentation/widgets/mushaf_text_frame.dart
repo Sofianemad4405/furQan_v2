@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 
 /// A decorative frame widget for Mushaf (Quran) text content.
-/// 
+///
 /// This frame provides a subtle, aesthetic border around Quran text
 /// that respects traditional Mushaf design principles:
 /// - Ornate corner decorations
@@ -26,12 +26,12 @@ class MushafTextFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final responsive = Responsive(context);
-    
+
     // Colors that harmonize with Mushaf aesthetics
-    final frameColor = isDark 
+    final frameColor = isDark
         ? const Color(0xFF2D4A3E) // Muted teal for dark mode
         : const Color(0xFFD4AF37); // Gold for light mode
-    
+
     final innerGlow = isDark
         ? const Color(0xFF059669).withOpacity(0.05)
         : const Color(0xFFFFF8E7);
@@ -49,11 +49,11 @@ class MushafTextFrame extends StatelessWidget {
           left: BorderSide(color: frameColor, width: 2),
           right: BorderSide(color: frameColor, width: 2),
           bottom: BorderSide(color: frameColor, width: 2),
-          top: showTopBorder 
+          top: showTopBorder
               ? BorderSide(color: frameColor, width: 2)
               : BorderSide.none,
         ),
-        borderRadius: showTopBorder 
+        borderRadius: showTopBorder
             ? BorderRadius.circular(responsive.radius(8))
             : BorderRadius.only(
                 bottomLeft: Radius.circular(responsive.radius(8)),
@@ -138,7 +138,7 @@ class _CornerDecoration extends StatelessWidget {
   Widget build(BuildContext context) {
     final responsive = Responsive(context);
     final size = responsive.sp(16);
-    
+
     // Determine rotation based on position
     int quarterTurns;
     switch (position) {
@@ -186,26 +186,28 @@ class _CornerPainter extends CustomPainter {
 
     // Draw a simple ornate corner flourish
     final path = Path();
-    
+
     // Main corner line
     path.moveTo(size.width * 0.3, 0);
     path.quadraticBezierTo(0, 0, 0, size.height * 0.3);
-    
+
     // Small decorative curl
     final curlPath = Path();
     curlPath.moveTo(size.width * 0.5, size.height * 0.1);
     curlPath.quadraticBezierTo(
-      size.width * 0.2, size.height * 0.1,
-      size.width * 0.1, size.height * 0.5,
+      size.width * 0.2,
+      size.height * 0.1,
+      size.width * 0.1,
+      size.height * 0.5,
     );
-    
+
     // Draw decorative dot
     canvas.drawCircle(
       Offset(size.width * 0.15, size.height * 0.15),
       size.width * 0.08,
       fillPaint,
     );
-    
+
     canvas.drawPath(path, paint);
     canvas.drawPath(curlPath, paint);
   }
@@ -223,9 +225,7 @@ class MushafDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final responsive = Responsive(context);
-    final color = isDark 
-        ? const Color(0xFF2D4A3E)
-        : const Color(0xFFD4AF37);
+    final color = isDark ? const Color(0xFF2D4A3E) : const Color(0xFFD4AF37);
 
     return Container(
       margin: EdgeInsets.symmetric(vertical: responsive.sp(8)),
@@ -236,11 +236,7 @@ class MushafDivider extends StatelessWidget {
               height: 1,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [
-                    Colors.transparent,
-                    color.withOpacity(0.5),
-                    color,
-                  ],
+                  colors: [Colors.transparent, color.withOpacity(0.5), color],
                 ),
               ),
             ),
@@ -258,11 +254,7 @@ class MushafDivider extends StatelessWidget {
               height: 1,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [
-                    color,
-                    color.withOpacity(0.5),
-                    Colors.transparent,
-                  ],
+                  colors: [color, color.withOpacity(0.5), Colors.transparent],
                 ),
               ),
             ),

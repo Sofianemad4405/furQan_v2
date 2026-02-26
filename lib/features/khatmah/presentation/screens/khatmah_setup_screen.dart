@@ -51,7 +51,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
         _previewPagesPerDay = value;
         _previewDays = (604 / value).ceil();
       } else {
-        // By Juz (1 Juz = 20 pages)
+        // By Juz
         int juzCount = value;
         if (juzCount > 30) {
           juzCount = 30;
@@ -61,7 +61,7 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
           );
         }
         _previewPagesPerDay = juzCount * 20;
-        _previewDays = (604 / _previewPagesPerDay).ceil();
+        _previewDays = (30 / juzCount).ceil();
       }
     });
   }
@@ -147,19 +147,17 @@ class _KhatmahSetupScreenState extends State<KhatmahSetupScreen> {
         isJuzBased: false,
       );
     } else {
-      // By Juz -> convert to pages per day (1 Juz = 20 pages)
+      // By Juz → convert to pages per day (1 Juz = 20 pages)
       int juzCount = value;
-      if (juzCount > 30) {
-        juzCount = 30;
-      }
+      if (juzCount > 30) juzCount = 30;
       cubit.createPlanFromPagesPerDay(
         juzCount * 20,
         reminderHour: _reminderTime?.hour,
         reminderMinute: _reminderTime?.minute,
         isJuzBased: true,
+        juzPerDay: juzCount,
       );
     }
-    // Navigator.of(context).pop();
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(builder: (context) => const KhatmahLandingScreen()),
     );

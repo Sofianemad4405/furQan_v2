@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:furqan/core/utils/responsive.dart';
 
 /// Responsive typography system for consistent text styling
-/// 
+///
 /// Usage:
 /// ```dart
 /// final textStyles = AppTextStyles(context);
-/// 
+///
 /// Text('Title', style: textStyles.headlineLarge);
 /// Text('Body', style: textStyles.bodyMedium);
 /// ```
@@ -14,12 +14,12 @@ class AppTextStyles {
   final BuildContext context;
   late final Responsive _responsive;
   late final bool _isDark;
-  
+
   // Font families
   static const String primaryFont = 'IBM Plex Sans Arabic';
   static const String arabicFont = 'amiri';
   static const String monoFont = 'monospace';
-  
+
   // Base font sizes (design tokens)
   static const double _displayLarge = 57.0;
   static const double _displayMedium = 45.0;
@@ -37,21 +37,22 @@ class AppTextStyles {
   static const double _bodyMedium = 14.0;
   static const double _bodySmall = 12.0;
   static const double _captionSize = 10.0;
-  
+
   AppTextStyles(this.context) {
     _responsive = Responsive(context);
     _isDark = Theme.of(context).brightness == Brightness.dark;
   }
-  
+
   // Helper to create responsive font size
   double _fontSize(double size) => _responsive.fontSize(size);
-  
+
   // Color getters for convenience
   Color get _primaryTextColor => _isDark ? Colors.white : Colors.black87;
   Color get _secondaryTextColor => _isDark ? Colors.white70 : Colors.black54;
   Color get _tertiaryTextColor => _isDark ? Colors.white54 : Colors.black38;
-  Color get _accentColor => _isDark ? const Color(0xFF6EE7B7) : const Color(0xFF047857);
-  
+  Color get _accentColor =>
+      _isDark ? const Color(0xFF6EE7B7) : const Color(0xFF047857);
+
   // Display styles - for large, prominent text
   TextStyle get displayLarge => TextStyle(
     fontFamily: primaryFont,
@@ -61,7 +62,7 @@ class AppTextStyles {
     height: 1.12,
     letterSpacing: -0.25,
   );
-  
+
   TextStyle get displayMedium => TextStyle(
     fontFamily: primaryFont,
     fontSize: _fontSize(_displayMedium),
@@ -69,7 +70,7 @@ class AppTextStyles {
     color: _primaryTextColor,
     height: 1.16,
   );
-  
+
   TextStyle get displaySmall => TextStyle(
     fontFamily: primaryFont,
     fontSize: _fontSize(_displaySmall),
@@ -77,7 +78,7 @@ class AppTextStyles {
     color: _primaryTextColor,
     height: 1.22,
   );
-  
+
   // Headline styles - for section headers
   TextStyle get headlineLarge => TextStyle(
     fontFamily: primaryFont,
@@ -86,7 +87,7 @@ class AppTextStyles {
     color: _primaryTextColor,
     height: 1.25,
   );
-  
+
   TextStyle get headlineMedium => TextStyle(
     fontFamily: primaryFont,
     fontSize: _fontSize(_headlineMedium),
@@ -94,7 +95,7 @@ class AppTextStyles {
     color: _primaryTextColor,
     height: 1.29,
   );
-  
+
   TextStyle get headlineSmall => TextStyle(
     fontFamily: primaryFont,
     fontSize: _fontSize(_headlineSmall),
@@ -102,7 +103,7 @@ class AppTextStyles {
     color: _primaryTextColor,
     height: 1.33,
   );
-  
+
   // Title styles - for card titles, dialog titles
   TextStyle get titleLarge => TextStyle(
     fontFamily: primaryFont,
@@ -111,7 +112,7 @@ class AppTextStyles {
     color: _primaryTextColor,
     height: 1.27,
   );
-  
+
   TextStyle get titleMedium => TextStyle(
     fontFamily: primaryFont,
     fontSize: _fontSize(_titleMedium),
@@ -120,7 +121,7 @@ class AppTextStyles {
     height: 1.33,
     letterSpacing: 0.15,
   );
-  
+
   TextStyle get titleSmall => TextStyle(
     fontFamily: primaryFont,
     fontSize: _fontSize(_titleSmall),
@@ -129,7 +130,7 @@ class AppTextStyles {
     height: 1.43,
     letterSpacing: 0.1,
   );
-  
+
   // Label styles - for buttons, tabs, chips
   TextStyle get labelLarge => TextStyle(
     fontFamily: primaryFont,
@@ -139,7 +140,7 @@ class AppTextStyles {
     height: 1.43,
     letterSpacing: 0.1,
   );
-  
+
   TextStyle get labelMedium => TextStyle(
     fontFamily: primaryFont,
     fontSize: _fontSize(_labelMedium),
@@ -148,7 +149,7 @@ class AppTextStyles {
     height: 1.33,
     letterSpacing: 0.5,
   );
-  
+
   TextStyle get labelSmall => TextStyle(
     fontFamily: primaryFont,
     fontSize: _fontSize(_labelSmall),
@@ -157,7 +158,7 @@ class AppTextStyles {
     height: 1.45,
     letterSpacing: 0.5,
   );
-  
+
   // Body styles - for paragraphs, content
   TextStyle get bodyLarge => TextStyle(
     fontFamily: primaryFont,
@@ -167,7 +168,7 @@ class AppTextStyles {
     height: 1.5,
     letterSpacing: 0.15,
   );
-  
+
   TextStyle get bodyMedium => TextStyle(
     fontFamily: primaryFont,
     fontSize: _fontSize(_bodyMedium),
@@ -176,7 +177,7 @@ class AppTextStyles {
     height: 1.43,
     letterSpacing: 0.25,
   );
-  
+
   TextStyle get bodySmall => TextStyle(
     fontFamily: primaryFont,
     fontSize: _fontSize(_bodySmall),
@@ -185,7 +186,7 @@ class AppTextStyles {
     height: 1.33,
     letterSpacing: 0.4,
   );
-  
+
   // Caption style
   TextStyle get caption => TextStyle(
     fontFamily: primaryFont,
@@ -195,7 +196,7 @@ class AppTextStyles {
     height: 1.4,
     letterSpacing: 0.4,
   );
-  
+
   // Accent text styles
   TextStyle get accentTitle => TextStyle(
     fontFamily: primaryFont,
@@ -204,7 +205,7 @@ class AppTextStyles {
     color: _accentColor,
     height: 1.33,
   );
-  
+
   TextStyle get accentBody => TextStyle(
     fontFamily: primaryFont,
     fontSize: _fontSize(_bodyMedium),
@@ -212,7 +213,7 @@ class AppTextStyles {
     color: _accentColor,
     height: 1.43,
   );
-  
+
   // Arabic Quran text style
   TextStyle quranText({double sizeFactor = 1.0}) => TextStyle(
     fontFamily: arabicFont,
@@ -222,7 +223,7 @@ class AppTextStyles {
     height: 2.0,
     wordSpacing: 4,
   );
-  
+
   // Monospace style for numbers, times
   TextStyle get mono => TextStyle(
     fontFamily: monoFont,
@@ -231,14 +232,14 @@ class AppTextStyles {
     color: _primaryTextColor,
     letterSpacing: 0.5,
   );
-  
+
   TextStyle get monoLarge => TextStyle(
     fontFamily: monoFont,
     fontSize: _fontSize(_titleLarge),
     fontWeight: FontWeight.bold,
     color: _primaryTextColor,
   );
-  
+
   // Button text
   TextStyle get button => TextStyle(
     fontFamily: primaryFont,
@@ -246,7 +247,7 @@ class AppTextStyles {
     fontWeight: FontWeight.w600,
     letterSpacing: 0.5,
   );
-  
+
   // Method to get a custom sized style
   TextStyle custom({
     double size = 14,
@@ -256,25 +257,27 @@ class AppTextStyles {
     double letterSpacing = 0,
     String? fontFamily,
     FontStyle fontStyle = FontStyle.normal,
-  }) =>
-      TextStyle(
-        fontFamily: fontFamily ?? primaryFont,
-        fontSize: _fontSize(size),
-        fontWeight: weight,
-        color: color ?? _primaryTextColor,
-        height: height,
-        letterSpacing: letterSpacing,
-        fontStyle: fontStyle,
-      );
-  
+  }) => TextStyle(
+    fontFamily: fontFamily ?? primaryFont,
+    fontSize: _fontSize(size),
+    fontWeight: weight,
+    color: color ?? _primaryTextColor,
+    height: height,
+    letterSpacing: letterSpacing,
+    fontStyle: fontStyle,
+  );
+
   // Convenience method to copy with different color
-  TextStyle withColor(TextStyle style, Color color) => style.copyWith(color: color);
-  
+  TextStyle withColor(TextStyle style, Color color) =>
+      style.copyWith(color: color);
+
   // Convenience method to make italic
-  TextStyle italic(TextStyle style) => style.copyWith(fontStyle: FontStyle.italic);
-  
+  TextStyle italic(TextStyle style) =>
+      style.copyWith(fontStyle: FontStyle.italic);
+
   // Convenience method to make bold
-  TextStyle bold(TextStyle style) => style.copyWith(fontWeight: FontWeight.bold);
+  TextStyle bold(TextStyle style) =>
+      style.copyWith(fontWeight: FontWeight.bold);
 }
 
 /// Extension for easy access to text styles from context
@@ -290,7 +293,7 @@ class ResponsiveText extends StatelessWidget {
   final int? maxLines;
   final TextOverflow? overflow;
   final double? baseSize;
-  
+
   const ResponsiveText(
     this.text, {
     super.key,
@@ -300,18 +303,18 @@ class ResponsiveText extends StatelessWidget {
     this.overflow,
     this.baseSize,
   });
-  
+
   @override
   Widget build(BuildContext context) {
     final responsive = Responsive(context);
-    
+
     TextStyle effectiveStyle = style ?? const TextStyle();
     if (baseSize != null) {
       effectiveStyle = effectiveStyle.copyWith(
         fontSize: responsive.fontSize(baseSize!),
       );
     }
-    
+
     return Text(
       text,
       style: effectiveStyle,
@@ -330,7 +333,7 @@ class FittedText extends StatelessWidget {
   final double maxFontSize;
   final int? maxLines;
   final TextAlign? textAlign;
-  
+
   const FittedText(
     this.text, {
     super.key,
@@ -340,17 +343,12 @@ class FittedText extends StatelessWidget {
     this.maxLines,
     this.textAlign,
   });
-  
+
   @override
   Widget build(BuildContext context) {
     return FittedBox(
       fit: BoxFit.scaleDown,
-      child: Text(
-        text,
-        style: style,
-        textAlign: textAlign,
-        maxLines: maxLines,
-      ),
+      child: Text(text, style: style, textAlign: textAlign, maxLines: maxLines),
     );
   }
 }

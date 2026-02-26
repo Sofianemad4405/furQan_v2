@@ -45,10 +45,7 @@ class QcfShareableVerseCard extends StatelessWidget {
         children: [
           // QCF-style Surah Header Frame
           if (groupedVerses.isNotEmpty) ...[
-            _buildQcfSurahHeader(
-              groupedVerses.keys.first,
-              isArabic,
-            ),
+            _buildQcfSurahHeader(groupedVerses.keys.first, isArabic),
             const SizedBox(height: 32),
           ],
 
@@ -79,10 +76,13 @@ class QcfShareableVerseCard extends StatelessWidget {
                       textDirection: ui.TextDirection.rtl,
                     ),
                   ),
-                
+
                 // Verses with QCF font
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   child: RichText(
                     textAlign: TextAlign.justify,
                     textDirection: ui.TextDirection.rtl,
@@ -144,7 +144,7 @@ class QcfShareableVerseCard extends StatelessWidget {
   /// Build QCF-style surah header frame
   Widget _buildQcfSurahHeader(int surahNumber, bool isArabic) {
     String surahNameArabic;
-    
+
     try {
       surahNameArabic = getSurahNameArabic(surahNumber);
     } catch (_) {
@@ -186,7 +186,7 @@ class QcfShareableVerseCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          
+
           // Surah name in Arabic
           Text(
             surahNameArabic,
@@ -200,9 +200,9 @@ class QcfShareableVerseCard extends StatelessWidget {
             textAlign: TextAlign.center,
             textDirection: ui.TextDirection.rtl,
           ),
-          
+
           const SizedBox(height: 8),
-          
+
           // Page number
           Text(
             '${isArabic ? 'صفحة' : 'Page'} $pageNumber',
@@ -213,9 +213,9 @@ class QcfShareableVerseCard extends StatelessWidget {
               fontWeight: FontWeight.w500,
             ),
           ),
-          
+
           const SizedBox(height: 12),
-          
+
           // Decorative bottom border
           Container(
             height: 2,
@@ -281,12 +281,7 @@ class QcfShareableVerseCard extends StatelessWidget {
 
       // Add space between verses
       if (i < verses.length - 1) {
-        spans.add(
-          const TextSpan(
-            text: ' ',
-            style: TextStyle(fontSize: 24),
-          ),
-        );
+        spans.add(const TextSpan(text: ' ', style: TextStyle(fontSize: 24)));
       }
     }
 

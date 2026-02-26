@@ -9,7 +9,7 @@ import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
-import 'package:furqan/features/khatmah/presentation/cubit/khatmah_cubit.dart';
+
 import 'package:confetti/confetti.dart';
 import 'dart:developer' as dev;
 import 'dart:io';
@@ -27,6 +27,7 @@ import 'package:furqan/features/reading/domain/entities/mushaf_text_ayah.dart';
 import 'package:furqan/features/reading/data/data_source/local/recitation_local_data_source.dart';
 import 'package:furqan/features/reading/data/data_source/local/liked_ayahs_data_source.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
+import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:just_audio/just_audio.dart';
 
@@ -38,10 +39,15 @@ class KhatmahPageViewer extends StatefulWidget {
   final int startPage;
   final int endPage;
 
+  /// Called when the user confirms they completed the wird.
+  /// The parent should call KhatmahCubit.completeToday() or completeCurrentJuz().
+  final VoidCallback? onCompleted;
+
   const KhatmahPageViewer({
     super.key,
     required this.startPage,
     required this.endPage,
+    this.onCompleted,
   });
 
   @override
@@ -71,23 +77,49 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
   AudioPlayer? _ayahAudioPlayer;
   StreamSubscription? _playerStateSubscription;
   int? _audioHighlightSurah;
-  int? _audioHighlightAyah;
 
   /// Total pages in the daily wird
   int get _totalPages => widget.endPage - widget.startPage + 1;
 
+  /// Whether the user is currently on the very last page of the wird
+  bool get _isOnLastPage => _currentPage >= widget.endPage;
+
   @override
   void initState() {
     super.initState();
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-    _currentPage = widget.startPage;
-    _pageController = PageController(initialPage: 0);
+    // SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+
+    // Restore last-saved page for this wird range, falling back to startPage
+    final resumeService = sl<ResumeJourneyService>();
+    final savedPage = resumeService.khatmahCurrentPage;
+    final savedStart = resumeService.khatmahStartPage;
+    final savedEnd = resumeService.khatmahEndPage;
+
+    // Only restore if the saved range exactly matches the current wird range
+    final canRestore =
+        savedPage != null &&
+        savedStart == widget.startPage &&
+        savedEnd == widget.endPage &&
+        savedPage >= widget.startPage &&
+        savedPage <= widget.endPage;
+
+    _currentPage = canRestore ? savedPage : widget.startPage;
+    // Pre-populate visited pages based on restore: treat every page from
+    // startPage up to the restored page as already visited. This keeps the
+    // progress bar consistent with what the user actually read.
+    if (canRestore) {
+      for (int p = widget.startPage; p <= _currentPage; p++) {
+        _visitedPages.add(p);
+      }
+    }
+    final initialOffset = _currentPage - widget.startPage;
+    _pageController = PageController(initialPage: initialOffset);
     _confettiController = ConfettiController(
       duration: const Duration(seconds: 3),
     );
     // Track the first page on open
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _trackPageProgress(widget.startPage);
+      _trackPageProgress(_currentPage);
     });
 
     // Initialize audio player
@@ -101,22 +133,31 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
         context.read<UserProgressCubit>().recordReadingTime(minutes: 10 / 60.0);
       }
     });
+
+    // Persist journey immediately so the mode is set from the first open
+    // (async fire-and-forget – no need to await)
+    sl<ResumeJourneyService>().saveKhatmahProgress(
+      currentPage: _currentPage,
+      startPage: widget.startPage,
+      endPage: widget.endPage,
+    );
   }
 
   @override
   void dispose() {
+    // Persist page so user resumes from same spot on reopen
+    sl<ResumeJourneyService>().saveKhatmahProgress(
+      currentPage: _currentPage,
+      startPage: widget.startPage,
+      endPage: widget.endPage,
+    );
     _readingTimer?.cancel();
     _playerStateSubscription?.cancel();
     _ayahAudioPlayer?.stop();
     _ayahAudioPlayer?.dispose();
     _confettiController.dispose();
     _pageController.dispose();
-    SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
-    ]);
+    // SystemChrome.setPreferredOrientations([...]);
     super.dispose();
   }
 
@@ -199,69 +240,59 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
     }
   }
 
-  /// Called when all wird pages have been visited
+  /// Called when all wird pages have been visited — fires confetti and
+  /// reveals the manual "أكملت الورد" confirmation button.
   void _onWirdCompleted() {
     if (_hasCompletedWird) return;
     _hasCompletedWird = true;
     _confettiController.play();
     HapticFeedback.heavyImpact();
 
-    // Auto-complete today's wird in KhatmahCubit
-    if (mounted) {
-      try {
-        context.read<KhatmahCubit>().completeToday();
-        dev.log('✅ Daily wird auto-completed!');
-      } catch (e) {
-        dev.log('⚠️ KhatmahCubit not available for auto-complete: $e');
-      }
+    // Note: We do NOT auto-advance the plan here.
+    // The user must tap the "أكملت الورد" button, which calls
+    // widget.onCompleted to advance the plan.
 
-      // Show floating snackbar
-      final isArabic = context.locale.languageCode == 'ar';
-      SnackBarHelper.showSnackBarOnce(
-        context,
-        isArabic
-            ? 'أحسنت! أكملت ورد اليوم 🎉'
-            : 'Well done! Today\'s wird completed 🎉',
-        content: Row(
-          children: [
-            const Icon(
-              Icons.check_circle_rounded,
-              color: Colors.white,
-              size: 24,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                isArabic
-                    ? 'أحسنت! أكملت ورد اليوم 🎉'
-                    : 'Well done! Today\'s wird completed 🎉',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: 'IBM Plex Sans Arabic',
-                ),
-              ),
-            ),
-          ],
-        ),
-        backgroundColor: EmeraldColors.emerald600,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        margin: const EdgeInsets.all(16),
-        duration: const Duration(seconds: 3),
-        dismissDirection: DismissDirection.horizontal,
-      );
+    // if (mounted) {
+    //   final isArabic = context.locale.languageCode == 'ar';
+    //   // SnackBarHelper.showSnackBarOnce(
+    //   //   context,
+    //   //   isArabic
+    //   //       ? 'أحسنت! أكملت ورد اليوم 🎉'
+    //   //       : 'Well done! Today\'s wird completed 🎉',
+    //   //   content: Row(
+    //   //     children: [
+    //   //       const Icon(
+    //   //         Icons.check_circle_rounded,
+    //   //         color: Colors.white,
+    //   //         size: 24,
+    //   //       ),
+    //   //       const SizedBox(width: 10),
+    //   //       Expanded(
+    //   //         child: Text(
+    //   //           isArabic
+    //   //               ? 'أحسنت! أكملت ورد اليوم 🎉'
+    //   //               : 'Well done! Today\'s wird completed 🎉',
+    //   //           style: const TextStyle(
+    //   //             color: Colors.white,
+    //   //             fontSize: 14,
+    //   //             fontWeight: FontWeight.bold,
+    //   //             fontFamily: 'IBM Plex Sans Arabic',
+    //   //           ),
+    //   //         ),
+    //   //       ),
+    //   //     ],
+    //   //   ),
+    //   //   backgroundColor: EmeraldColors.emerald600,
+    //   //   behavior: SnackBarBehavior.floating,
+    //   //   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    //   //   margin: const EdgeInsets.all(16),
+    //   //   duration: const Duration(seconds: 3),
+    //   //   dismissDirection: DismissDirection.horizontal,
+    //   // );
 
-      // Auto-pop back to the reading screen after a short delay so the
-      // user sees the updated (next) wird immediately without having to
-      // manually navigate back, which previously caused the stale-wird bug.
-      Future.delayed(const Duration(milliseconds: 2200), () {
-        if (mounted) {
-          Navigator.of(context, rootNavigator: true).maybePop();
-        }
-      });
-    }
+    //   // Rebuild so the confirmation button appears in the footer
+    //   setState(() {});
+    // }
   }
 
   void _shareCurrentPage() async {
@@ -301,13 +332,17 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF1A1A2E) : const Color(0xFFFEF8E2);
+    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+
     return Scaffold(
-      backgroundColor: const Color(0xFFFEF8E2),
+      backgroundColor: bgColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFEF8E2),
+        backgroundColor: bgColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFF0F172A)),
+          icon: Icon(Icons.arrow_back_rounded, color: textColor),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Column(
@@ -317,8 +352,8 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
               'khatmah_page_label'.tr(
                 namedArgs: {'current': localizeNumber(_currentPage, context)},
               ),
-              style: const TextStyle(
-                color: Color(0xFF0F172A),
+              style: TextStyle(
+                color: textColor,
                 fontWeight: FontWeight.w600,
                 fontSize: 16,
                 fontFamily: "IBM Plex Sans Arabic",
@@ -327,7 +362,7 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
             Text(
               '${localizeNumber(_totalPages, context)} ${'khatmah_pages_selected'.tr()}',
               style: TextStyle(
-                color: const Color(0xFF0F172A).withValues(alpha: 0.6),
+                color: textColor.withValues(alpha: 0.6),
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
                 fontFamily: "IBM Plex Sans Arabic",
@@ -365,6 +400,10 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
   }
 
   Widget _buildPageView() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF1A1A2E) : const Color(0xFFFEF8E2);
+    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+
     return Stack(
       children: [
         Column(
@@ -374,7 +413,7 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
               child: Screenshot(
                 controller: _screenshotController,
                 child: Container(
-                  color: const Color(0xFFFEF8E2),
+                  color: bgColor,
                   child: Directionality(
                     textDirection: TextDirection.rtl,
                     child: PageView.builder(
@@ -387,6 +426,12 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
                           _currentPage = pageNumber;
                         });
                         _trackPageProgress(pageNumber);
+                        // Persist so user resumes here if they leave mid-session
+                        sl<ResumeJourneyService>().saveKhatmahProgress(
+                          currentPage: pageNumber,
+                          startPage: widget.startPage,
+                          endPage: widget.endPage,
+                        );
                       },
                       itemBuilder: (context, index) {
                         final pageNumber = widget.startPage + index;
@@ -408,10 +453,8 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
                                   onTap: (surah, ayah) =>
                                       _onVerseTap(surah, ayah),
                                   theme: QcfThemeData(
-                                    pageBackgroundColor: const Color(
-                                      0xFFFEF8E2,
-                                    ),
-                                    verseTextColor: const Color(0xFF0F172A),
+                                    pageBackgroundColor: bgColor,
+                                    verseTextColor: textColor,
                                     verseBackgroundColor:
                                         (_highlightSurah != null &&
                                             _highlightAyah != null)
@@ -463,70 +506,136 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
   }
 
   Widget _buildWirdProgressFooter() {
-    final completedPages = _visitedPages.length;
-    final progress = completedPages / _totalPages;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF1A1A2E) : const Color(0xFFFEF8E2);
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFEF8E2),
-        border: Border(
-          top: BorderSide(
-            color: EmeraldColors.emerald200.withValues(alpha: 0.4),
-            width: 1,
-          ),
-        ),
-      ),
-      child: Row(
-        children: [
-          // Compact progress info
-          Expanded(
-            child: Row(
-              children: [
-                Text(
-                  '${localizeNumber(completedPages, context)}/${localizeNumber(_totalPages, context)}',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: EmeraldColors.emerald700,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: LinearProgressIndicator(
-                      value: progress.clamp(0.0, 1.0),
-                      minHeight: 6,
-                      backgroundColor: Colors.grey.withValues(alpha: 0.2),
-                      valueColor: const AlwaysStoppedAnimation(
-                        EmeraldColors.emerald600,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          // Percentage badge
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            decoration: BoxDecoration(
-              color: EmeraldColors.emerald600,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              '${localizeNumber((progress * 100).toInt(), context)}%',
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
+    final completedPages = _visitedPages.length;
+    // Guard against division by zero (totalPages could theoretically be 0)
+    final progress = _totalPages > 0
+        ? (completedPages / _totalPages).clamp(0.0, 1.0)
+        : 0.0;
+    final percentInt = (progress * 100).round().clamp(0, 100);
+    final isArabic = context.locale.languageCode == 'ar';
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Progress bar row
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          decoration: BoxDecoration(
+            color: bgColor,
+            border: Border(
+              top: BorderSide(
+                color: EmeraldColors.emerald200.withValues(alpha: 0.4),
+                width: 1,
               ),
             ),
           ),
-        ],
-      ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Row(
+                  children: [
+                    Text(
+                      '${localizeNumber(completedPages, context)}/${localizeNumber(_totalPages, context)}',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: EmeraldColors.emerald700,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: LinearProgressIndicator(
+                          value: progress.clamp(0.0, 1.0),
+                          minHeight: 6,
+                          backgroundColor: Colors.grey.withValues(alpha: 0.2),
+                          valueColor: const AlwaysStoppedAnimation(
+                            EmeraldColors.emerald600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: EmeraldColors.emerald600,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  '${localizeNumber(percentInt, context)}%',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        // "أكملت الورد" button — shown when:
+        //   a) all pages have been visited (_hasCompletedWird), OR
+        //   b) user has scrolled to the last page (_isOnLastPage)
+        if (_hasCompletedWird || _isOnLastPage)
+          Container(
+            color: bgColor,
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+            child: SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  _confettiController.play();
+                  HapticFeedback.heavyImpact();
+                  // Notify parent to advance the plan
+                  widget.onCompleted?.call();
+                  // Clear saved khatmah progress so reopening shows new wird
+                  sl<ResumeJourneyService>().saveKhatmahProgress(
+                    currentPage: widget.startPage,
+                    startPage: 0, // sentinel — range won't match next wird
+                    endPage: 0,
+                  );
+                  Future.delayed(const Duration(milliseconds: 400), () {
+                    if (mounted) {
+                      Navigator.of(context, rootNavigator: true).maybePop();
+                    }
+                  });
+                },
+                icon: const Icon(Icons.check_circle_rounded, size: 20),
+                label: Text(
+                  isArabic ? 'أكملت الورد ✓' : 'Wird Completed ✓',
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: 'IBM Plex Sans Arabic',
+                    letterSpacing: 0.3,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: EmeraldColors.emerald600,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  elevation: 2,
+                  shadowColor: EmeraldColors.emerald600.withValues(alpha: 0.4),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 
@@ -1277,7 +1386,6 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
         _highlightSurah = surahNumber;
         _highlightAyah = verseNumber;
         _audioHighlightSurah = surahNumber;
-        _audioHighlightAyah = verseNumber;
       });
 
       await _ayahAudioPlayer?.setUrl(audioInfo.audioUrl);
@@ -1295,7 +1403,6 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
               _highlightSurah = null;
               _highlightAyah = null;
               _audioHighlightSurah = null;
-              _audioHighlightAyah = null;
             });
           }
         }
@@ -1306,7 +1413,6 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
         _highlightSurah = null;
         _highlightAyah = null;
         _audioHighlightSurah = null;
-        _audioHighlightAyah = null;
       });
       if (mounted) {
         SnackBarHelper.showSnackBarOnce(

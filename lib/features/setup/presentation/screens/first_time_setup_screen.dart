@@ -160,7 +160,9 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen>
                           fontSize: 28,
                           fontWeight: FontWeight.bold,
                           fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                          color: isDark ? Colors.white : const Color(0xFF0F172A),
+                          color: isDark
+                              ? Colors.white
+                              : const Color(0xFF0F172A),
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -204,7 +206,7 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen>
                             // Progress percentage
                             Text(
                               '${(_progress * 100).toInt()}%',
-                              style:const TextStyle(
+                              style: const TextStyle(
                                 fontSize: 24,
                                 fontWeight: FontWeight.bold,
                                 color: Color(0xFF10B981),
@@ -217,8 +219,12 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen>
                               _currentTask,
                               style: TextStyle(
                                 fontSize: 14,
-                                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                                color: isDark ? Colors.white60 : Colors.grey.shade600,
+                                fontFamily: isArabic
+                                    ? 'IBM Plex Sans Arabic'
+                                    : null,
+                                color: isDark
+                                    ? Colors.white60
+                                    : Colors.grey.shade600,
                               ),
                               textAlign: TextAlign.center,
                             ),
@@ -256,8 +262,12 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen>
                                     style: TextStyle(
                                       fontSize: 18,
                                       fontWeight: FontWeight.bold,
-                                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                                      color: isDark ? Colors.white : Colors.red.shade700,
+                                      fontFamily: isArabic
+                                          ? 'IBM Plex Sans Arabic'
+                                          : null,
+                                      color: isDark
+                                          ? Colors.white
+                                          : Colors.red.shade700,
                                     ),
                                   ),
                                   const SizedBox(height: 8),
@@ -267,8 +277,12 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen>
                                         : 'Please check your internet connection and try again',
                                     style: TextStyle(
                                       fontSize: 14,
-                                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                                      color: isDark ? Colors.white70 : Colors.grey.shade700,
+                                      fontFamily: isArabic
+                                          ? 'IBM Plex Sans Arabic'
+                                          : null,
+                                      color: isDark
+                                          ? Colors.white70
+                                          : Colors.grey.shade700,
                                     ),
                                     textAlign: TextAlign.center,
                                   ),
@@ -282,7 +296,9 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen>
                               label: Text(
                                 isArabic ? 'إعادة المحاولة' : 'Retry',
                                 style: TextStyle(
-                                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                                  fontFamily: isArabic
+                                      ? 'IBM Plex Sans Arabic'
+                                      : null,
                                 ),
                               ),
                               style: ElevatedButton.styleFrom(
@@ -317,15 +333,21 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen>
                               Icon(
                                 Icons.info_outline_rounded,
                                 size: 18,
-                                color: isDark ? Colors.white60 : Colors.grey.shade600,
+                                color: isDark
+                                    ? Colors.white60
+                                    : Colors.grey.shade600,
                               ),
                               const SizedBox(width: 8),
                               Text(
                                 'setup_one_time'.tr(),
                                 style: TextStyle(
                                   fontSize: 13,
-                                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                                  color: isDark ? Colors.white60 : Colors.grey.shade600,
+                                  fontFamily: isArabic
+                                      ? 'IBM Plex Sans Arabic'
+                                      : null,
+                                  color: isDark
+                                      ? Colors.white60
+                                      : Colors.grey.shade600,
                                 ),
                               ),
                             ],

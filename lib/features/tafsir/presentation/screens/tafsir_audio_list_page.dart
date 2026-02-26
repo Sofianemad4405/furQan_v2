@@ -104,7 +104,6 @@ class TafsirAudioListPage extends StatelessWidget {
           ),
           (route) => route.isFirst,
         );
-
       },
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),

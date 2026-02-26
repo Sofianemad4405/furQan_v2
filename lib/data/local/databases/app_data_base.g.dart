@@ -12,263 +12,385 @@ class $UserProgressTableTable extends UserProgressTable
   static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
   @override
   late final GeneratedColumn<String> userId = GeneratedColumn<String>(
-      'user_id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _totalHassanatMeta =
-      const VerificationMeta('totalHassanat');
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _totalHassanatMeta = const VerificationMeta(
+    'totalHassanat',
+  );
   @override
   late final GeneratedColumn<int> totalHassanat = GeneratedColumn<int>(
-      'total_hassanat', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0));
-  static const VerificationMeta _ayahsReadMeta =
-      const VerificationMeta('ayahsRead');
+    'total_hassanat',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _ayahsReadMeta = const VerificationMeta(
+    'ayahsRead',
+  );
   @override
   late final GeneratedColumnWithTypeConverter<Map<String, List<int>>, String>
-      ayahsRead = GeneratedColumn<String>('ayahs_read', aliasedName, false,
-              type: DriftSqlType.string, requiredDuringInsert: true)
-          .withConverter<Map<String, List<int>>>(
-              $UserProgressTableTable.$converterayahsRead);
-  static const VerificationMeta _surahsReadIdsMeta =
-      const VerificationMeta('surahsReadIds');
+  ayahsRead =
+      GeneratedColumn<String>(
+        'ayahs_read',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Map<String, List<int>>>(
+        $UserProgressTableTable.$converterayahsRead,
+      );
+  static const VerificationMeta _surahsReadIdsMeta = const VerificationMeta(
+    'surahsReadIds',
+  );
   @override
   late final GeneratedColumnWithTypeConverter<List<int>, String> surahsReadIds =
-      GeneratedColumn<String>('surahs_read_ids', aliasedName, false,
-              type: DriftSqlType.string, requiredDuringInsert: true)
-          .withConverter<List<int>>(
-              $UserProgressTableTable.$convertersurahsReadIds);
-  static const VerificationMeta _surahsListenedIdsMeta =
-      const VerificationMeta('surahsListenedIds');
+      GeneratedColumn<String>(
+        'surahs_read_ids',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<List<int>>(
+        $UserProgressTableTable.$convertersurahsReadIds,
+      );
+  static const VerificationMeta _surahsListenedIdsMeta = const VerificationMeta(
+    'surahsListenedIds',
+  );
   @override
   late final GeneratedColumnWithTypeConverter<List<int>, String>
-      surahsListenedIds = GeneratedColumn<String>(
-              'surahs_listened_ids', aliasedName, false,
-              type: DriftSqlType.string, requiredDuringInsert: true)
-          .withConverter<List<int>>(
-              $UserProgressTableTable.$convertersurahsListenedIds);
-  static const VerificationMeta _surahsListenedMeta =
-      const VerificationMeta('surahsListened');
+  surahsListenedIds =
+      GeneratedColumn<String>(
+        'surahs_listened_ids',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<List<int>>(
+        $UserProgressTableTable.$convertersurahsListenedIds,
+      );
+  static const VerificationMeta _surahsListenedMeta = const VerificationMeta(
+    'surahsListened',
+  );
   @override
   late final GeneratedColumnWithTypeConverter<Map<String, List<int>>, String>
-      surahsListened = GeneratedColumn<String>(
-              'surahs_listened', aliasedName, false,
-              type: DriftSqlType.string,
-              requiredDuringInsert: false,
-              defaultValue: const Constant('{}'))
-          .withConverter<Map<String, List<int>>>(
-              $UserProgressTableTable.$convertersurahsListened);
-  static const VerificationMeta _duasAndAzkarMeta =
-      const VerificationMeta('duasAndAzkar');
+  surahsListened =
+      GeneratedColumn<String>(
+        'surahs_listened',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('{}'),
+      ).withConverter<Map<String, List<int>>>(
+        $UserProgressTableTable.$convertersurahsListened,
+      );
+  static const VerificationMeta _duasAndAzkarMeta = const VerificationMeta(
+    'duasAndAzkar',
+  );
   @override
   late final GeneratedColumn<int> duasAndAzkar = GeneratedColumn<int>(
-      'duas_and_azkar', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0));
-  static const VerificationMeta _ahadithReadMeta =
-      const VerificationMeta('ahadithRead');
+    'duas_and_azkar',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _ahadithReadMeta = const VerificationMeta(
+    'ahadithRead',
+  );
   @override
   late final GeneratedColumn<int> ahadithRead = GeneratedColumn<int>(
-      'ahadith_read', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0));
-  static const VerificationMeta _readHadithsMapMeta =
-      const VerificationMeta('readHadithsMap');
+    'ahadith_read',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _readHadithsMapMeta = const VerificationMeta(
+    'readHadithsMap',
+  );
   @override
   late final GeneratedColumnWithTypeConverter<Map<String, dynamic>, String>
-      readHadithsMap = GeneratedColumn<String>(
-              'read_hadiths_map', aliasedName, false,
-              type: DriftSqlType.string,
-              requiredDuringInsert: false,
-              defaultValue: const Constant('{}'))
-          .withConverter<Map<String, dynamic>>(
-              $UserProgressTableTable.$converterreadHadithsMap);
-  static const VerificationMeta _readingTimeMeta =
-      const VerificationMeta('readingTime');
+  readHadithsMap =
+      GeneratedColumn<String>(
+        'read_hadiths_map',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('{}'),
+      ).withConverter<Map<String, dynamic>>(
+        $UserProgressTableTable.$converterreadHadithsMap,
+      );
+  static const VerificationMeta _readingTimeMeta = const VerificationMeta(
+    'readingTime',
+  );
   @override
   late final GeneratedColumn<double> readingTime = GeneratedColumn<double>(
-      'reading_time', aliasedName, false,
-      type: DriftSqlType.double,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0.0));
-  static const VerificationMeta _listeningMinutesMeta =
-      const VerificationMeta('listeningMinutes');
+    'reading_time',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0.0),
+  );
+  static const VerificationMeta _listeningMinutesMeta = const VerificationMeta(
+    'listeningMinutes',
+  );
   @override
   late final GeneratedColumn<double> listeningMinutes = GeneratedColumn<double>(
-      'listening_minutes', aliasedName, false,
-      type: DriftSqlType.double,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0.0));
-  static const VerificationMeta _currentStreakMeta =
-      const VerificationMeta('currentStreak');
+    'listening_minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0.0),
+  );
+  static const VerificationMeta _currentStreakMeta = const VerificationMeta(
+    'currentStreak',
+  );
   @override
   late final GeneratedColumn<int> currentStreak = GeneratedColumn<int>(
-      'current_streak', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0));
-  static const VerificationMeta _bestStreakMeta =
-      const VerificationMeta('bestStreak');
+    'current_streak',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _bestStreakMeta = const VerificationMeta(
+    'bestStreak',
+  );
   @override
   late final GeneratedColumn<int> bestStreak = GeneratedColumn<int>(
-      'best_streak', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0));
-  static const VerificationMeta _likedAyahsMeta =
-      const VerificationMeta('likedAyahs');
+    'best_streak',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _likedAyahsMeta = const VerificationMeta(
+    'likedAyahs',
+  );
   @override
   late final GeneratedColumnWithTypeConverter<Map<String, dynamic>, String>
-      likedAyahs = GeneratedColumn<String>('liked_ayahs', aliasedName, false,
-              type: DriftSqlType.string, requiredDuringInsert: true)
-          .withConverter<Map<String, dynamic>>(
-              $UserProgressTableTable.$converterlikedAyahs);
-  static const VerificationMeta _totalSurahsReadMeta =
-      const VerificationMeta('totalSurahsRead');
+  likedAyahs =
+      GeneratedColumn<String>(
+        'liked_ayahs',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Map<String, dynamic>>(
+        $UserProgressTableTable.$converterlikedAyahs,
+      );
+  static const VerificationMeta _totalSurahsReadMeta = const VerificationMeta(
+    'totalSurahsRead',
+  );
   @override
   late final GeneratedColumn<int> totalSurahsRead = GeneratedColumn<int>(
-      'total_surahs_read', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0));
-  static const VerificationMeta _uniqueSurahsReadMeta =
-      const VerificationMeta('uniqueSurahsRead');
+    'total_surahs_read',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _uniqueSurahsReadMeta = const VerificationMeta(
+    'uniqueSurahsRead',
+  );
   @override
   late final GeneratedColumn<int> uniqueSurahsRead = GeneratedColumn<int>(
-      'unique_surahs_read', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0));
-  static const VerificationMeta _totalAyahsReadMeta =
-      const VerificationMeta('totalAyahsRead');
+    'unique_surahs_read',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _totalAyahsReadMeta = const VerificationMeta(
+    'totalAyahsRead',
+  );
   @override
   late final GeneratedColumn<int> totalAyahsRead = GeneratedColumn<int>(
-      'total_ayahs_read', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0));
+    'total_ayahs_read',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _totalReadingMinutesMeta =
       const VerificationMeta('totalReadingMinutes');
   @override
   late final GeneratedColumn<int> totalReadingMinutes = GeneratedColumn<int>(
-      'total_reading_minutes', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0));
-  static const VerificationMeta _totalDhikrMeta =
-      const VerificationMeta('totalDhikr');
+    'total_reading_minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _totalDhikrMeta = const VerificationMeta(
+    'totalDhikr',
+  );
   @override
   late final GeneratedColumn<int> totalDhikr = GeneratedColumn<int>(
-      'total_dhikr', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0));
-  static const VerificationMeta _totalDuasMeta =
-      const VerificationMeta('totalDuas');
+    'total_dhikr',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _totalDuasMeta = const VerificationMeta(
+    'totalDuas',
+  );
   @override
   late final GeneratedColumn<int> totalDuas = GeneratedColumn<int>(
-      'total_duas', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0));
+    'total_duas',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _challengesCompletedMeta =
       const VerificationMeta('challengesCompleted');
   @override
   late final GeneratedColumn<int> challengesCompleted = GeneratedColumn<int>(
-      'challenges_completed', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0));
-  static const VerificationMeta _longestStreakMeta =
-      const VerificationMeta('longestStreak');
+    'challenges_completed',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _longestStreakMeta = const VerificationMeta(
+    'longestStreak',
+  );
   @override
   late final GeneratedColumn<int> longestStreak = GeneratedColumn<int>(
-      'longest_streak', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0));
-  static const VerificationMeta _lastActivityDateMeta =
-      const VerificationMeta('lastActivityDate');
+    'longest_streak',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lastActivityDateMeta = const VerificationMeta(
+    'lastActivityDate',
+  );
   @override
   late final GeneratedColumn<int> lastActivityDate = GeneratedColumn<int>(
-      'last_activity_date', aliasedName, true,
-      type: DriftSqlType.int, requiredDuringInsert: false);
-  static const VerificationMeta _timeBasedActionsMeta =
-      const VerificationMeta('timeBasedActions');
+    'last_activity_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _timeBasedActionsMeta = const VerificationMeta(
+    'timeBasedActions',
+  );
   @override
   late final GeneratedColumn<String> timeBasedActions = GeneratedColumn<String>(
-      'time_based_actions', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      defaultValue: const Constant('{}'));
-  static const VerificationMeta _createdAtMeta =
-      const VerificationMeta('createdAt');
+    'time_based_actions',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('{}'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-      'created_at', aliasedName, false,
-      type: DriftSqlType.dateTime,
-      requiredDuringInsert: false,
-      defaultValue: currentDateAndTime);
-  static const VerificationMeta _updatedAtMeta =
-      const VerificationMeta('updatedAt');
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-      'updated_at', aliasedName, false,
-      type: DriftSqlType.dateTime,
-      requiredDuringInsert: false,
-      defaultValue: currentDateAndTime);
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
   @override
   List<GeneratedColumn> get $columns => [
-        userId,
-        totalHassanat,
-        ayahsRead,
-        surahsReadIds,
-        surahsListenedIds,
-        surahsListened,
-        duasAndAzkar,
-        ahadithRead,
-        readHadithsMap,
-        readingTime,
-        listeningMinutes,
-        currentStreak,
-        bestStreak,
-        likedAyahs,
-        totalSurahsRead,
-        uniqueSurahsRead,
-        totalAyahsRead,
-        totalReadingMinutes,
-        totalDhikr,
-        totalDuas,
-        challengesCompleted,
-        longestStreak,
-        lastActivityDate,
-        timeBasedActions,
-        createdAt,
-        updatedAt
-      ];
+    userId,
+    totalHassanat,
+    ayahsRead,
+    surahsReadIds,
+    surahsListenedIds,
+    surahsListened,
+    duasAndAzkar,
+    ahadithRead,
+    readHadithsMap,
+    readingTime,
+    listeningMinutes,
+    currentStreak,
+    bestStreak,
+    likedAyahs,
+    totalSurahsRead,
+    uniqueSurahsRead,
+    totalAyahsRead,
+    totalReadingMinutes,
+    totalDhikr,
+    totalDuas,
+    challengesCompleted,
+    longestStreak,
+    lastActivityDate,
+    timeBasedActions,
+    createdAt,
+    updatedAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'user_progress_table';
   @override
-  VerificationContext validateIntegrity(Insertable<UserProgressEntry> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<UserProgressEntry> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('user_id')) {
-      context.handle(_userIdMeta,
-          userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta));
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_userIdMeta);
     }
     if (data.containsKey('total_hassanat')) {
       context.handle(
+        _totalHassanatMeta,
+        totalHassanat.isAcceptableOrUnknown(
+          data['total_hassanat']!,
           _totalHassanatMeta,
-          totalHassanat.isAcceptableOrUnknown(
-              data['total_hassanat']!, _totalHassanatMeta));
+        ),
+      );
     }
     context.handle(_ayahsReadMeta, const VerificationResult.success());
     context.handle(_surahsReadIdsMeta, const VerificationResult.success());
@@ -276,107 +398,152 @@ class $UserProgressTableTable extends UserProgressTable
     context.handle(_surahsListenedMeta, const VerificationResult.success());
     if (data.containsKey('duas_and_azkar')) {
       context.handle(
+        _duasAndAzkarMeta,
+        duasAndAzkar.isAcceptableOrUnknown(
+          data['duas_and_azkar']!,
           _duasAndAzkarMeta,
-          duasAndAzkar.isAcceptableOrUnknown(
-              data['duas_and_azkar']!, _duasAndAzkarMeta));
+        ),
+      );
     }
     if (data.containsKey('ahadith_read')) {
       context.handle(
+        _ahadithReadMeta,
+        ahadithRead.isAcceptableOrUnknown(
+          data['ahadith_read']!,
           _ahadithReadMeta,
-          ahadithRead.isAcceptableOrUnknown(
-              data['ahadith_read']!, _ahadithReadMeta));
+        ),
+      );
     }
     context.handle(_readHadithsMapMeta, const VerificationResult.success());
     if (data.containsKey('reading_time')) {
       context.handle(
+        _readingTimeMeta,
+        readingTime.isAcceptableOrUnknown(
+          data['reading_time']!,
           _readingTimeMeta,
-          readingTime.isAcceptableOrUnknown(
-              data['reading_time']!, _readingTimeMeta));
+        ),
+      );
     }
     if (data.containsKey('listening_minutes')) {
       context.handle(
+        _listeningMinutesMeta,
+        listeningMinutes.isAcceptableOrUnknown(
+          data['listening_minutes']!,
           _listeningMinutesMeta,
-          listeningMinutes.isAcceptableOrUnknown(
-              data['listening_minutes']!, _listeningMinutesMeta));
+        ),
+      );
     }
     if (data.containsKey('current_streak')) {
       context.handle(
+        _currentStreakMeta,
+        currentStreak.isAcceptableOrUnknown(
+          data['current_streak']!,
           _currentStreakMeta,
-          currentStreak.isAcceptableOrUnknown(
-              data['current_streak']!, _currentStreakMeta));
+        ),
+      );
     }
     if (data.containsKey('best_streak')) {
       context.handle(
-          _bestStreakMeta,
-          bestStreak.isAcceptableOrUnknown(
-              data['best_streak']!, _bestStreakMeta));
+        _bestStreakMeta,
+        bestStreak.isAcceptableOrUnknown(data['best_streak']!, _bestStreakMeta),
+      );
     }
     context.handle(_likedAyahsMeta, const VerificationResult.success());
     if (data.containsKey('total_surahs_read')) {
       context.handle(
+        _totalSurahsReadMeta,
+        totalSurahsRead.isAcceptableOrUnknown(
+          data['total_surahs_read']!,
           _totalSurahsReadMeta,
-          totalSurahsRead.isAcceptableOrUnknown(
-              data['total_surahs_read']!, _totalSurahsReadMeta));
+        ),
+      );
     }
     if (data.containsKey('unique_surahs_read')) {
       context.handle(
+        _uniqueSurahsReadMeta,
+        uniqueSurahsRead.isAcceptableOrUnknown(
+          data['unique_surahs_read']!,
           _uniqueSurahsReadMeta,
-          uniqueSurahsRead.isAcceptableOrUnknown(
-              data['unique_surahs_read']!, _uniqueSurahsReadMeta));
+        ),
+      );
     }
     if (data.containsKey('total_ayahs_read')) {
       context.handle(
+        _totalAyahsReadMeta,
+        totalAyahsRead.isAcceptableOrUnknown(
+          data['total_ayahs_read']!,
           _totalAyahsReadMeta,
-          totalAyahsRead.isAcceptableOrUnknown(
-              data['total_ayahs_read']!, _totalAyahsReadMeta));
+        ),
+      );
     }
     if (data.containsKey('total_reading_minutes')) {
       context.handle(
+        _totalReadingMinutesMeta,
+        totalReadingMinutes.isAcceptableOrUnknown(
+          data['total_reading_minutes']!,
           _totalReadingMinutesMeta,
-          totalReadingMinutes.isAcceptableOrUnknown(
-              data['total_reading_minutes']!, _totalReadingMinutesMeta));
+        ),
+      );
     }
     if (data.containsKey('total_dhikr')) {
       context.handle(
-          _totalDhikrMeta,
-          totalDhikr.isAcceptableOrUnknown(
-              data['total_dhikr']!, _totalDhikrMeta));
+        _totalDhikrMeta,
+        totalDhikr.isAcceptableOrUnknown(data['total_dhikr']!, _totalDhikrMeta),
+      );
     }
     if (data.containsKey('total_duas')) {
-      context.handle(_totalDuasMeta,
-          totalDuas.isAcceptableOrUnknown(data['total_duas']!, _totalDuasMeta));
+      context.handle(
+        _totalDuasMeta,
+        totalDuas.isAcceptableOrUnknown(data['total_duas']!, _totalDuasMeta),
+      );
     }
     if (data.containsKey('challenges_completed')) {
       context.handle(
+        _challengesCompletedMeta,
+        challengesCompleted.isAcceptableOrUnknown(
+          data['challenges_completed']!,
           _challengesCompletedMeta,
-          challengesCompleted.isAcceptableOrUnknown(
-              data['challenges_completed']!, _challengesCompletedMeta));
+        ),
+      );
     }
     if (data.containsKey('longest_streak')) {
       context.handle(
+        _longestStreakMeta,
+        longestStreak.isAcceptableOrUnknown(
+          data['longest_streak']!,
           _longestStreakMeta,
-          longestStreak.isAcceptableOrUnknown(
-              data['longest_streak']!, _longestStreakMeta));
+        ),
+      );
     }
     if (data.containsKey('last_activity_date')) {
       context.handle(
+        _lastActivityDateMeta,
+        lastActivityDate.isAcceptableOrUnknown(
+          data['last_activity_date']!,
           _lastActivityDateMeta,
-          lastActivityDate.isAcceptableOrUnknown(
-              data['last_activity_date']!, _lastActivityDateMeta));
+        ),
+      );
     }
     if (data.containsKey('time_based_actions')) {
       context.handle(
+        _timeBasedActionsMeta,
+        timeBasedActions.isAcceptableOrUnknown(
+          data['time_based_actions']!,
           _timeBasedActionsMeta,
-          timeBasedActions.isAcceptableOrUnknown(
-              data['time_based_actions']!, _timeBasedActionsMeta));
+        ),
+      );
     }
     if (data.containsKey('created_at')) {
-      context.handle(_createdAtMeta,
-          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
     }
     if (data.containsKey('updated_at')) {
-      context.handle(_updatedAtMeta,
-          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
     }
     return context;
   }
@@ -387,64 +554,123 @@ class $UserProgressTableTable extends UserProgressTable
   UserProgressEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return UserProgressEntry(
-      userId: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}user_id'])!,
-      totalHassanat: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}total_hassanat'])!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      totalHassanat: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_hassanat'],
+      )!,
       ayahsRead: $UserProgressTableTable.$converterayahsRead.fromSql(
-          attachedDatabase.typeMapping.read(
-              DriftSqlType.string, data['${effectivePrefix}ayahs_read'])!),
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}ayahs_read'],
+        )!,
+      ),
       surahsReadIds: $UserProgressTableTable.$convertersurahsReadIds.fromSql(
-          attachedDatabase.typeMapping.read(
-              DriftSqlType.string, data['${effectivePrefix}surahs_read_ids'])!),
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}surahs_read_ids'],
+        )!,
+      ),
       surahsListenedIds: $UserProgressTableTable.$convertersurahsListenedIds
-          .fromSql(attachedDatabase.typeMapping.read(DriftSqlType.string,
-              data['${effectivePrefix}surahs_listened_ids'])!),
+          .fromSql(
+            attachedDatabase.typeMapping.read(
+              DriftSqlType.string,
+              data['${effectivePrefix}surahs_listened_ids'],
+            )!,
+          ),
       surahsListened: $UserProgressTableTable.$convertersurahsListened.fromSql(
-          attachedDatabase.typeMapping.read(
-              DriftSqlType.string, data['${effectivePrefix}surahs_listened'])!),
-      duasAndAzkar: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}duas_and_azkar'])!,
-      ahadithRead: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}ahadith_read'])!,
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}surahs_listened'],
+        )!,
+      ),
+      duasAndAzkar: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duas_and_azkar'],
+      )!,
+      ahadithRead: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ahadith_read'],
+      )!,
       readHadithsMap: $UserProgressTableTable.$converterreadHadithsMap.fromSql(
-          attachedDatabase.typeMapping.read(DriftSqlType.string,
-              data['${effectivePrefix}read_hadiths_map'])!),
-      readingTime: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}reading_time'])!,
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}read_hadiths_map'],
+        )!,
+      ),
+      readingTime: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}reading_time'],
+      )!,
       listeningMinutes: attachedDatabase.typeMapping.read(
-          DriftSqlType.double, data['${effectivePrefix}listening_minutes'])!,
-      currentStreak: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}current_streak'])!,
-      bestStreak: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}best_streak'])!,
+        DriftSqlType.double,
+        data['${effectivePrefix}listening_minutes'],
+      )!,
+      currentStreak: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}current_streak'],
+      )!,
+      bestStreak: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}best_streak'],
+      )!,
       likedAyahs: $UserProgressTableTable.$converterlikedAyahs.fromSql(
-          attachedDatabase.typeMapping.read(
-              DriftSqlType.string, data['${effectivePrefix}liked_ayahs'])!),
-      totalSurahsRead: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}total_surahs_read'])!,
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}liked_ayahs'],
+        )!,
+      ),
+      totalSurahsRead: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_surahs_read'],
+      )!,
       uniqueSurahsRead: attachedDatabase.typeMapping.read(
-          DriftSqlType.int, data['${effectivePrefix}unique_surahs_read'])!,
-      totalAyahsRead: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}total_ayahs_read'])!,
+        DriftSqlType.int,
+        data['${effectivePrefix}unique_surahs_read'],
+      )!,
+      totalAyahsRead: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_ayahs_read'],
+      )!,
       totalReadingMinutes: attachedDatabase.typeMapping.read(
-          DriftSqlType.int, data['${effectivePrefix}total_reading_minutes'])!,
-      totalDhikr: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}total_dhikr'])!,
-      totalDuas: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}total_duas'])!,
+        DriftSqlType.int,
+        data['${effectivePrefix}total_reading_minutes'],
+      )!,
+      totalDhikr: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_dhikr'],
+      )!,
+      totalDuas: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_duas'],
+      )!,
       challengesCompleted: attachedDatabase.typeMapping.read(
-          DriftSqlType.int, data['${effectivePrefix}challenges_completed'])!,
-      longestStreak: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}longest_streak'])!,
-      lastActivityDate: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}last_activity_date']),
+        DriftSqlType.int,
+        data['${effectivePrefix}challenges_completed'],
+      )!,
+      longestStreak: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}longest_streak'],
+      )!,
+      lastActivityDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_activity_date'],
+      ),
       timeBasedActions: attachedDatabase.typeMapping.read(
-          DriftSqlType.string, data['${effectivePrefix}time_based_actions'])!,
-      createdAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
-      updatedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+        DriftSqlType.string,
+        data['${effectivePrefix}time_based_actions'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
     );
   }
 
@@ -460,7 +686,7 @@ class $UserProgressTableTable extends UserProgressTable
   static TypeConverter<List<int>, String> $convertersurahsListenedIds =
       const IntListConverter();
   static TypeConverter<Map<String, List<int>>, String>
-      $convertersurahsListened = const JsonMapConverter();
+  $convertersurahsListened = const JsonMapConverter();
   static TypeConverter<Map<String, dynamic>, String> $converterreadHadithsMap =
       const JsonConverter();
   static TypeConverter<Map<String, dynamic>, String> $converterlikedAyahs =
@@ -502,33 +728,34 @@ class UserProgressEntry extends DataClass
   final String timeBasedActions;
   final DateTime createdAt;
   final DateTime updatedAt;
-  const UserProgressEntry(
-      {required this.userId,
-      required this.totalHassanat,
-      required this.ayahsRead,
-      required this.surahsReadIds,
-      required this.surahsListenedIds,
-      required this.surahsListened,
-      required this.duasAndAzkar,
-      required this.ahadithRead,
-      required this.readHadithsMap,
-      required this.readingTime,
-      required this.listeningMinutes,
-      required this.currentStreak,
-      required this.bestStreak,
-      required this.likedAyahs,
-      required this.totalSurahsRead,
-      required this.uniqueSurahsRead,
-      required this.totalAyahsRead,
-      required this.totalReadingMinutes,
-      required this.totalDhikr,
-      required this.totalDuas,
-      required this.challengesCompleted,
-      required this.longestStreak,
-      this.lastActivityDate,
-      required this.timeBasedActions,
-      required this.createdAt,
-      required this.updatedAt});
+  const UserProgressEntry({
+    required this.userId,
+    required this.totalHassanat,
+    required this.ayahsRead,
+    required this.surahsReadIds,
+    required this.surahsListenedIds,
+    required this.surahsListened,
+    required this.duasAndAzkar,
+    required this.ahadithRead,
+    required this.readHadithsMap,
+    required this.readingTime,
+    required this.listeningMinutes,
+    required this.currentStreak,
+    required this.bestStreak,
+    required this.likedAyahs,
+    required this.totalSurahsRead,
+    required this.uniqueSurahsRead,
+    required this.totalAyahsRead,
+    required this.totalReadingMinutes,
+    required this.totalDhikr,
+    required this.totalDuas,
+    required this.challengesCompleted,
+    required this.longestStreak,
+    this.lastActivityDate,
+    required this.timeBasedActions,
+    required this.createdAt,
+    required this.updatedAt,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -536,28 +763,32 @@ class UserProgressEntry extends DataClass
     map['total_hassanat'] = Variable<int>(totalHassanat);
     {
       map['ayahs_read'] = Variable<String>(
-          $UserProgressTableTable.$converterayahsRead.toSql(ayahsRead));
+        $UserProgressTableTable.$converterayahsRead.toSql(ayahsRead),
+      );
     }
     {
       map['surahs_read_ids'] = Variable<String>(
-          $UserProgressTableTable.$convertersurahsReadIds.toSql(surahsReadIds));
+        $UserProgressTableTable.$convertersurahsReadIds.toSql(surahsReadIds),
+      );
     }
     {
-      map['surahs_listened_ids'] = Variable<String>($UserProgressTableTable
-          .$convertersurahsListenedIds
-          .toSql(surahsListenedIds));
+      map['surahs_listened_ids'] = Variable<String>(
+        $UserProgressTableTable.$convertersurahsListenedIds.toSql(
+          surahsListenedIds,
+        ),
+      );
     }
     {
-      map['surahs_listened'] = Variable<String>($UserProgressTableTable
-          .$convertersurahsListened
-          .toSql(surahsListened));
+      map['surahs_listened'] = Variable<String>(
+        $UserProgressTableTable.$convertersurahsListened.toSql(surahsListened),
+      );
     }
     map['duas_and_azkar'] = Variable<int>(duasAndAzkar);
     map['ahadith_read'] = Variable<int>(ahadithRead);
     {
-      map['read_hadiths_map'] = Variable<String>($UserProgressTableTable
-          .$converterreadHadithsMap
-          .toSql(readHadithsMap));
+      map['read_hadiths_map'] = Variable<String>(
+        $UserProgressTableTable.$converterreadHadithsMap.toSql(readHadithsMap),
+      );
     }
     map['reading_time'] = Variable<double>(readingTime);
     map['listening_minutes'] = Variable<double>(listeningMinutes);
@@ -565,7 +796,8 @@ class UserProgressEntry extends DataClass
     map['best_streak'] = Variable<int>(bestStreak);
     {
       map['liked_ayahs'] = Variable<String>(
-          $UserProgressTableTable.$converterlikedAyahs.toSql(likedAyahs));
+        $UserProgressTableTable.$converterlikedAyahs.toSql(likedAyahs),
+      );
     }
     map['total_surahs_read'] = Variable<int>(totalSurahsRead);
     map['unique_surahs_read'] = Variable<int>(uniqueSurahsRead);
@@ -617,22 +849,27 @@ class UserProgressEntry extends DataClass
     );
   }
 
-  factory UserProgressEntry.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory UserProgressEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return UserProgressEntry(
       userId: serializer.fromJson<String>(json['userId']),
       totalHassanat: serializer.fromJson<int>(json['totalHassanat']),
       ayahsRead: serializer.fromJson<Map<String, List<int>>>(json['ayahsRead']),
       surahsReadIds: serializer.fromJson<List<int>>(json['surahsReadIds']),
-      surahsListenedIds:
-          serializer.fromJson<List<int>>(json['surahsListenedIds']),
-      surahsListened:
-          serializer.fromJson<Map<String, List<int>>>(json['surahsListened']),
+      surahsListenedIds: serializer.fromJson<List<int>>(
+        json['surahsListenedIds'],
+      ),
+      surahsListened: serializer.fromJson<Map<String, List<int>>>(
+        json['surahsListened'],
+      ),
       duasAndAzkar: serializer.fromJson<int>(json['duasAndAzkar']),
       ahadithRead: serializer.fromJson<int>(json['ahadithRead']),
-      readHadithsMap:
-          serializer.fromJson<Map<String, dynamic>>(json['readHadithsMap']),
+      readHadithsMap: serializer.fromJson<Map<String, dynamic>>(
+        json['readHadithsMap'],
+      ),
       readingTime: serializer.fromJson<double>(json['readingTime']),
       listeningMinutes: serializer.fromJson<double>(json['listeningMinutes']),
       currentStreak: serializer.fromJson<int>(json['currentStreak']),
@@ -641,12 +878,14 @@ class UserProgressEntry extends DataClass
       totalSurahsRead: serializer.fromJson<int>(json['totalSurahsRead']),
       uniqueSurahsRead: serializer.fromJson<int>(json['uniqueSurahsRead']),
       totalAyahsRead: serializer.fromJson<int>(json['totalAyahsRead']),
-      totalReadingMinutes:
-          serializer.fromJson<int>(json['totalReadingMinutes']),
+      totalReadingMinutes: serializer.fromJson<int>(
+        json['totalReadingMinutes'],
+      ),
       totalDhikr: serializer.fromJson<int>(json['totalDhikr']),
       totalDuas: serializer.fromJson<int>(json['totalDuas']),
-      challengesCompleted:
-          serializer.fromJson<int>(json['challengesCompleted']),
+      challengesCompleted: serializer.fromJson<int>(
+        json['challengesCompleted'],
+      ),
       longestStreak: serializer.fromJson<int>(json['longestStreak']),
       lastActivityDate: serializer.fromJson<int?>(json['lastActivityDate']),
       timeBasedActions: serializer.fromJson<String>(json['timeBasedActions']),
@@ -663,8 +902,9 @@ class UserProgressEntry extends DataClass
       'ayahsRead': serializer.toJson<Map<String, List<int>>>(ayahsRead),
       'surahsReadIds': serializer.toJson<List<int>>(surahsReadIds),
       'surahsListenedIds': serializer.toJson<List<int>>(surahsListenedIds),
-      'surahsListened':
-          serializer.toJson<Map<String, List<int>>>(surahsListened),
+      'surahsListened': serializer.toJson<Map<String, List<int>>>(
+        surahsListened,
+      ),
       'duasAndAzkar': serializer.toJson<int>(duasAndAzkar),
       'ahadithRead': serializer.toJson<int>(ahadithRead),
       'readHadithsMap': serializer.toJson<Map<String, dynamic>>(readHadithsMap),
@@ -688,63 +928,63 @@ class UserProgressEntry extends DataClass
     };
   }
 
-  UserProgressEntry copyWith(
-          {String? userId,
-          int? totalHassanat,
-          Map<String, List<int>>? ayahsRead,
-          List<int>? surahsReadIds,
-          List<int>? surahsListenedIds,
-          Map<String, List<int>>? surahsListened,
-          int? duasAndAzkar,
-          int? ahadithRead,
-          Map<String, dynamic>? readHadithsMap,
-          double? readingTime,
-          double? listeningMinutes,
-          int? currentStreak,
-          int? bestStreak,
-          Map<String, dynamic>? likedAyahs,
-          int? totalSurahsRead,
-          int? uniqueSurahsRead,
-          int? totalAyahsRead,
-          int? totalReadingMinutes,
-          int? totalDhikr,
-          int? totalDuas,
-          int? challengesCompleted,
-          int? longestStreak,
-          Value<int?> lastActivityDate = const Value.absent(),
-          String? timeBasedActions,
-          DateTime? createdAt,
-          DateTime? updatedAt}) =>
-      UserProgressEntry(
-        userId: userId ?? this.userId,
-        totalHassanat: totalHassanat ?? this.totalHassanat,
-        ayahsRead: ayahsRead ?? this.ayahsRead,
-        surahsReadIds: surahsReadIds ?? this.surahsReadIds,
-        surahsListenedIds: surahsListenedIds ?? this.surahsListenedIds,
-        surahsListened: surahsListened ?? this.surahsListened,
-        duasAndAzkar: duasAndAzkar ?? this.duasAndAzkar,
-        ahadithRead: ahadithRead ?? this.ahadithRead,
-        readHadithsMap: readHadithsMap ?? this.readHadithsMap,
-        readingTime: readingTime ?? this.readingTime,
-        listeningMinutes: listeningMinutes ?? this.listeningMinutes,
-        currentStreak: currentStreak ?? this.currentStreak,
-        bestStreak: bestStreak ?? this.bestStreak,
-        likedAyahs: likedAyahs ?? this.likedAyahs,
-        totalSurahsRead: totalSurahsRead ?? this.totalSurahsRead,
-        uniqueSurahsRead: uniqueSurahsRead ?? this.uniqueSurahsRead,
-        totalAyahsRead: totalAyahsRead ?? this.totalAyahsRead,
-        totalReadingMinutes: totalReadingMinutes ?? this.totalReadingMinutes,
-        totalDhikr: totalDhikr ?? this.totalDhikr,
-        totalDuas: totalDuas ?? this.totalDuas,
-        challengesCompleted: challengesCompleted ?? this.challengesCompleted,
-        longestStreak: longestStreak ?? this.longestStreak,
-        lastActivityDate: lastActivityDate.present
-            ? lastActivityDate.value
-            : this.lastActivityDate,
-        timeBasedActions: timeBasedActions ?? this.timeBasedActions,
-        createdAt: createdAt ?? this.createdAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-      );
+  UserProgressEntry copyWith({
+    String? userId,
+    int? totalHassanat,
+    Map<String, List<int>>? ayahsRead,
+    List<int>? surahsReadIds,
+    List<int>? surahsListenedIds,
+    Map<String, List<int>>? surahsListened,
+    int? duasAndAzkar,
+    int? ahadithRead,
+    Map<String, dynamic>? readHadithsMap,
+    double? readingTime,
+    double? listeningMinutes,
+    int? currentStreak,
+    int? bestStreak,
+    Map<String, dynamic>? likedAyahs,
+    int? totalSurahsRead,
+    int? uniqueSurahsRead,
+    int? totalAyahsRead,
+    int? totalReadingMinutes,
+    int? totalDhikr,
+    int? totalDuas,
+    int? challengesCompleted,
+    int? longestStreak,
+    Value<int?> lastActivityDate = const Value.absent(),
+    String? timeBasedActions,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => UserProgressEntry(
+    userId: userId ?? this.userId,
+    totalHassanat: totalHassanat ?? this.totalHassanat,
+    ayahsRead: ayahsRead ?? this.ayahsRead,
+    surahsReadIds: surahsReadIds ?? this.surahsReadIds,
+    surahsListenedIds: surahsListenedIds ?? this.surahsListenedIds,
+    surahsListened: surahsListened ?? this.surahsListened,
+    duasAndAzkar: duasAndAzkar ?? this.duasAndAzkar,
+    ahadithRead: ahadithRead ?? this.ahadithRead,
+    readHadithsMap: readHadithsMap ?? this.readHadithsMap,
+    readingTime: readingTime ?? this.readingTime,
+    listeningMinutes: listeningMinutes ?? this.listeningMinutes,
+    currentStreak: currentStreak ?? this.currentStreak,
+    bestStreak: bestStreak ?? this.bestStreak,
+    likedAyahs: likedAyahs ?? this.likedAyahs,
+    totalSurahsRead: totalSurahsRead ?? this.totalSurahsRead,
+    uniqueSurahsRead: uniqueSurahsRead ?? this.uniqueSurahsRead,
+    totalAyahsRead: totalAyahsRead ?? this.totalAyahsRead,
+    totalReadingMinutes: totalReadingMinutes ?? this.totalReadingMinutes,
+    totalDhikr: totalDhikr ?? this.totalDhikr,
+    totalDuas: totalDuas ?? this.totalDuas,
+    challengesCompleted: challengesCompleted ?? this.challengesCompleted,
+    longestStreak: longestStreak ?? this.longestStreak,
+    lastActivityDate: lastActivityDate.present
+        ? lastActivityDate.value
+        : this.lastActivityDate,
+    timeBasedActions: timeBasedActions ?? this.timeBasedActions,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
   UserProgressEntry copyWithCompanion(UserProgressTableCompanion data) {
     return UserProgressEntry(
       userId: data.userId.present ? data.userId.value : this.userId,
@@ -764,23 +1004,27 @@ class UserProgressEntry extends DataClass
       duasAndAzkar: data.duasAndAzkar.present
           ? data.duasAndAzkar.value
           : this.duasAndAzkar,
-      ahadithRead:
-          data.ahadithRead.present ? data.ahadithRead.value : this.ahadithRead,
+      ahadithRead: data.ahadithRead.present
+          ? data.ahadithRead.value
+          : this.ahadithRead,
       readHadithsMap: data.readHadithsMap.present
           ? data.readHadithsMap.value
           : this.readHadithsMap,
-      readingTime:
-          data.readingTime.present ? data.readingTime.value : this.readingTime,
+      readingTime: data.readingTime.present
+          ? data.readingTime.value
+          : this.readingTime,
       listeningMinutes: data.listeningMinutes.present
           ? data.listeningMinutes.value
           : this.listeningMinutes,
       currentStreak: data.currentStreak.present
           ? data.currentStreak.value
           : this.currentStreak,
-      bestStreak:
-          data.bestStreak.present ? data.bestStreak.value : this.bestStreak,
-      likedAyahs:
-          data.likedAyahs.present ? data.likedAyahs.value : this.likedAyahs,
+      bestStreak: data.bestStreak.present
+          ? data.bestStreak.value
+          : this.bestStreak,
+      likedAyahs: data.likedAyahs.present
+          ? data.likedAyahs.value
+          : this.likedAyahs,
       totalSurahsRead: data.totalSurahsRead.present
           ? data.totalSurahsRead.value
           : this.totalSurahsRead,
@@ -793,8 +1037,9 @@ class UserProgressEntry extends DataClass
       totalReadingMinutes: data.totalReadingMinutes.present
           ? data.totalReadingMinutes.value
           : this.totalReadingMinutes,
-      totalDhikr:
-          data.totalDhikr.present ? data.totalDhikr.value : this.totalDhikr,
+      totalDhikr: data.totalDhikr.present
+          ? data.totalDhikr.value
+          : this.totalDhikr,
       totalDuas: data.totalDuas.present ? data.totalDuas.value : this.totalDuas,
       challengesCompleted: data.challengesCompleted.present
           ? data.challengesCompleted.value
@@ -848,33 +1093,33 @@ class UserProgressEntry extends DataClass
 
   @override
   int get hashCode => Object.hashAll([
-        userId,
-        totalHassanat,
-        ayahsRead,
-        surahsReadIds,
-        surahsListenedIds,
-        surahsListened,
-        duasAndAzkar,
-        ahadithRead,
-        readHadithsMap,
-        readingTime,
-        listeningMinutes,
-        currentStreak,
-        bestStreak,
-        likedAyahs,
-        totalSurahsRead,
-        uniqueSurahsRead,
-        totalAyahsRead,
-        totalReadingMinutes,
-        totalDhikr,
-        totalDuas,
-        challengesCompleted,
-        longestStreak,
-        lastActivityDate,
-        timeBasedActions,
-        createdAt,
-        updatedAt
-      ]);
+    userId,
+    totalHassanat,
+    ayahsRead,
+    surahsReadIds,
+    surahsListenedIds,
+    surahsListened,
+    duasAndAzkar,
+    ahadithRead,
+    readHadithsMap,
+    readingTime,
+    listeningMinutes,
+    currentStreak,
+    bestStreak,
+    likedAyahs,
+    totalSurahsRead,
+    uniqueSurahsRead,
+    totalAyahsRead,
+    totalReadingMinutes,
+    totalDhikr,
+    totalDuas,
+    challengesCompleted,
+    longestStreak,
+    lastActivityDate,
+    timeBasedActions,
+    createdAt,
+    updatedAt,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -992,11 +1237,11 @@ class UserProgressTableCompanion extends UpdateCompanion<UserProgressEntry> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : userId = Value(userId),
-        ayahsRead = Value(ayahsRead),
-        surahsReadIds = Value(surahsReadIds),
-        surahsListenedIds = Value(surahsListenedIds),
-        likedAyahs = Value(likedAyahs);
+  }) : userId = Value(userId),
+       ayahsRead = Value(ayahsRead),
+       surahsReadIds = Value(surahsReadIds),
+       surahsListenedIds = Value(surahsListenedIds),
+       likedAyahs = Value(likedAyahs);
   static Insertable<UserProgressEntry> custom({
     Expression<String>? userId,
     Expression<int>? totalHassanat,
@@ -1059,34 +1304,35 @@ class UserProgressTableCompanion extends UpdateCompanion<UserProgressEntry> {
     });
   }
 
-  UserProgressTableCompanion copyWith(
-      {Value<String>? userId,
-      Value<int>? totalHassanat,
-      Value<Map<String, List<int>>>? ayahsRead,
-      Value<List<int>>? surahsReadIds,
-      Value<List<int>>? surahsListenedIds,
-      Value<Map<String, List<int>>>? surahsListened,
-      Value<int>? duasAndAzkar,
-      Value<int>? ahadithRead,
-      Value<Map<String, dynamic>>? readHadithsMap,
-      Value<double>? readingTime,
-      Value<double>? listeningMinutes,
-      Value<int>? currentStreak,
-      Value<int>? bestStreak,
-      Value<Map<String, dynamic>>? likedAyahs,
-      Value<int>? totalSurahsRead,
-      Value<int>? uniqueSurahsRead,
-      Value<int>? totalAyahsRead,
-      Value<int>? totalReadingMinutes,
-      Value<int>? totalDhikr,
-      Value<int>? totalDuas,
-      Value<int>? challengesCompleted,
-      Value<int>? longestStreak,
-      Value<int?>? lastActivityDate,
-      Value<String>? timeBasedActions,
-      Value<DateTime>? createdAt,
-      Value<DateTime>? updatedAt,
-      Value<int>? rowid}) {
+  UserProgressTableCompanion copyWith({
+    Value<String>? userId,
+    Value<int>? totalHassanat,
+    Value<Map<String, List<int>>>? ayahsRead,
+    Value<List<int>>? surahsReadIds,
+    Value<List<int>>? surahsListenedIds,
+    Value<Map<String, List<int>>>? surahsListened,
+    Value<int>? duasAndAzkar,
+    Value<int>? ahadithRead,
+    Value<Map<String, dynamic>>? readHadithsMap,
+    Value<double>? readingTime,
+    Value<double>? listeningMinutes,
+    Value<int>? currentStreak,
+    Value<int>? bestStreak,
+    Value<Map<String, dynamic>>? likedAyahs,
+    Value<int>? totalSurahsRead,
+    Value<int>? uniqueSurahsRead,
+    Value<int>? totalAyahsRead,
+    Value<int>? totalReadingMinutes,
+    Value<int>? totalDhikr,
+    Value<int>? totalDuas,
+    Value<int>? challengesCompleted,
+    Value<int>? longestStreak,
+    Value<int?>? lastActivityDate,
+    Value<String>? timeBasedActions,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
     return UserProgressTableCompanion(
       userId: userId ?? this.userId,
       totalHassanat: totalHassanat ?? this.totalHassanat,
@@ -1129,22 +1375,29 @@ class UserProgressTableCompanion extends UpdateCompanion<UserProgressEntry> {
     }
     if (ayahsRead.present) {
       map['ayahs_read'] = Variable<String>(
-          $UserProgressTableTable.$converterayahsRead.toSql(ayahsRead.value));
+        $UserProgressTableTable.$converterayahsRead.toSql(ayahsRead.value),
+      );
     }
     if (surahsReadIds.present) {
-      map['surahs_read_ids'] = Variable<String>($UserProgressTableTable
-          .$convertersurahsReadIds
-          .toSql(surahsReadIds.value));
+      map['surahs_read_ids'] = Variable<String>(
+        $UserProgressTableTable.$convertersurahsReadIds.toSql(
+          surahsReadIds.value,
+        ),
+      );
     }
     if (surahsListenedIds.present) {
-      map['surahs_listened_ids'] = Variable<String>($UserProgressTableTable
-          .$convertersurahsListenedIds
-          .toSql(surahsListenedIds.value));
+      map['surahs_listened_ids'] = Variable<String>(
+        $UserProgressTableTable.$convertersurahsListenedIds.toSql(
+          surahsListenedIds.value,
+        ),
+      );
     }
     if (surahsListened.present) {
-      map['surahs_listened'] = Variable<String>($UserProgressTableTable
-          .$convertersurahsListened
-          .toSql(surahsListened.value));
+      map['surahs_listened'] = Variable<String>(
+        $UserProgressTableTable.$convertersurahsListened.toSql(
+          surahsListened.value,
+        ),
+      );
     }
     if (duasAndAzkar.present) {
       map['duas_and_azkar'] = Variable<int>(duasAndAzkar.value);
@@ -1153,9 +1406,11 @@ class UserProgressTableCompanion extends UpdateCompanion<UserProgressEntry> {
       map['ahadith_read'] = Variable<int>(ahadithRead.value);
     }
     if (readHadithsMap.present) {
-      map['read_hadiths_map'] = Variable<String>($UserProgressTableTable
-          .$converterreadHadithsMap
-          .toSql(readHadithsMap.value));
+      map['read_hadiths_map'] = Variable<String>(
+        $UserProgressTableTable.$converterreadHadithsMap.toSql(
+          readHadithsMap.value,
+        ),
+      );
     }
     if (readingTime.present) {
       map['reading_time'] = Variable<double>(readingTime.value);
@@ -1171,7 +1426,8 @@ class UserProgressTableCompanion extends UpdateCompanion<UserProgressEntry> {
     }
     if (likedAyahs.present) {
       map['liked_ayahs'] = Variable<String>(
-          $UserProgressTableTable.$converterlikedAyahs.toSql(likedAyahs.value));
+        $UserProgressTableTable.$converterlikedAyahs.toSql(likedAyahs.value),
+      );
     }
     if (totalSurahsRead.present) {
       map['total_surahs_read'] = Variable<int>(totalSurahsRead.value);
@@ -1259,150 +1515,223 @@ class $UserDailyProgressTableTable extends UserDailyProgressTable
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
-      'id', aliasedName, false,
-      hasAutoIncrement: true,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
   static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
   @override
   late final GeneratedColumn<String> userId = GeneratedColumn<String>(
-      'user_id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _dayMeta = const VerificationMeta('day');
   @override
   late final GeneratedColumn<DateTime> day = GeneratedColumn<DateTime>(
-      'day', aliasedName, false,
-      type: DriftSqlType.dateTime, requiredDuringInsert: true);
-  static const VerificationMeta _totalHassanatMeta =
-      const VerificationMeta('totalHassanat');
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _totalHassanatMeta = const VerificationMeta(
+    'totalHassanat',
+  );
   @override
   late final GeneratedColumn<int> totalHassanat = GeneratedColumn<int>(
-      'total_hassanat', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0));
+    'total_hassanat',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _dailyChallengesCompletedMeta =
       const VerificationMeta('dailyChallengesCompleted');
   @override
   late final GeneratedColumn<int> dailyChallengesCompleted =
-      GeneratedColumn<int>('daily_challenges_completed', aliasedName, false,
-          type: DriftSqlType.int,
-          requiredDuringInsert: false,
-          defaultValue: const Constant(0));
+      GeneratedColumn<int>(
+        'daily_challenges_completed',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      );
   static const VerificationMeta _completedChallengesIdsMeta =
       const VerificationMeta('completedChallengesIds');
   @override
   late final GeneratedColumnWithTypeConverter<List<int>, String>
-      completedChallengesIds = GeneratedColumn<String>(
-              'completed_challenges_ids', aliasedName, false,
-              type: DriftSqlType.string, requiredDuringInsert: true)
-          .withConverter<List<int>>(
-              $UserDailyProgressTableTable.$convertercompletedChallengesIds);
-  static const VerificationMeta _ayahsReadMeta =
-      const VerificationMeta('ayahsRead');
+  completedChallengesIds =
+      GeneratedColumn<String>(
+        'completed_challenges_ids',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<List<int>>(
+        $UserDailyProgressTableTable.$convertercompletedChallengesIds,
+      );
+  static const VerificationMeta _ayahsReadMeta = const VerificationMeta(
+    'ayahsRead',
+  );
   @override
   late final GeneratedColumnWithTypeConverter<Map<String, List<int>>, String>
-      ayahsRead = GeneratedColumn<String>('ayahs_read', aliasedName, false,
-              type: DriftSqlType.string, requiredDuringInsert: true)
-          .withConverter<Map<String, List<int>>>(
-              $UserDailyProgressTableTable.$converterayahsRead);
-  static const VerificationMeta _surahsReadIdsMeta =
-      const VerificationMeta('surahsReadIds');
+  ayahsRead =
+      GeneratedColumn<String>(
+        'ayahs_read',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Map<String, List<int>>>(
+        $UserDailyProgressTableTable.$converterayahsRead,
+      );
+  static const VerificationMeta _surahsReadIdsMeta = const VerificationMeta(
+    'surahsReadIds',
+  );
   @override
   late final GeneratedColumnWithTypeConverter<List<int>, String> surahsReadIds =
-      GeneratedColumn<String>('surahs_read_ids', aliasedName, false,
-              type: DriftSqlType.string, requiredDuringInsert: true)
-          .withConverter<List<int>>(
-              $UserDailyProgressTableTable.$convertersurahsReadIds);
-  static const VerificationMeta _surahsListenedIdsMeta =
-      const VerificationMeta('surahsListenedIds');
+      GeneratedColumn<String>(
+        'surahs_read_ids',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<List<int>>(
+        $UserDailyProgressTableTable.$convertersurahsReadIds,
+      );
+  static const VerificationMeta _surahsListenedIdsMeta = const VerificationMeta(
+    'surahsListenedIds',
+  );
   @override
   late final GeneratedColumnWithTypeConverter<List<int>, String>
-      surahsListenedIds = GeneratedColumn<String>(
-              'surahs_listened_ids', aliasedName, false,
-              type: DriftSqlType.string, requiredDuringInsert: true)
-          .withConverter<List<int>>(
-              $UserDailyProgressTableTable.$convertersurahsListenedIds);
-  static const VerificationMeta _surahsListenedMeta =
-      const VerificationMeta('surahsListened');
+  surahsListenedIds =
+      GeneratedColumn<String>(
+        'surahs_listened_ids',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<List<int>>(
+        $UserDailyProgressTableTable.$convertersurahsListenedIds,
+      );
+  static const VerificationMeta _surahsListenedMeta = const VerificationMeta(
+    'surahsListened',
+  );
   @override
   late final GeneratedColumnWithTypeConverter<Map<String, List<int>>, String>
-      surahsListened = GeneratedColumn<String>(
-              'surahs_listened', aliasedName, false,
-              type: DriftSqlType.string,
-              requiredDuringInsert: false,
-              defaultValue: const Constant('{}'))
-          .withConverter<Map<String, List<int>>>(
-              $UserDailyProgressTableTable.$convertersurahsListened);
-  static const VerificationMeta _duasAndAzkarMeta =
-      const VerificationMeta('duasAndAzkar');
+  surahsListened =
+      GeneratedColumn<String>(
+        'surahs_listened',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('{}'),
+      ).withConverter<Map<String, List<int>>>(
+        $UserDailyProgressTableTable.$convertersurahsListened,
+      );
+  static const VerificationMeta _duasAndAzkarMeta = const VerificationMeta(
+    'duasAndAzkar',
+  );
   @override
   late final GeneratedColumn<int> duasAndAzkar = GeneratedColumn<int>(
-      'duas_and_azkar', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0));
-  static const VerificationMeta _ahadithReadMeta =
-      const VerificationMeta('ahadithRead');
+    'duas_and_azkar',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _ahadithReadMeta = const VerificationMeta(
+    'ahadithRead',
+  );
   @override
   late final GeneratedColumn<int> ahadithRead = GeneratedColumn<int>(
-      'ahadith_read', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0));
-  static const VerificationMeta _readingTimeMeta =
-      const VerificationMeta('readingTime');
+    'ahadith_read',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _readingTimeMeta = const VerificationMeta(
+    'readingTime',
+  );
   @override
   late final GeneratedColumn<double> readingTime = GeneratedColumn<double>(
-      'reading_time', aliasedName, false,
-      type: DriftSqlType.double,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0.0));
-  static const VerificationMeta _listeningMinutesMeta =
-      const VerificationMeta('listeningMinutes');
+    'reading_time',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0.0),
+  );
+  static const VerificationMeta _listeningMinutesMeta = const VerificationMeta(
+    'listeningMinutes',
+  );
   @override
   late final GeneratedColumn<double> listeningMinutes = GeneratedColumn<double>(
-      'listening_minutes', aliasedName, false,
-      type: DriftSqlType.double,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0.0));
-  static const VerificationMeta _createdAtMeta =
-      const VerificationMeta('createdAt');
+    'listening_minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0.0),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-      'created_at', aliasedName, false,
-      type: DriftSqlType.dateTime,
-      requiredDuringInsert: false,
-      defaultValue: currentDateAndTime);
-  static const VerificationMeta _updatedAtMeta =
-      const VerificationMeta('updatedAt');
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-      'updated_at', aliasedName, false,
-      type: DriftSqlType.dateTime,
-      requiredDuringInsert: false,
-      defaultValue: currentDateAndTime);
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        userId,
-        day,
-        totalHassanat,
-        dailyChallengesCompleted,
-        completedChallengesIds,
-        ayahsRead,
-        surahsReadIds,
-        surahsListenedIds,
-        surahsListened,
-        duasAndAzkar,
-        ahadithRead,
-        readingTime,
-        listeningMinutes,
-        createdAt,
-        updatedAt
-      ];
+    id,
+    userId,
+    day,
+    totalHassanat,
+    dailyChallengesCompleted,
+    completedChallengesIds,
+    ayahsRead,
+    surahsReadIds,
+    surahsListenedIds,
+    surahsListened,
+    duasAndAzkar,
+    ahadithRead,
+    readingTime,
+    listeningMinutes,
+    createdAt,
+    updatedAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1410,75 +1739,103 @@ class $UserDailyProgressTableTable extends UserDailyProgressTable
   static const String $name = 'user_daily_progress_table';
   @override
   VerificationContext validateIntegrity(
-      Insertable<UserDailyProgressEntry> instance,
-      {bool isInserting = false}) {
+    Insertable<UserDailyProgressEntry> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('user_id')) {
-      context.handle(_userIdMeta,
-          userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta));
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_userIdMeta);
     }
     if (data.containsKey('day')) {
       context.handle(
-          _dayMeta, day.isAcceptableOrUnknown(data['day']!, _dayMeta));
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
     } else if (isInserting) {
       context.missing(_dayMeta);
     }
     if (data.containsKey('total_hassanat')) {
       context.handle(
+        _totalHassanatMeta,
+        totalHassanat.isAcceptableOrUnknown(
+          data['total_hassanat']!,
           _totalHassanatMeta,
-          totalHassanat.isAcceptableOrUnknown(
-              data['total_hassanat']!, _totalHassanatMeta));
+        ),
+      );
     }
     if (data.containsKey('daily_challenges_completed')) {
       context.handle(
+        _dailyChallengesCompletedMeta,
+        dailyChallengesCompleted.isAcceptableOrUnknown(
+          data['daily_challenges_completed']!,
           _dailyChallengesCompletedMeta,
-          dailyChallengesCompleted.isAcceptableOrUnknown(
-              data['daily_challenges_completed']!,
-              _dailyChallengesCompletedMeta));
+        ),
+      );
     }
     context.handle(
-        _completedChallengesIdsMeta, const VerificationResult.success());
+      _completedChallengesIdsMeta,
+      const VerificationResult.success(),
+    );
     context.handle(_ayahsReadMeta, const VerificationResult.success());
     context.handle(_surahsReadIdsMeta, const VerificationResult.success());
     context.handle(_surahsListenedIdsMeta, const VerificationResult.success());
     context.handle(_surahsListenedMeta, const VerificationResult.success());
     if (data.containsKey('duas_and_azkar')) {
       context.handle(
+        _duasAndAzkarMeta,
+        duasAndAzkar.isAcceptableOrUnknown(
+          data['duas_and_azkar']!,
           _duasAndAzkarMeta,
-          duasAndAzkar.isAcceptableOrUnknown(
-              data['duas_and_azkar']!, _duasAndAzkarMeta));
+        ),
+      );
     }
     if (data.containsKey('ahadith_read')) {
       context.handle(
+        _ahadithReadMeta,
+        ahadithRead.isAcceptableOrUnknown(
+          data['ahadith_read']!,
           _ahadithReadMeta,
-          ahadithRead.isAcceptableOrUnknown(
-              data['ahadith_read']!, _ahadithReadMeta));
+        ),
+      );
     }
     if (data.containsKey('reading_time')) {
       context.handle(
+        _readingTimeMeta,
+        readingTime.isAcceptableOrUnknown(
+          data['reading_time']!,
           _readingTimeMeta,
-          readingTime.isAcceptableOrUnknown(
-              data['reading_time']!, _readingTimeMeta));
+        ),
+      );
     }
     if (data.containsKey('listening_minutes')) {
       context.handle(
+        _listeningMinutesMeta,
+        listeningMinutes.isAcceptableOrUnknown(
+          data['listening_minutes']!,
           _listeningMinutesMeta,
-          listeningMinutes.isAcceptableOrUnknown(
-              data['listening_minutes']!, _listeningMinutesMeta));
+        ),
+      );
     }
     if (data.containsKey('created_at')) {
-      context.handle(_createdAtMeta,
-          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
     }
     if (data.containsKey('updated_at')) {
-      context.handle(_updatedAtMeta,
-          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
     }
     return context;
   }
@@ -1487,52 +1844,92 @@ class $UserDailyProgressTableTable extends UserDailyProgressTable
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
   List<Set<GeneratedColumn>> get uniqueKeys => [
-        {userId, day},
-      ];
+    {userId, day},
+  ];
   @override
   UserDailyProgressEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return UserDailyProgressEntry(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
-      userId: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}user_id'])!,
-      day: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}day'])!,
-      totalHassanat: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}total_hassanat'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}day'],
+      )!,
+      totalHassanat: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_hassanat'],
+      )!,
       dailyChallengesCompleted: attachedDatabase.typeMapping.read(
-          DriftSqlType.int,
-          data['${effectivePrefix}daily_challenges_completed'])!,
+        DriftSqlType.int,
+        data['${effectivePrefix}daily_challenges_completed'],
+      )!,
       completedChallengesIds: $UserDailyProgressTableTable
           .$convertercompletedChallengesIds
-          .fromSql(attachedDatabase.typeMapping.read(DriftSqlType.string,
-              data['${effectivePrefix}completed_challenges_ids'])!),
+          .fromSql(
+            attachedDatabase.typeMapping.read(
+              DriftSqlType.string,
+              data['${effectivePrefix}completed_challenges_ids'],
+            )!,
+          ),
       ayahsRead: $UserDailyProgressTableTable.$converterayahsRead.fromSql(
-          attachedDatabase.typeMapping.read(
-              DriftSqlType.string, data['${effectivePrefix}ayahs_read'])!),
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}ayahs_read'],
+        )!,
+      ),
       surahsReadIds: $UserDailyProgressTableTable.$convertersurahsReadIds
-          .fromSql(attachedDatabase.typeMapping.read(
-              DriftSqlType.string, data['${effectivePrefix}surahs_read_ids'])!),
+          .fromSql(
+            attachedDatabase.typeMapping.read(
+              DriftSqlType.string,
+              data['${effectivePrefix}surahs_read_ids'],
+            )!,
+          ),
       surahsListenedIds: $UserDailyProgressTableTable
           .$convertersurahsListenedIds
-          .fromSql(attachedDatabase.typeMapping.read(DriftSqlType.string,
-              data['${effectivePrefix}surahs_listened_ids'])!),
+          .fromSql(
+            attachedDatabase.typeMapping.read(
+              DriftSqlType.string,
+              data['${effectivePrefix}surahs_listened_ids'],
+            )!,
+          ),
       surahsListened: $UserDailyProgressTableTable.$convertersurahsListened
-          .fromSql(attachedDatabase.typeMapping.read(
-              DriftSqlType.string, data['${effectivePrefix}surahs_listened'])!),
-      duasAndAzkar: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}duas_and_azkar'])!,
-      ahadithRead: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}ahadith_read'])!,
-      readingTime: attachedDatabase.typeMapping
-          .read(DriftSqlType.double, data['${effectivePrefix}reading_time'])!,
+          .fromSql(
+            attachedDatabase.typeMapping.read(
+              DriftSqlType.string,
+              data['${effectivePrefix}surahs_listened'],
+            )!,
+          ),
+      duasAndAzkar: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duas_and_azkar'],
+      )!,
+      ahadithRead: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ahadith_read'],
+      )!,
+      readingTime: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}reading_time'],
+      )!,
       listeningMinutes: attachedDatabase.typeMapping.read(
-          DriftSqlType.double, data['${effectivePrefix}listening_minutes'])!,
-      createdAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
-      updatedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+        DriftSqlType.double,
+        data['${effectivePrefix}listening_minutes'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
     );
   }
 
@@ -1550,7 +1947,7 @@ class $UserDailyProgressTableTable extends UserDailyProgressTable
   static TypeConverter<List<int>, String> $convertersurahsListenedIds =
       const IntListConverter();
   static TypeConverter<Map<String, List<int>>, String>
-      $convertersurahsListened = const JsonMapConverter();
+  $convertersurahsListened = const JsonMapConverter();
 }
 
 class UserDailyProgressEntry extends DataClass
@@ -1574,23 +1971,24 @@ class UserDailyProgressEntry extends DataClass
   final double listeningMinutes;
   final DateTime createdAt;
   final DateTime updatedAt;
-  const UserDailyProgressEntry(
-      {required this.id,
-      required this.userId,
-      required this.day,
-      required this.totalHassanat,
-      required this.dailyChallengesCompleted,
-      required this.completedChallengesIds,
-      required this.ayahsRead,
-      required this.surahsReadIds,
-      required this.surahsListenedIds,
-      required this.surahsListened,
-      required this.duasAndAzkar,
-      required this.ahadithRead,
-      required this.readingTime,
-      required this.listeningMinutes,
-      required this.createdAt,
-      required this.updatedAt});
+  const UserDailyProgressEntry({
+    required this.id,
+    required this.userId,
+    required this.day,
+    required this.totalHassanat,
+    required this.dailyChallengesCompleted,
+    required this.completedChallengesIds,
+    required this.ayahsRead,
+    required this.surahsReadIds,
+    required this.surahsListenedIds,
+    required this.surahsListened,
+    required this.duasAndAzkar,
+    required this.ahadithRead,
+    required this.readingTime,
+    required this.listeningMinutes,
+    required this.createdAt,
+    required this.updatedAt,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -1601,27 +1999,36 @@ class UserDailyProgressEntry extends DataClass
     map['daily_challenges_completed'] = Variable<int>(dailyChallengesCompleted);
     {
       map['completed_challenges_ids'] = Variable<String>(
-          $UserDailyProgressTableTable.$convertercompletedChallengesIds
-              .toSql(completedChallengesIds));
+        $UserDailyProgressTableTable.$convertercompletedChallengesIds.toSql(
+          completedChallengesIds,
+        ),
+      );
     }
     {
       map['ayahs_read'] = Variable<String>(
-          $UserDailyProgressTableTable.$converterayahsRead.toSql(ayahsRead));
+        $UserDailyProgressTableTable.$converterayahsRead.toSql(ayahsRead),
+      );
     }
     {
-      map['surahs_read_ids'] = Variable<String>($UserDailyProgressTableTable
-          .$convertersurahsReadIds
-          .toSql(surahsReadIds));
+      map['surahs_read_ids'] = Variable<String>(
+        $UserDailyProgressTableTable.$convertersurahsReadIds.toSql(
+          surahsReadIds,
+        ),
+      );
     }
     {
-      map['surahs_listened_ids'] = Variable<String>($UserDailyProgressTableTable
-          .$convertersurahsListenedIds
-          .toSql(surahsListenedIds));
+      map['surahs_listened_ids'] = Variable<String>(
+        $UserDailyProgressTableTable.$convertersurahsListenedIds.toSql(
+          surahsListenedIds,
+        ),
+      );
     }
     {
-      map['surahs_listened'] = Variable<String>($UserDailyProgressTableTable
-          .$convertersurahsListened
-          .toSql(surahsListened));
+      map['surahs_listened'] = Variable<String>(
+        $UserDailyProgressTableTable.$convertersurahsListened.toSql(
+          surahsListened,
+        ),
+      );
     }
     map['duas_and_azkar'] = Variable<int>(duasAndAzkar);
     map['ahadith_read'] = Variable<int>(ahadithRead);
@@ -1653,24 +2060,30 @@ class UserDailyProgressEntry extends DataClass
     );
   }
 
-  factory UserDailyProgressEntry.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory UserDailyProgressEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return UserDailyProgressEntry(
       id: serializer.fromJson<int>(json['id']),
       userId: serializer.fromJson<String>(json['userId']),
       day: serializer.fromJson<DateTime>(json['day']),
       totalHassanat: serializer.fromJson<int>(json['totalHassanat']),
-      dailyChallengesCompleted:
-          serializer.fromJson<int>(json['dailyChallengesCompleted']),
-      completedChallengesIds:
-          serializer.fromJson<List<int>>(json['completedChallengesIds']),
+      dailyChallengesCompleted: serializer.fromJson<int>(
+        json['dailyChallengesCompleted'],
+      ),
+      completedChallengesIds: serializer.fromJson<List<int>>(
+        json['completedChallengesIds'],
+      ),
       ayahsRead: serializer.fromJson<Map<String, List<int>>>(json['ayahsRead']),
       surahsReadIds: serializer.fromJson<List<int>>(json['surahsReadIds']),
-      surahsListenedIds:
-          serializer.fromJson<List<int>>(json['surahsListenedIds']),
-      surahsListened:
-          serializer.fromJson<Map<String, List<int>>>(json['surahsListened']),
+      surahsListenedIds: serializer.fromJson<List<int>>(
+        json['surahsListenedIds'],
+      ),
+      surahsListened: serializer.fromJson<Map<String, List<int>>>(
+        json['surahsListened'],
+      ),
       duasAndAzkar: serializer.fromJson<int>(json['duasAndAzkar']),
       ahadithRead: serializer.fromJson<int>(json['ahadithRead']),
       readingTime: serializer.fromJson<double>(json['readingTime']),
@@ -1687,15 +2100,18 @@ class UserDailyProgressEntry extends DataClass
       'userId': serializer.toJson<String>(userId),
       'day': serializer.toJson<DateTime>(day),
       'totalHassanat': serializer.toJson<int>(totalHassanat),
-      'dailyChallengesCompleted':
-          serializer.toJson<int>(dailyChallengesCompleted),
-      'completedChallengesIds':
-          serializer.toJson<List<int>>(completedChallengesIds),
+      'dailyChallengesCompleted': serializer.toJson<int>(
+        dailyChallengesCompleted,
+      ),
+      'completedChallengesIds': serializer.toJson<List<int>>(
+        completedChallengesIds,
+      ),
       'ayahsRead': serializer.toJson<Map<String, List<int>>>(ayahsRead),
       'surahsReadIds': serializer.toJson<List<int>>(surahsReadIds),
       'surahsListenedIds': serializer.toJson<List<int>>(surahsListenedIds),
-      'surahsListened':
-          serializer.toJson<Map<String, List<int>>>(surahsListened),
+      'surahsListened': serializer.toJson<Map<String, List<int>>>(
+        surahsListened,
+      ),
       'duasAndAzkar': serializer.toJson<int>(duasAndAzkar),
       'ahadithRead': serializer.toJson<int>(ahadithRead),
       'readingTime': serializer.toJson<double>(readingTime),
@@ -1705,45 +2121,46 @@ class UserDailyProgressEntry extends DataClass
     };
   }
 
-  UserDailyProgressEntry copyWith(
-          {int? id,
-          String? userId,
-          DateTime? day,
-          int? totalHassanat,
-          int? dailyChallengesCompleted,
-          List<int>? completedChallengesIds,
-          Map<String, List<int>>? ayahsRead,
-          List<int>? surahsReadIds,
-          List<int>? surahsListenedIds,
-          Map<String, List<int>>? surahsListened,
-          int? duasAndAzkar,
-          int? ahadithRead,
-          double? readingTime,
-          double? listeningMinutes,
-          DateTime? createdAt,
-          DateTime? updatedAt}) =>
-      UserDailyProgressEntry(
-        id: id ?? this.id,
-        userId: userId ?? this.userId,
-        day: day ?? this.day,
-        totalHassanat: totalHassanat ?? this.totalHassanat,
-        dailyChallengesCompleted:
-            dailyChallengesCompleted ?? this.dailyChallengesCompleted,
-        completedChallengesIds:
-            completedChallengesIds ?? this.completedChallengesIds,
-        ayahsRead: ayahsRead ?? this.ayahsRead,
-        surahsReadIds: surahsReadIds ?? this.surahsReadIds,
-        surahsListenedIds: surahsListenedIds ?? this.surahsListenedIds,
-        surahsListened: surahsListened ?? this.surahsListened,
-        duasAndAzkar: duasAndAzkar ?? this.duasAndAzkar,
-        ahadithRead: ahadithRead ?? this.ahadithRead,
-        readingTime: readingTime ?? this.readingTime,
-        listeningMinutes: listeningMinutes ?? this.listeningMinutes,
-        createdAt: createdAt ?? this.createdAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-      );
+  UserDailyProgressEntry copyWith({
+    int? id,
+    String? userId,
+    DateTime? day,
+    int? totalHassanat,
+    int? dailyChallengesCompleted,
+    List<int>? completedChallengesIds,
+    Map<String, List<int>>? ayahsRead,
+    List<int>? surahsReadIds,
+    List<int>? surahsListenedIds,
+    Map<String, List<int>>? surahsListened,
+    int? duasAndAzkar,
+    int? ahadithRead,
+    double? readingTime,
+    double? listeningMinutes,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => UserDailyProgressEntry(
+    id: id ?? this.id,
+    userId: userId ?? this.userId,
+    day: day ?? this.day,
+    totalHassanat: totalHassanat ?? this.totalHassanat,
+    dailyChallengesCompleted:
+        dailyChallengesCompleted ?? this.dailyChallengesCompleted,
+    completedChallengesIds:
+        completedChallengesIds ?? this.completedChallengesIds,
+    ayahsRead: ayahsRead ?? this.ayahsRead,
+    surahsReadIds: surahsReadIds ?? this.surahsReadIds,
+    surahsListenedIds: surahsListenedIds ?? this.surahsListenedIds,
+    surahsListened: surahsListened ?? this.surahsListened,
+    duasAndAzkar: duasAndAzkar ?? this.duasAndAzkar,
+    ahadithRead: ahadithRead ?? this.ahadithRead,
+    readingTime: readingTime ?? this.readingTime,
+    listeningMinutes: listeningMinutes ?? this.listeningMinutes,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
   UserDailyProgressEntry copyWithCompanion(
-      UserDailyProgressTableCompanion data) {
+    UserDailyProgressTableCompanion data,
+  ) {
     return UserDailyProgressEntry(
       id: data.id.present ? data.id.value : this.id,
       userId: data.userId.present ? data.userId.value : this.userId,
@@ -1770,10 +2187,12 @@ class UserDailyProgressEntry extends DataClass
       duasAndAzkar: data.duasAndAzkar.present
           ? data.duasAndAzkar.value
           : this.duasAndAzkar,
-      ahadithRead:
-          data.ahadithRead.present ? data.ahadithRead.value : this.ahadithRead,
-      readingTime:
-          data.readingTime.present ? data.readingTime.value : this.readingTime,
+      ahadithRead: data.ahadithRead.present
+          ? data.ahadithRead.value
+          : this.ahadithRead,
+      readingTime: data.readingTime.present
+          ? data.readingTime.value
+          : this.readingTime,
       listeningMinutes: data.listeningMinutes.present
           ? data.listeningMinutes.value
           : this.listeningMinutes,
@@ -1807,22 +2226,23 @@ class UserDailyProgressEntry extends DataClass
 
   @override
   int get hashCode => Object.hash(
-      id,
-      userId,
-      day,
-      totalHassanat,
-      dailyChallengesCompleted,
-      completedChallengesIds,
-      ayahsRead,
-      surahsReadIds,
-      surahsListenedIds,
-      surahsListened,
-      duasAndAzkar,
-      ahadithRead,
-      readingTime,
-      listeningMinutes,
-      createdAt,
-      updatedAt);
+    id,
+    userId,
+    day,
+    totalHassanat,
+    dailyChallengesCompleted,
+    completedChallengesIds,
+    ayahsRead,
+    surahsReadIds,
+    surahsListenedIds,
+    surahsListened,
+    duasAndAzkar,
+    ahadithRead,
+    readingTime,
+    listeningMinutes,
+    createdAt,
+    updatedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1898,12 +2318,12 @@ class UserDailyProgressTableCompanion
     this.listeningMinutes = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
-  })  : userId = Value(userId),
-        day = Value(day),
-        completedChallengesIds = Value(completedChallengesIds),
-        ayahsRead = Value(ayahsRead),
-        surahsReadIds = Value(surahsReadIds),
-        surahsListenedIds = Value(surahsListenedIds);
+  }) : userId = Value(userId),
+       day = Value(day),
+       completedChallengesIds = Value(completedChallengesIds),
+       ayahsRead = Value(ayahsRead),
+       surahsReadIds = Value(surahsReadIds),
+       surahsListenedIds = Value(surahsListenedIds);
   static Insertable<UserDailyProgressEntry> custom({
     Expression<int>? id,
     Expression<String>? userId,
@@ -1944,23 +2364,24 @@ class UserDailyProgressTableCompanion
     });
   }
 
-  UserDailyProgressTableCompanion copyWith(
-      {Value<int>? id,
-      Value<String>? userId,
-      Value<DateTime>? day,
-      Value<int>? totalHassanat,
-      Value<int>? dailyChallengesCompleted,
-      Value<List<int>>? completedChallengesIds,
-      Value<Map<String, List<int>>>? ayahsRead,
-      Value<List<int>>? surahsReadIds,
-      Value<List<int>>? surahsListenedIds,
-      Value<Map<String, List<int>>>? surahsListened,
-      Value<int>? duasAndAzkar,
-      Value<int>? ahadithRead,
-      Value<double>? readingTime,
-      Value<double>? listeningMinutes,
-      Value<DateTime>? createdAt,
-      Value<DateTime>? updatedAt}) {
+  UserDailyProgressTableCompanion copyWith({
+    Value<int>? id,
+    Value<String>? userId,
+    Value<DateTime>? day,
+    Value<int>? totalHassanat,
+    Value<int>? dailyChallengesCompleted,
+    Value<List<int>>? completedChallengesIds,
+    Value<Map<String, List<int>>>? ayahsRead,
+    Value<List<int>>? surahsReadIds,
+    Value<List<int>>? surahsListenedIds,
+    Value<Map<String, List<int>>>? surahsListened,
+    Value<int>? duasAndAzkar,
+    Value<int>? ahadithRead,
+    Value<double>? readingTime,
+    Value<double>? listeningMinutes,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+  }) {
     return UserDailyProgressTableCompanion(
       id: id ?? this.id,
       userId: userId ?? this.userId,
@@ -1999,33 +2420,42 @@ class UserDailyProgressTableCompanion
       map['total_hassanat'] = Variable<int>(totalHassanat.value);
     }
     if (dailyChallengesCompleted.present) {
-      map['daily_challenges_completed'] =
-          Variable<int>(dailyChallengesCompleted.value);
+      map['daily_challenges_completed'] = Variable<int>(
+        dailyChallengesCompleted.value,
+      );
     }
     if (completedChallengesIds.present) {
       map['completed_challenges_ids'] = Variable<String>(
-          $UserDailyProgressTableTable.$convertercompletedChallengesIds
-              .toSql(completedChallengesIds.value));
+        $UserDailyProgressTableTable.$convertercompletedChallengesIds.toSql(
+          completedChallengesIds.value,
+        ),
+      );
     }
     if (ayahsRead.present) {
-      map['ayahs_read'] = Variable<String>($UserDailyProgressTableTable
-          .$converterayahsRead
-          .toSql(ayahsRead.value));
+      map['ayahs_read'] = Variable<String>(
+        $UserDailyProgressTableTable.$converterayahsRead.toSql(ayahsRead.value),
+      );
     }
     if (surahsReadIds.present) {
-      map['surahs_read_ids'] = Variable<String>($UserDailyProgressTableTable
-          .$convertersurahsReadIds
-          .toSql(surahsReadIds.value));
+      map['surahs_read_ids'] = Variable<String>(
+        $UserDailyProgressTableTable.$convertersurahsReadIds.toSql(
+          surahsReadIds.value,
+        ),
+      );
     }
     if (surahsListenedIds.present) {
-      map['surahs_listened_ids'] = Variable<String>($UserDailyProgressTableTable
-          .$convertersurahsListenedIds
-          .toSql(surahsListenedIds.value));
+      map['surahs_listened_ids'] = Variable<String>(
+        $UserDailyProgressTableTable.$convertersurahsListenedIds.toSql(
+          surahsListenedIds.value,
+        ),
+      );
     }
     if (surahsListened.present) {
-      map['surahs_listened'] = Variable<String>($UserDailyProgressTableTable
-          .$convertersurahsListened
-          .toSql(surahsListened.value));
+      map['surahs_listened'] = Variable<String>(
+        $UserDailyProgressTableTable.$convertersurahsListened.toSql(
+          surahsListened.value,
+        ),
+      );
     }
     if (duasAndAzkar.present) {
       map['duas_and_azkar'] = Variable<int>(duasAndAzkar.value);
@@ -2081,122 +2511,183 @@ class $UserDailyChallengesTableTable extends UserDailyChallengesTable
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
-      'id', aliasedName, false,
-      hasAutoIncrement: true,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
   static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
   @override
   late final GeneratedColumn<String> userId = GeneratedColumn<String>(
-      'user_id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _dayMeta = const VerificationMeta('day');
   @override
   late final GeneratedColumn<DateTime> day = GeneratedColumn<DateTime>(
-      'day', aliasedName, false,
-      type: DriftSqlType.dateTime, requiredDuringInsert: true);
-  static const VerificationMeta _challengeIdMeta =
-      const VerificationMeta('challengeId');
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _challengeIdMeta = const VerificationMeta(
+    'challengeId',
+  );
   @override
   late final GeneratedColumn<int> challengeId = GeneratedColumn<int>(
-      'challenge_id', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _titleEnMeta =
-      const VerificationMeta('titleEn');
+    'challenge_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleEnMeta = const VerificationMeta(
+    'titleEn',
+  );
   @override
   late final GeneratedColumn<String> titleEn = GeneratedColumn<String>(
-      'title_en', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _titleArMeta =
-      const VerificationMeta('titleAr');
+    'title_en',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleArMeta = const VerificationMeta(
+    'titleAr',
+  );
   @override
   late final GeneratedColumn<String> titleAr = GeneratedColumn<String>(
-      'title_ar', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _descriptionEnMeta =
-      const VerificationMeta('descriptionEn');
+    'title_ar',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionEnMeta = const VerificationMeta(
+    'descriptionEn',
+  );
   @override
   late final GeneratedColumn<String> descriptionEn = GeneratedColumn<String>(
-      'description_en', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(''));
-  static const VerificationMeta _descriptionArMeta =
-      const VerificationMeta('descriptionAr');
+    'description_en',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _descriptionArMeta = const VerificationMeta(
+    'descriptionAr',
+  );
   @override
   late final GeneratedColumn<String> descriptionAr = GeneratedColumn<String>(
-      'description_ar', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(''));
+    'description_ar',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   static const VerificationMeta _iconMeta = const VerificationMeta('icon');
   @override
   late final GeneratedColumn<String> icon = GeneratedColumn<String>(
-      'icon', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      defaultValue: const Constant('📖'));
+    'icon',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('📖'),
+  );
   static const VerificationMeta _typeMeta = const VerificationMeta('type');
   @override
   late final GeneratedColumn<String> type = GeneratedColumn<String>(
-      'type', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _targetMeta = const VerificationMeta('target');
   @override
   late final GeneratedColumn<int> target = GeneratedColumn<int>(
-      'target', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _progressMeta =
-      const VerificationMeta('progress');
+    'target',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _progressMeta = const VerificationMeta(
+    'progress',
+  );
   @override
   late final GeneratedColumn<int> progress = GeneratedColumn<int>(
-      'progress', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0));
+    'progress',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _rewardMeta = const VerificationMeta('reward');
   @override
   late final GeneratedColumn<int> reward = GeneratedColumn<int>(
-      'reward', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0));
-  static const VerificationMeta _createdAtMeta =
-      const VerificationMeta('createdAt');
+    'reward',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-      'created_at', aliasedName, false,
-      type: DriftSqlType.dateTime,
-      requiredDuringInsert: false,
-      defaultValue: currentDateAndTime);
-  static const VerificationMeta _updatedAtMeta =
-      const VerificationMeta('updatedAt');
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-      'updated_at', aliasedName, false,
-      type: DriftSqlType.dateTime,
-      requiredDuringInsert: false,
-      defaultValue: currentDateAndTime);
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        userId,
-        day,
-        challengeId,
-        titleEn,
-        titleAr,
-        descriptionEn,
-        descriptionAr,
-        icon,
-        type,
-        target,
-        progress,
-        reward,
-        createdAt,
-        updatedAt
-      ];
+    id,
+    userId,
+    day,
+    challengeId,
+    titleEn,
+    titleAr,
+    descriptionEn,
+    descriptionAr,
+    icon,
+    type,
+    target,
+    progress,
+    reward,
+    createdAt,
+    updatedAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -2204,88 +2695,120 @@ class $UserDailyChallengesTableTable extends UserDailyChallengesTable
   static const String $name = 'user_daily_challenges_table';
   @override
   VerificationContext validateIntegrity(
-      Insertable<UserDailyChallengeEntry> instance,
-      {bool isInserting = false}) {
+    Insertable<UserDailyChallengeEntry> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('user_id')) {
-      context.handle(_userIdMeta,
-          userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta));
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_userIdMeta);
     }
     if (data.containsKey('day')) {
       context.handle(
-          _dayMeta, day.isAcceptableOrUnknown(data['day']!, _dayMeta));
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
     } else if (isInserting) {
       context.missing(_dayMeta);
     }
     if (data.containsKey('challenge_id')) {
       context.handle(
+        _challengeIdMeta,
+        challengeId.isAcceptableOrUnknown(
+          data['challenge_id']!,
           _challengeIdMeta,
-          challengeId.isAcceptableOrUnknown(
-              data['challenge_id']!, _challengeIdMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_challengeIdMeta);
     }
     if (data.containsKey('title_en')) {
-      context.handle(_titleEnMeta,
-          titleEn.isAcceptableOrUnknown(data['title_en']!, _titleEnMeta));
+      context.handle(
+        _titleEnMeta,
+        titleEn.isAcceptableOrUnknown(data['title_en']!, _titleEnMeta),
+      );
     } else if (isInserting) {
       context.missing(_titleEnMeta);
     }
     if (data.containsKey('title_ar')) {
-      context.handle(_titleArMeta,
-          titleAr.isAcceptableOrUnknown(data['title_ar']!, _titleArMeta));
+      context.handle(
+        _titleArMeta,
+        titleAr.isAcceptableOrUnknown(data['title_ar']!, _titleArMeta),
+      );
     } else if (isInserting) {
       context.missing(_titleArMeta);
     }
     if (data.containsKey('description_en')) {
       context.handle(
+        _descriptionEnMeta,
+        descriptionEn.isAcceptableOrUnknown(
+          data['description_en']!,
           _descriptionEnMeta,
-          descriptionEn.isAcceptableOrUnknown(
-              data['description_en']!, _descriptionEnMeta));
+        ),
+      );
     }
     if (data.containsKey('description_ar')) {
       context.handle(
+        _descriptionArMeta,
+        descriptionAr.isAcceptableOrUnknown(
+          data['description_ar']!,
           _descriptionArMeta,
-          descriptionAr.isAcceptableOrUnknown(
-              data['description_ar']!, _descriptionArMeta));
+        ),
+      );
     }
     if (data.containsKey('icon')) {
       context.handle(
-          _iconMeta, icon.isAcceptableOrUnknown(data['icon']!, _iconMeta));
+        _iconMeta,
+        icon.isAcceptableOrUnknown(data['icon']!, _iconMeta),
+      );
     }
     if (data.containsKey('type')) {
       context.handle(
-          _typeMeta, type.isAcceptableOrUnknown(data['type']!, _typeMeta));
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
     } else if (isInserting) {
       context.missing(_typeMeta);
     }
     if (data.containsKey('target')) {
-      context.handle(_targetMeta,
-          target.isAcceptableOrUnknown(data['target']!, _targetMeta));
+      context.handle(
+        _targetMeta,
+        target.isAcceptableOrUnknown(data['target']!, _targetMeta),
+      );
     } else if (isInserting) {
       context.missing(_targetMeta);
     }
     if (data.containsKey('progress')) {
-      context.handle(_progressMeta,
-          progress.isAcceptableOrUnknown(data['progress']!, _progressMeta));
+      context.handle(
+        _progressMeta,
+        progress.isAcceptableOrUnknown(data['progress']!, _progressMeta),
+      );
     }
     if (data.containsKey('reward')) {
-      context.handle(_rewardMeta,
-          reward.isAcceptableOrUnknown(data['reward']!, _rewardMeta));
+      context.handle(
+        _rewardMeta,
+        reward.isAcceptableOrUnknown(data['reward']!, _rewardMeta),
+      );
     }
     if (data.containsKey('created_at')) {
-      context.handle(_createdAtMeta,
-          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
     }
     if (data.containsKey('updated_at')) {
-      context.handle(_updatedAtMeta,
-          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
     }
     return context;
   }
@@ -2294,43 +2817,75 @@ class $UserDailyChallengesTableTable extends UserDailyChallengesTable
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
   List<Set<GeneratedColumn>> get uniqueKeys => [
-        {userId, day, challengeId},
-      ];
+    {userId, day, challengeId},
+  ];
   @override
-  UserDailyChallengeEntry map(Map<String, dynamic> data,
-      {String? tablePrefix}) {
+  UserDailyChallengeEntry map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return UserDailyChallengeEntry(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
-      userId: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}user_id'])!,
-      day: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}day'])!,
-      challengeId: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}challenge_id'])!,
-      titleEn: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}title_en'])!,
-      titleAr: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}title_ar'])!,
-      descriptionEn: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}description_en'])!,
-      descriptionAr: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}description_ar'])!,
-      icon: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}icon'])!,
-      type: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}type'])!,
-      target: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}target'])!,
-      progress: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}progress'])!,
-      reward: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}reward'])!,
-      createdAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
-      updatedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}day'],
+      )!,
+      challengeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}challenge_id'],
+      )!,
+      titleEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title_en'],
+      )!,
+      titleAr: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title_ar'],
+      )!,
+      descriptionEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description_en'],
+      )!,
+      descriptionAr: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description_ar'],
+      )!,
+      icon: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}icon'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      target: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}target'],
+      )!,
+      progress: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}progress'],
+      )!,
+      reward: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reward'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
     );
   }
 
@@ -2357,22 +2912,23 @@ class UserDailyChallengeEntry extends DataClass
   final int reward;
   final DateTime createdAt;
   final DateTime updatedAt;
-  const UserDailyChallengeEntry(
-      {required this.id,
-      required this.userId,
-      required this.day,
-      required this.challengeId,
-      required this.titleEn,
-      required this.titleAr,
-      required this.descriptionEn,
-      required this.descriptionAr,
-      required this.icon,
-      required this.type,
-      required this.target,
-      required this.progress,
-      required this.reward,
-      required this.createdAt,
-      required this.updatedAt});
+  const UserDailyChallengeEntry({
+    required this.id,
+    required this.userId,
+    required this.day,
+    required this.challengeId,
+    required this.titleEn,
+    required this.titleAr,
+    required this.descriptionEn,
+    required this.descriptionAr,
+    required this.icon,
+    required this.type,
+    required this.target,
+    required this.progress,
+    required this.reward,
+    required this.createdAt,
+    required this.updatedAt,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -2414,8 +2970,10 @@ class UserDailyChallengeEntry extends DataClass
     );
   }
 
-  factory UserDailyChallengeEntry.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory UserDailyChallengeEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return UserDailyChallengeEntry(
       id: serializer.fromJson<int>(json['id']),
@@ -2457,47 +3015,49 @@ class UserDailyChallengeEntry extends DataClass
     };
   }
 
-  UserDailyChallengeEntry copyWith(
-          {int? id,
-          String? userId,
-          DateTime? day,
-          int? challengeId,
-          String? titleEn,
-          String? titleAr,
-          String? descriptionEn,
-          String? descriptionAr,
-          String? icon,
-          String? type,
-          int? target,
-          int? progress,
-          int? reward,
-          DateTime? createdAt,
-          DateTime? updatedAt}) =>
-      UserDailyChallengeEntry(
-        id: id ?? this.id,
-        userId: userId ?? this.userId,
-        day: day ?? this.day,
-        challengeId: challengeId ?? this.challengeId,
-        titleEn: titleEn ?? this.titleEn,
-        titleAr: titleAr ?? this.titleAr,
-        descriptionEn: descriptionEn ?? this.descriptionEn,
-        descriptionAr: descriptionAr ?? this.descriptionAr,
-        icon: icon ?? this.icon,
-        type: type ?? this.type,
-        target: target ?? this.target,
-        progress: progress ?? this.progress,
-        reward: reward ?? this.reward,
-        createdAt: createdAt ?? this.createdAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-      );
+  UserDailyChallengeEntry copyWith({
+    int? id,
+    String? userId,
+    DateTime? day,
+    int? challengeId,
+    String? titleEn,
+    String? titleAr,
+    String? descriptionEn,
+    String? descriptionAr,
+    String? icon,
+    String? type,
+    int? target,
+    int? progress,
+    int? reward,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => UserDailyChallengeEntry(
+    id: id ?? this.id,
+    userId: userId ?? this.userId,
+    day: day ?? this.day,
+    challengeId: challengeId ?? this.challengeId,
+    titleEn: titleEn ?? this.titleEn,
+    titleAr: titleAr ?? this.titleAr,
+    descriptionEn: descriptionEn ?? this.descriptionEn,
+    descriptionAr: descriptionAr ?? this.descriptionAr,
+    icon: icon ?? this.icon,
+    type: type ?? this.type,
+    target: target ?? this.target,
+    progress: progress ?? this.progress,
+    reward: reward ?? this.reward,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
   UserDailyChallengeEntry copyWithCompanion(
-      UserDailyChallengesTableCompanion data) {
+    UserDailyChallengesTableCompanion data,
+  ) {
     return UserDailyChallengeEntry(
       id: data.id.present ? data.id.value : this.id,
       userId: data.userId.present ? data.userId.value : this.userId,
       day: data.day.present ? data.day.value : this.day,
-      challengeId:
-          data.challengeId.present ? data.challengeId.value : this.challengeId,
+      challengeId: data.challengeId.present
+          ? data.challengeId.value
+          : this.challengeId,
       titleEn: data.titleEn.present ? data.titleEn.value : this.titleEn,
       titleAr: data.titleAr.present ? data.titleAr.value : this.titleAr,
       descriptionEn: data.descriptionEn.present
@@ -2540,21 +3100,22 @@ class UserDailyChallengeEntry extends DataClass
 
   @override
   int get hashCode => Object.hash(
-      id,
-      userId,
-      day,
-      challengeId,
-      titleEn,
-      titleAr,
-      descriptionEn,
-      descriptionAr,
-      icon,
-      type,
-      target,
-      progress,
-      reward,
-      createdAt,
-      updatedAt);
+    id,
+    userId,
+    day,
+    challengeId,
+    titleEn,
+    titleAr,
+    descriptionEn,
+    descriptionAr,
+    icon,
+    type,
+    target,
+    progress,
+    reward,
+    createdAt,
+    updatedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2626,13 +3187,13 @@ class UserDailyChallengesTableCompanion
     this.reward = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
-  })  : userId = Value(userId),
-        day = Value(day),
-        challengeId = Value(challengeId),
-        titleEn = Value(titleEn),
-        titleAr = Value(titleAr),
-        type = Value(type),
-        target = Value(target);
+  }) : userId = Value(userId),
+       day = Value(day),
+       challengeId = Value(challengeId),
+       titleEn = Value(titleEn),
+       titleAr = Value(titleAr),
+       type = Value(type),
+       target = Value(target);
   static Insertable<UserDailyChallengeEntry> custom({
     Expression<int>? id,
     Expression<String>? userId,
@@ -2669,22 +3230,23 @@ class UserDailyChallengesTableCompanion
     });
   }
 
-  UserDailyChallengesTableCompanion copyWith(
-      {Value<int>? id,
-      Value<String>? userId,
-      Value<DateTime>? day,
-      Value<int>? challengeId,
-      Value<String>? titleEn,
-      Value<String>? titleAr,
-      Value<String>? descriptionEn,
-      Value<String>? descriptionAr,
-      Value<String>? icon,
-      Value<String>? type,
-      Value<int>? target,
-      Value<int>? progress,
-      Value<int>? reward,
-      Value<DateTime>? createdAt,
-      Value<DateTime>? updatedAt}) {
+  UserDailyChallengesTableCompanion copyWith({
+    Value<int>? id,
+    Value<String>? userId,
+    Value<DateTime>? day,
+    Value<int>? challengeId,
+    Value<String>? titleEn,
+    Value<String>? titleAr,
+    Value<String>? descriptionEn,
+    Value<String>? descriptionAr,
+    Value<String>? icon,
+    Value<String>? type,
+    Value<int>? target,
+    Value<int>? progress,
+    Value<int>? reward,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+  }) {
     return UserDailyChallengesTableCompanion(
       id: id ?? this.id,
       userId: userId ?? this.userId,
@@ -2787,84 +3349,133 @@ class $AchievementsTableTable extends AchievementsTable
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _monthNumberMeta =
-      const VerificationMeta('monthNumber');
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _monthNumberMeta = const VerificationMeta(
+    'monthNumber',
+  );
   @override
   late final GeneratedColumn<int> monthNumber = GeneratedColumn<int>(
-      'month_number', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _difficultyRankMeta =
-      const VerificationMeta('difficultyRank');
+    'month_number',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _difficultyRankMeta = const VerificationMeta(
+    'difficultyRank',
+  );
   @override
   late final GeneratedColumn<int> difficultyRank = GeneratedColumn<int>(
-      'difficulty_rank', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _titleEnMeta =
-      const VerificationMeta('titleEn');
+    'difficulty_rank',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleEnMeta = const VerificationMeta(
+    'titleEn',
+  );
   @override
   late final GeneratedColumn<String> titleEn = GeneratedColumn<String>(
-      'title_en', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _titleArMeta =
-      const VerificationMeta('titleAr');
+    'title_en',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleArMeta = const VerificationMeta(
+    'titleAr',
+  );
   @override
   late final GeneratedColumn<String> titleAr = GeneratedColumn<String>(
-      'title_ar', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _descriptionEnMeta =
-      const VerificationMeta('descriptionEn');
+    'title_ar',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionEnMeta = const VerificationMeta(
+    'descriptionEn',
+  );
   @override
   late final GeneratedColumn<String> descriptionEn = GeneratedColumn<String>(
-      'description_en', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _descriptionArMeta =
-      const VerificationMeta('descriptionAr');
+    'description_en',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionArMeta = const VerificationMeta(
+    'descriptionAr',
+  );
   @override
   late final GeneratedColumn<String> descriptionAr = GeneratedColumn<String>(
-      'description_ar', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'description_ar',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _iconMeta = const VerificationMeta('icon');
   @override
   late final GeneratedColumn<String> icon = GeneratedColumn<String>(
-      'icon', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _unlockRulesMeta =
-      const VerificationMeta('unlockRules');
+    'icon',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unlockRulesMeta = const VerificationMeta(
+    'unlockRules',
+  );
   @override
   late final GeneratedColumn<String> unlockRules = GeneratedColumn<String>(
-      'unlock_rules', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _rewardHasanatMeta =
-      const VerificationMeta('rewardHasanat');
+    'unlock_rules',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _rewardHasanatMeta = const VerificationMeta(
+    'rewardHasanat',
+  );
   @override
   late final GeneratedColumn<int> rewardHasanat = GeneratedColumn<int>(
-      'reward_hasanat', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0));
+    'reward_hasanat',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        monthNumber,
-        difficultyRank,
-        titleEn,
-        titleAr,
-        descriptionEn,
-        descriptionAr,
-        icon,
-        unlockRules,
-        rewardHasanat
-      ];
+    id,
+    monthNumber,
+    difficultyRank,
+    titleEn,
+    titleAr,
+    descriptionEn,
+    descriptionAr,
+    icon,
+    unlockRules,
+    rewardHasanat,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'achievements_table';
   @override
-  VerificationContext validateIntegrity(Insertable<AchievementEntry> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<AchievementEntry> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -2874,67 +3485,91 @@ class $AchievementsTableTable extends AchievementsTable
     }
     if (data.containsKey('month_number')) {
       context.handle(
+        _monthNumberMeta,
+        monthNumber.isAcceptableOrUnknown(
+          data['month_number']!,
           _monthNumberMeta,
-          monthNumber.isAcceptableOrUnknown(
-              data['month_number']!, _monthNumberMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_monthNumberMeta);
     }
     if (data.containsKey('difficulty_rank')) {
       context.handle(
+        _difficultyRankMeta,
+        difficultyRank.isAcceptableOrUnknown(
+          data['difficulty_rank']!,
           _difficultyRankMeta,
-          difficultyRank.isAcceptableOrUnknown(
-              data['difficulty_rank']!, _difficultyRankMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_difficultyRankMeta);
     }
     if (data.containsKey('title_en')) {
-      context.handle(_titleEnMeta,
-          titleEn.isAcceptableOrUnknown(data['title_en']!, _titleEnMeta));
+      context.handle(
+        _titleEnMeta,
+        titleEn.isAcceptableOrUnknown(data['title_en']!, _titleEnMeta),
+      );
     } else if (isInserting) {
       context.missing(_titleEnMeta);
     }
     if (data.containsKey('title_ar')) {
-      context.handle(_titleArMeta,
-          titleAr.isAcceptableOrUnknown(data['title_ar']!, _titleArMeta));
+      context.handle(
+        _titleArMeta,
+        titleAr.isAcceptableOrUnknown(data['title_ar']!, _titleArMeta),
+      );
     } else if (isInserting) {
       context.missing(_titleArMeta);
     }
     if (data.containsKey('description_en')) {
       context.handle(
+        _descriptionEnMeta,
+        descriptionEn.isAcceptableOrUnknown(
+          data['description_en']!,
           _descriptionEnMeta,
-          descriptionEn.isAcceptableOrUnknown(
-              data['description_en']!, _descriptionEnMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_descriptionEnMeta);
     }
     if (data.containsKey('description_ar')) {
       context.handle(
+        _descriptionArMeta,
+        descriptionAr.isAcceptableOrUnknown(
+          data['description_ar']!,
           _descriptionArMeta,
-          descriptionAr.isAcceptableOrUnknown(
-              data['description_ar']!, _descriptionArMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_descriptionArMeta);
     }
     if (data.containsKey('icon')) {
       context.handle(
-          _iconMeta, icon.isAcceptableOrUnknown(data['icon']!, _iconMeta));
+        _iconMeta,
+        icon.isAcceptableOrUnknown(data['icon']!, _iconMeta),
+      );
     } else if (isInserting) {
       context.missing(_iconMeta);
     }
     if (data.containsKey('unlock_rules')) {
       context.handle(
+        _unlockRulesMeta,
+        unlockRules.isAcceptableOrUnknown(
+          data['unlock_rules']!,
           _unlockRulesMeta,
-          unlockRules.isAcceptableOrUnknown(
-              data['unlock_rules']!, _unlockRulesMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_unlockRulesMeta);
     }
     if (data.containsKey('reward_hasanat')) {
       context.handle(
+        _rewardHasanatMeta,
+        rewardHasanat.isAcceptableOrUnknown(
+          data['reward_hasanat']!,
           _rewardHasanatMeta,
-          rewardHasanat.isAcceptableOrUnknown(
-              data['reward_hasanat']!, _rewardHasanatMeta));
+        ),
+      );
     }
     return context;
   }
@@ -2943,32 +3578,52 @@ class $AchievementsTableTable extends AchievementsTable
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
   List<Set<GeneratedColumn>> get uniqueKeys => [
-        {monthNumber, difficultyRank},
-      ];
+    {monthNumber, difficultyRank},
+  ];
   @override
   AchievementEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return AchievementEntry(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      monthNumber: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}month_number'])!,
-      difficultyRank: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}difficulty_rank'])!,
-      titleEn: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}title_en'])!,
-      titleAr: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}title_ar'])!,
-      descriptionEn: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}description_en'])!,
-      descriptionAr: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}description_ar'])!,
-      icon: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}icon'])!,
-      unlockRules: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}unlock_rules'])!,
-      rewardHasanat: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}reward_hasanat'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      monthNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}month_number'],
+      )!,
+      difficultyRank: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}difficulty_rank'],
+      )!,
+      titleEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title_en'],
+      )!,
+      titleAr: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title_ar'],
+      )!,
+      descriptionEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description_en'],
+      )!,
+      descriptionAr: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description_ar'],
+      )!,
+      icon: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}icon'],
+      )!,
+      unlockRules: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unlock_rules'],
+      )!,
+      rewardHasanat: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reward_hasanat'],
+      )!,
     );
   }
 
@@ -3009,17 +3664,18 @@ class AchievementEntry extends DataClass
 
   /// Reward in hasanat
   final int rewardHasanat;
-  const AchievementEntry(
-      {required this.id,
-      required this.monthNumber,
-      required this.difficultyRank,
-      required this.titleEn,
-      required this.titleAr,
-      required this.descriptionEn,
-      required this.descriptionAr,
-      required this.icon,
-      required this.unlockRules,
-      required this.rewardHasanat});
+  const AchievementEntry({
+    required this.id,
+    required this.monthNumber,
+    required this.difficultyRank,
+    required this.titleEn,
+    required this.titleAr,
+    required this.descriptionEn,
+    required this.descriptionAr,
+    required this.icon,
+    required this.unlockRules,
+    required this.rewardHasanat,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -3051,8 +3707,10 @@ class AchievementEntry extends DataClass
     );
   }
 
-  factory AchievementEntry.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory AchievementEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return AchievementEntry(
       id: serializer.fromJson<String>(json['id']),
@@ -3084,34 +3742,35 @@ class AchievementEntry extends DataClass
     };
   }
 
-  AchievementEntry copyWith(
-          {String? id,
-          int? monthNumber,
-          int? difficultyRank,
-          String? titleEn,
-          String? titleAr,
-          String? descriptionEn,
-          String? descriptionAr,
-          String? icon,
-          String? unlockRules,
-          int? rewardHasanat}) =>
-      AchievementEntry(
-        id: id ?? this.id,
-        monthNumber: monthNumber ?? this.monthNumber,
-        difficultyRank: difficultyRank ?? this.difficultyRank,
-        titleEn: titleEn ?? this.titleEn,
-        titleAr: titleAr ?? this.titleAr,
-        descriptionEn: descriptionEn ?? this.descriptionEn,
-        descriptionAr: descriptionAr ?? this.descriptionAr,
-        icon: icon ?? this.icon,
-        unlockRules: unlockRules ?? this.unlockRules,
-        rewardHasanat: rewardHasanat ?? this.rewardHasanat,
-      );
+  AchievementEntry copyWith({
+    String? id,
+    int? monthNumber,
+    int? difficultyRank,
+    String? titleEn,
+    String? titleAr,
+    String? descriptionEn,
+    String? descriptionAr,
+    String? icon,
+    String? unlockRules,
+    int? rewardHasanat,
+  }) => AchievementEntry(
+    id: id ?? this.id,
+    monthNumber: monthNumber ?? this.monthNumber,
+    difficultyRank: difficultyRank ?? this.difficultyRank,
+    titleEn: titleEn ?? this.titleEn,
+    titleAr: titleAr ?? this.titleAr,
+    descriptionEn: descriptionEn ?? this.descriptionEn,
+    descriptionAr: descriptionAr ?? this.descriptionAr,
+    icon: icon ?? this.icon,
+    unlockRules: unlockRules ?? this.unlockRules,
+    rewardHasanat: rewardHasanat ?? this.rewardHasanat,
+  );
   AchievementEntry copyWithCompanion(AchievementsTableCompanion data) {
     return AchievementEntry(
       id: data.id.present ? data.id.value : this.id,
-      monthNumber:
-          data.monthNumber.present ? data.monthNumber.value : this.monthNumber,
+      monthNumber: data.monthNumber.present
+          ? data.monthNumber.value
+          : this.monthNumber,
       difficultyRank: data.difficultyRank.present
           ? data.difficultyRank.value
           : this.difficultyRank,
@@ -3124,8 +3783,9 @@ class AchievementEntry extends DataClass
           ? data.descriptionAr.value
           : this.descriptionAr,
       icon: data.icon.present ? data.icon.value : this.icon,
-      unlockRules:
-          data.unlockRules.present ? data.unlockRules.value : this.unlockRules,
+      unlockRules: data.unlockRules.present
+          ? data.unlockRules.value
+          : this.unlockRules,
       rewardHasanat: data.rewardHasanat.present
           ? data.rewardHasanat.value
           : this.rewardHasanat,
@@ -3150,8 +3810,18 @@ class AchievementEntry extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(id, monthNumber, difficultyRank, titleEn,
-      titleAr, descriptionEn, descriptionAr, icon, unlockRules, rewardHasanat);
+  int get hashCode => Object.hash(
+    id,
+    monthNumber,
+    difficultyRank,
+    titleEn,
+    titleAr,
+    descriptionEn,
+    descriptionAr,
+    icon,
+    unlockRules,
+    rewardHasanat,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3205,15 +3875,15 @@ class AchievementsTableCompanion extends UpdateCompanion<AchievementEntry> {
     required String unlockRules,
     this.rewardHasanat = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        monthNumber = Value(monthNumber),
-        difficultyRank = Value(difficultyRank),
-        titleEn = Value(titleEn),
-        titleAr = Value(titleAr),
-        descriptionEn = Value(descriptionEn),
-        descriptionAr = Value(descriptionAr),
-        icon = Value(icon),
-        unlockRules = Value(unlockRules);
+  }) : id = Value(id),
+       monthNumber = Value(monthNumber),
+       difficultyRank = Value(difficultyRank),
+       titleEn = Value(titleEn),
+       titleAr = Value(titleAr),
+       descriptionEn = Value(descriptionEn),
+       descriptionAr = Value(descriptionAr),
+       icon = Value(icon),
+       unlockRules = Value(unlockRules);
   static Insertable<AchievementEntry> custom({
     Expression<String>? id,
     Expression<int>? monthNumber,
@@ -3242,18 +3912,19 @@ class AchievementsTableCompanion extends UpdateCompanion<AchievementEntry> {
     });
   }
 
-  AchievementsTableCompanion copyWith(
-      {Value<String>? id,
-      Value<int>? monthNumber,
-      Value<int>? difficultyRank,
-      Value<String>? titleEn,
-      Value<String>? titleAr,
-      Value<String>? descriptionEn,
-      Value<String>? descriptionAr,
-      Value<String>? icon,
-      Value<String>? unlockRules,
-      Value<int>? rewardHasanat,
-      Value<int>? rowid}) {
+  AchievementsTableCompanion copyWith({
+    Value<String>? id,
+    Value<int>? monthNumber,
+    Value<int>? difficultyRank,
+    Value<String>? titleEn,
+    Value<String>? titleAr,
+    Value<String>? descriptionEn,
+    Value<String>? descriptionAr,
+    Value<String>? icon,
+    Value<String>? unlockRules,
+    Value<int>? rewardHasanat,
+    Value<int>? rowid,
+  }) {
     return AchievementsTableCompanion(
       id: id ?? this.id,
       monthNumber: monthNumber ?? this.monthNumber,
@@ -3336,39 +4007,68 @@ class $UnlockedAchievementsTableTable extends UnlockedAchievementsTable
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
-      'id', aliasedName, false,
-      hasAutoIncrement: true,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
-  static const VerificationMeta _achievementIdMeta =
-      const VerificationMeta('achievementId');
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _achievementIdMeta = const VerificationMeta(
+    'achievementId',
+  );
   @override
   late final GeneratedColumn<String> achievementId = GeneratedColumn<String>(
-      'achievement_id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _unlockedAtMeta =
-      const VerificationMeta('unlockedAt');
+    'achievement_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unlockedAtMeta = const VerificationMeta(
+    'unlockedAt',
+  );
   @override
   late final GeneratedColumn<int> unlockedAt = GeneratedColumn<int>(
-      'unlocked_at', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _triggerEventMeta =
-      const VerificationMeta('triggerEvent');
+    'unlocked_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _triggerEventMeta = const VerificationMeta(
+    'triggerEvent',
+  );
   @override
   late final GeneratedColumn<String> triggerEvent = GeneratedColumn<String>(
-      'trigger_event', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _triggerValueMeta =
-      const VerificationMeta('triggerValue');
+    'trigger_event',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _triggerValueMeta = const VerificationMeta(
+    'triggerValue',
+  );
   @override
   late final GeneratedColumn<String> triggerValue = GeneratedColumn<String>(
-      'trigger_value', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
+    'trigger_value',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
-  List<GeneratedColumn> get $columns =>
-      [id, achievementId, unlockedAt, triggerEvent, triggerValue];
+  List<GeneratedColumn> get $columns => [
+    id,
+    achievementId,
+    unlockedAt,
+    triggerEvent,
+    triggerValue,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -3376,8 +4076,9 @@ class $UnlockedAchievementsTableTable extends UnlockedAchievementsTable
   static const String $name = 'unlocked_achievements_table';
   @override
   VerificationContext validateIntegrity(
-      Insertable<UnlockedAchievementEntry> instance,
-      {bool isInserting = false}) {
+    Insertable<UnlockedAchievementEntry> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -3385,31 +4086,40 @@ class $UnlockedAchievementsTableTable extends UnlockedAchievementsTable
     }
     if (data.containsKey('achievement_id')) {
       context.handle(
+        _achievementIdMeta,
+        achievementId.isAcceptableOrUnknown(
+          data['achievement_id']!,
           _achievementIdMeta,
-          achievementId.isAcceptableOrUnknown(
-              data['achievement_id']!, _achievementIdMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_achievementIdMeta);
     }
     if (data.containsKey('unlocked_at')) {
       context.handle(
-          _unlockedAtMeta,
-          unlockedAt.isAcceptableOrUnknown(
-              data['unlocked_at']!, _unlockedAtMeta));
+        _unlockedAtMeta,
+        unlockedAt.isAcceptableOrUnknown(data['unlocked_at']!, _unlockedAtMeta),
+      );
     } else if (isInserting) {
       context.missing(_unlockedAtMeta);
     }
     if (data.containsKey('trigger_event')) {
       context.handle(
+        _triggerEventMeta,
+        triggerEvent.isAcceptableOrUnknown(
+          data['trigger_event']!,
           _triggerEventMeta,
-          triggerEvent.isAcceptableOrUnknown(
-              data['trigger_event']!, _triggerEventMeta));
+        ),
+      );
     }
     if (data.containsKey('trigger_value')) {
       context.handle(
+        _triggerValueMeta,
+        triggerValue.isAcceptableOrUnknown(
+          data['trigger_value']!,
           _triggerValueMeta,
-          triggerValue.isAcceptableOrUnknown(
-              data['trigger_value']!, _triggerValueMeta));
+        ),
+      );
     }
     return context;
   }
@@ -3418,23 +4128,35 @@ class $UnlockedAchievementsTableTable extends UnlockedAchievementsTable
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
   List<Set<GeneratedColumn>> get uniqueKeys => [
-        {achievementId},
-      ];
+    {achievementId},
+  ];
   @override
-  UnlockedAchievementEntry map(Map<String, dynamic> data,
-      {String? tablePrefix}) {
+  UnlockedAchievementEntry map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return UnlockedAchievementEntry(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
-      achievementId: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}achievement_id'])!,
-      unlockedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}unlocked_at'])!,
-      triggerEvent: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}trigger_event']),
-      triggerValue: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}trigger_value']),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      achievementId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}achievement_id'],
+      )!,
+      unlockedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unlocked_at'],
+      )!,
+      triggerEvent: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}trigger_event'],
+      ),
+      triggerValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}trigger_value'],
+      ),
     );
   }
 
@@ -3460,12 +4182,13 @@ class UnlockedAchievementEntry extends DataClass
 
   /// Value associated with trigger (optional)
   final String? triggerValue;
-  const UnlockedAchievementEntry(
-      {required this.id,
-      required this.achievementId,
-      required this.unlockedAt,
-      this.triggerEvent,
-      this.triggerValue});
+  const UnlockedAchievementEntry({
+    required this.id,
+    required this.achievementId,
+    required this.unlockedAt,
+    this.triggerEvent,
+    this.triggerValue,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -3495,8 +4218,10 @@ class UnlockedAchievementEntry extends DataClass
     );
   }
 
-  factory UnlockedAchievementEntry.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory UnlockedAchievementEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return UnlockedAchievementEntry(
       id: serializer.fromJson<int>(json['id']),
@@ -3518,30 +4243,30 @@ class UnlockedAchievementEntry extends DataClass
     };
   }
 
-  UnlockedAchievementEntry copyWith(
-          {int? id,
-          String? achievementId,
-          int? unlockedAt,
-          Value<String?> triggerEvent = const Value.absent(),
-          Value<String?> triggerValue = const Value.absent()}) =>
-      UnlockedAchievementEntry(
-        id: id ?? this.id,
-        achievementId: achievementId ?? this.achievementId,
-        unlockedAt: unlockedAt ?? this.unlockedAt,
-        triggerEvent:
-            triggerEvent.present ? triggerEvent.value : this.triggerEvent,
-        triggerValue:
-            triggerValue.present ? triggerValue.value : this.triggerValue,
-      );
+  UnlockedAchievementEntry copyWith({
+    int? id,
+    String? achievementId,
+    int? unlockedAt,
+    Value<String?> triggerEvent = const Value.absent(),
+    Value<String?> triggerValue = const Value.absent(),
+  }) => UnlockedAchievementEntry(
+    id: id ?? this.id,
+    achievementId: achievementId ?? this.achievementId,
+    unlockedAt: unlockedAt ?? this.unlockedAt,
+    triggerEvent: triggerEvent.present ? triggerEvent.value : this.triggerEvent,
+    triggerValue: triggerValue.present ? triggerValue.value : this.triggerValue,
+  );
   UnlockedAchievementEntry copyWithCompanion(
-      UnlockedAchievementsTableCompanion data) {
+    UnlockedAchievementsTableCompanion data,
+  ) {
     return UnlockedAchievementEntry(
       id: data.id.present ? data.id.value : this.id,
       achievementId: data.achievementId.present
           ? data.achievementId.value
           : this.achievementId,
-      unlockedAt:
-          data.unlockedAt.present ? data.unlockedAt.value : this.unlockedAt,
+      unlockedAt: data.unlockedAt.present
+          ? data.unlockedAt.value
+          : this.unlockedAt,
       triggerEvent: data.triggerEvent.present
           ? data.triggerEvent.value
           : this.triggerEvent,
@@ -3597,8 +4322,8 @@ class UnlockedAchievementsTableCompanion
     required int unlockedAt,
     this.triggerEvent = const Value.absent(),
     this.triggerValue = const Value.absent(),
-  })  : achievementId = Value(achievementId),
-        unlockedAt = Value(unlockedAt);
+  }) : achievementId = Value(achievementId),
+       unlockedAt = Value(unlockedAt);
   static Insertable<UnlockedAchievementEntry> custom({
     Expression<int>? id,
     Expression<String>? achievementId,
@@ -3615,12 +4340,13 @@ class UnlockedAchievementsTableCompanion
     });
   }
 
-  UnlockedAchievementsTableCompanion copyWith(
-      {Value<int>? id,
-      Value<String>? achievementId,
-      Value<int>? unlockedAt,
-      Value<String?>? triggerEvent,
-      Value<String?>? triggerValue}) {
+  UnlockedAchievementsTableCompanion copyWith({
+    Value<int>? id,
+    Value<String>? achievementId,
+    Value<int>? unlockedAt,
+    Value<String?>? triggerEvent,
+    Value<String?>? triggerValue,
+  }) {
     return UnlockedAchievementsTableCompanion(
       id: id ?? this.id,
       achievementId: achievementId ?? this.achievementId,
@@ -3673,35 +4399,57 @@ class $AchievementStateTableTable extends AchievementStateTable
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
-      'id', aliasedName, false,
-      hasAutoIncrement: true,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
-  static const VerificationMeta _currentMonthMeta =
-      const VerificationMeta('currentMonth');
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _currentMonthMeta = const VerificationMeta(
+    'currentMonth',
+  );
   @override
   late final GeneratedColumn<int> currentMonth = GeneratedColumn<int>(
-      'current_month', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(1));
-  static const VerificationMeta _monthCompletedAtMeta =
-      const VerificationMeta('monthCompletedAt');
+    'current_month',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _monthCompletedAtMeta = const VerificationMeta(
+    'monthCompletedAt',
+  );
   @override
   late final GeneratedColumn<int> monthCompletedAt = GeneratedColumn<int>(
-      'month_completed_at', aliasedName, true,
-      type: DriftSqlType.int, requiredDuringInsert: false);
-  static const VerificationMeta _lastCheckAtMeta =
-      const VerificationMeta('lastCheckAt');
+    'month_completed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastCheckAtMeta = const VerificationMeta(
+    'lastCheckAt',
+  );
   @override
   late final GeneratedColumn<int> lastCheckAt = GeneratedColumn<int>(
-      'last_check_at', aliasedName, true,
-      type: DriftSqlType.int, requiredDuringInsert: false);
+    'last_check_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
-  List<GeneratedColumn> get $columns =>
-      [id, currentMonth, monthCompletedAt, lastCheckAt];
+  List<GeneratedColumn> get $columns => [
+    id,
+    currentMonth,
+    monthCompletedAt,
+    lastCheckAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -3709,8 +4457,9 @@ class $AchievementStateTableTable extends AchievementStateTable
   static const String $name = 'achievement_state_table';
   @override
   VerificationContext validateIntegrity(
-      Insertable<AchievementStateEntry> instance,
-      {bool isInserting = false}) {
+    Insertable<AchievementStateEntry> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -3718,21 +4467,30 @@ class $AchievementStateTableTable extends AchievementStateTable
     }
     if (data.containsKey('current_month')) {
       context.handle(
+        _currentMonthMeta,
+        currentMonth.isAcceptableOrUnknown(
+          data['current_month']!,
           _currentMonthMeta,
-          currentMonth.isAcceptableOrUnknown(
-              data['current_month']!, _currentMonthMeta));
+        ),
+      );
     }
     if (data.containsKey('month_completed_at')) {
       context.handle(
+        _monthCompletedAtMeta,
+        monthCompletedAt.isAcceptableOrUnknown(
+          data['month_completed_at']!,
           _monthCompletedAtMeta,
-          monthCompletedAt.isAcceptableOrUnknown(
-              data['month_completed_at']!, _monthCompletedAtMeta));
+        ),
+      );
     }
     if (data.containsKey('last_check_at')) {
       context.handle(
+        _lastCheckAtMeta,
+        lastCheckAt.isAcceptableOrUnknown(
+          data['last_check_at']!,
           _lastCheckAtMeta,
-          lastCheckAt.isAcceptableOrUnknown(
-              data['last_check_at']!, _lastCheckAtMeta));
+        ),
+      );
     }
     return context;
   }
@@ -3743,14 +4501,22 @@ class $AchievementStateTableTable extends AchievementStateTable
   AchievementStateEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return AchievementStateEntry(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
-      currentMonth: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}current_month'])!,
-      monthCompletedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}month_completed_at']),
-      lastCheckAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}last_check_at']),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      currentMonth: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}current_month'],
+      )!,
+      monthCompletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}month_completed_at'],
+      ),
+      lastCheckAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_check_at'],
+      ),
     );
   }
 
@@ -3773,11 +4539,12 @@ class AchievementStateEntry extends DataClass
 
   /// Last check timestamp (for detecting month changes)
   final int? lastCheckAt;
-  const AchievementStateEntry(
-      {required this.id,
-      required this.currentMonth,
-      this.monthCompletedAt,
-      this.lastCheckAt});
+  const AchievementStateEntry({
+    required this.id,
+    required this.currentMonth,
+    this.monthCompletedAt,
+    this.lastCheckAt,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -3805,8 +4572,10 @@ class AchievementStateEntry extends DataClass
     );
   }
 
-  factory AchievementStateEntry.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory AchievementStateEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return AchievementStateEntry(
       id: serializer.fromJson<int>(json['id']),
@@ -3826,19 +4595,19 @@ class AchievementStateEntry extends DataClass
     };
   }
 
-  AchievementStateEntry copyWith(
-          {int? id,
-          int? currentMonth,
-          Value<int?> monthCompletedAt = const Value.absent(),
-          Value<int?> lastCheckAt = const Value.absent()}) =>
-      AchievementStateEntry(
-        id: id ?? this.id,
-        currentMonth: currentMonth ?? this.currentMonth,
-        monthCompletedAt: monthCompletedAt.present
-            ? monthCompletedAt.value
-            : this.monthCompletedAt,
-        lastCheckAt: lastCheckAt.present ? lastCheckAt.value : this.lastCheckAt,
-      );
+  AchievementStateEntry copyWith({
+    int? id,
+    int? currentMonth,
+    Value<int?> monthCompletedAt = const Value.absent(),
+    Value<int?> lastCheckAt = const Value.absent(),
+  }) => AchievementStateEntry(
+    id: id ?? this.id,
+    currentMonth: currentMonth ?? this.currentMonth,
+    monthCompletedAt: monthCompletedAt.present
+        ? monthCompletedAt.value
+        : this.monthCompletedAt,
+    lastCheckAt: lastCheckAt.present ? lastCheckAt.value : this.lastCheckAt,
+  );
   AchievementStateEntry copyWithCompanion(AchievementStateTableCompanion data) {
     return AchievementStateEntry(
       id: data.id.present ? data.id.value : this.id,
@@ -3848,8 +4617,9 @@ class AchievementStateEntry extends DataClass
       monthCompletedAt: data.monthCompletedAt.present
           ? data.monthCompletedAt.value
           : this.monthCompletedAt,
-      lastCheckAt:
-          data.lastCheckAt.present ? data.lastCheckAt.value : this.lastCheckAt,
+      lastCheckAt: data.lastCheckAt.present
+          ? data.lastCheckAt.value
+          : this.lastCheckAt,
     );
   }
 
@@ -3909,11 +4679,12 @@ class AchievementStateTableCompanion
     });
   }
 
-  AchievementStateTableCompanion copyWith(
-      {Value<int>? id,
-      Value<int>? currentMonth,
-      Value<int?>? monthCompletedAt,
-      Value<int?>? lastCheckAt}) {
+  AchievementStateTableCompanion copyWith({
+    Value<int>? id,
+    Value<int>? currentMonth,
+    Value<int?>? monthCompletedAt,
+    Value<int?>? lastCheckAt,
+  }) {
     return AchievementStateTableCompanion(
       id: id ?? this.id,
       currentMonth: currentMonth ?? this.currentMonth,
@@ -3972,75 +4743,75 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
-        userProgressTable,
-        userDailyProgressTable,
-        userDailyChallengesTable,
-        achievementsTable,
-        unlockedAchievementsTable,
-        achievementStateTable
-      ];
+    userProgressTable,
+    userDailyProgressTable,
+    userDailyChallengesTable,
+    achievementsTable,
+    unlockedAchievementsTable,
+    achievementStateTable,
+  ];
 }
 
-typedef $$UserProgressTableTableCreateCompanionBuilder
-    = UserProgressTableCompanion Function({
-  required String userId,
-  Value<int> totalHassanat,
-  required Map<String, List<int>> ayahsRead,
-  required List<int> surahsReadIds,
-  required List<int> surahsListenedIds,
-  Value<Map<String, List<int>>> surahsListened,
-  Value<int> duasAndAzkar,
-  Value<int> ahadithRead,
-  Value<Map<String, dynamic>> readHadithsMap,
-  Value<double> readingTime,
-  Value<double> listeningMinutes,
-  Value<int> currentStreak,
-  Value<int> bestStreak,
-  required Map<String, dynamic> likedAyahs,
-  Value<int> totalSurahsRead,
-  Value<int> uniqueSurahsRead,
-  Value<int> totalAyahsRead,
-  Value<int> totalReadingMinutes,
-  Value<int> totalDhikr,
-  Value<int> totalDuas,
-  Value<int> challengesCompleted,
-  Value<int> longestStreak,
-  Value<int?> lastActivityDate,
-  Value<String> timeBasedActions,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<int> rowid,
-});
-typedef $$UserProgressTableTableUpdateCompanionBuilder
-    = UserProgressTableCompanion Function({
-  Value<String> userId,
-  Value<int> totalHassanat,
-  Value<Map<String, List<int>>> ayahsRead,
-  Value<List<int>> surahsReadIds,
-  Value<List<int>> surahsListenedIds,
-  Value<Map<String, List<int>>> surahsListened,
-  Value<int> duasAndAzkar,
-  Value<int> ahadithRead,
-  Value<Map<String, dynamic>> readHadithsMap,
-  Value<double> readingTime,
-  Value<double> listeningMinutes,
-  Value<int> currentStreak,
-  Value<int> bestStreak,
-  Value<Map<String, dynamic>> likedAyahs,
-  Value<int> totalSurahsRead,
-  Value<int> uniqueSurahsRead,
-  Value<int> totalAyahsRead,
-  Value<int> totalReadingMinutes,
-  Value<int> totalDhikr,
-  Value<int> totalDuas,
-  Value<int> challengesCompleted,
-  Value<int> longestStreak,
-  Value<int?> lastActivityDate,
-  Value<String> timeBasedActions,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<int> rowid,
-});
+typedef $$UserProgressTableTableCreateCompanionBuilder =
+    UserProgressTableCompanion Function({
+      required String userId,
+      Value<int> totalHassanat,
+      required Map<String, List<int>> ayahsRead,
+      required List<int> surahsReadIds,
+      required List<int> surahsListenedIds,
+      Value<Map<String, List<int>>> surahsListened,
+      Value<int> duasAndAzkar,
+      Value<int> ahadithRead,
+      Value<Map<String, dynamic>> readHadithsMap,
+      Value<double> readingTime,
+      Value<double> listeningMinutes,
+      Value<int> currentStreak,
+      Value<int> bestStreak,
+      required Map<String, dynamic> likedAyahs,
+      Value<int> totalSurahsRead,
+      Value<int> uniqueSurahsRead,
+      Value<int> totalAyahsRead,
+      Value<int> totalReadingMinutes,
+      Value<int> totalDhikr,
+      Value<int> totalDuas,
+      Value<int> challengesCompleted,
+      Value<int> longestStreak,
+      Value<int?> lastActivityDate,
+      Value<String> timeBasedActions,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+typedef $$UserProgressTableTableUpdateCompanionBuilder =
+    UserProgressTableCompanion Function({
+      Value<String> userId,
+      Value<int> totalHassanat,
+      Value<Map<String, List<int>>> ayahsRead,
+      Value<List<int>> surahsReadIds,
+      Value<List<int>> surahsListenedIds,
+      Value<Map<String, List<int>>> surahsListened,
+      Value<int> duasAndAzkar,
+      Value<int> ahadithRead,
+      Value<Map<String, dynamic>> readHadithsMap,
+      Value<double> readingTime,
+      Value<double> listeningMinutes,
+      Value<int> currentStreak,
+      Value<int> bestStreak,
+      Value<Map<String, dynamic>> likedAyahs,
+      Value<int> totalSurahsRead,
+      Value<int> uniqueSurahsRead,
+      Value<int> totalAyahsRead,
+      Value<int> totalReadingMinutes,
+      Value<int> totalDhikr,
+      Value<int> totalDuas,
+      Value<int> challengesCompleted,
+      Value<int> longestStreak,
+      Value<int?> lastActivityDate,
+      Value<String> timeBasedActions,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
 
 class $$UserProgressTableTableFilterComposer
     extends Composer<_$AppDatabase, $UserProgressTableTable> {
@@ -4052,106 +4823,156 @@ class $$UserProgressTableTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get userId => $composableBuilder(
-      column: $table.userId, builder: (column) => ColumnFilters(column));
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get totalHassanat => $composableBuilder(
-      column: $table.totalHassanat, builder: (column) => ColumnFilters(column));
+    column: $table.totalHassanat,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnWithTypeConverterFilters<Map<String, List<int>>, Map<String, List<int>>,
-          String>
-      get ayahsRead => $composableBuilder(
-          column: $table.ayahsRead,
-          builder: (column) => ColumnWithTypeConverterFilters(column));
+  ColumnWithTypeConverterFilters<
+    Map<String, List<int>>,
+    Map<String, List<int>>,
+    String
+  >
+  get ayahsRead => $composableBuilder(
+    column: $table.ayahsRead,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 
   ColumnWithTypeConverterFilters<List<int>, List<int>, String>
-      get surahsReadIds => $composableBuilder(
-          column: $table.surahsReadIds,
-          builder: (column) => ColumnWithTypeConverterFilters(column));
+  get surahsReadIds => $composableBuilder(
+    column: $table.surahsReadIds,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 
   ColumnWithTypeConverterFilters<List<int>, List<int>, String>
-      get surahsListenedIds => $composableBuilder(
-          column: $table.surahsListenedIds,
-          builder: (column) => ColumnWithTypeConverterFilters(column));
+  get surahsListenedIds => $composableBuilder(
+    column: $table.surahsListenedIds,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 
-  ColumnWithTypeConverterFilters<Map<String, List<int>>, Map<String, List<int>>,
-          String>
-      get surahsListened => $composableBuilder(
-          column: $table.surahsListened,
-          builder: (column) => ColumnWithTypeConverterFilters(column));
+  ColumnWithTypeConverterFilters<
+    Map<String, List<int>>,
+    Map<String, List<int>>,
+    String
+  >
+  get surahsListened => $composableBuilder(
+    column: $table.surahsListened,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 
   ColumnFilters<int> get duasAndAzkar => $composableBuilder(
-      column: $table.duasAndAzkar, builder: (column) => ColumnFilters(column));
+    column: $table.duasAndAzkar,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get ahadithRead => $composableBuilder(
-      column: $table.ahadithRead, builder: (column) => ColumnFilters(column));
+    column: $table.ahadithRead,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnWithTypeConverterFilters<Map<String, dynamic>, Map<String, dynamic>,
-          String>
-      get readHadithsMap => $composableBuilder(
-          column: $table.readHadithsMap,
-          builder: (column) => ColumnWithTypeConverterFilters(column));
+  ColumnWithTypeConverterFilters<
+    Map<String, dynamic>,
+    Map<String, dynamic>,
+    String
+  >
+  get readHadithsMap => $composableBuilder(
+    column: $table.readHadithsMap,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 
   ColumnFilters<double> get readingTime => $composableBuilder(
-      column: $table.readingTime, builder: (column) => ColumnFilters(column));
+    column: $table.readingTime,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get listeningMinutes => $composableBuilder(
-      column: $table.listeningMinutes,
-      builder: (column) => ColumnFilters(column));
+    column: $table.listeningMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get currentStreak => $composableBuilder(
-      column: $table.currentStreak, builder: (column) => ColumnFilters(column));
+    column: $table.currentStreak,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get bestStreak => $composableBuilder(
-      column: $table.bestStreak, builder: (column) => ColumnFilters(column));
+    column: $table.bestStreak,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnWithTypeConverterFilters<Map<String, dynamic>, Map<String, dynamic>,
-          String>
-      get likedAyahs => $composableBuilder(
-          column: $table.likedAyahs,
-          builder: (column) => ColumnWithTypeConverterFilters(column));
+  ColumnWithTypeConverterFilters<
+    Map<String, dynamic>,
+    Map<String, dynamic>,
+    String
+  >
+  get likedAyahs => $composableBuilder(
+    column: $table.likedAyahs,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 
   ColumnFilters<int> get totalSurahsRead => $composableBuilder(
-      column: $table.totalSurahsRead,
-      builder: (column) => ColumnFilters(column));
+    column: $table.totalSurahsRead,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get uniqueSurahsRead => $composableBuilder(
-      column: $table.uniqueSurahsRead,
-      builder: (column) => ColumnFilters(column));
+    column: $table.uniqueSurahsRead,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get totalAyahsRead => $composableBuilder(
-      column: $table.totalAyahsRead,
-      builder: (column) => ColumnFilters(column));
+    column: $table.totalAyahsRead,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get totalReadingMinutes => $composableBuilder(
-      column: $table.totalReadingMinutes,
-      builder: (column) => ColumnFilters(column));
+    column: $table.totalReadingMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get totalDhikr => $composableBuilder(
-      column: $table.totalDhikr, builder: (column) => ColumnFilters(column));
+    column: $table.totalDhikr,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get totalDuas => $composableBuilder(
-      column: $table.totalDuas, builder: (column) => ColumnFilters(column));
+    column: $table.totalDuas,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get challengesCompleted => $composableBuilder(
-      column: $table.challengesCompleted,
-      builder: (column) => ColumnFilters(column));
+    column: $table.challengesCompleted,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get longestStreak => $composableBuilder(
-      column: $table.longestStreak, builder: (column) => ColumnFilters(column));
+    column: $table.longestStreak,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get lastActivityDate => $composableBuilder(
-      column: $table.lastActivityDate,
-      builder: (column) => ColumnFilters(column));
+    column: $table.lastActivityDate,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get timeBasedActions => $composableBuilder(
-      column: $table.timeBasedActions,
-      builder: (column) => ColumnFilters(column));
+    column: $table.timeBasedActions,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$UserProgressTableTableOrderingComposer
@@ -4164,98 +4985,134 @@ class $$UserProgressTableTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get userId => $composableBuilder(
-      column: $table.userId, builder: (column) => ColumnOrderings(column));
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get totalHassanat => $composableBuilder(
-      column: $table.totalHassanat,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.totalHassanat,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get ayahsRead => $composableBuilder(
-      column: $table.ayahsRead, builder: (column) => ColumnOrderings(column));
+    column: $table.ayahsRead,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get surahsReadIds => $composableBuilder(
-      column: $table.surahsReadIds,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.surahsReadIds,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get surahsListenedIds => $composableBuilder(
-      column: $table.surahsListenedIds,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.surahsListenedIds,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get surahsListened => $composableBuilder(
-      column: $table.surahsListened,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.surahsListened,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get duasAndAzkar => $composableBuilder(
-      column: $table.duasAndAzkar,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.duasAndAzkar,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get ahadithRead => $composableBuilder(
-      column: $table.ahadithRead, builder: (column) => ColumnOrderings(column));
+    column: $table.ahadithRead,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get readHadithsMap => $composableBuilder(
-      column: $table.readHadithsMap,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.readHadithsMap,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get readingTime => $composableBuilder(
-      column: $table.readingTime, builder: (column) => ColumnOrderings(column));
+    column: $table.readingTime,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get listeningMinutes => $composableBuilder(
-      column: $table.listeningMinutes,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.listeningMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get currentStreak => $composableBuilder(
-      column: $table.currentStreak,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.currentStreak,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get bestStreak => $composableBuilder(
-      column: $table.bestStreak, builder: (column) => ColumnOrderings(column));
+    column: $table.bestStreak,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get likedAyahs => $composableBuilder(
-      column: $table.likedAyahs, builder: (column) => ColumnOrderings(column));
+    column: $table.likedAyahs,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get totalSurahsRead => $composableBuilder(
-      column: $table.totalSurahsRead,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.totalSurahsRead,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get uniqueSurahsRead => $composableBuilder(
-      column: $table.uniqueSurahsRead,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.uniqueSurahsRead,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get totalAyahsRead => $composableBuilder(
-      column: $table.totalAyahsRead,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.totalAyahsRead,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get totalReadingMinutes => $composableBuilder(
-      column: $table.totalReadingMinutes,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.totalReadingMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get totalDhikr => $composableBuilder(
-      column: $table.totalDhikr, builder: (column) => ColumnOrderings(column));
+    column: $table.totalDhikr,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get totalDuas => $composableBuilder(
-      column: $table.totalDuas, builder: (column) => ColumnOrderings(column));
+    column: $table.totalDuas,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get challengesCompleted => $composableBuilder(
-      column: $table.challengesCompleted,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.challengesCompleted,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get longestStreak => $composableBuilder(
-      column: $table.longestStreak,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.longestStreak,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get lastActivityDate => $composableBuilder(
-      column: $table.lastActivityDate,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.lastActivityDate,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get timeBasedActions => $composableBuilder(
-      column: $table.timeBasedActions,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.timeBasedActions,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$UserProgressTableTableAnnotationComposer
@@ -4271,79 +5128,121 @@ class $$UserProgressTableTableAnnotationComposer
       $composableBuilder(column: $table.userId, builder: (column) => column);
 
   GeneratedColumn<int> get totalHassanat => $composableBuilder(
-      column: $table.totalHassanat, builder: (column) => column);
+    column: $table.totalHassanat,
+    builder: (column) => column,
+  );
 
   GeneratedColumnWithTypeConverter<Map<String, List<int>>, String>
-      get ayahsRead => $composableBuilder(
-          column: $table.ayahsRead, builder: (column) => column);
+  get ayahsRead =>
+      $composableBuilder(column: $table.ayahsRead, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<List<int>, String> get surahsReadIds =>
       $composableBuilder(
-          column: $table.surahsReadIds, builder: (column) => column);
+        column: $table.surahsReadIds,
+        builder: (column) => column,
+      );
 
   GeneratedColumnWithTypeConverter<List<int>, String> get surahsListenedIds =>
       $composableBuilder(
-          column: $table.surahsListenedIds, builder: (column) => column);
+        column: $table.surahsListenedIds,
+        builder: (column) => column,
+      );
 
   GeneratedColumnWithTypeConverter<Map<String, List<int>>, String>
-      get surahsListened => $composableBuilder(
-          column: $table.surahsListened, builder: (column) => column);
+  get surahsListened => $composableBuilder(
+    column: $table.surahsListened,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get duasAndAzkar => $composableBuilder(
-      column: $table.duasAndAzkar, builder: (column) => column);
+    column: $table.duasAndAzkar,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get ahadithRead => $composableBuilder(
-      column: $table.ahadithRead, builder: (column) => column);
+    column: $table.ahadithRead,
+    builder: (column) => column,
+  );
 
   GeneratedColumnWithTypeConverter<Map<String, dynamic>, String>
-      get readHadithsMap => $composableBuilder(
-          column: $table.readHadithsMap, builder: (column) => column);
+  get readHadithsMap => $composableBuilder(
+    column: $table.readHadithsMap,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get readingTime => $composableBuilder(
-      column: $table.readingTime, builder: (column) => column);
+    column: $table.readingTime,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get listeningMinutes => $composableBuilder(
-      column: $table.listeningMinutes, builder: (column) => column);
+    column: $table.listeningMinutes,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get currentStreak => $composableBuilder(
-      column: $table.currentStreak, builder: (column) => column);
+    column: $table.currentStreak,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get bestStreak => $composableBuilder(
-      column: $table.bestStreak, builder: (column) => column);
+    column: $table.bestStreak,
+    builder: (column) => column,
+  );
 
   GeneratedColumnWithTypeConverter<Map<String, dynamic>, String>
-      get likedAyahs => $composableBuilder(
-          column: $table.likedAyahs, builder: (column) => column);
+  get likedAyahs => $composableBuilder(
+    column: $table.likedAyahs,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get totalSurahsRead => $composableBuilder(
-      column: $table.totalSurahsRead, builder: (column) => column);
+    column: $table.totalSurahsRead,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get uniqueSurahsRead => $composableBuilder(
-      column: $table.uniqueSurahsRead, builder: (column) => column);
+    column: $table.uniqueSurahsRead,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get totalAyahsRead => $composableBuilder(
-      column: $table.totalAyahsRead, builder: (column) => column);
+    column: $table.totalAyahsRead,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get totalReadingMinutes => $composableBuilder(
-      column: $table.totalReadingMinutes, builder: (column) => column);
+    column: $table.totalReadingMinutes,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get totalDhikr => $composableBuilder(
-      column: $table.totalDhikr, builder: (column) => column);
+    column: $table.totalDhikr,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get totalDuas =>
       $composableBuilder(column: $table.totalDuas, builder: (column) => column);
 
   GeneratedColumn<int> get challengesCompleted => $composableBuilder(
-      column: $table.challengesCompleted, builder: (column) => column);
+    column: $table.challengesCompleted,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get longestStreak => $composableBuilder(
-      column: $table.longestStreak, builder: (column) => column);
+    column: $table.longestStreak,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get lastActivityDate => $composableBuilder(
-      column: $table.lastActivityDate, builder: (column) => column);
+    column: $table.lastActivityDate,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get timeBasedActions => $composableBuilder(
-      column: $table.timeBasedActions, builder: (column) => column);
+    column: $table.timeBasedActions,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -4352,24 +5251,33 @@ class $$UserProgressTableTableAnnotationComposer
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 }
 
-class $$UserProgressTableTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $UserProgressTableTable,
-    UserProgressEntry,
-    $$UserProgressTableTableFilterComposer,
-    $$UserProgressTableTableOrderingComposer,
-    $$UserProgressTableTableAnnotationComposer,
-    $$UserProgressTableTableCreateCompanionBuilder,
-    $$UserProgressTableTableUpdateCompanionBuilder,
-    (
-      UserProgressEntry,
-      BaseReferences<_$AppDatabase, $UserProgressTableTable, UserProgressEntry>
-    ),
-    UserProgressEntry,
-    PrefetchHooks Function()> {
+class $$UserProgressTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $UserProgressTableTable,
+          UserProgressEntry,
+          $$UserProgressTableTableFilterComposer,
+          $$UserProgressTableTableOrderingComposer,
+          $$UserProgressTableTableAnnotationComposer,
+          $$UserProgressTableTableCreateCompanionBuilder,
+          $$UserProgressTableTableUpdateCompanionBuilder,
+          (
+            UserProgressEntry,
+            BaseReferences<
+              _$AppDatabase,
+              $UserProgressTableTable,
+              UserProgressEntry
+            >,
+          ),
+          UserProgressEntry,
+          PrefetchHooks Function()
+        > {
   $$UserProgressTableTableTableManager(
-      _$AppDatabase db, $UserProgressTableTable table)
-      : super(TableManagerState(
+    _$AppDatabase db,
+    $UserProgressTableTable table,
+  ) : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -4378,183 +5286,196 @@ class $$UserProgressTableTableTableManager extends RootTableManager<
               $$UserProgressTableTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$UserProgressTableTableAnnotationComposer(
-                  $db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> userId = const Value.absent(),
-            Value<int> totalHassanat = const Value.absent(),
-            Value<Map<String, List<int>>> ayahsRead = const Value.absent(),
-            Value<List<int>> surahsReadIds = const Value.absent(),
-            Value<List<int>> surahsListenedIds = const Value.absent(),
-            Value<Map<String, List<int>>> surahsListened = const Value.absent(),
-            Value<int> duasAndAzkar = const Value.absent(),
-            Value<int> ahadithRead = const Value.absent(),
-            Value<Map<String, dynamic>> readHadithsMap = const Value.absent(),
-            Value<double> readingTime = const Value.absent(),
-            Value<double> listeningMinutes = const Value.absent(),
-            Value<int> currentStreak = const Value.absent(),
-            Value<int> bestStreak = const Value.absent(),
-            Value<Map<String, dynamic>> likedAyahs = const Value.absent(),
-            Value<int> totalSurahsRead = const Value.absent(),
-            Value<int> uniqueSurahsRead = const Value.absent(),
-            Value<int> totalAyahsRead = const Value.absent(),
-            Value<int> totalReadingMinutes = const Value.absent(),
-            Value<int> totalDhikr = const Value.absent(),
-            Value<int> totalDuas = const Value.absent(),
-            Value<int> challengesCompleted = const Value.absent(),
-            Value<int> longestStreak = const Value.absent(),
-            Value<int?> lastActivityDate = const Value.absent(),
-            Value<String> timeBasedActions = const Value.absent(),
-            Value<DateTime> createdAt = const Value.absent(),
-            Value<DateTime> updatedAt = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              UserProgressTableCompanion(
-            userId: userId,
-            totalHassanat: totalHassanat,
-            ayahsRead: ayahsRead,
-            surahsReadIds: surahsReadIds,
-            surahsListenedIds: surahsListenedIds,
-            surahsListened: surahsListened,
-            duasAndAzkar: duasAndAzkar,
-            ahadithRead: ahadithRead,
-            readHadithsMap: readHadithsMap,
-            readingTime: readingTime,
-            listeningMinutes: listeningMinutes,
-            currentStreak: currentStreak,
-            bestStreak: bestStreak,
-            likedAyahs: likedAyahs,
-            totalSurahsRead: totalSurahsRead,
-            uniqueSurahsRead: uniqueSurahsRead,
-            totalAyahsRead: totalAyahsRead,
-            totalReadingMinutes: totalReadingMinutes,
-            totalDhikr: totalDhikr,
-            totalDuas: totalDuas,
-            challengesCompleted: challengesCompleted,
-            longestStreak: longestStreak,
-            lastActivityDate: lastActivityDate,
-            timeBasedActions: timeBasedActions,
-            createdAt: createdAt,
-            updatedAt: updatedAt,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required String userId,
-            Value<int> totalHassanat = const Value.absent(),
-            required Map<String, List<int>> ayahsRead,
-            required List<int> surahsReadIds,
-            required List<int> surahsListenedIds,
-            Value<Map<String, List<int>>> surahsListened = const Value.absent(),
-            Value<int> duasAndAzkar = const Value.absent(),
-            Value<int> ahadithRead = const Value.absent(),
-            Value<Map<String, dynamic>> readHadithsMap = const Value.absent(),
-            Value<double> readingTime = const Value.absent(),
-            Value<double> listeningMinutes = const Value.absent(),
-            Value<int> currentStreak = const Value.absent(),
-            Value<int> bestStreak = const Value.absent(),
-            required Map<String, dynamic> likedAyahs,
-            Value<int> totalSurahsRead = const Value.absent(),
-            Value<int> uniqueSurahsRead = const Value.absent(),
-            Value<int> totalAyahsRead = const Value.absent(),
-            Value<int> totalReadingMinutes = const Value.absent(),
-            Value<int> totalDhikr = const Value.absent(),
-            Value<int> totalDuas = const Value.absent(),
-            Value<int> challengesCompleted = const Value.absent(),
-            Value<int> longestStreak = const Value.absent(),
-            Value<int?> lastActivityDate = const Value.absent(),
-            Value<String> timeBasedActions = const Value.absent(),
-            Value<DateTime> createdAt = const Value.absent(),
-            Value<DateTime> updatedAt = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              UserProgressTableCompanion.insert(
-            userId: userId,
-            totalHassanat: totalHassanat,
-            ayahsRead: ayahsRead,
-            surahsReadIds: surahsReadIds,
-            surahsListenedIds: surahsListenedIds,
-            surahsListened: surahsListened,
-            duasAndAzkar: duasAndAzkar,
-            ahadithRead: ahadithRead,
-            readHadithsMap: readHadithsMap,
-            readingTime: readingTime,
-            listeningMinutes: listeningMinutes,
-            currentStreak: currentStreak,
-            bestStreak: bestStreak,
-            likedAyahs: likedAyahs,
-            totalSurahsRead: totalSurahsRead,
-            uniqueSurahsRead: uniqueSurahsRead,
-            totalAyahsRead: totalAyahsRead,
-            totalReadingMinutes: totalReadingMinutes,
-            totalDhikr: totalDhikr,
-            totalDuas: totalDuas,
-            challengesCompleted: challengesCompleted,
-            longestStreak: longestStreak,
-            lastActivityDate: lastActivityDate,
-            timeBasedActions: timeBasedActions,
-            createdAt: createdAt,
-            updatedAt: updatedAt,
-            rowid: rowid,
-          ),
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> userId = const Value.absent(),
+                Value<int> totalHassanat = const Value.absent(),
+                Value<Map<String, List<int>>> ayahsRead = const Value.absent(),
+                Value<List<int>> surahsReadIds = const Value.absent(),
+                Value<List<int>> surahsListenedIds = const Value.absent(),
+                Value<Map<String, List<int>>> surahsListened =
+                    const Value.absent(),
+                Value<int> duasAndAzkar = const Value.absent(),
+                Value<int> ahadithRead = const Value.absent(),
+                Value<Map<String, dynamic>> readHadithsMap =
+                    const Value.absent(),
+                Value<double> readingTime = const Value.absent(),
+                Value<double> listeningMinutes = const Value.absent(),
+                Value<int> currentStreak = const Value.absent(),
+                Value<int> bestStreak = const Value.absent(),
+                Value<Map<String, dynamic>> likedAyahs = const Value.absent(),
+                Value<int> totalSurahsRead = const Value.absent(),
+                Value<int> uniqueSurahsRead = const Value.absent(),
+                Value<int> totalAyahsRead = const Value.absent(),
+                Value<int> totalReadingMinutes = const Value.absent(),
+                Value<int> totalDhikr = const Value.absent(),
+                Value<int> totalDuas = const Value.absent(),
+                Value<int> challengesCompleted = const Value.absent(),
+                Value<int> longestStreak = const Value.absent(),
+                Value<int?> lastActivityDate = const Value.absent(),
+                Value<String> timeBasedActions = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UserProgressTableCompanion(
+                userId: userId,
+                totalHassanat: totalHassanat,
+                ayahsRead: ayahsRead,
+                surahsReadIds: surahsReadIds,
+                surahsListenedIds: surahsListenedIds,
+                surahsListened: surahsListened,
+                duasAndAzkar: duasAndAzkar,
+                ahadithRead: ahadithRead,
+                readHadithsMap: readHadithsMap,
+                readingTime: readingTime,
+                listeningMinutes: listeningMinutes,
+                currentStreak: currentStreak,
+                bestStreak: bestStreak,
+                likedAyahs: likedAyahs,
+                totalSurahsRead: totalSurahsRead,
+                uniqueSurahsRead: uniqueSurahsRead,
+                totalAyahsRead: totalAyahsRead,
+                totalReadingMinutes: totalReadingMinutes,
+                totalDhikr: totalDhikr,
+                totalDuas: totalDuas,
+                challengesCompleted: challengesCompleted,
+                longestStreak: longestStreak,
+                lastActivityDate: lastActivityDate,
+                timeBasedActions: timeBasedActions,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String userId,
+                Value<int> totalHassanat = const Value.absent(),
+                required Map<String, List<int>> ayahsRead,
+                required List<int> surahsReadIds,
+                required List<int> surahsListenedIds,
+                Value<Map<String, List<int>>> surahsListened =
+                    const Value.absent(),
+                Value<int> duasAndAzkar = const Value.absent(),
+                Value<int> ahadithRead = const Value.absent(),
+                Value<Map<String, dynamic>> readHadithsMap =
+                    const Value.absent(),
+                Value<double> readingTime = const Value.absent(),
+                Value<double> listeningMinutes = const Value.absent(),
+                Value<int> currentStreak = const Value.absent(),
+                Value<int> bestStreak = const Value.absent(),
+                required Map<String, dynamic> likedAyahs,
+                Value<int> totalSurahsRead = const Value.absent(),
+                Value<int> uniqueSurahsRead = const Value.absent(),
+                Value<int> totalAyahsRead = const Value.absent(),
+                Value<int> totalReadingMinutes = const Value.absent(),
+                Value<int> totalDhikr = const Value.absent(),
+                Value<int> totalDuas = const Value.absent(),
+                Value<int> challengesCompleted = const Value.absent(),
+                Value<int> longestStreak = const Value.absent(),
+                Value<int?> lastActivityDate = const Value.absent(),
+                Value<String> timeBasedActions = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UserProgressTableCompanion.insert(
+                userId: userId,
+                totalHassanat: totalHassanat,
+                ayahsRead: ayahsRead,
+                surahsReadIds: surahsReadIds,
+                surahsListenedIds: surahsListenedIds,
+                surahsListened: surahsListened,
+                duasAndAzkar: duasAndAzkar,
+                ahadithRead: ahadithRead,
+                readHadithsMap: readHadithsMap,
+                readingTime: readingTime,
+                listeningMinutes: listeningMinutes,
+                currentStreak: currentStreak,
+                bestStreak: bestStreak,
+                likedAyahs: likedAyahs,
+                totalSurahsRead: totalSurahsRead,
+                uniqueSurahsRead: uniqueSurahsRead,
+                totalAyahsRead: totalAyahsRead,
+                totalReadingMinutes: totalReadingMinutes,
+                totalDhikr: totalDhikr,
+                totalDuas: totalDuas,
+                challengesCompleted: challengesCompleted,
+                longestStreak: longestStreak,
+                lastActivityDate: lastActivityDate,
+                timeBasedActions: timeBasedActions,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$UserProgressTableTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $UserProgressTableTable,
-    UserProgressEntry,
-    $$UserProgressTableTableFilterComposer,
-    $$UserProgressTableTableOrderingComposer,
-    $$UserProgressTableTableAnnotationComposer,
-    $$UserProgressTableTableCreateCompanionBuilder,
-    $$UserProgressTableTableUpdateCompanionBuilder,
-    (
+typedef $$UserProgressTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $UserProgressTableTable,
       UserProgressEntry,
-      BaseReferences<_$AppDatabase, $UserProgressTableTable, UserProgressEntry>
-    ),
-    UserProgressEntry,
-    PrefetchHooks Function()>;
-typedef $$UserDailyProgressTableTableCreateCompanionBuilder
-    = UserDailyProgressTableCompanion Function({
-  Value<int> id,
-  required String userId,
-  required DateTime day,
-  Value<int> totalHassanat,
-  Value<int> dailyChallengesCompleted,
-  required List<int> completedChallengesIds,
-  required Map<String, List<int>> ayahsRead,
-  required List<int> surahsReadIds,
-  required List<int> surahsListenedIds,
-  Value<Map<String, List<int>>> surahsListened,
-  Value<int> duasAndAzkar,
-  Value<int> ahadithRead,
-  Value<double> readingTime,
-  Value<double> listeningMinutes,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-});
-typedef $$UserDailyProgressTableTableUpdateCompanionBuilder
-    = UserDailyProgressTableCompanion Function({
-  Value<int> id,
-  Value<String> userId,
-  Value<DateTime> day,
-  Value<int> totalHassanat,
-  Value<int> dailyChallengesCompleted,
-  Value<List<int>> completedChallengesIds,
-  Value<Map<String, List<int>>> ayahsRead,
-  Value<List<int>> surahsReadIds,
-  Value<List<int>> surahsListenedIds,
-  Value<Map<String, List<int>>> surahsListened,
-  Value<int> duasAndAzkar,
-  Value<int> ahadithRead,
-  Value<double> readingTime,
-  Value<double> listeningMinutes,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-});
+      $$UserProgressTableTableFilterComposer,
+      $$UserProgressTableTableOrderingComposer,
+      $$UserProgressTableTableAnnotationComposer,
+      $$UserProgressTableTableCreateCompanionBuilder,
+      $$UserProgressTableTableUpdateCompanionBuilder,
+      (
+        UserProgressEntry,
+        BaseReferences<
+          _$AppDatabase,
+          $UserProgressTableTable,
+          UserProgressEntry
+        >,
+      ),
+      UserProgressEntry,
+      PrefetchHooks Function()
+    >;
+typedef $$UserDailyProgressTableTableCreateCompanionBuilder =
+    UserDailyProgressTableCompanion Function({
+      Value<int> id,
+      required String userId,
+      required DateTime day,
+      Value<int> totalHassanat,
+      Value<int> dailyChallengesCompleted,
+      required List<int> completedChallengesIds,
+      required Map<String, List<int>> ayahsRead,
+      required List<int> surahsReadIds,
+      required List<int> surahsListenedIds,
+      Value<Map<String, List<int>>> surahsListened,
+      Value<int> duasAndAzkar,
+      Value<int> ahadithRead,
+      Value<double> readingTime,
+      Value<double> listeningMinutes,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+typedef $$UserDailyProgressTableTableUpdateCompanionBuilder =
+    UserDailyProgressTableCompanion Function({
+      Value<int> id,
+      Value<String> userId,
+      Value<DateTime> day,
+      Value<int> totalHassanat,
+      Value<int> dailyChallengesCompleted,
+      Value<List<int>> completedChallengesIds,
+      Value<Map<String, List<int>>> ayahsRead,
+      Value<List<int>> surahsReadIds,
+      Value<List<int>> surahsListenedIds,
+      Value<Map<String, List<int>>> surahsListened,
+      Value<int> duasAndAzkar,
+      Value<int> ahadithRead,
+      Value<double> readingTime,
+      Value<double> listeningMinutes,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
 
 class $$UserDailyProgressTableTableFilterComposer
     extends Composer<_$AppDatabase, $UserDailyProgressTableTable> {
@@ -4566,66 +5487,97 @@ class $$UserDailyProgressTableTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<int> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get userId => $composableBuilder(
-      column: $table.userId, builder: (column) => ColumnFilters(column));
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get day => $composableBuilder(
-      column: $table.day, builder: (column) => ColumnFilters(column));
+    column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get totalHassanat => $composableBuilder(
-      column: $table.totalHassanat, builder: (column) => ColumnFilters(column));
+    column: $table.totalHassanat,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get dailyChallengesCompleted => $composableBuilder(
-      column: $table.dailyChallengesCompleted,
-      builder: (column) => ColumnFilters(column));
+    column: $table.dailyChallengesCompleted,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnWithTypeConverterFilters<List<int>, List<int>, String>
-      get completedChallengesIds => $composableBuilder(
-          column: $table.completedChallengesIds,
-          builder: (column) => ColumnWithTypeConverterFilters(column));
+  get completedChallengesIds => $composableBuilder(
+    column: $table.completedChallengesIds,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 
-  ColumnWithTypeConverterFilters<Map<String, List<int>>, Map<String, List<int>>,
-          String>
-      get ayahsRead => $composableBuilder(
-          column: $table.ayahsRead,
-          builder: (column) => ColumnWithTypeConverterFilters(column));
+  ColumnWithTypeConverterFilters<
+    Map<String, List<int>>,
+    Map<String, List<int>>,
+    String
+  >
+  get ayahsRead => $composableBuilder(
+    column: $table.ayahsRead,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 
   ColumnWithTypeConverterFilters<List<int>, List<int>, String>
-      get surahsReadIds => $composableBuilder(
-          column: $table.surahsReadIds,
-          builder: (column) => ColumnWithTypeConverterFilters(column));
+  get surahsReadIds => $composableBuilder(
+    column: $table.surahsReadIds,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 
   ColumnWithTypeConverterFilters<List<int>, List<int>, String>
-      get surahsListenedIds => $composableBuilder(
-          column: $table.surahsListenedIds,
-          builder: (column) => ColumnWithTypeConverterFilters(column));
+  get surahsListenedIds => $composableBuilder(
+    column: $table.surahsListenedIds,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 
-  ColumnWithTypeConverterFilters<Map<String, List<int>>, Map<String, List<int>>,
-          String>
-      get surahsListened => $composableBuilder(
-          column: $table.surahsListened,
-          builder: (column) => ColumnWithTypeConverterFilters(column));
+  ColumnWithTypeConverterFilters<
+    Map<String, List<int>>,
+    Map<String, List<int>>,
+    String
+  >
+  get surahsListened => $composableBuilder(
+    column: $table.surahsListened,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 
   ColumnFilters<int> get duasAndAzkar => $composableBuilder(
-      column: $table.duasAndAzkar, builder: (column) => ColumnFilters(column));
+    column: $table.duasAndAzkar,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get ahadithRead => $composableBuilder(
-      column: $table.ahadithRead, builder: (column) => ColumnFilters(column));
+    column: $table.ahadithRead,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get readingTime => $composableBuilder(
-      column: $table.readingTime, builder: (column) => ColumnFilters(column));
+    column: $table.readingTime,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get listeningMinutes => $composableBuilder(
-      column: $table.listeningMinutes,
-      builder: (column) => ColumnFilters(column));
+    column: $table.listeningMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$UserDailyProgressTableTableOrderingComposer
@@ -4638,60 +5590,84 @@ class $$UserDailyProgressTableTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<int> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get userId => $composableBuilder(
-      column: $table.userId, builder: (column) => ColumnOrderings(column));
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get day => $composableBuilder(
-      column: $table.day, builder: (column) => ColumnOrderings(column));
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get totalHassanat => $composableBuilder(
-      column: $table.totalHassanat,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.totalHassanat,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get dailyChallengesCompleted => $composableBuilder(
-      column: $table.dailyChallengesCompleted,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.dailyChallengesCompleted,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get completedChallengesIds => $composableBuilder(
-      column: $table.completedChallengesIds,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.completedChallengesIds,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get ayahsRead => $composableBuilder(
-      column: $table.ayahsRead, builder: (column) => ColumnOrderings(column));
+    column: $table.ayahsRead,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get surahsReadIds => $composableBuilder(
-      column: $table.surahsReadIds,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.surahsReadIds,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get surahsListenedIds => $composableBuilder(
-      column: $table.surahsListenedIds,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.surahsListenedIds,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get surahsListened => $composableBuilder(
-      column: $table.surahsListened,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.surahsListened,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get duasAndAzkar => $composableBuilder(
-      column: $table.duasAndAzkar,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.duasAndAzkar,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get ahadithRead => $composableBuilder(
-      column: $table.ahadithRead, builder: (column) => ColumnOrderings(column));
+    column: $table.ahadithRead,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get readingTime => $composableBuilder(
-      column: $table.readingTime, builder: (column) => ColumnOrderings(column));
+    column: $table.readingTime,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get listeningMinutes => $composableBuilder(
-      column: $table.listeningMinutes,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.listeningMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$UserDailyProgressTableTableAnnotationComposer
@@ -4713,42 +5689,62 @@ class $$UserDailyProgressTableTableAnnotationComposer
       $composableBuilder(column: $table.day, builder: (column) => column);
 
   GeneratedColumn<int> get totalHassanat => $composableBuilder(
-      column: $table.totalHassanat, builder: (column) => column);
+    column: $table.totalHassanat,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get dailyChallengesCompleted => $composableBuilder(
-      column: $table.dailyChallengesCompleted, builder: (column) => column);
+    column: $table.dailyChallengesCompleted,
+    builder: (column) => column,
+  );
 
   GeneratedColumnWithTypeConverter<List<int>, String>
-      get completedChallengesIds => $composableBuilder(
-          column: $table.completedChallengesIds, builder: (column) => column);
+  get completedChallengesIds => $composableBuilder(
+    column: $table.completedChallengesIds,
+    builder: (column) => column,
+  );
 
   GeneratedColumnWithTypeConverter<Map<String, List<int>>, String>
-      get ayahsRead => $composableBuilder(
-          column: $table.ayahsRead, builder: (column) => column);
+  get ayahsRead =>
+      $composableBuilder(column: $table.ayahsRead, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<List<int>, String> get surahsReadIds =>
       $composableBuilder(
-          column: $table.surahsReadIds, builder: (column) => column);
+        column: $table.surahsReadIds,
+        builder: (column) => column,
+      );
 
   GeneratedColumnWithTypeConverter<List<int>, String> get surahsListenedIds =>
       $composableBuilder(
-          column: $table.surahsListenedIds, builder: (column) => column);
+        column: $table.surahsListenedIds,
+        builder: (column) => column,
+      );
 
   GeneratedColumnWithTypeConverter<Map<String, List<int>>, String>
-      get surahsListened => $composableBuilder(
-          column: $table.surahsListened, builder: (column) => column);
+  get surahsListened => $composableBuilder(
+    column: $table.surahsListened,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get duasAndAzkar => $composableBuilder(
-      column: $table.duasAndAzkar, builder: (column) => column);
+    column: $table.duasAndAzkar,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get ahadithRead => $composableBuilder(
-      column: $table.ahadithRead, builder: (column) => column);
+    column: $table.ahadithRead,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get readingTime => $composableBuilder(
-      column: $table.readingTime, builder: (column) => column);
+    column: $table.readingTime,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get listeningMinutes => $composableBuilder(
-      column: $table.listeningMinutes, builder: (column) => column);
+    column: $table.listeningMinutes,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -4757,168 +5753,189 @@ class $$UserDailyProgressTableTableAnnotationComposer
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 }
 
-class $$UserDailyProgressTableTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $UserDailyProgressTableTable,
-    UserDailyProgressEntry,
-    $$UserDailyProgressTableTableFilterComposer,
-    $$UserDailyProgressTableTableOrderingComposer,
-    $$UserDailyProgressTableTableAnnotationComposer,
-    $$UserDailyProgressTableTableCreateCompanionBuilder,
-    $$UserDailyProgressTableTableUpdateCompanionBuilder,
-    (
-      UserDailyProgressEntry,
-      BaseReferences<_$AppDatabase, $UserDailyProgressTableTable,
-          UserDailyProgressEntry>
-    ),
-    UserDailyProgressEntry,
-    PrefetchHooks Function()> {
+class $$UserDailyProgressTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $UserDailyProgressTableTable,
+          UserDailyProgressEntry,
+          $$UserDailyProgressTableTableFilterComposer,
+          $$UserDailyProgressTableTableOrderingComposer,
+          $$UserDailyProgressTableTableAnnotationComposer,
+          $$UserDailyProgressTableTableCreateCompanionBuilder,
+          $$UserDailyProgressTableTableUpdateCompanionBuilder,
+          (
+            UserDailyProgressEntry,
+            BaseReferences<
+              _$AppDatabase,
+              $UserDailyProgressTableTable,
+              UserDailyProgressEntry
+            >,
+          ),
+          UserDailyProgressEntry,
+          PrefetchHooks Function()
+        > {
   $$UserDailyProgressTableTableTableManager(
-      _$AppDatabase db, $UserDailyProgressTableTable table)
-      : super(TableManagerState(
+    _$AppDatabase db,
+    $UserDailyProgressTableTable table,
+  ) : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
               $$UserDailyProgressTableTableFilterComposer(
-                  $db: db, $table: table),
+                $db: db,
+                $table: table,
+              ),
           createOrderingComposer: () =>
               $$UserDailyProgressTableTableOrderingComposer(
-                  $db: db, $table: table),
+                $db: db,
+                $table: table,
+              ),
           createComputedFieldComposer: () =>
               $$UserDailyProgressTableTableAnnotationComposer(
-                  $db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            Value<String> userId = const Value.absent(),
-            Value<DateTime> day = const Value.absent(),
-            Value<int> totalHassanat = const Value.absent(),
-            Value<int> dailyChallengesCompleted = const Value.absent(),
-            Value<List<int>> completedChallengesIds = const Value.absent(),
-            Value<Map<String, List<int>>> ayahsRead = const Value.absent(),
-            Value<List<int>> surahsReadIds = const Value.absent(),
-            Value<List<int>> surahsListenedIds = const Value.absent(),
-            Value<Map<String, List<int>>> surahsListened = const Value.absent(),
-            Value<int> duasAndAzkar = const Value.absent(),
-            Value<int> ahadithRead = const Value.absent(),
-            Value<double> readingTime = const Value.absent(),
-            Value<double> listeningMinutes = const Value.absent(),
-            Value<DateTime> createdAt = const Value.absent(),
-            Value<DateTime> updatedAt = const Value.absent(),
-          }) =>
-              UserDailyProgressTableCompanion(
-            id: id,
-            userId: userId,
-            day: day,
-            totalHassanat: totalHassanat,
-            dailyChallengesCompleted: dailyChallengesCompleted,
-            completedChallengesIds: completedChallengesIds,
-            ayahsRead: ayahsRead,
-            surahsReadIds: surahsReadIds,
-            surahsListenedIds: surahsListenedIds,
-            surahsListened: surahsListened,
-            duasAndAzkar: duasAndAzkar,
-            ahadithRead: ahadithRead,
-            readingTime: readingTime,
-            listeningMinutes: listeningMinutes,
-            createdAt: createdAt,
-            updatedAt: updatedAt,
-          ),
-          createCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            required String userId,
-            required DateTime day,
-            Value<int> totalHassanat = const Value.absent(),
-            Value<int> dailyChallengesCompleted = const Value.absent(),
-            required List<int> completedChallengesIds,
-            required Map<String, List<int>> ayahsRead,
-            required List<int> surahsReadIds,
-            required List<int> surahsListenedIds,
-            Value<Map<String, List<int>>> surahsListened = const Value.absent(),
-            Value<int> duasAndAzkar = const Value.absent(),
-            Value<int> ahadithRead = const Value.absent(),
-            Value<double> readingTime = const Value.absent(),
-            Value<double> listeningMinutes = const Value.absent(),
-            Value<DateTime> createdAt = const Value.absent(),
-            Value<DateTime> updatedAt = const Value.absent(),
-          }) =>
-              UserDailyProgressTableCompanion.insert(
-            id: id,
-            userId: userId,
-            day: day,
-            totalHassanat: totalHassanat,
-            dailyChallengesCompleted: dailyChallengesCompleted,
-            completedChallengesIds: completedChallengesIds,
-            ayahsRead: ayahsRead,
-            surahsReadIds: surahsReadIds,
-            surahsListenedIds: surahsListenedIds,
-            surahsListened: surahsListened,
-            duasAndAzkar: duasAndAzkar,
-            ahadithRead: ahadithRead,
-            readingTime: readingTime,
-            listeningMinutes: listeningMinutes,
-            createdAt: createdAt,
-            updatedAt: updatedAt,
-          ),
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<DateTime> day = const Value.absent(),
+                Value<int> totalHassanat = const Value.absent(),
+                Value<int> dailyChallengesCompleted = const Value.absent(),
+                Value<List<int>> completedChallengesIds = const Value.absent(),
+                Value<Map<String, List<int>>> ayahsRead = const Value.absent(),
+                Value<List<int>> surahsReadIds = const Value.absent(),
+                Value<List<int>> surahsListenedIds = const Value.absent(),
+                Value<Map<String, List<int>>> surahsListened =
+                    const Value.absent(),
+                Value<int> duasAndAzkar = const Value.absent(),
+                Value<int> ahadithRead = const Value.absent(),
+                Value<double> readingTime = const Value.absent(),
+                Value<double> listeningMinutes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => UserDailyProgressTableCompanion(
+                id: id,
+                userId: userId,
+                day: day,
+                totalHassanat: totalHassanat,
+                dailyChallengesCompleted: dailyChallengesCompleted,
+                completedChallengesIds: completedChallengesIds,
+                ayahsRead: ayahsRead,
+                surahsReadIds: surahsReadIds,
+                surahsListenedIds: surahsListenedIds,
+                surahsListened: surahsListened,
+                duasAndAzkar: duasAndAzkar,
+                ahadithRead: ahadithRead,
+                readingTime: readingTime,
+                listeningMinutes: listeningMinutes,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String userId,
+                required DateTime day,
+                Value<int> totalHassanat = const Value.absent(),
+                Value<int> dailyChallengesCompleted = const Value.absent(),
+                required List<int> completedChallengesIds,
+                required Map<String, List<int>> ayahsRead,
+                required List<int> surahsReadIds,
+                required List<int> surahsListenedIds,
+                Value<Map<String, List<int>>> surahsListened =
+                    const Value.absent(),
+                Value<int> duasAndAzkar = const Value.absent(),
+                Value<int> ahadithRead = const Value.absent(),
+                Value<double> readingTime = const Value.absent(),
+                Value<double> listeningMinutes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => UserDailyProgressTableCompanion.insert(
+                id: id,
+                userId: userId,
+                day: day,
+                totalHassanat: totalHassanat,
+                dailyChallengesCompleted: dailyChallengesCompleted,
+                completedChallengesIds: completedChallengesIds,
+                ayahsRead: ayahsRead,
+                surahsReadIds: surahsReadIds,
+                surahsListenedIds: surahsListenedIds,
+                surahsListened: surahsListened,
+                duasAndAzkar: duasAndAzkar,
+                ahadithRead: ahadithRead,
+                readingTime: readingTime,
+                listeningMinutes: listeningMinutes,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$UserDailyProgressTableTableProcessedTableManager
-    = ProcessedTableManager<
-        _$AppDatabase,
-        $UserDailyProgressTableTable,
+typedef $$UserDailyProgressTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $UserDailyProgressTableTable,
+      UserDailyProgressEntry,
+      $$UserDailyProgressTableTableFilterComposer,
+      $$UserDailyProgressTableTableOrderingComposer,
+      $$UserDailyProgressTableTableAnnotationComposer,
+      $$UserDailyProgressTableTableCreateCompanionBuilder,
+      $$UserDailyProgressTableTableUpdateCompanionBuilder,
+      (
         UserDailyProgressEntry,
-        $$UserDailyProgressTableTableFilterComposer,
-        $$UserDailyProgressTableTableOrderingComposer,
-        $$UserDailyProgressTableTableAnnotationComposer,
-        $$UserDailyProgressTableTableCreateCompanionBuilder,
-        $$UserDailyProgressTableTableUpdateCompanionBuilder,
-        (
-          UserDailyProgressEntry,
-          BaseReferences<_$AppDatabase, $UserDailyProgressTableTable,
-              UserDailyProgressEntry>
-        ),
-        UserDailyProgressEntry,
-        PrefetchHooks Function()>;
-typedef $$UserDailyChallengesTableTableCreateCompanionBuilder
-    = UserDailyChallengesTableCompanion Function({
-  Value<int> id,
-  required String userId,
-  required DateTime day,
-  required int challengeId,
-  required String titleEn,
-  required String titleAr,
-  Value<String> descriptionEn,
-  Value<String> descriptionAr,
-  Value<String> icon,
-  required String type,
-  required int target,
-  Value<int> progress,
-  Value<int> reward,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-});
-typedef $$UserDailyChallengesTableTableUpdateCompanionBuilder
-    = UserDailyChallengesTableCompanion Function({
-  Value<int> id,
-  Value<String> userId,
-  Value<DateTime> day,
-  Value<int> challengeId,
-  Value<String> titleEn,
-  Value<String> titleAr,
-  Value<String> descriptionEn,
-  Value<String> descriptionAr,
-  Value<String> icon,
-  Value<String> type,
-  Value<int> target,
-  Value<int> progress,
-  Value<int> reward,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-});
+        BaseReferences<
+          _$AppDatabase,
+          $UserDailyProgressTableTable,
+          UserDailyProgressEntry
+        >,
+      ),
+      UserDailyProgressEntry,
+      PrefetchHooks Function()
+    >;
+typedef $$UserDailyChallengesTableTableCreateCompanionBuilder =
+    UserDailyChallengesTableCompanion Function({
+      Value<int> id,
+      required String userId,
+      required DateTime day,
+      required int challengeId,
+      required String titleEn,
+      required String titleAr,
+      Value<String> descriptionEn,
+      Value<String> descriptionAr,
+      Value<String> icon,
+      required String type,
+      required int target,
+      Value<int> progress,
+      Value<int> reward,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+typedef $$UserDailyChallengesTableTableUpdateCompanionBuilder =
+    UserDailyChallengesTableCompanion Function({
+      Value<int> id,
+      Value<String> userId,
+      Value<DateTime> day,
+      Value<int> challengeId,
+      Value<String> titleEn,
+      Value<String> titleAr,
+      Value<String> descriptionEn,
+      Value<String> descriptionAr,
+      Value<String> icon,
+      Value<String> type,
+      Value<int> target,
+      Value<int> progress,
+      Value<int> reward,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
 
 class $$UserDailyChallengesTableTableFilterComposer
     extends Composer<_$AppDatabase, $UserDailyChallengesTableTable> {
@@ -4930,49 +5947,79 @@ class $$UserDailyChallengesTableTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<int> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get userId => $composableBuilder(
-      column: $table.userId, builder: (column) => ColumnFilters(column));
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get day => $composableBuilder(
-      column: $table.day, builder: (column) => ColumnFilters(column));
+    column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get challengeId => $composableBuilder(
-      column: $table.challengeId, builder: (column) => ColumnFilters(column));
+    column: $table.challengeId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get titleEn => $composableBuilder(
-      column: $table.titleEn, builder: (column) => ColumnFilters(column));
+    column: $table.titleEn,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get titleAr => $composableBuilder(
-      column: $table.titleAr, builder: (column) => ColumnFilters(column));
+    column: $table.titleAr,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get descriptionEn => $composableBuilder(
-      column: $table.descriptionEn, builder: (column) => ColumnFilters(column));
+    column: $table.descriptionEn,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get descriptionAr => $composableBuilder(
-      column: $table.descriptionAr, builder: (column) => ColumnFilters(column));
+    column: $table.descriptionAr,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get icon => $composableBuilder(
-      column: $table.icon, builder: (column) => ColumnFilters(column));
+    column: $table.icon,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get type => $composableBuilder(
-      column: $table.type, builder: (column) => ColumnFilters(column));
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get target => $composableBuilder(
-      column: $table.target, builder: (column) => ColumnFilters(column));
+    column: $table.target,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get progress => $composableBuilder(
-      column: $table.progress, builder: (column) => ColumnFilters(column));
+    column: $table.progress,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get reward => $composableBuilder(
-      column: $table.reward, builder: (column) => ColumnFilters(column));
+    column: $table.reward,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$UserDailyChallengesTableTableOrderingComposer
@@ -4985,51 +6032,79 @@ class $$UserDailyChallengesTableTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<int> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get userId => $composableBuilder(
-      column: $table.userId, builder: (column) => ColumnOrderings(column));
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get day => $composableBuilder(
-      column: $table.day, builder: (column) => ColumnOrderings(column));
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get challengeId => $composableBuilder(
-      column: $table.challengeId, builder: (column) => ColumnOrderings(column));
+    column: $table.challengeId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get titleEn => $composableBuilder(
-      column: $table.titleEn, builder: (column) => ColumnOrderings(column));
+    column: $table.titleEn,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get titleAr => $composableBuilder(
-      column: $table.titleAr, builder: (column) => ColumnOrderings(column));
+    column: $table.titleAr,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get descriptionEn => $composableBuilder(
-      column: $table.descriptionEn,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.descriptionEn,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get descriptionAr => $composableBuilder(
-      column: $table.descriptionAr,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.descriptionAr,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get icon => $composableBuilder(
-      column: $table.icon, builder: (column) => ColumnOrderings(column));
+    column: $table.icon,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get type => $composableBuilder(
-      column: $table.type, builder: (column) => ColumnOrderings(column));
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get target => $composableBuilder(
-      column: $table.target, builder: (column) => ColumnOrderings(column));
+    column: $table.target,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get progress => $composableBuilder(
-      column: $table.progress, builder: (column) => ColumnOrderings(column));
+    column: $table.progress,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get reward => $composableBuilder(
-      column: $table.reward, builder: (column) => ColumnOrderings(column));
+    column: $table.reward,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$UserDailyChallengesTableTableAnnotationComposer
@@ -5051,7 +6126,9 @@ class $$UserDailyChallengesTableTableAnnotationComposer
       $composableBuilder(column: $table.day, builder: (column) => column);
 
   GeneratedColumn<int> get challengeId => $composableBuilder(
-      column: $table.challengeId, builder: (column) => column);
+    column: $table.challengeId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get titleEn =>
       $composableBuilder(column: $table.titleEn, builder: (column) => column);
@@ -5060,10 +6137,14 @@ class $$UserDailyChallengesTableTableAnnotationComposer
       $composableBuilder(column: $table.titleAr, builder: (column) => column);
 
   GeneratedColumn<String> get descriptionEn => $composableBuilder(
-      column: $table.descriptionEn, builder: (column) => column);
+    column: $table.descriptionEn,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get descriptionAr => $composableBuilder(
-      column: $table.descriptionAr, builder: (column) => column);
+    column: $table.descriptionAr,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get icon =>
       $composableBuilder(column: $table.icon, builder: (column) => column);
@@ -5087,156 +6168,175 @@ class $$UserDailyChallengesTableTableAnnotationComposer
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 }
 
-class $$UserDailyChallengesTableTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $UserDailyChallengesTableTable,
-    UserDailyChallengeEntry,
-    $$UserDailyChallengesTableTableFilterComposer,
-    $$UserDailyChallengesTableTableOrderingComposer,
-    $$UserDailyChallengesTableTableAnnotationComposer,
-    $$UserDailyChallengesTableTableCreateCompanionBuilder,
-    $$UserDailyChallengesTableTableUpdateCompanionBuilder,
-    (
-      UserDailyChallengeEntry,
-      BaseReferences<_$AppDatabase, $UserDailyChallengesTableTable,
-          UserDailyChallengeEntry>
-    ),
-    UserDailyChallengeEntry,
-    PrefetchHooks Function()> {
+class $$UserDailyChallengesTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $UserDailyChallengesTableTable,
+          UserDailyChallengeEntry,
+          $$UserDailyChallengesTableTableFilterComposer,
+          $$UserDailyChallengesTableTableOrderingComposer,
+          $$UserDailyChallengesTableTableAnnotationComposer,
+          $$UserDailyChallengesTableTableCreateCompanionBuilder,
+          $$UserDailyChallengesTableTableUpdateCompanionBuilder,
+          (
+            UserDailyChallengeEntry,
+            BaseReferences<
+              _$AppDatabase,
+              $UserDailyChallengesTableTable,
+              UserDailyChallengeEntry
+            >,
+          ),
+          UserDailyChallengeEntry,
+          PrefetchHooks Function()
+        > {
   $$UserDailyChallengesTableTableTableManager(
-      _$AppDatabase db, $UserDailyChallengesTableTable table)
-      : super(TableManagerState(
+    _$AppDatabase db,
+    $UserDailyChallengesTableTable table,
+  ) : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
               $$UserDailyChallengesTableTableFilterComposer(
-                  $db: db, $table: table),
+                $db: db,
+                $table: table,
+              ),
           createOrderingComposer: () =>
               $$UserDailyChallengesTableTableOrderingComposer(
-                  $db: db, $table: table),
+                $db: db,
+                $table: table,
+              ),
           createComputedFieldComposer: () =>
               $$UserDailyChallengesTableTableAnnotationComposer(
-                  $db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            Value<String> userId = const Value.absent(),
-            Value<DateTime> day = const Value.absent(),
-            Value<int> challengeId = const Value.absent(),
-            Value<String> titleEn = const Value.absent(),
-            Value<String> titleAr = const Value.absent(),
-            Value<String> descriptionEn = const Value.absent(),
-            Value<String> descriptionAr = const Value.absent(),
-            Value<String> icon = const Value.absent(),
-            Value<String> type = const Value.absent(),
-            Value<int> target = const Value.absent(),
-            Value<int> progress = const Value.absent(),
-            Value<int> reward = const Value.absent(),
-            Value<DateTime> createdAt = const Value.absent(),
-            Value<DateTime> updatedAt = const Value.absent(),
-          }) =>
-              UserDailyChallengesTableCompanion(
-            id: id,
-            userId: userId,
-            day: day,
-            challengeId: challengeId,
-            titleEn: titleEn,
-            titleAr: titleAr,
-            descriptionEn: descriptionEn,
-            descriptionAr: descriptionAr,
-            icon: icon,
-            type: type,
-            target: target,
-            progress: progress,
-            reward: reward,
-            createdAt: createdAt,
-            updatedAt: updatedAt,
-          ),
-          createCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            required String userId,
-            required DateTime day,
-            required int challengeId,
-            required String titleEn,
-            required String titleAr,
-            Value<String> descriptionEn = const Value.absent(),
-            Value<String> descriptionAr = const Value.absent(),
-            Value<String> icon = const Value.absent(),
-            required String type,
-            required int target,
-            Value<int> progress = const Value.absent(),
-            Value<int> reward = const Value.absent(),
-            Value<DateTime> createdAt = const Value.absent(),
-            Value<DateTime> updatedAt = const Value.absent(),
-          }) =>
-              UserDailyChallengesTableCompanion.insert(
-            id: id,
-            userId: userId,
-            day: day,
-            challengeId: challengeId,
-            titleEn: titleEn,
-            titleAr: titleAr,
-            descriptionEn: descriptionEn,
-            descriptionAr: descriptionAr,
-            icon: icon,
-            type: type,
-            target: target,
-            progress: progress,
-            reward: reward,
-            createdAt: createdAt,
-            updatedAt: updatedAt,
-          ),
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<DateTime> day = const Value.absent(),
+                Value<int> challengeId = const Value.absent(),
+                Value<String> titleEn = const Value.absent(),
+                Value<String> titleAr = const Value.absent(),
+                Value<String> descriptionEn = const Value.absent(),
+                Value<String> descriptionAr = const Value.absent(),
+                Value<String> icon = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<int> target = const Value.absent(),
+                Value<int> progress = const Value.absent(),
+                Value<int> reward = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => UserDailyChallengesTableCompanion(
+                id: id,
+                userId: userId,
+                day: day,
+                challengeId: challengeId,
+                titleEn: titleEn,
+                titleAr: titleAr,
+                descriptionEn: descriptionEn,
+                descriptionAr: descriptionAr,
+                icon: icon,
+                type: type,
+                target: target,
+                progress: progress,
+                reward: reward,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String userId,
+                required DateTime day,
+                required int challengeId,
+                required String titleEn,
+                required String titleAr,
+                Value<String> descriptionEn = const Value.absent(),
+                Value<String> descriptionAr = const Value.absent(),
+                Value<String> icon = const Value.absent(),
+                required String type,
+                required int target,
+                Value<int> progress = const Value.absent(),
+                Value<int> reward = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => UserDailyChallengesTableCompanion.insert(
+                id: id,
+                userId: userId,
+                day: day,
+                challengeId: challengeId,
+                titleEn: titleEn,
+                titleAr: titleAr,
+                descriptionEn: descriptionEn,
+                descriptionAr: descriptionAr,
+                icon: icon,
+                type: type,
+                target: target,
+                progress: progress,
+                reward: reward,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$UserDailyChallengesTableTableProcessedTableManager
-    = ProcessedTableManager<
-        _$AppDatabase,
-        $UserDailyChallengesTableTable,
+typedef $$UserDailyChallengesTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $UserDailyChallengesTableTable,
+      UserDailyChallengeEntry,
+      $$UserDailyChallengesTableTableFilterComposer,
+      $$UserDailyChallengesTableTableOrderingComposer,
+      $$UserDailyChallengesTableTableAnnotationComposer,
+      $$UserDailyChallengesTableTableCreateCompanionBuilder,
+      $$UserDailyChallengesTableTableUpdateCompanionBuilder,
+      (
         UserDailyChallengeEntry,
-        $$UserDailyChallengesTableTableFilterComposer,
-        $$UserDailyChallengesTableTableOrderingComposer,
-        $$UserDailyChallengesTableTableAnnotationComposer,
-        $$UserDailyChallengesTableTableCreateCompanionBuilder,
-        $$UserDailyChallengesTableTableUpdateCompanionBuilder,
-        (
-          UserDailyChallengeEntry,
-          BaseReferences<_$AppDatabase, $UserDailyChallengesTableTable,
-              UserDailyChallengeEntry>
-        ),
-        UserDailyChallengeEntry,
-        PrefetchHooks Function()>;
-typedef $$AchievementsTableTableCreateCompanionBuilder
-    = AchievementsTableCompanion Function({
-  required String id,
-  required int monthNumber,
-  required int difficultyRank,
-  required String titleEn,
-  required String titleAr,
-  required String descriptionEn,
-  required String descriptionAr,
-  required String icon,
-  required String unlockRules,
-  Value<int> rewardHasanat,
-  Value<int> rowid,
-});
-typedef $$AchievementsTableTableUpdateCompanionBuilder
-    = AchievementsTableCompanion Function({
-  Value<String> id,
-  Value<int> monthNumber,
-  Value<int> difficultyRank,
-  Value<String> titleEn,
-  Value<String> titleAr,
-  Value<String> descriptionEn,
-  Value<String> descriptionAr,
-  Value<String> icon,
-  Value<String> unlockRules,
-  Value<int> rewardHasanat,
-  Value<int> rowid,
-});
+        BaseReferences<
+          _$AppDatabase,
+          $UserDailyChallengesTableTable,
+          UserDailyChallengeEntry
+        >,
+      ),
+      UserDailyChallengeEntry,
+      PrefetchHooks Function()
+    >;
+typedef $$AchievementsTableTableCreateCompanionBuilder =
+    AchievementsTableCompanion Function({
+      required String id,
+      required int monthNumber,
+      required int difficultyRank,
+      required String titleEn,
+      required String titleAr,
+      required String descriptionEn,
+      required String descriptionAr,
+      required String icon,
+      required String unlockRules,
+      Value<int> rewardHasanat,
+      Value<int> rowid,
+    });
+typedef $$AchievementsTableTableUpdateCompanionBuilder =
+    AchievementsTableCompanion Function({
+      Value<String> id,
+      Value<int> monthNumber,
+      Value<int> difficultyRank,
+      Value<String> titleEn,
+      Value<String> titleAr,
+      Value<String> descriptionEn,
+      Value<String> descriptionAr,
+      Value<String> icon,
+      Value<String> unlockRules,
+      Value<int> rewardHasanat,
+      Value<int> rowid,
+    });
 
 class $$AchievementsTableTableFilterComposer
     extends Composer<_$AppDatabase, $AchievementsTableTable> {
@@ -5248,35 +6348,54 @@ class $$AchievementsTableTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get monthNumber => $composableBuilder(
-      column: $table.monthNumber, builder: (column) => ColumnFilters(column));
+    column: $table.monthNumber,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get difficultyRank => $composableBuilder(
-      column: $table.difficultyRank,
-      builder: (column) => ColumnFilters(column));
+    column: $table.difficultyRank,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get titleEn => $composableBuilder(
-      column: $table.titleEn, builder: (column) => ColumnFilters(column));
+    column: $table.titleEn,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get titleAr => $composableBuilder(
-      column: $table.titleAr, builder: (column) => ColumnFilters(column));
+    column: $table.titleAr,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get descriptionEn => $composableBuilder(
-      column: $table.descriptionEn, builder: (column) => ColumnFilters(column));
+    column: $table.descriptionEn,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get descriptionAr => $composableBuilder(
-      column: $table.descriptionAr, builder: (column) => ColumnFilters(column));
+    column: $table.descriptionAr,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get icon => $composableBuilder(
-      column: $table.icon, builder: (column) => ColumnFilters(column));
+    column: $table.icon,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get unlockRules => $composableBuilder(
-      column: $table.unlockRules, builder: (column) => ColumnFilters(column));
+    column: $table.unlockRules,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get rewardHasanat => $composableBuilder(
-      column: $table.rewardHasanat, builder: (column) => ColumnFilters(column));
+    column: $table.rewardHasanat,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$AchievementsTableTableOrderingComposer
@@ -5289,38 +6408,54 @@ class $$AchievementsTableTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get monthNumber => $composableBuilder(
-      column: $table.monthNumber, builder: (column) => ColumnOrderings(column));
+    column: $table.monthNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get difficultyRank => $composableBuilder(
-      column: $table.difficultyRank,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.difficultyRank,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get titleEn => $composableBuilder(
-      column: $table.titleEn, builder: (column) => ColumnOrderings(column));
+    column: $table.titleEn,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get titleAr => $composableBuilder(
-      column: $table.titleAr, builder: (column) => ColumnOrderings(column));
+    column: $table.titleAr,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get descriptionEn => $composableBuilder(
-      column: $table.descriptionEn,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.descriptionEn,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get descriptionAr => $composableBuilder(
-      column: $table.descriptionAr,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.descriptionAr,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get icon => $composableBuilder(
-      column: $table.icon, builder: (column) => ColumnOrderings(column));
+    column: $table.icon,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get unlockRules => $composableBuilder(
-      column: $table.unlockRules, builder: (column) => ColumnOrderings(column));
+    column: $table.unlockRules,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get rewardHasanat => $composableBuilder(
-      column: $table.rewardHasanat,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.rewardHasanat,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AchievementsTableTableAnnotationComposer
@@ -5336,10 +6471,14 @@ class $$AchievementsTableTableAnnotationComposer
       $composableBuilder(column: $table.id, builder: (column) => column);
 
   GeneratedColumn<int> get monthNumber => $composableBuilder(
-      column: $table.monthNumber, builder: (column) => column);
+    column: $table.monthNumber,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get difficultyRank => $composableBuilder(
-      column: $table.difficultyRank, builder: (column) => column);
+    column: $table.difficultyRank,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get titleEn =>
       $composableBuilder(column: $table.titleEn, builder: (column) => column);
@@ -5348,39 +6487,56 @@ class $$AchievementsTableTableAnnotationComposer
       $composableBuilder(column: $table.titleAr, builder: (column) => column);
 
   GeneratedColumn<String> get descriptionEn => $composableBuilder(
-      column: $table.descriptionEn, builder: (column) => column);
+    column: $table.descriptionEn,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get descriptionAr => $composableBuilder(
-      column: $table.descriptionAr, builder: (column) => column);
+    column: $table.descriptionAr,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get icon =>
       $composableBuilder(column: $table.icon, builder: (column) => column);
 
   GeneratedColumn<String> get unlockRules => $composableBuilder(
-      column: $table.unlockRules, builder: (column) => column);
+    column: $table.unlockRules,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get rewardHasanat => $composableBuilder(
-      column: $table.rewardHasanat, builder: (column) => column);
+    column: $table.rewardHasanat,
+    builder: (column) => column,
+  );
 }
 
-class $$AchievementsTableTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $AchievementsTableTable,
-    AchievementEntry,
-    $$AchievementsTableTableFilterComposer,
-    $$AchievementsTableTableOrderingComposer,
-    $$AchievementsTableTableAnnotationComposer,
-    $$AchievementsTableTableCreateCompanionBuilder,
-    $$AchievementsTableTableUpdateCompanionBuilder,
-    (
-      AchievementEntry,
-      BaseReferences<_$AppDatabase, $AchievementsTableTable, AchievementEntry>
-    ),
-    AchievementEntry,
-    PrefetchHooks Function()> {
+class $$AchievementsTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AchievementsTableTable,
+          AchievementEntry,
+          $$AchievementsTableTableFilterComposer,
+          $$AchievementsTableTableOrderingComposer,
+          $$AchievementsTableTableAnnotationComposer,
+          $$AchievementsTableTableCreateCompanionBuilder,
+          $$AchievementsTableTableUpdateCompanionBuilder,
+          (
+            AchievementEntry,
+            BaseReferences<
+              _$AppDatabase,
+              $AchievementsTableTable,
+              AchievementEntry
+            >,
+          ),
+          AchievementEntry,
+          PrefetchHooks Function()
+        > {
   $$AchievementsTableTableTableManager(
-      _$AppDatabase db, $AchievementsTableTable table)
-      : super(TableManagerState(
+    _$AppDatabase db,
+    $AchievementsTableTable table,
+  ) : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -5389,97 +6545,106 @@ class $$AchievementsTableTableTableManager extends RootTableManager<
               $$AchievementsTableTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$AchievementsTableTableAnnotationComposer(
-                  $db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<int> monthNumber = const Value.absent(),
-            Value<int> difficultyRank = const Value.absent(),
-            Value<String> titleEn = const Value.absent(),
-            Value<String> titleAr = const Value.absent(),
-            Value<String> descriptionEn = const Value.absent(),
-            Value<String> descriptionAr = const Value.absent(),
-            Value<String> icon = const Value.absent(),
-            Value<String> unlockRules = const Value.absent(),
-            Value<int> rewardHasanat = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              AchievementsTableCompanion(
-            id: id,
-            monthNumber: monthNumber,
-            difficultyRank: difficultyRank,
-            titleEn: titleEn,
-            titleAr: titleAr,
-            descriptionEn: descriptionEn,
-            descriptionAr: descriptionAr,
-            icon: icon,
-            unlockRules: unlockRules,
-            rewardHasanat: rewardHasanat,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required String id,
-            required int monthNumber,
-            required int difficultyRank,
-            required String titleEn,
-            required String titleAr,
-            required String descriptionEn,
-            required String descriptionAr,
-            required String icon,
-            required String unlockRules,
-            Value<int> rewardHasanat = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              AchievementsTableCompanion.insert(
-            id: id,
-            monthNumber: monthNumber,
-            difficultyRank: difficultyRank,
-            titleEn: titleEn,
-            titleAr: titleAr,
-            descriptionEn: descriptionEn,
-            descriptionAr: descriptionAr,
-            icon: icon,
-            unlockRules: unlockRules,
-            rewardHasanat: rewardHasanat,
-            rowid: rowid,
-          ),
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int> monthNumber = const Value.absent(),
+                Value<int> difficultyRank = const Value.absent(),
+                Value<String> titleEn = const Value.absent(),
+                Value<String> titleAr = const Value.absent(),
+                Value<String> descriptionEn = const Value.absent(),
+                Value<String> descriptionAr = const Value.absent(),
+                Value<String> icon = const Value.absent(),
+                Value<String> unlockRules = const Value.absent(),
+                Value<int> rewardHasanat = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AchievementsTableCompanion(
+                id: id,
+                monthNumber: monthNumber,
+                difficultyRank: difficultyRank,
+                titleEn: titleEn,
+                titleAr: titleAr,
+                descriptionEn: descriptionEn,
+                descriptionAr: descriptionAr,
+                icon: icon,
+                unlockRules: unlockRules,
+                rewardHasanat: rewardHasanat,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required int monthNumber,
+                required int difficultyRank,
+                required String titleEn,
+                required String titleAr,
+                required String descriptionEn,
+                required String descriptionAr,
+                required String icon,
+                required String unlockRules,
+                Value<int> rewardHasanat = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AchievementsTableCompanion.insert(
+                id: id,
+                monthNumber: monthNumber,
+                difficultyRank: difficultyRank,
+                titleEn: titleEn,
+                titleAr: titleAr,
+                descriptionEn: descriptionEn,
+                descriptionAr: descriptionAr,
+                icon: icon,
+                unlockRules: unlockRules,
+                rewardHasanat: rewardHasanat,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$AchievementsTableTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $AchievementsTableTable,
-    AchievementEntry,
-    $$AchievementsTableTableFilterComposer,
-    $$AchievementsTableTableOrderingComposer,
-    $$AchievementsTableTableAnnotationComposer,
-    $$AchievementsTableTableCreateCompanionBuilder,
-    $$AchievementsTableTableUpdateCompanionBuilder,
-    (
+typedef $$AchievementsTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AchievementsTableTable,
       AchievementEntry,
-      BaseReferences<_$AppDatabase, $AchievementsTableTable, AchievementEntry>
-    ),
-    AchievementEntry,
-    PrefetchHooks Function()>;
-typedef $$UnlockedAchievementsTableTableCreateCompanionBuilder
-    = UnlockedAchievementsTableCompanion Function({
-  Value<int> id,
-  required String achievementId,
-  required int unlockedAt,
-  Value<String?> triggerEvent,
-  Value<String?> triggerValue,
-});
-typedef $$UnlockedAchievementsTableTableUpdateCompanionBuilder
-    = UnlockedAchievementsTableCompanion Function({
-  Value<int> id,
-  Value<String> achievementId,
-  Value<int> unlockedAt,
-  Value<String?> triggerEvent,
-  Value<String?> triggerValue,
-});
+      $$AchievementsTableTableFilterComposer,
+      $$AchievementsTableTableOrderingComposer,
+      $$AchievementsTableTableAnnotationComposer,
+      $$AchievementsTableTableCreateCompanionBuilder,
+      $$AchievementsTableTableUpdateCompanionBuilder,
+      (
+        AchievementEntry,
+        BaseReferences<
+          _$AppDatabase,
+          $AchievementsTableTable,
+          AchievementEntry
+        >,
+      ),
+      AchievementEntry,
+      PrefetchHooks Function()
+    >;
+typedef $$UnlockedAchievementsTableTableCreateCompanionBuilder =
+    UnlockedAchievementsTableCompanion Function({
+      Value<int> id,
+      required String achievementId,
+      required int unlockedAt,
+      Value<String?> triggerEvent,
+      Value<String?> triggerValue,
+    });
+typedef $$UnlockedAchievementsTableTableUpdateCompanionBuilder =
+    UnlockedAchievementsTableCompanion Function({
+      Value<int> id,
+      Value<String> achievementId,
+      Value<int> unlockedAt,
+      Value<String?> triggerEvent,
+      Value<String?> triggerValue,
+    });
 
 class $$UnlockedAchievementsTableTableFilterComposer
     extends Composer<_$AppDatabase, $UnlockedAchievementsTableTable> {
@@ -5491,19 +6656,29 @@ class $$UnlockedAchievementsTableTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<int> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get achievementId => $composableBuilder(
-      column: $table.achievementId, builder: (column) => ColumnFilters(column));
+    column: $table.achievementId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get unlockedAt => $composableBuilder(
-      column: $table.unlockedAt, builder: (column) => ColumnFilters(column));
+    column: $table.unlockedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get triggerEvent => $composableBuilder(
-      column: $table.triggerEvent, builder: (column) => ColumnFilters(column));
+    column: $table.triggerEvent,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get triggerValue => $composableBuilder(
-      column: $table.triggerValue, builder: (column) => ColumnFilters(column));
+    column: $table.triggerValue,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$UnlockedAchievementsTableTableOrderingComposer
@@ -5516,22 +6691,29 @@ class $$UnlockedAchievementsTableTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<int> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get achievementId => $composableBuilder(
-      column: $table.achievementId,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.achievementId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get unlockedAt => $composableBuilder(
-      column: $table.unlockedAt, builder: (column) => ColumnOrderings(column));
+    column: $table.unlockedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get triggerEvent => $composableBuilder(
-      column: $table.triggerEvent,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.triggerEvent,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get triggerValue => $composableBuilder(
-      column: $table.triggerValue,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.triggerValue,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$UnlockedAchievementsTableTableAnnotationComposer
@@ -5547,114 +6729,141 @@ class $$UnlockedAchievementsTableTableAnnotationComposer
       $composableBuilder(column: $table.id, builder: (column) => column);
 
   GeneratedColumn<String> get achievementId => $composableBuilder(
-      column: $table.achievementId, builder: (column) => column);
+    column: $table.achievementId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get unlockedAt => $composableBuilder(
-      column: $table.unlockedAt, builder: (column) => column);
+    column: $table.unlockedAt,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get triggerEvent => $composableBuilder(
-      column: $table.triggerEvent, builder: (column) => column);
+    column: $table.triggerEvent,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get triggerValue => $composableBuilder(
-      column: $table.triggerValue, builder: (column) => column);
+    column: $table.triggerValue,
+    builder: (column) => column,
+  );
 }
 
-class $$UnlockedAchievementsTableTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $UnlockedAchievementsTableTable,
-    UnlockedAchievementEntry,
-    $$UnlockedAchievementsTableTableFilterComposer,
-    $$UnlockedAchievementsTableTableOrderingComposer,
-    $$UnlockedAchievementsTableTableAnnotationComposer,
-    $$UnlockedAchievementsTableTableCreateCompanionBuilder,
-    $$UnlockedAchievementsTableTableUpdateCompanionBuilder,
-    (
-      UnlockedAchievementEntry,
-      BaseReferences<_$AppDatabase, $UnlockedAchievementsTableTable,
-          UnlockedAchievementEntry>
-    ),
-    UnlockedAchievementEntry,
-    PrefetchHooks Function()> {
+class $$UnlockedAchievementsTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $UnlockedAchievementsTableTable,
+          UnlockedAchievementEntry,
+          $$UnlockedAchievementsTableTableFilterComposer,
+          $$UnlockedAchievementsTableTableOrderingComposer,
+          $$UnlockedAchievementsTableTableAnnotationComposer,
+          $$UnlockedAchievementsTableTableCreateCompanionBuilder,
+          $$UnlockedAchievementsTableTableUpdateCompanionBuilder,
+          (
+            UnlockedAchievementEntry,
+            BaseReferences<
+              _$AppDatabase,
+              $UnlockedAchievementsTableTable,
+              UnlockedAchievementEntry
+            >,
+          ),
+          UnlockedAchievementEntry,
+          PrefetchHooks Function()
+        > {
   $$UnlockedAchievementsTableTableTableManager(
-      _$AppDatabase db, $UnlockedAchievementsTableTable table)
-      : super(TableManagerState(
+    _$AppDatabase db,
+    $UnlockedAchievementsTableTable table,
+  ) : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
               $$UnlockedAchievementsTableTableFilterComposer(
-                  $db: db, $table: table),
+                $db: db,
+                $table: table,
+              ),
           createOrderingComposer: () =>
               $$UnlockedAchievementsTableTableOrderingComposer(
-                  $db: db, $table: table),
+                $db: db,
+                $table: table,
+              ),
           createComputedFieldComposer: () =>
               $$UnlockedAchievementsTableTableAnnotationComposer(
-                  $db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            Value<String> achievementId = const Value.absent(),
-            Value<int> unlockedAt = const Value.absent(),
-            Value<String?> triggerEvent = const Value.absent(),
-            Value<String?> triggerValue = const Value.absent(),
-          }) =>
-              UnlockedAchievementsTableCompanion(
-            id: id,
-            achievementId: achievementId,
-            unlockedAt: unlockedAt,
-            triggerEvent: triggerEvent,
-            triggerValue: triggerValue,
-          ),
-          createCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            required String achievementId,
-            required int unlockedAt,
-            Value<String?> triggerEvent = const Value.absent(),
-            Value<String?> triggerValue = const Value.absent(),
-          }) =>
-              UnlockedAchievementsTableCompanion.insert(
-            id: id,
-            achievementId: achievementId,
-            unlockedAt: unlockedAt,
-            triggerEvent: triggerEvent,
-            triggerValue: triggerValue,
-          ),
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> achievementId = const Value.absent(),
+                Value<int> unlockedAt = const Value.absent(),
+                Value<String?> triggerEvent = const Value.absent(),
+                Value<String?> triggerValue = const Value.absent(),
+              }) => UnlockedAchievementsTableCompanion(
+                id: id,
+                achievementId: achievementId,
+                unlockedAt: unlockedAt,
+                triggerEvent: triggerEvent,
+                triggerValue: triggerValue,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String achievementId,
+                required int unlockedAt,
+                Value<String?> triggerEvent = const Value.absent(),
+                Value<String?> triggerValue = const Value.absent(),
+              }) => UnlockedAchievementsTableCompanion.insert(
+                id: id,
+                achievementId: achievementId,
+                unlockedAt: unlockedAt,
+                triggerEvent: triggerEvent,
+                triggerValue: triggerValue,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$UnlockedAchievementsTableTableProcessedTableManager
-    = ProcessedTableManager<
-        _$AppDatabase,
-        $UnlockedAchievementsTableTable,
+typedef $$UnlockedAchievementsTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $UnlockedAchievementsTableTable,
+      UnlockedAchievementEntry,
+      $$UnlockedAchievementsTableTableFilterComposer,
+      $$UnlockedAchievementsTableTableOrderingComposer,
+      $$UnlockedAchievementsTableTableAnnotationComposer,
+      $$UnlockedAchievementsTableTableCreateCompanionBuilder,
+      $$UnlockedAchievementsTableTableUpdateCompanionBuilder,
+      (
         UnlockedAchievementEntry,
-        $$UnlockedAchievementsTableTableFilterComposer,
-        $$UnlockedAchievementsTableTableOrderingComposer,
-        $$UnlockedAchievementsTableTableAnnotationComposer,
-        $$UnlockedAchievementsTableTableCreateCompanionBuilder,
-        $$UnlockedAchievementsTableTableUpdateCompanionBuilder,
-        (
-          UnlockedAchievementEntry,
-          BaseReferences<_$AppDatabase, $UnlockedAchievementsTableTable,
-              UnlockedAchievementEntry>
-        ),
-        UnlockedAchievementEntry,
-        PrefetchHooks Function()>;
-typedef $$AchievementStateTableTableCreateCompanionBuilder
-    = AchievementStateTableCompanion Function({
-  Value<int> id,
-  Value<int> currentMonth,
-  Value<int?> monthCompletedAt,
-  Value<int?> lastCheckAt,
-});
-typedef $$AchievementStateTableTableUpdateCompanionBuilder
-    = AchievementStateTableCompanion Function({
-  Value<int> id,
-  Value<int> currentMonth,
-  Value<int?> monthCompletedAt,
-  Value<int?> lastCheckAt,
-});
+        BaseReferences<
+          _$AppDatabase,
+          $UnlockedAchievementsTableTable,
+          UnlockedAchievementEntry
+        >,
+      ),
+      UnlockedAchievementEntry,
+      PrefetchHooks Function()
+    >;
+typedef $$AchievementStateTableTableCreateCompanionBuilder =
+    AchievementStateTableCompanion Function({
+      Value<int> id,
+      Value<int> currentMonth,
+      Value<int?> monthCompletedAt,
+      Value<int?> lastCheckAt,
+    });
+typedef $$AchievementStateTableTableUpdateCompanionBuilder =
+    AchievementStateTableCompanion Function({
+      Value<int> id,
+      Value<int> currentMonth,
+      Value<int?> monthCompletedAt,
+      Value<int?> lastCheckAt,
+    });
 
 class $$AchievementStateTableTableFilterComposer
     extends Composer<_$AppDatabase, $AchievementStateTableTable> {
@@ -5666,17 +6875,24 @@ class $$AchievementStateTableTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<int> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get currentMonth => $composableBuilder(
-      column: $table.currentMonth, builder: (column) => ColumnFilters(column));
+    column: $table.currentMonth,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get monthCompletedAt => $composableBuilder(
-      column: $table.monthCompletedAt,
-      builder: (column) => ColumnFilters(column));
+    column: $table.monthCompletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get lastCheckAt => $composableBuilder(
-      column: $table.lastCheckAt, builder: (column) => ColumnFilters(column));
+    column: $table.lastCheckAt,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$AchievementStateTableTableOrderingComposer
@@ -5689,18 +6905,24 @@ class $$AchievementStateTableTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<int> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get currentMonth => $composableBuilder(
-      column: $table.currentMonth,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.currentMonth,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get monthCompletedAt => $composableBuilder(
-      column: $table.monthCompletedAt,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.monthCompletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get lastCheckAt => $composableBuilder(
-      column: $table.lastCheckAt, builder: (column) => ColumnOrderings(column));
+    column: $table.lastCheckAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AchievementStateTableTableAnnotationComposer
@@ -5716,93 +6938,118 @@ class $$AchievementStateTableTableAnnotationComposer
       $composableBuilder(column: $table.id, builder: (column) => column);
 
   GeneratedColumn<int> get currentMonth => $composableBuilder(
-      column: $table.currentMonth, builder: (column) => column);
+    column: $table.currentMonth,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get monthCompletedAt => $composableBuilder(
-      column: $table.monthCompletedAt, builder: (column) => column);
+    column: $table.monthCompletedAt,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get lastCheckAt => $composableBuilder(
-      column: $table.lastCheckAt, builder: (column) => column);
+    column: $table.lastCheckAt,
+    builder: (column) => column,
+  );
 }
 
-class $$AchievementStateTableTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $AchievementStateTableTable,
-    AchievementStateEntry,
-    $$AchievementStateTableTableFilterComposer,
-    $$AchievementStateTableTableOrderingComposer,
-    $$AchievementStateTableTableAnnotationComposer,
-    $$AchievementStateTableTableCreateCompanionBuilder,
-    $$AchievementStateTableTableUpdateCompanionBuilder,
-    (
-      AchievementStateEntry,
-      BaseReferences<_$AppDatabase, $AchievementStateTableTable,
-          AchievementStateEntry>
-    ),
-    AchievementStateEntry,
-    PrefetchHooks Function()> {
+class $$AchievementStateTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AchievementStateTableTable,
+          AchievementStateEntry,
+          $$AchievementStateTableTableFilterComposer,
+          $$AchievementStateTableTableOrderingComposer,
+          $$AchievementStateTableTableAnnotationComposer,
+          $$AchievementStateTableTableCreateCompanionBuilder,
+          $$AchievementStateTableTableUpdateCompanionBuilder,
+          (
+            AchievementStateEntry,
+            BaseReferences<
+              _$AppDatabase,
+              $AchievementStateTableTable,
+              AchievementStateEntry
+            >,
+          ),
+          AchievementStateEntry,
+          PrefetchHooks Function()
+        > {
   $$AchievementStateTableTableTableManager(
-      _$AppDatabase db, $AchievementStateTableTable table)
-      : super(TableManagerState(
+    _$AppDatabase db,
+    $AchievementStateTableTable table,
+  ) : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
               $$AchievementStateTableTableFilterComposer(
-                  $db: db, $table: table),
+                $db: db,
+                $table: table,
+              ),
           createOrderingComposer: () =>
               $$AchievementStateTableTableOrderingComposer(
-                  $db: db, $table: table),
+                $db: db,
+                $table: table,
+              ),
           createComputedFieldComposer: () =>
               $$AchievementStateTableTableAnnotationComposer(
-                  $db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            Value<int> currentMonth = const Value.absent(),
-            Value<int?> monthCompletedAt = const Value.absent(),
-            Value<int?> lastCheckAt = const Value.absent(),
-          }) =>
-              AchievementStateTableCompanion(
-            id: id,
-            currentMonth: currentMonth,
-            monthCompletedAt: monthCompletedAt,
-            lastCheckAt: lastCheckAt,
-          ),
-          createCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            Value<int> currentMonth = const Value.absent(),
-            Value<int?> monthCompletedAt = const Value.absent(),
-            Value<int?> lastCheckAt = const Value.absent(),
-          }) =>
-              AchievementStateTableCompanion.insert(
-            id: id,
-            currentMonth: currentMonth,
-            monthCompletedAt: monthCompletedAt,
-            lastCheckAt: lastCheckAt,
-          ),
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> currentMonth = const Value.absent(),
+                Value<int?> monthCompletedAt = const Value.absent(),
+                Value<int?> lastCheckAt = const Value.absent(),
+              }) => AchievementStateTableCompanion(
+                id: id,
+                currentMonth: currentMonth,
+                monthCompletedAt: monthCompletedAt,
+                lastCheckAt: lastCheckAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> currentMonth = const Value.absent(),
+                Value<int?> monthCompletedAt = const Value.absent(),
+                Value<int?> lastCheckAt = const Value.absent(),
+              }) => AchievementStateTableCompanion.insert(
+                id: id,
+                currentMonth: currentMonth,
+                monthCompletedAt: monthCompletedAt,
+                lastCheckAt: lastCheckAt,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$AchievementStateTableTableProcessedTableManager
-    = ProcessedTableManager<
-        _$AppDatabase,
-        $AchievementStateTableTable,
+typedef $$AchievementStateTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AchievementStateTableTable,
+      AchievementStateEntry,
+      $$AchievementStateTableTableFilterComposer,
+      $$AchievementStateTableTableOrderingComposer,
+      $$AchievementStateTableTableAnnotationComposer,
+      $$AchievementStateTableTableCreateCompanionBuilder,
+      $$AchievementStateTableTableUpdateCompanionBuilder,
+      (
         AchievementStateEntry,
-        $$AchievementStateTableTableFilterComposer,
-        $$AchievementStateTableTableOrderingComposer,
-        $$AchievementStateTableTableAnnotationComposer,
-        $$AchievementStateTableTableCreateCompanionBuilder,
-        $$AchievementStateTableTableUpdateCompanionBuilder,
-        (
-          AchievementStateEntry,
-          BaseReferences<_$AppDatabase, $AchievementStateTableTable,
-              AchievementStateEntry>
-        ),
-        AchievementStateEntry,
-        PrefetchHooks Function()>;
+        BaseReferences<
+          _$AppDatabase,
+          $AchievementStateTableTable,
+          AchievementStateEntry
+        >,
+      ),
+      AchievementStateEntry,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5811,15 +7058,21 @@ class $AppDatabaseManager {
       $$UserProgressTableTableTableManager(_db, _db.userProgressTable);
   $$UserDailyProgressTableTableTableManager get userDailyProgressTable =>
       $$UserDailyProgressTableTableTableManager(
-          _db, _db.userDailyProgressTable);
+        _db,
+        _db.userDailyProgressTable,
+      );
   $$UserDailyChallengesTableTableTableManager get userDailyChallengesTable =>
       $$UserDailyChallengesTableTableTableManager(
-          _db, _db.userDailyChallengesTable);
+        _db,
+        _db.userDailyChallengesTable,
+      );
   $$AchievementsTableTableTableManager get achievementsTable =>
       $$AchievementsTableTableTableManager(_db, _db.achievementsTable);
   $$UnlockedAchievementsTableTableTableManager get unlockedAchievementsTable =>
       $$UnlockedAchievementsTableTableTableManager(
-          _db, _db.unlockedAchievementsTable);
+        _db,
+        _db.unlockedAchievementsTable,
+      );
   $$AchievementStateTableTableTableManager get achievementStateTable =>
       $$AchievementStateTableTableTableManager(_db, _db.achievementStateTable);
 }

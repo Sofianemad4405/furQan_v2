@@ -33,6 +33,8 @@ class KhatmahCubit extends Cubit<KhatmahState> {
 
   KhatmahCubit(this._storage) : super(const KhatmahInitial());
 
+  int get completedKhatmahCount => _storage.getCompletedKhatmahCount();
+
   /// Load the plan from local storage.
   void loadPlan() {
     final plan = _storage.loadPlan();
@@ -57,6 +59,7 @@ class KhatmahCubit extends Cubit<KhatmahState> {
       reminderHour: reminderHour,
       reminderMinute: reminderMinute,
       isJuzBased: isJuzBased,
+      juzPerDay: isJuzBased ? 1 : 1, // To be configurable if needed
     );
     await _storage.savePlan(plan);
 
@@ -76,12 +79,14 @@ class KhatmahCubit extends Cubit<KhatmahState> {
     int? reminderHour,
     int? reminderMinute,
     bool isJuzBased = false,
+    int juzPerDay = 1,
   }) async {
     final plan = KhatmahPlan.fromPagesPerDay(
       pagesPerDay,
       reminderHour: reminderHour,
       reminderMinute: reminderMinute,
       isJuzBased: isJuzBased,
+      juzPerDay: juzPerDay,
     );
     await _storage.savePlan(plan);
 
@@ -99,13 +104,79 @@ class KhatmahCubit extends Cubit<KhatmahState> {
   Future<void> completeToday() async {
     final current = state;
     if (current is KhatmahActive) {
-      // Update last read date to now
+      // Update last read date to now and clear active juzs
       final updated = current.plan.completeToday().copyWith(
         lastReadDate: DateTime.now(),
+        clearActiveJuzs: true,
       );
 
       await _storage.savePlan(updated);
       if (updated.isFinished) {
+        if (!current.plan.isFinished) {
+          await _storage.incrementCompletedKhatmahCount();
+        }
+        emit(KhatmahCompleted(updated));
+      } else {
+        emit(KhatmahActive(updated));
+      }
+    }
+  }
+
+  /// Select a specific juz list to read (juz-based plans only).
+  Future<void> selectJuzs(List<int> juzs) async {
+    final current = state;
+    if (current is KhatmahActive && current.plan.isJuzBased) {
+      final updated = current.plan.copyWith(activeJuzs: juzs);
+      await _storage.savePlan(updated);
+      emit(KhatmahActive(updated));
+    }
+  }
+
+  /// Mark the currently active juzs as completed, clear selection, advance day.
+  Future<void> completeCurrentJuzs() async {
+    final current = state;
+    if (current is KhatmahActive && current.plan.isJuzBased) {
+      final plan = current.plan;
+      final juzs = plan.activeJuzs;
+      if (juzs.isEmpty) return;
+
+      // Add to completed list (dedup)
+      final updatedJuzs = {...plan.completedJuzs, ...juzs}.toList()..sort();
+
+      // Advance the plan (moves currentDay forward)
+      List<int> nextActiveJuzs = [];
+      if (updatedJuzs.length < 30) {
+        int startJuz = juzs.last + 1;
+        if (startJuz > 30) startJuz = 1;
+
+        if (startJuz + plan.juzPerDay - 1 > 30) {
+          startJuz = 30 - plan.juzPerDay + 1;
+        }
+        if (startJuz < 1) startJuz = 1;
+
+        for (int i = 0; i < plan.juzPerDay; i++) {
+          if (startJuz + i <= 30) {
+            nextActiveJuzs.add(startJuz + i);
+          }
+        }
+      }
+
+      var updated = plan.completeToday().copyWith(
+        completedJuzs: updatedJuzs,
+        activeJuzs: nextActiveJuzs,
+        lastReadDate: DateTime.now(),
+      );
+
+      // If all 30 juzs done → finished
+      if (updatedJuzs.length >= 30) {
+        updated = updated.copyWith(completed: true);
+      }
+
+      await _storage.savePlan(updated);
+      if (updated.isFinished || updatedJuzs.length >= 30) {
+        if (!current.plan.isFinished) {
+          await _storage.incrementCompletedKhatmahCount();
+        }
         emit(KhatmahCompleted(updated));
       } else {
         emit(KhatmahActive(updated));

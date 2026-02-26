@@ -140,9 +140,6 @@ class SearchEdition {
   Map<String, dynamic> toJson() => _$SearchEditionToJson(this);
 }
 
-
-
-
 // {
 
 //     "code": 200,

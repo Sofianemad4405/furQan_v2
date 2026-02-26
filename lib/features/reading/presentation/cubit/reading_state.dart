@@ -29,8 +29,9 @@ class ReadingState {
   /// Get the current reciter info
   LocalReciterInfo? get currentReciter {
     try {
-      return RecitationLocalDataSource.availableReciters
-          .firstWhere((r) => r.id == currentReciterId);
+      return RecitationLocalDataSource.availableReciters.firstWhere(
+        (r) => r.id == currentReciterId,
+      );
     } catch (_) {
       return RecitationLocalDataSource.availableReciters.first;
     }

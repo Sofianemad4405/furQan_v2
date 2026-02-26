@@ -85,7 +85,7 @@ class ReadingSessionState {
 }
 
 /// Service that manages reading session tracking
-/// 
+///
 /// This service is the SINGLE SOURCE OF TRUTH for reading progress.
 /// UI widgets emit events to this service, which:
 /// 1. Tracks unique ayahs read (no duplicates)
@@ -112,12 +112,9 @@ class ReadingSessionService with WidgetsBindingObserver {
   ReadingSessionState? get currentSession => _currentSession;
 
   /// Start a new reading session
-  /// 
+  ///
   /// Call this when entering a reading screen (Mushaf or scroll view)
-  void startSession({
-    required int surahNumber,
-    required ReadingMode mode,
-  }) {
+  void startSession({required int surahNumber, required ReadingMode mode}) {
     // End any existing session first
     if (_currentSession != null) {
       endSession();
@@ -147,7 +144,7 @@ class ReadingSessionService with WidgetsBindingObserver {
   }
 
   /// Report that a page was viewed (for page mode)
-  /// 
+  ///
   /// Call this when PageView.onPageChanged fires
   void reportPageViewed(int pageIndex) {
     if (_currentSession == null) return;
@@ -165,7 +162,9 @@ class ReadingSessionService with WidgetsBindingObserver {
       // Start tracking time for new page after minimum dwell time
       _startTimeTrackingWithDelay();
 
-      log('📖 Page $pageIndex viewed (total: ${_currentSession!.visitedPages.length})');
+      log(
+        '📖 Page $pageIndex viewed (total: ${_currentSession!.visitedPages.length})',
+      );
     } else {
       // Returning to a previously visited page - still counts as activity
       _resetIdleTimer();
@@ -173,7 +172,7 @@ class ReadingSessionService with WidgetsBindingObserver {
   }
 
   /// Report that an ayah is visible on screen
-  /// 
+  ///
   /// Call this when an ayah becomes visible (in either mode)
   /// Returns true if this is a NEW ayah (first time in session)
   bool reportAyahVisible(int surahNumber, int ayahNumber) {
@@ -202,7 +201,9 @@ class ReadingSessionService with WidgetsBindingObserver {
       _startTimeTracking();
     }
 
-    log('📖 Ayah $surahNumber:$ayahNumber read (total: ${_currentSession!.uniqueAyahsRead})');
+    log(
+      '📖 Ayah $surahNumber:$ayahNumber read (total: ${_currentSession!.uniqueAyahsRead})',
+    );
 
     // Schedule persistence if needed
     _schedulePersistence();
@@ -211,7 +212,7 @@ class ReadingSessionService with WidgetsBindingObserver {
   }
 
   /// Report scroll activity (for scroll mode)
-  /// 
+  ///
   /// Call this on scroll events (debounced in UI)
   void reportScrollActivity() {
     if (_currentSession == null) return;
@@ -239,7 +240,9 @@ class ReadingSessionService with WidgetsBindingObserver {
     // Persist final state
     await _persistProgress(force: true);
 
-    log('📖 Reading session ended. Total time: ${_currentSession!.accumulatedTime.inSeconds}s, Ayahs: ${_currentSession!.uniqueAyahsRead}');
+    log(
+      '📖 Reading session ended. Total time: ${_currentSession!.accumulatedTime.inSeconds}s, Ayahs: ${_currentSession!.uniqueAyahsRead}',
+    );
 
     _currentSession = null;
   }
@@ -285,7 +288,9 @@ class ReadingSessionService with WidgetsBindingObserver {
     _currentSession!._activityStartTime = null;
     _timeAccumulationTimer?.cancel();
 
-    log('📖 Time tracking paused. Total: ${_currentSession!.accumulatedTime.inSeconds}s');
+    log(
+      '📖 Time tracking paused. Total: ${_currentSession!.accumulatedTime.inSeconds}s',
+    );
   }
 
   /// Accumulate elapsed time since last accumulation
@@ -344,9 +349,12 @@ class ReadingSessionService with WidgetsBindingObserver {
 
         // Update last persisted markers
         _currentSession!._lastPersistedTime = _currentSession!._accumulatedTime;
-        _currentSession!._lastPersistedAyahCount = _currentSession!.visitedAyahs.length;
+        _currentSession!._lastPersistedAyahCount =
+            _currentSession!.visitedAyahs.length;
 
-        log('📖 Progress persisted: +${timeDelta.inSeconds}s (${minutes.toStringAsFixed(2)} min)');
+        log(
+          '📖 Progress persisted: +${timeDelta.inSeconds}s (${minutes.toStringAsFixed(2)} min)',
+        );
       }
     } catch (e) {
       log('📖 Error persisting progress: $e');

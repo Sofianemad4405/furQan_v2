@@ -16,14 +16,12 @@ class AdmonitionLoaded extends AdmonitionState {
   final List<RamadanAdmonition> admonitions;
   final int currentDay;
 
-  const AdmonitionLoaded({
-    required this.admonitions,
-    required this.currentDay,
-  });
+  const AdmonitionLoaded({required this.admonitions, required this.currentDay});
 
-  RamadanAdmonition get currentAdmonition =>
-      admonitions.firstWhere((a) => a.day == currentDay,
-          orElse: () => admonitions.first);
+  RamadanAdmonition get currentAdmonition => admonitions.firstWhere(
+    (a) => a.day == currentDay,
+    orElse: () => admonitions.first,
+  );
 
   @override
   List<Object?> get props => [admonitions, currentDay];

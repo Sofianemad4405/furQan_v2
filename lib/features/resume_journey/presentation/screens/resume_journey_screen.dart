@@ -7,6 +7,7 @@ import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:furqan/core/utils/responsive_ui.dart' hide Gap;
 import 'package:furqan/core/widgets/app_back_button.dart';
+
 import 'package:furqan/features/listening/presentation/screens/listening_session.dart';
 import 'package:furqan/features/reading/domain/entities/surah_meta.dart';
 import 'package:furqan/features/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
@@ -129,14 +130,21 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
     );
   }
 
-  String _formatProgressText(int? surah, int? ayah) {
+  String _formatProgressText(int? surah, int? ayah, {int? positionMs}) {
     if (surah == null) return '';
     final meta = _getSurahMeta(surah);
     final surahName = meta != null
         ? (context.locale.languageCode == 'ar' ? meta.titleAr : meta.title)
         : 'Surah $surah';
+    // Listening mode: show saved playback position (mm:ss) instead of ayah
+    if (positionMs != null && positionMs > 0) {
+      final dur = Duration(milliseconds: positionMs);
+      final m = dur.inMinutes.toString().padLeft(2, '0');
+      final s = (dur.inSeconds % 60).toString().padLeft(2, '0');
+      return '$surahName • $m:$s';
+    }
     if (ayah != null) {
-      return '$surahName, Ayah $ayah'; // You could also tr() this
+      return '$surahName, Ayah $ayah';
     }
     return surahName;
   }
@@ -235,7 +243,8 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
                             title: 'reading_listening_mode'.tr(),
                             progress: _formatProgressText(
                               resumeService.listeningLastSurah,
-                              resumeService.listeningLastAyah,
+                              null, // ayah not tracked in listening mode
+                              positionMs: resumeService.listeningPositionMs,
                             ),
                             icon: Icons.headset_rounded,
                             onTap: _resumeListening,
@@ -259,10 +268,72 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
                               ),
                             ),
                           ),
+                        Gap(responsive.sp(32)),
+                        _buildSpiritualCard(isDark, responsive),
                       ],
                     ),
                   ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSpiritualCard(bool isDark, Responsive responsive) {
+    return Container(
+      padding: EdgeInsets.all(responsive.sp(24)),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: isDark
+              ? [const Color(0xFF1E293B), const Color(0xFF0F172A)]
+              : [const Color(0xFFF0FDF4), Colors.white],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(responsive.radius(24)),
+        border: Border.all(
+          color: isDark
+              ? Colors.white10
+              : const Color(0xFF059669).withOpacity(0.2),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: isDark
+                ? Colors.black26
+                : const Color(0xFF059669).withOpacity(0.08),
+            blurRadius: 15,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Icon(
+            FlutterIslamicIcons.quran2,
+            size: responsive.iconSize(32),
+            color: const Color(0xFF059669),
+          ),
+          Gap(responsive.sp(16)),
+          Text(
+            "وَأَنْ أَتْلُوَ الْقُرْآنَ ۖ فَمَنِ اهْتَدَىٰ فَإِنَّمَا يَهْتَدِي لِنَفْسِهِ ۖ وَمَن ضَلَّ فَقُلْ إِنَّمَا أَنَا مِنَ الْمُنذِرِينَ",
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: 'Amiri',
+              fontSize: responsive.fontSize(22),
+              color: isDark ? const Color(0xFF34D399) : const Color(0xFF059669),
+              height: 1.8,
+            ),
+          ),
+          Gap(responsive.sp(12)),
+          Text(
+            context.locale.languageCode == 'ar'
+                ? 'سورة النمل، الآية ٩٢'
+                : 'Surah Al-Naml, Ayah 92',
+            style: TextStyle(
+              fontSize: responsive.fontSize(14),
+              color: isDark ? Colors.grey[400] : Colors.grey[600],
             ),
           ),
         ],

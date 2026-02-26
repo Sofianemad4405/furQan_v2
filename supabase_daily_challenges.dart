@@ -307,7 +307,6 @@
 // //   }
 // // ]
 
-
 // import 'dart:async';
 // import 'dart:math' as math;
 // import 'dart:ui';
@@ -386,7 +385,7 @@
 //         children: [
 //           // Background Pattern
 //           const Positioned.fill(child: IslamicPatternBackground()),
-          
+
 //           // List Content
 //           ListView.separated(
 //             padding: const EdgeInsets.fromLTRB(16, 120, 16, 100),
@@ -494,7 +493,7 @@
 //     if (_textController.text.trim().isEmpty) return;
 //     final text = _textController.text;
 //     _textController.clear();
-    
+
 //     setState(() {
 //       _messages.add({'role': 'user', 'text': text});
 //       _isTyping = true;
@@ -553,7 +552,7 @@
 //       body: Stack(
 //         children: [
 //           const Positioned.fill(child: IslamicPatternBackground()),
-          
+
 //           Column(
 //             children: [
 //               Expanded(
@@ -713,7 +712,7 @@
 //                 icon: const Icon(Icons.add_circle_outline, color: ChatTheme.textSecondary),
 //                 onPressed: () {},
 //               ),
-              
+
 //               // Input Field or Waveform
 //               Expanded(
 //                 child: isRecording
@@ -739,9 +738,9 @@
 //                         ),
 //                       ),
 //               ),
-              
+
 //               const SizedBox(width: 8),
-              
+
 //               // Send or Mic Button
 //               GestureDetector(
 //                 onTap: isRecording || controller.text.isNotEmpty ? onSend : onRecordToggle,

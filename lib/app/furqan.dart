@@ -114,8 +114,6 @@ class _FurqanState extends State<Furqan> {
                     : _showSetup
                     ? FirstTimeSetupScreen(onComplete: _handleSetupComplete)
                     : const RootPage(),
-
-                //ana etbdnt neeeeeeeeek b2mana wallahy el3zim yl3n kosom google
               ),
             );
           },

@@ -245,24 +245,24 @@ class _UnifiedTafsirDialogState extends State<UnifiedTafsirDialog> {
                                   : Colors.black,
                               fontFamily: 'IBM Plex Sans Arabic',
                             ),
-                            items: List.generate(
-                              _availableTafsirs.length,
-                              (index) {
-                                final provider = _availableTafsirs[index];
-                                final displayName = isArabic 
-                                    ? (provider.name ?? 'Unknown')
-                                    : (provider.nameEn != null && provider.nameEn!.isNotEmpty 
-                                        ? provider.nameEn! 
+                            items: List.generate(_availableTafsirs.length, (
+                              index,
+                            ) {
+                              final provider = _availableTafsirs[index];
+                              final displayName = isArabic
+                                  ? (provider.name ?? 'Unknown')
+                                  : (provider.nameEn != null &&
+                                            provider.nameEn!.isNotEmpty
+                                        ? provider.nameEn!
                                         : (provider.name ?? 'Unknown'));
-                                return DropdownMenuItem<int>(
-                                  value: index,
-                                  child: Text(
-                                    displayName,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                );
-                              },
-                            ),
+                              return DropdownMenuItem<int>(
+                                value: index,
+                                child: Text(
+                                  displayName,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              );
+                            }),
                             onChanged: _onTafsirChanged,
                           ),
                         ),

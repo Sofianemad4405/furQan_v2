@@ -9,6 +9,7 @@ import 'package:equatable/equatable.dart';
 import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:furqan/core/services/notification_artwork_generator.dart';
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
 
 /// Audio command types for the command queue
@@ -699,10 +700,14 @@ class AudioCubit extends Cubit<AudioState> {
     final player = _handler?.player;
     if (player == null) return;
 
+    // Track the previous playing state so we can detect play→pause transitions
+    bool _wasPlaying = false;
+
     _playerStateSubscription = player.playerStateStream.listen((playerState) {
+      final isNowPlaying = playerState.playing;
       emit(
         state.copyWith(
-          isPlaying: playerState.playing,
+          isPlaying: isNowPlaying,
           isLoading:
               playerState.processingState == ProcessingState.loading ||
               playerState.processingState == ProcessingState.buffering,
@@ -710,11 +715,35 @@ class AudioCubit extends Cubit<AudioState> {
       );
 
       // Manage tracking timer based on playing state
-      if (playerState.playing) {
+      if (isNowPlaying) {
         _startTracking();
       } else {
         _stopTracking();
       }
+
+      // ── Resume Journey auto-save ───────────────────────────────────────────
+      // When Quran audio transitions from playing → stopped/paused, persist
+      // the exact position so any stop trigger (notification, mini player,
+      // app kill, in-app controls) is captured immediately.
+      if (_wasPlaying && !isNowPlaying && state.audioType == AudioType.quran) {
+        final surahNumber = state.currentSurahNumber;
+        if (surahNumber > 0) {
+          final posMs = player.position.inMilliseconds;
+          debugPrint(
+            '💾 AudioCubit: auto-saving position ${posMs}ms for surah $surahNumber',
+          );
+          try {
+            sl<ResumeJourneyService>().saveListeningProgress(
+              surah: surahNumber,
+              ayah: 1,
+              positionMs: posMs,
+            );
+          } catch (e) {
+            debugPrint('⚠️ Failed to auto-save listening position: $e');
+          }
+        }
+      }
+      _wasPlaying = isNowPlaying;
     });
 
     _positionSubscription = player.positionStream.listen((position) {

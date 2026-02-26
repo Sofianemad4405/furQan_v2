@@ -26,25 +26,25 @@ class Tips extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                    'home_tips_title'.tr(),
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: isDark ? Colors.blue[100] : Colors.blue[900],
-                    ),
+                  'home_tips_title'.tr(),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? Colors.blue[100] : Colors.blue[900],
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'home_tips_content'.tr(),
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: isDark ? Colors.blue[200] : Colors.blue[800],
-                      height: 1.4,
-                    ),
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'home_tips_content'.tr(),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: isDark ? Colors.blue[200] : Colors.blue[800],
+                    height: 1.4,
                   ),
-                ],
-              ),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
           ),
         ],
       ),
