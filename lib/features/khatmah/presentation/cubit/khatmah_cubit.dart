@@ -76,12 +76,14 @@ class KhatmahCubit extends Cubit<KhatmahState> {
     int? reminderHour,
     int? reminderMinute,
     bool isJuzBased = false,
+    int startJuz = 1,
   }) async {
     final plan = KhatmahPlan.fromPagesPerDay(
       pagesPerDay,
       reminderHour: reminderHour,
       reminderMinute: reminderMinute,
       isJuzBased: isJuzBased,
+      startJuz: startJuz,
     );
     await _storage.savePlan(plan);
 

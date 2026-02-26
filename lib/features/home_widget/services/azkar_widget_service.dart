@@ -23,7 +23,9 @@ class AzkarWidgetService {
   /// Background task entry point
   @pragma('vm:entry-point')
   static Future<void> backgroundCallback(Uri? uri) async {
-    log('🔔 AzkarWidget Background Task received: ${uri?.toString() ?? "null"}');
+    log(
+      '🔔 AzkarWidget Background Task received: ${uri?.toString() ?? "null"}',
+    );
     try {
       if (uri?.host == 'increment') {
         log('📊 Processing INCREMENT action');
@@ -102,7 +104,7 @@ class AzkarWidgetService {
         currentCount = 1;
         log('🔄 Counter reset to 1 (was at target)');
       }
-      
+
       await prefs.setInt(_keyCurrentCount, currentCount);
       await updateWidget();
       log('✅ Counter widget updated');
@@ -125,7 +127,9 @@ class AzkarWidgetService {
           index = (index + 1) % list.length;
           await prefs.setInt(_keyCurrentIndex, index);
           await prefs.setInt(_keyCurrentCount, 0); // Reset count for new zikr
-          log('⏭️ Moved from azkar $oldIndex to $index (total: ${list.length})');
+          log(
+            '⏭️ Moved from azkar $oldIndex to $index (total: ${list.length})',
+          );
           await updateWidget();
           log('✅ Next azkar widget updated');
         } else {

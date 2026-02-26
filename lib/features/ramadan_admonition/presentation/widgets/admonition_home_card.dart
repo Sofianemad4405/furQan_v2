@@ -46,42 +46,64 @@ class AdmonitionHomeCard extends StatelessWidget {
             stops: [0.0, 0.5, 1.0],
           );
 
-    final borderColor =
-        isDark ? _gold.withValues(alpha: 0.35) : _gold.withValues(alpha: 0.45);
+    final borderColor = isDark
+        ? _gold.withValues(alpha: 0.35)
+        : _gold.withValues(alpha: 0.45);
     final shadowColor = isDark
         ? Colors.black.withValues(alpha: 0.45)
         : _gold.withValues(alpha: 0.2);
-    final patternColor =
-        isDark ? _gold.withValues(alpha: 0.05) : _emerald.withValues(alpha: 0.05);
-    final moonColor =
-        isDark ? _gold.withValues(alpha: 0.07) : _emerald.withValues(alpha: 0.06);
+    final patternColor = isDark
+        ? _gold.withValues(alpha: 0.05)
+        : _emerald.withValues(alpha: 0.05);
+    final moonColor = isDark
+        ? _gold.withValues(alpha: 0.07)
+        : _emerald.withValues(alpha: 0.06);
     final mosqueColor = isDark
         ? Colors.white.withValues(alpha: 0.03)
         : _nightBlue.withValues(alpha: 0.04);
     final shimmerColors = isDark
-        ? [Colors.transparent, _gold.withValues(alpha: 0.5), _gold.withValues(alpha: 0.7), _gold.withValues(alpha: 0.5), Colors.transparent]
-        : [Colors.transparent, _emerald.withValues(alpha: 0.4), _emerald.withValues(alpha: 0.6), _emerald.withValues(alpha: 0.4), Colors.transparent];
+        ? [
+            Colors.transparent,
+            _gold.withValues(alpha: 0.5),
+            _gold.withValues(alpha: 0.7),
+            _gold.withValues(alpha: 0.5),
+            Colors.transparent,
+          ]
+        : [
+            Colors.transparent,
+            _emerald.withValues(alpha: 0.4),
+            _emerald.withValues(alpha: 0.6),
+            _emerald.withValues(alpha: 0.4),
+            Colors.transparent,
+          ];
 
     final titleColor = isDark ? Colors.white : _lightTextMain;
-    final subColor =
-        isDark ? Colors.white.withValues(alpha: 0.6) : _nightBlue.withValues(alpha: 0.55);
-    final badgeBg =
-        isDark ? _gold.withValues(alpha: 0.15) : _emerald.withValues(alpha: 0.1);
-    final badgeBorder =
-        isDark ? _gold.withValues(alpha: 0.3) : _emerald.withValues(alpha: 0.25);
+    final subColor = isDark
+        ? Colors.white.withValues(alpha: 0.6)
+        : _nightBlue.withValues(alpha: 0.55);
+    final badgeBg = isDark
+        ? _gold.withValues(alpha: 0.15)
+        : _emerald.withValues(alpha: 0.1);
+    final badgeBorder = isDark
+        ? _gold.withValues(alpha: 0.3)
+        : _emerald.withValues(alpha: 0.25);
     final badgeTextColor = isDark ? _goldLight : _emerald;
     final iconBoxColors = isDark
         ? [_gold.withValues(alpha: 0.2), _emerald.withValues(alpha: 0.15)]
         : [_emerald.withValues(alpha: 0.15), _gold.withValues(alpha: 0.12)];
     final mainIconColor = isDark ? _goldLight : _emerald;
-    final kaabaColor =
-        isDark ? _gold.withValues(alpha: 0.4) : _emerald.withValues(alpha: 0.35);
-    final lanternColor =
-        isDark ? _gold.withValues(alpha: 0.14) : _emerald.withValues(alpha: 0.12);
-    final calendarColor =
-        isDark ? Colors.white.withValues(alpha: 0.4) : _nightBlue.withValues(alpha: 0.4);
-    final daysTextColor =
-        isDark ? Colors.white.withValues(alpha: 0.4) : _nightBlue.withValues(alpha: 0.4);
+    final kaabaColor = isDark
+        ? _gold.withValues(alpha: 0.4)
+        : _emerald.withValues(alpha: 0.35);
+    final lanternColor = isDark
+        ? _gold.withValues(alpha: 0.14)
+        : _emerald.withValues(alpha: 0.12);
+    final calendarColor = isDark
+        ? Colors.white.withValues(alpha: 0.4)
+        : _nightBlue.withValues(alpha: 0.4);
+    final daysTextColor = isDark
+        ? Colors.white.withValues(alpha: 0.4)
+        : _nightBlue.withValues(alpha: 0.4);
 
     return GestureDetector(
       onTap: () => _navigateToAdmonitions(context),
@@ -144,15 +166,21 @@ class AdmonitionHomeCard extends StatelessWidget {
                 top: 14,
                 right: isArabic ? null : 72,
                 left: isArabic ? 72 : null,
-                child: Icon(FlutterIslamicIcons.solidLantern,
-                    size: 26, color: lanternColor),
+                child: Icon(
+                  FlutterIslamicIcons.solidLantern,
+                  size: 26,
+                  color: lanternColor,
+                ),
               ),
               Positioned(
                 top: 30,
                 right: isArabic ? null : 50,
                 left: isArabic ? 50 : null,
-                child: Icon(FlutterIslamicIcons.solidLantern,
-                    size: 14, color: lanternColor.withValues(alpha: 0.6)),
+                child: Icon(
+                  FlutterIslamicIcons.solidLantern,
+                  size: 14,
+                  color: lanternColor.withValues(alpha: 0.6),
+                ),
               ),
               // ─── Shimmer top border ───
               Positioned(
@@ -180,24 +208,25 @@ class AdmonitionHomeCard extends StatelessWidget {
                       children: [
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 9, vertical: 4),
+                            horizontal: 9,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: badgeBg,
                             borderRadius: BorderRadius.circular(20),
-                            border:
-                                Border.all(color: badgeBorder, width: 0.5),
+                            border: Border.all(color: badgeBorder, width: 0.5),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(FlutterIslamicIcons.ramadan,
-                                  size: 13,
-                                  color: isDark ? _gold : _emerald),
+                              Icon(
+                                FlutterIslamicIcons.ramadan,
+                                size: 13,
+                                color: isDark ? _gold : _emerald,
+                              ),
                               const SizedBox(width: 5),
                               Text(
-                                isArabic
-                                    ? 'رمضان المبارك'
-                                    : 'Blessed Ramadan',
+                                isArabic ? 'رمضان المبارك' : 'Blessed Ramadan',
                                 style: TextStyle(
                                   fontFamily: isArabic
                                       ? 'IBM Plex Sans Arabic'
@@ -210,8 +239,11 @@ class AdmonitionHomeCard extends StatelessWidget {
                             ],
                           ),
                         ),
-                        Icon(FlutterIslamicIcons.kaaba,
-                            size: 18, color: kaabaColor),
+                        Icon(
+                          FlutterIslamicIcons.kaaba,
+                          size: 18,
+                          color: kaabaColor,
+                        ),
                       ],
                     ),
 
@@ -237,8 +269,11 @@ class AdmonitionHomeCard extends StatelessWidget {
                               width: 0.8,
                             ),
                           ),
-                          child: Icon(FlutterIslamicIcons.solidQuran,
-                              size: 30, color: mainIconColor),
+                          child: Icon(
+                            FlutterIslamicIcons.solidQuran,
+                            size: 30,
+                            color: mainIconColor,
+                          ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -285,23 +320,37 @@ class AdmonitionHomeCard extends StatelessWidget {
                     // ── Feature pills ──
                     Row(
                       children: [
-                        _pill(FlutterIslamicIcons.solidPrayingPerson,
-                            isArabic ? 'تزكية' : 'Tazkiyah', isDark),
+                        _pill(
+                          FlutterIslamicIcons.solidPrayingPerson,
+                          isArabic ? 'تزكية' : 'Tazkiyah',
+                          isDark,
+                        ),
                         const SizedBox(width: 6),
-                        _pill(FlutterIslamicIcons.solidTasbihHand,
-                            isArabic ? 'دعاء' : 'Duʿā', isDark),
+                        _pill(
+                          FlutterIslamicIcons.solidTasbihHand,
+                          isArabic ? 'دعاء' : 'Duʿā',
+                          isDark,
+                        ),
                         const SizedBox(width: 6),
-                        _pill(FlutterIslamicIcons.solidAllah,
-                            isArabic ? 'إيمان' : 'Iman', isDark),
+                        _pill(
+                          FlutterIslamicIcons.solidAllah,
+                          isArabic ? 'إيمان' : 'Iman',
+                          isDark,
+                        ),
                         const Spacer(),
                         // ── CTA button ──
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 6),
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: isDark
-                                  ? [_emerald.withValues(alpha: 0.85), _emeraldMid]
+                                  ? [
+                                      _emerald.withValues(alpha: 0.85),
+                                      _emeraldMid,
+                                    ]
                                   : [_emerald, _emeraldMid],
                             ),
                             borderRadius: BorderRadius.circular(18),
@@ -350,14 +399,18 @@ class AdmonitionHomeCard extends StatelessWidget {
                     // ── 30 days label ──
                     Row(
                       children: [
-                        Icon(FlutterIslamicIcons.calendar,
-                            size: 12, color: calendarColor),
+                        Icon(
+                          FlutterIslamicIcons.calendar,
+                          size: 12,
+                          color: calendarColor,
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           isArabic ? '٣٠ يوماً من الإيمان' : '30 Days of Faith',
                           style: TextStyle(
-                            fontFamily:
-                                isArabic ? 'IBM Plex Sans Arabic' : 'Ubuntu',
+                            fontFamily: isArabic
+                                ? 'IBM Plex Sans Arabic'
+                                : 'Ubuntu',
                             fontSize: 10,
                             color: daysTextColor,
                           ),

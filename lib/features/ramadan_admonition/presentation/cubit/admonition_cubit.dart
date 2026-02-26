@@ -13,10 +13,7 @@ class AdmonitionCubit extends Cubit<AdmonitionState> {
     try {
       final admonitions = await _dataSource.loadAllAdmonitions();
       final clampedDay = initialDay.clamp(1, 30);
-      emit(AdmonitionLoaded(
-        admonitions: admonitions,
-        currentDay: clampedDay,
-      ));
+      emit(AdmonitionLoaded(admonitions: admonitions, currentDay: clampedDay));
     } catch (e) {
       emit(AdmonitionError(message: e.toString()));
     }
@@ -27,10 +24,12 @@ class AdmonitionCubit extends Cubit<AdmonitionState> {
     final currentState = state;
     if (currentState is AdmonitionLoaded) {
       final clampedDay = day.clamp(1, 30);
-      emit(AdmonitionLoaded(
-        admonitions: currentState.admonitions,
-        currentDay: clampedDay,
-      ));
+      emit(
+        AdmonitionLoaded(
+          admonitions: currentState.admonitions,
+          currentDay: clampedDay,
+        ),
+      );
     }
   }
 
@@ -39,10 +38,12 @@ class AdmonitionCubit extends Cubit<AdmonitionState> {
     final currentState = state;
     if (currentState is AdmonitionLoaded) {
       if (currentState.currentDay < 30) {
-        emit(AdmonitionLoaded(
-          admonitions: currentState.admonitions,
-          currentDay: currentState.currentDay + 1,
-        ));
+        emit(
+          AdmonitionLoaded(
+            admonitions: currentState.admonitions,
+            currentDay: currentState.currentDay + 1,
+          ),
+        );
       }
     }
   }
@@ -52,10 +53,12 @@ class AdmonitionCubit extends Cubit<AdmonitionState> {
     final currentState = state;
     if (currentState is AdmonitionLoaded) {
       if (currentState.currentDay > 1) {
-        emit(AdmonitionLoaded(
-          admonitions: currentState.admonitions,
-          currentDay: currentState.currentDay - 1,
-        ));
+        emit(
+          AdmonitionLoaded(
+            admonitions: currentState.admonitions,
+            currentDay: currentState.currentDay - 1,
+          ),
+        );
       }
     }
   }

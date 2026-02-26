@@ -36,7 +36,9 @@ class TodayStats {
       ayahsCompleted: _countAyahsFromJson(ayahsReadRaw),
       dailyChallengesCompleted: json['daily_challenges_completed'] ?? 0,
       listeningMinutes: (json['listening_minutes'] ?? 0).toInt(),
-      surahsCompletedIds: List<int>.from(json['surahs_completed_ids'] ?? json['surahs_read_ids'] ?? []),
+      surahsCompletedIds: List<int>.from(
+        json['surahs_completed_ids'] ?? json['surahs_read_ids'] ?? [],
+      ),
       challengesCompletedIds: List<int>.from(
         json['challenges_completed_ids'] ?? [],
       ),

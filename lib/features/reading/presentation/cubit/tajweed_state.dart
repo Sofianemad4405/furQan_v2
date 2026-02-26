@@ -59,14 +59,14 @@ class TajweedState extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        currentSurah,
-        currentAyahIndex,
-        highlightedAyahNumber,
-        selectedAyah,
-        fontSize,
-        errorMessage,
-        initialSurahNumber,
-        initialAyahNumber,
-      ];
+    status,
+    currentSurah,
+    currentAyahIndex,
+    highlightedAyahNumber,
+    selectedAyah,
+    fontSize,
+    errorMessage,
+    initialSurahNumber,
+    initialAyahNumber,
+  ];
 }

@@ -75,20 +75,20 @@ class OfflinePrayerTimes {
   });
 
   Map<String, dynamic> toJson() => {
-        'fajr': fajr,
-        'sunrise': sunrise,
-        'dhuhr': dhuhr,
-        'asr': asr,
-        'maghrib': maghrib,
-        'isha': isha,
-        'date': date.toIso8601String(),
-        'timezone': timezone,
-        'method': method.name,
-      };
+    'fajr': fajr,
+    'sunrise': sunrise,
+    'dhuhr': dhuhr,
+    'asr': asr,
+    'maghrib': maghrib,
+    'isha': isha,
+    'date': date.toIso8601String(),
+    'timezone': timezone,
+    'method': method.name,
+  };
 }
 
 /// Offline Prayer Times Service
-/// 
+///
 /// Calculates prayer times completely offline using the Adhan library.
 /// Handles:
 /// - Automatic calculation method selection based on country
@@ -160,7 +160,9 @@ class OfflinePrayerTimesService {
   }
 
   /// Get calculation parameters based on method
-  CalculationParameters _getCalculationParameters(PrayerCalculationMethod method) {
+  CalculationParameters _getCalculationParameters(
+    PrayerCalculationMethod method,
+  ) {
     switch (method) {
       case PrayerCalculationMethod.egyptian:
         return CalculationMethod.egyptian.getParameters();
@@ -187,7 +189,14 @@ class OfflinePrayerTimesService {
       case PrayerCalculationMethod.morocco:
         // Morocco uses MWL with adjustments
         final params = CalculationMethod.muslim_world_league.getParameters();
-        params.methodAdjustments = PrayerAdjustments(fajr: 0, sunrise: 0, dhuhr: 5, asr: 0, maghrib: 5, isha: 0);
+        params.methodAdjustments = PrayerAdjustments(
+          fajr: 0,
+          sunrise: 0,
+          dhuhr: 5,
+          asr: 0,
+          maghrib: 5,
+          isha: 0,
+        );
         return params;
       case PrayerCalculationMethod.algeria:
       case PrayerCalculationMethod.tunisia:
@@ -214,7 +223,9 @@ class OfflinePrayerTimesService {
     }
 
     // Auto-detect based on country
-    return _getMethodForCountry(countryCode ?? _prefs.getString(_keyUserCountry));
+    return _getMethodForCountry(
+      countryCode ?? _prefs.getString(_keyUserCountry),
+    );
   }
 
   /// Map country code to calculation method

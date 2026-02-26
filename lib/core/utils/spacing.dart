@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:furqan/core/utils/responsive.dart';
 
 /// Centralized spacing system for consistent UI across the app
-/// 
+///
 /// Usage:
 /// ```dart
 /// // Get spacing instance
 /// final spacing = AppSpacing(context);
-/// 
+///
 /// // Use scaled spacing
 /// Padding(padding: spacing.paddingAll(AppSpacing.md));
 /// SizedBox(height: spacing.vertical(AppSpacing.lg));
@@ -15,7 +15,7 @@ import 'package:furqan/core/utils/responsive.dart';
 class AppSpacing {
   final BuildContext context;
   late final Responsive _responsive;
-  
+
   // Base spacing values (design tokens)
   static const double xxs = 2.0;
   static const double xs = 4.0;
@@ -27,11 +27,11 @@ class AppSpacing {
   static const double xxxl = 32.0;
   static const double huge = 48.0;
   static const double massive = 64.0;
-  
+
   AppSpacing(this.context) {
     _responsive = Responsive(context);
   }
-  
+
   // Scaled spacing values
   double get xxsScaled => _responsive.sp(xxs);
   double get xsScaled => _responsive.sp(xs);
@@ -43,86 +43,77 @@ class AppSpacing {
   double get xxxlScaled => _responsive.sp(xxxl);
   double get hugeScaled => _responsive.sp(huge);
   double get massiveScaled => _responsive.sp(massive);
-  
+
   /// Scale any custom spacing value
   double scale(double value) => _responsive.sp(value);
-  
+
   /// Vertical scale (based on screen height)
   double vScale(double value) => _responsive.vsp(value);
-  
+
   /// Horizontal spacing widget
   Widget horizontal(double size) => SizedBox(width: _responsive.sp(size));
-  
+
   /// Vertical spacing widget
   Widget vertical(double size) => SizedBox(height: _responsive.sp(size));
-  
+
   /// Responsive gap based on screen size
-  Widget adaptiveGap({
-    double mobile = md,
-    double? tablet,
-    double? desktop,
-  }) {
+  Widget adaptiveGap({double mobile = md, double? tablet, double? desktop}) {
     final size = _responsive.byDevice(
       mobile: mobile,
       tablet: tablet,
       desktop: desktop,
     );
-    return SizedBox(
-      width: _responsive.sp(size),
-      height: _responsive.sp(size),
-    );
+    return SizedBox(width: _responsive.sp(size), height: _responsive.sp(size));
   }
-  
+
   // EdgeInsets helpers
   EdgeInsets paddingAll(double size) => EdgeInsets.all(_responsive.sp(size));
-  
-  EdgeInsets paddingHorizontal(double size) => 
+
+  EdgeInsets paddingHorizontal(double size) =>
       EdgeInsets.symmetric(horizontal: _responsive.sp(size));
-  
-  EdgeInsets paddingVertical(double size) => 
+
+  EdgeInsets paddingVertical(double size) =>
       EdgeInsets.symmetric(vertical: _responsive.sp(size));
-  
+
   EdgeInsets paddingSymmetric({double horizontal = 0, double vertical = 0}) =>
       EdgeInsets.symmetric(
         horizontal: _responsive.sp(horizontal),
         vertical: _responsive.sp(vertical),
       );
-  
+
   EdgeInsets paddingOnly({
     double left = 0,
     double top = 0,
     double right = 0,
     double bottom = 0,
-  }) =>
-      EdgeInsets.only(
-        left: _responsive.sp(left),
-        top: _responsive.sp(top),
-        right: _responsive.sp(right),
-        bottom: _responsive.sp(bottom),
-      );
-  
+  }) => EdgeInsets.only(
+    left: _responsive.sp(left),
+    top: _responsive.sp(top),
+    right: _responsive.sp(right),
+    bottom: _responsive.sp(bottom),
+  );
+
   // Common padding presets
   EdgeInsets get paddingScreen => EdgeInsets.symmetric(
     horizontal: _responsive.sp(lg),
     vertical: _responsive.sp(xl),
   );
-  
+
   EdgeInsets get paddingCard => EdgeInsets.all(_responsive.sp(lg));
-  
+
   EdgeInsets get paddingListItem => EdgeInsets.symmetric(
     horizontal: _responsive.sp(lg),
     vertical: _responsive.sp(md),
   );
-  
-  EdgeInsets get paddingSection => EdgeInsets.symmetric(
-    vertical: _responsive.sp(xxl),
-  );
-  
+
+  EdgeInsets get paddingSection =>
+      EdgeInsets.symmetric(vertical: _responsive.sp(xxl));
+
   EdgeInsets get paddingButton => EdgeInsets.symmetric(
     horizontal: _responsive.sp(xl),
     vertical: _responsive.sp(md),
   );
-  
+
   // Adaptive padding that changes with screen size
   EdgeInsets adaptivePadding({
     double mobileHorizontal = lg,
@@ -158,9 +149,9 @@ extension SpacingExtension on BuildContext {
 class Gap extends StatelessWidget {
   final double size;
   final bool vertical;
-  
+
   const Gap(this.size, {super.key, this.vertical = true});
-  
+
   const Gap.xxs({super.key, this.vertical = true}) : size = AppSpacing.xxs;
   const Gap.xs({super.key, this.vertical = true}) : size = AppSpacing.xs;
   const Gap.sm({super.key, this.vertical = true}) : size = AppSpacing.sm;
@@ -170,22 +161,20 @@ class Gap extends StatelessWidget {
   const Gap.xxl({super.key, this.vertical = true}) : size = AppSpacing.xxl;
   const Gap.xxxl({super.key, this.vertical = true}) : size = AppSpacing.xxxl;
   const Gap.huge({super.key, this.vertical = true}) : size = AppSpacing.huge;
-  
+
   @override
   Widget build(BuildContext context) {
     final scaled = context.responsive.sp(size);
-    return vertical 
-        ? SizedBox(height: scaled) 
-        : SizedBox(width: scaled);
+    return vertical ? SizedBox(height: scaled) : SizedBox(width: scaled);
   }
 }
 
 /// Horizontal gap
 class HGap extends StatelessWidget {
   final double size;
-  
+
   const HGap(this.size, {super.key});
-  
+
   const HGap.xxs({super.key}) : size = AppSpacing.xxs;
   const HGap.xs({super.key}) : size = AppSpacing.xs;
   const HGap.sm({super.key}) : size = AppSpacing.sm;
@@ -193,7 +182,7 @@ class HGap extends StatelessWidget {
   const HGap.lg({super.key}) : size = AppSpacing.lg;
   const HGap.xl({super.key}) : size = AppSpacing.xl;
   const HGap.xxl({super.key}) : size = AppSpacing.xxl;
-  
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(width: context.responsive.sp(size));
@@ -203,9 +192,9 @@ class HGap extends StatelessWidget {
 /// Vertical gap
 class VGap extends StatelessWidget {
   final double size;
-  
+
   const VGap(this.size, {super.key});
-  
+
   const VGap.xxs({super.key}) : size = AppSpacing.xxs;
   const VGap.xs({super.key}) : size = AppSpacing.xs;
   const VGap.sm({super.key}) : size = AppSpacing.sm;
@@ -215,7 +204,7 @@ class VGap extends StatelessWidget {
   const VGap.xxl({super.key}) : size = AppSpacing.xxl;
   const VGap.xxxl({super.key}) : size = AppSpacing.xxxl;
   const VGap.huge({super.key}) : size = AppSpacing.huge;
-  
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(height: context.responsive.sp(size));
@@ -225,9 +214,9 @@ class VGap extends StatelessWidget {
 /// Flexible gap that expands to fill available space
 class FlexGap extends StatelessWidget {
   final int flex;
-  
+
   const FlexGap({super.key, this.flex = 1});
-  
+
   @override
   Widget build(BuildContext context) {
     return Expanded(flex: flex, child: const SizedBox.shrink());

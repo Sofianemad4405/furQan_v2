@@ -234,7 +234,11 @@ class _IslamicPatternPainter extends CustomPainter {
   }
 
   void _drawEightPointStar(
-      Canvas canvas, Offset center, double radius, Paint paint) {
+    Canvas canvas,
+    Offset center,
+    double radius,
+    Paint paint,
+  ) {
     final path = Path();
 
     for (int i = 0; i < 8; i++) {
@@ -512,7 +516,7 @@ enum ShapeType { crescent, star }
 class _IslamicShape {
   double x, y, speed, size, opacity, wobbleOffset, rotation, rotationSpeed;
   ShapeType type;
-  
+
   _IslamicShape({
     required this.x,
     required this.y,
@@ -529,7 +533,7 @@ class _IslamicShape {
     y -= speed; // Float up
     x += math.sin(y * 8 + wobbleOffset) * 0.0008; // Gentle sway
     rotation += rotationSpeed; // Gentle rotation
-    
+
     // Reset when goes off top
     if (y < -0.15) {
       y = 1.15;
@@ -547,11 +551,11 @@ class _IslamicShapePainter extends CustomPainter {
     for (var shape in shapes) {
       final cx = shape.x * size.width;
       final cy = shape.y * size.height;
-      
+
       canvas.save();
       canvas.translate(cx, cy);
       canvas.rotate(shape.rotation);
-      
+
       // Golden color for Islamic theme
       final paint = Paint()
         ..color = const Color(0xFFD4AF37).withValues(alpha: shape.opacity)
@@ -567,12 +571,17 @@ class _IslamicShapePainter extends CustomPainter {
       } else {
         _drawStar(canvas, shape.size, paint, strokePaint);
       }
-      
+
       canvas.restore();
     }
   }
 
-  void _drawCrescent(Canvas canvas, double size, Paint fillPaint, Paint strokePaint) {
+  void _drawCrescent(
+    Canvas canvas,
+    double size,
+    Paint fillPaint,
+    Paint strokePaint,
+  ) {
     final path = Path();
     final outerRadius = size;
     final innerRadius = size * 0.7;
@@ -598,7 +607,12 @@ class _IslamicShapePainter extends CustomPainter {
     canvas.drawPath(path, strokePaint);
   }
 
-  void _drawStar(Canvas canvas, double size, Paint fillPaint, Paint strokePaint) {
+  void _drawStar(
+    Canvas canvas,
+    double size,
+    Paint fillPaint,
+    Paint strokePaint,
+  ) {
     final path = Path();
     const points = 5;
     final outerRadius = size;

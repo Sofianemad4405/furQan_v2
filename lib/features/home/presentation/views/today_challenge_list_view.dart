@@ -150,7 +150,7 @@ class TodayChallengesList extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  // Progress Bar  
+                  // Progress Bar
                   Row(
                     children: [
                       Expanded(
@@ -166,7 +166,9 @@ class TodayChallengesList extends StatelessWidget {
                                 ? Colors.black26
                                 : Colors.grey.shade200,
                             valueColor: const AlwaysStoppedAnimation(
-                              Color(0xFF10B981), // Green color for all challenges
+                              Color(
+                                0xFF10B981,
+                              ), // Green color for all challenges
                             ),
                           ),
                         ),

@@ -39,7 +39,7 @@ class ChapterModel {
   /// Get display title based on locale
   /// Falls back to Arabic if English translation is empty
   String getTitle(String locale) {
-    if  (locale == 'ar') return titleAr;
+    if (locale == 'ar') return titleAr;
     // Fallback to Arabic if English is empty
     return titleEn.isEmpty ? titleAr : titleEn;
   }

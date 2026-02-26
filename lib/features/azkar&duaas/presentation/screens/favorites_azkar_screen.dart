@@ -30,17 +30,6 @@ class _FavoritesAzkarScreenState extends State<FavoritesAzkarScreen> {
     super.dispose();
   }
 
-  void _moveToNext(int totalCount) {
-    if (_currentIndex < totalCount - 1) {
-      _pageController.nextPage(
-        duration: const Duration(milliseconds: 400),
-        curve: Curves.easeInOut,
-      );
-    } else {
-      widget.onBack();
-    }
-  }
-
   Future<void> _showTimePicker(BuildContext context) async {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final now = TimeOfDay.now();
@@ -117,7 +106,7 @@ class _FavoritesAzkarScreenState extends State<FavoritesAzkarScreen> {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Icon(
-                                    Icons.favorite_border,
+                                    Icons.bookmark_border_rounded,
                                     size: responsive.iconSize(48),
                                     color: isDark
                                         ? Colors.white54
@@ -155,26 +144,18 @@ class _FavoritesAzkarScreenState extends State<FavoritesAzkarScreen> {
                                   itemBuilder: (context, index) {
                                     final item = state.favoriteItems[index];
 
-                                    return Center(
-                                      child: Padding(
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: responsive.sp(16),
-                                        ),
-                                        child: ZikrCard(
-                                          key: ValueKey(item.id),
-                                          zikr: item,
-                                          audioUrl: item.audioUrl,
-                                          gradient: gradient,
-                                          onTap: () {},
-                                          responsive: responsive,
-                                          onCompleted: () => _moveToNext(
-                                            state.favoriteItems.length,
-                                          ),
-                                          isFavorite: true,
-                                          onFavoriteToggle: (_) => context
-                                              .read<AzkarInteractionCubit>()
-                                              .toggleFavorite(item),
-                                        ),
+                                    return SizedBox.expand(
+                                      child: ZikrCard(
+                                        key: ValueKey(item.id),
+                                        zikr: item,
+                                        audioUrl: item.audioUrl,
+                                        gradient: gradient,
+                                        onTap: () {},
+                                        responsive: responsive,
+                                        isBookmarked: true,
+                                        onBookmarkToggle: (_) => context
+                                            .read<AzkarInteractionCubit>()
+                                            .toggleFavorite(item),
                                       ),
                                     );
                                   },

@@ -54,7 +54,10 @@ class MushafLayoutDataSource {
     return _databasePath!;
   }
 
-  Future<String> _ensureDatabaseExists(String fileName, String assetPath) async {
+  Future<String> _ensureDatabaseExists(
+    String fileName,
+    String assetPath,
+  ) async {
     final dbPath = await _getDatabasePath();
     final targetPath = p.join(dbPath, fileName);
 
@@ -76,17 +79,25 @@ class MushafLayoutDataSource {
   }
 
   Future<void> _openDatabases() async {
-    if (_layoutDb != null && _layoutDb!.isOpen &&
-        _versesDb != null && _versesDb!.isOpen) {
+    if (_layoutDb != null &&
+        _layoutDb!.isOpen &&
+        _versesDb != null &&
+        _versesDb!.isOpen) {
       return;
     }
 
-    final layoutPath = await _ensureDatabaseExists(_layoutFileName, _layoutAssetPath);
-    final versesPath = await _ensureDatabaseExists(_versesFileName, _versesAssetPath);
+    final layoutPath = await _ensureDatabaseExists(
+      _layoutFileName,
+      _layoutAssetPath,
+    );
+    final versesPath = await _ensureDatabaseExists(
+      _versesFileName,
+      _versesAssetPath,
+    );
 
     _layoutDb = await openDatabase(layoutPath, readOnly: true);
     _versesDb = await openDatabase(versesPath, readOnly: true);
-    
+
     log('✅ Mushaf databases opened successfully');
   }
 
@@ -167,20 +178,19 @@ class MushafLayoutDataSource {
           text = words.map((w) => w.text).join(' ');
         }
 
-        lines.add(MushafLine(
-          lineNumber: _parseIntRequired(row['line_number']),
-          lineType: lineType,
-          isCentered: isCentered,
-          text: text,
-          words: words,
-          surahNumber: surahNumber,
-        ));
+        lines.add(
+          MushafLine(
+            lineNumber: _parseIntRequired(row['line_number']),
+            lineType: lineType,
+            isCentered: isCentered,
+            text: text,
+            words: words,
+            surahNumber: surahNumber,
+          ),
+        );
       }
 
-      return MushafPage(
-        pageNumber: pageNumber,
-        lines: lines,
-      );
+      return MushafPage(pageNumber: pageNumber, lines: lines);
     } catch (e) {
       log('❌ Error getting page $pageNumber: $e');
       return null;
@@ -249,10 +259,7 @@ class MushafPage {
   final int pageNumber;
   final List<MushafLine> lines;
 
-  MushafPage({
-    required this.pageNumber,
-    required this.lines,
-  });
+  MushafPage({required this.pageNumber, required this.lines});
 
   /// Get all unique ayahs on this page for progress tracking
   List<({int surah, int ayah})> getUniqueAyahs() {

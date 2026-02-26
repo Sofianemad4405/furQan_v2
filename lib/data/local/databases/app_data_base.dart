@@ -116,7 +116,7 @@ class AppDatabase extends _$AppDatabase {
       }
       // Note: Quran search tables (v4) are created dynamically in LocalSearchDataSource
       // using raw SQL when first accessed, not through Drift migrations
-      
+
       if (from < 5 && to >= 5) {
         // Migration v5: Add surahsListened map field for reciter-based tracking
         await m.addColumn(userProgressTable, userProgressTable.surahsListened);
@@ -173,9 +173,9 @@ class AppDatabase extends _$AppDatabase {
     await delete(unlockedAchievementsTable).go();
     // Reset achievement state
     await delete(achievementStateTable).go();
-    await into(achievementStateTable).insert(
-      AchievementStateTableCompanion.insert(),
-    );
+    await into(
+      achievementStateTable,
+    ).insert(AchievementStateTableCompanion.insert());
   }
 }
 

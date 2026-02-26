@@ -260,7 +260,9 @@ class LocalUserProgressRepository implements UserProgressRepository {
       ),
     );
 
-    log('📊 Batch tracked ${ayahs.length} ayahs (totalAyahsRead: ${progress.totalAyahsRead + newAyahsCount})');
+    log(
+      '📊 Batch tracked ${ayahs.length} ayahs (totalAyahsRead: ${progress.totalAyahsRead + newAyahsCount})',
+    );
   }
 
   Future<void> _handleFinishSurah(FinishSurahPayload p) async {

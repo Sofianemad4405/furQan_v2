@@ -63,7 +63,8 @@ class NearestMosqueScreen extends StatelessWidget {
                     ),
                   );
                 } else if (state is MosqueError) {
-                  final isDark = Theme.of(context).brightness == Brightness.dark;
+                  final isDark =
+                      Theme.of(context).brightness == Brightness.dark;
                   return Center(
                     child: Padding(
                       padding: const EdgeInsets.all(24.0),
@@ -152,7 +153,9 @@ class NearestMosqueScreen extends StatelessWidget {
                             'no_mosques_found'.tr(),
                             style: TextStyle(
                               fontFamily: 'IBM Plex Sans Arabic',
-                              color: Theme.of(context).brightness == Brightness.dark
+                              color:
+                                  Theme.of(context).brightness ==
+                                      Brightness.dark
                                   ? Colors.white70
                                   : Colors.black54,
                             ),

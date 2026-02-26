@@ -30,11 +30,15 @@ class ReadingRepositoryImpl implements ReadingRepository {
   }
 
   @override
-  Future<VerseAudio> getVerseAudio(String surahIndex, int verseNumber, {String? reciterId}) async {
+  Future<VerseAudio> getVerseAudio(
+    String surahIndex,
+    int verseNumber, {
+    String? reciterId,
+  }) async {
     // Include reciterId in cache key to support multiple reciters
     final cacheReciterId = reciterId ?? 'default';
     final cacheKey = '${cacheReciterId}_$surahIndex';
-    
+
     final isCached = await cacheDataSource.isVerseCached(
       surahIndex: cacheKey,
       verseNumber: verseNumber,
@@ -83,10 +87,14 @@ class ReadingRepositoryImpl implements ReadingRepository {
   }
 
   @override
-  Future<void> removeVerseAudio(String surahIndex, int verseNumber, {String? reciterId}) async {
+  Future<void> removeVerseAudio(
+    String surahIndex,
+    int verseNumber, {
+    String? reciterId,
+  }) async {
     final cacheReciterId = reciterId ?? 'default';
     final cacheKey = '${cacheReciterId}_$surahIndex';
-    
+
     await cacheDataSource.removeCachedVerse(
       surahIndex: cacheKey,
       verseNumber: verseNumber,

@@ -7,18 +7,18 @@ part of 'user_metadata.dart';
 // **************************************************************************
 
 UserMetadata _$UserMetadataFromJson(Map<String, dynamic> json) => UserMetadata(
-      userId: json['user_id'] as String,
-      userName: json['user_name'] as String,
-      email: json['email'] as String,
-      bio: json['bio'] as String?,
-      profileImage: json['profile_image'] as String?,
-      createdAt: json['created_at'] == null
-          ? null
-          : DateTime.parse(json['created_at'] as String),
-      updatedAt: json['updated_at'] == null
-          ? null
-          : DateTime.parse(json['updated_at'] as String),
-    );
+  userId: json['user_id'] as String,
+  userName: json['user_name'] as String,
+  email: json['email'] as String,
+  bio: json['bio'] as String?,
+  profileImage: json['profile_image'] as String?,
+  createdAt: json['created_at'] == null
+      ? null
+      : DateTime.parse(json['created_at'] as String),
+  updatedAt: json['updated_at'] == null
+      ? null
+      : DateTime.parse(json['updated_at'] as String),
+);
 
 Map<String, dynamic> _$UserMetadataToJson(UserMetadata instance) =>
     <String, dynamic>{

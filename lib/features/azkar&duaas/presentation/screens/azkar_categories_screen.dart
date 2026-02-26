@@ -350,8 +350,7 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
               );
             },
             icon: Icon(
-              Icons.favorite_border,
-              // color: isDark ? Colors.redAccent : Colors.red,
+              Icons.bookmark_border_rounded,
               size: responsive.iconSize(isLandscape ? 16 : 26),
             ),
           ),

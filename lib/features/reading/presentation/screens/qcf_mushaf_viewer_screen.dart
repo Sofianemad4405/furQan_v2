@@ -33,6 +33,7 @@ import 'package:furqan/features/reading/presentation/widgets/shareable_verse_car
 import 'package:furqan/features/reading/presentation/widgets/similarity_match_sheet.dart';
 import 'package:furqan/features/reading/presentation/widgets/unified_tafsir_dialog.dart';
 import 'package:furqan/core/ui/snackbar_helper.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 /// QCF Mushaf viewer screen for reading the Quran using QCF fonts.
 /// Shows all 604 pages with RTL page flipping.
@@ -89,11 +90,13 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
   @override
   void initState() {
     super.initState();
-    // Keep this viewer portrait-only.
-    SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-    ]);
+    WakelockPlus.enable();
+
+    // Removed landscape restriction
+    // SystemChrome.setPreferredOrientations([
+    //   DeviceOrientation.portraitUp,
+    //   DeviceOrientation.portraitDown,
+    // ]);
     _bookmarkAnimationController = AnimationController(
       duration: const Duration(milliseconds: 600),
       vsync: this,
@@ -166,6 +169,7 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
   @override
   void dispose() {
     // Save QCF Progress
+    WakelockPlus.disable();
     try {
       final pageRanges = getPageData(_currentPage);
       if (pageRanges.isNotEmpty) {
@@ -188,12 +192,12 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
     }
     _zoomControllers.clear();
     _pageController.dispose();
-    SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
-    ]);
+    // SystemChrome.setPreferredOrientations([
+    //   DeviceOrientation.portraitUp,
+    //   DeviceOrientation.portraitDown,
+    //   DeviceOrientation.landscapeLeft,
+    //   DeviceOrientation.landscapeRight,
+    // ]);
     super.dispose();
   }
 
@@ -343,9 +347,9 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
     );
   }
 
-  Widget _buildBasmalaOverride() {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 4),
+  Widget _buildBasmalaOverride(Color textColor) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Text(
         " ﱁ  ﱂﱃﱄ",
         textAlign: TextAlign.center,
@@ -354,7 +358,7 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
           fontFamily: "QCF_P001",
           package: 'qcf_quran',
           fontSize: 24,
-          color: Color(0xFF0F172A),
+          color: textColor,
         ),
       ),
     );
@@ -1602,13 +1606,17 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF1A1A2E) : const Color(0xFFFEF8E2);
+    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+
     return Scaffold(
-      backgroundColor: const Color(0xFFFEF8E2),
+      backgroundColor: bgColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFEF8E2),
+        backgroundColor: bgColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFF0F172A)),
+          icon: Icon(Icons.arrow_back_rounded, color: textColor),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Column(
@@ -1616,8 +1624,8 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
           children: [
             Text(
               _getCurrentPageInfo(),
-              style: const TextStyle(
-                color: Color(0xFF0F172A),
+              style: TextStyle(
+                color: textColor,
                 fontWeight: FontWeight.w600,
                 fontSize: 16,
                 fontFamily: "IBM Plex Sans Arabic",
@@ -1628,7 +1636,7 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
                 namedArgs: {'current': localizeNumber(_currentPage, context)},
               ),
               style: TextStyle(
-                color: const Color(0xFF0F172A).withValues(alpha: 0.6),
+                color: textColor.withValues(alpha: 0.6),
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
                 fontFamily: "IBM Plex Sans Arabic",
@@ -1668,7 +1676,7 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
       body: Screenshot(
         controller: _screenshotController,
         child: Container(
-          color: const Color(0xFFFEF8E2),
+          color: bgColor,
           child: Column(
             children: [
               Expanded(
@@ -1697,7 +1705,7 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
                             size: 16,
                           ),
                           isDense: true,
-                          dropdownColor: const Color(0xFFFEF8E2),
+                          dropdownColor: bgColor,
                           elevation: 8,
                           borderRadius: BorderRadius.circular(12),
                           style: TextStyle(
@@ -1732,19 +1740,17 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
                       DropdownButtonHideUnderline(
                         child: DropdownButton<int>(
                           value: _getCurrentHizbNumber(),
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.keyboard_arrow_down_rounded,
-                            color: Color(0xFF0F172A),
+                            color: textColor,
                             size: 16,
                           ),
                           isDense: true,
-                          dropdownColor: const Color(0xFFFEF8E2),
+                          dropdownColor: bgColor,
                           elevation: 8,
                           borderRadius: BorderRadius.circular(12),
                           style: TextStyle(
-                            color: const Color(
-                              0xFF0F172A,
-                            ).withValues(alpha: 0.8),
+                            color: textColor.withValues(alpha: 0.8),
                             fontWeight: FontWeight.w600,
                             fontSize: 12,
                             fontFamily: context.locale.languageCode == 'ar'
@@ -1808,6 +1814,9 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
   }
 
   Widget _buildSinglePage(int pageNumber) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF1A1A2E) : const Color(0xFFFEF8E2);
+    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
     final controller = _zoomControllerForPage(pageNumber);
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -1898,9 +1907,9 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
                       h: 1.0,
                       onTap: _isZoomed ? null : _onVerseTap,
                       theme: QcfThemeData(
-                        pageBackgroundColor: const Color(0xFFFEF8E2),
-                        verseTextColor: const Color(0xFF0F172A),
-                        basmalaBuilder: (_) => _buildBasmalaOverride(),
+                        pageBackgroundColor: bgColor,
+                        verseTextColor: textColor,
+                        basmalaBuilder: (_) => _buildBasmalaOverride(textColor),
                         verseBackgroundColor:
                             (_highlightSurah != null && _highlightAyah != null)
                             ? (int surahNumber, int verseNumber) {

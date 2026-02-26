@@ -7,14 +7,11 @@ part of 'azkar_section.dart';
 // **************************************************************************
 
 AzkarSection _$AzkarSectionFromJson(Map<String, dynamic> json) => AzkarSection(
-      title: json['title'] as String,
-      content: (json['content'] as List<dynamic>)
-          .map((e) => DhikrModel.fromJson(e as Map<String, dynamic>))
-          .toList(),
-    );
+  title: json['title'] as String,
+  content: (json['content'] as List<dynamic>)
+      .map((e) => DhikrModel.fromJson(e as Map<String, dynamic>))
+      .toList(),
+);
 
 Map<String, dynamic> _$AzkarSectionToJson(AzkarSection instance) =>
-    <String, dynamic>{
-      'title': instance.title,
-      'content': instance.content,
-    };
+    <String, dynamic>{'title': instance.title, 'content': instance.content};

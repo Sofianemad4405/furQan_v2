@@ -19,9 +19,13 @@ class WeeklyStatPoint {
     return WeeklyStatPoint(
       weekStart: DateTime.parse(json['week_start']),
       ayahsRead: _countAyahsFromJson(json['ayahs_read']),
-      surahsCompleted: (json['surahs_read_ids'] as List?)?.length ?? json['surahs_completed'] ?? 0,
+      surahsCompleted:
+          (json['surahs_read_ids'] as List?)?.length ??
+          json['surahs_completed'] ??
+          0,
       listeningMinutes: (json['listening_minutes'] ?? 0).toInt(),
-      readingMinutes: (json['reading_time'] ?? json['reading_minutes'] ?? 0).toInt(),
+      readingMinutes: (json['reading_time'] ?? json['reading_minutes'] ?? 0)
+          .toInt(),
     );
   }
 

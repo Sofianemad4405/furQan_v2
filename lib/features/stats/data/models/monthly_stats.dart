@@ -143,9 +143,13 @@ class DailyStatPoint {
       date: DateTime.parse(json['date'] ?? json['day']),
       label: json['label'] ?? '',
       ayahsRead: json['ayahs_read'] ?? json['total_ayahs_read'] ?? 0,
-      surahsCompleted: (json['surahs_read_ids'] as List?)?.length ?? json['surahs_completed'] ?? 0,
+      surahsCompleted:
+          (json['surahs_read_ids'] as List?)?.length ??
+          json['surahs_completed'] ??
+          0,
       listeningMinutes: (json['listening_minutes'] ?? 0).toInt(),
-      readingMinutes: (json['reading_time'] ?? json['reading_minutes'] ?? 0).toInt(),
+      readingMinutes: (json['reading_time'] ?? json['reading_minutes'] ?? 0)
+          .toInt(),
     );
   }
 

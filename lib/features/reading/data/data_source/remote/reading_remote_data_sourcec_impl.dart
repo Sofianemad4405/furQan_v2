@@ -18,7 +18,9 @@ class ReadingRemoteDataSourceImpl implements ReadingRemoteDataSource {
     final reciter = reciterId ?? RecitationLocalDataSource.defaultReciterId;
     final surahNumber = int.parse(surahIndex);
 
-    log('🎵 Fetching audio for surah $surahNumber verse $verseNumber from reciter: $reciter');
+    log(
+      '🎵 Fetching audio for surah $surahNumber verse $verseNumber from reciter: $reciter',
+    );
 
     // Get the audio URL from local SQLite database
     final audioInfo = await _recitationDataSource.getVerseAudioInfo(
@@ -28,11 +30,15 @@ class ReadingRemoteDataSourceImpl implements ReadingRemoteDataSource {
     );
 
     if (audioInfo == null) {
-      throw Exception('Audio not found for surah $surahNumber verse $verseNumber');
+      throw Exception(
+        'Audio not found for surah $surahNumber verse $verseNumber',
+      );
     }
 
     // Download the audio from the URL
-    final bytes = await _recitationDataSource.downloadAudioFromUrl(audioInfo.audioUrl);
+    final bytes = await _recitationDataSource.downloadAudioFromUrl(
+      audioInfo.audioUrl,
+    );
 
     if (bytes == null) {
       throw Exception('Failed to download audio from ${audioInfo.audioUrl}');

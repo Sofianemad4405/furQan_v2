@@ -66,6 +66,9 @@ class KhatmahPlan {
   final int? reminderMinute;
   final bool isJuzBased;
 
+  /// For Juz-based plans: the 1-indexed Juz to start from (default 1).
+  final int startJuz;
+
   const KhatmahPlan({
     this.startPage = 1,
     required this.currentPage,
@@ -78,6 +81,7 @@ class KhatmahPlan {
     this.reminderHour,
     this.reminderMinute,
     this.isJuzBased = false,
+    this.startJuz = 1,
   });
 
   /// Create a new plan from number of days.
@@ -86,11 +90,15 @@ class KhatmahPlan {
     int? reminderHour,
     int? reminderMinute,
     bool isJuzBased = false,
+    int startJuz = 1,
   }) {
+    final startPageForPlan = isJuzBased
+        ? juzStartPages[(startJuz - 1).clamp(0, 29)]
+        : 1;
     final pagesPerDay = (totalQuranPages / days).ceil();
     return KhatmahPlan(
-      startPage: 1,
-      currentPage: 1,
+      startPage: startPageForPlan,
+      currentPage: startPageForPlan,
       pagesPerDay: pagesPerDay,
       totalDays: days,
       currentDay: 1,
@@ -99,6 +107,7 @@ class KhatmahPlan {
       reminderHour: reminderHour,
       reminderMinute: reminderMinute,
       isJuzBased: isJuzBased,
+      startJuz: startJuz,
     );
   }
 
@@ -108,11 +117,15 @@ class KhatmahPlan {
     int? reminderHour,
     int? reminderMinute,
     bool isJuzBased = false,
+    int startJuz = 1,
   }) {
+    final startPageForPlan = isJuzBased
+        ? juzStartPages[(startJuz - 1).clamp(0, 29)]
+        : 1;
     final days = (totalQuranPages / pagesPerDay).ceil();
     return KhatmahPlan(
-      startPage: 1,
-      currentPage: 1,
+      startPage: startPageForPlan,
+      currentPage: startPageForPlan,
       pagesPerDay: pagesPerDay,
       totalDays: days,
       currentDay: 1,
@@ -121,16 +134,22 @@ class KhatmahPlan {
       reminderHour: reminderHour,
       reminderMinute: reminderMinute,
       isJuzBased: isJuzBased,
+      startJuz: startJuz,
     );
   }
 
   /// Today's start page (inclusive).
   int get todayStartPage {
     if (isJuzBased) {
-      final startJuzIndex = ((currentDay - 1) * 30 / totalDays).floor();
-      // Ensure valid range 0..29
-      final safeIndex = startJuzIndex.clamp(0, 29);
-      return juzStartPages[safeIndex];
+      // Offset all juz indices by (startJuz - 1) so the reading window begins
+      // at the selected starting juz instead of always at juz 1.
+      final juzOffset = (startJuz - 1).clamp(0, 29);
+      final startJuzIndex =
+          (juzOffset + ((currentDay - 1) * 30 / totalDays).floor()).clamp(
+            0,
+            29,
+          );
+      return juzStartPages[startJuzIndex];
     }
     final start = startPage + (currentDay - 1) * pagesPerDay;
     return start.clamp(1, totalQuranPages);
@@ -139,12 +158,11 @@ class KhatmahPlan {
   /// Today's end page (inclusive).
   int get todayEndPage {
     if (isJuzBased) {
-      final endJuzIndex = (currentDay * 30 / totalDays).floor() - 1;
-      // Ensure valid range 0..29
-      final safeIndex = endJuzIndex.clamp(0, 29);
-      // End page of a Juz is (Start page of next Juz) - 1, or 604 for last Juz
-      if (safeIndex == 29) return 604;
-      return juzStartPages[safeIndex + 1] - 1;
+      final juzOffset = (startJuz - 1).clamp(0, 29);
+      final endJuzIndex =
+          (juzOffset + (currentDay * 30 / totalDays).floor() - 1).clamp(0, 29);
+      if (endJuzIndex == 29) return 604;
+      return juzStartPages[endJuzIndex + 1] - 1;
     }
     final end = todayStartPage + pagesPerDay - 1;
     return end.clamp(1, totalQuranPages);
@@ -243,6 +261,7 @@ class KhatmahPlan {
     int? reminderHour,
     int? reminderMinute,
     bool? isJuzBased,
+    int? startJuz,
   }) {
     return KhatmahPlan(
       startPage: startPage ?? this.startPage,
@@ -256,6 +275,7 @@ class KhatmahPlan {
       reminderHour: reminderHour ?? this.reminderHour,
       reminderMinute: reminderMinute ?? this.reminderMinute,
       isJuzBased: isJuzBased ?? this.isJuzBased,
+      startJuz: startJuz ?? this.startJuz,
     );
   }
 
@@ -272,6 +292,7 @@ class KhatmahPlan {
       'reminderHour': reminderHour,
       'reminderMinute': reminderMinute,
       'isJuzBased': isJuzBased,
+      'startJuz': startJuz,
     };
   }
 
@@ -290,6 +311,7 @@ class KhatmahPlan {
       reminderHour: json['reminderHour'] as int?,
       reminderMinute: json['reminderMinute'] as int?,
       isJuzBased: json['isJuzBased'] as bool? ?? false,
+      startJuz: json['startJuz'] as int? ?? 1,
     );
   }
 

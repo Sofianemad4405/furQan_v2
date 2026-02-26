@@ -79,7 +79,7 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
   @override
   void initState() {
     super.initState();
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    // SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     _currentPage = widget.startPage;
     _pageController = PageController(initialPage: 0);
     _confettiController = ConfettiController(
@@ -111,12 +111,12 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
     _ayahAudioPlayer?.dispose();
     _confettiController.dispose();
     _pageController.dispose();
-    SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
-    ]);
+    // SystemChrome.setPreferredOrientations([
+    //   DeviceOrientation.portraitUp,
+    //   DeviceOrientation.portraitDown,
+    //   DeviceOrientation.landscapeLeft,
+    //   DeviceOrientation.landscapeRight,
+    // ]);
     super.dispose();
   }
 
@@ -199,23 +199,23 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
     }
   }
 
-  /// Called when all wird pages have been visited
+  /// Called when all wird pages have been visited — fires confetti and
+  /// reveals the manual "أكملت الورد" confirmation button.
   void _onWirdCompleted() {
     if (_hasCompletedWird) return;
     _hasCompletedWird = true;
     _confettiController.play();
     HapticFeedback.heavyImpact();
 
-    // Auto-complete today's wird in KhatmahCubit
+    // Commit progress to KhatmahCubit immediately
     if (mounted) {
       try {
         context.read<KhatmahCubit>().completeToday();
-        dev.log('✅ Daily wird auto-completed!');
+        dev.log('✅ Daily wird auto-completed — waiting for user confirmation');
       } catch (e) {
-        dev.log('⚠️ KhatmahCubit not available for auto-complete: $e');
+        dev.log('⚠️ KhatmahCubit not available: $e');
       }
 
-      // Show floating snackbar
       final isArabic = context.locale.languageCode == 'ar';
       SnackBarHelper.showSnackBarOnce(
         context,
@@ -253,14 +253,8 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
         dismissDirection: DismissDirection.horizontal,
       );
 
-      // Auto-pop back to the reading screen after a short delay so the
-      // user sees the updated (next) wird immediately without having to
-      // manually navigate back, which previously caused the stale-wird bug.
-      Future.delayed(const Duration(milliseconds: 2200), () {
-        if (mounted) {
-          Navigator.of(context, rootNavigator: true).maybePop();
-        }
-      });
+      // Rebuild so the confirmation button appears in the footer
+      setState(() {});
     }
   }
 
@@ -301,13 +295,17 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF1A1A2E) : const Color(0xFFFEF8E2);
+    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+
     return Scaffold(
-      backgroundColor: const Color(0xFFFEF8E2),
+      backgroundColor: bgColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFEF8E2),
+        backgroundColor: bgColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFF0F172A)),
+          icon: Icon(Icons.arrow_back_rounded, color: textColor),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Column(
@@ -317,8 +315,8 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
               'khatmah_page_label'.tr(
                 namedArgs: {'current': localizeNumber(_currentPage, context)},
               ),
-              style: const TextStyle(
-                color: Color(0xFF0F172A),
+              style: TextStyle(
+                color: textColor,
                 fontWeight: FontWeight.w600,
                 fontSize: 16,
                 fontFamily: "IBM Plex Sans Arabic",
@@ -327,7 +325,7 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
             Text(
               '${localizeNumber(_totalPages, context)} ${'khatmah_pages_selected'.tr()}',
               style: TextStyle(
-                color: const Color(0xFF0F172A).withValues(alpha: 0.6),
+                color: textColor.withValues(alpha: 0.6),
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
                 fontFamily: "IBM Plex Sans Arabic",
@@ -365,6 +363,10 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
   }
 
   Widget _buildPageView() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF1A1A2E) : const Color(0xFFFEF8E2);
+    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+
     return Stack(
       children: [
         Column(
@@ -374,7 +376,7 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
               child: Screenshot(
                 controller: _screenshotController,
                 child: Container(
-                  color: const Color(0xFFFEF8E2),
+                  color: bgColor,
                   child: Directionality(
                     textDirection: TextDirection.rtl,
                     child: PageView.builder(
@@ -408,10 +410,8 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
                                   onTap: (surah, ayah) =>
                                       _onVerseTap(surah, ayah),
                                   theme: QcfThemeData(
-                                    pageBackgroundColor: const Color(
-                                      0xFFFEF8E2,
-                                    ),
-                                    verseTextColor: const Color(0xFF0F172A),
+                                    pageBackgroundColor: bgColor,
+                                    verseTextColor: textColor,
                                     verseBackgroundColor:
                                         (_highlightSurah != null &&
                                             _highlightAyah != null)
@@ -463,70 +463,122 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
   }
 
   Widget _buildWirdProgressFooter() {
-    final completedPages = _visitedPages.length;
-    final progress = completedPages / _totalPages;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF1A1A2E) : const Color(0xFFFEF8E2);
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFEF8E2),
-        border: Border(
-          top: BorderSide(
-            color: EmeraldColors.emerald200.withValues(alpha: 0.4),
-            width: 1,
-          ),
-        ),
-      ),
-      child: Row(
-        children: [
-          // Compact progress info
-          Expanded(
-            child: Row(
-              children: [
-                Text(
-                  '${localizeNumber(completedPages, context)}/${localizeNumber(_totalPages, context)}',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: EmeraldColors.emerald700,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: LinearProgressIndicator(
-                      value: progress.clamp(0.0, 1.0),
-                      minHeight: 6,
-                      backgroundColor: Colors.grey.withValues(alpha: 0.2),
-                      valueColor: const AlwaysStoppedAnimation(
-                        EmeraldColors.emerald600,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          // Percentage badge
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            decoration: BoxDecoration(
-              color: EmeraldColors.emerald600,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              '${localizeNumber((progress * 100).toInt(), context)}%',
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
+    final completedPages = _visitedPages.length;
+    // Guard against division by zero (totalPages could theoretically be 0)
+    final progress = _totalPages > 0
+        ? (completedPages / _totalPages).clamp(0.0, 1.0)
+        : 0.0;
+    final percentInt = (progress * 100).round().clamp(0, 100);
+    final isArabic = context.locale.languageCode == 'ar';
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Progress bar row
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          decoration: BoxDecoration(
+            color: bgColor,
+            border: Border(
+              top: BorderSide(
+                color: EmeraldColors.emerald200.withValues(alpha: 0.4),
+                width: 1,
               ),
             ),
           ),
-        ],
-      ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Row(
+                  children: [
+                    Text(
+                      '${localizeNumber(completedPages, context)}/${localizeNumber(_totalPages, context)}',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: EmeraldColors.emerald700,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: LinearProgressIndicator(
+                          value: progress.clamp(0.0, 1.0),
+                          minHeight: 6,
+                          backgroundColor: Colors.grey.withValues(alpha: 0.2),
+                          valueColor: const AlwaysStoppedAnimation(
+                            EmeraldColors.emerald600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: EmeraldColors.emerald600,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  '${localizeNumber(percentInt, context)}%',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        // "أكملت الورد" button — only shown when wird is actually done
+        if (_hasCompletedWird)
+          Container(
+            color: bgColor,
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+            child: SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  _confettiController.play();
+                  HapticFeedback.heavyImpact();
+                  Navigator.of(context, rootNavigator: true).maybePop();
+                },
+                icon: const Icon(Icons.check_circle_rounded, size: 20),
+                label: Text(
+                  isArabic ? 'أكملت الورد ✓' : 'Wird Completed ✓',
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: 'IBM Plex Sans Arabic',
+                    letterSpacing: 0.3,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: EmeraldColors.emerald600,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  elevation: 2,
+                  shadowColor: EmeraldColors.emerald600.withValues(alpha: 0.4),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 

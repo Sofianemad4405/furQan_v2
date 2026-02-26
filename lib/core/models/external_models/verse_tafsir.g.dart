@@ -7,12 +7,12 @@ part of 'verse_tafsir.dart';
 // **************************************************************************
 
 VerseTafsir _$VerseTafsirFromJson(Map<String, dynamic> json) => VerseTafsir(
-      tafseerId: VerseTafsir._convertToInt(json['tafseer_id']),
-      tafseerName: json['tafseer_name'] as String? ?? '',
-      ayahUrl: json['ayah_url'] as String? ?? '',
-      ayahNumber: VerseTafsir._convertToInt(json['ayah_number']),
-      text: json['text'] as String? ?? '',
-    );
+  tafseerId: VerseTafsir._convertToInt(json['tafseer_id']),
+  tafseerName: json['tafseer_name'] as String? ?? '',
+  ayahUrl: json['ayah_url'] as String? ?? '',
+  ayahNumber: VerseTafsir._convertToInt(json['ayah_number']),
+  text: json['text'] as String? ?? '',
+);
 
 Map<String, dynamic> _$VerseTafsirToJson(VerseTafsir instance) =>
     <String, dynamic>{

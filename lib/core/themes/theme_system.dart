@@ -508,7 +508,10 @@ class QuranAppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           // ignore: deprecated_member_use
-          side: BorderSide(color: Colors.white.withValues(alpha: 0.1), width: 1),
+          side: BorderSide(
+            color: Colors.white.withValues(alpha: 0.1),
+            width: 1,
+          ),
         ),
         margin: const EdgeInsets.all(8),
       ),

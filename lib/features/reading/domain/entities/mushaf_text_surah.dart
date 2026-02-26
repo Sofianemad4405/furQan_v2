@@ -23,12 +23,15 @@ class MushafTextSurah {
   });
 
   /// Whether this is a Meccan surah
-  bool get isMeccan => revelationType.toLowerCase().contains('meccan') || 
-                        revelationType.toLowerCase().contains('mecca') ||
-                        revelationType.toLowerCase().contains('makkiy');
+  bool get isMeccan =>
+      revelationType.toLowerCase().contains('meccan') ||
+      revelationType.toLowerCase().contains('mecca') ||
+      revelationType.toLowerCase().contains('makkiy');
 
   /// Builds the continuous Arabic text with ayah separators
   String get continuousArabicText {
-    return ayahs.map((ayah) => '${ayah.arabicText}${ayah.ayahSeparator}').join();
+    return ayahs
+        .map((ayah) => '${ayah.arabicText}${ayah.ayahSeparator}')
+        .join();
   }
 }

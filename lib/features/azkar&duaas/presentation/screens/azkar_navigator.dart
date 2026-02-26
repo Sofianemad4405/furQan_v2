@@ -94,20 +94,17 @@ class _AzkarNavigatorState extends State<AzkarNavigator> {
       switchOutCurve: Curves.easeInOut,
       transitionBuilder: (Widget child, Animation<double> animation) {
         // Slide + Fade transition for smooth navigation feel
-        final slideAnimation = Tween<Offset>(
-          begin: const Offset(0.1, 0.0),
-          end: Offset.zero,
-        ).animate(CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOutCubic,
-        ));
-        
+        final slideAnimation =
+            Tween<Offset>(
+              begin: const Offset(0.1, 0.0),
+              end: Offset.zero,
+            ).animate(
+              CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+            );
+
         return FadeTransition(
           opacity: animation,
-          child: SlideTransition(
-            position: slideAnimation,
-            child: child,
-          ),
+          child: SlideTransition(position: slideAnimation, child: child),
         );
       },
       child: _buildCurrentScreen(),

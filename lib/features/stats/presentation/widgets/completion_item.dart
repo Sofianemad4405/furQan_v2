@@ -47,7 +47,9 @@ class CompletionItem extends StatelessWidget {
                 ),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isDark ? Colors.white.withValues(alpha: 0.05) : color.shade200,
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.05)
+                : color.shade200,
           ),
         ),
         child: Column(

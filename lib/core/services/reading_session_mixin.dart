@@ -4,24 +4,24 @@ import 'package:flutter/widgets.dart';
 import 'package:furqan/core/services/reading_session_service.dart';
 
 /// Mixin to simplify integration with ReadingSessionService in reading widgets.
-/// 
+///
 /// Usage:
 /// ```dart
-/// class _MyReadingScreenState extends State<MyReadingScreen> 
+/// class _MyReadingScreenState extends State<MyReadingScreen>
 ///     with ReadingSessionMixin {
-///   
+///
 ///   @override
 ///   void initState() {
 ///     super.initState();
 ///     startReadingSession(surahNumber: widget.surahNumber, mode: ReadingMode.page);
 ///   }
-///   
+///
 ///   @override
 ///   void dispose() {
 ///     endReadingSession();
 ///     super.dispose();
 ///   }
-///   
+///
 ///   void _onPageChanged(int page) {
 ///     reportPageChange(page);
 ///   }
@@ -29,7 +29,7 @@ import 'package:furqan/core/services/reading_session_service.dart';
 /// ```
 mixin ReadingSessionMixin<T extends StatefulWidget> on State<T> {
   Timer? _scrollDebounceTimer;
-  
+
   /// Start a reading session
   void startReadingSession({
     required int surahNumber,
@@ -83,7 +83,7 @@ mixin ReadingSessionMixin<T extends StatefulWidget> on State<T> {
 }
 
 /// A widget wrapper that automatically manages reading session lifecycle.
-/// 
+///
 /// Use this to wrap your reading screen for automatic session management:
 /// ```dart
 /// ReadingSessionScope(

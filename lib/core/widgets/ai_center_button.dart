@@ -44,8 +44,8 @@ class _AiCenterButtonState extends State<AiCenterButton>
                   height: 50 + (_controller.value * 20),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.indigo.withValues(alpha: 
-                      0.4 - (_controller.value * 0.3),
+                    color: Colors.indigo.withValues(
+                      alpha: 0.4 - (_controller.value * 0.3),
                     ),
                   ),
                 );

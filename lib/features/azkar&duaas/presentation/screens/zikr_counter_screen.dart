@@ -59,8 +59,6 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
     ).animate(CurvedAnimation(parent: _scaleController, curve: Curves.easeOut));
   }
 
-
-
   @override
   void dispose() {
     _confettiController.dispose();
@@ -113,8 +111,8 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
     final state = cubit.state;
 
     // Check if we are already playing this audio
-    final isCurrentAudio = state.audioUrl == audioUrl && 
-                           state.audioType == AudioType.adhkar;
+    final isCurrentAudio =
+        state.audioUrl == audioUrl && state.audioType == AudioType.adhkar;
 
     if (isCurrentAudio && state.isPlaying) {
       await cubit.pause();
@@ -345,10 +343,12 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
   Widget _buildCompactAudioControls(bool isDark, Responsive responsive) {
     return BlocBuilder<AudioCubit, AudioState>(
       builder: (context, state) {
-        final isCurrentAudio = state.audioUrl == _audioUrl && 
-                               state.audioType == AudioType.adhkar;
+        final isCurrentAudio =
+            state.audioUrl == _audioUrl && state.audioType == AudioType.adhkar;
         final position = isCurrentAudio ? state.position : Duration.zero;
-        final duration = isCurrentAudio ? (state.duration ?? Duration.zero) : Duration.zero;
+        final duration = isCurrentAudio
+            ? (state.duration ?? Duration.zero)
+            : Duration.zero;
         final isPlaying = isCurrentAudio && state.isPlaying;
 
         return Row(
@@ -358,8 +358,12 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
               child: SliderTheme(
                 data: SliderThemeData(
                   trackHeight: 2,
-                  thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 4),
-                  overlayShape: const RoundSliderOverlayShape(overlayRadius: 10),
+                  thumbShape: const RoundSliderThumbShape(
+                    enabledThumbRadius: 4,
+                  ),
+                  overlayShape: const RoundSliderOverlayShape(
+                    overlayRadius: 10,
+                  ),
                   activeTrackColor: AzkarTheme.emerald,
                   inactiveTrackColor: isDark
                       ? Colors.white.withValues(alpha: 0.1)
@@ -369,10 +373,8 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
                 ),
                 child: Slider(
                   value: duration.inMilliseconds > 0
-                      ? (position.inMilliseconds / duration.inMilliseconds).clamp(
-                          0.0,
-                          1.0,
-                        )
+                      ? (position.inMilliseconds / duration.inMilliseconds)
+                            .clamp(0.0, 1.0)
                       : 0.0,
                   onChanged: (value) async {
                     if (isCurrentAudio) {
@@ -487,10 +489,12 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
   Widget _buildAudioControls(bool isDark, Responsive responsive) {
     return BlocBuilder<AudioCubit, AudioState>(
       builder: (context, state) {
-        final isCurrentAudio = state.audioUrl == _audioUrl && 
-                               state.audioType == AudioType.adhkar;
+        final isCurrentAudio =
+            state.audioUrl == _audioUrl && state.audioType == AudioType.adhkar;
         final position = isCurrentAudio ? state.position : Duration.zero;
-        final duration = isCurrentAudio ? (state.duration ?? Duration.zero) : Duration.zero;
+        final duration = isCurrentAudio
+            ? (state.duration ?? Duration.zero)
+            : Duration.zero;
         final isPlaying = isCurrentAudio && state.isPlaying;
 
         return Column(
@@ -530,7 +534,8 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
                       onChanged: (value) async {
                         if (isCurrentAudio) {
                           final newPosition = Duration(
-                            milliseconds: (value * duration.inMilliseconds).toInt(),
+                            milliseconds: (value * duration.inMilliseconds)
+                                .toInt(),
                           );
                           await context.read<AudioCubit>().seek(newPosition);
                         }
@@ -581,7 +586,9 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
                       ],
                     ),
                     child: Icon(
-                      isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                      isPlaying
+                          ? Icons.pause_rounded
+                          : Icons.play_arrow_rounded,
                       color: Colors.white,
                       size: responsive.iconSize(32),
                     ),
@@ -603,7 +610,6 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
       },
     );
   }
-
 
   Widget _buildCounter(
     bool isDark,

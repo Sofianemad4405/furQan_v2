@@ -7,17 +7,16 @@ part of 'user_settings.dart';
 // **************************************************************************
 
 UserSettings _$UserSettingsFromJson(Map<String, dynamic> json) => UserSettings(
-      userId: (json['user_id'] as num).toInt(),
-      autoPlay: json['auto_play'] as bool? ?? true,
-      notificationsPrayer: json['notifications_prayer'] as bool? ?? true,
-      notificationsReading: json['notifications_reading'] as bool? ?? true,
-      notificationsChallenges:
-          json['notifications_challenges'] as bool? ?? false,
-      fontSize: json['font_size'] as String? ?? 'medium',
-      defaultReciterId: json['default_reciter_id'] as String? ?? '1',
-      translationLanguage: json['translation_language'] as String? ?? 'en',
-      showTranslation: json['show_translation'] as bool? ?? true,
-    );
+  userId: (json['user_id'] as num).toInt(),
+  autoPlay: json['auto_play'] as bool? ?? true,
+  notificationsPrayer: json['notifications_prayer'] as bool? ?? true,
+  notificationsReading: json['notifications_reading'] as bool? ?? true,
+  notificationsChallenges: json['notifications_challenges'] as bool? ?? false,
+  fontSize: json['font_size'] as String? ?? 'medium',
+  defaultReciterId: json['default_reciter_id'] as String? ?? '1',
+  translationLanguage: json['translation_language'] as String? ?? 'en',
+  showTranslation: json['show_translation'] as bool? ?? true,
+);
 
 Map<String, dynamic> _$UserSettingsToJson(UserSettings instance) =>
     <String, dynamic>{

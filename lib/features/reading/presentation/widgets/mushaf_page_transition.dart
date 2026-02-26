@@ -88,14 +88,14 @@ class MushafPagePhysics extends ScrollPhysics {
 
   @override
   SpringDescription get spring => const SpringDescription(
-    mass: 100,       // Heavier mass = slower, more deliberate motion
-    stiffness: 80,   // Lower stiffness = softer settling
-    damping: 1.2,    // Moderate damping = natural deceleration without bounce
+    mass: 100, // Heavier mass = slower, more deliberate motion
+    stiffness: 80, // Lower stiffness = softer settling
+    damping: 1.2, // Moderate damping = natural deceleration without bounce
   );
 
   @override
   double get minFlingVelocity => 200.0; // Requires more intentional swipe
-  
+
   @override
   double get maxFlingVelocity => 1500.0; // Cap velocity for calm motion
 }
@@ -117,34 +117,34 @@ class _MushafPageTransition extends StatelessWidget {
     // Calculate how far this page is from being the current page
     // -1 = one page to the left, 0 = current, 1 = one page to the right
     final double offset = currentPage - index;
-    
+
     // Clamp for reasonable transformation range
     final double clampedOffset = offset.clamp(-1.5, 1.5);
-    
+
     // === TRANSFORMS ===
-    
+
     // 1. Rotation around the spine (Y-axis perspective rotation)
     // Maximum rotation angle (in radians) - ~25 degrees for subtle paper lift
     const double maxRotation = 0.4;
     final double rotation = clampedOffset * maxRotation;
-    
+
     // 2. Scale - slight scale down when page is turning (paper appears to recede)
     final double scale = 1.0 - (clampedOffset.abs() * 0.08).clamp(0.0, 0.12);
-    
+
     // 3. Horizontal translation for natural page separation
     final double screenWidth = MediaQuery.of(context).size.width;
     final double translation = clampedOffset * screenWidth * 0.15;
-    
+
     // 4. Curvature near spine - pages curl slightly when turning
     // This creates the illusion of paper bending
     final double curveFactor = (1 - clampedOffset.abs()).clamp(0.0, 1.0);
-    
+
     // 5. Shadow intensity based on page position
     final double shadowIntensity = (clampedOffset.abs() * 0.3).clamp(0.0, 0.25);
-    
+
     // 6. Opacity - pages fade slightly as they turn away
     final double opacity = (1.0 - clampedOffset.abs() * 0.15).clamp(0.7, 1.0);
-    
+
     // === BUILD TRANSFORMATION MATRIX ===
     final Matrix4 transform = Matrix4.identity()
       ..setEntry(3, 2, 0.001) // Perspective
@@ -154,16 +154,17 @@ class _MushafPageTransition extends StatelessWidget {
 
     return Transform(
       transform: transform,
-      alignment: offset > 0 
-        ? Alignment.centerLeft   // Right page rotates from left edge
-        : Alignment.centerRight, // Left page rotates from right edge
+      alignment: offset > 0
+          ? Alignment
+                .centerLeft // Right page rotates from left edge
+          : Alignment.centerRight, // Left page rotates from right edge
       child: Opacity(
         opacity: opacity,
         child: Stack(
           children: [
             // The actual page content
             child,
-            
+
             // Spine shadow overlay (simulates binding shadow)
             if (offset.abs() < 1.0)
               Positioned(
@@ -176,18 +177,24 @@ class _MushafPageTransition extends StatelessWidget {
                   child: Container(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        begin: offset > 0 ? Alignment.centerRight : Alignment.centerLeft,
-                        end: offset > 0 ? Alignment.centerLeft : Alignment.centerRight,
+                        begin: offset > 0
+                            ? Alignment.centerRight
+                            : Alignment.centerLeft,
+                        end: offset > 0
+                            ? Alignment.centerLeft
+                            : Alignment.centerRight,
                         colors: [
                           Colors.transparent,
-                          Colors.black.withOpacity(shadowIntensity * curveFactor),
+                          Colors.black.withOpacity(
+                            shadowIntensity * curveFactor,
+                          ),
                         ],
                       ),
                     ),
                   ),
                 ),
               ),
-            
+
             // Page edge shadow (thickness illusion)
             if (offset.abs() > 0.1 && offset.abs() < 1.0)
               Positioned(
@@ -200,8 +207,12 @@ class _MushafPageTransition extends StatelessWidget {
                   child: Container(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        begin: offset > 0 ? Alignment.centerLeft : Alignment.centerRight,
-                        end: offset > 0 ? Alignment.centerRight : Alignment.centerLeft,
+                        begin: offset > 0
+                            ? Alignment.centerLeft
+                            : Alignment.centerRight,
+                        end: offset > 0
+                            ? Alignment.centerRight
+                            : Alignment.centerLeft,
                         colors: [
                           Colors.black.withOpacity(0.1 * curveFactor),
                           Colors.transparent,
@@ -236,17 +247,14 @@ class SimpleMushafPageTransition extends StatelessWidget {
   Widget build(BuildContext context) {
     final double offset = currentPage - index;
     final double clampedOffset = offset.clamp(-1.0, 1.0);
-    
+
     // Simple fade and subtle scale
     final double opacity = (1.0 - clampedOffset.abs() * 0.3).clamp(0.5, 1.0);
     final double scale = 1.0 - (clampedOffset.abs() * 0.05).clamp(0.0, 0.08);
-    
+
     return Opacity(
       opacity: opacity,
-      child: Transform.scale(
-        scale: scale,
-        child: child,
-      ),
+      child: Transform.scale(scale: scale, child: child),
     );
   }
 }

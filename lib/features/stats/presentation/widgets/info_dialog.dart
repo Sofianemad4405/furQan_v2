@@ -49,7 +49,9 @@ class InfoDialog extends StatelessWidget {
 
     final btnBorderColor = isCustomGradient
         ? Colors.white.withValues(alpha: 0.2)
-        : (isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade300);
+        : (isDark
+              ? Colors.white.withValues(alpha: 0.05)
+              : Colors.grey.shade300);
 
     return Center(
       child: Container(

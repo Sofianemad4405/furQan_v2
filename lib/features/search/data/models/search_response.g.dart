@@ -21,20 +21,20 @@ Map<String, dynamic> _$SearchResponseToJson(SearchResponse instance) =>
     };
 
 SearchData _$SearchDataFromJson(Map<String, dynamic> json) => SearchData(
-      keyword: json['keyword'] as String,
-      normalizedKeyword: json['normalizedKeyword'] as String,
-      isArabic: json['isArabic'] as bool,
-      exactSearch: SearchData._boolFromJson(json['exactSearch']),
-      searchType: json['searchType'] as String,
-      count: (json['count'] as num).toInt(),
-      ayahs: (json['ayahs'] as List<dynamic>)
-          .map((e) => SearchAyah.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      surahs: (json['surahs'] as List<dynamic>)
-          .map((e) => SearchSurah.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      edition: SearchEdition.fromJson(json['edition'] as Map<String, dynamic>),
-    );
+  keyword: json['keyword'] as String,
+  normalizedKeyword: json['normalizedKeyword'] as String,
+  isArabic: json['isArabic'] as bool,
+  exactSearch: SearchData._boolFromJson(json['exactSearch']),
+  searchType: json['searchType'] as String,
+  count: (json['count'] as num).toInt(),
+  ayahs: (json['ayahs'] as List<dynamic>)
+      .map((e) => SearchAyah.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  surahs: (json['surahs'] as List<dynamic>)
+      .map((e) => SearchSurah.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  edition: SearchEdition.fromJson(json['edition'] as Map<String, dynamic>),
+);
 
 Map<String, dynamic> _$SearchDataToJson(SearchData instance) =>
     <String, dynamic>{
@@ -50,17 +50,17 @@ Map<String, dynamic> _$SearchDataToJson(SearchData instance) =>
     };
 
 SearchAyah _$SearchAyahFromJson(Map<String, dynamic> json) => SearchAyah(
-      number: (json['number'] as num).toInt(),
-      text: json['text'] as String,
-      surah: SearchSurah.fromJson(json['surah'] as Map<String, dynamic>),
-      numberInSurah: (json['numberInSurah'] as num).toInt(),
-      juz: (json['juz'] as num).toInt(),
-      manzil: (json['manzil'] as num).toInt(),
-      page: (json['page'] as num).toInt(),
-      ruku: (json['ruku'] as num).toInt(),
-      hizbQuarter: (json['hizbQuarter'] as num).toInt(),
-      sajda: json['sajda'] as bool,
-    );
+  number: (json['number'] as num).toInt(),
+  text: json['text'] as String,
+  surah: SearchSurah.fromJson(json['surah'] as Map<String, dynamic>),
+  numberInSurah: (json['numberInSurah'] as num).toInt(),
+  juz: (json['juz'] as num).toInt(),
+  manzil: (json['manzil'] as num).toInt(),
+  page: (json['page'] as num).toInt(),
+  ruku: (json['ruku'] as num).toInt(),
+  hizbQuarter: (json['hizbQuarter'] as num).toInt(),
+  sajda: json['sajda'] as bool,
+);
 
 Map<String, dynamic> _$SearchAyahToJson(SearchAyah instance) =>
     <String, dynamic>{
@@ -77,13 +77,13 @@ Map<String, dynamic> _$SearchAyahToJson(SearchAyah instance) =>
     };
 
 SearchSurah _$SearchSurahFromJson(Map<String, dynamic> json) => SearchSurah(
-      number: (json['number'] as num).toInt(),
-      name: json['name'] as String,
-      englishName: json['englishName'] as String,
-      englishNameTranslation: json['englishNameTranslation'] as String,
-      revelationType: json['revelationType'] as String,
-      numberOfAyahs: (json['numberOfAyahs'] as num).toInt(),
-    );
+  number: (json['number'] as num).toInt(),
+  name: json['name'] as String,
+  englishName: json['englishName'] as String,
+  englishNameTranslation: json['englishNameTranslation'] as String,
+  revelationType: json['revelationType'] as String,
+  numberOfAyahs: (json['numberOfAyahs'] as num).toInt(),
+);
 
 Map<String, dynamic> _$SearchSurahToJson(SearchSurah instance) =>
     <String, dynamic>{

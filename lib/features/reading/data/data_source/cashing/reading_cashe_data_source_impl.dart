@@ -11,7 +11,10 @@ class ReadingCacheDataSourceImpl implements ReadingCacheDataSource {
   String _filePath(String surahIndex, int verseNumber) {
     // surahIndex can be either pure number (e.g., "001") or reciter-prefixed (e.g., "reciter_001")
     // Keep the format for proper caching per reciter
-    final sanitizedIndex = surahIndex.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+    final sanitizedIndex = surahIndex.replaceAll(
+      RegExp(r'[^a-zA-Z0-9_-]'),
+      '_',
+    );
     return '${cacheDir.path}/s${sanitizedIndex}_v$verseNumber.mp3';
   }
 
@@ -58,16 +61,17 @@ class ReadingCacheDataSourceImpl implements ReadingCacheDataSource {
   listCachedVerses() async {
     if (!await cacheDir.exists()) return [];
 
-    final List<({String surahIndex, int verseNumber, String? reciterId})> cached = [];
+    final List<({String surahIndex, int verseNumber, String? reciterId})>
+    cached = [];
     final files = cacheDir.listSync();
 
     for (final file in files) {
       if (file is File && file.path.endsWith('.mp3')) {
         final fileName = file.path.split('/').last;
-        // Expected formats: 
+        // Expected formats:
         // - Simple: s001_v1.mp3 or s1_v1.mp3
         // - With reciter: sreciter-id_001_v1.mp3
-        
+
         // Try simple format first: s{surahIndex}_v{verseNumber}.mp3
         final simpleRegex = RegExp(r'^s(\d+)_v(\d+)\.mp3$');
         var match = simpleRegex.firstMatch(fileName);
@@ -75,17 +79,25 @@ class ReadingCacheDataSourceImpl implements ReadingCacheDataSource {
         if (match != null) {
           final surahIndex = match.group(1)!;
           final verseNumber = int.parse(match.group(2)!);
-          cached.add((surahIndex: surahIndex, verseNumber: verseNumber, reciterId: null));
+          cached.add((
+            surahIndex: surahIndex,
+            verseNumber: verseNumber,
+            reciterId: null,
+          ));
         } else {
           // Try reciter-prefixed format: s{reciterId}_{surahIndex}_v{verseNumber}.mp3
           final reciterRegex = RegExp(r'^s([a-zA-Z0-9_-]+)_(\d+)_v(\d+)\.mp3$');
           match = reciterRegex.firstMatch(fileName);
-          
+
           if (match != null) {
             final reciterId = match.group(1)!;
             final surahIndex = match.group(2)!;
             final verseNumber = int.parse(match.group(3)!);
-            cached.add((surahIndex: surahIndex, verseNumber: verseNumber, reciterId: reciterId));
+            cached.add((
+              surahIndex: surahIndex,
+              verseNumber: verseNumber,
+              reciterId: reciterId,
+            ));
           }
         }
       }

@@ -1126,7 +1126,7 @@
 //                                       MainAxisAlignment.spaceBetween,
 //                                   children: [
 //                                     GlassContainer(
-//                                       color: cat.gradient.first.withValues(alpha: 
+//                                       color: cat.gradient.first.withValues(alpha:
 //                                         0.2,
 //                                       ),
 //                                       child: Padding(

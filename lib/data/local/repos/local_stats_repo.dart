@@ -44,11 +44,13 @@ class LocalStatsRepository implements StatsRepository {
       return MonthlyStats(
         totalAyahsRead: totalAyahsRead,
         totalReadingMinutes: progress.readingTime.toInt(),
-        surahsCompleted: progress.surahsReadIds.length, // Cumulative unique surahs
+        surahsCompleted:
+            progress.surahsReadIds.length, // Cumulative unique surahs
         currentStreak: progress.currentStreak,
         longestStreak: progress.bestStreak,
         quranProgress: ((progress.surahsReadIds.length / 114) * 100).toInt(),
-        dailyChallengesCompleted: progress.challengesCompleted, // Cumulative challenges
+        dailyChallengesCompleted:
+            progress.challengesCompleted, // Cumulative challenges
         totalDailyChallenges: dailyEntries.length * 3,
         duasRecited: progress.duasAndAzkar,
         azkarDone: progress.duasAndAzkar,
@@ -114,63 +116,66 @@ class LocalStatsRepository implements StatsRepository {
   Future<List<WeeklyStatPoint>> getMonthlyWeeklyStats() async {
     try {
       final entries = await _dailyProgressDao.getCurrentMonthStats(_userId);
-      
+
       if (entries.isEmpty) {
         return [];
       }
-      
+
       // Group entries by week of the month
       final now = DateTime.now();
       final firstDayOfMonth = DateTime(now.year, now.month, 1);
-      
+
       // Create 4-5 weeks depending on the month
       final Map<int, List<UserDailyProgressEntry>> weekGroups = {};
-      
+
       for (final entry in entries) {
         // Calculate which week this entry belongs to (0-indexed)
         final dayOfMonth = entry.day.day;
         final weekIndex = ((dayOfMonth - 1) / 7).floor();
-        
+
         if (!weekGroups.containsKey(weekIndex)) {
           weekGroups[weekIndex] = [];
         }
         weekGroups[weekIndex]!.add(entry);
       }
-      
+
       // Convert grouped entries to WeeklyStatPoint
       final List<WeeklyStatPoint> points = [];
-      
+
       for (int weekIndex = 0; weekIndex < 5; weekIndex++) {
         final weekStart = firstDayOfMonth.add(Duration(days: weekIndex * 7));
-        if (weekStart.month != now.month) break; // Stop if we've gone past the month
-        
+        if (weekStart.month != now.month)
+          break; // Stop if we've gone past the month
+
         final weekEntries = weekGroups[weekIndex] ?? [];
-        
+
         int totalReadingMinutes = 0;
         int totalListeningMinutes = 0;
         int totalAyahsRead = 0;
         Set<int> surahsSet = {};
-        
+
         for (final entry in weekEntries) {
           totalReadingMinutes += entry.readingTime.toInt();
           totalListeningMinutes += entry.listeningMinutes.toInt();
           surahsSet.addAll(entry.surahsReadIds);
-          
+
           // Count ayahs from the map
           entry.ayahsRead.forEach((_, ayahList) {
             totalAyahsRead += ayahList.length;
           });
         }
-        
-        points.add(WeeklyStatPoint(
-          weekStart: weekStart,
-          ayahsRead: totalAyahsRead,
-          surahsCompleted: surahsSet.length,
-          listeningMinutes: totalListeningMinutes,
-          readingMinutes: totalReadingMinutes,
-        ));
+
+        points.add(
+          WeeklyStatPoint(
+            weekStart: weekStart,
+            ayahsRead: totalAyahsRead,
+            surahsCompleted: surahsSet.length,
+            listeningMinutes: totalListeningMinutes,
+            readingMinutes: totalReadingMinutes,
+          ),
+        );
       }
-      
+
       return points;
     } catch (e) {
       log('🔴 Error getting monthly weekly stats: $e');

@@ -133,9 +133,7 @@ class _AhadithNavigatorState extends State<AhadithNavigator> {
           Container(
             color: Colors.black.withValues(alpha: 0.3),
             child: const Center(
-              child: CircularProgressIndicator(
-                color: Color(0xFFD97706),
-              ),
+              child: CircularProgressIndicator(color: Color(0xFFD97706)),
             ),
           ),
       ],

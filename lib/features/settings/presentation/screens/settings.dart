@@ -1323,28 +1323,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: () => showPrivacyDialog(context, isDark),
                 ),
 
-                // QuickActionBtn(
-                //   label: 'settings_quick_actions_share_app'.tr(),
-                //   icon: Icons.share_rounded,
-                //   gradient: const [Colors.indigo, Colors.indigoAccent],
-                //   onTap: () {
-                //     SharePlus.instance.share(
-                //       ShareParams(
-                //         text:
-                //             'Check out FurQan - Your Ultimate Quranic Companion!\n'
-                //             'Read, listen, and explore the Holy Quran with translations, prayer times, and more.\n\n'
-                //             'Download now: https://play.google.com/store/apps/details?id=com.sofiiiaaan.furqan',
-                //         subject: 'FurQan App',
-                //       ),
-                //     );
-                //   },
-                // ),
                 QuickActionBtn(
                   label: 'settings_quick_actions_add_widget'
                       .tr(), // "Add Widget" (Prayer)
                   icon: Icons.access_time_filled_rounded,
                   gradient: const [Color(0xFF7C3AED), Color(0xFFA78BFA)],
                   onTap: () => _pinPrayerWidget(context, isDark),
+                ),
+
+                QuickActionBtn(
+                  label: 'settings_quick_actions_share_app'.tr(),
+                  icon: Icons.share_rounded,
+                  gradient: const [Colors.indigo, Colors.indigoAccent],
+                  onTap: () {
+                    SharePlus.instance.share(
+                      ShareParams(
+                        text:
+                            'Check out FurQan - Your Ultimate Quranic Companion!\n'
+                            'Read, listen, and explore the Holy Quran with translations, prayer times, and more.\n\n'
+                            'Download now: https://play.google.com/store/apps/details?id=com.sofiiiaaan.furqan',
+                        subject: 'FurQan App',
+                      ),
+                    );
+                  },
                 ),
               ],
             ),

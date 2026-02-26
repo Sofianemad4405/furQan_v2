@@ -368,30 +368,27 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
                   ? item.audioUrl
                   : widget.category.audioUrl;
 
-              return Center(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: responsive.sp(16)),
-                  child:
-                      BlocBuilder<AzkarInteractionCubit, AzkarInteractionState>(
-                        builder: (context, interactionState) {
-                          final isFavorite = interactionState.favorites
-                              .contains(item.id);
+              return SizedBox.expand(
+                child: BlocBuilder<AzkarInteractionCubit, AzkarInteractionState>(
+                  builder: (context, interactionState) {
+                    // Temporarily querying .favorites until we rename inside the cubit
+                    final isBookmarked = interactionState.favorites.contains(
+                      item.id,
+                    );
 
-                          return ZikrCard(
-                            key: ValueKey(item.id),
-                            zikr: item,
-                            audioUrl: audioUrl,
-                            gradient: widget.gradient,
-                            onTap: () => widget.onSelect(item),
-                            responsive: responsive,
-                            onCompleted: () => _moveToNext(items.length),
-                            isFavorite: isFavorite,
-                            onFavoriteToggle: (_) => context
-                                .read<AzkarInteractionCubit>()
-                                .toggleFavorite(item),
-                          );
-                        },
-                      ),
+                    return ZikrCard(
+                      key: ValueKey(item.id),
+                      zikr: item,
+                      audioUrl: audioUrl,
+                      gradient: widget.gradient,
+                      onTap: () => widget.onSelect(item),
+                      responsive: responsive,
+                      isBookmarked: isBookmarked,
+                      onBookmarkToggle: (_) => context
+                          .read<AzkarInteractionCubit>()
+                          .toggleFavorite(item),
+                    );
+                  },
                 ),
               );
             },
@@ -426,18 +423,6 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
         }),
       ),
     );
-  }
-
-  void _moveToNext(int totalCount) {
-    if (_currentIndex < totalCount - 1) {
-      _pageController.nextPage(
-        duration: const Duration(milliseconds: 400),
-        curve: Curves.easeInOut,
-      );
-    } else {
-      // All azkar completed
-      widget.onBack();
-    }
   }
 
   Widget _buildErrorWidget(String message, Responsive responsive) {

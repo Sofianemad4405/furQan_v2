@@ -7,11 +7,11 @@ import 'package:furqan/features/reading/presentation/screens/mode_selection.dart
 import 'package:furqan/app/root_page.dart';
 
 /// Service for handling deep links and App Links.
-/// 
+///
 /// Supports:
 /// - Android App Links: https://alfurrqan.me/ayah/{surah}/{ayah}
 /// - Legacy deep links: furqan://ayah?surah={surah}&ayah={ayah}
-/// 
+///
 /// Example: https://alfurrqan.me/ayah/2/255
 class DeepLinkService {
   static final DeepLinkService _instance = DeepLinkService._internal();
@@ -72,7 +72,7 @@ class DeepLinkService {
       // Support multiple formats:
       // 1. https://alfurrqan.me/ayah/2/255 (App Links)
       // 2. furqan://ayah?surah=2&ayah=255 (Legacy)
-      
+
       if (_isAyahLink(uri)) {
         _handleAyahLink(uri);
       } else {
@@ -91,12 +91,12 @@ class DeepLinkService {
     if (uri.scheme == 'https' && uri.host == 'alfurrqan.me') {
       return uri.pathSegments.isNotEmpty && uri.pathSegments.first == 'ayah';
     }
-    
+
     // furqan://ayah?surah=2&ayah=255 (legacy)
     if (uri.scheme == 'furqan') {
       return uri.host == 'ayah' || uri.path.contains('ayah');
     }
-    
+
     return false;
   }
 
@@ -109,7 +109,7 @@ class DeepLinkService {
       // Parse new format: /ayah/{surah}/{ayah}
       if (uri.scheme == 'https' && uri.host == 'alfurrqan.me') {
         final pathSegments = uri.pathSegments;
-        
+
         // Validate path format: ["ayah", "2", "255"]
         if (pathSegments.length >= 3 && pathSegments[0] == 'ayah') {
           surahNumber = int.tryParse(pathSegments[1]);
@@ -120,7 +120,7 @@ class DeepLinkService {
       else if (uri.scheme == 'furqan') {
         final surahStr = uri.queryParameters['surah'];
         final ayahStr = uri.queryParameters['ayah'];
-        
+
         if (surahStr != null && ayahStr != null) {
           surahNumber = int.tryParse(surahStr);
           ayahNumber = int.tryParse(ayahStr);
@@ -128,8 +128,8 @@ class DeepLinkService {
       }
 
       // Validate parsed values
-      if (surahNumber != null && 
-          ayahNumber != null && 
+      if (surahNumber != null &&
+          ayahNumber != null &&
           _isValidSurahAyah(surahNumber, ayahNumber)) {
         _navigateToVerse(surahNumber, ayahNumber);
       } else {
@@ -151,7 +151,7 @@ class DeepLinkService {
   /// Navigate to verse screen
   void _navigateToVerse(int surahNumber, int ayahNumber) {
     log('📖 Navigating to Surah $surahNumber, Ayah $ayahNumber');
-    
+
     Get.to(
       () => ModeSelectionScreen(
         surahNumber: surahNumber,
@@ -174,7 +174,7 @@ class DeepLinkService {
 }
 
 /// Helper function to build shareable ayah links
-/// 
+///
 /// Example: buildAyahLink(2, 255) returns "https://alfurrqan.me/ayah/2/255"
 String buildAyahLink(int surah, int ayah) {
   return 'https://alfurrqan.me/ayah/$surah/$ayah';
