@@ -61,7 +61,7 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
   late int _currentPage;
   late PageController _pageController;
   final ScreenshotController _screenshotController = ScreenshotController();
-  bool _isSharing = false;
+  final bool _isSharing = false;
   final Set<int> _trackedPages = {};
   bool _readingModeEnabled = false;
   Timer? _readingTimer;
@@ -76,10 +76,6 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
   late AnimationController _bookmarkAnimationController;
   late Animation<double> _bookmarkScaleAnimation;
   late Animation<double> _bookmarkOpacityAnimation;
-  final Map<int, TransformationController> _zoomControllers = {};
-  bool _isZoomed = false;
-  bool _isZoomInteracting = false;
-  int _activePointers = 0;
 
   // Audio player for ayah recitation
   AudioPlayer? _ayahAudioPlayer;
@@ -187,10 +183,6 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
     _ayahAudioPlayer?.dispose();
     _bookmarkAnimationController.dispose();
     _bookmarkOverlay?.remove();
-    for (final controller in _zoomControllers.values) {
-      controller.dispose();
-    }
-    _zoomControllers.clear();
     _pageController.dispose();
     // SystemChrome.setPreferredOrientations([
     //   DeviceOrientation.portraitUp,
@@ -325,26 +317,6 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
   void _shareCurrentPage() async {
     if (_isSharing) return;
     await _shareFullPageScreenshot();
-  }
-
-  void _resetZoom() {
-    for (final controller in _zoomControllers.values) {
-      if (controller.value != Matrix4.identity()) {
-        controller.value = Matrix4.identity();
-      }
-    }
-    if (_isZoomed && mounted) {
-      setState(() {
-        _isZoomed = false;
-      });
-    }
-  }
-
-  TransformationController _zoomControllerForPage(int pageNumber) {
-    return _zoomControllers.putIfAbsent(
-      pageNumber,
-      () => TransformationController(),
-    );
   }
 
   Widget _buildBasmalaOverride(Color textColor) {
@@ -1793,16 +1765,13 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
     return PageView.builder(
       // reverse: true,
       controller: _pageController,
-      physics: (_isZoomed || _isZoomInteracting)
-          ? const NeverScrollableScrollPhysics()
-          : const BouncingScrollPhysics(),
+      physics: const BouncingScrollPhysics(),
       itemCount: totalPagesCount,
       onPageChanged: (index) {
         final pageNumber = index + 1;
         setState(() {
           _currentPage = pageNumber;
         });
-        _resetZoom();
         if (_readingModeEnabled) {
           _trackPageProgress(pageNumber);
         }
@@ -1818,112 +1787,35 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = isDark ? const Color(0xFF1A1A2E) : const Color(0xFFFEF8E2);
     final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
-    final controller = _zoomControllerForPage(pageNumber);
     return LayoutBuilder(
       builder: (context, constraints) {
-        Offset? doubleTapLocalPosition;
         return MediaQuery(
           data: MediaQuery.of(
             context,
           ).copyWith(size: Size(constraints.maxWidth, constraints.maxHeight)),
           child: SizedBox.expand(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onDoubleTapDown: (details) {
-                doubleTapLocalPosition = details.localPosition;
-              },
-              onDoubleTap: () {
-                final scale = controller.value.getMaxScaleOnAxis();
-                if (scale > 1.01) {
-                  controller.value = Matrix4.identity();
-                  setState(() {
-                    _isZoomed = false;
-                    _isZoomInteracting = false;
-                  });
-                  return;
-                }
-
-                final tap =
-                    doubleTapLocalPosition ??
-                    Offset(constraints.maxWidth / 2, constraints.maxHeight / 2);
-                const targetScale = 2.5;
-                controller.value = Matrix4.identity()
-                  ..translateByDouble(
-                    -tap.dx * (targetScale - 1),
-                    -tap.dy * (targetScale - 1),
-                    0,
-                    1,
-                  )
-                  ..scaleByDouble(targetScale, targetScale, 1, 1);
-
-                setState(() {
-                  _isZoomed = true;
-                  _isZoomInteracting = false;
-                });
-              },
-              child: InteractiveViewer(
-                transformationController: controller,
-                minScale: 1.0,
-                maxScale: 4.0,
-                panEnabled: true,
-                scaleEnabled: true,
-                panAxis: PanAxis.free,
-                alignment: Alignment.center,
-                constrained: true,
-                clipBehavior: Clip.hardEdge,
-                boundaryMargin: const EdgeInsets.all(120),
-                onInteractionStart: (_) {
-                  if (!_isZoomInteracting && mounted) {
-                    setState(() {
-                      _isZoomInteracting = true;
-                    });
-                  }
-                },
-                onInteractionUpdate: (_) {
-                  final scale = controller.value.getMaxScaleOnAxis();
-                  final shouldZoom = scale > 1.01;
-                  if (shouldZoom != _isZoomed && mounted) {
-                    setState(() {
-                      _isZoomed = shouldZoom;
-                    });
-                  }
-                },
-                onInteractionEnd: (_) {
-                  final scale = controller.value.getMaxScaleOnAxis();
-                  final shouldZoom = scale > 1.01;
-                  if (mounted) {
-                    setState(() {
-                      _isZoomInteracting = false;
-                      _isZoomed = shouldZoom;
-                    });
-                  }
-                },
-                child: SizedBox.expand(
-                  child: QcfPage(
-                    pageNumber: pageNumber,
-                    fontSize: 18,
-                    sp: 0.85,
-                    h: 1.0,
-                    onLongPress: _onVerseTap,
-                    theme: QcfThemeData(
-                      pageBackgroundColor: bgColor,
-                      verseTextColor: textColor,
-                      basmalaBuilder: (_) => _buildBasmalaOverride(textColor),
-                      verseBackgroundColor:
-                          (_highlightSurah != null && _highlightAyah != null)
-                          ? (int surahNumber, int verseNumber) {
-                              if (surahNumber == _highlightSurah &&
-                                  verseNumber == _highlightAyah) {
-                                return const Color(
-                                  0xFF10B981,
-                                ).withValues(alpha: 0.35);
-                              }
-                              return null;
-                            }
-                          : null,
-                    ),
-                  ),
-                ),
+            child: QcfPage(
+              pageNumber: pageNumber,
+              fontSize: 18,
+              sp: 0.85,
+              h: 1.0,
+              onLongPress: _onVerseTap,
+              theme: QcfThemeData(
+                pageBackgroundColor: bgColor,
+                verseTextColor: textColor,
+                basmalaBuilder: (_) => _buildBasmalaOverride(textColor),
+                verseBackgroundColor:
+                    (_highlightSurah != null && _highlightAyah != null)
+                    ? (int surahNumber, int verseNumber) {
+                        if (surahNumber == _highlightSurah &&
+                            verseNumber == _highlightAyah) {
+                          return const Color(
+                            0xFF10B981,
+                          ).withValues(alpha: 0.35);
+                        }
+                        return null;
+                      }
+                    : null,
               ),
             ),
           ),

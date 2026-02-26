@@ -182,6 +182,8 @@ class HomeWidgetService {
 
     for (final p in rawPrayers) {
       final mins = _timeToMinutes(p.time);
+      // Use strictly-greater-than: a prayer at exactly the current minute is
+      // considered "just started / already fired", so skip it and show the NEXT one.
       if (mins > currentMinutes) {
         nextNameKey = p.name;
         nextTimeStr = p.time;
@@ -214,7 +216,12 @@ class HomeWidgetService {
     final nextM = int.parse(nextTimeParts[1]);
 
     var targetDate = DateTime(now.year, now.month, now.day, nextH, nextM);
-    if (isTomorrow || _timeToMinutes(nextTimeStr) <= currentMinutes) {
+    // Ensure targetDate is always in the future.
+    // If tomorrow-wrap flag is set, or if the computed time is already in the past,
+    // advance by one day.
+    if (isTomorrow ||
+        targetDate.isBefore(now) ||
+        targetDate.isAtSameMomentAs(now)) {
       targetDate = targetDate.add(const Duration(days: 1));
     }
 
