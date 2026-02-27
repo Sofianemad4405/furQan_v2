@@ -144,7 +144,12 @@ class HomeWidgetService {
         date: DateTime.now(),
       );
 
-      final widget = await _fromPrayerResponse(response, cityName, isArabic);
+      final widget = await _fromPrayerResponse(
+        response,
+        cityName,
+        isArabic,
+        prefs,
+      );
       return widget;
     } catch (e) {
       log('⚠️ Using demo widget data: $e');
@@ -160,19 +165,33 @@ class HomeWidgetService {
     PrayerResponseEntity response,
     String cityName,
     bool isArabic,
+    SharedPreferences prefs,
   ) async {
     final t = response.timings;
+
+    String getCustom(String key, String def) =>
+        prefs.getString('custom_time_$key') ?? def;
+
+    final fajrTime = getCustom('prayer_fajr', t.fajr);
+    final dhuhrKey = DateTime.now().weekday == DateTime.friday
+        ? 'prayer_jumuah'
+        : 'prayer_dhuhr';
+    final dhuhrTime = getCustom(dhuhrKey, t.dhuhr);
+    final asrTime = getCustom('prayer_asr', t.asr);
+    final maghribTime = getCustom('prayer_maghrib', t.maghrib);
+    final ishaTime = getCustom('prayer_isha', t.isha);
+
     // Capture a single time snapshot for all calculations
     final now = DateTime.now();
     final currentMinutes = now.hour * 60 + now.minute;
 
     // Build prayer list with raw times → determine next prayer
     final rawPrayers = [
-      _RawPrayer('Fajr', t.fajr, Icons.nights_stay_rounded),
-      _RawPrayer('Dhuhr', t.dhuhr, Icons.wb_sunny_rounded),
-      _RawPrayer('Asr', t.asr, Icons.wb_twilight_rounded),
-      _RawPrayer('Maghrib', t.maghrib, Icons.wb_twilight_rounded),
-      _RawPrayer('Isha', t.isha, Icons.dark_mode_rounded),
+      _RawPrayer('Fajr', fajrTime, Icons.nights_stay_rounded),
+      _RawPrayer('Dhuhr', dhuhrTime, Icons.wb_sunny_rounded),
+      _RawPrayer('Asr', asrTime, Icons.wb_twilight_rounded),
+      _RawPrayer('Maghrib', maghribTime, Icons.wb_twilight_rounded),
+      _RawPrayer('Isha', ishaTime, Icons.dark_mode_rounded),
     ];
 
     // Find next prayer (single pass, deterministic)
@@ -182,6 +201,8 @@ class HomeWidgetService {
 
     for (final p in rawPrayers) {
       final mins = _timeToMinutes(p.time);
+      // Use strictly-greater-than: a prayer at exactly the current minute is
+      // considered "just started / already fired", so skip it and show the NEXT one.
       if (mins > currentMinutes) {
         nextNameKey = p.name;
         nextTimeStr = p.time;
@@ -214,7 +235,12 @@ class HomeWidgetService {
     final nextM = int.parse(nextTimeParts[1]);
 
     var targetDate = DateTime(now.year, now.month, now.day, nextH, nextM);
-    if (isTomorrow || _timeToMinutes(nextTimeStr) <= currentMinutes) {
+    // Ensure targetDate is always in the future.
+    // If tomorrow-wrap flag is set, or if the computed time is already in the past,
+    // advance by one day.
+    if (isTomorrow ||
+        targetDate.isBefore(now) ||
+        targetDate.isAtSameMomentAs(now)) {
       targetDate = targetDate.add(const Duration(days: 1));
     }
 

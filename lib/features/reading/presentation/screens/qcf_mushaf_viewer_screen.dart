@@ -59,9 +59,10 @@ class QcfMushafViewerScreen extends StatefulWidget {
 class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
     with SingleTickerProviderStateMixin {
   late int _currentPage;
+  late ValueNotifier<int> _currentPageNotifier;
   late PageController _pageController;
   final ScreenshotController _screenshotController = ScreenshotController();
-  bool _isSharing = false;
+  final bool _isSharing = false;
   final Set<int> _trackedPages = {};
   bool _readingModeEnabled = false;
   Timer? _readingTimer;
@@ -76,10 +77,6 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
   late AnimationController _bookmarkAnimationController;
   late Animation<double> _bookmarkScaleAnimation;
   late Animation<double> _bookmarkOpacityAnimation;
-  final Map<int, TransformationController> _zoomControllers = {};
-  bool _isZoomed = false;
-  bool _isZoomInteracting = false;
-  int _activePointers = 0;
 
   // Audio player for ayah recitation
   AudioPlayer? _ayahAudioPlayer;
@@ -93,10 +90,10 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
     WakelockPlus.enable();
 
     // Removed landscape restriction
-    // SystemChrome.setPreferredOrientations([
-    //   DeviceOrientation.portraitUp,
-    //   DeviceOrientation.portraitDown,
-    // ]);
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     _bookmarkAnimationController = AnimationController(
       duration: const Duration(milliseconds: 600),
       vsync: this,
@@ -138,6 +135,7 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
     }
 
     _currentPage = initialPage;
+    _currentPageNotifier = ValueNotifier<int>(_currentPage);
     _pageController = PageController(initialPage: initialPage - 1);
 
     // Set highlight if ayah was specified
@@ -187,17 +185,14 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
     _ayahAudioPlayer?.dispose();
     _bookmarkAnimationController.dispose();
     _bookmarkOverlay?.remove();
-    for (final controller in _zoomControllers.values) {
-      controller.dispose();
-    }
-    _zoomControllers.clear();
     _pageController.dispose();
-    // SystemChrome.setPreferredOrientations([
-    //   DeviceOrientation.portraitUp,
-    //   DeviceOrientation.portraitDown,
-    //   DeviceOrientation.landscapeLeft,
-    //   DeviceOrientation.landscapeRight,
-    // ]);
+    _currentPageNotifier.dispose();
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     super.dispose();
   }
 
@@ -325,26 +320,6 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
   void _shareCurrentPage() async {
     if (_isSharing) return;
     await _shareFullPageScreenshot();
-  }
-
-  void _resetZoom() {
-    for (final controller in _zoomControllers.values) {
-      if (controller.value != Matrix4.identity()) {
-        controller.value = Matrix4.identity();
-      }
-    }
-    if (_isZoomed && mounted) {
-      setState(() {
-        _isZoomed = false;
-      });
-    }
-  }
-
-  TransformationController _zoomControllerForPage(int pageNumber) {
-    return _zoomControllers.putIfAbsent(
-      pageNumber,
-      () => TransformationController(),
-    );
   }
 
   Widget _buildBasmalaOverride(Color textColor) {
@@ -1434,9 +1409,8 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
     if (_pageController.hasClients) {
       _pageController.jumpToPage(targetPage - 1);
     }
-    setState(() {
-      _currentPage = targetPage;
-    });
+    _currentPage = targetPage;
+    _currentPageNotifier.value = targetPage;
     _trackPageProgress(targetPage);
   }
 
@@ -1620,30 +1594,33 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
           icon: Icon(Icons.arrow_back_rounded, color: textColor),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              _getCurrentPageInfo(),
-              style: TextStyle(
-                color: textColor,
-                fontWeight: FontWeight.w600,
-                fontSize: 16,
-                fontFamily: "IBM Plex Sans Arabic",
+        title: ValueListenableBuilder<int>(
+          valueListenable: _currentPageNotifier,
+          builder: (context, pageNum, child) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                _getCurrentPageInfo(),
+                style: TextStyle(
+                  color: textColor,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 16,
+                  fontFamily: "IBM Plex Sans Arabic",
+                ),
               ),
-            ),
-            Text(
-              'khatmah_page_label'.tr(
-                namedArgs: {'current': localizeNumber(_currentPage, context)},
+              Text(
+                'khatmah_page_label'.tr(
+                  namedArgs: {'current': localizeNumber(pageNum, context)},
+                ),
+                style: TextStyle(
+                  color: textColor.withValues(alpha: 0.6),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w400,
+                  fontFamily: "IBM Plex Sans Arabic",
+                ),
               ),
-              style: TextStyle(
-                color: textColor.withValues(alpha: 0.6),
-                fontSize: 12,
-                fontWeight: FontWeight.w400,
-                fontFamily: "IBM Plex Sans Arabic",
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
         centerTitle: true,
         actions: [
@@ -1693,91 +1670,94 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
                 top: false,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      // Left: Juz Dropdown
-                      DropdownButtonHideUnderline(
-                        child: DropdownButton<int>(
-                          value: _getCurrentJuzNumber(),
-                          icon: const Icon(
-                            Icons.keyboard_arrow_down_rounded,
-                            color: Color(0xFF059669),
-                            size: 16,
+                  child: ValueListenableBuilder<int>(
+                    valueListenable: _currentPageNotifier,
+                    builder: (context, _, child) => Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        // Left: Juz Dropdown
+                        DropdownButtonHideUnderline(
+                          child: DropdownButton<int>(
+                            value: _getCurrentJuzNumber(),
+                            icon: const Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              color: Color(0xFF059669),
+                              size: 16,
+                            ),
+                            isDense: true,
+                            dropdownColor: bgColor,
+                            elevation: 8,
+                            borderRadius: BorderRadius.circular(12),
+                            style: TextStyle(
+                              color: const Color(0xFF059669),
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                              fontFamily: context.locale.languageCode == 'ar'
+                                  ? 'IBM Plex Sans Arabic'
+                                  : null,
+                            ),
+                            onChanged: (int? newValue) {
+                              if (newValue != null) {
+                                _navigateToJuz(newValue);
+                              }
+                            },
+                            items: List.generate(30, (index) => index + 1)
+                                .map<DropdownMenuItem<int>>((int value) {
+                                  return DropdownMenuItem<int>(
+                                    value: value,
+                                    child: Text(
+                                      context.locale.languageCode == 'ar'
+                                          ? 'الجزء ${localizeNumber(value, context)}'
+                                          : 'Juz $value',
+                                    ),
+                                  );
+                                })
+                                .toList(),
                           ),
-                          isDense: true,
-                          dropdownColor: bgColor,
-                          elevation: 8,
-                          borderRadius: BorderRadius.circular(12),
-                          style: TextStyle(
-                            color: const Color(0xFF059669),
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12,
-                            fontFamily: context.locale.languageCode == 'ar'
-                                ? 'IBM Plex Sans Arabic'
-                                : null,
-                          ),
-                          onChanged: (int? newValue) {
-                            if (newValue != null) {
-                              _navigateToJuz(newValue);
-                            }
-                          },
-                          items: List.generate(30, (index) => index + 1)
-                              .map<DropdownMenuItem<int>>((int value) {
-                                return DropdownMenuItem<int>(
-                                  value: value,
-                                  child: Text(
-                                    context.locale.languageCode == 'ar'
-                                        ? 'الجزء ${localizeNumber(value, context)}'
-                                        : 'Juz $value',
-                                  ),
-                                );
-                              })
-                              .toList(),
                         ),
-                      ),
 
-                      // Right: Hizb Dropdown
-                      DropdownButtonHideUnderline(
-                        child: DropdownButton<int>(
-                          value: _getCurrentHizbNumber(),
-                          icon: Icon(
-                            Icons.keyboard_arrow_down_rounded,
-                            color: textColor,
-                            size: 16,
+                        // Right: Hizb Dropdown
+                        DropdownButtonHideUnderline(
+                          child: DropdownButton<int>(
+                            value: _getCurrentHizbNumber(),
+                            icon: Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              color: textColor,
+                              size: 16,
+                            ),
+                            isDense: true,
+                            dropdownColor: bgColor,
+                            elevation: 8,
+                            borderRadius: BorderRadius.circular(12),
+                            style: TextStyle(
+                              color: textColor.withValues(alpha: 0.8),
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                              fontFamily: context.locale.languageCode == 'ar'
+                                  ? 'IBM Plex Sans Arabic'
+                                  : null,
+                            ),
+                            onChanged: (int? newValue) {
+                              if (newValue != null) {
+                                _navigateToHizb(newValue);
+                              }
+                            },
+                            items: List.generate(60, (index) => index + 1)
+                                .map<DropdownMenuItem<int>>((int value) {
+                                  return DropdownMenuItem<int>(
+                                    value: value,
+                                    child: Text(
+                                      context.locale.languageCode == 'ar'
+                                          ? 'الحزب ${localizeNumber(value, context)}'
+                                          : 'Hizb $value',
+                                    ),
+                                  );
+                                })
+                                .toList(),
                           ),
-                          isDense: true,
-                          dropdownColor: bgColor,
-                          elevation: 8,
-                          borderRadius: BorderRadius.circular(12),
-                          style: TextStyle(
-                            color: textColor.withValues(alpha: 0.8),
-                            fontWeight: FontWeight.w600,
-                            fontSize: 12,
-                            fontFamily: context.locale.languageCode == 'ar'
-                                ? 'IBM Plex Sans Arabic'
-                                : null,
-                          ),
-                          onChanged: (int? newValue) {
-                            if (newValue != null) {
-                              _navigateToHizb(newValue);
-                            }
-                          },
-                          items: List.generate(60, (index) => index + 1)
-                              .map<DropdownMenuItem<int>>((int value) {
-                                return DropdownMenuItem<int>(
-                                  value: value,
-                                  child: Text(
-                                    context.locale.languageCode == 'ar'
-                                        ? 'الحزب ${localizeNumber(value, context)}'
-                                        : 'Hizb $value',
-                                  ),
-                                );
-                              })
-                              .toList(),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -1790,27 +1770,28 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
 
   /// Portrait: single page view
   Widget _buildPortraitPageView() {
-    return PageView.builder(
-      // reverse: true,
+    return _OneHandedNavigationOverlay(
       controller: _pageController,
-      physics: (_isZoomed || _isZoomInteracting)
-          ? const NeverScrollableScrollPhysics()
-          : const BouncingScrollPhysics(),
-      itemCount: totalPagesCount,
-      onPageChanged: (index) {
-        final pageNumber = index + 1;
-        setState(() {
+      child: PageView.builder(
+        // reverse: true,
+        controller: _pageController,
+        physics: const BouncingScrollPhysics(),
+        itemCount: totalPagesCount,
+        allowImplicitScrolling: true,
+        onPageChanged: (index) {
+          final pageNumber = index + 1;
           _currentPage = pageNumber;
-        });
-        _resetZoom();
-        if (_readingModeEnabled) {
-          _trackPageProgress(pageNumber);
-        }
-      },
-      itemBuilder: (context, index) {
-        final pageNumber = index + 1;
-        return _buildSinglePage(pageNumber);
-      },
+          _currentPageNotifier.value = pageNumber;
+
+          if (_readingModeEnabled) {
+            _trackPageProgress(pageNumber);
+          }
+        },
+        itemBuilder: (context, index) {
+          final pageNumber = index + 1;
+          return _buildSinglePage(pageNumber);
+        },
+      ),
     );
   }
 
@@ -1818,117 +1799,216 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = isDark ? const Color(0xFF1A1A2E) : const Color(0xFFFEF8E2);
     final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
-    final controller = _zoomControllerForPage(pageNumber);
     return LayoutBuilder(
       builder: (context, constraints) {
-        Offset? doubleTapLocalPosition;
         return MediaQuery(
           data: MediaQuery.of(
             context,
           ).copyWith(size: Size(constraints.maxWidth, constraints.maxHeight)),
           child: SizedBox.expand(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onDoubleTapDown: (details) {
-                doubleTapLocalPosition = details.localPosition;
-              },
-              onDoubleTap: () {
-                final scale = controller.value.getMaxScaleOnAxis();
-                if (scale > 1.01) {
-                  controller.value = Matrix4.identity();
-                  setState(() {
-                    _isZoomed = false;
-                    _isZoomInteracting = false;
-                  });
-                  return;
-                }
-
-                final tap =
-                    doubleTapLocalPosition ??
-                    Offset(constraints.maxWidth / 2, constraints.maxHeight / 2);
-                const targetScale = 2.5;
-                controller.value = Matrix4.identity()
-                  ..translateByDouble(
-                    -tap.dx * (targetScale - 1),
-                    -tap.dy * (targetScale - 1),
-                    0,
-                    1,
-                  )
-                  ..scaleByDouble(targetScale, targetScale, 1, 1);
-
-                setState(() {
-                  _isZoomed = true;
-                  _isZoomInteracting = false;
-                });
-              },
-              child: InteractiveViewer(
-                transformationController: controller,
-                minScale: 1.0,
-                maxScale: 4.0,
-                panEnabled: true,
-                scaleEnabled: true,
-                panAxis: PanAxis.free,
-                alignment: Alignment.center,
-                constrained: true,
-                clipBehavior: Clip.hardEdge,
-                boundaryMargin: const EdgeInsets.all(120),
-                onInteractionStart: (_) {
-                  if (!_isZoomInteracting && mounted) {
-                    setState(() {
-                      _isZoomInteracting = true;
-                    });
-                  }
-                },
-                onInteractionUpdate: (_) {
-                  final scale = controller.value.getMaxScaleOnAxis();
-                  final shouldZoom = scale > 1.01;
-                  if (shouldZoom != _isZoomed && mounted) {
-                    setState(() {
-                      _isZoomed = shouldZoom;
-                    });
-                  }
-                },
-                onInteractionEnd: (_) {
-                  final scale = controller.value.getMaxScaleOnAxis();
-                  final shouldZoom = scale > 1.01;
-                  if (mounted) {
-                    setState(() {
-                      _isZoomInteracting = false;
-                      _isZoomed = shouldZoom;
-                    });
-                  }
-                },
-                child: SizedBox.expand(
-                  child: QcfPage(
-                    pageNumber: pageNumber,
-                    fontSize: 18,
-                    sp: 0.85,
-                    h: 1.0,
-                    onLongPress: _onVerseTap,
-                    theme: QcfThemeData(
-                      pageBackgroundColor: bgColor,
-                      verseTextColor: textColor,
-                      basmalaBuilder: (_) => _buildBasmalaOverride(textColor),
-                      verseBackgroundColor:
-                          (_highlightSurah != null && _highlightAyah != null)
-                          ? (int surahNumber, int verseNumber) {
-                              if (surahNumber == _highlightSurah &&
-                                  verseNumber == _highlightAyah) {
-                                return const Color(
-                                  0xFF10B981,
-                                ).withValues(alpha: 0.35);
-                              }
-                              return null;
-                            }
-                          : null,
-                    ),
-                  ),
-                ),
+            child: QcfPage(
+              pageNumber: pageNumber,
+              fontSize: 18,
+              sp: 0.85,
+              h: 1.0,
+              onLongPress: _onVerseTap,
+              theme: QcfThemeData(
+                pageBackgroundColor: bgColor,
+                verseTextColor: textColor,
+                basmalaBuilder: (_) => _buildBasmalaOverride(textColor),
+                verseBackgroundColor:
+                    (_highlightSurah != null && _highlightAyah != null)
+                    ? (int surahNumber, int verseNumber) {
+                        if (surahNumber == _highlightSurah &&
+                            verseNumber == _highlightAyah) {
+                          return const Color(
+                            0xFF10B981,
+                          ).withValues(alpha: 0.35);
+                        }
+                        return null;
+                      }
+                    : null,
               ),
             ),
           ),
         );
       },
+    );
+  }
+}
+
+// ============ One-Handed UX Components ============
+
+class _OneHandedNavigationOverlay extends StatefulWidget {
+  final PageController controller;
+  final Widget child;
+
+  const _OneHandedNavigationOverlay({
+    required this.controller,
+    required this.child,
+  });
+
+  @override
+  State<_OneHandedNavigationOverlay> createState() =>
+      _OneHandedNavigationOverlayState();
+}
+
+class _OneHandedNavigationOverlayState
+    extends State<_OneHandedNavigationOverlay> {
+  bool _showButtons = true;
+  Timer? _hideTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _startHideTimer();
+  }
+
+  @override
+  void dispose() {
+    _hideTimer?.cancel();
+    super.dispose();
+  }
+
+  void _startHideTimer() {
+    _hideTimer?.cancel();
+    if (!_showButtons && mounted) {
+      setState(() => _showButtons = true);
+    }
+    _hideTimer = Timer(const Duration(seconds: 4), () {
+      if (mounted && _showButtons) {
+        setState(() => _showButtons = false);
+      }
+    });
+  }
+
+  void _handleTap(TapUpDetails details, BuildContext context) {
+    _startHideTimer();
+    final width = MediaQuery.of(context).size.width;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final isLeftTap = details.localPosition.dx < width / 2;
+
+    if (isRtl) {
+      if (isLeftTap) {
+        _prevPage();
+      } else {
+        _nextPage();
+      }
+    } else {
+      if (isLeftTap) {
+        _prevPage();
+      } else {
+        _nextPage();
+      }
+    }
+  }
+
+  void _nextPage() {
+    widget.controller.nextPage(
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  void _prevPage() {
+    widget.controller.previousPage(
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+
+    return Stack(
+      children: [
+        // Transparent tap zones over the PageView
+        GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTapUp: (details) => _handleTap(details, context),
+          onPanDown: (_) => _startHideTimer(),
+          child: widget.child,
+        ),
+
+        // Bottom floating buttons for thumb-friendly navigation
+        Positioned(
+          bottom: 32,
+          left: 0,
+          right: 0,
+          child: IgnorePointer(
+            ignoring: !_showButtons,
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 300),
+              opacity: _showButtons ? 1.0 : 0.0,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _FloatingNavBtn(
+                      icon: Icons.arrow_back_ios_new_rounded,
+                      onTap: () {
+                        _startHideTimer();
+                        if (isRtl)
+                          _prevPage();
+                        else
+                          _prevPage();
+                      },
+                    ),
+                    _FloatingNavBtn(
+                      icon: Icons.arrow_forward_ios_rounded,
+                      onTap: () {
+                        _startHideTimer();
+                        if (isRtl)
+                          _nextPage();
+                        else
+                          _nextPage();
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _FloatingNavBtn extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _FloatingNavBtn({required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(30),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: isDark
+                ? Colors.black.withValues(alpha: 0.3)
+                : Colors.white.withValues(alpha: 0.4),
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: 8,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Icon(icon, color: const Color(0xFF059669), size: 24),
+        ),
+      ),
     );
   }
 }

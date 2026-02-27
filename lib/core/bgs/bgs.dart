@@ -330,7 +330,7 @@ class _ShootingStarsState extends State<_ShootingStars>
     return _Star(
       x: _rng.nextDouble(),
       y: -0.1, // Start slightly above screen
-      speed: 0.005 + _rng.nextDouble() * 0.005,
+      speed: 0.001 + _rng.nextDouble() * 0.002, // Slower speed
       length: 0.05 + _rng.nextDouble() * 0.08,
       size: 1.0 + _rng.nextDouble() * 1.5,
       opacity: 0.3 + _rng.nextDouble() * 0.7,

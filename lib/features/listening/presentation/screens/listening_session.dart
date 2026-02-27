@@ -138,6 +138,11 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     _fetchSurahs();
     _startTrackingTimer();
     _checkIfSurahDownloaded();
+
+    // Sync download state immediately
+    _downloadService.singleState.addListener(_onSingleStateChanged);
+    _onSingleStateChanged();
+
     log("anansasann ${widget.initialReciter}");
 
     // Setup player listeners after first frame (when context is available)
@@ -242,6 +247,21 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     });
   }
 
+  void _onSingleStateChanged() {
+    if (!mounted) return;
+    final state = _downloadService.singleState.value;
+    final previousIsDownloading = _isDownloading;
+
+    setState(() {
+      _isDownloading = state.isDownloading;
+      _downloadProgress = state.progress;
+    });
+
+    if (previousIsDownloading && !state.isDownloading) {
+      _checkIfSurahDownloaded();
+    }
+  }
+
   /// Fire-and-forget position save — safe to call from sync contexts.
   void _persistCurrentPosition() {
     final posMs =
@@ -264,12 +284,16 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     _lastReportedSeconds = _secondsListened;
     final minutesToAdd = diff / 60.0;
 
-    if (mounted && _selectedReciter != null) {
-      context.read<UserProgressCubit>().recordListeningTime(
-        minutes: minutesToAdd,
-        surahId: _currentSurahNumber,
-        reciterName: _selectedReciter!.name,
-      );
+    if (_selectedReciter != null) {
+      try {
+        sl<UserProgressCubit>().recordListeningTime(
+          minutes: minutesToAdd,
+          surahId: _currentSurahNumber,
+          reciterName: _selectedReciter!.name,
+        );
+      } catch (e) {
+        // Safe fail
+      }
     }
   }
 
@@ -411,24 +435,6 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     }
   }
 
-  /// Cancel current download
-  void _cancelDownload() {
-    if (_selectedReciter == null || _selectedMoshaf == null) return;
-
-    _downloadService.cancelDownload(
-      surahNumber: _currentSurahNumber,
-      reciterId: _selectedReciter!.id,
-      moshafId: _selectedMoshaf!.id,
-    );
-
-    // UI update will happen when downloadSurah returns null
-    // But we can force it just in case
-    setState(() {
-      _isDownloading = false;
-      _downloadProgress = 0.0;
-    });
-  }
-
   /// Download current surah for offline listening
   Future<void> _downloadCurrentSurah() async {
     if (_selectedReciter == null || _selectedMoshaf == null) {
@@ -464,19 +470,10 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       moshafId: _selectedMoshaf!.id,
       reciterName: _selectedReciter!.name,
       surahName: _currentSurahName,
-      onProgress: (progress) {
-        if (mounted) {
-          setState(() => _downloadProgress = progress);
-        }
-      },
+      // onProgress relies on _onSingleStateChanged globally now
     );
 
     if (mounted) {
-      setState(() {
-        _isDownloading = false;
-        _isCurrentSurahDownloaded = filePath != null;
-      });
-
       if (filePath != null) {
         _showSuccessSnackbar(
           context.locale.languageCode == 'ar'
@@ -491,6 +488,21 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         );
       }
     }
+  }
+
+  /// Download the current surah directly
+  void _startCurrentSurahDownload() {
+    if (_selectedReciter == null || _selectedMoshaf == null) {
+      _showErrorSnackbar(
+        context.locale.languageCode == 'ar'
+            ? 'يرجى اختيار قارئ أولاً'
+            : 'Please select a reciter first',
+      );
+      return;
+    }
+    if (_isDownloading) return;
+
+    _downloadCurrentSurah();
   }
 
   /// Show an error snackbar with proper styling
@@ -1129,29 +1141,10 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
 
   @override
   void dispose() {
-    // Save Listening Progress with millisecond precision.
-    // Prefer the live player position over the polled _currentPosition for accuracy.
-    try {
-      final playerPositionMs =
-          _audioCubit.player?.position.inMilliseconds ??
-          _currentPosition.inMilliseconds;
-      log(
-        '💾 Disposing ListeningSession — saving position ${playerPositionMs}ms for surah $_currentSurahNumber',
-      );
-      sl<ResumeJourneyService>().saveListeningProgress(
-        surah: _currentSurahNumber,
-        ayah: 1, // precise ayah tracking not available in this mode
-        positionMs: playerPositionMs,
-        reciterId: _selectedReciter?.id,
-        moshafId: _selectedMoshaf?.id,
-      );
-    } catch (e) {
-      log('⚠️ Failed to save listening progress on dispose: $e');
-    }
-
-    _reportListeningActivity();
     _trackingTimer?.cancel();
     _audioCubitSubscription?.cancel();
+    _downloadService.singleState.removeListener(_onSingleStateChanged);
+
     // _saveProgress();
     // Don't dispose the player - it's global and should keep playing
     _surahNoAnimationController.dispose();
@@ -1207,6 +1200,29 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     }
   }
 
+  void _saveListeningProgress() {
+    try {
+      final playerPositionMs =
+          _audioCubit.player?.position.inMilliseconds ??
+          _currentPosition.inMilliseconds;
+      log(
+        '💾 Saving position ${playerPositionMs}ms for surah $_currentSurahNumber',
+      );
+
+      sl<ResumeJourneyService>().saveListeningProgress(
+        surah: _currentSurahNumber,
+        ayah: 1, // precise ayah tracking not available in this mode
+        positionMs: playerPositionMs,
+        reciterId: _selectedReciter?.id,
+        moshafId: _selectedMoshaf?.id,
+      );
+    } catch (e) {
+      log('⚠️ Failed to save listening progress: $e');
+    }
+
+    _reportListeningActivity();
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -1226,49 +1242,57 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       reciterName = isArabic ? "اختر القارئ" : "Select Reciter";
     }
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      extendBody: true,
-      body: Stack(
-        children: [
-          const Positioned.fill(child: AnimatedBackground()),
-          SafeArea(
-            child: _isLoading
-                ? const Center(
-                    child: CircularProgressIndicator(color: Color(0xFF059669)),
-                  )
-                : LayoutBuilder(
-                    builder: (context, constraints) {
-                      if (isLandscape) {
-                        return _buildLandscapeLayout(
-                          isDark,
-                          isArabic,
-                          reciterName,
+    return WillPopScope(
+      onWillPop: () async {
+        _saveListeningProgress();
+        return true; // يسمح بالخروج
+      },
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        extendBody: true,
+        body: Stack(
+          children: [
+            const Positioned.fill(child: AnimatedBackground()),
+            SafeArea(
+              child: _isLoading
+                  ? const Center(
+                      child: CircularProgressIndicator(
+                        color: Color(0xFF059669),
+                      ),
+                    )
+                  : LayoutBuilder(
+                      builder: (context, constraints) {
+                        if (isLandscape) {
+                          return _buildLandscapeLayout(
+                            isDark,
+                            isArabic,
+                            reciterName,
+                          );
+                        }
+                        return SingleChildScrollView(
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: constraints.maxHeight,
+                            ),
+                            child: Column(
+                              children: [
+                                // Top Bar
+                                _buildTopBar(isDark, isArabic),
+                                const Gap(20),
+                                // Main Player Card
+                                _buildPlayerCard(isDark, isArabic, reciterName),
+                                const Gap(24),
+                                // Metadata Chips
+                                _buildMetadataChips(isDark),
+                              ],
+                            ),
+                          ),
                         );
-                      }
-                      return SingleChildScrollView(
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minHeight: constraints.maxHeight,
-                          ),
-                          child: Column(
-                            children: [
-                              // Top Bar
-                              _buildTopBar(isDark, isArabic),
-                              const Gap(20),
-                              // Main Player Card
-                              _buildPlayerCard(isDark, isArabic, reciterName),
-                              const Gap(24),
-                              // Metadata Chips
-                              _buildMetadataChips(isDark),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-          ),
-        ],
+                      },
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1684,7 +1708,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
               Icons.arrow_back_ios_new_rounded,
               color: isDark ? Colors.white : Colors.black,
             ),
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.maybePop(context),
           ),
           Column(
             children: [
@@ -1709,10 +1733,15 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
             mainAxisSize: MainAxisSize.min,
             children: [
               // Download button
-              // Download button / indicator
               if (_isDownloading)
                 GestureDetector(
-                  onTap: _cancelDownload,
+                  onTap: () {
+                    _downloadService.cancelDownload(
+                      surahNumber: _currentSurahNumber,
+                      reciterId: _selectedReciter!.id,
+                      moshafId: _selectedMoshaf!.id,
+                    );
+                  },
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: SizedBox(
@@ -1763,10 +1792,8 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                     Icons.download_rounded,
                     color: isDark ? Colors.white : Colors.black,
                   ),
-                  tooltip: isArabic
-                      ? 'تحميل للاستماع بدون إنترنت'
-                      : 'Download for offline',
-                  onPressed: _downloadCurrentSurah,
+                  tooltip: isArabic ? 'خيارات التحميل' : 'Download options',
+                  onPressed: _startCurrentSurahDownload,
                 ),
               // Lyrics button
               IconButton(

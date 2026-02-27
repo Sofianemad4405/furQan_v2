@@ -1,6 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
+import 'package:furqan/core/services/unified_prayer_times_repository.dart';
+import 'package:intl/intl.dart';
 
 class WeekRow extends StatefulWidget {
   const WeekRow({
@@ -36,68 +38,162 @@ class _WeekRowState extends State<WeekRow> {
     return dayKeys[index].tr();
   }
 
+  String _getMonthName(BuildContext context) {
+    final now = DateTime.now();
+    final isArabic = context.locale.languageCode == 'ar';
+    if (_showHijri) {
+      final hijriDate = UnifiedPrayerTimesRepository.gregorianToHijri(now);
+      final monthIndex = hijriDate['month'] ?? 1;
+      return isArabic
+          ? UnifiedPrayerTimesRepository.getHijriMonthArabic(monthIndex)
+          : UnifiedPrayerTimesRepository.getHijriMonthEnglish(monthIndex);
+    } else {
+      return DateFormat.MMMM(context.locale.toString()).format(now);
+    }
+  }
+
+  bool _showHijri = false;
+
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: widget.days.asMap().entries.map((entry) {
-        final index = entry.key;
-        final dayNumber = index + 1; // 1-7 for Mon-Sun
-
-        // Calculate the date for this day
-        final daysFromMonday = dayNumber - 1; // 0-6
-        final currentDaysFromMonday = widget.currentWeekday - 1; // 0-6
-        final daysDiff = daysFromMonday - currentDaysFromMonday;
-        final date = DateTime.now().add(Duration(days: daysDiff));
-
-        final isToday = dayNumber == widget.currentWeekday;
-
-        return Column(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Hijri Toggle
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Text(
-              _getLocalizedDay(index),
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                color: isToday ? widget.textColor : widget.subColor,
+            GestureDetector(
+              onTap: () {
+                setState(() {
+                  _showHijri = !_showHijri;
+                });
+              },
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: widget.isDark
+                      ? Colors.white.withValues(alpha: 0.05)
+                      : Colors.grey.shade200,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      _showHijri
+                          ? Icons.nightlight_round
+                          : Icons.calendar_month_rounded,
+                      size: 14,
+                      color: widget.textColor,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      _showHijri
+                          ? 'common_hijri'.tr()
+                          : 'common_gregorian'.tr(),
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: widget.textColor,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: 6),
-            Container(
-              width: 32,
-              height: 32,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: isToday
-                    ? const Color(0xFF10B981)
-                    : (widget.isDark
-                          ? Colors.white.withValues(alpha: 0.05)
-                          : Colors.grey.shade200),
-                shape: BoxShape.circle,
-                boxShadow: isToday
-                    ? [
-                        const BoxShadow(
-                          color: Color(0xFF10B981),
-                          blurRadius: 10,
-                          spreadRadius: 1,
-                        ),
-                      ]
-                    : [],
-              ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                localizeNumber(date.day, context),
+                _getMonthName(context),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: isToday
-                      ? Colors.white
-                      : (widget.isDark ? Colors.white70 : Colors.black87),
+                  fontFamily: context.locale.languageCode == 'ar'
+                      ? 'IBM Plex Sans Arabic'
+                      : null,
+                  color: widget.textColor,
                 ),
               ),
             ),
           ],
-        );
-      }).toList(),
+        ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: widget.days.asMap().entries.map((entry) {
+            final index = entry.key;
+            final dayNumber = index + 1; // 1-7 for Mon-Sun
+
+            // Calculate the date for this day
+            final daysFromMonday = dayNumber - 1; // 0-6
+            final currentDaysFromMonday = widget.currentWeekday - 1; // 0-6
+            final daysDiff = daysFromMonday - currentDaysFromMonday;
+            final date = DateTime.now().add(Duration(days: daysDiff));
+
+            final isToday = dayNumber == widget.currentWeekday;
+
+            return Column(
+              children: [
+                Text(
+                  _getLocalizedDay(index),
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: isToday ? widget.textColor : widget.subColor,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Container(
+                  width: 32,
+                  height: 32,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: isToday
+                        ? const Color(0xFF10B981)
+                        : (widget.isDark
+                              ? Colors.white.withValues(alpha: 0.05)
+                              : Colors.grey.shade200),
+                    shape: BoxShape.circle,
+                    boxShadow: isToday
+                        ? [
+                            const BoxShadow(
+                              color: Color(0xFF10B981),
+                              blurRadius: 10,
+                              spreadRadius: 1,
+                            ),
+                          ]
+                        : [],
+                  ),
+                  child: Text(
+                    _showHijri
+                        ? localizeNumber(
+                            UnifiedPrayerTimesRepository.gregorianToHijri(
+                                  date,
+                                )['day'] ??
+                                1,
+                            context,
+                          )
+                        : localizeNumber(date.day, context),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: isToday
+                          ? Colors.white
+                          : (widget.isDark ? Colors.white70 : Colors.black87),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          }).toList(),
+        ),
+      ],
     );
   }
 }

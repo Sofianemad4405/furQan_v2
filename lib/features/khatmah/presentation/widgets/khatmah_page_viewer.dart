@@ -42,12 +42,14 @@ class KhatmahPageViewer extends StatefulWidget {
   /// Called when the user confirms they completed the wird.
   /// The parent should call KhatmahCubit.completeToday() or completeCurrentJuz().
   final VoidCallback? onCompleted;
+  final bool showCompletionButton;
 
   const KhatmahPageViewer({
     super.key,
     required this.startPage,
     required this.endPage,
     this.onCompleted,
+    this.showCompletionButton = true,
   });
 
   @override
@@ -416,66 +418,70 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
                   color: bgColor,
                   child: Directionality(
                     textDirection: TextDirection.rtl,
-                    child: PageView.builder(
-                      // reverse: true,
+                    child: _OneHandedNavigationOverlay(
                       controller: _pageController,
-                      itemCount: _totalPages,
-                      onPageChanged: (index) {
-                        final pageNumber = widget.startPage + index;
-                        setState(() {
-                          _currentPage = pageNumber;
-                        });
-                        _trackPageProgress(pageNumber);
-                        // Persist so user resumes here if they leave mid-session
-                        sl<ResumeJourneyService>().saveKhatmahProgress(
-                          currentPage: pageNumber,
-                          startPage: widget.startPage,
-                          endPage: widget.endPage,
-                        );
-                      },
-                      itemBuilder: (context, index) {
-                        final pageNumber = widget.startPage + index;
-                        return LayoutBuilder(
-                          builder: (context, constraints) {
-                            return MediaQuery(
-                              data: MediaQuery.of(context).copyWith(
-                                size: Size(
-                                  constraints.maxWidth,
-                                  constraints.maxHeight,
-                                ),
-                              ),
-                              child: SizedBox.expand(
-                                child: QcfPage(
-                                  pageNumber: pageNumber,
-                                  fontSize: 18,
-                                  sp: 0.85,
-                                  h: 1.0,
-                                  onTap: (surah, ayah) =>
-                                      _onVerseTap(surah, ayah),
-                                  theme: QcfThemeData(
-                                    pageBackgroundColor: bgColor,
-                                    verseTextColor: textColor,
-                                    verseBackgroundColor:
-                                        (_highlightSurah != null &&
-                                            _highlightAyah != null)
-                                        ? (int surahNumber, int verseNumber) {
-                                            if (surahNumber ==
-                                                    _highlightSurah &&
-                                                verseNumber == _highlightAyah) {
-                                              return const Color(
-                                                0xFF10B981,
-                                              ).withValues(alpha: 0.35);
-                                            }
-                                            return null;
-                                          }
-                                        : null,
+                      child: PageView.builder(
+                        // reverse: true,
+                        controller: _pageController,
+                        itemCount: _totalPages,
+                        onPageChanged: (index) {
+                          final pageNumber = widget.startPage + index;
+                          setState(() {
+                            _currentPage = pageNumber;
+                          });
+                          _trackPageProgress(pageNumber);
+                          // Persist so user resumes here if they leave mid-session
+                          sl<ResumeJourneyService>().saveKhatmahProgress(
+                            currentPage: pageNumber,
+                            startPage: widget.startPage,
+                            endPage: widget.endPage,
+                          );
+                        },
+                        itemBuilder: (context, index) {
+                          final pageNumber = widget.startPage + index;
+                          return LayoutBuilder(
+                            builder: (context, constraints) {
+                              return MediaQuery(
+                                data: MediaQuery.of(context).copyWith(
+                                  size: Size(
+                                    constraints.maxWidth,
+                                    constraints.maxHeight,
                                   ),
                                 ),
-                              ),
-                            );
-                          },
-                        );
-                      },
+                                child: SizedBox.expand(
+                                  child: QcfPage(
+                                    pageNumber: pageNumber,
+                                    fontSize: 18,
+                                    sp: 0.85,
+                                    h: 1.0,
+                                    onTap: (surah, ayah) =>
+                                        _onVerseTap(surah, ayah),
+                                    theme: QcfThemeData(
+                                      pageBackgroundColor: bgColor,
+                                      verseTextColor: textColor,
+                                      verseBackgroundColor:
+                                          (_highlightSurah != null &&
+                                              _highlightAyah != null)
+                                          ? (int surahNumber, int verseNumber) {
+                                              if (surahNumber ==
+                                                      _highlightSurah &&
+                                                  verseNumber ==
+                                                      _highlightAyah) {
+                                                return const Color(
+                                                  0xFF10B981,
+                                                ).withValues(alpha: 0.35);
+                                              }
+                                              return null;
+                                            }
+                                          : null,
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
@@ -1423,5 +1429,181 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
         );
       }
     }
+  }
+}
+
+// ============ One-Handed UX Components ============
+
+class _OneHandedNavigationOverlay extends StatefulWidget {
+  final PageController controller;
+  final Widget child;
+
+  const _OneHandedNavigationOverlay({
+    required this.controller,
+    required this.child,
+  });
+
+  @override
+  State<_OneHandedNavigationOverlay> createState() =>
+      _OneHandedNavigationOverlayState();
+}
+
+class _OneHandedNavigationOverlayState
+    extends State<_OneHandedNavigationOverlay> {
+  bool _showButtons = true;
+  Timer? _hideTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _startHideTimer();
+  }
+
+  @override
+  void dispose() {
+    _hideTimer?.cancel();
+    super.dispose();
+  }
+
+  void _startHideTimer() {
+    _hideTimer?.cancel();
+    if (!_showButtons && mounted) {
+      setState(() => _showButtons = true);
+    }
+    _hideTimer = Timer(const Duration(seconds: 4), () {
+      if (mounted && _showButtons) {
+        setState(() => _showButtons = false);
+      }
+    });
+  }
+
+  void _handleTap(TapUpDetails details, BuildContext context) {
+    _startHideTimer();
+    final width = MediaQuery.of(context).size.width;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final isLeftTap = details.localPosition.dx < width / 2;
+
+    if (isRtl) {
+      if (isLeftTap) {
+        _prevPage();
+      } else {
+        _nextPage();
+      }
+    } else {
+      if (isLeftTap) {
+        _prevPage();
+      } else {
+        _nextPage();
+      }
+    }
+  }
+
+  void _nextPage() {
+    widget.controller.nextPage(
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  void _prevPage() {
+    widget.controller.previousPage(
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+
+    return Stack(
+      children: [
+        // Transparent tap zones over the PageView
+        GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTapUp: (details) => _handleTap(details, context),
+          onPanDown: (_) => _startHideTimer(),
+          child: widget.child,
+        ),
+
+        // Bottom floating buttons for thumb-friendly navigation
+        Positioned(
+          bottom: 32,
+          left: 0,
+          right: 0,
+          child: IgnorePointer(
+            ignoring: !_showButtons,
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 300),
+              opacity: _showButtons ? 1.0 : 0.0,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _FloatingNavBtn(
+                      icon: Icons.arrow_back_ios_new_rounded,
+                      onTap: () {
+                        _startHideTimer();
+                        if (isRtl)
+                          _prevPage();
+                        else
+                          _prevPage();
+                      },
+                    ),
+                    _FloatingNavBtn(
+                      icon: Icons.arrow_forward_ios_rounded,
+                      onTap: () {
+                        _startHideTimer();
+                        if (isRtl)
+                          _nextPage();
+                        else
+                          _nextPage();
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _FloatingNavBtn extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _FloatingNavBtn({required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(30),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: isDark
+                ? Colors.black.withValues(alpha: 0.3)
+                : Colors.white.withValues(alpha: 0.4),
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: 8,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Icon(icon, color: const Color(0xFF059669), size: 24),
+        ),
+      ),
+    );
   }
 }

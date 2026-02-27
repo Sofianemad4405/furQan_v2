@@ -1,9 +1,31 @@
 import 'dart:developer';
 import 'dart:io';
-import 'package:http/http.dart' as http;
+import 'package:dio/dio.dart' as dio_pkg;
 import 'package:path_provider/path_provider.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as path;
 import 'package:shared_preferences/shared_preferences.dart';
+
+class BulkDownloadState {
+  final bool isDownloading;
+  final int current;
+  final int total;
+  final double progress;
+
+  const BulkDownloadState({
+    this.isDownloading = false,
+    this.current = 0,
+    this.total = 0,
+    this.progress = 0.0,
+  });
+}
+
+class SingleDownloadState {
+  final bool isDownloading;
+  final double progress;
+
+  const SingleDownloadState({this.isDownloading = false, this.progress = 0.0});
+}
 
 /// Service for downloading and managing offline surah audio files
 class SurahDownloadService {
@@ -14,7 +36,32 @@ class SurahDownloadService {
   SurahDownloadService._();
 
   // Track active downloads to allow cancellation
-  final Map<String, http.Client> _activeDownloads = {};
+  final Map<String, dio_pkg.CancelToken> _activeDownloads = {};
+
+  // Global state for UI to listen to
+  final ValueNotifier<BulkDownloadState> bulkState = ValueNotifier(
+    const BulkDownloadState(),
+  );
+
+  final ValueNotifier<SingleDownloadState> singleState = ValueNotifier(
+    const SingleDownloadState(),
+  );
+
+  bool _bulkDownloadCancelled = false;
+
+  /// Cancel a bulk download
+  void cancelBulkDownload() {
+    _bulkDownloadCancelled = true;
+    for (final cancelToken in _activeDownloads.values) {
+      try {
+        if (!cancelToken.isCancelled) {
+          cancelToken.cancel();
+        }
+      } catch (_) {}
+    }
+    _activeDownloads.clear();
+    bulkState.value = const BulkDownloadState();
+  }
 
   /// Cancel a download
   void cancelDownload({
@@ -25,13 +72,16 @@ class SurahDownloadService {
     final key = '${surahNumber}_${reciterId}_$moshafId';
     if (_activeDownloads.containsKey(key)) {
       try {
-        _activeDownloads[key]?.close();
+        if (!_activeDownloads[key]!.isCancelled) {
+          _activeDownloads[key]!.cancel();
+        }
         _activeDownloads.remove(key);
         log('🛑 Download cancelled: $key');
       } catch (e) {
         log('Error cancelling download: $e');
       }
     }
+    singleState.value = const SingleDownloadState();
   }
 
   /// Key prefix for storing downloaded surah info in SharedPreferences
@@ -98,7 +148,6 @@ class SurahDownloadService {
       final downloadDir = await _getDownloadDirectory();
       final fileName = _getFileName(surahNumber, reciterId, moshafId);
       final filePath = path.join(downloadDir.path, fileName);
-      final file = File(filePath);
 
       final downloadKey = '${surahNumber}_${reciterId}_$moshafId';
 
@@ -108,34 +157,118 @@ class SurahDownloadService {
         return null;
       }
 
-      final client = http.Client();
-      _activeDownloads[downloadKey] = client;
+      final cancelToken = dio_pkg.CancelToken();
+      _activeDownloads[downloadKey] = cancelToken;
 
-      final request = http.Request('GET', Uri.parse(audioUrl));
-      final response = await client.send(request);
+      final dio = dio_pkg.Dio();
 
-      if (response.statusCode != 200) {
-        log('❌ Download failed: HTTP ${response.statusCode}');
-        return null;
+      final secureAudioUrl = audioUrl.replaceFirst('http://', 'https://');
+
+      final file = File(filePath);
+      if (await file.exists()) {
+        await file.delete();
       }
 
-      final totalBytes = response.contentLength ?? 0;
-      int receivedBytes = 0;
+      int downloaded = 0;
+      int? totalBytes;
+      int retries = 0;
+      const maxRetries = 5;
 
-      // Open file for writing
-      final sink = file.openWrite();
+      // Try fetching headers first to get file length if possible
+      try {
+        final headResponse = await dio.head(
+          secureAudioUrl,
+          cancelToken: cancelToken,
+        );
+        final lengthStr = headResponse.headers.value(
+          HttpHeaders.contentLengthHeader,
+        );
+        if (lengthStr != null) {
+          totalBytes = int.tryParse(lengthStr);
+        }
+      } catch (_) {}
 
-      await for (final chunk in response.stream) {
-        sink.add(chunk);
-        receivedBytes += chunk.length;
+      while (retries < maxRetries && !cancelToken.isCancelled) {
+        RandomAccessFile? raf;
+        try {
+          final options = dio_pkg.Options(
+            responseType: dio_pkg.ResponseType.stream,
+            receiveTimeout: const Duration(minutes: 10),
+            headers: downloaded > 0 ? {'Range': 'bytes=$downloaded-'} : null,
+          );
 
-        if (totalBytes > 0 && onProgress != null) {
-          final progress = receivedBytes / totalBytes;
-          onProgress(progress);
+          final response = await dio.get(
+            secureAudioUrl,
+            options: options,
+            cancelToken: cancelToken,
+          );
+
+          raf = await file.open(mode: FileMode.append);
+
+          await for (final chunk in response.data.stream) {
+            if (cancelToken.isCancelled) {
+              await raf.close();
+              throw dio_pkg.DioException.requestCancelled(
+                requestOptions: response.requestOptions,
+                reason: "Cancelled by user",
+              );
+            }
+
+            await raf.writeFrom(chunk);
+            downloaded += (chunk as List<int>).length;
+
+            // Report progress
+            if (totalBytes != null && totalBytes > 0) {
+              final progress = downloaded / totalBytes;
+              if (onProgress != null) onProgress(progress);
+              singleState.value = SingleDownloadState(
+                isDownloading: true,
+                progress: progress,
+              );
+            } else {
+              // Unbounded stream
+              if (onProgress != null) onProgress(0.0);
+              singleState.value = const SingleDownloadState(
+                isDownloading: true,
+                progress: 0.0,
+              );
+            }
+          }
+
+          await raf.close();
+          // If we finish the stream normally, break the retry loop
+          break;
+        } on dio_pkg.DioException catch (e) {
+          if (raf != null) {
+            try {
+              await raf.close();
+            } catch (_) {}
+          }
+          if (e.type == dio_pkg.DioExceptionType.cancel ||
+              cancelToken.isCancelled) {
+            rethrow;
+          }
+          // Connection closed or timed out
+          retries++;
+          if (retries >= maxRetries) rethrow; // Give up
+          log(
+            '⚠️ Interrupted at $downloaded bytes. Retrying ($retries/$maxRetries)...',
+          );
+          await Future.delayed(const Duration(seconds: 1));
+        } catch (e) {
+          if (raf != null) {
+            try {
+              await raf.close();
+            } catch (_) {}
+          }
+          retries++;
+          if (retries >= maxRetries) rethrow;
+          log(
+            '⚠️ Interrupted at $downloaded bytes. Retrying ($retries/$maxRetries). Error: $e',
+          );
+          await Future.delayed(const Duration(seconds: 1));
         }
       }
-
-      await sink.close();
 
       // Save download metadata
       await _saveDownloadMetadata(
@@ -148,6 +281,7 @@ class SurahDownloadService {
       );
 
       log('✅ Download complete: $filePath');
+      singleState.value = const SingleDownloadState();
       return filePath;
     } catch (e) {
       log('❌ Download error (likely cancelled): $e');
@@ -160,15 +294,76 @@ class SurahDownloadService {
           await file.delete();
         }
       } catch (_) {}
+      singleState.value = const SingleDownloadState();
       return null;
     } finally {
       // Clean up from active downloads map
       final downloadKey = '${surahNumber}_${reciterId}_$moshafId';
       if (_activeDownloads.containsKey(downloadKey)) {
-        _activeDownloads[downloadKey]?.close();
         _activeDownloads.remove(downloadKey);
       }
     }
+  }
+
+  /// Download multiple surahs in sequence (background safe)
+  Future<void> downloadAllSurahs({
+    required List<int> surahsToDownload,
+    required int reciterId,
+    required int moshafId,
+    required String reciterName,
+    required Map<int, String> surahNames,
+    required String? Function(int) getAudioUrl,
+    Function(int successCount)? onComplete,
+  }) async {
+    if (bulkState.value.isDownloading) return;
+
+    _bulkDownloadCancelled = false;
+    bulkState.value = BulkDownloadState(
+      isDownloading: true,
+      current: 0,
+      total: surahsToDownload.length,
+      progress: 0.0,
+    );
+
+    int successCount = 0;
+
+    for (final surahNum in surahsToDownload) {
+      if (_bulkDownloadCancelled) break;
+
+      final url = getAudioUrl(surahNum);
+      if (url == null) continue;
+
+      bulkState.value = BulkDownloadState(
+        isDownloading: true,
+        current: successCount + 1,
+        total: surahsToDownload.length,
+        progress: 0.0,
+      );
+
+      final result = await downloadSurah(
+        audioUrl: url,
+        surahNumber: surahNum,
+        reciterId: reciterId,
+        moshafId: moshafId,
+        reciterName: reciterName,
+        surahName: surahNames[surahNum] ?? 'Surah $surahNum',
+        onProgress: (p) {
+          if (!_bulkDownloadCancelled) {
+            bulkState.value = BulkDownloadState(
+              isDownloading: true,
+              current: bulkState.value.current,
+              total: surahsToDownload.length,
+              progress: p,
+            );
+          }
+        },
+      );
+
+      if (result != null) successCount++;
+    }
+
+    bulkState.value = const BulkDownloadState();
+    onComplete?.call(successCount);
   }
 
   /// Save download metadata to SharedPreferences

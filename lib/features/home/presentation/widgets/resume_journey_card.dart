@@ -10,6 +10,8 @@ import 'package:furqan/features/khatmah/presentation/widgets/khatmah_page_viewer
 import 'package:furqan/features/reading/domain/entities/surah_meta.dart';
 import 'package:furqan/features/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
 import 'package:furqan/features/resume_journey/presentation/screens/resume_journey_screen.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/features/khatmah/presentation/cubit/khatmah_cubit.dart';
 
 class ResumeJourneyCard extends StatefulWidget {
   final bool isDark;
@@ -118,7 +120,7 @@ class _ResumeJourneyCardState extends State<ResumeJourneyCard> {
         }
         return isAr ? 'آخر ما استمعت كان سورة $name' : 'Last listened: $name';
       case ActiveMode.khatmah:
-        final count = sl<KhatmahLocalStorage>().getCompletedKhatmahCount();
+        final count = sl<KhatmahLocalStorage>().getCompletedKhatmahCount() + 1;
         final countStr = isAr ? _toArabicNumerals('$count') : '$count';
         final page = _resumeService.khatmahCurrentPage;
         final start = _resumeService.khatmahStartPage;
@@ -167,7 +169,22 @@ class _ResumeJourneyCardState extends State<ResumeJourneyCard> {
       if (page != null && start != null && end != null) {
         Navigator.of(context, rootNavigator: true).push(
           MaterialPageRoute(
-            builder: (_) => KhatmahPageViewer(startPage: start, endPage: end),
+            builder: (_) => KhatmahPageViewer(
+              startPage: start,
+              endPage: end,
+              showCompletionButton: false,
+              onCompleted: () {
+                final cubit = context.read<KhatmahCubit>();
+                if (cubit.state is KhatmahActive) {
+                  final plan = (cubit.state as KhatmahActive).plan;
+                  if (plan.isJuzBased) {
+                    cubit.completeCurrentJuzs();
+                  } else {
+                    cubit.completeToday();
+                  }
+                }
+              },
+            ),
           ),
         );
         return;

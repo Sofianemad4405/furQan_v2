@@ -12,6 +12,7 @@ import 'package:furqan/features/islamic_content/data/datasources/islamic_content
 import 'package:furqan/features/islamic_content/presentation/cubit/islamic_content_cubit.dart';
 import 'package:furqan/features/islamic_content/presentation/screens/islamic_content_page.dart';
 import 'package:furqan/features/prayer_times/presentation/screens/prayer_times_screen.dart';
+import 'package:furqan/features/tafsir_books/presentation/screens/tafsir_books_screen.dart';
 import 'package:furqan/features/tafsir/presentation/cubit/tafsir_cubit.dart';
 import 'package:furqan/features/tafsir/presentation/screens/tafsir_main_page.dart';
 
@@ -47,6 +48,28 @@ class QuickAccessGrid extends StatelessWidget {
                       TafsirMainPage(),
                     ],
                   ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+      _GridItem(
+        label: 'tafsir_lib_title'.tr(),
+        subtitle: 'tafsir_lib_subtitle'.tr(),
+        icon: FlutterIslamicIcons.quran2,
+        color: Colors.brown,
+        onTap: () {
+          Navigator.of(context, rootNavigator: true).push(
+            MaterialPageRoute(
+              builder: (context) => const Scaffold(
+                backgroundColor: Colors.transparent,
+                extendBody: true,
+                body: Stack(
+                  children: [
+                    Positioned.fill(child: AnimatedBackground()),
+                    TafsirBooksScreen(),
+                  ],
                 ),
               ),
             ),

@@ -87,6 +87,7 @@ class _FurqanState extends State<Furqan> {
               duration: const Duration(milliseconds: 400),
               curve: Curves.easeInOut,
               child: GetMaterialApp(
+                // showPerformanceOverlay: true,
                 localizationsDelegates: context.localizationDelegates,
                 supportedLocales: context.supportedLocales,
                 locale: localeState,

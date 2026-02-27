@@ -29,6 +29,7 @@ class ZikrCard extends StatefulWidget {
   final Responsive responsive;
   final bool isBookmarked;
   final ValueChanged<bool>? onBookmarkToggle;
+  final VoidCallback? onDelete;
 
   const ZikrCard({
     super.key,
@@ -40,6 +41,7 @@ class ZikrCard extends StatefulWidget {
     required this.responsive,
     this.isBookmarked = false,
     this.onBookmarkToggle,
+    this.onDelete,
   });
 
   @override
@@ -327,7 +329,8 @@ class _ZikrCardState extends State<ZikrCard>
                 SizedBox(height: responsive.sp(32)),
                 _buildCleanCounter(isDark, responsive),
                 SizedBox(height: responsive.sp(24)),
-                _buildAudioControls(isDark, responsive),
+                if (widget.audioUrl.isNotEmpty)
+                  _buildAudioControls(isDark, responsive),
                 if (_showTranslation && widget.zikr.translatedText.isNotEmpty)
                   _buildTranslation(isDark, responsive),
                 SizedBox(height: responsive.sp(32)),
@@ -394,6 +397,24 @@ class _ZikrCardState extends State<ZikrCard>
               //     ),
               //   ),
               // ),
+              if (widget.onDelete != null) ...[
+                GestureDetector(
+                  onTap: widget.onDelete,
+                  child: Container(
+                    padding: EdgeInsets.all(responsive.sp(10)),
+                    decoration: BoxDecoration(
+                      color: Colors.red.withValues(alpha: 0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.delete_outline_rounded,
+                      color: Colors.red,
+                      size: responsive.iconSize(22),
+                    ),
+                  ),
+                ),
+                SizedBox(width: responsive.sp(8)),
+              ],
             ],
           ),
           // Top Right: Target Indicator

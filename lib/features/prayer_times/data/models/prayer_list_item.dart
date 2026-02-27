@@ -6,6 +6,14 @@ class PrayerListItem {
   final String time;
   final String description;
   final IconData icon;
+  final bool isCustomized;
 
-  PrayerListItem(this.key, this.name, this.time, this.description, this.icon);
+  PrayerListItem(
+    this.key,
+    this.name,
+    this.time,
+    this.description,
+    this.icon, {
+    this.isCustomized = false,
+  });
 }

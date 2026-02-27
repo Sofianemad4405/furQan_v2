@@ -1,11 +1,14 @@
+import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:furqan/core/ui/snackbar_helper.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
+import 'package:furqan/core/services/surah_download_service.dart';
 import 'package:furqan/features/listening/domain/entities/reciter.dart';
 import 'package:furqan/features/listening/presentation/screens/listening_session.dart';
 import 'package:furqan/features/listening/presentation/screens/reciter_selection.dart';
 
-class RecitationSelectionPage extends StatelessWidget {
+class RecitationSelectionPage extends StatefulWidget {
   final Reciter reciter;
   final int currentSurahNumber;
   final String surahName;
@@ -26,18 +29,144 @@ class RecitationSelectionPage extends StatelessWidget {
   });
 
   @override
+  State<RecitationSelectionPage> createState() =>
+      _RecitationSelectionPageState();
+}
+
+class _RecitationSelectionPageState extends State<RecitationSelectionPage> {
+  final _downloadService = SurahDownloadService.instance;
+  bool _isBulkDownloading = false;
+  int _bulkDownloadCurrent = 0;
+  int _bulkDownloadTotal = 0;
+  int? _downloadingMoshafId;
+
+  @override
+  void initState() {
+    super.initState();
+    _downloadService.bulkState.addListener(_onBulkStateChanged);
+    _onBulkStateChanged();
+  }
+
+  @override
+  void dispose() {
+    _downloadService.bulkState.removeListener(_onBulkStateChanged);
+    super.dispose();
+  }
+
+  void _onBulkStateChanged() {
+    if (!mounted) return;
+    final state = _downloadService.bulkState.value;
+    setState(() {
+      _isBulkDownloading = state.isDownloading;
+      _bulkDownloadCurrent = state.current;
+      _bulkDownloadTotal = state.total;
+      if (!state.isDownloading) {
+        _downloadingMoshafId = null;
+      }
+    });
+  }
+
+  Future<void> _downloadAllSurahs(int moshafId) async {
+    if (_isBulkDownloading) return;
+
+    final isArabic = context.locale.languageCode == 'ar';
+    final moshaf = widget.reciter.moshafList.firstWhere(
+      (m) => m.id == moshafId,
+    );
+
+    setState(() {
+      _downloadingMoshafId = moshafId;
+    });
+
+    // Build list of surahs that are available but not yet downloaded.
+    final List<int> toDownload = [];
+    for (final s in moshaf.availableSurahs) {
+      final num = int.tryParse(s);
+      if (num == null) continue;
+      final already = await _downloadService.isSurahDownloaded(
+        surahNumber: num,
+        reciterId: widget.reciter.id,
+        moshafId: moshaf.id,
+      );
+      if (!already) toDownload.add(num);
+    }
+
+    if (toDownload.isEmpty) {
+      if (mounted) {
+        SnackBarHelper.showSnackBarOnce(
+          context,
+          isArabic
+              ? 'جميع السور محملة بالفعل'
+              : 'All surahs are already downloaded',
+          backgroundColor: Colors.green,
+          behavior: SnackBarBehavior.floating,
+        );
+      }
+      setState(() {
+        _downloadingMoshafId = null;
+      });
+      return;
+    }
+
+    // load all surah meta dynamically or static map
+    final surahNamesMap = <int, String>{};
+    for (int i = 1; i <= 114; i++) {
+      surahNamesMap[i] = "Surah $i"; // Default fallback
+    }
+
+    _downloadService.downloadAllSurahs(
+      surahsToDownload: toDownload,
+      reciterId: widget.reciter.id,
+      moshafId: moshaf.id,
+      reciterName: widget.reciter.name,
+      surahNames: surahNamesMap,
+      getAudioUrl: moshaf.getSurahAudioUrl,
+      onComplete: (successCount) {
+        if (mounted) {
+          final cancelled =
+              _downloadService.bulkState.value.isDownloading == false &&
+              successCount < toDownload.length;
+          if (cancelled) {
+            SnackBarHelper.showSnackBarOnce(
+              context,
+              isArabic
+                  ? 'تم إلغاء التحميل ($successCount محملة)'
+                  : 'Download cancelled ($successCount downloaded)',
+              backgroundColor: Colors.red,
+              behavior: SnackBarBehavior.floating,
+            );
+          } else {
+            SnackBarHelper.showSnackBarOnce(
+              context,
+              isArabic
+                  ? 'تم تحميل $successCount سورة بنجاح'
+                  : '$successCount surahs downloaded successfully',
+              backgroundColor: Colors.green,
+              behavior: SnackBarBehavior.floating,
+            );
+          }
+        }
+      },
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final bgColor = isDark ? const Color(0xFF020617) : const Color(0xFFF8FAFC);
-    final cardColor = isDark
+    final bgColor = widget.isDark
+        ? const Color(0xFF020617)
+        : const Color(0xFFF8FAFC);
+    final cardColor = widget.isDark
         ? Colors.white.withValues(alpha: 0.05)
         : Colors.white;
-    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
-    final subTextColor = isDark
+    final textColor = widget.isDark ? Colors.white : const Color(0xFF0F172A);
+    final subTextColor = widget.isDark
         ? const Color(0xFF94A3B8)
         : const Color(0xFF64748B);
-    final borderColor = isDark ? Colors.white10 : Colors.grey.shade200;
+    final borderColor = widget.isDark ? Colors.white10 : Colors.grey.shade200;
 
-    final displayName = reciter.getLocalizedName(context.locale.languageCode);
+    final displayName = widget.reciter.getLocalizedName(
+      context.locale.languageCode,
+    );
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -81,7 +210,7 @@ class RecitationSelectionPage extends StatelessWidget {
                       shape: BoxShape.circle,
                     ),
                     child: Text(
-                      reciter.letter,
+                      widget.reciter.letter,
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -108,12 +237,12 @@ class RecitationSelectionPage extends StatelessWidget {
                               context,
                               MaterialPageRoute(
                                 builder: (context) => ReciterSelectionPage(
-                                  currentSurahNumber: currentSurahNumber,
-                                  surahName: surahName,
-                                  surahNameArabic: surahNameArabic,
-                                  revelationPlace: revelationPlace,
-                                  totalAyahs: totalAyahs,
-                                  isDark: isDark,
+                                  currentSurahNumber: widget.currentSurahNumber,
+                                  surahName: widget.surahName,
+                                  surahNameArabic: widget.surahNameArabic,
+                                  revelationPlace: widget.revelationPlace,
+                                  totalAyahs: widget.totalAyahs,
+                                  isDark: widget.isDark,
                                 ),
                               ),
                             );
@@ -135,27 +264,42 @@ class RecitationSelectionPage extends StatelessWidget {
             ),
 
             const SizedBox(height: 32),
-            Text(
-              "listening_available_recitations".tr().toUpperCase(),
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 1.5,
-                color: subTextColor,
+            if (_isBulkDownloading) ...[
+              Text(
+                context.locale.languageCode == 'ar'
+                    ? "جاري التحميل... ($_bulkDownloadCurrent/$_bulkDownloadTotal)"
+                    : "Downloading... ($_bulkDownloadCurrent/$_bulkDownloadTotal)",
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: const Color(0xFF059669),
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
+              const SizedBox(height: 12),
+            ] else ...[
+              Text(
+                "listening_available_recitations".tr().toUpperCase(),
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.5,
+                  color: subTextColor,
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
 
             // Recitations List
             Expanded(
               child: ListView.separated(
-                itemCount: reciter.moshafList.length,
+                itemCount: widget.reciter.moshafList.length,
                 separatorBuilder: (ctx, i) => const SizedBox(height: 12),
                 itemBuilder: (context, index) {
-                  final moshaf = reciter.moshafList[index];
+                  final moshaf = widget.reciter.moshafList[index];
                   final isAvailable = moshaf.isSurahAvailable(
-                    currentSurahNumber,
+                    widget.currentSurahNumber,
                   );
+                  final isThisDownloading = _downloadingMoshafId == moshaf.id;
 
                   return Material(
                     color: Colors.transparent,
@@ -167,12 +311,12 @@ class RecitationSelectionPage extends StatelessWidget {
                                 context,
                                 MaterialPageRoute(
                                   builder: (_) => ListeningSessionScreen(
-                                    surahNumber: currentSurahNumber,
-                                    surahName: surahName,
-                                    surahNameArabic: surahNameArabic,
-                                    revelationPlace: revelationPlace,
-                                    totalAyahs: totalAyahs,
-                                    initialReciter: reciter,
+                                    surahNumber: widget.currentSurahNumber,
+                                    surahName: widget.surahName,
+                                    surahNameArabic: widget.surahNameArabic,
+                                    revelationPlace: widget.revelationPlace,
+                                    totalAyahs: widget.totalAyahs,
+                                    initialReciter: widget.reciter,
                                     initialMoshaf: moshaf,
                                   ),
                                 ),
@@ -187,14 +331,14 @@ class RecitationSelectionPage extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: isAvailable
                               ? cardColor
-                              : (isDark
+                              : (widget.isDark
                                     ? Colors.white.withValues(alpha: 0.02)
                                     : Colors.grey.shade100),
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
                             color: isAvailable
                                 ? borderColor
-                                : (isDark
+                                : (widget.isDark
                                       ? Colors.white10
                                       : Colors.grey.shade200),
                           ),
@@ -239,6 +383,29 @@ class RecitationSelectionPage extends StatelessWidget {
                                 ],
                               ),
                             ),
+                            if (isAvailable && !_isBulkDownloading)
+                              IconButton(
+                                icon: const Icon(Icons.cloud_download_rounded),
+                                onPressed: () => _downloadAllSurahs(moshaf.id),
+                                color: const Color(0xFF059669),
+                              ),
+                            if (isThisDownloading && _isBulkDownloading)
+                              Padding(
+                                padding: const EdgeInsets.only(right: 12.0),
+                                child: GestureDetector(
+                                  onTap: () {
+                                    _downloadService.cancelBulkDownload();
+                                  },
+                                  child: const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Color(0xFF059669),
+                                    ),
+                                  ),
+                                ),
+                              ),
                             Icon(
                               isAvailable
                                   ? Icons.arrow_forward_ios_rounded
