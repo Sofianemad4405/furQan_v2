@@ -380,73 +380,92 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
 
       _prayerTimes = response;
 
+      final prefs = await SharedPreferences.getInstance();
+      String getCustom(String key, String def) =>
+          prefs.getString('custom_time_$key') ?? def;
+      bool isCust(String key) => prefs.containsKey('custom_time_$key');
+
+      final fajrTime = getCustom('prayer_fajr', response.timings.fajr);
+      final sunriseTime = getCustom('prayer_sunrise', response.timings.sunrise);
+      final dhuhrKey = DateTime.now().weekday == DateTime.friday
+          ? 'prayer_jumuah'
+          : 'prayer_dhuhr';
+      final dhuhrTime = getCustom(dhuhrKey, response.timings.dhuhr);
+      final asrTime = getCustom('prayer_asr', response.timings.asr);
+      final maghribTime = getCustom('prayer_maghrib', response.timings.maghrib);
+      final ishaTime = getCustom('prayer_isha', response.timings.isha);
+      final lastThirdTime = _calculateLastThird(maghribTime, fajrTime);
+
       prayers = [
         PrayerListItem(
           'prayer_fajr',
           'prayer_fajr'.tr(),
-          response.timings.fajr,
+          fajrTime,
           'prayer_dawn_prayer'.tr(),
           FlutterIslamicIcons.crescentMoon,
+          isCustomized: isCust('prayer_fajr'),
         ),
         PrayerListItem(
           'prayer_sunrise',
           'prayer_sunrise'.tr(),
-          response.timings.sunrise,
+          sunriseTime,
           'prayer_sunrise_no_prayer'.tr(),
           FlutterIslamicIcons.ramadan,
+          isCustomized: isCust('prayer_sunrise'),
         ),
         // Show Jumu'ah on Fridays, Dhuhr on other days
         PrayerListItem(
-          DateTime.now().weekday == DateTime.friday
-              ? 'prayer_jumuah'
-              : 'prayer_dhuhr',
-          DateTime.now().weekday == DateTime.friday
-              ? 'prayer_jumuah'.tr()
-              : 'prayer_dhuhr'.tr(),
-          response.timings.dhuhr,
+          dhuhrKey,
+          dhuhrKey.tr(),
+          dhuhrTime,
           DateTime.now().weekday == DateTime.friday
               ? 'prayer_friday_prayer'.tr()
               : 'prayer_midday_prayer'.tr(),
           FlutterIslamicIcons.mosque,
+          isCustomized: isCust(dhuhrKey),
         ),
         PrayerListItem(
           'prayer_asr',
           'prayer_asr'.tr(),
-          response.timings.asr,
+          asrTime,
           'prayer_afternoon_prayer'.tr(),
           FlutterIslamicIcons.prayer,
+          isCustomized: isCust('prayer_asr'),
         ),
         PrayerListItem(
           'prayer_maghrib',
           'prayer_maghrib'.tr(),
-          response.timings.maghrib,
+          maghribTime,
           'prayer_sunset_prayer'.tr(),
           FlutterIslamicIcons.crescentMoon,
+          isCustomized: isCust('prayer_maghrib'),
         ),
         PrayerListItem(
           'prayer_isha',
           'prayer_isha'.tr(),
-          response.timings.isha,
+          ishaTime,
           'prayer_night_prayer'.tr(),
           FlutterIslamicIcons.crescentMoon,
+          isCustomized: isCust('prayer_isha'),
         ),
         PrayerListItem(
           'prayer_last_third',
           'prayer_last_third'.tr(),
-          _calculateLastThird(response.timings.maghrib, response.timings.fajr),
+          lastThirdTime,
           'prayer_last_third_benefit'.tr(),
           FlutterIslamicIcons.lantern,
+          isCustomized: false, // last third is calculated
         ),
       ];
 
       final isArabic = context.locale.languageCode == 'ar';
 
       await NotificationService().schedulePrayerNotifications(
-        fajr: response.timings.fajr,
-        dhuhr: response.timings.dhuhr,
-        asr: response.timings.asr,
-        maghrib: response.timings.maghrib,
-        isha: response.timings.isha,
+        fajr: fajrTime,
+        dhuhr: dhuhrTime,
+        asr: asrTime,
+        maghrib: maghribTime,
+        isha: ishaTime,
         isArabic: isArabic,
       );
 
@@ -476,6 +495,45 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         // _error = e.toString(); // Commented out
       });
     }
+  }
+
+  Future<void> _editPrayerTime(PrayerListItem prayer) async {
+    if (prayer.key == 'prayer_last_third') return;
+
+    final timeParts = prayer.time.split(':');
+    final initialTime = TimeOfDay(
+      hour: int.tryParse(timeParts[0]) ?? 12,
+      minute: int.tryParse(timeParts[1]) ?? 0,
+    );
+
+    final TimeOfDay? pickedTime = await showTimePicker(
+      context: context,
+      initialTime: initialTime,
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: Theme.of(context).brightness == Brightness.dark
+                ? const ColorScheme.dark(primary: Color(0xFF10B981))
+                : const ColorScheme.light(primary: Color(0xFF059669)),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (pickedTime != null) {
+      final prefs = await SharedPreferences.getInstance();
+      final formattedTime =
+          '${pickedTime.hour.toString().padLeft(2, '0')}:${pickedTime.minute.toString().padLeft(2, '0')}';
+      await prefs.setString('custom_time_${prayer.key}', formattedTime);
+      await _loadPrayerTimes(); // Re-trigger load to refresh schedule and UI
+    }
+  }
+
+  Future<void> _resetPrayerTime(String key) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('custom_time_$key');
+    await _loadPrayerTimes();
   }
 
   void _startNextPrayerTimer() {
@@ -549,7 +607,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
 
     // If no prayer left today, show tomorrow's Fajr
     if (nextPrayerInfo == null) {
-      final fajrParts = _prayerTimes!.timings.fajr.split(':');
+      final String fajrTime = prayers
+          .firstWhere(
+            (p) => p.key == 'prayer_fajr',
+            orElse: () => prayers.first,
+          )
+          .time;
+      final fajrParts = fajrTime.split(':');
       final tomorrowFajr = DateTime(
         now.year,
         now.month,
@@ -582,7 +646,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
 
       nextPrayerInfo = NextPrayerInfo(
         name: 'prayer_fajr'.tr(),
-        time: _prayerTimes!.timings.fajr,
+        time: fajrTime,
         remaining: remaining,
         key: 'prayer_fajr',
       );
@@ -2497,6 +2561,41 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               ),
             ],
           ),
+          if (prayer.key != 'prayer_last_third') ...[
+            SizedBox(width: isLandscape ? 8 : responsive.sp(12)),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _editPrayerTime(prayer),
+                  child: Padding(
+                    padding: const EdgeInsets.all(4.0),
+                    child: Icon(
+                      Icons.edit_rounded,
+                      size: isLandscape ? 16 : responsive.iconSize(18),
+                      color: isDark ? Colors.white54 : Colors.black54,
+                    ),
+                  ),
+                ),
+                if (prayer.isCustomized) ...[
+                  SizedBox(height: responsive.sp(4)),
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => _resetPrayerTime(prayer.key),
+                    child: Padding(
+                      padding: const EdgeInsets.all(4.0),
+                      child: Icon(
+                        Icons.restore_rounded,
+                        size: isLandscape ? 16 : responsive.iconSize(18),
+                        color: Colors.redAccent.withValues(alpha: 0.8),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ],
         ],
       ),
     );

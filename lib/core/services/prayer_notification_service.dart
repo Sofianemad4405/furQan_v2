@@ -237,15 +237,22 @@ class PrayerNotificationService {
     final isArabic = prefs.locale == 'ar';
 
     // Resolve prayer name using hardcoded map (safe for service context)
-    final prayerName = _getLocalizedPrayerName(status.nextPrayerNameKey, isArabic);
+    final prayerName = _getLocalizedPrayerName(
+      status.nextPrayerNameKey,
+      isArabic,
+    );
     // Title: "Next: Fajr" or "Iqama: Fajr"
     final prefix = isIqama
-        ? (isArabic ? '\u0625\u0642\u0627\u0645\u0629 \u0627\u0644\u0635\u0644\u0627\u0629' : 'Iqama')
-        : (isArabic ? '\u0627\u0644\u0635\u0644\u0627\u0629 \u0627\u0644\u0642\u0627\u062f\u0645\u0629' : 'Next Prayer');
+        ? (isArabic
+              ? '\u0625\u0642\u0627\u0645\u0629 \u0627\u0644\u0635\u0644\u0627\u0629'
+              : 'Iqama')
+        : (isArabic
+              ? '\u0627\u0644\u0635\u0644\u0627\u0629 \u0627\u0644\u0642\u0627\u062f\u0645\u0629'
+              : 'Next Prayer');
     final title = '$prefix: $prayerName';
 
     final body = '''📍 ${_cachedCity ?? 'Unknown'}
-📅 ${_cachedGregorianDate ?? ''} | ${_cachedHijriDate ?? ''}''';
+${_cachedGregorianDate ?? ''} | ${_cachedHijriDate ?? ''}''';
 
     final androidDetails = AndroidNotificationDetails(
       _persistentChannelId,

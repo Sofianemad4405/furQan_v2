@@ -98,7 +98,7 @@ class UnifiedPrayerTimesRepository {
 
   /// Convert OfflinePrayerTimes to PrayerResponseEntity
   PrayerResponseEntity _convertToEntity(OfflinePrayerTimes times) {
-    final hijri = _gregorianToHijri(times.date);
+    final hijri = gregorianToHijri(times.date);
     return PrayerResponseEntity(
       timings: TimingsEntity(
         fajr: times.fajr,
@@ -120,8 +120,8 @@ class UnifiedPrayerTimesRepository {
         enWeekDay: _getEnglishWeekDay(times.date.weekday),
         hijriDate: '${hijri['day']}-${hijri['month']}-${hijri['year']}',
         hijriDay: hijri['day'].toString(),
-        hijriMonthAr: _getHijriMonthArabic(hijri['month'] as int),
-        hijriMonthEn: _getHijriMonthEnglish(hijri['month'] as int),
+        hijriMonthAr: getHijriMonthArabic(hijri['month'] as int),
+        hijriMonthEn: getHijriMonthEnglish(hijri['month'] as int),
         hijriYear: hijri['year'].toString(),
       ),
       timezone: times.timezone,
@@ -129,11 +129,11 @@ class UnifiedPrayerTimesRepository {
   }
 
   /// Convert Gregorian date to Hijri date using Umm al-Qura algorithm approximation
-  Map<String, int> _gregorianToHijri(DateTime date) {
+  static Map<String, int> gregorianToHijri(DateTime date) {
     // Julian Day Number calculation
     final y = date.year;
     final m = date.month;
-    final d = date.day;
+    final d = date.day - 1;
 
     int jd;
     if (m <= 2) {
@@ -165,7 +165,7 @@ class UnifiedPrayerTimesRepository {
     return {'year': hijriYear, 'month': hijriMonth, 'day': hijriDay};
   }
 
-  String _getHijriMonthArabic(int month) {
+  static String getHijriMonthArabic(int month) {
     const months = [
       'مُحَرَّم',
       'صَفَر',
@@ -183,7 +183,7 @@ class UnifiedPrayerTimesRepository {
     return months[(month - 1).clamp(0, 11)];
   }
 
-  String _getHijriMonthEnglish(int month) {
+  static String getHijriMonthEnglish(int month) {
     const months = [
       'Muharram',
       'Safar',

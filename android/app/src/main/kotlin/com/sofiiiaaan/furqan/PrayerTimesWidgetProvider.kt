@@ -51,8 +51,12 @@ class PrayerTimesWidgetProvider : HomeWidgetProvider() {
         val targetTimestamp = widgetData.getLong("next_prayer_timestamp", 0L)
         val now = System.currentTimeMillis()
         
-        if (targetTimestamp > 0L && now > targetTimestamp) {
+        if (targetTimestamp > 0L && now >= targetTimestamp) {
             Log.w(TAG, "Prayer time has passed, triggering Flutter update")
+            
+            // immediately push an update to hide the chronometer to prevent negative countdown from showing
+            renderWidget(context, appWidgetManager, appWidgetIds, widgetData)
+            
             // Data is stale, request Flutter to recalculate
             triggerFlutterUpdate(context)
             // Give Flutter some time to update, then refresh widget
@@ -87,9 +91,10 @@ class PrayerTimesWidgetProvider : HomeWidgetProvider() {
 
             // Configure live countdown chronometer
             val targetTimestamp = widgetData.getLong("next_prayer_timestamp", 0L)
-            if (targetTimestamp > 0L) {
-                val now = System.currentTimeMillis()
-                val remaining = targetTimestamp - now
+            val now = System.currentTimeMillis()
+            val remaining = targetTimestamp - now
+
+            if (targetTimestamp > 0L && remaining > 0) {
                 val baseTime = SystemClock.elapsedRealtime() + remaining
                 val isArabic =
                     widgetData.getBoolean("is_arabic", false) ||

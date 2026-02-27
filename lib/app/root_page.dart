@@ -20,6 +20,7 @@ import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/widgets/app_bar.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/features/khatmah/presentation/widgets/khatmah_page_viewer.dart';
+import 'package:furqan/features/khatmah/presentation/cubit/khatmah_cubit.dart';
 import '../features/home/presentation/screens/daily_challenges.dart';
 
 class RootPage extends StatefulWidget {
@@ -123,8 +124,21 @@ class _RootPageState extends State<RootPage> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) =>
-                  KhatmahPageViewer(startPage: startPage!, endPage: endPage!),
+              builder: (context) => KhatmahPageViewer(
+                startPage: startPage!,
+                endPage: endPage!,
+                onCompleted: () {
+                  final cubit = context.read<KhatmahCubit>();
+                  if (cubit.state is KhatmahActive) {
+                    final plan = (cubit.state as KhatmahActive).plan;
+                    if (plan.isJuzBased) {
+                      cubit.completeCurrentJuzs();
+                    } else {
+                      cubit.completeToday();
+                    }
+                  }
+                },
+              ),
             ),
           );
         } else {

@@ -51,6 +51,7 @@ import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_state.dart';
 import 'package:furqan/features/home_widget/services/home_widget_service.dart';
 import 'package:furqan/features/home_widget/services/azkar_widget_service.dart'; // Import Azkar Service
+import 'package:furqan/core/services/prayer_notification_service.dart';
 
 class SettingsScreen extends StatefulWidget {
   final VoidCallback toggleTheme;
@@ -81,6 +82,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _getUserData();
     _loadBookmarkedAyahs();
     _loadDownloadedVerses();
+    _loadPersistentPrayerSettings();
+  }
+
+  bool _isPersistentPrayerEnabled = true;
+
+  Future<void> _loadPersistentPrayerSettings() async {
+    final enabled = await PrayerNotificationService().isEnabled();
+    if (mounted) {
+      setState(() {
+        _isPersistentPrayerEnabled = enabled;
+      });
+    }
+  }
+
+  Future<void> _togglePersistentPrayer(bool value) async {
+    setState(() {
+      _isPersistentPrayerEnabled = value;
+    });
+    await PrayerNotificationService().setEnabled(value);
   }
 
   @override
@@ -1331,6 +1351,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: () => _pinPrayerWidget(context, isDark),
                 ),
 
+                // QuickActionBtn(
+                //   label: 'settings_add_azkar_widget'.tr(),
+                //   icon: Icons.mosque_rounded,
+                //   gradient: const [Color(0xFF10B981), Color(0xFF34D399)],
+                //   onTap: () => _pinAzkarWidget(context, isDark),
+                // ),
                 QuickActionBtn(
                   label: 'settings_quick_actions_share_app'.tr(),
                   icon: Icons.share_rounded,
@@ -1414,6 +1440,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   SettingsDivider(isDark: isDark),
                   SwitchRow(
                     label: 'settings_appearance_dark_mode'.tr(),
+                    icon: isDark
+                        ? Icons.dark_mode_rounded
+                        : Icons.light_mode_rounded,
+                    iconColor: isDark
+                        ? const Color(0xFF8B5CF6)
+                        : const Color(0xFFF59E0B),
                     value: isDark,
                     onChanged: (v) => context.read<ThemeCubit>().toggleTheme(),
                     isDark: isDark,
@@ -1421,24 +1453,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   SettingsDivider(isDark: isDark),
                   SwitchRow(
                     label: 'settings_audio_language_auto_play_next'.tr(),
+                    icon: Icons.playlist_play_rounded,
+                    iconColor: const Color(0xFF3B82F6),
                     value: settingsState.preferences.autoPlay,
                     onChanged: (v) => context
                         .read<SettingsCubit>()
                         .updatePreferences(autoPlay: v),
                     isDark: isDark,
                   ),
-                  // SettingsDivider(isDark: isDark),
-                  // SwitchRow(
-                  //   label: 'settings_audio_language_show_translation'.tr(),
-                  //   value: settingsState.preferences.showTranslation,
-                  //   onChanged: (v) => context
-                  //       .read<SettingsCubit>()
-                  //       .updatePreferences(showTranslation: v),
-                  //   isDark: isDark,
-                  // ),
                   SettingsDivider(isDark: isDark),
                   SwitchRow(
                     label: 'settings_background_animations'.tr(),
+                    icon: Icons.animation_rounded,
+                    iconColor: const Color(0xFFEC4899),
                     value: sl<Prefs>().animationsEnabled,
                     onChanged: (v) {
                       sl<Prefs>().saveAnimationsEnabled(v);
@@ -1449,6 +1476,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   SettingsDivider(isDark: isDark),
                   SwitchRow(
                     label: 'settings_background_decorations'.tr(),
+                    icon: Icons.auto_awesome_rounded,
+                    iconColor: const Color(0xFF10B981),
                     value: sl<Prefs>().decorationsEnabled,
                     onChanged: (v) {
                       sl<Prefs>().saveDecorationsEnabled(v);
@@ -1500,6 +1529,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 children: [
                   SwitchRow(
                     label: 'settings_notifications_prayer_reminders'.tr(),
+                    icon: Icons.notifications_active_rounded,
+                    iconColor: const Color(0xFFFACC15), // Yellow
                     value: settingsState.preferences.prayerNotifications,
                     onChanged: (v) => context
                         .read<SettingsCubit>()
@@ -1508,7 +1539,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   SettingsDivider(isDark: isDark),
                   SwitchRow(
+                    label: 'settings_ongoing_prayer_notification'.tr(),
+                    subtitle: 'settings_ongoing_prayer_notification_desc'.tr(),
+                    icon: Icons.timer_rounded,
+                    iconColor: const Color(0xFFF97316), // Orange
+                    value: _isPersistentPrayerEnabled,
+                    onChanged: _togglePersistentPrayer,
+                    isDark: isDark,
+                  ),
+                  SettingsDivider(isDark: isDark),
+                  SwitchRow(
                     label: 'settings_notifications_reading_reminders'.tr(),
+                    icon: Icons.menu_book_rounded,
+                    iconColor: const Color(0xFF0EA5E9), // Light Blue
                     value: settingsState.preferences.readingNotifications,
                     onChanged: (v) => context
                         .read<SettingsCubit>()
@@ -1518,6 +1561,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   SettingsDivider(isDark: isDark),
                   SwitchRow(
                     label: 'settings_notifications_challenge_updates'.tr(),
+                    icon: Icons.emoji_events_rounded,
+                    iconColor: const Color(0xFF8B5CF6), // Purple
                     value:
                         settingsState.preferences.dailyChallengesNotifications,
                     onChanged: (v) => context
@@ -2097,21 +2142,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _buildLanguageSelector(bool isDark, bool isArabic) {
+    const activeColor = Color(0xFFEAB308); // Yellow/Gold for language
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            'settings_language'.tr(),
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-              color: isDark ? Colors.blueGrey[200] : Colors.blueGrey[800],
-            ),
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: activeColor.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(10),
           ),
-          _buildTwoStateLanguageSwitch(isDark, isArabic),
-        ],
+          child: const Icon(
+            Icons.language_rounded,
+            color: activeColor,
+            size: 20,
+          ),
+        ),
+        title: Text(
+          'settings_language'.tr(),
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+            fontSize: 15,
+            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+            color: isDark ? Colors.blueGrey[100] : Colors.blueGrey[800],
+          ),
+        ),
+        trailing: _buildTwoStateLanguageSwitch(isDark, isArabic),
       ),
     );
   }
@@ -2215,108 +2273,147 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Color borderColor,
   ) {
     final responsive = Responsive(context);
-    final isCompact = responsive.isLandscape;
-    final accentColor = const Color(0xFF0EA5A4);
-    final iconSize = isCompact ? 18.0 : responsive.iconSize(22);
-    final titleFont = isCompact ? 14.0 : responsive.fontSize(16);
-    final subtitleFont = isCompact ? 11.0 : responsive.fontSize(12);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionTitle(
-          title: 'settings_quick_actions_add_widget'.tr().toUpperCase(),
+          title: 'settings_quick_actions_add_widget'.tr(),
           color: subTextColor,
         ),
-        InkWell(
-          borderRadius: BorderRadius.circular(responsive.radius(20)),
+        _buildWidgetItem(
+          title: 'settings_quick_actions_add_widget'.tr(),
+          subtitle: 'settings_widget_subtitle'.tr(),
+          icon: Icons.access_time_filled_rounded,
+          cardColor: cardColor,
+          borderColor: borderColor,
+          textColor: textColor,
+          subTextColor: subTextColor,
+          accentColor: const Color(0xFF0EA5A4),
           onTap: () => _pinPrayerWidget(context, isDark),
-          child: Container(
-            constraints: BoxConstraints(minHeight: isCompact ? 84 : 96),
-            padding: EdgeInsets.symmetric(
-              horizontal: isCompact ? 12 : 16,
-              vertical: isCompact ? 10 : 14,
+          responsive: responsive,
+        ),
+        // const SizedBox(height: 12),
+        // _buildWidgetItem(
+        //   title: 'settings_add_azkar_widget'.tr(),
+        //   subtitle: 'settings_add_azkar_widget_subtitle'.tr(),
+        //   icon: Icons.mosque_rounded,
+        //   cardColor: cardColor,
+        //   borderColor: borderColor,
+        //   textColor: textColor,
+        //   subTextColor: subTextColor,
+        //   accentColor: const Color(0xFF10B981), // Green style for Azkar
+        //   onTap: () => _pinAzkarWidget(context, isDark),
+        //   responsive: responsive,
+        // ),
+      ],
+    );
+  }
+
+  Widget _buildWidgetItem({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required Color cardColor,
+    required Color borderColor,
+    required Color textColor,
+    required Color subTextColor,
+    required Color accentColor,
+    required VoidCallback onTap,
+    required Responsive responsive,
+  }) {
+    final isCompact = responsive.isLandscape;
+    final iconSize = isCompact ? 18.0 : responsive.iconSize(22);
+    final titleFont = isCompact ? 14.0 : responsive.fontSize(16);
+    final subtitleFont = isCompact ? 11.0 : responsive.fontSize(12);
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(responsive.radius(20)),
+      onTap: onTap,
+      child: Container(
+        constraints: BoxConstraints(minHeight: isCompact ? 84 : 96),
+        padding: EdgeInsets.symmetric(
+          horizontal: isCompact ? 12 : 16,
+          vertical: isCompact ? 10 : 14,
+        ),
+        decoration: BoxDecoration(
+          color: cardColor,
+          borderRadius: BorderRadius.circular(responsive.radius(20)),
+          border: Border.all(color: borderColor),
+          boxShadow: [
+            BoxShadow(
+              color: accentColor.withValues(
+                alpha: Theme.of(context).brightness == Brightness.dark
+                    ? 0.12
+                    : 0.08,
+              ),
+              blurRadius: 14,
+              offset: const Offset(0, 6),
             ),
-            decoration: BoxDecoration(
-              color: cardColor,
-              borderRadius: BorderRadius.circular(responsive.radius(20)),
-              border: Border.all(color: borderColor),
-              boxShadow: [
-                BoxShadow(
-                  color: accentColor.withValues(alpha: isDark ? 0.12 : 0.08),
-                  blurRadius: 14,
-                  offset: const Offset(0, 6),
-                ),
-              ],
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: isCompact ? 34 : 42,
+              height: isCompact ? 34 : 42,
+              decoration: BoxDecoration(
+                color: accentColor.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, color: accentColor, size: iconSize),
             ),
-            child: Row(
-              children: [
-                Container(
-                  width: isCompact ? 34 : 42,
-                  height: isCompact ? 34 : 42,
-                  decoration: BoxDecoration(
-                    color: accentColor.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    Icons.widgets_rounded,
-                    color: accentColor,
-                    size: iconSize,
-                  ),
-                ),
-                SizedBox(width: isCompact ? 10 : 12),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'settings_quick_actions_add_widget'.tr(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: textColor,
-                          fontSize: titleFont,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      SizedBox(height: isCompact ? 2 : 4),
-                      Text(
-                        'settings_widget_subtitle'.tr(),
-                        maxLines: isCompact ? 1 : 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: subTextColor,
-                          fontSize: subtitleFont,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(width: isCompact ? 8 : 10),
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: isCompact ? 10 : 12,
-                    vertical: isCompact ? 6 : 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: accentColor.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    'common_add'.tr(),
+            SizedBox(width: isCompact ? 10 : 12),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: accentColor,
-                      fontWeight: FontWeight.w700,
-                      fontSize: isCompact ? 10 : responsive.fontSize(11),
+                      color: textColor,
+                      fontSize: titleFont,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                ),
-              ],
+                  SizedBox(height: isCompact ? 2 : 4),
+                  Text(
+                    subtitle,
+                    maxLines: isCompact ? 1 : 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: subTextColor,
+                      fontSize: subtitleFont,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
+            SizedBox(width: isCompact ? 8 : 10),
+            Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: isCompact ? 10 : 12,
+                vertical: isCompact ? 6 : 8,
+              ),
+              decoration: BoxDecoration(
+                color: accentColor.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                'common_add'.tr(),
+                style: TextStyle(
+                  color: accentColor,
+                  fontWeight: FontWeight.w700,
+                  fontSize: isCompact ? 10 : responsive.fontSize(11),
+                ),
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

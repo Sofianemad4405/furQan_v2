@@ -91,7 +91,7 @@ class GlassyPrayerHomeWidget extends StatefulWidget {
       nextPrayerTime: '3:45',
       nextPrayerLabel: 'Next Prayer',
       targetDate: demoTargetDate,
-      prayers: [
+      prayers: const [
         PrayerWidgetData(
           name: 'Fajr',
           time: '4:15',

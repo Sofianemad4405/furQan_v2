@@ -7,6 +7,7 @@ import 'package:furqan/app/furqan.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/services/notification_service.dart';
+import 'package:furqan/core/services/prayer_notification_service.dart';
 
 import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/core/services/storage_manager.dart';
@@ -98,6 +99,15 @@ Future<void> main() async {
     log('❌ Notification Service initialization failed: $e');
   }
 
+  // Initialize Persistent Prayer Notification
+  try {
+    final prayerNotificationService = PrayerNotificationService();
+    await prayerNotificationService.initialize();
+    prayerNotificationService.start();
+  } catch (e) {
+    log('❌ Prayer Notification Service initialization failed: $e');
+  }
+
   // Initialize Home Screen Widget (prayer times)
   try {
     await HomeWidgetService.initialize();
@@ -162,6 +172,7 @@ Future<void> main() async {
         log('❌ Storage cleanup failed: $e');
         return null; // Return FutureOr<Null>
       });
+  debugPrintRebuildDirtyWidgets = true;
 
   runApp(
     EasyLocalization(

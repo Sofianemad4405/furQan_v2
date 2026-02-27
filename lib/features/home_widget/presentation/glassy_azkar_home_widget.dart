@@ -26,7 +26,18 @@ class AzkarWidgetData {
 class GlassyAzkarHomeWidget extends StatelessWidget {
   final AzkarWidgetData data;
 
-  const GlassyAzkarHomeWidget({super.key, required this.data});
+  /// Called when the user taps the counter button.
+  final VoidCallback? onCount;
+
+  /// Called when the user taps the "next" button.
+  final VoidCallback? onNext;
+
+  const GlassyAzkarHomeWidget({
+    super.key,
+    required this.data,
+    this.onCount,
+    this.onNext,
+  });
 
   /// Factory with hardcoded demo data – useful for preview.
   factory GlassyAzkarHomeWidget.demo({bool isArabic = false}) {
@@ -75,27 +86,28 @@ class GlassyAzkarHomeWidget extends StatelessWidget {
               borderRadius: BorderRadius.circular(24),
               border: Border.all(color: Colors.white.withAlpha(20), width: 0.5),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            // Reduced vertical padding so all content fits within 200px
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.max,
               children: [
                 // ── TOP ROW: Category & App Icon ──
                 _buildTopRow(),
-                const Spacer(),
 
-                // ── CENTER: Dhikr Text ──
+                // ── CENTER: Dhikr Text (fills remaining space between top row and controls) ──
                 Expanded(
-                  flex: 5,
                   child: Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
                           data.text,
                           textAlign: TextAlign.center,
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: _white,
-                            fontSize: 15,
+                            fontSize: 14,
                             fontWeight: FontWeight.w600,
                             height: 1.5,
                             fontFamily: 'IBM Plex Sans Arabic',
@@ -106,7 +118,7 @@ class GlassyAzkarHomeWidget extends StatelessWidget {
                         if (data.translation != null &&
                             data.translation!.isNotEmpty &&
                             !data.isArabic) ...[
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 4),
                           Text(
                             data.translation!,
                             textAlign: TextAlign.center,
@@ -124,11 +136,7 @@ class GlassyAzkarHomeWidget extends StatelessWidget {
                   ),
                 ),
 
-                const Spacer(),
-
                 // ── BOTTOM ROW: Controls (Counter & Next) ──
-                // NOTE: Actual interactivity requires native defined areas.
-                // We render the visual state here.
                 _buildControls(),
               ],
             ),
@@ -170,45 +178,51 @@ class GlassyAzkarHomeWidget extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        // Counter Button Visualization
-        Container(
-          height: 36,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            color: _white.withAlpha(25),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: _gold.withAlpha(100), width: 1),
-          ),
-          alignment: Alignment.center,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.touch_app_rounded, color: _gold, size: 16),
-              const SizedBox(width: 8),
-              Text(
-                '${data.count} / ${data.target}',
-                style: const TextStyle(
-                  color: _white,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
+        // Counter Button – wired to onCount callback
+        GestureDetector(
+          onTap: onCount,
+          child: Container(
+            height: 34,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              color: _white.withAlpha(25),
+              borderRadius: BorderRadius.circular(17),
+              border: Border.all(color: _gold.withAlpha(100), width: 1),
+            ),
+            alignment: Alignment.center,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.touch_app_rounded, color: _gold, size: 16),
+                const SizedBox(width: 8),
+                Text(
+                  '${data.count} / ${data.target}',
+                  style: const TextStyle(
+                    color: _white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
 
-        // Next Button Visualization
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: _white.withAlpha(15),
-            shape: BoxShape.circle,
-          ),
-          child: const Icon(
-            Icons.skip_next_rounded,
-            color: _dimWhite,
-            size: 20,
+        // Next Button – wired to onNext callback
+        GestureDetector(
+          onTap: onNext,
+          child: Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: _white.withAlpha(15),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.skip_next_rounded,
+              color: _dimWhite,
+              size: 20,
+            ),
           ),
         ),
       ],
