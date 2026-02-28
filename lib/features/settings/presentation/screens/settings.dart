@@ -50,7 +50,6 @@ import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_state.dart';
 import 'package:furqan/features/home_widget/services/home_widget_service.dart';
-import 'package:furqan/features/home_widget/services/azkar_widget_service.dart'; // Import Azkar Service
 import 'package:furqan/core/services/prayer_notification_service.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -227,7 +226,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _pinAzkarWidget(BuildContext context, bool isDark) async {
     try {
       // First render the latest widget image
-      await AzkarWidgetService.updateWidget();
+      // await AzkarWidgetService.updateWidget();
 
       // Check if pin-to-home is supported (Android 8.0+)
       final supported = await HomeWidget.isRequestPinWidgetSupported() ?? false;
@@ -1558,18 +1557,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         .updatePreferences(readingNotifications: v),
                     isDark: isDark,
                   ),
-                  SettingsDivider(isDark: isDark),
-                  SwitchRow(
-                    label: 'settings_notifications_challenge_updates'.tr(),
-                    icon: Icons.emoji_events_rounded,
-                    iconColor: const Color(0xFF8B5CF6), // Purple
-                    value:
-                        settingsState.preferences.dailyChallengesNotifications,
-                    onChanged: (v) => context
-                        .read<SettingsCubit>()
-                        .updatePreferences(dailyChallengesNotifications: v),
-                    isDark: isDark,
-                  ),
+                  // SettingsDivider(isDark: isDark),
+                  // SwitchRow(
+                  //   label: 'settings_notifications_challenge_updates'.tr(),
+                  //   icon: Icons.emoji_events_rounded,
+                  //   iconColor: const Color(0xFF8B5CF6), // Purple
+                  //   value:
+                  //       settingsState.preferences.dailyChallengesNotifications,
+                  //   onChanged: (v) => context
+                  //       .read<SettingsCubit>()
+                  //       .updatePreferences(dailyChallengesNotifications: v),
+                  //   isDark: isDark,
+                  // ),
                 ],
               ),
             ),

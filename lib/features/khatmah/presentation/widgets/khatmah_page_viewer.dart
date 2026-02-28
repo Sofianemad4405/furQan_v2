@@ -459,6 +459,59 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
                                     theme: QcfThemeData(
                                       pageBackgroundColor: bgColor,
                                       verseTextColor: textColor,
+                                      headerTextColor: textColor,
+                                      basmalaColor: textColor,
+                                      customHeaderBuilder: (suraNumber) {
+                                        final screenWidth = MediaQuery.of(
+                                          context,
+                                        ).size.width;
+                                        final isPortrait =
+                                            MediaQuery.of(
+                                              context,
+                                            ).orientation ==
+                                            Orientation.portrait;
+                                        final headerWidth = isPortrait
+                                            ? (screenWidth > 600
+                                                  ? 250.0
+                                                  : 372.0)
+                                            : screenWidth * 0.8;
+                                        final headerFontSize = isPortrait
+                                            ? (screenWidth > 600 ? 16.0 : 29.0)
+                                            : screenWidth * 0.05;
+
+                                        Widget imageWidget = Image.asset(
+                                          "assets/mainframe.png",
+                                          package: "qcf_quran",
+                                          width: headerWidth,
+                                        );
+
+                                        if (isDark) {
+                                          imageWidget = ColorFiltered(
+                                            colorFilter: const ColorFilter.mode(
+                                              Colors.white54,
+                                              BlendMode.srcIn,
+                                            ),
+                                            child: imageWidget,
+                                          );
+                                        }
+
+                                        return Stack(
+                                          alignment: Alignment.center,
+                                          children: [
+                                            imageWidget,
+                                            Text(
+                                              "surah${suraNumber.toString().padLeft(3, '0')}",
+                                              textAlign: TextAlign.center,
+                                              style: TextStyle(
+                                                fontFamily: 'surahname',
+                                                package: 'qcf_quran',
+                                                fontSize: headerFontSize,
+                                                color: textColor,
+                                              ),
+                                            ),
+                                          ],
+                                        );
+                                      },
                                       verseBackgroundColor:
                                           (_highlightSurah != null &&
                                               _highlightAyah != null)
@@ -1479,23 +1532,6 @@ class _OneHandedNavigationOverlayState
 
   void _handleTap(TapUpDetails details, BuildContext context) {
     _startHideTimer();
-    final width = MediaQuery.of(context).size.width;
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
-    final isLeftTap = details.localPosition.dx < width / 2;
-
-    if (isRtl) {
-      if (isLeftTap) {
-        _prevPage();
-      } else {
-        _nextPage();
-      }
-    } else {
-      if (isLeftTap) {
-        _prevPage();
-      } else {
-        _nextPage();
-      }
-    }
   }
 
   void _nextPage() {

@@ -12,7 +12,6 @@ import 'package:furqan/core/services/prayer_notification_service.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/core/services/storage_manager.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_cubit.dart';
-import 'package:furqan/features/home_widget/services/azkar_widget_service.dart';
 import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_cubit.dart';
 import 'package:furqan/features/stats/presentation/cubit/stats_cubit.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
@@ -117,9 +116,9 @@ Future<void> main() async {
     await HomeWidget.registerBackgroundCallback(
       HomeWidgetService.backgroundCallback,
     );
-    await HomeWidget.registerBackgroundCallback(
-      AzkarWidgetService.backgroundCallback,
-    );
+    // await HomeWidget.registerBackgroundCallback(
+    //   AzkarWidgetService.backgroundCallback,
+    // );
 
     // Fire-and-forget first render
     HomeWidgetService.updateHomeScreenWidget()
@@ -131,13 +130,13 @@ Future<void> main() async {
           return null;
         });
 
-    AzkarWidgetService.updateWidget()
-        .then((_) {
-          log('✅ Azkar widget rendered');
-        })
-        .catchError((e) {
-          log('❌ Azkar widget render failed: $e');
-        });
+    // AzkarWidgetService.updateWidget()
+    //     .then((_) {
+    //       log('✅ Azkar widget rendered');
+    //     })
+    //     .catchError((e) {
+    //       log('❌ Azkar widget render failed: $e');
+    //     });
   } catch (e) {
     /// i want to die as i ofnt want to continue in this life fuck it i wanna die, why the fuck wlad el metnaka bto3 google msh 3ayzeen y2blo l7d enharda
     log('❌ Home Widget Service initialization failed: $e');

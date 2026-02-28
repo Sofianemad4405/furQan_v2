@@ -12,49 +12,15 @@ import 'package:furqan/features/ramadan_admonition/presentation/widgets/admoniti
 /// Main screen showing the Ramadan Daily Admonition with PageView navigation.
 /// Day 1 always appears first (leftmost in LTR, rightmost in RTL).
 class AdmonitionPage extends StatefulWidget {
-  const AdmonitionPage({super.key});
-
-  @override
-  State<AdmonitionPage> createState() => _AdmonitionPageState();
-}
-
-class _AdmonitionPageState extends State<AdmonitionPage> {
-  late PageController _pageController;
-  final ScrollController _dayScrollController = ScrollController();
-
-  // Each day pill: width 40 + horizontal margin 3*2 = 46 total
-  static const double _pillStep = 46.0;
-
-  bool _initialized = false;
-  bool _ramadanJumpDone = false; // ensure we only auto-jump once
-
-  @override
-  void initState() {
-    super.initState();
-    // Default to page 0 (day 1) — locale-aware jump happens in didChangeDependencies
-    _pageController = PageController(initialPage: 0);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!_initialized) {
-      _initialized = true;
-      // Scroll the day strip to day 1 on first frame.
-      // The Ramadan auto-jump is handled in the BlocConsumer listener once
-      // AdmonitionLoaded fires and the PageController is attached.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _scrollDayToVisible(1);
-      });
-    }
-  }
+  final int initialDay;
+  const AdmonitionPage({super.key, this.initialDay = 1});
 
   /// Returns today's Ramadan day (1–30) if we are currently in Ramadan,
   /// or null if we are outside Ramadan.
   ///
   /// Uses the Kuwaiti/standard algorithmic Gregorian→Hijri conversion.
   /// Accuracy: ±1 day (same as most Islamic calendar apps).
-  int? _todaysRamadanDay() {
+  static int? todaysRamadanDay() {
     final now = DateTime.now();
     // ── Gregorian → Julian Day Number ──────────────────────────────────────
     final y = now.year;
@@ -90,6 +56,40 @@ class _AdmonitionPageState extends State<AdmonitionPage> {
       return hijriDay;
     }
     return null;
+  }
+
+  @override
+  State<AdmonitionPage> createState() => _AdmonitionPageState();
+}
+
+class _AdmonitionPageState extends State<AdmonitionPage> {
+  late PageController _pageController;
+  final ScrollController _dayScrollController = ScrollController();
+
+  // Each day pill: width 40 + horizontal margin 3*2 = 46 total
+  static const double _pillStep = 46.0;
+
+  bool _initialized = false;
+  bool _ramadanJumpDone = false; // ensure we only auto-jump once
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController(initialPage: widget.initialDay - 1);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initialized) {
+      _initialized = true;
+      // Scroll the day strip to day 1 on first frame.
+      // The Ramadan auto-jump is handled in the BlocConsumer listener once
+      // AdmonitionLoaded fires and the PageController is attached.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _scrollDayToVisible(1);
+      });
+    }
   }
 
   @override
@@ -164,17 +164,8 @@ class _AdmonitionPageState extends State<AdmonitionPage> {
             listener: (context, state) {
               if (state is AdmonitionLoaded && !_ramadanJumpDone) {
                 _ramadanJumpDone = true;
-                final ramadanDay = _todaysRamadanDay();
-                if (ramadanDay != null) {
-                  // During Ramadan: jump to today's day now that PageView is rendered
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    context.read<AdmonitionCubit>().goToDay(ramadanDay);
-                    _animatePage(ramadanDay);
-                    _scrollDayToVisible(ramadanDay);
-                  });
-                } else {
-                  _scrollDayToVisible(state.currentDay);
-                }
+                // Already started at initialDay, but let's scroll the pill:
+                _scrollDayToVisible(state.currentDay);
               } else if (state is AdmonitionLoaded) {
                 _scrollDayToVisible(state.currentDay);
               }
@@ -351,19 +342,17 @@ class _AdmonitionPageState extends State<AdmonitionPage> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Left button
+          // Right button
           IconButton(
             onPressed: isArabic
-                ? (canNext
-                      ? goNext
-                      : null) // RTL: left = next (forward in Arabic reading)
-                : (canPrev ? goPrev : null), // LTR: left = previous
+                ? (canPrev ? goPrev : null) // RTL: right = previous
+                : (canNext ? goNext : null), // LTR: right = next
             icon: Icon(
               Icons.chevron_left_rounded,
               size: 28,
-              color: (isArabic ? canNext : canPrev) ? accent : disabled,
+              color: (isArabic ? canPrev : canNext) ? accent : disabled,
             ),
-            tooltip: isArabic ? 'اليوم التالي' : 'Previous day',
+            tooltip: isArabic ? 'اليوم السابق' : 'Next day',
             padding: EdgeInsets.zero,
             visualDensity: VisualDensity.compact,
           ),
@@ -380,17 +369,20 @@ class _AdmonitionPageState extends State<AdmonitionPage> {
                   : emerald.withValues(alpha: 0.9),
             ),
           ),
-          // Right button
+
+          // Left button
           IconButton(
             onPressed: isArabic
-                ? (canPrev ? goPrev : null) // RTL: right = previous
-                : (canNext ? goNext : null), // LTR: right = next
+                ? (canNext
+                      ? goNext
+                      : null) // RTL: left = next (forward in Arabic reading)
+                : (canPrev ? goPrev : null), // LTR: left = previous
             icon: Icon(
               Icons.chevron_right_rounded,
               size: 28,
-              color: (isArabic ? canPrev : canNext) ? accent : disabled,
+              color: (isArabic ? canNext : canPrev) ? accent : disabled,
             ),
-            tooltip: isArabic ? 'اليوم السابق' : 'Next day',
+            tooltip: isArabic ? 'اليوم التالي' : 'Previous day',
             padding: EdgeInsets.zero,
             visualDensity: VisualDensity.compact,
           ),

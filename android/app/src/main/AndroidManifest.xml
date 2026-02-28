@@ -115,7 +115,8 @@
                 android:resource="@xml/prayer_times_widget_info" />
         </receiver>
 
-        <!-- Azkar Home Screen Widget -->
+        <!-- Azkar Home Screen Widget (Disabled) -->
+        <!--
         <receiver android:name=".AzkarWidgetProvider"
             android:exported="true">
             <intent-filter>
@@ -125,6 +126,7 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/azkar_widget_info" />
         </receiver>
+        -->
     </application>
 
     <queries>

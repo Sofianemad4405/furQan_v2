@@ -880,9 +880,6 @@ class NotificationService implements INotificationService {
       log('Time Difference: $beforeDiff minutes');
       log('Is in Future: ${beforeTime.isAfter(now)}');
 
-      // DISABLED: "Before" notification removed to prevent duplicates
-      // Users only want the adhan at prayer time, not a reminder before
-      /*
       final beforeMessage = _getPrayerBeforeMessage(prayerKey, isArabic);
       if (beforeTime.isAfter(now)) {
         await _scheduleNotification(
@@ -893,10 +890,10 @@ class NotificationService implements INotificationService {
           channelId: _prePrayerChannelId, // Always silent
           payload: 'prayer_before_$prayerKey',
           prayerName: '$prayerName (Before)',
+          isAdhan: false,
           isArabic: isArabic,
         );
       }
-      */
 
       // Schedule notification AT prayer time
       var atTime = prayerTime;

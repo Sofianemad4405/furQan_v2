@@ -462,12 +462,15 @@ class AdmonitionHomeCard extends StatelessWidget {
   }
 
   void _navigateToAdmonitions(BuildContext context) {
+    final today = AdmonitionPage.todaysRamadanDay() ?? 1;
+
     Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute(
         builder: (_) => BlocProvider(
           create: (_) =>
-              AdmonitionCubit(AdmonitionLocalDataSource())..loadAdmonitions(),
-          child: const AdmonitionPage(),
+              AdmonitionCubit(AdmonitionLocalDataSource())
+                ..loadAdmonitions(initialDay: today),
+          child: AdmonitionPage(initialDay: today),
         ),
       ),
     );

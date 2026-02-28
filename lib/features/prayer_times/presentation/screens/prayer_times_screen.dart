@@ -13,6 +13,7 @@ import 'package:furqan/core/services/notification_service.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
+import 'package:furqan/core/services/prayer_notification_service.dart';
 import 'package:furqan/features/prayer_times/data/models/next_prayer_info.dart';
 import 'package:furqan/features/prayer_times/data/models/prayer_list_item.dart';
 import 'package:furqan/features/prayer_times/presentation/cubit/prayer_times_cubit.dart';
@@ -483,6 +484,18 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
             })
             .catchError((e) {
               log('⚠️ Failed to update home widget: $e');
+            });
+
+        // Also refresh the persistent prayer notification
+        PrayerNotificationService()
+            .refresh()
+            .then((_) {
+              log(
+                '✅ Persistent prayer notification updated after prayer times loaded',
+              );
+            })
+            .catchError((e) {
+              log('⚠️ Failed to update persistent prayer notification: $e');
             });
       } catch (e) {
         log('⚠️ Failed to trigger home widget update: $e');

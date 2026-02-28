@@ -336,16 +336,31 @@ class UnifiedPrayerTimesRepository {
     TimingsEntity timings,
     DateTime now,
   ) {
+    String getCustom(String key, String def) =>
+        _prefs.getString('custom_time_$key') ?? def;
+
+    final fajrTime = getCustom('prayer_fajr', timings.fajr);
+    final dhuhrKey = DateTime.now().weekday == DateTime.friday
+        ? 'prayer_jumuah'
+        : 'prayer_dhuhr';
+    final dhuhrTime = getCustom(dhuhrKey, timings.dhuhr);
+    final asrTime = getCustom('prayer_asr', timings.asr);
+    final maghribTime = getCustom('prayer_maghrib', timings.maghrib);
+    final ishaTime = getCustom('prayer_isha', timings.isha);
+
     final prayers = [
-      {'key': 'prayer_fajr', 'time': timings.fajr, 'name': 'Fajr'},
-      {'key': 'prayer_dhuhr', 'time': timings.dhuhr, 'name': 'Dhuhr'},
-      {'key': 'prayer_asr', 'time': timings.asr, 'name': 'Asr'},
-      {'key': 'prayer_maghrib', 'time': timings.maghrib, 'name': 'Maghrib'},
-      {'key': 'prayer_isha', 'time': timings.isha, 'name': 'Isha'},
+      {'key': 'prayer_fajr', 'time': fajrTime, 'name': 'Fajr'},
+      {'key': dhuhrKey, 'time': dhuhrTime, 'name': 'Dhuhr'},
+      {'key': 'prayer_asr', 'time': asrTime, 'name': 'Asr'},
+      {'key': 'prayer_maghrib', 'time': maghribTime, 'name': 'Maghrib'},
+      {'key': 'prayer_isha', 'time': ishaTime, 'name': 'Isha'},
     ];
 
     for (final prayer in prayers) {
-      final timeParts = (prayer['time'] as String).split(':');
+      final timeStr = prayer['time'] as String;
+      // Extract just the "HH:mm" part to protect against invalid formats
+      final cleanTimeStr = timeStr.split(' ').first.split('(').first.trim();
+      final timeParts = cleanTimeStr.split(':');
       final prayerTime = DateTime(
         now.year,
         now.month,
@@ -382,7 +397,9 @@ class UnifiedPrayerTimesRepository {
     }
 
     // If no prayer left today, show tomorrow's Fajr
-    final fajrParts = timings.fajr.split(':');
+    final nextFajrTime = getCustom('prayer_fajr', timings.fajr);
+    final cleanFajrStr = nextFajrTime.split(' ').first.split('(').first.trim();
+    final fajrParts = cleanFajrStr.split(':');
     final tomorrowFajr = DateTime(
       now.year,
       now.month,
