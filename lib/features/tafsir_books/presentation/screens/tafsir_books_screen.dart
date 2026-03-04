@@ -230,10 +230,11 @@ class _TafsirBooksViewState extends State<_TafsirBooksView> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              '${'tafsir_download_failed'.tr()}: $e',
+              'tafsir_download_network_error'.tr(),
               style: const TextStyle(color: Colors.white),
             ),
             backgroundColor: Colors.red,
+            duration: const Duration(seconds: 4),
           ),
         );
       }

@@ -439,99 +439,107 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
                         },
                         itemBuilder: (context, index) {
                           final pageNumber = widget.startPage + index;
-                          return LayoutBuilder(
-                            builder: (context, constraints) {
-                              return MediaQuery(
-                                data: MediaQuery.of(context).copyWith(
-                                  size: Size(
-                                    constraints.maxWidth,
-                                    constraints.maxHeight,
-                                  ),
-                                ),
-                                child: SizedBox.expand(
-                                  child: QcfPage(
-                                    pageNumber: pageNumber,
-                                    fontSize: 18,
-                                    sp: 0.85,
-                                    h: 1.0,
-                                    onTap: (surah, ayah) =>
-                                        _onVerseTap(surah, ayah),
-                                    theme: QcfThemeData(
-                                      pageBackgroundColor: bgColor,
-                                      verseTextColor: textColor,
-                                      headerTextColor: textColor,
-                                      basmalaColor: textColor,
-                                      customHeaderBuilder: (suraNumber) {
-                                        final screenWidth = MediaQuery.of(
-                                          context,
-                                        ).size.width;
-                                        final isPortrait =
-                                            MediaQuery.of(
-                                              context,
-                                            ).orientation ==
-                                            Orientation.portrait;
-                                        final headerWidth = isPortrait
-                                            ? (screenWidth > 600
-                                                  ? 250.0
-                                                  : 372.0)
-                                            : screenWidth * 0.8;
-                                        final headerFontSize = isPortrait
-                                            ? (screenWidth > 600 ? 16.0 : 29.0)
-                                            : screenWidth * 0.05;
-
-                                        Widget imageWidget = Image.asset(
-                                          "assets/mainframe.png",
-                                          package: "qcf_quran",
-                                          width: headerWidth,
-                                        );
-
-                                        if (isDark) {
-                                          imageWidget = ColorFiltered(
-                                            colorFilter: const ColorFilter.mode(
-                                              Colors.white54,
-                                              BlendMode.srcIn,
-                                            ),
-                                            child: imageWidget,
-                                          );
-                                        }
-
-                                        return Stack(
-                                          alignment: Alignment.center,
-                                          children: [
-                                            imageWidget,
-                                            Text(
-                                              "surah${suraNumber.toString().padLeft(3, '0')}",
-                                              textAlign: TextAlign.center,
-                                              style: TextStyle(
-                                                fontFamily: 'surahname',
-                                                package: 'qcf_quran',
-                                                fontSize: headerFontSize,
-                                                color: textColor,
-                                              ),
-                                            ),
-                                          ],
-                                        );
-                                      },
-                                      verseBackgroundColor:
-                                          (_highlightSurah != null &&
-                                              _highlightAyah != null)
-                                          ? (int surahNumber, int verseNumber) {
-                                              if (surahNumber ==
-                                                      _highlightSurah &&
-                                                  verseNumber ==
-                                                      _highlightAyah) {
-                                                return const Color(
-                                                  0xFF10B981,
-                                                ).withValues(alpha: 0.35);
-                                              }
-                                              return null;
-                                            }
-                                          : null,
+                          return _CachedQuranPage(
+                            child: LayoutBuilder(
+                              builder: (context, constraints) {
+                                return MediaQuery(
+                                  data: MediaQuery.of(context).copyWith(
+                                    size: Size(
+                                      constraints.maxWidth,
+                                      constraints.maxHeight,
                                     ),
                                   ),
-                                ),
-                              );
-                            },
+                                  child: SizedBox.expand(
+                                    child: QcfPage(
+                                      pageNumber: pageNumber,
+                                      fontSize: 18,
+                                      sp: 0.85,
+                                      h: 1.0,
+                                      onTap: (surah, ayah) =>
+                                          _onVerseTap(surah, ayah),
+                                      theme: QcfThemeData(
+                                        pageBackgroundColor: bgColor,
+                                        verseTextColor: textColor,
+                                        headerTextColor: textColor,
+                                        basmalaColor: textColor,
+                                        customHeaderBuilder: (suraNumber) {
+                                          final screenWidth = MediaQuery.of(
+                                            context,
+                                          ).size.width;
+                                          final isPortrait =
+                                              MediaQuery.of(
+                                                context,
+                                              ).orientation ==
+                                              Orientation.portrait;
+                                          final headerWidth = isPortrait
+                                              ? (screenWidth > 600
+                                                    ? 250.0
+                                                    : 372.0)
+                                              : screenWidth * 0.8;
+                                          final headerFontSize = isPortrait
+                                              ? (screenWidth > 600
+                                                    ? 16.0
+                                                    : 29.0)
+                                              : screenWidth * 0.05;
+
+                                          Widget imageWidget = Image.asset(
+                                            "assets/mainframe.png",
+                                            package: "qcf_quran",
+                                            width: headerWidth,
+                                          );
+
+                                          if (isDark) {
+                                            imageWidget = ColorFiltered(
+                                              colorFilter:
+                                                  const ColorFilter.mode(
+                                                    Colors.white54,
+                                                    BlendMode.srcIn,
+                                                  ),
+                                              child: imageWidget,
+                                            );
+                                          }
+
+                                          return Stack(
+                                            alignment: Alignment.center,
+                                            children: [
+                                              imageWidget,
+                                              Text(
+                                                "surah${suraNumber.toString().padLeft(3, '0')}",
+                                                textAlign: TextAlign.center,
+                                                style: TextStyle(
+                                                  fontFamily: 'surahname',
+                                                  package: 'qcf_quran',
+                                                  fontSize: headerFontSize,
+                                                  color: textColor,
+                                                ),
+                                              ),
+                                            ],
+                                          );
+                                        },
+                                        verseBackgroundColor:
+                                            (_highlightSurah != null &&
+                                                _highlightAyah != null)
+                                            ? (
+                                                int surahNumber,
+                                                int verseNumber,
+                                              ) {
+                                                if (surahNumber ==
+                                                        _highlightSurah &&
+                                                    verseNumber ==
+                                                        _highlightAyah) {
+                                                  return const Color(
+                                                    0xFF10B981,
+                                                  ).withValues(alpha: 0.35);
+                                                }
+                                                return null;
+                                              }
+                                            : null,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
                           );
                         },
                       ),
@@ -1641,5 +1649,26 @@ class _FloatingNavBtn extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _CachedQuranPage extends StatefulWidget {
+  final Widget child;
+
+  const _CachedQuranPage({required this.child});
+
+  @override
+  State<_CachedQuranPage> createState() => _CachedQuranPageState();
+}
+
+class _CachedQuranPageState extends State<_CachedQuranPage>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return RepaintBoundary(child: widget.child);
   }
 }

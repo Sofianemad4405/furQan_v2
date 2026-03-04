@@ -1,10 +1,65 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24"
-    android:tint="#FFFFFF">
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+
+  <!-- Crescent moon (left-facing, like the app logo) -->
   <path
-      android:fillColor="@android:color/white"
-      android:pathData="M12,3v10.55c-0.59,-0.34 -1.27,-0.55 -2,-0.55c-2.21,0 -4,1.79 -4,4s1.79,4 4,4s4,-1.79 4,-4V7h4V3H12z"/>
+      android:fillColor="#FFFFFF"
+      android:pathData="
+        M50,5
+        C27,5 8,24 8,47
+        C8,70 27,89 50,89
+        C56,89 62,88 67,85
+        C55,81 46,70 46,57
+        C46,44 55,33 67,29
+        C62,26 56,25 50,25
+        C37,25 27,35 27,47
+        C27,59 37,69 50,69
+        C54,69 58,68 61,66
+        C57,70 51,73 44,73
+        C28,73 15,61 15,47
+        C15,33 28,21 44,21
+        C60,21 73,33 73,47
+        C73,51 72,55 70,58
+        C74,55 76,51 76,47
+        C76,24 65,5 50,5Z"/>
+
+  <!-- Open Quran book (simplified flat shape) -->
+  <!-- Left page -->
+  <path
+      android:fillColor="#FFFFFF"
+      android:pathData="
+        M50,35
+        L30,42
+        L30,70
+        L50,63
+        Z"/>
+  <!-- Right page -->
+  <path
+      android:fillColor="#FFFFFF"
+      android:pathData="
+        M50,35
+        L70,42
+        L70,70
+        L50,63
+        Z"/>
+  <!-- Book spine highlight -->
+  <path
+      android:fillColor="#CCCCCC"
+      android:pathData="M49,35 L51,35 L51,63 L49,63 Z"/>
+
+  <!-- Rahle (book stand) - cross shape -->
+  <path
+      android:fillColor="#FFFFFF"
+      android:pathData="
+        M44,70
+        L38,82
+        L46,82
+        L50,75
+        L54,82
+        L62,82
+        L56,70
+        Z"/>
 </vector>

@@ -165,7 +165,7 @@ class NotificationService implements INotificationService {
   static const String _challengeChannelId = 'challenge_reminders';
   static const String _khatmahChannelId = 'khatmah_reminders';
   static const String _azkarChannelId = 'azkar_reminders';
-  static const String _prayerChannelVersion = 'v2';
+  static const String _prayerChannelVersion = 'v3';
 
   // Notification IDs
   static const int _fajrNotificationId = 1;
@@ -221,47 +221,51 @@ class NotificationService implements INotificationService {
     await _setLocalTimezone();
 
     // Initialize awesome_notifications
-    await AwesomeNotifications().initialize('resource://mipmap/ic_launcher', [
-      // Pre-Prayer channel (silent)
-      NotificationChannel(
-        channelKey: _prePrayerChannelId,
-        channelName: 'Pre-Prayer Alerts',
-        channelDescription: 'Alerts before prayer times',
-        importance: NotificationImportance.Low,
-        defaultColor: const Color(0xFF6366F1),
-        ledColor: Colors.white,
-        playSound: false,
-      ),
-      // Challenge channel
-      NotificationChannel(
-        channelKey: _challengeChannelId,
-        channelName: 'Daily Challenges',
-        channelDescription: 'Reminders for daily challenges',
-        importance: NotificationImportance.Default,
-        defaultColor: const Color(0xFF6366F1),
-        ledColor: Colors.white,
-      ),
-      // Khatmah channel
-      NotificationChannel(
-        channelKey: _khatmahChannelId,
-        channelName: 'Khatmah Reminders',
-        channelDescription: 'Daily reminders for your Khatmah plan',
-        importance: NotificationImportance.Default,
-        defaultColor: const Color(0xFF6366F1),
-        ledColor: Colors.white,
-        playSound: true,
-      ),
-      // Azkar channel
-      NotificationChannel(
-        channelKey: _azkarChannelId,
-        channelName: 'Azkar Reminders',
-        channelDescription: 'Scheduled reminders for Azkar',
-        importance: NotificationImportance.Default,
-        defaultColor: const Color(0xFF6366F1),
-        ledColor: Colors.white,
-        playSound: true,
-      ),
-    ], debug: true);
+    await AwesomeNotifications().initialize(
+      'resource://drawable/ic_notification',
+      [
+        // Pre-Prayer channel (silent)
+        NotificationChannel(
+          channelKey: _prePrayerChannelId,
+          channelName: 'Pre-Prayer Alerts',
+          channelDescription: 'Alerts before prayer times',
+          importance: NotificationImportance.Low,
+          defaultColor: const Color(0xFF6366F1),
+          ledColor: Colors.white,
+          playSound: false,
+        ),
+        // Challenge channel
+        NotificationChannel(
+          channelKey: _challengeChannelId,
+          channelName: 'Daily Challenges',
+          channelDescription: 'Reminders for daily challenges',
+          importance: NotificationImportance.Default,
+          defaultColor: const Color(0xFF6366F1),
+          ledColor: Colors.white,
+        ),
+        // Khatmah channel
+        NotificationChannel(
+          channelKey: _khatmahChannelId,
+          channelName: 'Khatmah Reminders',
+          channelDescription: 'Daily reminders for your Khatmah plan',
+          importance: NotificationImportance.Default,
+          defaultColor: const Color(0xFF6366F1),
+          ledColor: Colors.white,
+          playSound: true,
+        ),
+        // Azkar channel
+        NotificationChannel(
+          channelKey: _azkarChannelId,
+          channelName: 'Azkar Reminders',
+          channelDescription: 'Scheduled reminders for Azkar',
+          importance: NotificationImportance.Default,
+          defaultColor: const Color(0xFF6366F1),
+          ledColor: Colors.white,
+          playSound: true,
+        ),
+      ],
+      debug: true,
+    );
 
     // Set notification action listeners
     AwesomeNotifications().setListeners(
@@ -1496,7 +1500,7 @@ class NotificationService implements INotificationService {
           ledColor: Colors.white,
           playSound: true,
           soundSource: soundSource,
-          enableVibration: true,
+          enableVibration: false,
           enableLights: true,
           locked: true,
           criticalAlerts: true,
@@ -1689,6 +1693,7 @@ class NotificationService implements INotificationService {
   /// Schedule prayer notifications every minute for testing
   /// Each prayer will fire 1 minute apart
 
+  @override
   Future<void> scheduleTestPrayerNotificationsEveryMinute({
     bool isArabic = false,
   }) async {

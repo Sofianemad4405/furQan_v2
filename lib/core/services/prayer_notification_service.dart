@@ -50,9 +50,7 @@ class PrayerNotificationService {
     if (_isInitialized) return;
 
     // Android initialization settings
-    const androidSettings = AndroidInitializationSettings(
-      '@mipmap/ic_launcher',
-    );
+    const androidSettings = AndroidInitializationSettings('ic_notification');
 
     // iOS initialization settings
     const iosSettings = DarwinInitializationSettings(
@@ -269,7 +267,7 @@ ${_cachedGregorianDate ?? ''} | ${_cachedHijriDate ?? ''}''';
       usesChronometer: true,
       chronometerCountDown: true,
       onlyAlertOnce: true, // Don't alert on updates
-      icon: '@mipmap/ic_launcher',
+      icon: 'ic_notification',
       category: AndroidNotificationCategory.service,
       visibility: NotificationVisibility.public,
       styleInformation: BigTextStyleInformation(body),

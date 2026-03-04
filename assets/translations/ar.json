@@ -1166,6 +1166,7 @@
   "tafsir_book_open": "تصفح التفسير",
   "tafsir_book_download": "تنزيل الكتاب",
   "tafsir_download_failed": "فشل التنزيل",
+  "tafsir_download_network_error": "حدث خطأ أثناء تحميل الكتاب. تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.",
   "tafsir_surah_list_error": "خطأ في تحميل السور",
   "tafsir_surah_verses_count": "آياتها",
   "tafsir_surah_meccan": "مكية",

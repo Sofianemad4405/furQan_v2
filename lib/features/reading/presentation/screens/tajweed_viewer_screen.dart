@@ -206,7 +206,7 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
       },
       itemBuilder: (context, index) {
         final pageNumber = index + 1;
-        return _buildSinglePage(pageNumber);
+        return _CachedQuranPage(child: _buildSinglePage(pageNumber));
       },
     );
   }
@@ -237,7 +237,9 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
         return Row(
           children: [
             // Right page (first in RTL)
-            Expanded(child: _buildSinglePage(rightPageNum)),
+            Expanded(
+              child: _CachedQuranPage(child: _buildSinglePage(rightPageNum)),
+            ),
             // Book spine divider
             Container(
               width: 1,
@@ -256,7 +258,7 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
             // Left page
             Expanded(
               child: leftPageNum <= totalPagesCount
-                  ? _buildSinglePage(leftPageNum)
+                  ? _CachedQuranPage(child: _buildSinglePage(leftPageNum))
                   : const SizedBox.shrink(),
             ),
           ],
@@ -384,5 +386,26 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
         ],
       ),
     );
+  }
+}
+
+class _CachedQuranPage extends StatefulWidget {
+  final Widget child;
+
+  const _CachedQuranPage({required this.child});
+
+  @override
+  State<_CachedQuranPage> createState() => _CachedQuranPageState();
+}
+
+class _CachedQuranPageState extends State<_CachedQuranPage>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return RepaintBoundary(child: widget.child);
   }
 }

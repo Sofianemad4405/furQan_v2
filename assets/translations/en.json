@@ -1136,6 +1136,7 @@
   "tafsir_book_open": "Read Tafsir",
   "tafsir_book_download": "Download Book",
   "tafsir_download_failed": "Failed to download",
+  "tafsir_download_network_error": "An error occurred while downloading the book. Please make sure you are connected to the internet and try again.",
   "tafsir_surah_list_error": "Error loading Surahs",
   "tafsir_surah_verses_count": "Verses",
   "tafsir_surah_meccan": "Meccan",

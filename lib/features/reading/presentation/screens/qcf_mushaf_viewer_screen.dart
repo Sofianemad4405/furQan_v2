@@ -1789,7 +1789,7 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
         },
         itemBuilder: (context, index) {
           final pageNumber = index + 1;
-          return _buildSinglePage(pageNumber);
+          return _CachedQuranPage(child: _buildSinglePage(pageNumber));
         },
       ),
     );
@@ -2040,5 +2040,26 @@ class _FloatingNavBtn extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _CachedQuranPage extends StatefulWidget {
+  final Widget child;
+
+  const _CachedQuranPage({required this.child});
+
+  @override
+  State<_CachedQuranPage> createState() => _CachedQuranPageState();
+}
+
+class _CachedQuranPageState extends State<_CachedQuranPage>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return RepaintBoundary(child: widget.child);
   }
 }
