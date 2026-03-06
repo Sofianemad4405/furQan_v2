@@ -1691,10 +1691,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                     await _loadAddress();
                     _loadPrayerTimes();
                   },
-                  icon: Icon(
-                    FlutterIslamicIcons.quran,
-                    size: responsive.iconSize(20),
-                  ),
+                  icon: Icon(Icons.refresh, size: responsive.iconSize(20)),
                   label: Text(
                     'common_retry'.tr(),
                     style: TextStyle(

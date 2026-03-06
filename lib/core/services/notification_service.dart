@@ -725,7 +725,7 @@ class NotificationService implements INotificationService {
       },
       'asr': {
         'ar_title': 'صلاة العصر قريبة',
-        'ar_body': 'باقي ٥ دقائق على الأذان، لا تخلي العصر يفوتك',
+        'ar_body': 'باقي ٥ دقائق على الأذان، لا تترك صلاة العصر',
         'en_title': 'Asr is Near',
         'en_body': "5 minutes until Asr. Don't let it pass you by.",
       },

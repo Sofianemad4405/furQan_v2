@@ -29,7 +29,7 @@ class _BookDef {
   final String? urlOverride;
 
   TafsirBook toBook() {
-    final base = 'tafsir_book_${id}';
+    final base = 'tafsir_book_$id';
     final filename = urlOverride ?? id;
     return TafsirBook(
       id: id,
@@ -68,7 +68,6 @@ const List<_BookDef> _catalogue = [
 
   // ── Urdu ────────────────────────────────────────────────────────────────
   _BookDef(id: 'ur_jalandhry', lang: 'ur', rank: 1),
-  _BookDef(id: 'tafheem', lang: 'ur', rank: 2),
 
   // ── French ──────────────────────────────────────────────────────────────
   _BookDef(id: 'fr_hamidullah', lang: 'fr', rank: 1),

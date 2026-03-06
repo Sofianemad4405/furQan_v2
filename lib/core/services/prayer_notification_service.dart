@@ -153,9 +153,9 @@ class PrayerNotificationService {
     // Show initial notification
     await _updateNotification();
 
-    // Start timer to update every minute
+    // Start timer to update every 30 seconds so countdown text stays fresh
     _updateTimer?.cancel();
-    _updateTimer = Timer.periodic(const Duration(minutes: 1), (_) async {
+    _updateTimer = Timer.periodic(const Duration(seconds: 30), (_) async {
       await _loadPrayerData();
       await _updateNotification();
     });
@@ -239,18 +239,25 @@ class PrayerNotificationService {
       status.nextPrayerNameKey,
       isArabic,
     );
-    // Title: "Next: Fajr" or "Iqama: Fajr"
-    final prefix = isIqama
-        ? (isArabic
-              ? '\u0625\u0642\u0627\u0645\u0629 \u0627\u0644\u0635\u0644\u0627\u0629'
-              : 'Iqama')
-        : (isArabic
-              ? '\u0627\u0644\u0635\u0644\u0627\u0629 \u0627\u0644\u0642\u0627\u062f\u0645\u0629'
-              : 'Next Prayer');
-    final title = '$prefix: $prayerName';
+    // Build countdown string
+    final remaining = status.targetTime.difference(DateTime.now());
+    final countdownText = _formatCountdown(remaining, isArabic);
 
-    final body = '''📍 ${_cachedCity ?? 'Unknown'}
-${_cachedGregorianDate ?? ''} | ${_cachedHijriDate ?? ''}''';
+    // Title: "Fajr ⏳ 2h 34m" or "Iqama: Fajr"
+    final String title;
+    if (isIqama) {
+      final prefix = isArabic
+          ? '\u0625\u0642\u0627\u0645\u0629 \u0627\u0644\u0635\u0644\u0627\u0629'
+          : 'Iqama';
+      title = '$prefix: $prayerName';
+    } else {
+      title = isArabic
+          ? '$prayerName \u23f3 $countdownText'
+          : '$prayerName \u23f3 $countdownText';
+    }
+
+    final body =
+        '\ud83d\udccd ${_cachedCity ?? 'Unknown'}  |  ${_cachedGregorianDate ?? ''}  |  ${_cachedHijriDate ?? ''}';
 
     final androidDetails = AndroidNotificationDetails(
       _persistentChannelId,
@@ -315,6 +322,44 @@ ${_cachedGregorianDate ?? ''} | ${_cachedHijriDate ?? ''}''';
     };
     final map = isArabic ? arMap : enMap;
     return map[key] ?? key;
+  }
+
+  /// Format a [Duration] into a compact human-readable countdown string.
+  ///
+  /// Examples:
+  ///   3h 05m  (Arabic: ٣س ٠٥د)
+  ///   47m     (Arabic: ٤٧د)
+  ///   < 1m    (Arabic: < ١د)
+  String _formatCountdown(Duration remaining, bool isArabic) {
+    if (remaining.isNegative || remaining.inSeconds < 60) {
+      return isArabic ? '< ١د' : '< 1m';
+    }
+
+    final hours = remaining.inHours;
+    final minutes = remaining.inMinutes.remainder(60);
+
+    if (isArabic) {
+      // Convert to Eastern Arabic-Indic numerals
+      String toArabicNumerals(int n) {
+        const western = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+        const eastern = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+        return n.toString().split('').map((c) {
+          final i = western.indexOf(c);
+          return i >= 0 ? eastern[i] : c;
+        }).join();
+      }
+
+      if (hours > 0) {
+        final paddedMin = minutes.toString().padLeft(2, '0');
+        return '${toArabicNumerals(hours)}س ${toArabicNumerals(int.parse(paddedMin))}د';
+      }
+      return '${toArabicNumerals(minutes)}د';
+    } else {
+      if (hours > 0) {
+        return '${hours}h ${minutes.toString().padLeft(2, '0')}m';
+      }
+      return '${minutes}m';
+    }
   }
 
   /// Get current status

@@ -391,6 +391,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
   Widget build(BuildContext context) {
     final responsive = Responsive(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isArabic = context.locale.languageCode == 'ar';
     final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
     final subTextColor = isDark ? Colors.blueGrey[400] : Colors.blueGrey[600];
 
@@ -516,6 +517,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                       progress: progress,
                       streak: streak,
                       challenges: challenges,
+                      isArabic: isArabic,
                     )
                   : _buildPortraitLayout(
                       responsive: responsive,
@@ -684,6 +686,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
     required dynamic progress,
     required int streak,
     required List<DailyChallengeView> challenges,
+    required bool isArabic,
   }) {
     return Padding(
       padding: EdgeInsets.symmetric(
@@ -840,7 +843,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                       dailyChallenges: challenges,
                     ),
                   SizedBox(height: responsive.sp(16)),
-
+                  Text(isArabic ? "الوصول السريع" : "Quick Access"),
                   // --- Quick Access List ---
                   QuickAccessGrid(
                     isDark: isDark,

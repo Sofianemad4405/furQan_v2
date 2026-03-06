@@ -8,9 +8,6 @@ import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_cubit.dart'
 import 'package:furqan/features/azkar&duaas/presentation/screens/azkar_navigator.dart';
 import 'package:furqan/features/hadith/presentation/cubit/ahadith_cubit.dart';
 import 'package:furqan/features/hadith/presentation/screens/ahadith_navigator.dart';
-import 'package:furqan/features/islamic_content/data/datasources/islamic_content_data_source.dart';
-import 'package:furqan/features/islamic_content/presentation/cubit/islamic_content_cubit.dart';
-import 'package:furqan/features/islamic_content/presentation/screens/islamic_content_page.dart';
 import 'package:furqan/features/prayer_times/presentation/screens/prayer_times_screen.dart';
 import 'package:furqan/features/tafsir_books/presentation/screens/tafsir_books_screen.dart';
 import 'package:furqan/features/tafsir/presentation/cubit/tafsir_cubit.dart';

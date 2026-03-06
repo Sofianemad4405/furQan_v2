@@ -10,8 +10,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:qcf_quran/qcf_quran.dart';
 import 'package:screenshot/screenshot.dart';
+
+import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
+import 'package:furqan/features/quran_renderer/presentation/widgets/quran_page_view.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'package:furqan/core/di/get_it_service.dart';
@@ -35,11 +37,11 @@ import 'package:furqan/features/reading/presentation/widgets/unified_tafsir_dial
 import 'package:furqan/core/ui/snackbar_helper.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
-/// QCF Mushaf viewer screen for reading the Quran using QCF fonts.
+/// Mushaf viewer screen for reading the Quran using custom rendering.
 /// Shows all 604 pages with RTL page flipping.
 /// Supports ayah highlighting, verse actions, landscape two-page spread,
 /// and reading progress tracking.
-class QcfMushafViewerScreen extends StatefulWidget {
+class MushafViewerScreen extends StatefulWidget {
   /// Starting surah number (1-indexed). Used to find the initial page.
   final int initialSurahNumber;
 
@@ -53,10 +55,10 @@ class QcfMushafViewerScreen extends StatefulWidget {
   });
 
   @override
-  State<QcfMushafViewerScreen> createState() => _QcfMushafViewerScreenState();
+  State<MushafViewerScreen> createState() => _MushafViewerScreenState();
 }
 
-class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
+class _MushafViewerScreenState extends State<MushafViewerScreen>
     with SingleTickerProviderStateMixin {
   late int _currentPage;
   late ValueNotifier<int> _currentPageNotifier;
@@ -320,23 +322,6 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
   void _shareCurrentPage() async {
     if (_isSharing) return;
     await _shareFullPageScreenshot();
-  }
-
-  Widget _buildBasmalaOverride(Color textColor) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Text(
-        " ﱁ  ﱂﱃﱄ",
-        textAlign: TextAlign.center,
-        textDirection: TextDirection.rtl,
-        style: TextStyle(
-          fontFamily: "QCF_P001",
-          package: 'qcf_quran',
-          fontSize: 24,
-          color: textColor,
-        ),
-      ),
-    );
   }
 
   /// Share full page using screenshot
@@ -1776,7 +1761,7 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
         // reverse: true,
         controller: _pageController,
         physics: const BouncingScrollPhysics(),
-        itemCount: totalPagesCount,
+        itemCount: totalMushafPages,
         allowImplicitScrolling: true,
         onPageChanged: (index) {
           final pageNumber = index + 1;
@@ -1797,89 +1782,12 @@ class _QcfMushafViewerScreenState extends State<QcfMushafViewerScreen>
 
   Widget _buildSinglePage(int pageNumber) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF1A1A2E) : const Color(0xFFFEF8E2);
-    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(size: Size(constraints.maxWidth, constraints.maxHeight)),
-          child: SizedBox.expand(
-            child: QcfPage(
-              pageNumber: pageNumber,
-              fontSize: 18,
-              sp: 0.85,
-              h: 1.0,
-              onLongPress: _onVerseTap,
-              theme: QcfThemeData(
-                pageBackgroundColor: bgColor,
-                verseTextColor: textColor,
-                headerTextColor: textColor,
-                basmalaColor: textColor,
-                basmalaBuilder: (_) => _buildBasmalaOverride(textColor),
-                customHeaderBuilder: (suraNumber) {
-                  final screenWidth = MediaQuery.of(context).size.width;
-                  final isPortrait =
-                      MediaQuery.of(context).orientation ==
-                      Orientation.portrait;
-                  final headerWidth = isPortrait
-                      ? (screenWidth > 600 ? 250.0 : 372.0)
-                      : screenWidth * 0.8;
-                  final headerFontSize = isPortrait
-                      ? (screenWidth > 600 ? 16.0 : 29.0)
-                      : screenWidth * 0.05;
-
-                  Widget imageWidget = Image.asset(
-                    "assets/mainframe.png",
-                    package: "qcf_quran",
-                    width: headerWidth,
-                  );
-
-                  if (isDark) {
-                    imageWidget = ColorFiltered(
-                      colorFilter: const ColorFilter.mode(
-                        Colors.white54,
-                        BlendMode.srcIn,
-                      ),
-                      child: imageWidget,
-                    );
-                  }
-
-                  return Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      imageWidget,
-                      Text(
-                        "surah${suraNumber.toString().padLeft(3, '0')}",
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontFamily: 'surahname',
-                          package: 'qcf_quran',
-                          fontSize: headerFontSize,
-                          color: textColor,
-                        ),
-                      ),
-                    ],
-                  );
-                },
-                verseBackgroundColor:
-                    (_highlightSurah != null && _highlightAyah != null)
-                    ? (int surahNumber, int verseNumber) {
-                        if (surahNumber == _highlightSurah &&
-                            verseNumber == _highlightAyah) {
-                          return const Color(
-                            0xFF10B981,
-                          ).withValues(alpha: 0.35);
-                        }
-                        return null;
-                      }
-                    : null,
-              ),
-            ),
-          ),
-        );
-      },
+    return QuranPageView(
+      pageNumber: pageNumber,
+      isDark: isDark,
+      highlightSurah: _highlightSurah,
+      highlightAyah: _highlightAyah,
+      onVerseLongPress: _onVerseTap,
     );
   }
 }
