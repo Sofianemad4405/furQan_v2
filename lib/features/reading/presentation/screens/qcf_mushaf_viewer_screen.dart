@@ -8,12 +8,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:screenshot/screenshot.dart';
 
 import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
+import 'package:furqan/features/quran_renderer/data/mushaf_page_themes.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/quran_page_view.dart';
+import 'package:furqan/features/quran_renderer/presentation/widgets/hizb_indicator.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'package:furqan/core/di/get_it_service.dart';
@@ -48,7 +52,7 @@ class MushafViewerScreen extends StatefulWidget {
   /// Optional ayah number to highlight (1-indexed).
   final int? initialAyahNumber;
 
-  const QcfMushafViewerScreen({
+  const MushafViewerScreen({
     super.key,
     required this.initialSurahNumber,
     this.initialAyahNumber,
@@ -73,6 +77,13 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
   int? _highlightSurah;
   int? _highlightAyah;
 
+  // Hizb transition tracking
+  int _lastHizb = 0;
+  OverlayEntry? _hizbOverlay;
+
+  // Mushaf page theme index (0–16).
+  int _themeIndex = 0;
+
   // Bookmarked ayahs tracking
   Map<String, List<int>> _bookmarkedAyahs = {};
   OverlayEntry? _bookmarkOverlay;
@@ -91,10 +102,12 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
     super.initState();
     WakelockPlus.enable();
 
-    // Removed landscape restriction
+    // Allow all orientations in the Mushaf viewer
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
     ]);
     _bookmarkAnimationController = AnimationController(
       duration: const Duration(milliseconds: 600),
@@ -139,6 +152,7 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
     _currentPage = initialPage;
     _currentPageNotifier = ValueNotifier<int>(_currentPage);
     _pageController = PageController(initialPage: initialPage - 1);
+    _lastHizb = getHizbNumber(initialPage);
 
     // Set highlight if ayah was specified
     if (widget.initialAyahNumber != null) {
@@ -157,6 +171,7 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
 
     _ayahAudioPlayer = AudioPlayer();
     _loadBookmarkedAyahs();
+    _loadThemeIndex();
 
     // Track the initial page (only if reading mode is on)
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -187,6 +202,7 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
     _ayahAudioPlayer?.dispose();
     _bookmarkAnimationController.dispose();
     _bookmarkOverlay?.remove();
+    _hizbOverlay?.remove();
     _pageController.dispose();
     _currentPageNotifier.dispose();
     SystemChrome.setPreferredOrientations([
@@ -206,6 +222,129 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
         _bookmarkedAyahs = bookmarks;
       });
     }
+  }
+
+  Future<void> _loadThemeIndex() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getInt('mushaf_theme_index') ?? 0;
+    if (mounted) {
+      setState(() {
+        _themeIndex = clampThemeIndex(saved);
+      });
+    }
+  }
+
+  Future<void> _setThemeIndex(int index) async {
+    final clamped = clampThemeIndex(index);
+    setState(() {
+      _themeIndex = clamped;
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('mushaf_theme_index', clamped);
+  }
+
+  void _showThemePicker() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        return Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Theme.of(context).scaffoldBackgroundColor,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 16),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade400,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              Text(
+                context.locale.languageCode == 'ar' ? 'لون الصفحة' : 'Page Theme',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                height: 60,
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: mushafBackgroundColors.length,
+                  itemBuilder: (_, i) {
+                    final isSelected = i == _themeIndex;
+                    return GestureDetector(
+                      onTap: () {
+                        _setThemeIndex(i);
+                        Navigator.pop(ctx);
+                      },
+                      child: Container(
+                        width: 44,
+                        height: 44,
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        decoration: BoxDecoration(
+                          color: mushafBackgroundColors[i],
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: isSelected
+                                ? Theme.of(context).colorScheme.primary
+                                : Colors.grey.shade300,
+                            width: isSelected ? 3 : 1,
+                          ),
+                          boxShadow: isSelected
+                              ? [
+                                  BoxShadow(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primary
+                                        .withValues(alpha: 0.4),
+                                    blurRadius: 8,
+                                    spreadRadius: 1,
+                                  )
+                                ]
+                              : null,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  /// Shows an animated hizb transition overlay when entering a new hizb.
+  void _showHizbTransition(int hizbNumber) {
+    _hizbOverlay?.remove();
+    final overlay = Overlay.of(context);
+    final isArabic = context.locale.languageCode == 'ar';
+
+    _hizbOverlay = OverlayEntry(
+      builder: (_) => Positioned.fill(
+        child: IgnorePointer(
+          child: Center(
+            child: HizbIndicator(
+              hizbNumber: hizbNumber,
+              isArabic: isArabic,
+              onDismissed: () {
+                _hizbOverlay?.remove();
+                _hizbOverlay = null;
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    overlay.insert(_hizbOverlay!);
   }
 
   bool _isAyahBookmarked(int surahNumber, int ayahNumber) {
@@ -382,9 +521,7 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
         if (surah != null && ayah != null) {
           final juzNumber = getJuzNumber(surah, ayah);
           final isArabic = context.locale.languageCode == 'ar';
-          return isArabic
-              ? 'الجزء ${localizeNumber(juzNumber, context)}'
-              : 'Juz $juzNumber';
+          return juzLabel(juzNumber, isArabic);
         }
       }
     } catch (_) {}
@@ -393,7 +530,7 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
 
   /// Handle verse tap - show actions bottom sheet
   void _onVerseTap(int surahNumber, int verseNumber) {
-    HapticFeedback.mediumImpact();
+    HapticFeedback.vibrate();
     _showAyahActionsSheet(surahNumber, verseNumber);
   }
 
@@ -1511,12 +1648,14 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
         decoration: BoxDecoration(
           color: _readingModeEnabled
               ? EmeraldColors.emerald600
-              : const Color(0xFF0F172A).withValues(alpha: 0.08),
+              : mushafSecondaryColors[clampThemeIndex(_themeIndex)]
+                  .withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: _readingModeEnabled
                 ? EmeraldColors.emerald500
-                : Colors.transparent,
+                : mushafSecondaryColors[clampThemeIndex(_themeIndex)]
+                    .withValues(alpha: 0.45),
             width: 1.5,
           ),
           boxShadow: _readingModeEnabled
@@ -1539,7 +1678,7 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
               size: 16,
               color: _readingModeEnabled
                   ? Colors.white
-                  : const Color(0xFF0F172A).withValues(alpha: 0.5),
+                  : mushafPrimaryColors[clampThemeIndex(_themeIndex)],
             ),
             const SizedBox(width: 4),
             Text(
@@ -1551,7 +1690,7 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
                 fontWeight: FontWeight.w700,
                 color: _readingModeEnabled
                     ? Colors.white
-                    : const Color(0xFF0F172A).withValues(alpha: 0.5),
+                    : mushafPrimaryColors[clampThemeIndex(_themeIndex)],
                 fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
               ),
             ),
@@ -1566,9 +1705,9 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF1A1A2E) : const Color(0xFFFEF8E2);
-    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final isDark = isMushafThemeDark(_themeIndex);
+    final bgColor = mushafBackgroundColors[_themeIndex];
+    final textColor = mushafPrimaryColors[_themeIndex];
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -1611,6 +1750,15 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
         actions: [
           // Reading Mode toggle
           _buildReadingModeToggle(),
+          // Theme picker
+          IconButton(
+            icon: const Icon(
+              Icons.palette_outlined,
+              color: EmeraldColors.emerald600,
+            ),
+            onPressed: _showThemePicker,
+            tooltip: 'Page Theme',
+          ),
           if (!isLandscape)
             _isSharing
                 ? const Padding(
@@ -1628,7 +1776,7 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
                   )
                 : IconButton(
                     icon: const Icon(
-                      Icons.share_rounded,
+                      Icons.share_outlined,
                       color: EmeraldColors.emerald600,
                     ),
                     onPressed: _shareCurrentPage,
@@ -1654,7 +1802,7 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
               SafeArea(
                 top: false,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                  padding: const EdgeInsets.fromLTRB(12, 2, 12, 8),
                   child: ValueListenableBuilder<int>(
                     valueListenable: _currentPageNotifier,
                     builder: (context, _, child) => Row(
@@ -1688,12 +1836,11 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
                             },
                             items: List.generate(30, (index) => index + 1)
                                 .map<DropdownMenuItem<int>>((int value) {
+                                  final isArabic = context.locale.languageCode == 'ar';
                                   return DropdownMenuItem<int>(
                                     value: value,
                                     child: Text(
-                                      context.locale.languageCode == 'ar'
-                                          ? 'الجزء ${localizeNumber(value, context)}'
-                                          : 'Juz $value',
+                                      juzLabel(value, isArabic),
                                     ),
                                   );
                                 })
@@ -1729,12 +1876,11 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
                             },
                             items: List.generate(60, (index) => index + 1)
                                 .map<DropdownMenuItem<int>>((int value) {
+                                  final isArabic = context.locale.languageCode == 'ar';
                                   return DropdownMenuItem<int>(
                                     value: value,
                                     child: Text(
-                                      context.locale.languageCode == 'ar'
-                                          ? 'الحزب ${localizeNumber(value, context)}'
-                                          : 'Hizb $value',
+                                      hizbLabel(value, isArabic),
                                     ),
                                   );
                                 })
@@ -1768,6 +1914,13 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
           _currentPage = pageNumber;
           _currentPageNotifier.value = pageNumber;
 
+          // Show hizb transition indicator when entering a new hizb.
+          final newHizb = getHizbNumber(pageNumber);
+          if (newHizb != _lastHizb) {
+            _lastHizb = newHizb;
+            _showHizbTransition(newHizb);
+          }
+
           if (_readingModeEnabled) {
             _trackPageProgress(pageNumber);
           }
@@ -1781,10 +1934,9 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
   }
 
   Widget _buildSinglePage(int pageNumber) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return QuranPageView(
       pageNumber: pageNumber,
-      isDark: isDark,
+      themeIndex: _themeIndex,
       highlightSurah: _highlightSurah,
       highlightAyah: _highlightAyah,
       onVerseLongPress: _onVerseTap,

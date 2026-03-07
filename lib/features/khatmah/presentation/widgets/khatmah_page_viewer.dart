@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
+import 'package:furqan/features/quran_renderer/data/mushaf_page_themes.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/quran_page_view.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:screenshot/screenshot.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
@@ -76,6 +78,9 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
   // Bookmarked ayahs tracking
   Map<String, List<int>> _bookmarkedAyahs = {};
 
+  // Mushaf page theme
+  int _themeIndex = 0;
+
   // Audio player for ayah recitation
   AudioPlayer? _ayahAudioPlayer;
   StreamSubscription? _playerStateSubscription;
@@ -128,6 +133,7 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
     // Initialize audio player
     _ayahAudioPlayer = AudioPlayer();
     _loadBookmarkedAyahs();
+    _loadThemeIndex();
 
     // Start reading timer (tracks every 10 seconds)
     _readingTimer = Timer.periodic(const Duration(seconds: 10), (_) {
@@ -443,7 +449,7 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
                           return _CachedQuranPage(
                             child: QuranPageView(
                               pageNumber: pageNumber,
-                              isDark: isDark,
+                              themeIndex: _themeIndex,
                               highlightSurah: _highlightSurah,
                               highlightAyah: _highlightAyah,
                               onVerseLongPress: (surah, ayah) =>
@@ -623,6 +629,16 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
     if (mounted) {
       setState(() {
         _bookmarkedAyahs = bookmarks;
+      });
+    }
+  }
+
+  Future<void> _loadThemeIndex() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getInt('mushaf_theme_index') ?? 0;
+    if (mounted) {
+      setState(() {
+        _themeIndex = clampThemeIndex(saved);
       });
     }
   }

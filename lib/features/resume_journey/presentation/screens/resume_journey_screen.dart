@@ -83,7 +83,7 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => QcfMushafViewerScreen(
+        builder: (_) => MushafViewerScreen(
           initialSurahNumber: surah,
           initialAyahNumber: ayah,
         ),

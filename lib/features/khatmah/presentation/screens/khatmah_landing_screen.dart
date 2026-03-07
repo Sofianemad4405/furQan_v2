@@ -19,8 +19,13 @@ class _KhatmahLandingScreenState extends State<KhatmahLandingScreen> {
   @override
   void initState() {
     super.initState();
-    // Lock to portrait for the Khatmah journey
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    // Allow all orientations in the Khatmah viewer
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
   }
 
   @override

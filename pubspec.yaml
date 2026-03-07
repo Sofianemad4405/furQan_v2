@@ -49,7 +49,6 @@ dependencies:
   path: ^1.9.1
   path_provider: ^2.1.5
   provider: ^6.1.1
-  qcf_quran: ^0.0.1
   retrofit: ^4.7.2
   screenshot: ^3.0.0
   share_plus: ^12.0.1
@@ -98,6 +97,7 @@ flutter:
     - assets/svgs/
     - assets/images/
     - assets/translations/
+    - assets/uthmani_fonts/
     - assets/quran/
     - assets/quran/db/Quraan.db
     - assets/quran/surah/

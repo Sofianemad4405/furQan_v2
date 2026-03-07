@@ -3,7 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:qcf_quran/qcf_quran.dart';
+import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/reading_session_mixin.dart';
 import 'package:furqan/core/services/reading_session_service.dart';
@@ -116,7 +116,7 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
 
     reportPageChange(pageNumber);
 
-    // Get ayahs from this page using qcf_quran pageData
+    // Get ayahs from this page using quran data service
     try {
       final pageRanges = getPageData(pageNumber);
       if (pageRanges.isEmpty) return;
@@ -195,7 +195,7 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
   Widget _buildPortraitPageView() {
     return PageView.builder(
       controller: _pageController,
-      itemCount: totalPagesCount,
+      itemCount: totalMushafPages,
       reverse: true, // RTL page flipping
       onPageChanged: (index) {
         final pageNumber = index + 1;
@@ -213,7 +213,7 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
 
   /// Landscape: two-page spread view
   Widget _buildLandscapePageView() {
-    final spreadCount = (totalPagesCount / 2).ceil();
+    final spreadCount = (totalMushafPages / 2).ceil();
 
     return PageView.builder(
       controller: _pageController,
@@ -226,7 +226,7 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
         });
         _trackPageProgress(rightPage);
         final leftPage = rightPage + 1;
-        if (leftPage <= totalPagesCount) {
+        if (leftPage <= totalMushafPages) {
           _trackPageProgress(leftPage);
         }
       },
@@ -257,7 +257,7 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
             ),
             // Left page
             Expanded(
-              child: leftPageNum <= totalPagesCount
+              child: leftPageNum <= totalMushafPages
                   ? _CachedQuranPage(child: _buildSinglePage(leftPageNum))
                   : const SizedBox.shrink(),
             ),
@@ -267,29 +267,22 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
     );
   }
 
-  /// Build a single page with Tajweed text using QCF rendering
+  /// Build a single page with Tajweed text
   Widget _buildSinglePage(int pageNumber) {
     return QcfTajweedPage(
       pageNumber: pageNumber,
       dataSource: _dataSource,
-      fontSize: 18,
-      sp: 0.85,
-      h: 1.0,
       onTap: _onVerseTap,
-      theme: QcfThemeData(
-        pageBackgroundColor: const Color(0xFFFEF8E2),
-        verseTextColor: const Color(0xFF0F172A),
-        verseBackgroundColor:
-            (_highlightSurah != null && _highlightAyah != null)
-            ? (int surahNumber, int verseNumber) {
-                if (surahNumber == _highlightSurah &&
-                    verseNumber == _highlightAyah) {
-                  return const Color(0xFF10B981).withValues(alpha: 0.35);
-                }
-                return null;
+      verseBackgroundColor:
+          (_highlightSurah != null && _highlightAyah != null)
+          ? (int surahNumber, int verseNumber) {
+              if (surahNumber == _highlightSurah &&
+                  verseNumber == _highlightAyah) {
+                return const Color(0xFF10B981).withValues(alpha: 0.35);
               }
-            : null,
-      ),
+              return null;
+            }
+          : null,
     );
   }
 
@@ -370,7 +363,7 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
           IconButton(
             onPressed: () {
               if (_pageController.hasClients &&
-                  _currentPage < totalPagesCount) {
+                  _currentPage < totalMushafPages) {
                 _pageController.nextPage(
                   duration: const Duration(milliseconds: 300),
                   curve: Curves.easeInOut,

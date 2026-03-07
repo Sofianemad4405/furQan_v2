@@ -496,7 +496,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => QcfMushafViewerScreen(
+              builder: (_) => MushafViewerScreen(
                 initialSurahNumber: widget.surahNumber,
                 initialAyahNumber: widget.initialAyahNumber,
               ),

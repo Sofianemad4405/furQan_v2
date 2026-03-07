@@ -103,6 +103,17 @@ String getVerse(int surahNumber, int ayahNumber) {
   return quranText[idx]['content'] as String;
 }
 
+/// Returns the QCF2 glyph data for a verse (PUA codepoints for the per-page
+/// Uthmani font).
+String getVerseQcfData(int surahNumber, int ayahNumber) {
+  _ensureIndices();
+  final idx = _verseIndex!['$surahNumber:$ayahNumber'];
+  if (idx == null) {
+    throw ArgumentError('Verse $surahNumber:$ayahNumber not found');
+  }
+  return quranText[idx]['qcfData'] as String;
+}
+
 /// Returns all verse maps for the given [pageNumber].
 ///
 /// Each element: `{surah_number, verse_number, qcfData, content}`.

@@ -1,111 +1,110 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:qcf_quran/qcf_quran.dart';
-import 'package:qcf_quran/src/header_widget.dart';
-// ignore: implementation_imports
-import 'package:qcf_quran/src/data/page_font_size.dart';
+import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
+import 'package:furqan/features/quran_renderer/presentation/widgets/basmala_widget.dart';
+import 'package:furqan/features/quran_renderer/presentation/widgets/surah_header_widget.dart';
+import 'package:furqan/features/quran_renderer/presentation/widgets/verse_frame_widget.dart';
 import 'package:furqan/features/reading/data/data_source/local/tajweed_local_data_source.dart';
 
-/// A custom QCF page widget that renders Quran text with Tajweed coloring
-/// Maintains the same layout and fonts as QcfPage but uses Tajweed database
-class QcfTajweedPage extends StatelessWidget {
-  /// The 1-based page number (1..604).
+/// A Quran page widget that renders text with Tajweed coloring.
+/// Uses Amiri font (no QCF font dependency) with colored Tajweed markers,
+/// surah headers, basmala, and inline verse-end markers.
+class QcfTajweedPage extends StatefulWidget {
   final int pageNumber;
-
-  /// Theme configuration for styling the page.
-  final QcfThemeData theme;
-
-  /// Optional font size override.
   final double? fontSize;
-
-  /// Scaling factor for screen width/pixel density (default 1.0).
   final double sp;
-
-  /// Scaling factor for screen height (default 1.0).
   final double h;
-
-  /// Callback when a verse is tapped.
   final void Function(int surahNumber, int verseNumber)? onTap;
-
-  /// Optional callback to customize verse background color dynamically.
   final Color? Function(int surahNumber, int verseNumber)? verseBackgroundColor;
-
-  /// Data source for Tajweed text
   final TajweedLocalDataSource dataSource;
+  final bool isDark;
 
   const QcfTajweedPage({
     super.key,
     required this.pageNumber,
     required this.dataSource,
-    this.theme = const QcfThemeData(),
     this.fontSize,
     this.sp = 1.0,
     this.h = 1.0,
     this.onTap,
     this.verseBackgroundColor,
+    this.isDark = false,
   });
 
   /// Color mapping for Tajweed rules
   static const Map<String, Color> tajweedColors = {
-    'ghunnah': Color(0xFF00A86B), // Green
-    'qalqalah': Color(0xFF8A2BE2), // Purple
-    'madda_normal': Color(0xFF2196F3), // Blue
-    'madda_permissible': Color(0xFF64B5F6), // Light Blue
-    'madda_necessary': Color(0xFF1565C0), // Dark Blue
-    'madda_obligatory': Color(0xFF0D47A1), // Darker Blue
-    'ham_wasl': Color(0xFF9E9E9E), // Grey
-    'laam_shamsiyah': Color(0xFF9E9E9E), // Grey
-    'idghaam_wo_ghunnah': Color(0xFF00A86B), // Green
-    'idghaam_w_ghunnah': Color(0xFF00A86B), // Green
-    'idghaam_mutajanisayn': Color(0xFF00A86B), // Green
-    'idghaam_mutaqaribayn': Color(0xFF00A86B), // Green
-    'ikhfa': Color(0xFFFF9800), // Orange
-    'ikhfa_shafawi': Color(0xFFFF9800), // Orange
-    'iqlab': Color(0xFFE91E63), // Pink
-    'slnt': Color(0xFFBDBDBD), // Light Grey
+    'ghunnah': Color(0xFF00A86B),
+    'qalqalah': Color(0xFF8A2BE2),
+    'madda_normal': Color(0xFF2196F3),
+    'madda_permissible': Color(0xFF64B5F6),
+    'madda_necessary': Color(0xFF1565C0),
+    'madda_obligatory': Color(0xFF0D47A1),
+    'ham_wasl': Color(0xFF9E9E9E),
+    'laam_shamsiyah': Color(0xFF9E9E9E),
+    'idghaam_wo_ghunnah': Color(0xFF00A86B),
+    'idghaam_w_ghunnah': Color(0xFF00A86B),
+    'idghaam_mutajanisayn': Color(0xFF00A86B),
+    'idghaam_mutaqaribayn': Color(0xFF00A86B),
+    'ikhfa': Color(0xFFFF9800),
+    'ikhfa_shafawi': Color(0xFFFF9800),
+    'iqlab': Color(0xFFE91E63),
+    'slnt': Color(0xFFBDBDBD),
   };
 
   @override
+  State<QcfTajweedPage> createState() => _QcfTajweedPageState();
+}
+
+class _QcfTajweedPageState extends State<QcfTajweedPage> {
+  final List<GestureRecognizer> _recognizers = [];
+
+  @override
+  void dispose() {
+    for (final r in _recognizers) {
+      r.dispose();
+    }
+    super.dispose();
+  }
+
+  TapGestureRecognizer _createRecognizer(int surah, int ayah) {
+    final r = TapGestureRecognizer()
+      ..onTap = () => widget.onTap?.call(surah, ayah);
+    _recognizers.add(r);
+    return r;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    // Validate page number
-    if (pageNumber < 1 || pageNumber > 604) {
-      return Center(child: Text('Invalid page number: $pageNumber'));
+    if (widget.pageNumber < 1 || widget.pageNumber > 604) {
+      return Center(child: Text('Invalid page number: ${widget.pageNumber}'));
     }
 
     return FutureBuilder<Map<int, Map<int, List<String>>>>(
-      future: _loadPageTajweedData(pageNumber),
+      future: _loadPageTajweedData(widget.pageNumber),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         }
-
         if (snapshot.hasError || !snapshot.hasData) {
           return const Center(child: Text('Error loading Tajweed data'));
         }
-
-        final surahAyahData = snapshot.data!;
-        return _buildPage(context, surahAyahData);
+        return _buildPage(context, snapshot.data!);
       },
     );
   }
 
-  /// Load Tajweed data for all surahs on this page
   Future<Map<int, Map<int, List<String>>>> _loadPageTajweedData(
     int pageNumber,
   ) async {
     final ranges = getPageData(pageNumber);
     final Map<int, Map<int, List<String>>> result = {};
-
     for (final r in ranges) {
       final surah = int.parse(r['surah'].toString());
-
       if (!result.containsKey(surah)) {
-        // Load all ayahs for this surah from Tajweed database
-        final ayahMap = await dataSource.getAyahsBySurah(surah);
+        final ayahMap = await widget.dataSource.getAyahsBySurah(surah);
         result[surah] = ayahMap;
       }
     }
-
     return result;
   }
 
@@ -113,277 +112,234 @@ class QcfTajweedPage extends StatelessWidget {
     BuildContext context,
     Map<int, Map<int, List<String>>> surahAyahData,
   ) {
-    final ranges = getPageData(pageNumber);
-    final pageFont = "QCF_P${pageNumber.toString().padLeft(3, '0')}";
-    final baseFontSize = getFontSize(pageNumber, context) * sp;
-    final screenSize = MediaQuery.of(context).size;
-    final isPortrait =
-        MediaQuery.of(context).orientation == Orientation.portrait;
-
-    final verseSpans = <InlineSpan>[];
-
-    // Add header spacing for pages 1 and 2
-    if (pageNumber == 2 || pageNumber == 1) {
-      verseSpans.add(
-        WidgetSpan(child: SizedBox(height: screenSize.height * .175)),
-      );
+    // Clear old recognizers on every build.
+    for (final r in _recognizers) {
+      r.dispose();
     }
+    _recognizers.clear();
 
-    for (final r in ranges) {
-      final surah = int.parse(r['surah'].toString());
-      final start = int.parse(r['start'].toString());
-      final end = int.parse(r['end'].toString());
+    final isDark = widget.isDark;
+    final bgColor = isDark ? const Color(0xFF1A1A2E) : const Color(0xFFFEF8E2);
+    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final ranges = getPageData(widget.pageNumber);
 
-      for (int v = start; v <= end; v++) {
-        // Add header and Basmala for first ayah
-        if (v == start && v == 1) {
-          if (theme.showHeader) {
-            verseSpans.add(
-              WidgetSpan(
-                child: HeaderWidget(suraNumber: surah, theme: theme),
-              ),
-            );
-          }
-          if (theme.showBasmala && pageNumber != 1 && pageNumber != 187) {
-            if (theme.basmalaBuilder != null) {
-              verseSpans.add(
-                WidgetSpan(
-                  child: theme.basmalaBuilder!(surah),
-                  alignment: PlaceholderAlignment.middle,
+    return Container(
+      color: bgColor,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final maxWidth = constraints.maxWidth;
+          final maxHeight = constraints.maxHeight;
+          final baseFontSize = (maxWidth * 0.052).clamp(16.0, 32.0);
+
+          final children = <Widget>[];
+          final currentSpans = <InlineSpan>[];
+          int? currentFlowSurah;
+
+          for (final range in ranges) {
+            final surahNum = int.parse(range['surah'].toString());
+            final startAyah = int.parse(range['start'].toString());
+            final endAyah = int.parse(range['end'].toString());
+            final surahStarts = startAyah == 1;
+
+            if (surahStarts) {
+              if (currentSpans.isNotEmpty) {
+                children.add(
+                  _buildTextBlock(currentSpans, textColor, baseFontSize),
+                );
+                currentSpans.clear();
+              }
+
+              children.add(
+                SurahHeaderWidget(
+                  surahNumber: surahNum,
                 ),
               );
-              verseSpans.add(const TextSpan(text: "\n"));
-            } else {
-              if (surah != 97 && surah != 95) {
-                verseSpans.add(
-                  TextSpan(
-                    text: " ﱁ  ﱂﱃﱄ\n",
-                    style: TextStyle(
-                      fontFamily: "QCF_P001",
-                      package: 'qcf_quran',
-                      fontSize: getScreenType(context) == ScreenType.large
-                          ? theme.basmalaFontSizeLarge * sp
-                          : theme.basmalaFontSizeSmall * sp,
-                      color: theme.basmalaColor,
-                    ),
-                  ),
-                );
-              } else {
-                verseSpans.add(
-                  TextSpan(
-                    text: "齃𧻓𥳐龎\n",
-                    style: TextStyle(
-                      fontFamily: "QCF_BSML",
-                      package: 'qcf_quran',
-                      fontSize: getScreenType(context) == ScreenType.large
-                          ? theme.basmalaSpecialFontSizeLarge * sp
-                          : theme.basmalaSpecialFontSizeSmall * sp,
-                      color: theme.basmalaColor,
-                    ),
-                  ),
+
+              if (surahHasBasmala(surahNum)) {
+                children.add(
+                  const BasmalaWidget(),
                 );
               }
+              currentFlowSurah = surahNum;
+            } else if (currentFlowSurah != surahNum) {
+              currentFlowSurah = surahNum;
+            }
+
+            for (int ayah = startAyah; ayah <= endAyah; ayah++) {
+              final ayahWords = surahAyahData[surahNum]?[ayah] ?? [];
+              if (ayahWords.isEmpty) continue;
+
+              final verseBgColor =
+                  widget.verseBackgroundColor?.call(surahNum, ayah);
+
+              final verseTextSpans = _buildTajweedTextSpans(
+                ayahWords,
+                textColor,
+                baseFontSize,
+              );
+
+              final recognizer = widget.onTap != null
+                  ? _createRecognizer(surahNum, ayah)
+                  : null;
+
+              currentSpans.add(
+                TextSpan(
+                  recognizer: recognizer,
+                  style: verseBgColor != null
+                      ? TextStyle(backgroundColor: verseBgColor)
+                      : null,
+                  children: verseTextSpans,
+                ),
+              );
+
+              // End-of-ayah marker
+              currentSpans.add(
+                buildVerseMarkerSpan(
+                  verseNumber: ayah,
+                  color: isDark
+                      ? const Color(0xFF10B981)
+                      : const Color(0xFF065F46),
+                  fontSize: baseFontSize,
+                ),
+              );
             }
           }
-        }
 
-        // Get Tajweed text for this ayah
-        final ayahWords = surahAyahData[surah]?[v] ?? [];
-        if (ayahWords.isEmpty) continue;
+          if (currentSpans.isNotEmpty) {
+            children.add(
+              _buildTextBlock(currentSpans, textColor, baseFontSize),
+            );
+          }
 
-        // Gesture recognizer
-        GestureRecognizer? recognizer;
-        if (onTap != null) {
-          recognizer = TapGestureRecognizer()
-            ..onTap = () => onTap?.call(surah, v);
-        }
-
-        final verseBgColor =
-            theme.verseBackgroundColor?.call(surah, v) ??
-            verseBackgroundColor?.call(surah, v);
-
-        // Build verse text with Tajweed coloring
-        final verseTextSpans = _buildTajweedTextSpans(
-          ayahWords,
-          pageFont,
-          theme.verseTextColor,
-        );
-
-        // Build verse number span
-        InlineSpan verseNumberSpan;
-        if (theme.verseNumberBuilder != null) {
-          verseNumberSpan = theme.verseNumberBuilder!(
-            surah,
-            v,
-            getVerseNumberQCF(surah, v),
-          );
-        } else {
-          verseNumberSpan = TextSpan(
-            text: getVerseNumberQCF(surah, v),
-            style: TextStyle(
-              fontFamily: pageFont,
-              package: 'qcf_quran',
-              color: theme.verseNumberColor,
-              height: theme.verseNumberHeight * h,
-              backgroundColor: theme.verseNumberBackgroundColor ?? verseBgColor,
-            ),
-          );
-        }
-
-        // Add the verse with its spans
-        verseSpans.add(
-          TextSpan(
-            recognizer: recognizer,
-            style: verseBgColor != null
-                ? TextStyle(backgroundColor: verseBgColor)
-                : null,
-            children: [...verseTextSpans, verseNumberSpan],
-          ),
-        );
-      }
-    }
-
-    return Stack(
-      children: [
-        Scrollbar(
-          child: SingleChildScrollView(
-            child: SizedBox(
-              height: screenSize.height,
-              width: screenSize.width,
-              child: ListView(
-                shrinkWrap: true,
+          return Directionality(
+            textDirection: TextDirection.rtl,
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: maxWidth * 0.04,
+                vertical: maxHeight * 0.01,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SizedBox(
-                    width: double.infinity,
-                    child: Padding(
-                      padding: EdgeInsets.zero,
-                      child: Text.rich(
-                        TextSpan(children: verseSpans),
-                        locale: const Locale("ar"),
-                        textAlign: TextAlign.center,
-                        textDirection: TextDirection.rtl,
-                        style: TextStyle(
-                          fontFamily: pageFont,
-                          package: 'qcf_quran',
-                          fontSize: isPortrait
-                              ? baseFontSize
-                              : (pageNumber == 1 || pageNumber == 2)
-                              ? 20 * sp
-                              : baseFontSize - (17 * sp),
-                          height: isPortrait
-                              ? (pageNumber == 1 || pageNumber == 2)
-                                    ? 2.2 * h
-                                    : theme.verseHeight * h
-                              : (pageNumber == 1 || pageNumber == 2)
-                              ? 4 * h
-                              : 4 * h,
-                          letterSpacing: theme.letterSpacing,
-                          wordSpacing: theme.wordSpacing,
-                        ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      physics: const NeverScrollableScrollPhysics(),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: children,
                       ),
                     ),
                   ),
                 ],
               ),
             ),
-          ),
-        ),
-      ],
+          );
+        },
+      ),
     );
   }
 
-  /// Parse Tajweed words and create colored TextSpans
+  Widget _buildTextBlock(
+    List<InlineSpan> spans,
+    Color textColor,
+    double fontSize,
+  ) {
+    return Text.rich(
+      TextSpan(children: List<InlineSpan>.from(spans)),
+      textAlign: TextAlign.justify,
+      textDirection: TextDirection.rtl,
+      style: TextStyle(
+        fontFamily: 'Amiri',
+        fontSize: fontSize,
+        color: textColor,
+        height: 1.85,
+      ),
+    );
+  }
+
   List<InlineSpan> _buildTajweedTextSpans(
     List<String> words,
-    String fontFamily,
     Color defaultColor,
+    double fontSize,
   ) {
     final List<InlineSpan> spans = [];
-
     for (int i = 0; i < words.length; i++) {
       final word = words[i];
-      final wordSpans = _parseTajweedWord(word, fontFamily, defaultColor);
+      final wordSpans = _parseTajweedWord(word, defaultColor, fontSize);
       spans.addAll(wordSpans);
-
-      // Add space between words (except for the last word)
       if (i < words.length - 1) {
         spans.add(
           TextSpan(
             text: ' ',
             style: TextStyle(
-              fontFamily: fontFamily,
-              package: 'qcf_quran',
+              fontFamily: 'Amiri',
+              fontSize: fontSize,
               color: defaultColor,
+              height: 1.85,
             ),
           ),
         );
       }
     }
-
     return spans;
   }
 
-  /// Parse a single word with Tajweed markers
   List<InlineSpan> _parseTajweedWord(
     String word,
-    String fontFamily,
     Color defaultColor,
+    double fontSize,
   ) {
     final List<InlineSpan> spans = [];
     final RegExp rulePattern = RegExp(r'<rule class=([^>]+)>([^<]*)</rule>');
-
     int lastIndex = 0;
 
     for (final match in rulePattern.allMatches(word)) {
-      // Add text before the match (normal text)
       if (match.start > lastIndex) {
-        final normalText = word.substring(lastIndex, match.start);
         spans.add(
           TextSpan(
-            text: normalText,
+            text: word.substring(lastIndex, match.start),
             style: TextStyle(
-              fontFamily: fontFamily,
-              package: 'qcf_quran',
+              fontFamily: 'Amiri',
+              fontSize: fontSize,
               color: defaultColor,
+              height: 1.85,
             ),
           ),
         );
       }
 
-      // Add the matched rule text with color
       final ruleName = match.group(1) ?? 'default';
       final ruleText = match.group(2) ?? '';
-      final color = tajweedColors[ruleName] ?? defaultColor;
+      final color =
+          QcfTajweedPage.tajweedColors[ruleName] ?? defaultColor;
 
       spans.add(
         TextSpan(
           text: ruleText,
           style: TextStyle(
-            fontFamily: fontFamily,
-            package: 'qcf_quran',
+            fontFamily: 'Amiri',
+            fontSize: fontSize,
             color: color,
+            height: 1.85,
           ),
         ),
       );
-
       lastIndex = match.end;
     }
 
-    // Add remaining text after last match
     if (lastIndex < word.length) {
-      final remainingText = word.substring(lastIndex);
       spans.add(
         TextSpan(
-          text: remainingText,
+          text: word.substring(lastIndex),
           style: TextStyle(
-            fontFamily: fontFamily,
-            package: 'qcf_quran',
+            fontFamily: 'Amiri',
+            fontSize: fontSize,
             color: defaultColor,
+            height: 1.85,
           ),
         ),
       );
     }
-
     return spans;
   }
 }

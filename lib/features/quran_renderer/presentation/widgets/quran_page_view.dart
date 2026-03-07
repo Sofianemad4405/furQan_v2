@@ -1,27 +1,33 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:furqan/features/quran_renderer/data/mushaf_page_themes.dart';
+import 'package:furqan/features/quran_renderer/data/qcf_font_loader.dart';
 import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
-import 'package:furqan/features/quran_renderer/presentation/widgets/basmala_widget.dart';
-import 'package:furqan/features/quran_renderer/presentation/widgets/surah_header_widget.dart';
-import 'package:furqan/features/quran_renderer/presentation/widgets/verse_frame_widget.dart';
-
-/// Callback for verse taps / long-presses.
+/// Callback for verse long-press.
 typedef OnVerseTap = void Function(int surahNumber, int verseNumber);
 
-/// Custom Quran page renderer that produces a Mushaf-like layout.
+/// Standard Mushaf lines per page (pages 3–603).
+const int _kStandardLineCount = 15;
+
+/// Mushaf page renderer using **QCF2 per-page Uthmani fonts**.
 ///
-/// For each Mushaf page it:
-///   1. Renders surah headers when a new surah begins on the page.
-///   2. Renders a centred Basmala for applicable surahs.
-///   3. Lays out verse text in a flowing [RichText] block with inline
-///      end-of-ayah markers (﴿١٢٣﴾), giving a natural Mushaf look.
-///   4. Scales the font dynamically to fill the available space.
-///
-/// This is a *Stateful* widget so that [GestureRecognizer]s on [TextSpan]s
-/// are properly disposed when the page leaves the viewport.
+/// Layout strategy:
+///   1. Build an ordered list of page *elements* (surah headers, basmalas,
+///      verse-text segments).
+///   2. For each verse-text segment, concatenate all `qcfData` words
+///      (with zero-width-space break opportunities) and use [TextPainter] to
+///      compute natural line breaks at a dynamically determined font size.
+///   3. Render each computed text line inside a [FittedBox] so it stretches
+///      to fill the full page width — giving perfect Mushaf-style
+///      justification on every device.
+///   4. A [LayoutBuilder] provides the exact available height; lines and
+///      headers are distributed evenly across that height.
 class QuranPageView extends StatefulWidget {
   final int pageNumber;
-  final bool isDark;
+
+  /// Theme index (0–16) from [mushafBackgroundColors] etc.
+  final int themeIndex;
 
   /// Surah + ayah to highlight (e.g. search result, audio playback).
   final int? highlightSurah;
@@ -33,7 +39,7 @@ class QuranPageView extends StatefulWidget {
   const QuranPageView({
     super.key,
     required this.pageNumber,
-    this.isDark = false,
+    this.themeIndex = 0,
     this.highlightSurah,
     this.highlightAyah,
     this.onVerseLongPress,
@@ -43,228 +49,955 @@ class QuranPageView extends StatefulWidget {
   State<QuranPageView> createState() => _QuranPageViewState();
 }
 
+// ---------------------------------------------------------------------------
+// Element types produced by the page builder
+// ---------------------------------------------------------------------------
+
+enum _ElementType { header, basmala, verseLine }
+
+class _PageElement {
+  final _ElementType type;
+  final int surahNumber;
+  final String text;
+  final List<_VerseSpan> spans;
+
+  const _PageElement({
+    required this.type,
+    this.surahNumber = 0,
+    this.text = '',
+    this.spans = const [],
+  });
+}
+
+/// One verse (or partial verse) within a text line.
+class _VerseSpan {
+  final int surah;
+  final int ayah;
+  final int start;
+  final int end;
+  const _VerseSpan(this.surah, this.ayah, this.start, this.end);
+}
+
+// ---------------------------------------------------------------------------
+// State
+// ---------------------------------------------------------------------------
+
 class _QuranPageViewState extends State<QuranPageView> {
-  final List<GestureRecognizer> _recognizers = [];
+  String? _fontFamily;
+  String? _basmalaFontFamily;
+  bool _fontError = false;
+  String _selectedSpan = '';
 
   @override
-  void dispose() {
-    for (final r in _recognizers) {
-      r.dispose();
-    }
-    super.dispose();
+  void initState() {
+    super.initState();
+    _loadFont();
+    _loadBasmalaFont();
   }
 
   @override
   void didUpdateWidget(QuranPageView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.pageNumber != widget.pageNumber ||
-        oldWidget.highlightSurah != widget.highlightSurah ||
-        oldWidget.highlightAyah != widget.highlightAyah) {
-      // Dispose old recognizers and rebuild.
-      for (final r in _recognizers) {
-        r.dispose();
-      }
-      _recognizers.clear();
+    if (oldWidget.pageNumber != widget.pageNumber) {
+      _selectedSpan = '';
+      _loadFont();
     }
   }
 
-  LongPressGestureRecognizer _createRecognizer(int surah, int ayah) {
-    final r = LongPressGestureRecognizer()
-      ..onLongPress = () => widget.onVerseLongPress?.call(surah, ayah);
-    _recognizers.add(r);
-    return r;
+  Future<void> _loadFont() async {
+    final cached = QcfFontLoader.instance.getFontFamilySync(widget.pageNumber);
+    if (cached != null) {
+      if (mounted) setState(() => _fontFamily = cached);
+      QcfFontLoader.instance.preloadRange(widget.pageNumber);
+      return;
+    }
+    setState(() {
+      _fontFamily = null;
+      _fontError = false;
+    });
+    try {
+      final family =
+          await QcfFontLoader.instance.loadPageFont(widget.pageNumber);
+      if (mounted) setState(() => _fontFamily = family);
+      QcfFontLoader.instance.preloadRange(widget.pageNumber);
+    } catch (_) {
+      if (mounted) setState(() => _fontError = true);
+    }
   }
+
+  Future<void> _loadBasmalaFont() async {
+    if (_basmalaFontFamily != null) return;
+    try {
+      final family = await QcfFontLoader.instance.loadBasmalaFont();
+      if (mounted) setState(() => _basmalaFontFamily = family);
+    } catch (_) {
+      // Silently fall back — basmala will use Amiri.
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Build
+  // -------------------------------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
-    // Clear old recognizers on every build so they are recreated fresh.
-    for (final r in _recognizers) {
-      r.dispose();
-    }
-    _recognizers.clear();
+    final idx = clampThemeIndex(widget.themeIndex);
+    final bgColor = mushafBackgroundColors[idx];
+    final isEvenPage = widget.pageNumber.isEven;
 
-    final isDark = widget.isDark;
-    final bgColor = isDark
-        ? const Color(0xFF1A1A2E)
-        : const Color(0xFFFEF8E2);
-    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    if (_fontFamily == null) {
+      return Container(
+        color: bgColor,
+        child: _fontError
+            ? Center(
+                child: Text(
+                  'تعذّر تحميل الخط',
+                  style: TextStyle(
+                    color: mushafPrimaryColors[idx].withValues(alpha: 0.5),
+                  ),
+                ),
+              )
+            : const Center(child: CircularProgressIndicator.adaptive()),
+      );
+    }
 
     return Container(
-      color: bgColor,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final maxWidth = constraints.maxWidth;
-          final maxHeight = constraints.maxHeight;
-
-          // Dynamic font size based on screen width.
-          final baseFontSize = (maxWidth * 0.052).clamp(16.0, 32.0);
-
-          return Directionality(
-            textDirection: TextDirection.rtl,
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: maxWidth * 0.04,
-                vertical: maxHeight * 0.01,
-              ),
-              child: _buildPageContent(
-                context,
-                textColor: textColor,
-                fontSize: baseFontSize,
-                maxWidth: maxWidth * 0.92,
-              ),
+      decoration: BoxDecoration(
+        color: bgColor,
+        boxShadow: [
+          if (isEvenPage)
+            BoxShadow(
+              color: Colors.grey.withValues(alpha: 0.2),
+              spreadRadius: 2,
+              blurRadius: 6,
+              offset: const Offset(-3, 0),
             ),
-          );
-        },
+        ],
+      ),
+      child: SafeArea(
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return _buildPage(context, constraints);
+            },
+          ),
+        ),
       ),
     );
   }
 
-  Widget _buildPageContent(
-    BuildContext context, {
-    required Color textColor,
-    required double fontSize,
-    required double maxWidth,
-  }) {
-    final ranges = getPageData(widget.pageNumber);
+  // -------------------------------------------------------------------------
+  // Page layout
+  // -------------------------------------------------------------------------
+
+  Widget _buildPage(BuildContext context, BoxConstraints constraints) {
+    final idx = clampThemeIndex(widget.themeIndex);
+    final pageNumber = widget.pageNumber;
+    final availableWidth = constraints.maxWidth * 0.94;
+    final horizontalPad = constraints.maxWidth * 0.03;
+    // Subtract a small safety margin so the last row isn't clipped by the
+    // bottom edge (Arabic diacritics can slightly overflow their line box).
+    final availableHeight = constraints.maxHeight - 8;
+    final textColor = mushafPrimaryColors[idx];
+    final highlightColor = mushafHighlightColors[idx];
+
+    final ranges = getPageData(pageNumber);
     if (ranges.isEmpty) {
-      return const Center(child: Text('No data for this page'));
+      return Center(
+        child: Text('لا توجد بيانات',
+            style: TextStyle(color: textColor.withValues(alpha: 0.5))),
+      );
     }
 
-    final List<Widget> children = [];
-    final List<InlineSpan> currentSpans = [];
-    int? currentFlowSurah;
+    // ── Special pages: centered, natural-height render (no 15-line grid) ──
+    if (pageNumber == 1) return _buildPage1Decorative(constraints, idx);
+    if (pageNumber == 2) return _buildPage2(constraints, idx);
 
-    // Iterate through each surah range on this page.
+    // ── 1. Build ordered element placeholders & verse segments ──
+    final elementPlaceholders = <_PageElement>[];
+    // segmentInsertionIndices[i] = index in elementPlaceholders AFTER which
+    // to insert computed lines for segments[i].
+    final segmentInsertionIndices = <int>[];
+    final segments = <List<_VerseWord>>[];
+    List<_VerseWord> currentSegment = [];
+    int headerCount = 0;
+    int basmalaCount = 0;
+
     for (final range in ranges) {
       final surahNum = range['surah'] as int;
       final startAyah = range['start'] as int;
       final endAyah = range['end'] as int;
 
-      // Check if a new surah starts on this page.
-      final surahStarts = startAyah == 1;
+      for (int ayah = startAyah; ayah <= endAyah; ayah++) {
+        if (ayah == 1) {
+          // Flush preceding verse segment.
+          if (currentSegment.isNotEmpty) {
+            segments.add(currentSegment);
+            segmentInsertionIndices.add(elementPlaceholders.length - 1);
+            currentSegment = [];
+          }
 
-      if (surahStarts) {
-        // Flush any accumulated text from the previous surah.
-        if (currentSpans.isNotEmpty) {
-          children.add(_buildTextBlock(currentSpans, textColor, fontSize));
-          currentSpans.clear();
-        }
-
-        // ── Surah Header ──
-        final juzNum = getJuzNumber(surahNum, 1);
-        final hizbNum = getHizbNumber(widget.pageNumber);
-        children.add(
-          SurahHeaderWidget(
+          elementPlaceholders.add(_PageElement(
+            type: _ElementType.header,
             surahNumber: surahNum,
-            juzNumber: juzNum,
-            hizbNumber: hizbNum,
-            isDark: isDark,
-            maxWidth: maxWidth,
-          ),
-        );
+          ));
+          headerCount++;
 
-        // ── Basmala ──
-        if (surahHasBasmala(surahNum)) {
-          children.add(BasmalaWidget(isDark: isDark, fontSize: fontSize));
+          if (surahHasBasmala(surahNum) && pageNumber != 1) {
+            elementPlaceholders.add(
+                const _PageElement(type: _ElementType.basmala));
+            basmalaCount++;
+          }
         }
 
-        currentFlowSurah = surahNum;
-      } else if (currentFlowSurah != surahNum) {
-        // Continuation from previous page — no header needed.
-        currentFlowSurah = surahNum;
+        String qcf;
+        try {
+          qcf = getVerseQcfData(surahNum, ayah);
+        } catch (_) {
+          continue;
+        }
+        for (final w in qcf.split(' ').where((w) => w.isNotEmpty)) {
+          currentSegment.add(_VerseWord(surahNum, ayah, w));
+        }
+      }
+    }
+    if (currentSegment.isNotEmpty) {
+      segments.add(currentSegment);
+      segmentInsertionIndices.add(elementPlaceholders.length - 1);
+    }
+
+    // ── 2. Target line count ──
+    final int targetTotalRows = _kStandardLineCount;
+    final verseLineCount =
+        (targetTotalRows - headerCount - basmalaCount).clamp(1, 100);
+
+    // Distribute lines proportionally across segments.
+    final totalWords = segments.fold<int>(0, (s, seg) => s + seg.length);
+    final segLines = <int>[];
+    int assigned = 0;
+    for (int i = 0; i < segments.length; i++) {
+      if (i == segments.length - 1) {
+        segLines.add((verseLineCount - assigned).clamp(1, 100));
+      } else {
+        final share = totalWords > 0
+            ? (segments[i].length / totalWords * verseLineCount)
+                .round()
+                .clamp(1, verseLineCount - assigned - (segments.length - i - 1))
+            : 1;
+        segLines.add(share);
+        assigned += share;
+      }
+    }
+
+    // ── 3. Compute line breaks per segment ──
+    final segmentLines = <List<_PageElement>>[];
+    for (int i = 0; i < segments.length; i++) {
+      segmentLines.add(
+        _computeSegmentLines(segments[i], segLines[i], availableWidth),
+      );
+    }
+
+    // ── 4. Merge into final element list ──
+    final finalElements = <_PageElement>[];
+
+    // If the first segment appears before any header, insert it first.
+    int nextSeg = 0;
+    if (segments.isNotEmpty && segmentInsertionIndices.isNotEmpty) {
+      if (segmentInsertionIndices[0] < 0 || elementPlaceholders.isEmpty) {
+        finalElements.addAll(segmentLines[0]);
+        nextSeg = 1;
+      }
+    }
+    for (int i = 0; i < elementPlaceholders.length; i++) {
+      finalElements.add(elementPlaceholders[i]);
+      // Check if any segment should be inserted after this placeholder.
+      while (nextSeg < segmentInsertionIndices.length &&
+          segmentInsertionIndices[nextSeg] == i) {
+        finalElements.addAll(segmentLines[nextSeg]);
+        nextSeg++;
+      }
+    }
+    // Flush remaining.
+    while (nextSeg < segmentLines.length) {
+      finalElements.addAll(segmentLines[nextSeg]);
+      nextSeg++;
+    }
+
+    // ── 5. Render column ──
+    if (finalElements.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final lineSlotHeight =
+        availableHeight / finalElements.length.clamp(1, 100);
+
+    // Apply hair-space after the first glyph of the first verse line on this
+    // page to prevent QCF glyph-0 and glyph-1 from visually overlapping.
+    final firstVLIdx = finalElements
+        .indexWhere((el) => el.type == _ElementType.verseLine);
+    if (firstVLIdx >= 0 && finalElements[firstVLIdx].text.length > 1) {
+      final el = finalElements[firstVLIdx];
+      final newText = '${el.text[0]}\u200A${el.text.substring(1)}';
+      int shift(int p) => p > 0 ? p + 1 : p;
+      finalElements[firstVLIdx] = _PageElement(
+        type: el.type,
+        text: newText,
+        spans: el.spans
+            .map((s) => _VerseSpan(s.surah, s.ayah, shift(s.start), shift(s.end)))
+            .toList(),
+      );
+    }
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: horizontalPad),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          for (final el in finalElements)
+            SizedBox(
+              width: availableWidth,
+              height: lineSlotHeight,
+              child: _buildElement(
+                  el, availableWidth, lineSlotHeight, textColor, highlightColor, idx),
+            ),
+        ],
+      ),
+    );
+  }
+
+  // -------------------------------------------------------------------------
+  // Compute line breaks for a verse-text segment
+  // -------------------------------------------------------------------------
+
+  List<_PageElement> _computeSegmentLines(
+    List<_VerseWord> words,
+    int targetLines,
+    double maxWidth,
+  ) {
+    if (words.isEmpty || targetLines <= 0) return [];
+
+    // Concatenate with a thin space + zero-width space as break opportunity
+    // to prevent glyph overlap between adjacent QCF words.
+    const wordSep = '\u2009\u200B'; // thin space + ZWSP
+    final buf = StringBuffer();
+    final wordRanges = <_WordRange>[];
+    for (int i = 0; i < words.length; i++) {
+      final start = buf.length;
+      buf.write(words[i].text);
+      wordRanges.add(_WordRange(words[i], start, buf.length));
+      if (i < words.length - 1) buf.write(wordSep);
+    }
+    final fullText = buf.toString();
+
+    // Binary-search for fontSize that gives exactly targetLines.
+    double lo = 5.0, hi = 80.0;
+    double bestSize = 28.0;
+    for (int iter = 0; iter < 20; iter++) {
+      final mid = (lo + hi) / 2;
+      final n = _measureLineCount(fullText, mid, maxWidth);
+      if (n <= targetLines) {
+        bestSize = mid;
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+
+    // Get line boundaries at bestSize.
+    final tp = TextPainter(
+      text: TextSpan(
+        text: fullText,
+        style: TextStyle(
+          fontFamily: _fontFamily,
+          fontSize: bestSize,
+          letterSpacing: 0,
+          wordSpacing: 0,
+          height: 1.4,
+        ),
+      ),
+      textDirection: TextDirection.rtl,
+    )..layout(maxWidth: maxWidth);
+
+    final metrics = tp.computeLineMetrics();
+    final result = <_PageElement>[];
+    int prevEnd = 0;
+
+    for (int i = 0; i < metrics.length; i++) {
+      // Find the text range for this line using a position within the line.
+      final yCenter =
+          metrics[i].baseline - metrics[i].ascent + metrics[i].height / 2;
+      final pos = tp.getPositionForOffset(Offset(maxWidth / 2, yCenter));
+      final range = tp.getLineBoundary(pos);
+
+      final lineStart = range.start.clamp(prevEnd, fullText.length);
+      final lineEnd = range.end.clamp(lineStart, fullText.length);
+      prevEnd = lineEnd;
+
+      var lineText = fullText.substring(lineStart, lineEnd);
+      lineText = lineText.replaceAll('\u200B', '').replaceAll('\u2009', '');
+      if (lineText.isEmpty) continue;
+
+      // Map verse spans.
+      final spans = <_VerseSpan>[];
+      int localCursor = 0;
+      for (final wr in wordRanges) {
+        if (wr.end <= lineStart || wr.start >= lineEnd) continue;
+        final idx = lineText.indexOf(wr.word.text, localCursor);
+        if (idx < 0) continue;
+        final prev = spans.isNotEmpty ? spans.last : null;
+        if (prev != null &&
+            prev.surah == wr.word.surah &&
+            prev.ayah == wr.word.ayah) {
+          spans[spans.length - 1] = _VerseSpan(
+              wr.word.surah, wr.word.ayah, prev.start, idx + wr.word.text.length);
+        } else {
+          spans.add(_VerseSpan(
+              wr.word.surah, wr.word.ayah, idx, idx + wr.word.text.length));
+        }
+        localCursor = idx + wr.word.text.length;
       }
 
-      // ── Verse text with inline markers ──
-      for (int ayah = startAyah; ayah <= endAyah; ayah++) {
-        String text;
+      result.add(_PageElement(
+        type: _ElementType.verseLine,
+        text: lineText,
+        spans: spans,
+      ));
+    }
+
+    tp.dispose();
+    return result;
+  }
+
+  int _measureLineCount(String text, double fontSize, double maxWidth) {
+    final tp = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: TextStyle(
+          fontFamily: _fontFamily,
+          fontSize: fontSize,
+          letterSpacing: 0,
+          wordSpacing: 0,
+          height: 1.4,
+        ),
+      ),
+      textDirection: TextDirection.rtl,
+    )..layout(maxWidth: maxWidth);
+    final count = tp.computeLineMetrics().length;
+    tp.dispose();
+    return count;
+  }
+
+  // -------------------------------------------------------------------------
+  // Element renderers
+  // -------------------------------------------------------------------------
+
+  Widget _buildElement(
+    _PageElement el,
+    double width,
+    double slotHeight,
+    Color textColor,
+    Color highlightColor,
+    int idx,
+  ) {
+    switch (el.type) {
+      case _ElementType.header:
+        return _buildSurahHeader(el.surahNumber, width, slotHeight, idx);
+
+      case _ElementType.basmala:
+        return _buildBasmalaLine(width, textColor);
+
+      case _ElementType.verseLine:
+        return _buildVerseLine(el, width, textColor, highlightColor);
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Surah Header — traditional Mushaf ornamental banner
+  // -------------------------------------------------------------------------
+
+  Widget _buildSurahHeader(
+    int surahNumber,
+    double width,
+    double slotHeight,
+    int themeIdx,
+  ) {
+    final primaryColor = mushafPrimaryColors[themeIdx];
+    final secondaryColor = mushafSecondaryColors[themeIdx];
+    final bgColor = mushafBackgroundColors[themeIdx];
+    final isDark = isMushafThemeDark(themeIdx);
+    final surahName = getSurahNameArabic(surahNumber);
+    final verseCount = getVerseCount(surahNumber);
+
+    return SizedBox(
+      width: width,
+      height: slotHeight,
+      child: CustomPaint(
+        painter: _SurahHeaderPainter(
+          primaryColor: primaryColor,
+          secondaryColor: secondaryColor,
+          bgColor: bgColor,
+          isDark: isDark,
+        ),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
+              children: [
+                // ── Right side: verse count ──
+                SizedBox(
+                  width: 52,
+                  child: Text(
+                    'آياتها\n${_toArabicNumerals(verseCount)}',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: 'Amiri',
+                      fontSize: slotHeight * 0.24,
+                      color: primaryColor,
+                      height: 1.35,
+                    ),
+                  ),
+                ),
+
+                // ── Center: Surah name (Uthmani / Amiri font) ──
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'سُورَةُ $surahName',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: 'Amiri',
+                        fontSize: slotHeight * 0.45,
+                        fontWeight: FontWeight.w700,
+                        color: primaryColor,
+                        height: 1.1,
+                      ),
+                    ),
+                  ),
+                ),
+
+                // ── Left side: surah number ──
+                SizedBox(
+                  width: 52,
+                  child: Text(
+                    'ترتيبها\n${_toArabicNumerals(surahNumber)}',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: 'Amiri',
+                      fontSize: slotHeight * 0.24,
+                      color: primaryColor,
+                      height: 1.35,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // -------------------------------------------------------------------------
+  // Basmala line — QCF2BSML font when loaded, Amiri fallback
+  // -------------------------------------------------------------------------
+
+  Widget _buildBasmalaLine(double width, Color textColor) {
+    final usesQcf = _basmalaFontFamily != null;
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        usesQcf
+            ? '\uFC41\uFC42\uFC43\uFC44'
+            : 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ',
+        textDirection: TextDirection.rtl,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontFamily: usesQcf ? _basmalaFontFamily : 'Amiri',
+          fontSize: usesQcf ? 28 : 22,
+          color: textColor,
+          fontWeight: usesQcf ? FontWeight.normal : FontWeight.w600,
+          height: 2.0,
+          letterSpacing: 0,
+          wordSpacing: 0,
+        ),
+      ),
+    );
+  }
+
+  /// A single verse-text line stretched to fill the available width via
+  /// [FittedBox].
+  Widget _buildVerseLine(
+    _PageElement el,
+    double width,
+    Color textColor,
+    Color highlightColor,
+  ) {
+    final children = <InlineSpan>[];
+    int cursor = 0;
+
+    for (final vs in el.spans) {
+      if (vs.start > cursor) {
+        children.add(TextSpan(
+          text: el.text.substring(cursor, vs.start),
+          style: TextStyle(
+            fontFamily: _fontFamily,
+            color: textColor,
+            letterSpacing: 0,
+            wordSpacing: 0,
+          ),
+        ));
+      }
+
+      final isHighlighted =
+          widget.highlightSurah == vs.surah && widget.highlightAyah == vs.ayah;
+      final isPressed = _selectedSpan == '${vs.surah}:${vs.ayah}';
+
+      children.add(TextSpan(
+        text: el.text.substring(vs.start, vs.end),
+        recognizer: LongPressGestureRecognizer()
+          ..onLongPress = () {
+            widget.onVerseLongPress?.call(vs.surah, vs.ayah);
+          }
+          ..onLongPressDown = (_) {
+            HapticFeedback.vibrate();
+            setState(() => _selectedSpan = '${vs.surah}:${vs.ayah}');
+          }
+          ..onLongPressUp = () {
+            setState(() => _selectedSpan = '');
+          }
+          ..onLongPressCancel = () {
+            setState(() => _selectedSpan = '');
+          },
+        style: TextStyle(
+          fontFamily: _fontFamily,
+          color: textColor,
+          letterSpacing: 0,
+          wordSpacing: 0,
+          backgroundColor: (isHighlighted || isPressed)
+              ? highlightColor.withValues(alpha: 0.25)
+              : Colors.transparent,
+        ),
+      ));
+      cursor = vs.end;
+    }
+
+    if (cursor < el.text.length) {
+      children.add(TextSpan(
+        text: el.text.substring(cursor),
+        style: TextStyle(
+          fontFamily: _fontFamily,
+          color: textColor,
+          letterSpacing: 0,
+          wordSpacing: 0,
+        ),
+      ));
+    }
+
+    // FittedBox stretches the line to fill the full page width.
+    return FittedBox(
+      fit: BoxFit.fitWidth,
+      alignment: AlignmentDirectional.center,
+      child: RichText(
+        textDirection: TextDirection.rtl,
+        textAlign: TextAlign.center,
+        text: TextSpan(children: children),
+      ),
+    );
+  }
+
+  // -------------------------------------------------------------------------
+  // Pages 1 & 2 — qcf_quran–style: header + single centered RichText block
+  // Each verse is one TextSpan with its QCF data (includes verse-number circle).
+  // Basmala on page 2 uses QCF_P001 special glyphs (no ayah circle).
+  // -------------------------------------------------------------------------
+
+  Widget _buildPage1Decorative(BoxConstraints constraints, int themeIdx) =>
+      _buildSpecialPage(constraints, themeIdx, pageNumber: 1);
+
+  Widget _buildPage2(BoxConstraints constraints, int themeIdx) =>
+      _buildSpecialPage(constraints, themeIdx, pageNumber: 2);
+
+  Widget _buildSpecialPage(
+    BoxConstraints constraints,
+    int themeIdx, {
+    required int pageNumber,
+  }) {
+    if (_fontFamily == null) return const SizedBox.shrink();
+
+    final textColor = mushafPrimaryColors[themeIdx];
+    final highlightColor = mushafHighlightColors[themeIdx];
+    final hPad = constraints.maxWidth * 0.06;
+    final width = constraints.maxWidth * 0.88;
+
+    final ranges = getPageData(pageNumber);
+    final surahNum = ranges.first['surah'] as int;
+
+    // Build one TextSpan per verse.
+    final verseSpans = <InlineSpan>[];
+
+    // Page 2: prepend basmala using QCF_P002 glyphs embedded in the page font.
+    // Characters FC41–FC44 are the four basmala word-glyphs in QCF_P002.
+    if (pageNumber == 2) {
+      verseSpans.add(TextSpan(
+        text: ' \uFC41  \uFC42\uFC43\uFC44\n',
+        style: TextStyle(
+          fontFamily: _fontFamily,
+          fontSize: 28,
+          color: textColor,
+          height: 2.2,
+          letterSpacing: 0,
+          wordSpacing: 0,
+        ),
+      ));
+    }
+
+    for (final range in ranges) {
+      final s = range['surah'] as int;
+      final start = range['start'] as int;
+      final end = range['end'] as int;
+
+      for (int ayah = start; ayah <= end; ayah++) {
+        String qcf;
         try {
-          text = getVerse(surahNum, ayah);
+          qcf = getVerseQcfData(s, ayah);
         } catch (_) {
           continue;
         }
 
+        final spanKey = '$s:$ayah';
         final isHighlighted =
-            widget.highlightSurah == surahNum && widget.highlightAyah == ayah;
+            widget.highlightSurah == s && widget.highlightAyah == ayah;
 
-        // Verse text span
-        currentSpans.add(
-          TextSpan(
-            text: text,
-            style: TextStyle(
-              fontFamily: 'Amiri',
-              fontSize: fontSize,
-              color: textColor,
-              height: 1.85,
-              backgroundColor: isHighlighted
-                  ? const Color(0xFF10B981).withValues(alpha: 0.25)
-                  : null,
-            ),
-            recognizer: widget.onVerseLongPress != null
-                ? _createRecognizer(surahNum, ayah)
-                : null,
+        verseSpans.add(TextSpan(
+          // First word of first verse on the page: insert thin space after
+          // the opening glyph (matches qcf_quran behaviour for page rendering).
+          text: (ayah == start && ayah == ranges.first['start'])
+              ? '${qcf.substring(0, 1)}\u200A${qcf.substring(1)}'
+              : qcf,
+          recognizer: LongPressGestureRecognizer()
+            ..onLongPress = () {
+              widget.onVerseLongPress?.call(s, ayah);
+            }
+            ..onLongPressDown = (_) {
+              HapticFeedback.vibrate();
+              setState(() => _selectedSpan = spanKey);
+            }
+            ..onLongPressUp = () {
+              setState(() => _selectedSpan = '');
+            }
+            ..onLongPressCancel = () {
+              setState(() => _selectedSpan = '');
+            },
+          style: TextStyle(
+            fontFamily: _fontFamily,
+            color: textColor,
+            letterSpacing: 0,
+            wordSpacing: 0,
+            backgroundColor: (isHighlighted || _selectedSpan == spanKey)
+                ? highlightColor.withValues(alpha: 0.25)
+                : Colors.transparent,
           ),
-        );
-
-        // End-of-ayah marker
-        currentSpans.add(
-          buildVerseMarkerSpan(
-            verseNumber: ayah,
-            color: isDark
-                ? const Color(0xFF10B981)
-                : const Color(0xFF065F46),
-            fontSize: fontSize,
-          ),
-        );
+        ));
       }
     }
 
-    // Flush remaining spans.
-    if (currentSpans.isNotEmpty) {
-      children.add(_buildTextBlock(currentSpans, textColor, fontSize));
-    }
-
     return Column(
+      mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: SingleChildScrollView(
-            physics: const NeverScrollableScrollPhysics(),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: children,
+        // ── Surah header pinned at the very top ──
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: hPad),
+          child: SizedBox(
+            width: width,
+            height: 54,
+            child: _buildSurahHeader(surahNum, width, 54, themeIdx),
+          ),
+        ),
+        const SizedBox(height: 16),
+        // ── All verses as one centered flowing text block ──
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: hPad),
+          child: RichText(
+            textDirection: TextDirection.rtl,
+            textAlign: TextAlign.center,
+            locale: const Locale('ar'),
+            text: TextSpan(
+              style: TextStyle(
+                fontFamily: _fontFamily,
+                fontSize: 28,
+                color: textColor,
+                height: 2.2,
+                letterSpacing: 0,
+                wordSpacing: 0,
+              ),
+              children: verseSpans,
             ),
           ),
         ),
       ],
     );
   }
-
-  /// Wraps a list of [InlineSpan]s in a [RichText] with proper RTL and
-  /// justified alignment for a natural Mushaf appearance.
-  Widget _buildTextBlock(
-    List<InlineSpan> spans,
-    Color textColor,
-    double fontSize,
-  ) {
-    return Text.rich(
-      TextSpan(children: List<InlineSpan>.from(spans)),
-      textAlign: TextAlign.justify,
-      textDirection: TextDirection.rtl,
-      style: TextStyle(
-        fontFamily: 'Amiri',
-        fontSize: fontSize,
-        color: textColor,
-        height: 1.85,
-      ),
-    );
-  }
 }
 
-/// Cached wrapper that uses [AutomaticKeepAliveClientMixin] + [RepaintBoundary]
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+class _VerseWord {
+  final int surah;
+  final int ayah;
+  final String text;
+  const _VerseWord(this.surah, this.ayah, this.text);
+}
+
+class _WordRange {
+  final _VerseWord word;
+  final int start;
+  final int end;
+  const _WordRange(this.word, this.start, this.end);
+}
+
+/// Eastern Arabic-Indic numeral conversion.
+String _toArabicNumerals(int n) {
+  const eastern = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  return n.toString().split('').map((c) {
+    final d = int.tryParse(c);
+    return d != null ? eastern[d] : c;
+  }).join();
+}
+
+// ---------------------------------------------------------------------------
+// Surah Header CustomPainter — traditional Mushaf ornamental frame
+// ---------------------------------------------------------------------------
+
+class _SurahHeaderPainter extends CustomPainter {
+  final Color primaryColor;
+  final Color secondaryColor;
+  final Color bgColor;
+  final bool isDark;
+
+  _SurahHeaderPainter({
+    required this.primaryColor,
+    required this.secondaryColor,
+    required this.bgColor,
+    required this.isDark,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final r = h * 0.18; // corner radius
+
+    // ── Outer frame ──
+    final outerRect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(0, 0, w, h),
+      Radius.circular(r),
+    );
+    final outerPaint = Paint()
+      ..color = secondaryColor.withValues(alpha: isDark ? 0.35 : 0.55)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0;
+    canvas.drawRRect(outerRect, outerPaint);
+
+    // ── Inner frame ──
+    final inset = 3.5;
+    final innerRect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(inset, inset, w - inset * 2, h - inset * 2),
+      Radius.circular(r * 0.7),
+    );
+    final innerPaint = Paint()
+      ..color = secondaryColor.withValues(alpha: isDark ? 0.22 : 0.35)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0;
+    canvas.drawRRect(innerRect, innerPaint);
+
+    // ── Fill gradient ──
+    final fillRect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(inset + 0.5, inset + 0.5, w - inset * 2 - 1, h - inset * 2 - 1),
+      Radius.circular(r * 0.6),
+    );
+    final fillPaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
+        colors: [
+          secondaryColor.withValues(alpha: isDark ? 0.06 : 0.08),
+          secondaryColor.withValues(alpha: isDark ? 0.12 : 0.16),
+          secondaryColor.withValues(alpha: isDark ? 0.06 : 0.08),
+        ],
+      ).createShader(Rect.fromLTWH(0, 0, w, h));
+    canvas.drawRRect(fillRect, fillPaint);
+
+    // ── Decorative side medallions ──
+    _drawMedallion(canvas, Offset(r + 4, h / 2), h * 0.22, secondaryColor, isDark);
+    _drawMedallion(canvas, Offset(w - r - 4, h / 2), h * 0.22, secondaryColor, isDark);
+
+    // ── Top & bottom thin accent lines ──
+    final accentPaint = Paint()
+      ..color = secondaryColor.withValues(alpha: isDark ? 0.15 : 0.2)
+      ..strokeWidth = 0.5;
+    canvas.drawLine(
+      Offset(r * 2, h * 0.15),
+      Offset(w - r * 2, h * 0.15),
+      accentPaint,
+    );
+    canvas.drawLine(
+      Offset(r * 2, h * 0.85),
+      Offset(w - r * 2, h * 0.85),
+      accentPaint,
+    );
+  }
+
+  void _drawMedallion(
+      Canvas canvas, Offset center, double radius, Color color, bool dark) {
+    // Diamond shape
+    final path = Path()
+      ..moveTo(center.dx, center.dy - radius)
+      ..lineTo(center.dx + radius * 0.65, center.dy)
+      ..lineTo(center.dx, center.dy + radius)
+      ..lineTo(center.dx - radius * 0.65, center.dy)
+      ..close();
+
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color.withValues(alpha: dark ? 0.12 : 0.18)
+        ..style = PaintingStyle.fill,
+    );
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color.withValues(alpha: dark ? 0.3 : 0.45)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.8,
+    );
+
+    // Inner circle
+    canvas.drawCircle(
+      center,
+      radius * 0.3,
+      Paint()
+        ..color = color.withValues(alpha: dark ? 0.2 : 0.3)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.6,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SurahHeaderPainter oldDelegate) =>
+      primaryColor != oldDelegate.primaryColor ||
+      secondaryColor != oldDelegate.secondaryColor ||
+      isDark != oldDelegate.isDark;
+}
+
+/// Cached wrapper using [AutomaticKeepAliveClientMixin] + [RepaintBoundary]
 /// to prevent unnecessary rebuilds in a [PageView].
 class CachedQuranPage extends StatefulWidget {
   final Widget child;
-
   const CachedQuranPage({super.key, required this.child});
 
   @override

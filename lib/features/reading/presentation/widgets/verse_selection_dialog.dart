@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'dart:ui' as ui;
-import 'package:qcf_quran/qcf_quran.dart';
+import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/features/reading/presentation/widgets/shareable_verse_card.dart';
 
