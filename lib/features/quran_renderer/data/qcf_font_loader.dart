@@ -45,7 +45,7 @@ class QcfFontLoader {
 
   /// Preloads fonts for a range of pages (e.g. surrounding the current page
   /// in a PageView) so that swiping feels instant.
-  Future<void> preloadRange(int center, {int radius = 2}) async {
+  Future<void> preloadRange(int center, {int radius = 3}) async {
     final futures = <Future>[];
     for (int p = center - radius; p <= center + radius; p++) {
       if (p >= 1 && p <= 604) futures.add(loadPageFont(p));
@@ -65,6 +65,11 @@ class QcfFontLoader {
   bool isLoaded(int pageNumber) {
     final padded = pageNumber.toString().padLeft(3, '0');
     return _loaded.contains('QCF2$padded');
+  }
+
+  /// Returns the Basmala font family synchronously if already cached, else null.
+  String? getBasmalaFontFamilySync() {
+    return _loaded.contains('QCF2BSML') ? 'QCF2BSML' : null;
   }
 
   // --------------------------------------------------------------------------

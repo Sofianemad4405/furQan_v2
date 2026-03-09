@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:iconsax/iconsax.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:screenshot/screenshot.dart';
@@ -84,6 +83,13 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
   // Mushaf page theme index (0–16).
   int _themeIndex = 0;
 
+  // One-handed page flipping mode
+  bool _oneHandedModeEnabled = true;
+
+  // UI visibility (tap page to show/hide top bar & footer)
+  bool _uiVisible = true;
+  Timer? _uiHideTimer;
+
   // Bookmarked ayahs tracking
   Map<String, List<int>> _bookmarkedAyahs = {};
   OverlayEntry? _bookmarkOverlay;
@@ -102,12 +108,10 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
     super.initState();
     WakelockPlus.enable();
 
-    // Allow all orientations in the Mushaf viewer
+    // Lock to portrait only in the Mushaf viewer
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
     ]);
     _bookmarkAnimationController = AnimationController(
       duration: const Duration(milliseconds: 600),
@@ -197,6 +201,7 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
     } catch (_) {}
 
     _readingTimer?.cancel();
+    _uiHideTimer?.cancel();
     _playerStateSubscription?.cancel();
     _ayahAudioPlayer?.stop();
     _ayahAudioPlayer?.dispose();
@@ -227,9 +232,11 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
   Future<void> _loadThemeIndex() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getInt('mushaf_theme_index') ?? 0;
+    final oneHanded = prefs.getBool('mushaf_one_handed') ?? true;
     if (mounted) {
       setState(() {
         _themeIndex = clampThemeIndex(saved);
+        _oneHandedModeEnabled = oneHanded;
       });
     }
   }
@@ -241,6 +248,17 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
     });
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('mushaf_theme_index', clamped);
+  }
+
+  void _toggleUI() {
+    HapticFeedback.lightImpact();
+    setState(() => _uiVisible = !_uiVisible);
+    _uiHideTimer?.cancel();
+    if (_uiVisible) {
+      _uiHideTimer = Timer(const Duration(seconds: 4), () {
+        if (mounted) setState(() => _uiVisible = false);
+      });
+    }
   }
 
   void _showThemePicker() {
@@ -530,7 +548,6 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
 
   /// Handle verse tap - show actions bottom sheet
   void _onVerseTap(int surahNumber, int verseNumber) {
-    HapticFeedback.vibrate();
     _showAyahActionsSheet(surahNumber, verseNumber);
   }
 
@@ -1244,7 +1261,7 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
                               ),
                               displayVerseNumber: verseNumber,
                               repaintBoundaryKey: repaintBoundaryKey,
-                              isBasmala: false,
+                              isBasmala: verseNumber == 0,
                               isArabic: isArabic,
                               isDarkMode: isDark,
                               surahNameArabic: surahNameArabic,
@@ -1588,16 +1605,14 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
 
   Widget _buildReadingModeToggle() {
     final isArabic = context.locale.languageCode == 'ar';
+    final textColor = mushafPrimaryColors[clampThemeIndex(_themeIndex)];
     return GestureDetector(
       onTap: () {
         setState(() {
           _readingModeEnabled = !_readingModeEnabled;
         });
         if (_readingModeEnabled) {
-          // Start tracking the current page immediately
           _trackPageProgress(_currentPage);
-
-          // Start reading timer
           _readingTimer?.cancel();
           _readingTimer = Timer.periodic(const Duration(seconds: 10), (_) {
             if (mounted && _readingModeEnabled) {
@@ -1606,12 +1621,6 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
               );
             }
           });
-
-          // SnackBarHelper.showSnackBarOnce(
-          //   context,
-          //   isArabic ? 'وضع القراءة مفعّل' : 'Reading Mode ON',
-          //   backgroundColor: EmeraldColors.emerald600,
-          // );
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
@@ -1624,11 +1633,6 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
           );
         } else {
           _readingTimer?.cancel();
-          // SnackBarHelper.showSnackBarOnce(
-          //   context,
-          //   isArabic ? 'وضع القراءة متوقف' : 'Reading Mode OFF',
-          //   backgroundColor: const Color(0xFF64748B),
-          // );
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
@@ -1641,60 +1645,57 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
           );
         }
       },
+      onLongPress: () {
+        final isArabic = context.locale.languageCode == 'ar';
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              _readingModeEnabled
+                  ? (isArabic ? 'وضع القراءة: مفعّل — يتابع تقدمك' : 'Reading Mode: ON — tracking your progress')
+                  : (isArabic ? 'وضع القراءة: متوقف' : 'Reading Mode: OFF — tap to enable tracking'),
+              style: const TextStyle(color: Colors.white),
+            ),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: _readingModeEnabled
+                ? EmeraldColors.emerald600
+                : Colors.blueGrey,
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
-        margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 10),
+        padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
           color: _readingModeEnabled
               ? EmeraldColors.emerald600
-              : mushafSecondaryColors[clampThemeIndex(_themeIndex)]
-                  .withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(20),
+              : Colors.transparent,
+          shape: BoxShape.circle,
           border: Border.all(
             color: _readingModeEnabled
                 ? EmeraldColors.emerald500
-                : mushafSecondaryColors[clampThemeIndex(_themeIndex)]
-                    .withValues(alpha: 0.45),
+                : textColor.withValues(alpha: 0.3),
             width: 1.5,
           ),
           boxShadow: _readingModeEnabled
               ? [
                   BoxShadow(
                     color: EmeraldColors.emerald500.withValues(alpha: 0.35),
-                    blurRadius: 8,
+                    blurRadius: 6,
                     offset: const Offset(0, 2),
                   ),
                 ]
               : [],
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              _readingModeEnabled
-                  ? Icons.auto_stories_rounded
-                  : Icons.auto_stories_outlined,
-              size: 16,
-              color: _readingModeEnabled
-                  ? Colors.white
-                  : mushafPrimaryColors[clampThemeIndex(_themeIndex)],
-            ),
-            const SizedBox(width: 4),
-            Text(
-              _readingModeEnabled
-                  ? (isArabic ? 'أنا أقرأ' : "I'm reading")
-                  : (isArabic ? 'هل تقرأ؟' : 'Reading?'),
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: _readingModeEnabled
-                    ? Colors.white
-                    : mushafPrimaryColors[clampThemeIndex(_themeIndex)],
-                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-              ),
-            ),
-          ],
+        child: Icon(
+          _readingModeEnabled
+              ? Icons.auto_stories_rounded
+              : Icons.auto_stories_outlined,
+          size: 18,
+          color: _readingModeEnabled
+              ? Colors.white
+              : textColor.withValues(alpha: 0.5),
         ),
       ),
     );
@@ -1702,55 +1703,112 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
 
   @override
   Widget build(BuildContext context) {
-    final isLandscape =
-        MediaQuery.of(context).orientation == Orientation.landscape;
-
-    final isDark = isMushafThemeDark(_themeIndex);
     final bgColor = mushafBackgroundColors[_themeIndex];
     final textColor = mushafPrimaryColors[_themeIndex];
 
     return Scaffold(
       backgroundColor: bgColor,
-      appBar: AppBar(
-        backgroundColor: bgColor,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_rounded, color: textColor),
-          onPressed: () => Navigator.of(context).pop(),
+      body: SafeArea(
+        child: Column(
+          children: [
+            // ── Collapsible top bar ──────────────────────────────────────
+            AnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeInOut,
+              child: _uiVisible
+                  ? _buildTopBar(bgColor, textColor)
+                  : const SizedBox.shrink(),
+            ),
+            // ── Page content — gets ALL remaining height ─────────────────
+            Expanded(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _toggleUI,
+                child: Screenshot(
+                  controller: _screenshotController,
+                  child: Container(
+                    color: bgColor,
+                    child: Directionality(
+                      textDirection: TextDirection.rtl,
+                      child: _buildPortraitPageView(),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            // ── Collapsible footer (Juz / Hizb) ─────────────────────────
+            AnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeInOut,
+              child: _uiVisible
+                  ? _buildFooterNav(bgColor, textColor)
+                  : const SizedBox.shrink(),
+            ),
+          ],
         ),
-        title: ValueListenableBuilder<int>(
-          valueListenable: _currentPageNotifier,
-          builder: (context, pageNum, child) => Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                _getCurrentPageInfo(),
-                style: TextStyle(
-                  color: textColor,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 16,
-                  fontFamily: "IBM Plex Sans Arabic",
-                ),
-              ),
-              Text(
-                'khatmah_page_label'.tr(
-                  namedArgs: {'current': localizeNumber(pageNum, context)},
-                ),
-                style: TextStyle(
-                  color: textColor.withValues(alpha: 0.6),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w400,
-                  fontFamily: "IBM Plex Sans Arabic",
-                ),
-              ),
-            ],
+      ),
+    );
+  }
+
+  Widget _buildTopBar(Color bgColor, Color textColor) {
+    return Container(
+      height: kToolbarHeight,
+      color: bgColor,
+      child: Row(
+        children: [
+          IconButton(
+            icon: Icon(Icons.arrow_back_rounded, color: textColor),
+            onPressed: () => Navigator.of(context).pop(),
           ),
-        ),
-        centerTitle: true,
-        actions: [
-          // Reading Mode toggle
+          Expanded(
+            child: ValueListenableBuilder<int>(
+              valueListenable: _currentPageNotifier,
+              builder: (context, pageNum, _) => Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    _getCurrentPageInfo(),
+                    style: TextStyle(
+                      color: textColor,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                      fontFamily: 'IBM Plex Sans Arabic',
+                    ),
+                  ),
+                  Text(
+                    'khatmah_page_label'.tr(
+                      namedArgs: {'current': localizeNumber(pageNum, context)},
+                    ),
+                    style: TextStyle(
+                      color: textColor.withValues(alpha: 0.6),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w400,
+                      fontFamily: 'IBM Plex Sans Arabic',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
           _buildReadingModeToggle(),
-          // Theme picker
+          IconButton(
+            icon: Icon(
+              _oneHandedModeEnabled
+                  ? Icons.touch_app_rounded
+                  : Icons.touch_app_outlined,
+              color: _oneHandedModeEnabled
+                  ? EmeraldColors.emerald600
+                  : textColor.withValues(alpha: 0.5),
+            ),
+            onPressed: () async {
+              setState(() => _oneHandedModeEnabled = !_oneHandedModeEnabled);
+              final prefs = await SharedPreferences.getInstance();
+              await prefs.setBool('mushaf_one_handed', _oneHandedModeEnabled);
+            },
+            tooltip: context.locale.languageCode == 'ar'
+                ? 'التصفح بيد واحدة'
+                : 'One-handed mode',
+          ),
           IconButton(
             icon: const Icon(
               Icons.palette_outlined,
@@ -1759,141 +1817,107 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
             onPressed: _showThemePicker,
             tooltip: 'Page Theme',
           ),
-          if (!isLandscape)
-            _isSharing
-                ? const Padding(
-                    padding: EdgeInsets.all(16.0),
-                    child: SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation(
-                          EmeraldColors.emerald600,
-                        ),
-                      ),
+          _isSharing
+              ? const Padding(
+                  padding: EdgeInsets.all(16.0),
+                  child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor:
+                          AlwaysStoppedAnimation(EmeraldColors.emerald600),
                     ),
-                  )
-                : IconButton(
-                    icon: const Icon(
-                      Icons.share_outlined,
-                      color: EmeraldColors.emerald600,
-                    ),
-                    onPressed: _shareCurrentPage,
-                    tooltip: 'Share',
                   ),
+                )
+              : IconButton(
+                  icon: const Icon(
+                    Icons.share_outlined,
+                    color: EmeraldColors.emerald600,
+                  ),
+                  onPressed: _shareCurrentPage,
+                  tooltip: 'Share',
+                ),
         ],
       ),
-      body: Screenshot(
-        controller: _screenshotController,
-        child: Container(
-          color: bgColor,
-          child: Column(
-            children: [
-              Expanded(
-                child: Directionality(
-                  textDirection: TextDirection.rtl,
-                  child: _buildPortraitPageView(),
-                ),
-              ),
-              // const VGap(20),
-              // Footer Navigation (Juz & Hizb)
-              // Footer Navigation (Juz & Hizb)
-              SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 2, 12, 8),
-                  child: ValueListenableBuilder<int>(
-                    valueListenable: _currentPageNotifier,
-                    builder: (context, _, child) => Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        // Left: Juz Dropdown
-                        DropdownButtonHideUnderline(
-                          child: DropdownButton<int>(
-                            value: _getCurrentJuzNumber(),
-                            icon: const Icon(
-                              Icons.keyboard_arrow_down_rounded,
-                              color: Color(0xFF059669),
-                              size: 16,
-                            ),
-                            isDense: true,
-                            dropdownColor: bgColor,
-                            elevation: 8,
-                            borderRadius: BorderRadius.circular(12),
-                            style: TextStyle(
-                              color: const Color(0xFF059669),
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12,
-                              fontFamily: context.locale.languageCode == 'ar'
-                                  ? 'IBM Plex Sans Arabic'
-                                  : null,
-                            ),
-                            onChanged: (int? newValue) {
-                              if (newValue != null) {
-                                _navigateToJuz(newValue);
-                              }
-                            },
-                            items: List.generate(30, (index) => index + 1)
-                                .map<DropdownMenuItem<int>>((int value) {
-                                  final isArabic = context.locale.languageCode == 'ar';
-                                  return DropdownMenuItem<int>(
-                                    value: value,
-                                    child: Text(
-                                      juzLabel(value, isArabic),
-                                    ),
-                                  );
-                                })
-                                .toList(),
-                          ),
-                        ),
+    );
+  }
 
-                        // Right: Hizb Dropdown
-                        DropdownButtonHideUnderline(
-                          child: DropdownButton<int>(
-                            value: _getCurrentHizbNumber(),
-                            icon: Icon(
-                              Icons.keyboard_arrow_down_rounded,
-                              color: textColor,
-                              size: 16,
-                            ),
-                            isDense: true,
-                            dropdownColor: bgColor,
-                            elevation: 8,
-                            borderRadius: BorderRadius.circular(12),
-                            style: TextStyle(
-                              color: textColor.withValues(alpha: 0.8),
-                              fontWeight: FontWeight.w600,
-                              fontSize: 12,
-                              fontFamily: context.locale.languageCode == 'ar'
-                                  ? 'IBM Plex Sans Arabic'
-                                  : null,
-                            ),
-                            onChanged: (int? newValue) {
-                              if (newValue != null) {
-                                _navigateToHizb(newValue);
-                              }
-                            },
-                            items: List.generate(60, (index) => index + 1)
-                                .map<DropdownMenuItem<int>>((int value) {
-                                  final isArabic = context.locale.languageCode == 'ar';
-                                  return DropdownMenuItem<int>(
-                                    value: value,
-                                    child: Text(
-                                      hizbLabel(value, isArabic),
-                                    ),
-                                  );
-                                })
-                                .toList(),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+  Widget _buildFooterNav(Color bgColor, Color textColor) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 2, 12, 8),
+      child: ValueListenableBuilder<int>(
+        valueListenable: _currentPageNotifier,
+        builder: (context, _, child) => Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            DropdownButtonHideUnderline(
+              child: DropdownButton<int>(
+                value: _getCurrentJuzNumber(),
+                icon: const Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  color: Color(0xFF059669),
+                  size: 16,
                 ),
+                isDense: true,
+                dropdownColor: bgColor,
+                elevation: 8,
+                borderRadius: BorderRadius.circular(12),
+                style: TextStyle(
+                  color: const Color(0xFF059669),
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                  fontFamily: context.locale.languageCode == 'ar'
+                      ? 'IBM Plex Sans Arabic'
+                      : null,
+                ),
+                onChanged: (int? newValue) {
+                  if (newValue != null) _navigateToJuz(newValue);
+                },
+                items: List.generate(30, (index) => index + 1)
+                    .map<DropdownMenuItem<int>>((int value) {
+                  final isArabic = context.locale.languageCode == 'ar';
+                  return DropdownMenuItem<int>(
+                    value: value,
+                    child: Text(juzLabel(value, isArabic)),
+                  );
+                }).toList(),
               ),
-            ],
-          ),
+            ),
+            DropdownButtonHideUnderline(
+              child: DropdownButton<int>(
+                value: _getCurrentHizbNumber(),
+                icon: Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  color: textColor,
+                  size: 16,
+                ),
+                isDense: true,
+                dropdownColor: bgColor,
+                elevation: 8,
+                borderRadius: BorderRadius.circular(12),
+                style: TextStyle(
+                  color: textColor.withValues(alpha: 0.8),
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12,
+                  fontFamily: context.locale.languageCode == 'ar'
+                      ? 'IBM Plex Sans Arabic'
+                      : null,
+                ),
+                onChanged: (int? newValue) {
+                  if (newValue != null) _navigateToHizb(newValue);
+                },
+                items: List.generate(60, (index) => index + 1)
+                    .map<DropdownMenuItem<int>>((int value) {
+                  final isArabic = context.locale.languageCode == 'ar';
+                  return DropdownMenuItem<int>(
+                    value: value,
+                    child: Text(hizbLabel(value, isArabic)),
+                  );
+                }).toList(),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -1901,35 +1925,45 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
 
   /// Portrait: single page view
   Widget _buildPortraitPageView() {
-    return _OneHandedNavigationOverlay(
+    final pageView = PageView.builder(
+      // reverse: true,
       controller: _pageController,
-      child: PageView.builder(
-        // reverse: true,
-        controller: _pageController,
-        physics: const BouncingScrollPhysics(),
-        itemCount: totalMushafPages,
-        allowImplicitScrolling: true,
-        onPageChanged: (index) {
-          final pageNumber = index + 1;
-          _currentPage = pageNumber;
-          _currentPageNotifier.value = pageNumber;
+      physics: const BouncingScrollPhysics(),
+      itemCount: totalMushafPages,
+      allowImplicitScrolling: true,
+      onPageChanged: (index) {
+        final pageNumber = index + 1;
+        _currentPage = pageNumber;
+        _currentPageNotifier.value = pageNumber;
 
-          // Show hizb transition indicator when entering a new hizb.
-          final newHizb = getHizbNumber(pageNumber);
-          if (newHizb != _lastHizb) {
-            _lastHizb = newHizb;
-            _showHizbTransition(newHizb);
-          }
+        // Show hizb transition indicator when entering a new hizb.
+        final newHizb = getHizbNumber(pageNumber);
+        if (newHizb != _lastHizb) {
+          _lastHizb = newHizb;
+          _showHizbTransition(newHizb);
+        }
 
-          if (_readingModeEnabled) {
-            _trackPageProgress(pageNumber);
-          }
-        },
-        itemBuilder: (context, index) {
-          final pageNumber = index + 1;
-          return _CachedQuranPage(child: _buildSinglePage(pageNumber));
-        },
-      ),
+        if (_readingModeEnabled) {
+          _trackPageProgress(pageNumber);
+        }
+      },
+      itemBuilder: (context, index) {
+        final pageNumber = index + 1;
+        return _CachedQuranPage(child: _buildSinglePage(pageNumber));
+      },
+    );
+
+    return Stack(
+      children: [
+        pageView,
+        if (_oneHandedModeEnabled)
+          Positioned.fill(
+            child: _OneHandedNavigationOverlay(
+              controller: _pageController,
+              onPageTapped: _toggleUI,
+            ),
+          ),
+      ],
     );
   }
 
@@ -1948,11 +1982,11 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
 
 class _OneHandedNavigationOverlay extends StatefulWidget {
   final PageController controller;
-  final Widget child;
+  final VoidCallback? onPageTapped;
 
   const _OneHandedNavigationOverlay({
     required this.controller,
-    required this.child,
+    this.onPageTapped,
   });
 
   @override
@@ -1989,10 +2023,6 @@ class _OneHandedNavigationOverlayState
     });
   }
 
-  void _handleTap(TapUpDetails details, BuildContext context) {
-    _startHideTimer();
-  }
-
   void _nextPage() {
     widget.controller.nextPage(
       duration: const Duration(milliseconds: 350),
@@ -2009,30 +2039,27 @@ class _OneHandedNavigationOverlayState
 
   @override
   Widget build(BuildContext context) {
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
-
-    return Stack(
-      children: [
-        // Transparent tap zones over the PageView
-        GestureDetector(
-          behavior: HitTestBehavior.translucent,
-          onTapUp: (details) => _handleTap(details, context),
-          onPanDown: (_) => _startHideTimer(),
-          child: widget.child,
-        ),
-
-        // Bottom floating buttons for thumb-friendly navigation
-        Positioned(
-          bottom: 32,
-          left: 0,
-          right: 0,
-          child: IgnorePointer(
+    // Pure overlay: GestureDetector covers full area (translucent) to reset
+    // the hide timer on any tap/pan, while floating nav buttons sit at bottom.
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTapUp: (_) {
+        _startHideTimer();
+        widget.onPageTapped?.call();
+      },
+      onPanDown: (_) => _startHideTimer(),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Bottom floating buttons for thumb-friendly navigation
+          IgnorePointer(
             ignoring: !_showButtons,
             child: AnimatedOpacity(
               duration: const Duration(milliseconds: 300),
               opacity: _showButtons ? 1.0 : 0.0,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -2040,20 +2067,14 @@ class _OneHandedNavigationOverlayState
                       icon: Icons.arrow_back_ios_new_rounded,
                       onTap: () {
                         _startHideTimer();
-                        if (isRtl)
-                          _prevPage();
-                        else
-                          _prevPage();
+                        _prevPage();
                       },
                     ),
                     _FloatingNavBtn(
                       icon: Icons.arrow_forward_ios_rounded,
                       onTap: () {
                         _startHideTimer();
-                        if (isRtl)
-                          _nextPage();
-                        else
-                          _nextPage();
+                        _nextPage();
                       },
                     ),
                   ],
@@ -2061,8 +2082,8 @@ class _OneHandedNavigationOverlayState
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

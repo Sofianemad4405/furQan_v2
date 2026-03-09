@@ -83,8 +83,12 @@ class _VerseSpan {
 // ---------------------------------------------------------------------------
 
 class _QuranPageViewState extends State<QuranPageView> {
+  // Static layout cache: avoids repeating the expensive TextPainter/binary-search
+  // layout computation for pages that have already been rendered.
+  // Key = '$pageNumber:$fontFamily:${availableWidth.round()}'
+  static final Map<String, List<_PageElement>> _layoutCache = {};
+
   String? _fontFamily;
-  String? _basmalaFontFamily;
   bool _fontError = false;
   String _selectedSpan = '';
 
@@ -92,7 +96,6 @@ class _QuranPageViewState extends State<QuranPageView> {
   void initState() {
     super.initState();
     _loadFont();
-    _loadBasmalaFont();
   }
 
   @override
@@ -122,16 +125,6 @@ class _QuranPageViewState extends State<QuranPageView> {
       QcfFontLoader.instance.preloadRange(widget.pageNumber);
     } catch (_) {
       if (mounted) setState(() => _fontError = true);
-    }
-  }
-
-  Future<void> _loadBasmalaFont() async {
-    if (_basmalaFontFamily != null) return;
-    try {
-      final family = await QcfFontLoader.instance.loadBasmalaFont();
-      if (mounted) setState(() => _basmalaFontFamily = family);
-    } catch (_) {
-      // Silently fall back — basmala will use Amiri.
     }
   }
 
@@ -213,6 +206,28 @@ class _QuranPageViewState extends State<QuranPageView> {
     // ── Special pages: centered, natural-height render (no 15-line grid) ──
     if (pageNumber == 1) return _buildPage1Decorative(constraints, idx);
     if (pageNumber == 2) return _buildPage2(constraints, idx);
+
+    // ── Layout cache: return immediately if this page was already computed ──
+    final cacheKey = '$pageNumber:$_fontFamily:${availableWidth.round()}';
+    final cachedElements = _layoutCache[cacheKey];
+    if (cachedElements != null) {
+      final lineSlotHeight = availableHeight / cachedElements.length.clamp(1, 100);
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: horizontalPad),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            for (final el in cachedElements)
+              SizedBox(
+                width: availableWidth,
+                height: lineSlotHeight,
+                child: _buildElement(
+                    el, availableWidth, lineSlotHeight, textColor, highlightColor, idx),
+              ),
+          ],
+        ),
+      );
+    }
 
     // ── 1. Build ordered element placeholders & verse segments ──
     final elementPlaceholders = <_PageElement>[];
@@ -348,6 +363,9 @@ class _QuranPageViewState extends State<QuranPageView> {
             .toList(),
       );
     }
+
+    // Store computed layout in cache for instant reuse.
+    _layoutCache[cacheKey] = List.of(finalElements);
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: horizontalPad),
@@ -604,20 +622,17 @@ class _QuranPageViewState extends State<QuranPageView> {
   // -------------------------------------------------------------------------
 
   Widget _buildBasmalaLine(double width, Color textColor) {
-    final usesQcf = _basmalaFontFamily != null;
     return FittedBox(
       fit: BoxFit.scaleDown,
       child: Text(
-        usesQcf
-            ? '\uFC41\uFC42\uFC43\uFC44'
-            : 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ',
+        'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ',
         textDirection: TextDirection.rtl,
         textAlign: TextAlign.center,
         style: TextStyle(
-          fontFamily: usesQcf ? _basmalaFontFamily : 'Amiri',
-          fontSize: usesQcf ? 28 : 22,
+          fontFamily: 'Amiri',
+          fontSize: 22,
           color: textColor,
-          fontWeight: usesQcf ? FontWeight.normal : FontWeight.w600,
+          fontWeight: FontWeight.w600,
           height: 2.0,
           letterSpacing: 0,
           wordSpacing: 0,
@@ -658,11 +673,9 @@ class _QuranPageViewState extends State<QuranPageView> {
         text: el.text.substring(vs.start, vs.end),
         recognizer: LongPressGestureRecognizer()
           ..onLongPress = () {
-            widget.onVerseLongPress?.call(vs.surah, vs.ayah);
-          }
-          ..onLongPressDown = (_) {
-            HapticFeedback.vibrate();
+            HapticFeedback.mediumImpact();
             setState(() => _selectedSpan = '${vs.surah}:${vs.ayah}');
+            widget.onVerseLongPress?.call(vs.surah, vs.ayah);
           }
           ..onLongPressUp = () {
             setState(() => _selectedSpan = '');
@@ -737,15 +750,16 @@ class _QuranPageViewState extends State<QuranPageView> {
     // Build one TextSpan per verse.
     final verseSpans = <InlineSpan>[];
 
-    // Page 2: prepend basmala using QCF_P002 glyphs embedded in the page font.
-    // Characters FC41–FC44 are the four basmala word-glyphs in QCF_P002.
+    // Page 2: prepend basmala using QCF2BSML glyphs (standalone basmala font).
+    // Characters FC41–FC45 are the five basmala word-glyphs.
     if (pageNumber == 2) {
       verseSpans.add(TextSpan(
-        text: ' \uFC41  \uFC42\uFC43\uFC44\n',
+        text: 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\n',
         style: TextStyle(
-          fontFamily: _fontFamily,
-          fontSize: 28,
+          fontFamily: 'Amiri',
+          fontSize: 22,
           color: textColor,
+          fontWeight: FontWeight.w600,
           height: 2.2,
           letterSpacing: 0,
           wordSpacing: 0,
@@ -778,11 +792,9 @@ class _QuranPageViewState extends State<QuranPageView> {
               : qcf,
           recognizer: LongPressGestureRecognizer()
             ..onLongPress = () {
-              widget.onVerseLongPress?.call(s, ayah);
-            }
-            ..onLongPressDown = (_) {
-              HapticFeedback.vibrate();
+              HapticFeedback.mediumImpact();
               setState(() => _selectedSpan = spanKey);
+              widget.onVerseLongPress?.call(s, ayah);
             }
             ..onLongPressUp = () {
               setState(() => _selectedSpan = '');

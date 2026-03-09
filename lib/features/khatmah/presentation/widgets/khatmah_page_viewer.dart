@@ -81,6 +81,13 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
   // Mushaf page theme
   int _themeIndex = 0;
 
+  // One-handed page flipping mode
+  bool _oneHandedModeEnabled = true;
+
+  // UI visibility (tap page to show/hide top bar & footer)
+  bool _uiVisible = true;
+  Timer? _uiHideTimer;
+
   // Audio player for ayah recitation
   AudioPlayer? _ayahAudioPlayer;
   StreamSubscription? _playerStateSubscription;
@@ -95,7 +102,10 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
   @override
   void initState() {
     super.initState();
-    // SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
 
     // Restore last-saved page for this wird range, falling back to startPage
     final resumeService = sl<ResumeJourneyService>();
@@ -161,12 +171,18 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
       endPage: widget.endPage,
     );
     _readingTimer?.cancel();
+    _uiHideTimer?.cancel();
     _playerStateSubscription?.cancel();
     _ayahAudioPlayer?.stop();
     _ayahAudioPlayer?.dispose();
     _confettiController.dispose();
     _pageController.dispose();
-    // SystemChrome.setPreferredOrientations([...]);
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     super.dispose();
   }
 
@@ -304,6 +320,17 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
     // }
   }
 
+  void _toggleUI() {
+    HapticFeedback.lightImpact();
+    setState(() => _uiVisible = !_uiVisible);
+    _uiHideTimer?.cancel();
+    if (_uiVisible) {
+      _uiHideTimer = Timer(const Duration(seconds: 4), () {
+        if (mounted) setState(() => _uiVisible = false);
+      });
+    }
+  }
+
   void _shareCurrentPage() async {
     if (_isSharing) return;
     setState(() => _isSharing = true);
@@ -341,46 +368,130 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF1A1A2E) : const Color(0xFFFEF8E2);
-    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final bgColor = mushafBackgroundColors[_themeIndex];
+    final textColor = mushafPrimaryColors[_themeIndex];
+    final isArabic = context.locale.languageCode == 'ar';
 
     return Scaffold(
       backgroundColor: bgColor,
-      appBar: AppBar(
-        backgroundColor: bgColor,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_rounded, color: textColor),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'khatmah_page_label'.tr(
-                namedArgs: {'current': localizeNumber(_currentPage, context)},
-              ),
-              style: TextStyle(
-                color: textColor,
-                fontWeight: FontWeight.w600,
-                fontSize: 16,
-                fontFamily: "IBM Plex Sans Arabic",
-              ),
+      body: Stack(
+        children: [
+          // ── Main layout ──────────────────────────────────────────────
+          SafeArea(
+            child: Column(
+              children: [
+                // Collapsible top bar
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeInOut,
+                  child: _uiVisible
+                      ? _buildTopBar(bgColor, textColor, isArabic)
+                      : const SizedBox.shrink(),
+                ),
+                // Page content — gets ALL remaining height
+                Expanded(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _toggleUI,
+                    child: _buildPageView(),
+                  ),
+                ),
+                // Collapsible wird progress footer
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeInOut,
+                  child: _uiVisible
+                      ? _buildWirdProgressFooter()
+                      : const SizedBox.shrink(),
+                ),
+              ],
             ),
-            Text(
-              '${localizeNumber(_totalPages, context)} ${'khatmah_pages_selected'.tr()}',
-              style: TextStyle(
-                color: textColor.withValues(alpha: 0.6),
-                fontSize: 12,
-                fontWeight: FontWeight.w400,
-                fontFamily: "IBM Plex Sans Arabic",
-              ),
+          ),
+          // ── Confetti floats above everything ────────────────────────
+          Align(
+            alignment: Alignment.topCenter,
+            child: ConfettiWidget(
+              confettiController: _confettiController,
+              blastDirectionality: BlastDirectionality.explosive,
+              shouldLoop: false,
+              colors: const [
+                EmeraldColors.emerald500,
+                EmeraldColors.emerald600,
+                Colors.amber,
+                Colors.blue,
+                Colors.pink,
+              ],
             ),
-          ],
-        ),
-        centerTitle: true,
-        actions: [
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTopBar(Color bgColor, Color textColor, bool isArabic) {
+    return Container(
+      height: kToolbarHeight,
+      color: bgColor,
+      child: Row(
+        children: [
+          IconButton(
+            icon: Icon(Icons.arrow_back_rounded, color: textColor),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'khatmah_page_label'.tr(
+                    namedArgs: {
+                      'current': localizeNumber(_currentPage, context)
+                    },
+                  ),
+                  style: TextStyle(
+                    color: textColor,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                    fontFamily: 'IBM Plex Sans Arabic',
+                  ),
+                ),
+                Text(
+                  '${localizeNumber(_totalPages, context)} ${'khatmah_pages_selected'.tr()}',
+                  style: TextStyle(
+                    color: textColor.withValues(alpha: 0.6),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w400,
+                    fontFamily: 'IBM Plex Sans Arabic',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            icon: const Icon(
+              Icons.palette_outlined,
+              color: EmeraldColors.emerald600,
+            ),
+            onPressed: _showThemePicker,
+            tooltip: isArabic ? 'لون الصفحة' : 'Page Theme',
+          ),
+          IconButton(
+            icon: Icon(
+              _oneHandedModeEnabled
+                  ? Icons.touch_app_rounded
+                  : Icons.touch_app_outlined,
+              color: _oneHandedModeEnabled
+                  ? EmeraldColors.emerald600
+                  : textColor.withValues(alpha: 0.5),
+            ),
+            onPressed: () async {
+              setState(() => _oneHandedModeEnabled = !_oneHandedModeEnabled);
+              final prefs = await SharedPreferences.getInstance();
+              await prefs.setBool(
+                  'mushaf_one_handed_khatmah', _oneHandedModeEnabled);
+            },
+            tooltip: isArabic ? 'التصفح بيد واحدة' : 'One-handed mode',
+          ),
           if (_isSharing)
             const Padding(
               padding: EdgeInsets.all(16.0),
@@ -389,7 +500,8 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
                 height: 20,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation(EmeraldColors.emerald600),
+                  valueColor:
+                      AlwaysStoppedAnimation(EmeraldColors.emerald600),
                 ),
               ),
             )
@@ -404,92 +516,69 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
             ),
         ],
       ),
-      body: _buildPageView(),
     );
   }
 
   Widget _buildPageView() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF1A1A2E) : const Color(0xFFFEF8E2);
-    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final bgColor = mushafBackgroundColors[_themeIndex];
 
-    return Stack(
-      children: [
-        Column(
-          children: [
-            // Restricted page view - only shows wird pages
-            Expanded(
-              child: Screenshot(
-                controller: _screenshotController,
-                child: Container(
-                  color: bgColor,
-                  child: Directionality(
-                    textDirection: TextDirection.rtl,
-                    child: _OneHandedNavigationOverlay(
-                      controller: _pageController,
-                      child: PageView.builder(
-                        // reverse: true,
-                        controller: _pageController,
-                        itemCount: _totalPages,
-                        onPageChanged: (index) {
-                          final pageNumber = widget.startPage + index;
-                          setState(() {
-                            _currentPage = pageNumber;
-                          });
-                          _trackPageProgress(pageNumber);
-                          // Persist so user resumes here if they leave mid-session
-                          sl<ResumeJourneyService>().saveKhatmahProgress(
-                            currentPage: pageNumber,
-                            startPage: widget.startPage,
-                            endPage: widget.endPage,
-                          );
-                        },
-                        itemBuilder: (context, index) {
-                          final pageNumber = widget.startPage + index;
-                          return _CachedQuranPage(
-                            child: QuranPageView(
-                              pageNumber: pageNumber,
-                              themeIndex: _themeIndex,
-                              highlightSurah: _highlightSurah,
-                              highlightAyah: _highlightAyah,
-                              onVerseLongPress: (surah, ayah) =>
-                                  _onVerseTap(surah, ayah),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
+    final pageView = PageView.builder(
+      // reverse: true,
+      controller: _pageController,
+      allowImplicitScrolling: true,
+      itemCount: _totalPages,
+      onPageChanged: (index) {
+        final pageNumber = widget.startPage + index;
+        setState(() {
+          _currentPage = pageNumber;
+        });
+        _trackPageProgress(pageNumber);
+        // Persist so user resumes here if they leave mid-session
+        sl<ResumeJourneyService>().saveKhatmahProgress(
+          currentPage: pageNumber,
+          startPage: widget.startPage,
+          endPage: widget.endPage,
+        );
+      },
+      itemBuilder: (context, index) {
+        final pageNumber = widget.startPage + index;
+        return _CachedQuranPage(
+          child: QuranPageView(
+            pageNumber: pageNumber,
+            themeIndex: _themeIndex,
+            highlightSurah: _highlightSurah,
+            highlightAyah: _highlightAyah,
+            onVerseLongPress: (s, a) => _onVerseTap(s, a),
+          ),
+        );
+      },
+    );
+
+    return Screenshot(
+      controller: _screenshotController,
+      child: Container(
+        color: bgColor,
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Stack(
+            children: [
+              pageView,
+              if (_oneHandedModeEnabled)
+                Positioned.fill(
+                  child: _OneHandedNavigationOverlay(
+                    controller: _pageController,
+                    onPageTapped: _toggleUI,
                   ),
                 ),
-              ),
-            ),
-            // Wird progress footer
-            _buildWirdProgressFooter(),
-          ],
-        ),
-        // Confetti overlay
-        Align(
-          alignment: Alignment.topCenter,
-          child: ConfettiWidget(
-            confettiController: _confettiController,
-            blastDirectionality: BlastDirectionality.explosive,
-            shouldLoop: false,
-            colors: const [
-              EmeraldColors.emerald500,
-              EmeraldColors.emerald600,
-              Colors.amber,
-              Colors.blue,
-              Colors.pink,
             ],
           ),
         ),
-      ],
+      ),
     );
   }
 
   Widget _buildWirdProgressFooter() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF1A1A2E) : const Color(0xFFFEF8E2);
+    final bgColor = mushafBackgroundColors[_themeIndex];
 
     final completedPages = _visitedPages.length;
     // Guard against division by zero (totalPages could theoretically be 0)
@@ -636,11 +725,106 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
   Future<void> _loadThemeIndex() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getInt('mushaf_theme_index') ?? 0;
+    final oneHanded = prefs.getBool('mushaf_one_handed_khatmah') ?? true;
     if (mounted) {
       setState(() {
         _themeIndex = clampThemeIndex(saved);
+        _oneHandedModeEnabled = oneHanded;
       });
     }
+  }
+
+  Future<void> _setThemeIndex(int index) async {
+    final clamped = clampThemeIndex(index);
+    setState(() {
+      _themeIndex = clamped;
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('mushaf_theme_index', clamped);
+  }
+
+  void _showThemePicker() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        final bgColor = mushafBackgroundColors[_themeIndex];
+        final textColor = mushafPrimaryColors[_themeIndex];
+        return Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 16),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade400,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              Text(
+                ctx.locale.languageCode == 'ar' ? 'لون الصفحة' : 'Page Theme',
+                style: TextStyle(
+                  color: textColor,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: 'IBM Plex Sans Arabic',
+                ),
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                height: 60,
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: mushafBackgroundColors.length,
+                  itemBuilder: (_, i) {
+                    final isSelected = i == _themeIndex;
+                    return GestureDetector(
+                      onTap: () {
+                        _setThemeIndex(i);
+                        Navigator.pop(ctx);
+                      },
+                      child: Container(
+                        width: 44,
+                        height: 44,
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        decoration: BoxDecoration(
+                          color: mushafBackgroundColors[i],
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: isSelected
+                                ? EmeraldColors.emerald600
+                                : Colors.grey.shade300,
+                            width: isSelected ? 3 : 1,
+                          ),
+                          boxShadow: isSelected
+                              ? [
+                                  BoxShadow(
+                                    color: EmeraldColors.emerald500
+                                        .withValues(alpha: 0.4),
+                                    blurRadius: 8,
+                                    spreadRadius: 1,
+                                  ),
+                                ]
+                              : null,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   bool _isAyahBookmarked(int surahNumber, int ayahNumber) {
@@ -1206,7 +1390,7 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
                               ),
                               displayVerseNumber: verseNumber,
                               repaintBoundaryKey: repaintBoundaryKey,
-                              isBasmala: false,
+                              isBasmala: verseNumber == 0,
                               isArabic: isArabic,
                               isDarkMode: isDark,
                               surahNameArabic: surahNameArabic,
@@ -1220,7 +1404,7 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
                             onPressed: () async {
                               await VerseShareUtils.shareVerse(
                                 repaintBoundaryKey: repaintBoundaryKey,
-                                isBasmala: false,
+                                isBasmala: verseNumber == 0,
                                 surah: Surah(
                                   index: surahNumber.toString().padLeft(3, '0'),
                                   name: surahName,
@@ -1422,11 +1606,11 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
 
 class _OneHandedNavigationOverlay extends StatefulWidget {
   final PageController controller;
-  final Widget child;
+  final VoidCallback? onPageTapped;
 
   const _OneHandedNavigationOverlay({
     required this.controller,
-    required this.child,
+    this.onPageTapped,
   });
 
   @override
@@ -1463,10 +1647,6 @@ class _OneHandedNavigationOverlayState
     });
   }
 
-  void _handleTap(TapUpDetails details, BuildContext context) {
-    _startHideTimer();
-  }
-
   void _nextPage() {
     widget.controller.nextPage(
       duration: const Duration(milliseconds: 350),
@@ -1483,30 +1663,27 @@ class _OneHandedNavigationOverlayState
 
   @override
   Widget build(BuildContext context) {
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
-
-    return Stack(
-      children: [
-        // Transparent tap zones over the PageView
-        GestureDetector(
-          behavior: HitTestBehavior.translucent,
-          onTapUp: (details) => _handleTap(details, context),
-          onPanDown: (_) => _startHideTimer(),
-          child: widget.child,
-        ),
-
-        // Bottom floating buttons for thumb-friendly navigation
-        Positioned(
-          bottom: 32,
-          left: 0,
-          right: 0,
-          child: IgnorePointer(
+    // Pure overlay: GestureDetector covers full area (translucent) to reset
+    // the hide timer on any tap/pan, while floating nav buttons sit at bottom.
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTapUp: (_) {
+        _startHideTimer();
+        widget.onPageTapped?.call();
+      },
+      onPanDown: (_) => _startHideTimer(),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Bottom floating buttons for thumb-friendly navigation
+          IgnorePointer(
             ignoring: !_showButtons,
             child: AnimatedOpacity(
               duration: const Duration(milliseconds: 300),
               opacity: _showButtons ? 1.0 : 0.0,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -1514,20 +1691,14 @@ class _OneHandedNavigationOverlayState
                       icon: Icons.arrow_back_ios_new_rounded,
                       onTap: () {
                         _startHideTimer();
-                        if (isRtl)
-                          _prevPage();
-                        else
-                          _prevPage();
+                        _prevPage();
                       },
                     ),
                     _FloatingNavBtn(
                       icon: Icons.arrow_forward_ios_rounded,
                       onTap: () {
                         _startHideTimer();
-                        if (isRtl)
-                          _nextPage();
-                        else
-                          _nextPage();
+                        _nextPage();
                       },
                     ),
                   ],
@@ -1535,8 +1706,8 @@ class _OneHandedNavigationOverlayState
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

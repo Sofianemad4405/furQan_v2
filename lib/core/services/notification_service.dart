@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -224,7 +225,7 @@ class NotificationService implements INotificationService {
     await AwesomeNotifications().initialize(
       'resource://drawable/ic_notification',
       [
-        // Pre-Prayer channel (silent)
+        // Pre-Prayer channel (silent, no vibration)
         NotificationChannel(
           channelKey: _prePrayerChannelId,
           channelName: 'Pre-Prayer Alerts',
@@ -233,8 +234,9 @@ class NotificationService implements INotificationService {
           defaultColor: const Color(0xFF6366F1),
           ledColor: Colors.white,
           playSound: false,
+          enableVibration: false,
         ),
-        // Challenge channel
+        // Challenge channel (gentle single pulse)
         NotificationChannel(
           channelKey: _challengeChannelId,
           channelName: 'Daily Challenges',
@@ -242,8 +244,10 @@ class NotificationService implements INotificationService {
           importance: NotificationImportance.Default,
           defaultColor: const Color(0xFF6366F1),
           ledColor: Colors.white,
+          enableVibration: true,
+          vibrationPattern: Int64List.fromList([0, 200]),
         ),
-        // Khatmah channel
+        // Khatmah channel (gentle single pulse)
         NotificationChannel(
           channelKey: _khatmahChannelId,
           channelName: 'Khatmah Reminders',
@@ -252,8 +256,10 @@ class NotificationService implements INotificationService {
           defaultColor: const Color(0xFF6366F1),
           ledColor: Colors.white,
           playSound: true,
+          enableVibration: true,
+          vibrationPattern: Int64List.fromList([0, 200]),
         ),
-        // Azkar channel
+        // Azkar channel (gentle single pulse)
         NotificationChannel(
           channelKey: _azkarChannelId,
           channelName: 'Azkar Reminders',
@@ -262,6 +268,8 @@ class NotificationService implements INotificationService {
           defaultColor: const Color(0xFF6366F1),
           ledColor: Colors.white,
           playSound: true,
+          enableVibration: true,
+          vibrationPattern: Int64List.fromList([0, 200]),
         ),
       ],
       debug: true,
@@ -1503,8 +1511,8 @@ class NotificationService implements INotificationService {
           enableVibration: false,
           enableLights: true,
           locked: true,
-          criticalAlerts: true,
-          defaultRingtoneType: DefaultRingtoneType.Alarm,
+          criticalAlerts: false,
+          defaultRingtoneType: DefaultRingtoneType.Notification,
         ),
       );
 
@@ -1515,13 +1523,13 @@ class NotificationService implements INotificationService {
           title: title,
           body: body,
           payload: payload != null ? {'route': payload} : null,
-          category: NotificationCategory.Alarm,
+          category: NotificationCategory.Message,
           notificationLayout: NotificationLayout.Default,
           autoDismissible: false,
           locked: true,
-          fullScreenIntent: true,
-          wakeUpScreen: true,
-          criticalAlert: true,
+          fullScreenIntent: false,
+          wakeUpScreen: false,
+          criticalAlert: false,
           backgroundColor: const Color(0xFF6366F1),
           color: const Color(0xFFFFFFFF),
           duration: const Duration(minutes: 5),
@@ -1549,11 +1557,9 @@ class NotificationService implements INotificationService {
           title: title,
           body: body,
           payload: payload != null ? {'route': payload} : null,
-          category: channelId == _prePrayerChannelId
-              ? NotificationCategory.Reminder
-              : NotificationCategory.Alarm,
+          category:NotificationCategory.Reminder,
           notificationLayout: NotificationLayout.Default,
-          wakeUpScreen: channelId != _prePrayerChannelId,
+          wakeUpScreen: false,
         ),
         schedule: NotificationCalendar.fromDate(
           date: scheduledDate,
@@ -1752,7 +1758,7 @@ class NotificationService implements INotificationService {
           channelKey: _challengeChannelId,
           title: message['title']!,
           body: message['body']!,
-          category: NotificationCategory.Alarm,
+          category: NotificationCategory.Message,
           notificationLayout: NotificationLayout.Default,
         ),
       );
@@ -1770,5 +1776,94 @@ class NotificationService implements INotificationService {
 
   Future<void> cancelAllNotifications() async {
     await AwesomeNotifications().cancelAll();
+  }
+
+  // ============================================
+  // INSTANT TEST NOTIFICATIONS
+  // ============================================
+
+  /// Fire an immediate azkar test notification (no schedule).
+  Future<void> testAzkarNotification({bool isArabic = false}) async {
+    await AwesomeNotifications().createNotification(
+      content: NotificationContent(
+        id: 9001,
+        channelKey: _azkarChannelId,
+        title: isArabic ? 'اختبار تنبيه الأذكار' : 'Azkar Notification Test',
+        body: isArabic
+            ? 'هذا عرض توضيحي لتنبيهات الأذكار — صوت؟ اهتزاز؟'
+            : 'This is how your Azkar reminder looks — sound & vibration test.',
+        category: NotificationCategory.Reminder,
+        notificationLayout: NotificationLayout.Default,
+      ),
+    );
+    log('🔔 Instant Azkar test notification sent');
+  }
+
+  /// Fire an immediate khatmah test notification (no schedule).
+  Future<void> testKhatmahNotification({bool isArabic = false}) async {
+    await AwesomeNotifications().createNotification(
+      content: NotificationContent(
+        id: 9002,
+        channelKey: _khatmahChannelId,
+        title: isArabic ? 'اختبار تنبيه الختمة' : 'Khatmah Notification Test',
+        body: isArabic
+            ? 'هذا عرض توضيحي لتذكيرات الختمة — صوت؟ اهتزاز؟'
+            : 'This is how your Khatmah reminder looks — sound & vibration test.',
+        category: NotificationCategory.Reminder,
+        notificationLayout: NotificationLayout.Default,
+      ),
+    );
+    log('🔔 Instant Khatmah test notification sent');
+  }
+
+  /// Fire an immediate wird/reading test notification (no schedule).
+  Future<void> testWirdNotification({bool isArabic = false}) async {
+    await AwesomeNotifications().createNotification(
+      content: NotificationContent(
+        id: 9003,
+        channelKey: _khatmahChannelId,
+        title: isArabic ? 'اختبار تنبيه الورد' : 'Wird Reminder Test',
+        body: isArabic
+            ? 'هذا عرض توضيحي لتذكيرات الورد اليومي — صوت؟ اهتزاز؟'
+            : 'This is how your daily wird reminder looks — sound & vibration test.',
+        category: NotificationCategory.Reminder,
+        notificationLayout: NotificationLayout.Default,
+      ),
+    );
+    log('🔔 Instant Wird test notification sent');
+  }
+
+  /// Fire an immediate challenge test notification (no schedule).
+  Future<void> testChallengeNotification({bool isArabic = false}) async {
+    await AwesomeNotifications().createNotification(
+      content: NotificationContent(
+        id: 9004,
+        channelKey: _challengeChannelId,
+        title: isArabic ? 'اختبار تنبيه التحدى' : 'Daily Challenge Test',
+        body: isArabic
+            ? 'هذا عرض توضيحي لتذكيرات التحديات — صوت؟ اهتزاز؟'
+            : 'This is how your daily challenge reminder looks — sound & vibration test.',
+        category: NotificationCategory.Reminder,
+        notificationLayout: NotificationLayout.Default,
+      ),
+    );
+    log('🔔 Instant Challenge test notification sent');
+  }
+
+  /// Fire an immediate prayer reminder test notification (no adhan sound).
+  Future<void> testPrayerReminderNotification({bool isArabic = false}) async {
+    await AwesomeNotifications().createNotification(
+      content: NotificationContent(
+        id: 9005,
+        channelKey: _prePrayerChannelId,
+        title: isArabic ? 'اختبار تنبيه 5 دقائق' : 'Prayer Reminder Test (5 min)',
+        body: isArabic
+            ? 'هذا عرض توضيحي لتنبيه ما قبل الصلاة — صامت بدون اهتزاز'
+            : 'This is the silent pre-prayer reminder — should have no vibration.',
+        category: NotificationCategory.Reminder,
+        notificationLayout: NotificationLayout.Default,
+      ),
+    );
+    log('🔔 Instant Prayer reminder test notification sent (silent)');
   }
 }

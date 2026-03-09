@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
@@ -264,6 +266,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
   }
 
   void _showSurahDialog(BuildContext context, List<SurahMeta> surahs) async {
+    log("kiki");
     // If surahs are not loaded yet, load them first
     if (surahs.isEmpty) {
       final getAllSurahMetaUseCase = sl<GetAllSurahMetaUseCase>();

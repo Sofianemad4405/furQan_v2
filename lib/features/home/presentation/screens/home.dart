@@ -672,6 +672,10 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
           //  ),
           //),
           QuickAccessGrid(isDark: isDark, nextPrayer: nextPrayerDisplay ?? ''),
+          // SizedBox(height: responsive.sp(32)),
+
+          // --- Test Notifications ---
+          // _buildTestNotificationsCard(isDark, textColor),
         ],
       ),
     );
@@ -725,9 +729,11 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                   ),
                   SizedBox(height: responsive.sp(16)),
 
+
                   // --- Resume Journey Card ---
                   ResumeJourneyCard(isDark: isDark),
 
+                  SizedBox(height: responsive.sp(16)),
                   // --- Stats Cards ---
                   StatsCardsRow(
                     isDark: isDark,
@@ -862,5 +868,130 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
   String _formatDuration(double totalMinutes) {
     final int minutes = totalMinutes.round();
     return minutes.toString();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Notification test panel
+  // ---------------------------------------------------------------------------
+
+  Widget _buildTestNotificationsCard(bool isDark, Color textColor) {
+    final isArabic = context.locale.languageCode == 'ar';
+    final ns = sl<NotificationService>();
+    final bg = isDark
+        ? Colors.white.withValues(alpha: 0.05)
+        : Colors.black.withValues(alpha: 0.03);
+    final borderColor = const Color(0xFF059669).withValues(alpha: 0.3);
+
+    Widget testBtn(String label, IconData icon, VoidCallback onTap) {
+      return OutlinedButton.icon(
+        onPressed: () async {
+          onTap();
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(isArabic ? 'تم إرسال التنبيه' : 'Notification sent'),
+                duration: const Duration(seconds: 2),
+              ),
+            );
+          }
+        },
+        icon: Icon(icon, size: 16),
+        label: Text(
+          label,
+          style: const TextStyle(fontSize: 12),
+        ),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: const Color(0xFF059669),
+          side: const BorderSide(color: Color(0xFF059669), width: 1),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: borderColor),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.notifications_active_rounded,
+                color: Color(0xFF059669),
+                size: 18,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                isArabic ? 'اختبار التنبيهات' : 'Test Notifications',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                  color: textColor,
+                  fontFamily:
+                      isArabic ? 'IBM Plex Sans Arabic' : null,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            isArabic
+                ? 'اضغط لإطلاق كل تنبيه فوراً للتحقق من الصوت والاهتزاز'
+                : 'Fire each notification type instantly to verify sound & vibration.',
+            style: TextStyle(
+              fontSize: 11,
+              color: textColor.withValues(alpha: 0.55),
+              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              testBtn(
+                isArabic ? 'أذكار' : 'Azkar',
+                Icons.auto_awesome_rounded,
+                () => ns.testAzkarNotification(isArabic: isArabic),
+              ),
+              testBtn(
+                isArabic ? 'ختمة' : 'Khatmah',
+                Icons.menu_book_rounded,
+                () => ns.testKhatmahNotification(isArabic: isArabic),
+              ),
+              testBtn(
+                isArabic ? 'وِرْد' : 'Wird',
+                Icons.bookmark_rounded,
+                () => ns.testWirdNotification(isArabic: isArabic),
+              ),
+              testBtn(
+                isArabic ? 'تحدي' : 'Challenge',
+                Icons.emoji_events_rounded,
+                () => ns.testChallengeNotification(isArabic: isArabic),
+              ),
+              testBtn(
+                isArabic ? 'صلاة (5 دق)' : 'Prayer (5 min)',
+                Icons.access_time_rounded,
+                () => ns.testPrayerReminderNotification(isArabic: isArabic),
+              ),
+              testBtn(
+                isArabic ? 'أذان' : 'Adhan',
+                Icons.volume_up_rounded,
+                () => ns.triggerInstantAdhan(),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }
