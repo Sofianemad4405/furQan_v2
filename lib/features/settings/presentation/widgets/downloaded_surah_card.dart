@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -152,9 +153,12 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
       final file = File(widget.surah.filePath);
       if (file.existsSync()) {
         final bytes = file.lengthSync();
-        if (bytes < 1024) return '$bytes B';
-        if (bytes < 1024 * 1024)
+        if (bytes < 1024) {
+          return '$bytes B';
+        }
+        if (bytes < 1024 * 1024) {
           return '${(bytes / 1024).toStringAsFixed(1)} KB';
+        }
         return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
       }
     } catch (_) {}
@@ -221,191 +225,215 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
             : 0.0;
 
         return Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          decoration: BoxDecoration(
-            color: widget.isDark
-                ? const Color(0xFF1E293B).withValues(alpha: 0.6)
-                : Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: widget.isDark
-                  ? Colors.white.withValues(alpha: 0.06)
-                  : Colors.black.withValues(alpha: 0.04),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(
-                  alpha: widget.isDark ? 0.2 : 0.06,
-                ),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    _buildSurahNumberBadge(context),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'سورة $surahNameArabic',
-                            style: TextStyle(
-                              fontFamily: 'Amiri',
-                              fontSize: 17,
-                              fontWeight: FontWeight.w600,
-                              color: widget.isDark
-                                  ? Colors.white
-                                  : const Color(0xFF1E293B),
-                              height: 1.3,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(4),
-                                decoration: BoxDecoration(
-                                  color: const Color(
-                                    0xFF10B981,
-                                  ).withValues(alpha: 0.12),
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: const Icon(
-                                  Icons.mic_rounded,
-                                  size: 12,
-                                  color: Color(0xFF10B981),
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                child: Text(
-                                  widget.surah.reciterName,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                    color: widget.isDark
-                                        ? Colors.white70
-                                        : Colors.black54,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 4,
-                            children: [
-                              _buildStatusBadge(
-                                icon: Icons.cloud_done_rounded,
-                                label: isArabic ? 'محمّل' : 'Offline',
-                                color: const Color(0xFF10B981),
-                              ),
-                              if (fileSize.isNotEmpty)
-                                _buildStatusBadge(
-                                  icon: Icons.storage_rounded,
-                                  label: fileSize,
-                                  color: widget.isDark
-                                      ? Colors.blueGrey
-                                      : Colors.blueGrey.shade600,
-                                ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _buildPlayButton(isPlaying, isLoading),
-                        const SizedBox(height: 8),
-                        _buildDeleteButton(),
-                      ],
+          margin: const EdgeInsets.only(bottom: 16),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: BackdropFilter(
+              filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: widget.isDark
+                      ? LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            const Color(0xFF6366F1).withValues(alpha: 0.15),
+                            const Color(0xFF0F172A).withValues(alpha: 0.6),
+                          ],
+                        )
+                      : LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Colors.white.withValues(alpha: 0.9),
+                            Colors.white.withValues(alpha: 0.6),
+                          ],
+                        ),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(
+                    color: widget.isDark
+                        ? Colors.white.withValues(alpha: 0.15)
+                        : Colors.black.withValues(alpha: 0.05),
+                    width: 1.5,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: widget.isDark
+                          ? const Color(0xFF6366F1).withValues(alpha: 0.15)
+                          : Colors.black.withValues(alpha: 0.08),
+                      blurRadius: 24,
+                      offset: const Offset(0, 12),
                     ),
                   ],
                 ),
-              ),
-              if (isThisSurahPlaying)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                  child: Column(
-                    children: [
-                      SliderTheme(
-                        data: SliderThemeData(
-                          trackHeight: 4,
-                          thumbShape: const RoundSliderThumbShape(
-                            enabledThumbRadius: 6,
-                          ),
-                          overlayShape: const RoundSliderOverlayShape(
-                            overlayRadius: 12,
-                          ),
-                          activeTrackColor: const Color(0xFF10B981),
-                          inactiveTrackColor: widget.isDark
-                              ? Colors.white.withValues(alpha: 0.1)
-                              : Colors.black.withValues(alpha: 0.08),
-                          thumbColor: const Color(0xFF10B981),
-                          overlayColor: const Color(
-                            0xFF10B981,
-                          ).withValues(alpha: 0.2),
-                        ),
-                        child: Slider(
-                          value: progress.clamp(0.0, 1.0),
-                          onChanged: (value) {
-                            final newPosition = Duration(
-                              milliseconds: (value * duration.inMilliseconds)
-                                  .round(),
-                            );
-                            context.read<AudioCubit>().seek(newPosition);
-                          },
-                        ),
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Row(
                         children: [
-                          Text(
-                            _formatDuration(position),
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                              color: widget.isDark
-                                  ? Colors.white54
-                                  : Colors.black45,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
+                          _buildSurahNumberBadge(context),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'سورة $surahNameArabic',
+                                  style: TextStyle(
+                                    fontFamily: 'Amiri',
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w600,
+                                    color: widget.isDark
+                                        ? Colors.white
+                                        : const Color(0xFF1E293B),
+                                    height: 1.3,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.all(4),
+                                      decoration: BoxDecoration(
+                                        color: const Color(
+                                          0xFF10B981,
+                                        ).withValues(alpha: 0.12),
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: const Icon(
+                                        Icons.mic_rounded,
+                                        size: 12,
+                                        color: Color(0xFF10B981),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                      child: Text(
+                                        widget.surah.reciterName,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500,
+                                          color: widget.isDark
+                                              ? Colors.white70
+                                              : Colors.black54,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 4,
+                                  children: [
+                                    _buildStatusBadge(
+                                      icon: Icons.cloud_done_rounded,
+                                      label: isArabic ? 'محمّل' : 'Offline',
+                                      color: const Color(0xFF10B981),
+                                    ),
+                                    if (fileSize.isNotEmpty)
+                                      _buildStatusBadge(
+                                        icon: Icons.storage_rounded,
+                                        label: fileSize,
+                                        color: widget.isDark
+                                            ? Colors.blueGrey
+                                            : Colors.blueGrey.shade600,
+                                      ),
+                                  ],
+                                ),
                               ],
                             ),
                           ),
-                          Text(
-                            _formatDuration(duration),
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                              color: widget.isDark
-                                  ? Colors.white54
-                                  : Colors.black45,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
+                          const SizedBox(width: 12),
+                          Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _buildPlayButton(isPlaying, isLoading),
+                              const SizedBox(height: 8),
+                              _buildDeleteButton(),
+                            ],
                           ),
                         ],
                       ),
-                    ],
-                  ),
+                    ),
+                    if (isThisSurahPlaying)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                        child: Column(
+                          children: [
+                            SliderTheme(
+                              data: SliderThemeData(
+                                trackHeight: 4,
+                                thumbShape: const RoundSliderThumbShape(
+                                  enabledThumbRadius: 6,
+                                ),
+                                overlayShape: const RoundSliderOverlayShape(
+                                  overlayRadius: 12,
+                                ),
+                                activeTrackColor: const Color(0xFF10B981),
+                                inactiveTrackColor: widget.isDark
+                                    ? Colors.white.withValues(alpha: 0.1)
+                                    : Colors.black.withValues(alpha: 0.08),
+                                thumbColor: const Color(0xFF10B981),
+                                overlayColor: const Color(
+                                  0xFF10B981,
+                                ).withValues(alpha: 0.2),
+                              ),
+                              child: Slider(
+                                value: progress.clamp(0.0, 1.0),
+                                onChanged: (value) {
+                                  final newPosition = Duration(
+                                    milliseconds:
+                                        (value * duration.inMilliseconds)
+                                            .round(),
+                                  );
+                                  context.read<AudioCubit>().seek(newPosition);
+                                },
+                              ),
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  _formatDuration(position),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w500,
+                                    color: widget.isDark
+                                        ? Colors.white54
+                                        : Colors.black45,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                                Text(
+                                  _formatDuration(duration),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w500,
+                                    color: widget.isDark
+                                        ? Colors.white54
+                                        : Colors.black45,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
                 ),
-            ],
+              ),
+            ),
           ),
         );
       },

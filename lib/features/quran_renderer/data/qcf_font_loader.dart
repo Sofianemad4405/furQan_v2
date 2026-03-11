@@ -5,8 +5,9 @@
 /// (QCF2BSML.ttf). Each font maps Private-Use-Area codepoints to the exact
 /// glyph images for that page's text layout.
 ///
-/// Fonts are loaded lazily via [FontLoader] from the bundled assets and
-/// cached so that each font is loaded at most once.
+/// Fonts are loaded lazily via a platform channel from the native app bundle
+/// (Android: install-time asset pack, iOS: folder reference), then registered
+/// into the Flutter engine and cached so that each font is loaded at most once.
 library;
 
 import 'dart:typed_data';
@@ -17,6 +18,9 @@ import 'package:flutter/services.dart';
 class QcfFontLoader {
   QcfFontLoader._();
   static final QcfFontLoader instance = QcfFontLoader._();
+
+  /// Platform channel to read font bytes from the Android asset pack.
+  static const _channel = MethodChannel('com.sofiiiaaan.furqan/fonts');
 
   /// Set of font families already loaded into the engine.
   final Set<String> _loaded = {};
@@ -36,12 +40,12 @@ class QcfFontLoader {
     assert(pageNumber >= 1 && pageNumber <= 604);
     final padded = pageNumber.toString().padLeft(3, '0');
     final family = 'QCF2$padded';
-    return _ensureLoaded(family, 'assets/uthmani_fonts/$family.ttf');
+    return _ensureLoaded(family, '$family.ttf');
   }
 
   /// Returns the font family name for the Basmala glyph font.
   Future<String> loadBasmalaFont() {
-    return _ensureLoaded('QCF2BSML', 'assets/uthmani_fonts/QCF2BSML.ttf');
+    return _ensureLoaded('QCF2BSML', 'QCF2BSML.ttf');
   }
 
   /// Preloads fonts for a range of pages (e.g. surrounding the current page
@@ -77,15 +81,24 @@ class QcfFontLoader {
   // Internals
   // --------------------------------------------------------------------------
 
-  Future<String> _ensureLoaded(String family, String assetPath) {
+  Future<String> _ensureLoaded(String family, String fileName) {
     if (_loaded.contains(family)) return Future.value(family);
-    return _pending.putIfAbsent(family, () => _load(family, assetPath));
+    return _pending.putIfAbsent(family, () => _load(family, fileName));
   }
 
-  Future<String> _load(String family, String assetPath) async {
-    final data = await rootBundle.load(assetPath);
-    final bytes = data.buffer.asUint8List();
-    await ui.loadFontFromList(bytes, fontFamily: family);
+  Future<String> _load(String family, String fileName) async {
+    // Both Android and iOS serve font bytes via the same platform channel.
+    // Android: reads from install-time asset pack.
+    // iOS: reads from the UthmaniFont folder reference in the app bundle.
+    final result = await _channel.invokeMethod<Uint8List>(
+      'loadFont',
+      {'fileName': fileName},
+    );
+    if (result == null) {
+      throw Exception('Platform returned null for font: $fileName');
+    }
+
+    await ui.loadFontFromList(result, fontFamily: family);
     _loaded.add(family);
     _pending.remove(family);
     return family;

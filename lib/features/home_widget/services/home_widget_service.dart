@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:furqan/core/entities/prayer_response_entity.dart';
 import 'package:furqan/core/services/unified_prayer_times_repository.dart';
-import 'package:furqan/features/home_widget/presentation/glassy_prayer_home_widget.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -12,13 +11,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// to an image and pushing it to the native home screen widget.
 class HomeWidgetService {
   /// Background task entry point for periodic widget updates
-  @pragma('vm:entry-point')
   static Future<void> backgroundCallback(Uri? uri) async {
     log('🔔 PrayerWidget Background Task: ${uri?.toString() ?? "update"}');
     try {
-      // Background callbacks run in a fresh isolate — ensure the logo
-      // is loaded before we render the widget image.
-      await GlassyPrayerHomeWidget.preloadLogo();
       await updateHomeScreenWidget();
     } catch (e, stackTrace) {
       log('❌ Prayer widget background callback error: $e\n$stackTrace');
@@ -27,7 +22,6 @@ class HomeWidgetService {
 
   static const _androidWidgetName = 'PrayerTimesWidgetProvider';
   static const _iOSWidgetName = 'PrayerTimesWidget';
-  static const _imageKey = 'prayer_widget_image';
   static const _countdownKey = 'next_prayer_countdown';
   static const _channel = MethodChannel('com.sofiiiaaan.furqan/widget');
 
@@ -35,9 +29,6 @@ class HomeWidgetService {
   static Future<void> initialize() async {
     try {
       await HomeWidget.setAppGroupId('group.com.sofiiiaaan.furqan');
-      // Pre-load the logo into memory so the widget image always has the
-      // logo on the very first render (no dependency on locale change).
-      await GlassyPrayerHomeWidget.preloadLogo();
       log('✅ HomeWidget initialized');
     } catch (e) {
       log('❌ HomeWidget init failed: $e');
@@ -89,15 +80,7 @@ class HomeWidgetService {
   /// and triggers a native widget update.
   static Future<void> updateHomeScreenWidget() async {
     try {
-      final widget = await _buildWidgetWithLiveData();
-
-      // Render to image — 380×200 logical px at 3× pixel ratio = 1140×600 px
-      await HomeWidget.renderFlutterWidget(
-        widget,
-        key: _imageKey,
-        logicalSize: const Size(380, 200),
-        pixelRatio: 3.0,
-      );
+      await _buildWidgetWithLiveData();
 
       // Trigger native refresh
       await HomeWidget.updateWidget(
@@ -113,7 +96,7 @@ class HomeWidgetService {
 
   // ───────── private helpers ─────────
 
-  static Future<GlassyPrayerHomeWidget> _buildWidgetWithLiveData() async {
+  static Future<void> _buildWidgetWithLiveData() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final repo = UnifiedPrayerTimesRepository(prefs);
@@ -153,24 +136,23 @@ class HomeWidgetService {
         date: DateTime.now(),
       );
 
-      final widget = await _fromPrayerResponse(
+      await _fromPrayerResponse(
         response,
         cityName,
         isArabic,
         prefs,
       );
-      return widget;
     } catch (e) {
-      log('⚠️ Using demo widget data: $e');
-      // Pass locale to demo fallback
+      log('⚠️ Fallback saving demo data: $e');
+      // Pass locale to demo fallback if needed
       final prefs = await SharedPreferences.getInstance();
       final isArabic = (prefs.getString('locale') ?? '').contains('ar');
-      return GlassyPrayerHomeWidget.demo(isArabic: isArabic);
+      await HomeWidget.saveWidgetData('is_arabic', isArabic);
+      await HomeWidget.saveWidgetData('location_name', isArabic ? 'مكة المكرمة' : 'Makkah');
     }
   }
 
-  /// Maps a [PrayerResponseEntity] to the widget UI.
-  static Future<GlassyPrayerHomeWidget> _fromPrayerResponse(
+  static Future<void> _fromPrayerResponse(
     PrayerResponseEntity response,
     String cityName,
     bool isArabic,
@@ -263,26 +245,22 @@ class HomeWidgetService {
     await HomeWidget.saveWidgetData('next_prayer_timestamp', targetMillis);
     await HomeWidget.saveWidgetData('is_arabic', isArabic);
     await HomeWidget.saveWidgetData(_countdownKey, countdownText);
+    await HomeWidget.saveWidgetData('location_name', cityName);
+    await HomeWidget.saveWidgetData('next_prayer_name', nextNameLocalized);
+    await HomeWidget.saveWidgetData('next_prayer_time', nextTimeFormatted);
+    await HomeWidget.saveWidgetData('next_prayer_label', nextPrayerLabel);
 
-    // Build prayer data list – highlight the next prayer
-    final prayers = rawPrayers.map((p) {
-      return PrayerWidgetData(
-        name: _getLocalizedPrayerName(p.name, isArabic),
-        time: _formatTime12Short(p.time, isArabic),
-        icon: p.icon,
-        isHighlighted: p.name == nextNameKey,
+    // Save individual prayer times
+    for (final p in rawPrayers) {
+      await HomeWidget.saveWidgetData(
+        'prayer_time_${p.name.toLowerCase()}',
+        _formatTime12Short(p.time, isArabic),
       );
-    }).toList();
-
-    return GlassyPrayerHomeWidget(
-      locationName: cityName,
-      nextPrayerName: nextNameLocalized,
-      nextPrayerTime: nextTimeFormatted,
-      nextPrayerLabel: nextPrayerLabel,
-      targetDate: targetDate,
-      prayers: prayers,
-      isArabic: isArabic,
-    );
+      await HomeWidget.saveWidgetData(
+        'prayer_name_${p.name.toLowerCase()}',
+        _getLocalizedPrayerName(p.name, isArabic),
+      );
+    }
   }
 
   static int _timeToMinutes(String time24) {

@@ -12,6 +12,7 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : AudioServiceActivity() {
     private val CHANNEL = "com.sofiiiaaan.furqan/widget"
+    private val FONT_CHANNEL = "com.sofiiiaaan.furqan/fonts"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,6 +34,27 @@ class MainActivity : AudioServiceActivity() {
                     ComponentName(context, PrayerTimesWidgetProvider::class.java)
                 )
                 result.success(ids.toList())
+            } else {
+                result.notImplemented()
+            }
+        }
+
+        // Channel for loading QCF2 font files from the install-time asset pack.
+        // The fonts live in android/uthmanifonts/src/main/assets/ and are
+        // accessible via the standard AssetManager after install-time delivery.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, FONT_CHANNEL).setMethodCallHandler { call, result ->
+            if (call.method == "loadFont") {
+                val fileName = call.argument<String>("fileName")
+                if (fileName == null) {
+                    result.error("INVALID_ARG", "fileName is required", null)
+                    return@setMethodCallHandler
+                }
+                try {
+                    val bytes = applicationContext.assets.open(fileName).use { it.readBytes() }
+                    result.success(bytes)
+                } catch (e: Exception) {
+                    result.error("LOAD_FAILED", "Failed to load font: $fileName", e.message)
+                }
             } else {
                 result.notImplemented()
             }

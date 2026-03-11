@@ -1,7 +1,7 @@
 name: furqan
 description: "A new Flutter project."
 publish_to: "none"
-version: 1.0.1+514
+version: 1.0.1+516
 
 environment:
   sdk: ^3.9.0
@@ -104,15 +104,11 @@ flutter:
     - assets/quran/translation/en/
     - assets/quran/translation/ar/
     - assets/matching_sqlites/
-    - assets/ahadith/by_book/the_9_books/
-    - assets/ahadith/by_book/other_books/
-    - assets/ahadith/by_book/forties/
     - assets/tafsir_sqlites/
     - assets/ayah_recitation_sqlites/
     - assets/data/
     - assets/syllables/
     - assets/topics/
-    - assets/uthmani_fonts/
     - assets/basmalah.mp3
     - .env
     - shorebird.yaml

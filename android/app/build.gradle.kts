@@ -85,6 +85,15 @@ android {
     // Fonts are delivered via an install-time Play Asset Delivery pack.
     // This keeps them out of the base APK module, reducing the base size by ~200MB.
     assetPacks += listOf(":uthmanifonts")
+
+    // During debug builds (flutter run), asset packs are NOT included because
+    // debug builds produce APKs, not AABs. Include the fonts as regular assets
+    // for debug only so the platform channel can still read them.
+    sourceSets {
+        getByName("debug") {
+            assets.srcDirs("../uthmanifonts/src/main/assets")
+        }
+    }
 }
 
 flutter {

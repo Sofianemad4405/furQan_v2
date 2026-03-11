@@ -31,7 +31,6 @@ import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/core/ui/snackbar_helper.dart';
 
 import 'package:furqan/features/settings/presentation/widgets/mini_stat.dart';
-import 'package:furqan/features/settings/presentation/widgets/tab_button.dart';
 import 'package:furqan/features/settings/presentation/widgets/section_title.dart';
 import 'package:furqan/features/settings/presentation/widgets/switch_row.dart';
 import 'package:furqan/features/settings/presentation/widgets/settings_divider.dart';
@@ -925,9 +924,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final isLandscape = responsive.isLandscape;
     final titleSize = isLandscape ? 20.0 : responsive.fontSize(28);
     final topPadding = isLandscape ? 12.0 : responsive.sp(24);
-    final tabPadding = isLandscape ? 3.0 : responsive.sp(4);
-    final tabRadius = isLandscape ? 12.0 : responsive.radius(16);
     final bottomSpacing = isLandscape ? 12.0 : responsive.sp(24);
+
+    // Determine the animated position index based on `_activeTab`
+    int activeIndex = 0;
+    if (_activeTab == 'bookmarks') activeIndex = 1;
+    if (_activeTab == 'downloaded') activeIndex = 2;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -938,66 +940,142 @@ class _SettingsScreenState extends State<SettingsScreen> {
           'settings_title'.tr(),
           style: TextStyle(
             fontSize: titleSize,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w900,
             fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
             color: textColor,
+            letterSpacing: isArabic ? 0 : 0.5,
           ),
         ),
         SizedBox(height: isLandscape ? 12 : responsive.sp(24)),
 
-        // Custom Tab Bar
-        Container(
-          padding: EdgeInsets.all(tabPadding),
-          decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1E293B) : Colors.grey[200],
-            borderRadius: BorderRadius.circular(tabRadius),
-          ),
-          child: Row(
-            children: [
-              TabButton(
-                label: 'settings_tabs_general'.tr(),
-                isActive: _activeTab == 'general',
-                isDark: isDark,
-                onTap: () {
-                  _pageController.animateToPage(
-                    0,
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeInOut,
-                  );
-                },
-                isCompact: isLandscape,
+        // Glassmorphic Premium Tab Bar
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final tabWidth = (constraints.maxWidth - 12) / 3;
+
+            return Container(
+              height: isLandscape ? 40 : 54,
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: isDark
+                    ? const Color(0xFF0F172A).withValues(alpha: 0.6)
+                    : Colors.white.withValues(alpha: 0.8),
+                borderRadius: BorderRadius.circular(100),
+                border: Border.all(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.1)
+                      : Colors.black.withValues(alpha: 0.05),
+                ),
+                boxShadow: [
+                  if (!isDark)
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.05),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                ],
               ),
-              TabButton(
-                label: 'settings_tabs_bookmarks'.tr(),
-                isActive: _activeTab == 'bookmarks',
-                isDark: isDark,
-                onTap: () {
-                  _pageController.animateToPage(
-                    1,
+              child: Stack(
+                children: [
+                  // Animated sliding background
+                  AnimatedPositioned(
                     duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeInOut,
-                  );
-                },
-                isCompact: isLandscape,
+                    curve: Curves.fastOutSlowIn,
+                    left: isArabic ? null : activeIndex * tabWidth,
+                    right: isArabic ? activeIndex * tabWidth : null,
+                    width: tabWidth,
+                    top: 0,
+                    bottom: 0,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF10B981),
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(
+                              0xFF10B981,
+                            ).withValues(alpha: 0.4),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  // Tab Buttons overlay
+                  Row(
+                    children: [
+                      _buildPremiumTabBtn(
+                        'settings_tabs_general'.tr(),
+                        0,
+                        activeIndex,
+                        isArabic,
+                        isDark,
+                        isLandscape,
+                      ),
+                      _buildPremiumTabBtn(
+                        'settings_tabs_bookmarks'.tr(),
+                        1,
+                        activeIndex,
+                        isArabic,
+                        isDark,
+                        isLandscape,
+                      ),
+                      _buildPremiumTabBtn(
+                        'settings_tabs_downloaded'.tr(),
+                        2,
+                        activeIndex,
+                        isArabic,
+                        isDark,
+                        isLandscape,
+                      ),
+                    ],
+                  ),
+                ],
               ),
-              TabButton(
-                label: 'settings_tabs_downloaded'.tr(),
-                isActive: _activeTab == 'downloaded',
-                isDark: isDark,
-                onTap: () {
-                  _pageController.animateToPage(
-                    2,
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeInOut,
-                  );
-                },
-                isCompact: isLandscape,
-              ),
-            ],
-          ),
+            );
+          },
         ),
         SizedBox(height: bottomSpacing),
       ],
+    );
+  }
+
+  Widget _buildPremiumTabBtn(
+    String label,
+    int index,
+    int activeIndex,
+    bool isArabic,
+    bool isDark,
+    bool isLandscape,
+  ) {
+    final isActive = index == activeIndex;
+    return Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          _pageController.animateToPage(
+            index,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOutCubic,
+          );
+        },
+        child: Center(
+          child: AnimatedDefaultTextStyle(
+            duration: const Duration(milliseconds: 200),
+            style: TextStyle(
+              fontSize: isLandscape ? 12.0 : 14.0,
+              fontWeight: isActive ? FontWeight.w800 : FontWeight.w600,
+              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+              color: isActive
+                  ? Colors.white
+                  : (isDark ? Colors.blueGrey[300] : Colors.blueGrey[600]),
+            ),
+            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
+        ),
+      ),
     );
   }
 
@@ -1079,148 +1157,183 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     cardColor,
                     borderColor,
                   ),
-                  child: Container(
-                    padding: EdgeInsets.all(responsive.sp(20)),
-                    decoration: BoxDecoration(
-                      gradient: isDark
-                          ? const LinearGradient(
-                              colors: [Color(0xFF312E81), Color(0xFF0F172A)],
-                            )
-                          : const LinearGradient(
-                              colors: [Colors.white, Colors.white],
-                            ),
-                      borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(responsive.radius(24)),
-                        bottomRight: Radius.circular(responsive.radius(24)),
-                      ),
-                      border: Border.all(color: borderColor),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
-                          blurRadius: responsive.sp(10),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: responsive.sp(56),
-                              height: responsive.sp(56),
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: const Color(0xFF10B981),
-                                  width: responsive.sp(2),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(responsive.radius(32)),
+                    child: BackdropFilter(
+                      filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                      child: Container(
+                        padding: EdgeInsets.all(responsive.sp(24)),
+                        decoration: BoxDecoration(
+                          gradient: isDark
+                              ? LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    const Color(
+                                      0xFF6366F1,
+                                    ).withValues(alpha: 0.15),
+                                    const Color(
+                                      0xFF0F172A,
+                                    ).withValues(alpha: 0.8),
+                                  ],
+                                )
+                              : LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    Colors.white.withValues(alpha: 0.9),
+                                    Colors.white.withValues(alpha: 0.6),
+                                  ],
                                 ),
-                                color: (photo == null || photo.isEmpty)
-                                    ? const Color(0xFF10B981)
-                                    : null,
-                                image: (photo != null && photo.isNotEmpty)
-                                    ? DecorationImage(
-                                        image:
-                                            (photo.startsWith('/') ||
-                                                photo.startsWith('file://'))
-                                            ? FileImage(
-                                                    File(
-                                                      photo.replaceFirst(
-                                                        'file://',
-                                                        '',
-                                                      ),
-                                                    ),
-                                                  )
-                                                  as ImageProvider
-                                            : NetworkImage(photo),
-                                        fit: BoxFit.cover,
-                                      )
-                                    : null,
-                              ),
-                              child: (photo == null || photo.isEmpty)
-                                  ? Center(
-                                      child: Text(
-                                        (name != null && name.isNotEmpty)
-                                            ? name.substring(0, 1).toUpperCase()
-                                            : 'U',
+                          borderRadius: BorderRadius.circular(
+                            responsive.radius(32),
+                          ),
+                          border: Border.all(
+                            color: isDark
+                                ? Colors.white.withValues(alpha: 0.15)
+                                : Colors.black.withValues(alpha: 0.05),
+                            width: 1.5,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: isDark
+                                  ? const Color(
+                                      0xFF6366F1,
+                                    ).withValues(alpha: 0.2)
+                                  : Colors.black.withValues(alpha: 0.08),
+                              blurRadius: responsive.sp(30),
+                              offset: const Offset(0, 15),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  width: responsive.sp(56),
+                                  height: responsive.sp(56),
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: const Color(0xFF10B981),
+                                      width: responsive.sp(2),
+                                    ),
+                                    color: (photo == null || photo.isEmpty)
+                                        ? const Color(0xFF10B981)
+                                        : null,
+                                    image: (photo != null && photo.isNotEmpty)
+                                        ? DecorationImage(
+                                            image:
+                                                (photo.startsWith('/') ||
+                                                    photo.startsWith('file://'))
+                                                ? FileImage(
+                                                        File(
+                                                          photo.replaceFirst(
+                                                            'file://',
+                                                            '',
+                                                          ),
+                                                        ),
+                                                      )
+                                                      as ImageProvider
+                                                : NetworkImage(photo),
+                                            fit: BoxFit.cover,
+                                          )
+                                        : null,
+                                  ),
+                                  child: (photo == null || photo.isEmpty)
+                                      ? Center(
+                                          child: Text(
+                                            (name != null && name.isNotEmpty)
+                                                ? name
+                                                      .substring(0, 1)
+                                                      .toUpperCase()
+                                                : 'U',
+                                            style: TextStyle(
+                                              fontSize: responsive.fontSize(24),
+                                              fontWeight: FontWeight.bold,
+                                              fontFamily: isArabic
+                                                  ? 'IBM Plex Sans Arabic'
+                                                  : null,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        )
+                                      : null,
+                                ),
+                                SizedBox(width: responsive.sp(16)),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        name ?? 'common_user'.tr(),
                                         style: TextStyle(
-                                          fontSize: responsive.fontSize(24),
+                                          fontSize: responsive.fontSize(18),
                                           fontWeight: FontWeight.bold,
                                           fontFamily: isArabic
                                               ? 'IBM Plex Sans Arabic'
                                               : null,
-                                          color: Colors.white,
+                                          color: textColor,
                                         ),
                                       ),
-                                    )
-                                  : null,
-                            ),
-                            SizedBox(width: responsive.sp(16)),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    name ?? 'common_user'.tr(),
-                                    style: TextStyle(
-                                      fontSize: responsive.fontSize(18),
-                                      fontWeight: FontWeight.bold,
-                                      fontFamily: isArabic
-                                          ? 'IBM Plex Sans Arabic'
-                                          : null,
-                                      color: textColor,
-                                    ),
+                                      Text(
+                                        readingSince,
+                                        style: TextStyle(
+                                          fontSize: responsive.fontSize(12),
+                                          fontFamily: isArabic
+                                              ? 'IBM Plex Sans Arabic'
+                                              : null,
+                                          color: subTextColor,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  Text(
-                                    readingSince,
-                                    style: TextStyle(
-                                      fontSize: responsive.fontSize(12),
-                                      fontFamily: isArabic
-                                          ? 'IBM Plex Sans Arabic'
-                                          : null,
-                                      color: subTextColor,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                ),
+                                Icon(
+                                  Icons.arrow_forward_ios_rounded,
+                                  size: responsive.iconSize(16),
+                                  color: subTextColor,
+                                ),
+                              ],
                             ),
-                            Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              size: responsive.iconSize(16),
-                              color: subTextColor,
+                            SizedBox(height: responsive.sp(16)),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: MiniStat(
+                                    icon: Icons.local_fire_department_rounded,
+                                    label: 'settings_streak_days'.tr(
+                                      namedArgs: {
+                                        'count': localizeNumber(
+                                          streak,
+                                          context,
+                                        ),
+                                      },
+                                    ),
+                                    color: Colors.orange,
+                                    isDark: isDark,
+                                  ),
+                                ),
+                                SizedBox(width: responsive.sp(12)),
+                                Expanded(
+                                  child: MiniStat(
+                                    icon: Icons.star_rounded,
+                                    label: 'settings_ayahs_count'.tr(
+                                      namedArgs: {
+                                        'count': localizeNumber(ayahs, context),
+                                      },
+                                    ),
+                                    color: Colors.amber,
+                                    isDark: isDark,
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
-                        SizedBox(height: responsive.sp(16)),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: MiniStat(
-                                icon: Icons.local_fire_department_rounded,
-                                label: 'settings_streak_days'.tr(
-                                  namedArgs: {
-                                    'count': localizeNumber(streak, context),
-                                  },
-                                ),
-                                color: Colors.orange,
-                                isDark: isDark,
-                              ),
-                            ),
-                            SizedBox(width: responsive.sp(12)),
-                            Expanded(
-                              child: MiniStat(
-                                icon: Icons.star_rounded,
-                                label: 'settings_ayahs_count'.tr(
-                                  namedArgs: {
-                                    'count': localizeNumber(ayahs, context),
-                                  },
-                                ),
-                                color: Colors.amber,
-                                isDark: isDark,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 );
@@ -1464,13 +1577,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               title: 'settings_preferences'.tr().toUpperCase(),
               color: subTextColor,
             ),
-            Container(
-              padding: EdgeInsets.all(responsive.sp(16)),
-              decoration: BoxDecoration(
-                color: cardColor,
-                borderRadius: BorderRadius.circular(responsive.radius(20)),
-                border: Border.all(color: borderColor),
-              ),
+            _buildPremiumGlassContainer(
+              isDark: isDark,
+              responsive: responsive,
               child: Column(
                 children: [
                   _buildLanguageSelector(isDark, isArabic),
@@ -1555,13 +1664,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               title: 'settings_notifications'.tr().toUpperCase(),
               color: subTextColor,
             ),
-            Container(
-              padding: EdgeInsets.all(responsive.sp(16)),
-              decoration: BoxDecoration(
-                color: cardColor,
-                borderRadius: BorderRadius.circular(responsive.radius(20)),
-                border: Border.all(color: borderColor),
-              ),
+            _buildPremiumGlassContainer(
+              isDark: isDark,
+              responsive: responsive,
               child: Column(
                 children: [
                   SwitchRow(
@@ -1632,13 +1737,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           title: 'settings_adhan_voice_title'.tr().toUpperCase(),
           color: subTextColor,
         ),
-        Container(
-          constraints: BoxConstraints(minHeight: isCompact ? 84 : 96),
-          decoration: BoxDecoration(
-            color: cardColor,
-            borderRadius: BorderRadius.circular(responsive.radius(20)),
-            border: Border.all(color: borderColor),
-          ),
+        _buildPremiumGlassContainer(
+          isDark: isDark,
+          responsive: responsive,
+          padding: EdgeInsets.zero,
           child: ListTile(
             dense: isCompact,
             minLeadingWidth: isCompact ? 28 : 36,
@@ -2079,229 +2181,237 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             // Grouped reciter → moshaf → surahs
             SliverToBoxAdapter(
-              child: Builder(builder: (context) {
-                // Build: { reciterName: { moshafId: [surahs] } }
-                final grouped = <String, Map<int, List<DownloadedSurah>>>{};
-                for (final s in _downloadedSurahs) {
-                  grouped.putIfAbsent(s.reciterName, () => {});
-                  grouped[s.reciterName]!
-                      .putIfAbsent(s.moshafId, () => []);
-                  grouped[s.reciterName]![s.moshafId]!.add(s);
-                }
+              child: Builder(
+                builder: (context) {
+                  // Build: { reciterName: { moshafId: [surahs] } }
+                  final grouped = <String, Map<int, List<DownloadedSurah>>>{};
+                  for (final s in _downloadedSurahs) {
+                    grouped.putIfAbsent(s.reciterName, () => {});
+                    grouped[s.reciterName]!.putIfAbsent(s.moshafId, () => []);
+                    grouped[s.reciterName]![s.moshafId]!.add(s);
+                  }
 
-                return Column(
-                  children: grouped.entries.map((reciterEntry) {
-                    final reciterName = reciterEntry.key;
-                    final moshafs = reciterEntry.value;
-                    final allReciterSurahs =
-                        moshafs.values.expand((l) => l).toList();
+                  return Column(
+                    children: grouped.entries.map((reciterEntry) {
+                      final reciterName = reciterEntry.key;
+                      final moshafs = reciterEntry.value;
+                      final allReciterSurahs = moshafs.values
+                          .expand((l) => l)
+                          .toList();
 
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.04)
-                            : Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        decoration: BoxDecoration(
                           color: isDark
-                              ? Colors.white10
-                              : Colors.grey.shade200,
-                        ),
-                      ),
-                      child: Theme(
-                        data: Theme.of(context).copyWith(
-                          dividerColor: Colors.transparent,
-                        ),
-                        child: ExpansionTile(
-                          key: PageStorageKey('reciter_$reciterName'),
-                          initiallyExpanded: true,
-                          tilePadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 4,
+                              ? Colors.white.withValues(alpha: 0.04)
+                              : Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: isDark
+                                ? Colors.white10
+                                : Colors.grey.shade200,
                           ),
-                          leading: CircleAvatar(
-                            backgroundColor: const Color(0xFF10B981),
-                            radius: 18,
-                            child: Text(
-                              reciterName.isNotEmpty
-                                  ? reciterName[0].toUpperCase()
-                                  : '?',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
+                        ),
+                        child: Theme(
+                          data: Theme.of(
+                            context,
+                          ).copyWith(dividerColor: Colors.transparent),
+                          child: ExpansionTile(
+                            key: PageStorageKey('reciter_$reciterName'),
+                            initiallyExpanded: true,
+                            tilePadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 4,
+                            ),
+                            leading: CircleAvatar(
+                              backgroundColor: const Color(0xFF10B981),
+                              radius: 18,
+                              child: Text(
+                                reciterName.isNotEmpty
+                                    ? reciterName[0].toUpperCase()
+                                    : '?',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
-                          ),
-                          title: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  reciterName,
-                                  style: TextStyle(
-                                    color: textColor,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: responsive.fontSize(15),
+                            title: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    reciterName,
+                                    style: TextStyle(
+                                      color: textColor,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: responsive.fontSize(15),
+                                    ),
                                   ),
                                 ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: const Color(
-                                    0xFF10B981,
-                                  ).withValues(alpha: 0.15),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Text(
-                                  '${allReciterSurahs.length}',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF10B981),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(
+                                      0xFF10B981,
+                                    ).withValues(alpha: 0.15),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    '${allReciterSurahs.length}',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF10B981),
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(width: 6),
-                              GestureDetector(
-                                onTap: () =>
-                                    _deleteGroupSurahs(allReciterSurahs),
-                                child: Icon(
-                                  Icons.delete_sweep_rounded,
-                                  size: 20,
-                                  color: Colors.red[400],
+                                const SizedBox(width: 6),
+                                GestureDetector(
+                                  onTap: () =>
+                                      _deleteGroupSurahs(allReciterSurahs),
+                                  child: Icon(
+                                    Icons.delete_sweep_rounded,
+                                    size: 20,
+                                    color: Colors.red[400],
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 4),
-                            ],
-                          ),
-                          children: moshafs.entries.map((moshafEntry) {
-                            final moshafSurahs = moshafEntry.value
-                              ..sort(
-                                (a, b) =>
-                                    a.surahNumber.compareTo(b.surahNumber),
-                              );
-                            final sample = moshafSurahs.first;
-                            final moshafDisplay = isArabic &&
-                                    sample.moshafNameAr.isNotEmpty
-                                ? sample.moshafNameAr
-                                : sample.moshafName;
+                                const SizedBox(width: 4),
+                              ],
+                            ),
+                            children: moshafs.entries.map((moshafEntry) {
+                              final moshafSurahs = moshafEntry.value
+                                ..sort(
+                                  (a, b) =>
+                                      a.surahNumber.compareTo(b.surahNumber),
+                                );
+                              final sample = moshafSurahs.first;
+                              final moshafDisplay =
+                                  isArabic && sample.moshafNameAr.isNotEmpty
+                                  ? sample.moshafNameAr
+                                  : sample.moshafName;
 
-                            return Padding(
-                              padding: const EdgeInsets.only(
-                                left: 8,
-                                right: 8,
-                                bottom: 4,
-                              ),
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: isDark
-                                      ? Colors.white.withValues(alpha: 0.03)
-                                      : Colors.grey.shade50,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
+                              return Padding(
+                                padding: const EdgeInsets.only(
+                                  left: 8,
+                                  right: 8,
+                                  bottom: 4,
+                                ),
+                                child: Container(
+                                  decoration: BoxDecoration(
                                     color: isDark
-                                        ? Colors.white
-                                            .withValues(alpha: 0.06)
-                                        : Colors.grey.shade200,
-                                  ),
-                                ),
-                                child: Theme(
-                                  data: Theme.of(context).copyWith(
-                                    dividerColor: Colors.transparent,
-                                  ),
-                                  child: ExpansionTile(
-                                    key: PageStorageKey('reciter_${reciterName}_moshaf_${moshafEntry.key}'),
-                                    tilePadding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 2,
+                                        ? Colors.white.withValues(alpha: 0.03)
+                                        : Colors.grey.shade50,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: isDark
+                                          ? Colors.white.withValues(alpha: 0.06)
+                                          : Colors.grey.shade200,
                                     ),
-                                    leading: Icon(
-                                      Icons.album_rounded,
-                                      color: const Color(
-                                        0xFF10B981,
-                                      ).withValues(alpha: 0.8),
-                                      size: 18,
+                                  ),
+                                  child: Theme(
+                                    data: Theme.of(context).copyWith(
+                                      dividerColor: Colors.transparent,
                                     ),
-                                    title: Row(
-                                      children: [
-                                        Expanded(
-                                          child: Text(
-                                            moshafDisplay,
-                                            style: TextStyle(
-                                              color: textColor,
-                                              fontSize: responsive.fontSize(13),
-                                              fontWeight: FontWeight.w600,
-                                              fontFamily: isArabic
-                                                  ? 'IBM Plex Sans Arabic'
-                                                  : null,
+                                    child: ExpansionTile(
+                                      key: PageStorageKey(
+                                        'reciter_${reciterName}_moshaf_${moshafEntry.key}',
+                                      ),
+                                      tilePadding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 2,
+                                      ),
+                                      leading: Icon(
+                                        Icons.album_rounded,
+                                        color: const Color(
+                                          0xFF10B981,
+                                        ).withValues(alpha: 0.8),
+                                        size: 18,
+                                      ),
+                                      title: Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              moshafDisplay,
+                                              style: TextStyle(
+                                                color: textColor,
+                                                fontSize: responsive.fontSize(
+                                                  13,
+                                                ),
+                                                fontWeight: FontWeight.w600,
+                                                fontFamily: isArabic
+                                                    ? 'IBM Plex Sans Arabic'
+                                                    : null,
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 7,
-                                            vertical: 2,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: const Color(
-                                              0xFF10B981,
-                                            ).withValues(alpha: 0.1),
-                                            borderRadius:
-                                                BorderRadius.circular(8),
-                                          ),
-                                          child: Text(
-                                            '${moshafSurahs.length}',
-                                            style: const TextStyle(
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.bold,
-                                              color: Color(0xFF10B981),
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 6),
-                                        GestureDetector(
-                                          onTap: () => _deleteGroupSurahs(
-                                            moshafSurahs,
-                                          ),
-                                          child: Icon(
-                                            Icons.delete_outline_rounded,
-                                            size: 18,
-                                            color: Colors.red[400],
-                                          ),
-                                        ),
-                                        const SizedBox(width: 4),
-                                      ],
-                                    ),
-                                    children: moshafSurahs
-                                        .map(
-                                          (surah) => Padding(
+                                          Container(
                                             padding: const EdgeInsets.symmetric(
-                                              horizontal: 8,
+                                              horizontal: 7,
+                                              vertical: 2,
                                             ),
-                                            child: DownloadedSurahCard(
-                                              surah: surah,
-                                              isDark: isDark,
-                                              onDelete: () =>
-                                                  _deleteDownloadedSurah(surah),
+                                            decoration: BoxDecoration(
+                                              color: const Color(
+                                                0xFF10B981,
+                                              ).withValues(alpha: 0.1),
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                            ),
+                                            child: Text(
+                                              '${moshafSurahs.length}',
+                                              style: const TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.bold,
+                                                color: Color(0xFF10B981),
+                                              ),
                                             ),
                                           ),
-                                        )
-                                        .toList(),
+                                          const SizedBox(width: 6),
+                                          GestureDetector(
+                                            onTap: () => _deleteGroupSurahs(
+                                              moshafSurahs,
+                                            ),
+                                            child: Icon(
+                                              Icons.delete_outline_rounded,
+                                              size: 18,
+                                              color: Colors.red[400],
+                                            ),
+                                          ),
+                                          const SizedBox(width: 4),
+                                        ],
+                                      ),
+                                      children: moshafSurahs
+                                          .map(
+                                            (surah) => Padding(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 8,
+                                                  ),
+                                              child: DownloadedSurahCard(
+                                                surah: surah,
+                                                isDark: isDark,
+                                                onDelete: () =>
+                                                    _deleteDownloadedSurah(
+                                                      surah,
+                                                    ),
+                                              ),
+                                            ),
+                                          )
+                                          .toList(),
+                                    ),
                                   ),
                                 ),
-                              ),
-                            );
-                          }).toList(),
+                              );
+                            }).toList(),
+                          ),
                         ),
-                      ),
-                    );
-                  }).toList(),
-                );
-              }),
+                      );
+                    }).toList(),
+                  );
+                },
+              ),
             ),
             SliverToBoxAdapter(child: SizedBox(height: responsive.sp(24))),
           ],
@@ -2585,30 +2695,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final titleFont = isCompact ? 14.0 : responsive.fontSize(16);
     final subtitleFont = isCompact ? 11.0 : responsive.fontSize(12);
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return InkWell(
       borderRadius: BorderRadius.circular(responsive.radius(20)),
       onTap: onTap,
-      child: Container(
-        constraints: BoxConstraints(minHeight: isCompact ? 84 : 96),
+      child: _buildPremiumGlassContainer(
+        isDark: isDark,
+        responsive: responsive,
         padding: EdgeInsets.symmetric(
           horizontal: isCompact ? 12 : 16,
           vertical: isCompact ? 10 : 14,
-        ),
-        decoration: BoxDecoration(
-          color: cardColor,
-          borderRadius: BorderRadius.circular(responsive.radius(20)),
-          border: Border.all(color: borderColor),
-          boxShadow: [
-            BoxShadow(
-              color: accentColor.withValues(
-                alpha: Theme.of(context).brightness == Brightness.dark
-                    ? 0.12
-                    : 0.08,
-              ),
-              blurRadius: 14,
-              offset: const Offset(0, 6),
-            ),
-          ],
         ),
         child: Row(
           children: [
@@ -2670,6 +2767,47 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPremiumGlassContainer({
+    required Widget child,
+    required bool isDark,
+    required Responsive responsive,
+    double borderRadius = 24.0,
+    EdgeInsetsGeometry? padding,
+  }) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(responsive.radius(borderRadius)),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+        child: Container(
+          padding: padding ?? EdgeInsets.all(responsive.sp(16)),
+          decoration: BoxDecoration(
+            color: isDark
+                ? const Color(0xFF0F172A).withValues(alpha: 0.55)
+                : Colors.white.withValues(alpha: 0.75),
+            borderRadius: BorderRadius.circular(
+              responsive.radius(borderRadius),
+            ),
+            border: Border.all(
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.12)
+                  : Colors.black.withValues(alpha: 0.05),
+              width: 1.5,
+            ),
+            boxShadow: [
+              if (!isDark)
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.03),
+                  blurRadius: responsive.sp(20),
+                  offset: const Offset(0, 10),
+                ),
+            ],
+          ),
+          child: child,
         ),
       ),
     );

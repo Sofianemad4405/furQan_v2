@@ -5,6 +5,7 @@ import 'package:furqan/core/ui/snackbar_helper.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/core/services/surah_download_service.dart';
 import 'package:furqan/features/listening/domain/entities/reciter.dart';
+import 'package:furqan/features/listening/domain/entities/moshaf.dart';
 import 'package:furqan/features/listening/presentation/screens/listening_session.dart';
 import 'package:furqan/features/listening/presentation/screens/reciter_selection.dart';
 
@@ -39,7 +40,21 @@ class _RecitationSelectionPageState extends State<RecitationSelectionPage> {
   int _bulkDownloadCurrent = 0;
   int _bulkDownloadTotal = 0;
   int? _downloadingMoshafId;
-  Set<int> _downloadedMoshafIds = {};
+  Map<int, int> _downloadedMoshafSurahCounts = {};
+
+  Future<void> _fetchDownloadedMoshafs() async {
+    final downloads = await _downloadService.getDownloadedSurahs();
+    final counts = <int, int>{};
+    for (final d in downloads.where((d) => d.reciterId == widget.reciter.id)) {
+      counts[d.moshafId] = (counts[d.moshafId] ?? 0) + 1;
+    }
+    
+    if (mounted) {
+      setState(() {
+        _downloadedMoshafSurahCounts = counts;
+      });
+    }
+  }
 
   @override
   void initState() {
@@ -47,20 +62,6 @@ class _RecitationSelectionPageState extends State<RecitationSelectionPage> {
     _downloadService.bulkState.addListener(_onBulkStateChanged);
     _onBulkStateChanged();
     _fetchDownloadedMoshafs();
-  }
-
-  Future<void> _fetchDownloadedMoshafs() async {
-    final downloads = await _downloadService.getDownloadedSurahs();
-    final downloadedMoshafs = downloads
-        .where((d) => d.reciterId == widget.reciter.id)
-        .map((d) => d.moshafId)
-        .toSet();
-    
-    if (mounted) {
-      setState(() {
-        _downloadedMoshafIds = downloadedMoshafs;
-      });
-    }
   }
 
   @override
@@ -80,6 +81,64 @@ class _RecitationSelectionPageState extends State<RecitationSelectionPage> {
         _downloadingMoshafId = null;
       }
     });
+  }
+
+  Future<void> _confirmDeleteAllSurahs(Moshaf moshaf) async {
+    final isArabic = context.locale.languageCode == 'ar';
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: widget.isDark ? const Color(0xFF0F172A) : Colors.white,
+        title: Text(
+          isArabic ? "حذف التلاوة" : "Delete Recitation",
+          style: TextStyle(
+            color: widget.isDark ? Colors.white : Colors.black,
+            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+          ),
+        ),
+        content: Text(
+          isArabic
+              ? "هل أنت متأكد من حذف جميع السور المحملة لهذا المصحف؟"
+              : "Are you sure you want to delete all downloaded surahs for this recitation?",
+          style: TextStyle(
+            color: widget.isDark ? Colors.grey[400] : Colors.grey[600],
+            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(isArabic ? "إلغاء" : "Cancel", style: const TextStyle(color: Colors.grey)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(isArabic ? "حذف" : "Delete", style: const TextStyle(color: Colors.redAccent)),
+          ),
+        ],
+      ),
+    );
+
+    if (result == true) {
+      for (final s in moshaf.availableSurahs) {
+        final num = int.tryParse(s);
+        if (num != null) {
+          await _downloadService.deleteSurah(
+            surahNumber: num,
+            reciterId: widget.reciter.id,
+            moshafId: moshaf.id,
+          );
+        }
+      }
+      _fetchDownloadedMoshafs();
+      if (mounted) {
+        SnackBarHelper.showSnackBarOnce(
+          context,
+          isArabic ? 'تم حذف التلاوة محليا' : 'Recitation deleted locally',
+          backgroundColor: Colors.redAccent,
+          behavior: SnackBarBehavior.floating,
+        );
+      }
+    }
   }
 
   Future<void> _downloadAllSurahs(int moshafId) async {
@@ -320,6 +379,9 @@ class _RecitationSelectionPageState extends State<RecitationSelectionPage> {
                     widget.currentSurahNumber,
                   );
                   final isThisDownloading = _downloadingMoshafId == moshaf.id;
+                  final downloadedCount = _downloadedMoshafSurahCounts[moshaf.id] ?? 0;
+                  final isFullyDownloaded = downloadedCount > 0 && downloadedCount >= moshaf.availableSurahs.length;
+                  final isPartiallyDownloaded = downloadedCount > 0 && !isFullyDownloaded;
 
                   return Material(
                     color: Colors.transparent,
@@ -405,11 +467,15 @@ class _RecitationSelectionPageState extends State<RecitationSelectionPage> {
                             ),
                             if (isAvailable && !_isBulkDownloading)
                               IconButton(
-                                icon: Icon(_downloadedMoshafIds.contains(moshaf.id)
-                                    ? Icons.cloud_sync_rounded
-                                    : Icons.cloud_download_rounded),
-                                onPressed: () => _downloadAllSurahs(moshaf.id),
-                                color: const Color(0xFF059669),
+                                icon: Icon(
+                                  isFullyDownloaded
+                                      ? Icons.delete_outline_rounded
+                                      : (isPartiallyDownloaded ? Icons.cloud_sync_rounded : Icons.cloud_download_rounded),
+                                ),
+                                onPressed: isFullyDownloaded
+                                    ? () => _confirmDeleteAllSurahs(moshaf)
+                                    : () => _downloadAllSurahs(moshaf.id),
+                                color: isFullyDownloaded ? Colors.redAccent : const Color(0xFF059669),
                               ),
                             if (isThisDownloading && _isBulkDownloading)
                               Padding(
