@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  FurQan notification icon — bold mosque silhouette.
+  Single merged path fills nearly the full 24×24 viewport for maximum visibility.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Left minaret: wide cap band + thick shaft -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M1,4 H5.5 V6.5 H1 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M2,6.5 H4.5 V23 H2 Z" />
+
+    <!-- Right minaret: wide cap band + thick shaft -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M18.5,4 H23 V6.5 H18.5 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M19.5,6.5 H22 V23 H19.5 Z" />
+
+    <!-- Large central dome filling the middle (apex y=1, base y=9) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M6,9 C6,4 8.7,1 12,1 C15.3,1 18,4 18,9 Z" />
+
+    <!-- Crescent on dome tip (large enough to see) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,0.2 A2,2 0 1 0 12,4.2 A1.5,1.5 0 0 1 12,0.2 Z" />
+
+    <!-- Thick lintel strip -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M4.5,9 H19.5 V11 H4.5 Z" />
+
+    <!-- Large main body -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M5.5,11 H18.5 V23 H5.5 Z" />
+
+</vector>

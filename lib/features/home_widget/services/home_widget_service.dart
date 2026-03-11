@@ -16,6 +16,9 @@ class HomeWidgetService {
   static Future<void> backgroundCallback(Uri? uri) async {
     log('🔔 PrayerWidget Background Task: ${uri?.toString() ?? "update"}');
     try {
+      // Background callbacks run in a fresh isolate — ensure the logo
+      // is loaded before we render the widget image.
+      await GlassyPrayerHomeWidget.preloadLogo();
       await updateHomeScreenWidget();
     } catch (e, stackTrace) {
       log('❌ Prayer widget background callback error: $e\n$stackTrace');
@@ -32,6 +35,9 @@ class HomeWidgetService {
   static Future<void> initialize() async {
     try {
       await HomeWidget.setAppGroupId('group.com.sofiiiaaan.furqan');
+      // Pre-load the logo into memory so the widget image always has the
+      // logo on the very first render (no dependency on locale change).
+      await GlassyPrayerHomeWidget.preloadLogo();
       log('✅ HomeWidget initialized');
     } catch (e) {
       log('❌ HomeWidget init failed: $e');
@@ -62,6 +68,9 @@ class HomeWidgetService {
       // Check if pin-to-home is supported (Android 8.0+)
       final supported = await HomeWidget.isRequestPinWidgetSupported() ?? false;
       if (supported) {
+        // Pre-render the widget image so it's ready in SharedPrefs before
+        // the first onUpdate() fires after the user places the widget.
+        await updateHomeScreenWidget();
         await HomeWidget.requestPinWidget(
           name: _androidWidgetName,
           qualifiedAndroidName: 'com.sofiiiaaan.furqan.$_androidWidgetName',

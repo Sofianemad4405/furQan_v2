@@ -9,6 +9,7 @@
 /// cached so that each font is loaded at most once.
 library;
 
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 
@@ -83,7 +84,8 @@ class QcfFontLoader {
 
   Future<String> _load(String family, String assetPath) async {
     final data = await rootBundle.load(assetPath);
-    await ui.loadFontFromList(data.buffer.asUint8List(), fontFamily: family);
+    final bytes = data.buffer.asUint8List();
+    await ui.loadFontFromList(bytes, fontFamily: family);
     _loaded.add(family);
     _pending.remove(family);
     return family;

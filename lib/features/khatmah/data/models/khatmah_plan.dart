@@ -264,6 +264,15 @@ class KhatmahPlan {
     };
   }
 
+  static bool _parseBool(dynamic value, {bool defaultValue = false}) {
+    if (value == null) return defaultValue;
+    if (value is bool) return value;
+    if (value is int) return value != 0;
+    if (value is double) return value != 0.0;
+    if (value is String) return value.toLowerCase() == 'true' || value == '1';
+    return defaultValue;
+  }
+
   factory KhatmahPlan.fromJson(Map<String, dynamic> json) {
     return KhatmahPlan(
       startPage: json['startPage'] as int? ?? 1,
@@ -272,11 +281,11 @@ class KhatmahPlan {
       totalDays: json['totalDays'] as int,
       currentDay: json['currentDay'] as int,
       startDate: DateTime.parse(json['startDate'] as String),
-      completed: json['completed'] as bool? ?? false,
+      completed: _parseBool(json['completed']),
       lastReadDate: json['lastReadDate'] != null ? DateTime.parse(json['lastReadDate'] as String) : null,
       reminderHour: json['reminderHour'] as int?,
       reminderMinute: json['reminderMinute'] as int?,
-      isJuzBased: json['isJuzBased'] as bool? ?? false,
+      isJuzBased: _parseBool(json['isJuzBased']),
       juzPerDay: json['juzPerDay'] as int? ?? 1,
       completedJuzs: (json['completedJuzs'] as List<dynamic>?)?.map((e) => e as int).toList() ?? [],
       activeJuzs: (json['activeJuzs'] as List<dynamic>?)?.map((e) => e as int).toList() ?? [],

@@ -39,12 +39,28 @@ class _RecitationSelectionPageState extends State<RecitationSelectionPage> {
   int _bulkDownloadCurrent = 0;
   int _bulkDownloadTotal = 0;
   int? _downloadingMoshafId;
+  Set<int> _downloadedMoshafIds = {};
 
   @override
   void initState() {
     super.initState();
     _downloadService.bulkState.addListener(_onBulkStateChanged);
     _onBulkStateChanged();
+    _fetchDownloadedMoshafs();
+  }
+
+  Future<void> _fetchDownloadedMoshafs() async {
+    final downloads = await _downloadService.getDownloadedSurahs();
+    final downloadedMoshafs = downloads
+        .where((d) => d.reciterId == widget.reciter.id)
+        .map((d) => d.moshafId)
+        .toSet();
+    
+    if (mounted) {
+      setState(() {
+        _downloadedMoshafIds = downloadedMoshafs;
+      });
+    }
   }
 
   @override
@@ -121,6 +137,9 @@ class _RecitationSelectionPageState extends State<RecitationSelectionPage> {
       reciterName: widget.reciter.name,
       surahNames: surahNamesMap,
       getAudioUrl: moshaf.getSurahAudioUrl,
+      isArabic: isArabic,
+      moshafName: moshaf.name,
+      moshafNameAr: moshaf.nameAr,
       onComplete: (successCount) {
         if (mounted) {
           final cancelled =
@@ -145,6 +164,7 @@ class _RecitationSelectionPageState extends State<RecitationSelectionPage> {
               behavior: SnackBarBehavior.floating,
             );
           }
+          _fetchDownloadedMoshafs();
         }
       },
     );
@@ -385,7 +405,9 @@ class _RecitationSelectionPageState extends State<RecitationSelectionPage> {
                             ),
                             if (isAvailable && !_isBulkDownloading)
                               IconButton(
-                                icon: const Icon(Icons.cloud_download_rounded),
+                                icon: Icon(_downloadedMoshafIds.contains(moshaf.id)
+                                    ? Icons.cloud_sync_rounded
+                                    : Icons.cloud_download_rounded),
                                 onPressed: () => _downloadAllSurahs(moshaf.id),
                                 color: const Color(0xFF059669),
                               ),

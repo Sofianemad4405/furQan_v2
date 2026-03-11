@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Data model for a single prayer time entry displayed in the widget.
 class PrayerWidgetData {
@@ -22,6 +25,9 @@ class PrayerWidgetData {
 ///
 /// **Pure renderer** – it must NOT compute countdown, translations,
 /// or prayer selection. All data must be pre-computed and passed in.
+///
+/// The logo asset is eagerly loaded and cached so it is always available
+/// on the first build regardless of locale changes.
 class GlassyPrayerHomeWidget extends StatefulWidget {
   final String locationName;
   final String nextPrayerName;
@@ -41,6 +47,22 @@ class GlassyPrayerHomeWidget extends StatefulWidget {
     required this.prayers,
     this.isArabic = false,
   });
+
+  // ── Static logo cache (shared across all instances) ──
+  static Uint8List? _logoBytesCache;
+
+  /// Pre-load the logo asset into memory. Call once at app startup
+  /// (e.g. from HomeWidgetService.initialize) so the image is always
+  /// ready before the first render.
+  static Future<void> preloadLogo() async {
+    if (_logoBytesCache != null) return;
+    try {
+      final data = await rootBundle.load('assets/images/logo.png');
+      _logoBytesCache = data.buffer.asUint8List();
+    } catch (_) {
+      // Silently fail – widget will render without logo.
+    }
+  }
 
   /// Factory with hardcoded demo data – useful for preview / first install.
   factory GlassyPrayerHomeWidget.demo({bool isArabic = false}) {
@@ -129,18 +151,30 @@ class GlassyPrayerHomeWidget extends StatefulWidget {
   static const _white = Colors.white;
   static const _dimWhite = Color(0x99FFFFFF);
   static const _bgColor = Color(0x80000000);
+
   @override
-  State<GlassyPrayerHomeWidget> createState() => _GlassyPrayerHomeWidgetState();
+  State<GlassyPrayerHomeWidget> createState() =>
+      _GlassyPrayerHomeWidgetState();
 }
 
 class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
-  // Note: Timer is not needed for home screen widgets (rendered to static image)
-  // Native Android Chronometer handles live countdown overlay
+  // The logo is rendered from the static byte cache so it never depends
+  // on ImageProvider / AssetBundle resolution (which can fail in the
+  // headless home_widget render context).
 
-  // 50 % black
+  @override
+  void initState() {
+    super.initState();
+    // Ensure the logo is loaded even if preloadLogo was not called earlier.
+    if (GlassyPrayerHomeWidget._logoBytesCache == null) {
+      GlassyPrayerHomeWidget.preloadLogo().then((_) {
+        if (mounted) setState(() {});
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    // Fixed logical size – will be rendered at a specific pixel resolution.
     return Directionality(
       textDirection: widget.isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: SizedBox(
@@ -157,13 +191,10 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Column(
               children: [
-                // ── TOP ROW ──
                 _buildTopRow(),
                 const SizedBox(height: 8),
-                // ── CENTER ──
                 _buildCenter(),
                 const Spacer(),
-                // ── BOTTOM ROW – 5 prayers ──
                 _buildPrayerRow(),
               ],
             ),
@@ -173,37 +204,51 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
     );
   }
 
-  // ─────────────────────────────────────────────────
+  // ─────────────────── top row ───────────────────
   Widget _buildTopRow() {
     const font = 'IBM Plex Sans Arabic';
-    return Row(
-      children: [
-        Container(
+
+    // Build logo widget from cached bytes (never uses AssetImage).
+    Widget logoWidget;
+    final bytes = GlassyPrayerHomeWidget._logoBytesCache;
+    if (bytes != null) {
+      logoWidget = ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Image.memory(
+          bytes,
           width: 32,
           height: 32,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            image: const DecorationImage(
-              image: AssetImage('assets/images/logo.png'),
-              fit: BoxFit.cover,
-            ),
-          ),
+          fit: BoxFit.cover,
+          gaplessPlayback: true, // prevents flicker on rebuild
         ),
-        const SizedBox(width: 6),
+      );
+    } else {
+      // Fallback: solid rounded square while the logo loads.
+      logoWidget = Container(
+        width: 32,
+        height: 32,
+        decoration: BoxDecoration(
+          color: GlassyPrayerHomeWidget._gold.withAlpha(40),
+          borderRadius: BorderRadius.circular(8),
+        ),
+      );
+    }
 
+    return Row(
+      children: [
+        logoWidget,
+        const SizedBox(width: 6),
         Text(
-          widget.isArabic ? 'الفرقان' : 'FurQan',
+          widget.isArabic ? 'فُرقــــــــان' : 'FurQan',
           style: const TextStyle(
             color: GlassyPrayerHomeWidget._white,
             fontSize: 13,
             fontWeight: FontWeight.w600,
             decoration: TextDecoration.none,
-            fontFamily:
-                'IBM Plex Sans Arabic', // Keep brand name in English font often
+            fontFamily: font,
           ),
         ),
         const Spacer(),
-        // Location
         const Icon(
           Icons.location_on_outlined,
           color: GlassyPrayerHomeWidget._dimWhite,
@@ -211,7 +256,6 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
         ),
         const SizedBox(width: 4),
         Flexible(
-          // flex: 4,
           child: Text(
             widget.locationName,
             style: const TextStyle(
@@ -228,16 +272,13 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
     );
   }
 
-  // ─────────────────────────────────────────────────
+  // ─────────────────── center ───────────────────
   Widget _buildCenter() {
     const font = 'IBM Plex Sans Arabic';
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        // BIG COUNTDOWN (Start side)
-        // NOTE: The actual ticking countdown is rendered by the native Android widget
-        // (android/app/src/main/res/layout/prayer_times_widget.xml) using a Chronometer.
-        // We provide the label and layout structure here in the background image.
+        // Left: "Remaining" label + reserved space for native Chronometer overlay
         Expanded(
           flex: 3,
           child: Column(
@@ -259,7 +300,7 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
           ),
         ),
         const SizedBox(width: 16),
-        // INFO COLUMN (End side)
+        // Right: next prayer info
         Expanded(
           flex: 2,
           child: Column(
@@ -291,7 +332,7 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
               Text(
                 widget.nextPrayerTime,
                 style: const TextStyle(
-                  color: GlassyPrayerHomeWidget._white, // Secondary info
+                  color: GlassyPrayerHomeWidget._white,
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
                   decoration: TextDecoration.none,
@@ -305,7 +346,7 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
     );
   }
 
-  // ─────────────────────────────────────────────────
+  // ─────────────────── prayer row ───────────────────
   Widget _buildPrayerRow() {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
@@ -315,7 +356,7 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: widget.prayers.map((p) => _buildPrayerItem(p)).toList(),
+        children: widget.prayers.map(_buildPrayerItem).toList(),
       ),
     );
   }
@@ -332,7 +373,6 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Icon with optional glow
           Container(
             padding: const EdgeInsets.all(4),
             decoration: prayer.isHighlighted
@@ -350,7 +390,6 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
             child: Icon(prayer.icon, color: color, size: 18),
           ),
           const SizedBox(height: 4),
-          // Name
           Text(
             prayer.name,
             style: TextStyle(
@@ -365,7 +404,6 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 2),
-          // Time
           Text(
             prayer.time,
             style: TextStyle(

@@ -97,7 +97,6 @@ flutter:
     - assets/svgs/
     - assets/images/
     - assets/translations/
-    - assets/uthmani_fonts/
     - assets/quran/
     - assets/quran/db/Quraan.db
     - assets/quran/surah/
@@ -113,6 +112,7 @@ flutter:
     - assets/data/
     - assets/syllables/
     - assets/topics/
+    - assets/uthmani_fonts/
     - assets/basmalah.mp3
     - .env
     - shorebird.yaml

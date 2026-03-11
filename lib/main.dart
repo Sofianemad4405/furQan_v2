@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -113,6 +114,7 @@ Future<void> main() async {
 
     // RED FLAG: registerBackgroundCallback must be a top-level function or static method.
     // Register both Prayer and Azkar widget background callbacks
+    // ignore: deprecated_member_use
     await HomeWidget.registerBackgroundCallback(
       HomeWidgetService.backgroundCallback,
     );
@@ -173,7 +175,16 @@ Future<void> main() async {
       });
   debugPrintRebuildDirtyWidgets = true;
 
-  runApp(
+  // Catch ALL uncaught errors and log full stack trace to find the bool cast crash
+  FlutterError.onError = (FlutterErrorDetails details) {
+    log('🔴 FLUTTER ERROR: ${details.exception}');
+    log('🔴 STACK TRACE:\n${details.stack}');
+    FlutterError.presentError(details);
+  };
+
+  runZonedGuarded(
+    () {
+      runApp(
     EasyLocalization(
       supportedLocales: const [Locale('en'), Locale('ar')],
       path: 'assets/translations',
@@ -207,5 +218,11 @@ Future<void> main() async {
         child: const Furqan(),
       ),
     ),
+  );
+    },
+    (error, stack) {
+      log('🔴 UNCAUGHT ZONE ERROR: $error');
+      log('🔴 STACK TRACE:\n$stack');
+    },
   );
 }

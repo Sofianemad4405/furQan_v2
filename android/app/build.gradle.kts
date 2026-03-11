@@ -81,6 +81,10 @@ android {
             isZipAlignEnabled = true  // Optimize APK for faster loading
         }
     }
+
+    // Fonts are delivered via an install-time Play Asset Delivery pack.
+    // This keeps them out of the base APK module, reducing the base size by ~200MB.
+    assetPacks += listOf(":uthmanifonts")
 }
 
 flutter {

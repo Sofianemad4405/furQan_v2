@@ -12,6 +12,8 @@ import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:furqan/core/constants/challenges.dart';
 import 'package:furqan/core/services/adhan_service.dart';
+import 'package:furqan/core/services/download_notification_service.dart';
+import 'package:furqan/core/services/surah_download_service.dart';
 import 'dart:math' as math;
 import 'package:path_provider/path_provider.dart';
 
@@ -271,6 +273,17 @@ class NotificationService implements INotificationService {
           enableVibration: true,
           vibrationPattern: Int64List.fromList([0, 200]),
         ),
+        // Download progress channel (silent, ongoing)
+        NotificationChannel(
+          channelKey: DownloadNotificationService.channelKey,
+          channelName: 'Surah Downloads',
+          channelDescription: 'Progress updates while downloading surah audio',
+          importance: NotificationImportance.Low,
+          defaultColor: const Color(0xFF10B981),
+          ledColor: Colors.white,
+          playSound: false,
+          enableVibration: false,
+        ),
       ],
       debug: true,
     );
@@ -298,6 +311,28 @@ class NotificationService implements INotificationService {
     if (receivedAction.buttonKeyPressed == 'stop_adhan') {
       await AwesomeNotifications().dismiss(receivedAction.id!);
       log('🔇 Adhan stopped by user');
+      return;
+    }
+
+    // Handle download cancel action
+    if (receivedAction.buttonKeyPressed == 'cancel_download') {
+      SurahDownloadService.instance.cancelBulkDownload();
+      await DownloadNotificationService.instance.dismiss();
+      log('🛑 Bulk download cancelled via notification');
+      return;
+    }
+
+    if (receivedAction.buttonKeyPressed == 'cancel_single_download') {
+      final state = SurahDownloadService.instance.singleState.value;
+      if (state.surahNumber != null && state.reciterId != null && state.moshafId != null) {
+        SurahDownloadService.instance.cancelDownload(
+          surahNumber: state.surahNumber!,
+          reciterId: state.reciterId!,
+          moshafId: state.moshafId!,
+        );
+      }
+      await DownloadNotificationService.instance.dismissSingle();
+      log('🛑 Single download cancelled via notification');
       return;
     }
 
@@ -472,6 +507,7 @@ class NotificationService implements INotificationService {
 
   /// Cancel Azkar reminder
 
+  @override
   Future<void> cancelAzkarReminder(int id) async {
     try {
       await AwesomeNotifications().cancel(id);
@@ -538,20 +574,25 @@ class NotificationService implements INotificationService {
 
       // Handle half-hour offsets
       if (offsetMinutes == 30) {
-        if (offsetHours == 3)
+        if (offsetHours == 3) {
           foundTimezone = 'Asia/Tehran';
-        else if (offsetHours == 4)
+        } else if (offsetHours == 4)
+          // ignore: curly_braces_in_flow_control_structures
           foundTimezone = 'Asia/Kabul';
         else if (offsetHours == 5)
+          // ignore: curly_braces_in_flow_control_structures
           foundTimezone = 'Asia/Kolkata';
         else if (offsetHours == 6)
+          // ignore: curly_braces_in_flow_control_structures
           foundTimezone = 'Asia/Yangon';
         else if (offsetHours == 9)
+          // ignore: curly_braces_in_flow_control_structures
           foundTimezone = 'Australia/Darwin';
       } else if (offsetMinutes == 45) {
-        if (offsetHours == 5)
+        if (offsetHours == 5) {
           foundTimezone = 'Asia/Kathmandu';
-        else if (offsetHours == 8)
+        } else if (offsetHours == 8)
+          // ignore: curly_braces_in_flow_control_structures
           foundTimezone = 'Australia/Eucla';
       } else {
         foundTimezone = offsetTimezones[offsetHours];
@@ -1008,6 +1049,7 @@ class NotificationService implements INotificationService {
   /// Cancel all prayer notifications (both before and at-time)
   /// Set [logAsCancelled] to true only when user explicitly disables notifications
 
+  @override
   Future<void> cancelPrayerNotifications({bool logAsCancelled = false}) async {
     // Cancel all prayer notification IDs
     await AwesomeNotifications().cancel(_fajrNotificationId);
@@ -1034,6 +1076,7 @@ class NotificationService implements INotificationService {
 
   /// Enable/disable prayer notifications
 
+  @override
   Future<void> setPrayerNotificationsEnabled(bool enabled) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_prayerNotificationsEnabledKey, enabled);
@@ -1045,6 +1088,7 @@ class NotificationService implements INotificationService {
 
   /// Check if prayer notifications are enabled
 
+  @override
   Future<bool> arePrayerNotificationsEnabled() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool(_prayerNotificationsEnabledKey) ?? true;
@@ -1056,6 +1100,7 @@ class NotificationService implements INotificationService {
 
   /// Schedule daily challenge reminder notifications at 9am, 6pm, and 9pm
 
+  @override
   Future<void> scheduleDailyChallengeReminders({bool isArabic = false}) async {
     final prefs = await SharedPreferences.getInstance();
     final enabled = prefs.getBool(_challengeRemindersEnabledKey) ?? true;
@@ -1169,7 +1214,7 @@ class NotificationService implements INotificationService {
       // Create a custom painter to draw the icon with background
       final recorder = ui.PictureRecorder();
       final canvas = Canvas(recorder);
-      final size = const Size(192, 192); // Notification large icon size
+      const size = Size(192, 192); // Notification large icon size
 
       // Draw background circle
       final bgPaint = Paint()
@@ -1253,6 +1298,7 @@ class NotificationService implements INotificationService {
   /// Cancel all challenge reminder notifications
   /// Set [logAsCancelled] to true only when user explicitly disables notifications
 
+  @override
   Future<void> cancelChallengeReminders({bool logAsCancelled = false}) async {
     await AwesomeNotifications().cancel(_challenge9amId);
     await AwesomeNotifications().cancel(_challenge6pmId);
@@ -1264,6 +1310,7 @@ class NotificationService implements INotificationService {
 
   /// Enable/disable challenge reminders
 
+  @override
   Future<void> setChallengeRemindersEnabled(bool enabled) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_challengeRemindersEnabledKey, enabled);
@@ -1275,6 +1322,7 @@ class NotificationService implements INotificationService {
 
   /// Check if challenge reminders are enabled
 
+  @override
   Future<bool> areChallengeRemindersEnabled() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool(_challengeRemindersEnabledKey) ?? true;
@@ -1286,6 +1334,7 @@ class NotificationService implements INotificationService {
 
   /// Schedule daily khatmah reminder notifications at 12pm and 6pm
 
+  @override
   Future<void> scheduleKhatmahReminders({bool isArabic = false}) async {
     final prefs = await SharedPreferences.getInstance();
     final enabled = prefs.getBool(_khatmahRemindersEnabledKey) ?? true;
@@ -1334,7 +1383,8 @@ class NotificationService implements INotificationService {
         final startPage = decoded['startPage'] as int? ?? 1;
         final currentDay = decoded['currentDay'] as int? ?? 1;
         final pagesPerDay = decoded['pagesPerDay'] as int? ?? 10;
-        final completed = decoded['completed'] as bool? ?? false;
+        final completedRaw = decoded['completed'];
+        final completed = completedRaw is bool ? completedRaw : (completedRaw is int ? completedRaw != 0 : (completedRaw is double ? completedRaw != 0.0 : false));
 
         if (completed) {
           // Plan is completed, skip khatmah-specific message
@@ -1426,6 +1476,7 @@ class NotificationService implements INotificationService {
   /// Cancel all khatmah reminder notifications
   /// Set [logAsCancelled] to true only when user explicitly disables notifications
 
+  @override
   Future<void> cancelKhatmahReminders({bool logAsCancelled = false}) async {
     await AwesomeNotifications().cancel(_khatmah12pmId);
     await AwesomeNotifications().cancel(_khatmah6pmId);
@@ -1436,6 +1487,7 @@ class NotificationService implements INotificationService {
 
   /// Enable/disable khatmah reminders
 
+  @override
   Future<void> setKhatmahRemindersEnabled(bool enabled) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_khatmahRemindersEnabledKey, enabled);
@@ -1447,6 +1499,7 @@ class NotificationService implements INotificationService {
 
   /// Check if khatmah reminders are enabled
 
+  @override
   Future<bool> areKhatmahRemindersEnabled() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool(_khatmahRemindersEnabledKey) ?? true;
@@ -1593,6 +1646,7 @@ class NotificationService implements INotificationService {
   /// DEBUG: Schedule a single prayer notification for now + 2 minutes
   /// Requirement 4
 
+  @override
   Future<void> scheduleDebugPrayerNotification() async {
     log('🧪 DEBUG: Scheduling near-time prayer notification (now + 2 min)...');
 
@@ -1643,6 +1697,7 @@ class NotificationService implements INotificationService {
 
   /// Show an immediate notification (for testing)
 
+  @override
   Future<void> showTestNotification({
     String title = 'Test Notification',
     String body = 'This is a test notification from FurQan',
@@ -1663,6 +1718,7 @@ class NotificationService implements INotificationService {
   /// Send immediate prayer notifications for testing
   /// This sends all 5 prayer notifications right now, spaced 10 seconds apart
 
+  @override
   Future<void> sendTestPrayerNotificationsNow({bool isArabic = false}) async {
     log('🧪 Sending test prayer notifications NOW...');
 
@@ -1744,6 +1800,7 @@ class NotificationService implements INotificationService {
 
   /// Show immediate notification for each prayer (for debugging)
 
+  @override
   Future<void> showAllPrayerNotificationsNow({bool isArabic = false}) async {
     log('🧪 Showing all prayer notifications NOW...');
 
@@ -1774,6 +1831,7 @@ class NotificationService implements INotificationService {
 
   /// Cancel all notifications
 
+  @override
   Future<void> cancelAllNotifications() async {
     await AwesomeNotifications().cancelAll();
   }

@@ -303,15 +303,16 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
                             ],
                           ),
                           const SizedBox(height: 8),
-                          Row(
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
                             children: [
                               _buildStatusBadge(
                                 icon: Icons.cloud_done_rounded,
                                 label: isArabic ? 'محمّل' : 'Offline',
                                 color: const Color(0xFF10B981),
                               ),
-                              if (fileSize.isNotEmpty) ...[
-                                const SizedBox(width: 8),
+                              if (fileSize.isNotEmpty)
                                 _buildStatusBadge(
                                   icon: Icons.storage_rounded,
                                   label: fileSize,
@@ -319,7 +320,6 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
                                       ? Colors.blueGrey
                                       : Colors.blueGrey.shade600,
                                 ),
-                              ],
                             ],
                           ),
                         ],

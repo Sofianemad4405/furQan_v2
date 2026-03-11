@@ -252,12 +252,17 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     final state = _downloadService.singleState.value;
     final previousIsDownloading = _isDownloading;
 
+    final isCurrentSurahDownloading = state.isDownloading &&
+        state.surahNumber == _currentSurahNumber &&
+        state.reciterId == _selectedReciter?.id &&
+        state.moshafId == _selectedMoshaf?.id;
+
     setState(() {
-      _isDownloading = state.isDownloading;
-      _downloadProgress = state.progress;
+      _isDownloading = isCurrentSurahDownloading;
+      _downloadProgress = isCurrentSurahDownloading ? state.progress : 0.0;
     });
 
-    if (previousIsDownloading && !state.isDownloading) {
+    if (previousIsDownloading && !isCurrentSurahDownloading) {
       _checkIfSurahDownloaded();
     }
   }
@@ -1775,16 +1780,22 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                   ),
                 )
               else if (_isCurrentSurahDownloaded)
-                Padding(
+                IconButton(
                   padding: const EdgeInsets.all(12.0),
-                  child: Tooltip(
-                    message: isArabic ? 'تم التحميل' : 'Downloaded',
-                    child: Icon(
-                      Icons.check_circle_rounded,
-                      color: isDark ? Colors.green.shade300 : Colors.green,
-                      size: 24,
-                    ),
+                  tooltip: isArabic ? 'حذف' : 'Delete',
+                  icon: Icon(
+                    Icons.delete_outline_rounded,
+                    color: Colors.red.shade400,
+                    size: 24,
                   ),
+                  onPressed: () async {
+                    await _downloadService.deleteSurah(
+                      surahNumber: _currentSurahNumber,
+                      reciterId: _selectedReciter!.id,
+                      moshafId: _selectedMoshaf!.id,
+                    );
+                    _checkIfSurahDownloaded();
+                  },
                 )
               else
                 IconButton(

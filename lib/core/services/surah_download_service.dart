@@ -5,6 +5,9 @@ import 'package:path_provider/path_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as path;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/services/prefs.dart';
+import 'package:furqan/core/services/download_notification_service.dart';
 
 class BulkDownloadState {
   final bool isDownloading;
@@ -23,8 +26,17 @@ class BulkDownloadState {
 class SingleDownloadState {
   final bool isDownloading;
   final double progress;
+  final int? surahNumber;
+  final int? reciterId;
+  final int? moshafId;
 
-  const SingleDownloadState({this.isDownloading = false, this.progress = 0.0});
+  const SingleDownloadState({
+    this.isDownloading = false, 
+    this.progress = 0.0,
+    this.surahNumber,
+    this.reciterId,
+    this.moshafId,
+  });
 }
 
 /// Service for downloading and managing offline surah audio files
@@ -140,6 +152,8 @@ class SurahDownloadService {
     required int moshafId,
     required String reciterName,
     required String surahName,
+    String moshafName = 'Recitation',
+    String moshafNameAr = 'تلاوة',
     Function(double progress)? onProgress,
   }) async {
     try {
@@ -150,6 +164,18 @@ class SurahDownloadService {
       final filePath = path.join(downloadDir.path, fileName);
 
       final downloadKey = '${surahNumber}_${reciterId}_$moshafId';
+
+      // Always update SingleDownloadState at start
+      singleState.value = SingleDownloadState(
+        isDownloading: true,
+        progress: 0.0,
+        surahNumber: surahNumber,
+        reciterId: reciterId,
+        moshafId: moshafId,
+      );
+
+      // Determine local language once
+      final isArabic = sl<Prefs>().locale == 'ar';
 
       // Allow only one download of same file at a time
       if (_activeDownloads.containsKey(downloadKey)) {
@@ -224,14 +250,36 @@ class SurahDownloadService {
               singleState.value = SingleDownloadState(
                 isDownloading: true,
                 progress: progress,
+                surahNumber: surahNumber,
+                reciterId: reciterId,
+                moshafId: moshafId,
               );
+              if (!bulkState.value.isDownloading) {
+                DownloadNotificationService.instance.showSingleProgress(
+                  surahName: surahName,
+                  reciterName: reciterName,
+                  progress: progress,
+                  isArabic: isArabic,
+                );
+              }
             } else {
               // Unbounded stream
               if (onProgress != null) onProgress(0.0);
-              singleState.value = const SingleDownloadState(
+              singleState.value = SingleDownloadState(
                 isDownloading: true,
                 progress: 0.0,
+                surahNumber: surahNumber,
+                reciterId: reciterId,
+                moshafId: moshafId,
               );
+              if (!bulkState.value.isDownloading) {
+                DownloadNotificationService.instance.showSingleProgress(
+                  surahName: surahName,
+                  reciterName: reciterName,
+                  progress: 0.0,
+                  isArabic: isArabic,
+                );
+              }
             }
           }
 
@@ -278,10 +326,21 @@ class SurahDownloadService {
         reciterName: reciterName,
         surahName: surahName,
         filePath: filePath,
+        moshafName: moshafName,
+        moshafNameAr: moshafNameAr,
       );
 
       log('✅ Download complete: $filePath');
       singleState.value = const SingleDownloadState();
+      
+      if (!bulkState.value.isDownloading) {
+        DownloadNotificationService.instance.showSingleComplete(
+          surahName: surahName,
+          reciterName: reciterName,
+          isArabic: isArabic,
+        );
+      }
+      
       return filePath;
     } catch (e) {
       log('❌ Download error (likely cancelled): $e');
@@ -295,6 +354,11 @@ class SurahDownloadService {
         }
       } catch (_) {}
       singleState.value = const SingleDownloadState();
+      
+      if (!bulkState.value.isDownloading) {
+        DownloadNotificationService.instance.dismissSingle();
+      }
+      
       return null;
     } finally {
       // Clean up from active downloads map
@@ -313,11 +377,23 @@ class SurahDownloadService {
     required String reciterName,
     required Map<int, String> surahNames,
     required String? Function(int) getAudioUrl,
+    String moshafName = 'Recitation',
+    String moshafNameAr = 'تلاوة',
+    bool isArabic = false,
     Function(int successCount)? onComplete,
   }) async {
     if (bulkState.value.isDownloading) return;
 
     _bulkDownloadCancelled = false;
+    DownloadNotificationService.instance.resetBulkThrottle();
+    DownloadNotificationService.instance.showProgress(
+      reciterName: reciterName, 
+      current: 1, 
+      total: surahsToDownload.length, 
+      currentSurahProgress: 0.0, 
+      isArabic: isArabic,
+    );
+    
     bulkState.value = BulkDownloadState(
       isDownloading: true,
       current: 0,
@@ -347,13 +423,23 @@ class SurahDownloadService {
         moshafId: moshafId,
         reciterName: reciterName,
         surahName: surahNames[surahNum] ?? 'Surah $surahNum',
+        moshafName: moshafName,
+        moshafNameAr: moshafNameAr,
         onProgress: (p) {
           if (!_bulkDownloadCancelled) {
+            final current = successCount + 1;
             bulkState.value = BulkDownloadState(
               isDownloading: true,
-              current: bulkState.value.current,
+              current: current,
               total: surahsToDownload.length,
               progress: p,
+            );
+            DownloadNotificationService.instance.showProgress(
+              reciterName: reciterName,
+              current: current,
+              total: surahsToDownload.length,
+              currentSurahProgress: p,
+              isArabic: isArabic,
             );
           }
         },
@@ -363,6 +449,17 @@ class SurahDownloadService {
     }
 
     bulkState.value = const BulkDownloadState();
+
+    if (!_bulkDownloadCancelled) {
+      DownloadNotificationService.instance.showComplete(
+        reciterName: reciterName,
+        count: successCount,
+        isArabic: isArabic,
+      );
+    } else {
+      DownloadNotificationService.instance.dismiss();
+    }
+
     onComplete?.call(successCount);
   }
 
@@ -374,6 +471,8 @@ class SurahDownloadService {
     required String reciterName,
     required String surahName,
     required String filePath,
+    String moshafName = 'Recitation',
+    String moshafNameAr = 'تلاوة',
   }) async {
     final prefs = await SharedPreferences.getInstance();
     final downloads = prefs.getStringList(_downloadedSurahsKey) ?? [];
@@ -381,7 +480,7 @@ class SurahDownloadService {
     // Create a unique key for this download
     final key = '${surahNumber}_${reciterId}_$moshafId';
     final metadata =
-        '$key|$surahName|$reciterName|$filePath|${DateTime.now().toIso8601String()}';
+        '$key|$surahName|$reciterName|$filePath|${DateTime.now().toIso8601String()}|$moshafName|$moshafNameAr';
 
     // Remove existing entry if any
     downloads.removeWhere((d) => d.startsWith('$key|'));
@@ -418,6 +517,8 @@ class SurahDownloadService {
                 reciterName: parts[2],
                 filePath: parts[3],
                 downloadDate: DateTime.tryParse(parts[4]) ?? DateTime.now(),
+                moshafName: parts.length > 5 ? parts[5] : 'Recitation',
+                moshafNameAr: parts.length > 6 ? parts[6] : 'تلاوة',
               ),
             );
           }
@@ -498,6 +599,8 @@ class DownloadedSurah {
   final String reciterName;
   final String filePath;
   final DateTime downloadDate;
+  final String moshafName;
+  final String moshafNameAr;
 
   const DownloadedSurah({
     required this.surahNumber,
@@ -507,5 +610,7 @@ class DownloadedSurah {
     required this.reciterName,
     required this.filePath,
     required this.downloadDate,
+    this.moshafName = 'Recitation',
+    this.moshafNameAr = 'تلاوة',
   });
 }
