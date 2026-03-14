@@ -157,9 +157,23 @@ class UserProgressCubit extends Cubit<UserProgressState> {
     }
   }
 
-  /// Record hadith read
-  Future<void> recordHadithRead() async {
+  /// Record hadith read.
+  ///
+  /// When [bookName] and [hadithId] are provided, this marks a specific hadith
+  /// as read and increments counters only on first-time reads.
+  Future<void> recordHadithRead({String? bookName, int? hadithId}) async {
     try {
+      if (bookName != null && hadithId != null) {
+        final wasNewRead = await _repo.markHadithAsRead(
+          bookName: bookName,
+          hadithId: hadithId,
+        );
+        log(
+          '🟡 [UserProgressCubit.recordHadithRead] key=$bookName:$hadithId new=$wasNewRead',
+        );
+        return;
+      }
+
       log(
         '🟡 [UserProgressCubit.recordHadithRead] incrementing ahadithRead by 1',
       );
@@ -169,6 +183,18 @@ class UserProgressCubit extends Cubit<UserProgressState> {
       );
     } catch (e) {
       log('🔴 Error recording hadith read: $e');
+    }
+  }
+
+  Future<bool> isHadithRead({
+    required String bookName,
+    required int hadithId,
+  }) async {
+    try {
+      return await _repo.isHadithRead(bookName: bookName, hadithId: hadithId);
+    } catch (e) {
+      log('🔴 Error checking hadith read state: $e');
+      return false;
     }
   }
 

@@ -94,6 +94,8 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
   void _resumeMushaf() {
     final surah = resumeService.mushafLastSurah;
     final ayah = resumeService.mushafLastAyah;
+    final pageIndex = resumeService.mushafLastPageIndex;
+    final scrollOffset = resumeService.mushafScrollOffset;
     if (surah == null) return;
 
     Navigator.push(
@@ -104,6 +106,8 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
           child: MushafTextViewScreen(
             initialSurahNumber: surah,
             initialAyahNumber: ayah,
+            initialPageIndex: pageIndex,
+            initialScrollOffset: scrollOffset,
           ),
         ),
       ),

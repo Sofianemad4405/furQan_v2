@@ -19,6 +19,10 @@ class UserProgress {
   /// Total ahadith read
   final int ahadithRead;
 
+  /// Per-hadith read state keyed by `bookName:hadithId`
+  /// Value stores read timestamp (millisecondsSinceEpoch)
+  final Map<String, dynamic> readHadithsMap;
+
   /// Total reading time in minutes
   final double readingTime;
 
@@ -47,6 +51,7 @@ class UserProgress {
     required this.surahsListenedIds,
     required this.duasAndAzkar,
     required this.ahadithRead,
+    this.readHadithsMap = const {},
     required this.readingTime,
     required this.listeningMinutes,
     required this.currentStreak,
@@ -64,6 +69,7 @@ class UserProgress {
     surahsListenedIds: [],
     duasAndAzkar: 0,
     ahadithRead: 0,
+    readHadithsMap: const {},
     readingTime: 0,
     listeningMinutes: 0,
     currentStreak: 0,

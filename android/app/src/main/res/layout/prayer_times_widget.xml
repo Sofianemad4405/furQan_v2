@@ -1,47 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Prayer Times Home Widget — full-bleed ImageView for the render-to-image approach.
-     The Flutter GlassyPrayerHomeWidget is rendered to a PNG and loaded here. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+  Layout for the Prayer Times home-screen widget.
+
+  Strategy
+  ────────
+  • Flutter renders PrayerTimesWidgetSnapshot to a PNG via home_widget's
+    renderFlutterWidget().  The resulting file path is stored in
+    SharedPreferences under the key "prayer_widget_background".
+  • This layout loads that PNG into the full-size ImageView.
+  • A native Chronometer is overlaid in the top-right area (matching the
+    "next prayer time" slot in the Flutter snapshot) so the countdown
+    ticks live without requiring Flutter to be running.
+-->
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/prayer_widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/transparent"
-    android:padding="0dp">
+    android:clipChildren="false"
+    android:clipToPadding="false">
 
+    <!-- Rendered Flutter snapshot fills the entire widget -->
     <ImageView
-        android:id="@+id/prayer_widget_image"
+        android:id="@+id/widget_background_image"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:adjustViewBounds="true"
         android:scaleType="fitXY"
-        android:background="@android:color/transparent"
-        android:contentDescription="Prayer Times Widget" />
+        android:background="@drawable/widget_bg" />
 
-    <!-- Live countdown timer overlay (RTL/LTR handled by provider visibility toggle) -->
-    <Chronometer
-        android:id="@+id/prayer_widget_chronometer_end"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_vertical|end"
-        android:layout_marginEnd="16dp"
-        android:textColor="#FFFFFF"
-        android:textSize="28sp"
-        android:fontFamily="sans-serif-medium"
-        android:includeFontPadding="false"
-        android:countDown="true"
-        android:visibility="gone" />
+    <!--
+      Live countdown chronometer – positioned over the "next prayer time"
+      text in the Flutter snapshot (top-right quadrant, ~45 dp from top).
+      A translucent pill background makes it readable even when the image
+      hasn't loaded yet.
+    -->
+<Chronometer
+    android:id="@+id/prayer_widget_chronometer"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
 
-    <Chronometer
-        android:id="@+id/prayer_widget_chronometer_start"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_vertical|start"
-        android:layout_marginStart="16dp"
-        android:textColor="#FFFFFF"
-        android:textSize="28sp"
-        android:fontFamily="sans-serif-medium"
-        android:includeFontPadding="false"
-        android:countDown="true"
-        android:visibility="gone" />
+    android:layout_alignParentTop="true"
+    android:layout_alignParentEnd="true"
 
-</FrameLayout>
+    android:layout_marginTop="70dp"
+    android:layout_marginEnd="12dp"
+
+    android:textColor="@android:color/white"
+    android:textSize="20sp"
+    android:textStyle="bold"
+
+    android:gravity="start|center_vertical"
+    android:textAlignment="viewStart"
+
+    android:countDown="true"
+    android:visibility="gone"/>
+
+</RelativeLayout>

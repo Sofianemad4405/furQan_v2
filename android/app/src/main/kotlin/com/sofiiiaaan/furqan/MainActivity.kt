@@ -16,7 +16,7 @@ class MainActivity : AudioServiceActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        
+
         // Enable edge-to-edge for Android 15+ compatibility
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -39,24 +39,24 @@ class MainActivity : AudioServiceActivity() {
             }
         }
 
-        // Channel for loading QCF2 font files from the install-time asset pack.
-        // The fonts live in android/uthmanifonts/src/main/assets/ and are
-        // accessible via the standard AssetManager after install-time delivery.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, FONT_CHANNEL).setMethodCallHandler { call, result ->
-            if (call.method == "loadFont") {
-                val fileName = call.argument<String>("fileName")
-                if (fileName == null) {
-                    result.error("INVALID_ARG", "fileName is required", null)
-                    return@setMethodCallHandler
+            when (call.method) {
+                "loadFont" -> {
+                    val fontName = call.argument<String>("fontName")
+                    if (fontName == null) {
+                        result.error("INVALID_ARGS", "fontName is required", null)
+                        return@setMethodCallHandler
+                    }
+                    try {
+                        val stream = applicationContext.assets.open("uthmani_fonts/$fontName")
+                        val bytes = stream.readBytes()
+                        stream.close()
+                        result.success(bytes)
+                    } catch (e: Exception) {
+                        result.error("FONT_LOAD_ERROR", e.message, null)
+                    }
                 }
-                try {
-                    val bytes = applicationContext.assets.open(fileName).use { it.readBytes() }
-                    result.success(bytes)
-                } catch (e: Exception) {
-                    result.error("LOAD_FAILED", "Failed to load font: $fileName", e.message)
-                }
-            } else {
-                result.notImplemented()
+                else -> result.notImplemented()
             }
         }
     }

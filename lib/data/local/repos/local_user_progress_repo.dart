@@ -110,6 +110,61 @@ class LocalUserProgressRepository implements UserProgressRepository {
     }
   }
 
+  String _hadithReadKey(String bookName, int hadithId) {
+    final normalizedBook = bookName.trim().toLowerCase();
+    return '$normalizedBook:$hadithId';
+  }
+
+  @override
+  Future<bool> markHadithAsRead({
+    required String bookName,
+    required int hadithId,
+  }) async {
+    final progress = await _userProgressDao.getOrCreateProgress(_userId);
+    final key = _hadithReadKey(bookName, hadithId);
+
+    final readMap = Map<String, dynamic>.from(progress.readHadithsMap);
+    if (readMap.containsKey(key)) {
+      return false;
+    }
+
+    readMap[key] = DateTime.now().millisecondsSinceEpoch;
+
+    await _userProgressDao.updateProgress(
+      _userId,
+      UserProgressTableCompanion(
+        readHadithsMap: Value(readMap),
+        ahadithRead: Value(progress.ahadithRead + 1),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+
+    final daily = await _dailyProgressDao.getOrCreateTodayProgress(_userId);
+    await _dailyProgressDao.updateTodayProgress(
+      _userId,
+      UserDailyProgressTableCompanion(
+        ahadithRead: Value(daily.ahadithRead + 1),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+
+    // Keep behavioral parity with other meaningful activities.
+    await _updateStreakOnActivity();
+    await _achievementEngine.autoCheckAchievements();
+
+    return true;
+  }
+
+  @override
+  Future<bool> isHadithRead({
+    required String bookName,
+    required int hadithId,
+  }) async {
+    final progress = await _userProgressDao.getOrCreateProgress(_userId);
+    final key = _hadithReadKey(bookName, hadithId);
+    return progress.readHadithsMap.containsKey(key);
+  }
+
   /// Updates the streak when a meaningful activity occurs.
   Future<void> _updateStreakOnActivity() async {
     try {
@@ -478,6 +533,7 @@ class LocalUserProgressRepository implements UserProgressRepository {
       surahsListenedIds: entry.surahsListenedIds,
       duasAndAzkar: entry.duasAndAzkar,
       ahadithRead: entry.ahadithRead,
+      readHadithsMap: entry.readHadithsMap,
       readingTime: entry.readingTime,
       listeningMinutes: entry.listeningMinutes,
       currentStreak: entry.currentStreak,

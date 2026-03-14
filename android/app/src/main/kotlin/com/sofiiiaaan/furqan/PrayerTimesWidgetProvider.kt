@@ -193,17 +193,12 @@ class PrayerTimesWidgetProvider : HomeWidgetProvider() {
         for (id in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.prayer_times_widget)
 
-            // ── background image ──
-            val imagePath = widgetData.getString("prayer_widget_image", null)
+            // ── load Flutter-rendered snapshot PNG ──
+            val imagePath = widgetData.getString("prayer_widget_background", null)
             if (imagePath != null) {
-                val file = File(imagePath)
-                if (file.exists()) {
-                    try {
-                        val bitmap: Bitmap = BitmapFactory.decodeFile(file.absolutePath)
-                        views.setImageViewBitmap(R.id.prayer_widget_image, bitmap)
-                    } catch (e: Exception) {
-                        Log.e(TAG, "Failed to decode widget image: $e")
-                    }
+                val bitmap = BitmapFactory.decodeFile(imagePath)
+                if (bitmap != null) {
+                    views.setImageViewBitmap(R.id.widget_background_image, bitmap)
                 }
             }
 
@@ -213,31 +208,20 @@ class PrayerTimesWidgetProvider : HomeWidgetProvider() {
             val remaining = targetTs - now
 
             // Only show the Chronometer if we have > 2 s of remaining time.
-            // The 2-second buffer avoids a brief flash of "00:00:0-1" when the
-            // alarm fires a tiny bit late.
             if (targetTs > 0L && remaining > 2000L) {
                 val baseTime = SystemClock.elapsedRealtime() + remaining
-                val isArabic =
-                        widgetData.getBoolean("is_arabic", false) ||
-                                context.resources.configuration.locales[0].language == "ar"
 
-                val activeId =
-                        if (isArabic) R.id.prayer_widget_chronometer_end
-                        else R.id.prayer_widget_chronometer_start
-                val inactiveId =
-                        if (isArabic) R.id.prayer_widget_chronometer_start
-                        else R.id.prayer_widget_chronometer_end
-
-                views.setChronometer(activeId, baseTime, "%s", true)
-                views.setViewVisibility(activeId, android.view.View.VISIBLE)
-                views.setViewVisibility(inactiveId, android.view.View.GONE)
+                views.setChronometer(R.id.prayer_widget_chronometer, baseTime, "%s", true)
+                views.setViewVisibility(R.id.prayer_widget_chronometer, android.view.View.VISIBLE)
             } else {
-                // Hide both chronometers — countdown is done or no data
-                views.setViewVisibility(
-                        R.id.prayer_widget_chronometer_start,
-                        android.view.View.GONE
+                // Stop + hide chronometer — avoids stale negative ticking on some launchers.
+                views.setChronometer(
+                        R.id.prayer_widget_chronometer,
+                        SystemClock.elapsedRealtime(),
+                        "%s",
+                        false
                 )
-                views.setViewVisibility(R.id.prayer_widget_chronometer_end, android.view.View.GONE)
+                views.setViewVisibility(R.id.prayer_widget_chronometer, android.view.View.GONE)
             }
 
             // ── tap to launch app ──

@@ -17,6 +17,7 @@ import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/features/reading/data/repos/reading_repo.dart';
 import 'package:furqan/features/reading/data/data_source/local/recitation_local_data_source.dart';
+import 'package:furqan/features/reading/presentation/widgets/reciter_selection_sheet.dart';
 import 'package:furqan/features/reading/domain/entities/mushaf_text_ayah.dart';
 import 'package:furqan/features/reading/domain/entities/surah.dart';
 import 'package:furqan/features/reading/domain/entities/verse.dart';
@@ -365,12 +366,15 @@ class _SurahLyricsViewState extends State<SurahLyricsView> {
                     _buildActionButton(
                       icon: Icons.headphones_rounded,
                       label: 'mushaf_listen'.tr(),
-                      onTap: () {
+                      onTap: () async {
                         Navigator.pop(sheetContext);
-                        _showReciterSelectionSheet(
-                          ayah,
-                          Theme.of(context).brightness == Brightness.dark,
-                        );
+                        final reciter = await getOrSelectReciter(context);
+                        if (reciter != null && mounted) {
+                          _playAyahWithReciter(
+                            ayah,
+                            reciter,
+                          );
+                        }
                       },
                     ),
                     const SizedBox(height: 12),
@@ -521,80 +525,6 @@ class _SurahLyricsViewState extends State<SurahLyricsView> {
           ],
         ),
       ),
-    );
-  }
-
-  void _showReciterSelectionSheet(MushafTextAyah ayah, bool isDark) {
-    // Access reciters from the data source class static
-    const reciters = RecitationLocalDataSource.availableReciters;
-    final isArabic = context.locale.languageCode == 'ar';
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (sheetContext) {
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Handle bar
-              Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.symmetric(vertical: 12),
-                decoration: BoxDecoration(
-                  color: isDark ? Colors.grey[600] : Colors.grey[300],
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              // Title
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(
-                  isArabic ? 'اختر القارئ' : 'Select Reciter',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : Colors.black,
-                  ),
-                ),
-              ),
-              // Reciter list
-              Flexible(
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: reciters.length,
-                  itemBuilder: (context, index) {
-                    final reciter = reciters[index];
-                    return ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor: isDark
-                            ? const Color(0xFF059669)
-                            : const Color(0xFF10B981),
-                        child: const Icon(Icons.person, color: Colors.white),
-                      ),
-                      title: Text(
-                        isArabic ? reciter.nameAr : reciter.nameEn,
-                        style: TextStyle(
-                          color: isDark ? Colors.white : Colors.black,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      onTap: () {
-                        Navigator.pop(sheetContext);
-                        _playAyahWithReciter(ayah, reciter);
-                      },
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        );
-      },
     );
   }
 

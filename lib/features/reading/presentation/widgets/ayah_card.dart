@@ -17,6 +17,7 @@ import 'package:furqan/features/tafsir/presentation/entities/tafsir_provider_ent
 import 'package:furqan/features/reading/data/repos/reading_repo.dart';
 import 'package:furqan/features/reading/domain/entities/surah_meta.dart';
 import 'package:furqan/features/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
+import 'package:furqan/features/reading/presentation/widgets/reciter_selection_sheet.dart';
 import 'package:gap/gap.dart';
 import 'package:just_audio/just_audio.dart';
 
@@ -463,35 +464,15 @@ class _AyahCardState extends State<AyahCard> {
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () async {
-                  // Use the verse's canonical verseNumber for audio file lookup
+                  // If already playing the same verse, toggle play/pause
                   final audioVerseNumber = verse.verseNumber;
-
-                  // Get audio from cubit using the canonical verseNumber
-                  final verseAudio = await context
-                      .read<ReadingCubit>()
-                      .getVerseAudio(surah.index, audioVerseNumber);
-
-                  if (verseAudio == null || verseAudio.path.isEmpty) {
-                    log("No audio available for this verse");
-                    return;
-                  }
-
-                  // Use tag to identify the current source
                   final myTag = 'verse_${surah.index}_$audioVerseNumber';
                   final currentSource = widget.player.audioSource;
                   final currentTag = currentSource is UriAudioSource
                       ? currentSource.tag
                       : null;
 
-                  // If different verse is loaded, load this one
-                  if (currentTag != myTag) {
-                    log("🎵 Loading audio for $myTag");
-                    await widget.player.setAudioSource(
-                      AudioSource.uri(Uri.file(verseAudio.path), tag: myTag),
-                    );
-                    await widget.player.play();
-                  } else {
-                    // Same verse loaded - toggle play/pause
+                  if (currentTag == myTag) {
                     final state = widget.player.playerState;
                     if (state.processingState == ProcessingState.completed) {
                       await widget.player.seek(Duration.zero);
@@ -501,7 +482,31 @@ class _AyahCardState extends State<AyahCard> {
                     } else {
                       await widget.player.play();
                     }
+                    return;
                   }
+
+                  // Prompt reciter selection if not already selected
+                  final reciter = await getOrSelectReciter(context);
+                  if (reciter == null || !context.mounted) return;
+
+                  // Update cubit with selected reciter
+                  context.read<ReadingCubit>().setReciter(reciter.id);
+
+                  // Get audio from cubit
+                  final verseAudio = await context
+                      .read<ReadingCubit>()
+                      .getVerseAudio(surah.index, audioVerseNumber);
+
+                  if (verseAudio == null || verseAudio.path.isEmpty) {
+                    log("No audio available for this verse");
+                    return;
+                  }
+
+                  log("🎵 Loading audio for $myTag");
+                  await widget.player.setAudioSource(
+                    AudioSource.uri(Uri.file(verseAudio.path), tag: myTag),
+                  );
+                  await widget.player.play();
                 },
                 child: StreamBuilder<PlayerState>(
                   stream: widget.player.playerStateStream,

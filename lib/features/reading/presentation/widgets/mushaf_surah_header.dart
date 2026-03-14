@@ -53,7 +53,9 @@ class MushafBasmala extends StatelessWidget {
         style: TextStyle(
           fontFamily: 'Amiri',
           fontSize: fontSize,
-          color: isDark ? const Color(0xFFD4AF37) : const Color(0xFF1A4D2E),
+          color: isDark
+              ? const Color(0xFFD4AF37)
+              : const Color(0xFF1A4D2E),
           fontWeight: FontWeight.w600,
           height: 1.6,
         ),

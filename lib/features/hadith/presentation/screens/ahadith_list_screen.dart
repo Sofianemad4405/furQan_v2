@@ -170,6 +170,7 @@ class _AhadithListScreenState extends State<AhadithListScreen> {
                 hadith: hadith,
                 gradient: widget.gradient,
                 isDark: isDark,
+                bookName: widget.book.name,
               )
             : null;
       },
@@ -210,11 +211,13 @@ class _HadithCard extends StatefulWidget {
   final HadithModel hadith;
   final List<Color> gradient;
   final bool isDark;
+  final String bookName;
 
   const _HadithCard({
     required this.hadith,
     required this.gradient,
     required this.isDark,
+    required this.bookName,
   });
 
   @override
@@ -224,6 +227,22 @@ class _HadithCard extends StatefulWidget {
 class _HadithCardState extends State<_HadithCard> {
   bool _showSecondaryContent = false;
   bool _isMarkedAsRead = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadReadState();
+  }
+
+  Future<void> _loadReadState() async {
+    final isRead = await context.read<UserProgressCubit>().isHadithRead(
+      bookName: widget.bookName,
+      hadithId: widget.hadith.hadithId,
+    );
+    if (mounted) {
+      setState(() => _isMarkedAsRead = isRead);
+    }
+  }
 
   void _copyHadith() {
     final text =
@@ -309,10 +328,16 @@ ${widget.hadith.textEn ?? ''}
                 const Spacer(),
                 // Mark as read button
                 GestureDetector(
-                  onTap: () {
-                    if (!_isMarkedAsRead) {
+                  onTap: () async {
+                    if (_isMarkedAsRead) return;
+
+                    await context.read<UserProgressCubit>().recordHadithRead(
+                      bookName: widget.bookName,
+                      hadithId: widget.hadith.hadithId,
+                    );
+
+                    if (mounted) {
                       setState(() => _isMarkedAsRead = true);
-                      context.read<UserProgressCubit>().recordHadithRead();
                     }
                   },
                   child: AnimatedContainer(

@@ -58,40 +58,35 @@ android {
         }
     }
 
+    assetPacks += listOf(":uthmanifonts")
+
+    sourceSets {
+        getByName("debug") {
+            assets.srcDirs("../uthmanifonts/src/main/assets")
+        }
+    }
+
     buildTypes {
         getByName("release") {
             signingConfig = signingConfigs.getByName("release")
-            
+
             // ENABLE CODE SHRINKING & OBFUSCATION (R8)
             // Reduces APK size by ~30-40% by removing unused code
             isMinifyEnabled = true
-            
+
             // ENABLE RESOURCE SHRINKING
             // Removes unused resources (images, layouts, etc.)
             isShrinkResources = true
-            
+
             // Proguard rules protect audio libraries from being stripped
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            
+
             // Additional compression settings
             isCrunchPngs = true  // Compress PNG files aggressively
             isZipAlignEnabled = true  // Optimize APK for faster loading
-        }
-    }
-
-    // Fonts are delivered via an install-time Play Asset Delivery pack.
-    // This keeps them out of the base APK module, reducing the base size by ~200MB.
-    assetPacks += listOf(":uthmanifonts")
-
-    // During debug builds (flutter run), asset packs are NOT included because
-    // debug builds produce APKs, not AABs. Include the fonts as regular assets
-    // for debug only so the platform channel can still read them.
-    sourceSets {
-        getByName("debug") {
-            assets.srcDirs("../uthmanifonts/src/main/assets")
         }
     }
 }

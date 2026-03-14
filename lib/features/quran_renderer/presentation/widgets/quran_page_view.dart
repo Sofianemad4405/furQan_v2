@@ -4,20 +4,21 @@ import 'package:flutter/services.dart';
 import 'package:furqan/features/quran_renderer/data/mushaf_page_themes.dart';
 import 'package:furqan/features/quran_renderer/data/qcf_font_loader.dart';
 import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
+
 /// Callback for verse long-press.
 typedef OnVerseTap = void Function(int surahNumber, int verseNumber);
 
 /// Standard Mushaf lines per page (pages 3–603).
 const int _kStandardLineCount = 15;
 
-/// Mushaf page renderer using **QCF2 per-page Uthmani fonts**.
+/// QCF Mushaf page renderer using per-page Uthmanic fonts.
 ///
 /// Layout strategy:
 ///   1. Build an ordered list of page *elements* (surah headers, basmalas,
 ///      verse-text segments).
-///   2. For each verse-text segment, concatenate all `qcfData` words
-///      (with zero-width-space break opportunities) and use [TextPainter] to
-///      compute natural line breaks at a dynamically determined font size.
+///   2. For each verse-text segment, concatenate all `qcfData` words and use
+///      [TextPainter] binary-search to compute natural line breaks at a
+///      dynamically determined font size.
 ///   3. Render each computed text line inside a [FittedBox] so it stretches
 ///      to fill the full page width — giving perfect Mushaf-style
 ///      justification on every device.
@@ -36,6 +37,9 @@ class QuranPageView extends StatefulWidget {
   /// Called on long-press of a verse region.
   final OnVerseTap? onVerseLongPress;
 
+  /// Bookmarked ayahs shown with a gold tint.  Key format: `'surah:ayah'`.
+  final Set<String>? bookmarkedAyahs;
+
   const QuranPageView({
     super.key,
     required this.pageNumber,
@@ -43,6 +47,7 @@ class QuranPageView extends StatefulWidget {
     this.highlightSurah,
     this.highlightAyah,
     this.onVerseLongPress,
+    this.bookmarkedAyahs,
   });
 
   @override
@@ -69,7 +74,7 @@ class _PageElement {
   });
 }
 
-/// One verse (or partial verse) within a text line.
+/// One verse (or partial verse) region within a text line.
 class _VerseSpan {
   final int surah;
   final int ayah;
@@ -83,8 +88,8 @@ class _VerseSpan {
 // ---------------------------------------------------------------------------
 
 class _QuranPageViewState extends State<QuranPageView> {
-  // Static layout cache: avoids repeating the expensive TextPainter/binary-search
-  // layout computation for pages that have already been rendered.
+  // Static layout cache: avoids repeating the expensive TextPainter / binary-
+  // search computation for pages that have already been rendered.
   // Key = '$pageNumber:$fontFamily:${availableWidth.round()}'
   static final Map<String, List<_PageElement>> _layoutCache = {};
 
@@ -138,9 +143,21 @@ class _QuranPageViewState extends State<QuranPageView> {
     final bgColor = mushafBackgroundColors[idx];
     final isEvenPage = widget.pageNumber.isEven;
 
+    // Show blank background while the font loads (no spinner).
     if (_fontFamily == null) {
       return Container(
-        color: bgColor,
+        decoration: BoxDecoration(
+          color: bgColor,
+          boxShadow: [
+            if (isEvenPage)
+              BoxShadow(
+                color: Colors.grey.withValues(alpha: 0.2),
+                spreadRadius: 2,
+                blurRadius: 6,
+                offset: const Offset(-3, 0),
+              ),
+          ],
+        ),
         child: _fontError
             ? Center(
                 child: Text(
@@ -150,7 +167,7 @@ class _QuranPageViewState extends State<QuranPageView> {
                   ),
                 ),
               )
-            : const Center(child: CircularProgressIndicator.adaptive()),
+            : const SizedBox.expand(),
       );
     }
 
@@ -171,9 +188,8 @@ class _QuranPageViewState extends State<QuranPageView> {
         child: Directionality(
           textDirection: TextDirection.rtl,
           child: LayoutBuilder(
-            builder: (context, constraints) {
-              return _buildPage(context, constraints);
-            },
+            builder: (context, constraints) =>
+                _buildPage(context, constraints),
           ),
         ),
       ),
@@ -189,8 +205,7 @@ class _QuranPageViewState extends State<QuranPageView> {
     final pageNumber = widget.pageNumber;
     final availableWidth = constraints.maxWidth * 0.94;
     final horizontalPad = constraints.maxWidth * 0.03;
-    // Subtract a small safety margin so the last row isn't clipped by the
-    // bottom edge (Arabic diacritics can slightly overflow their line box).
+    // Small safety margin so Arabic diacritics on the last row are not clipped.
     final availableHeight = constraints.maxHeight - 8;
     final textColor = mushafPrimaryColors[idx];
     final highlightColor = mushafHighlightColors[idx];
@@ -207,11 +222,12 @@ class _QuranPageViewState extends State<QuranPageView> {
     if (pageNumber == 1) return _buildPage1Decorative(constraints, idx);
     if (pageNumber == 2) return _buildPage2(constraints, idx);
 
-    // ── Layout cache: return immediately if this page was already computed ──
+    // ── Layout cache ──
     final cacheKey = '$pageNumber:$_fontFamily:${availableWidth.round()}';
     final cachedElements = _layoutCache[cacheKey];
     if (cachedElements != null) {
-      final lineSlotHeight = availableHeight / cachedElements.length.clamp(1, 100);
+      final lineSlotHeight =
+          availableHeight / cachedElements.length.clamp(1, 100);
       return Padding(
         padding: EdgeInsets.symmetric(horizontal: horizontalPad),
         child: Column(
@@ -221,8 +237,8 @@ class _QuranPageViewState extends State<QuranPageView> {
               SizedBox(
                 width: availableWidth,
                 height: lineSlotHeight,
-                child: _buildElement(
-                    el, availableWidth, lineSlotHeight, textColor, highlightColor, idx),
+                child: _buildElement(el, availableWidth, lineSlotHeight,
+                    textColor, highlightColor, idx),
               ),
           ],
         ),
@@ -231,8 +247,6 @@ class _QuranPageViewState extends State<QuranPageView> {
 
     // ── 1. Build ordered element placeholders & verse segments ──
     final elementPlaceholders = <_PageElement>[];
-    // segmentInsertionIndices[i] = index in elementPlaceholders AFTER which
-    // to insert computed lines for segments[i].
     final segmentInsertionIndices = <int>[];
     final segments = <List<_VerseWord>>[];
     List<_VerseWord> currentSegment = [];
@@ -246,7 +260,6 @@ class _QuranPageViewState extends State<QuranPageView> {
 
       for (int ayah = startAyah; ayah <= endAyah; ayah++) {
         if (ayah == 1) {
-          // Flush preceding verse segment.
           if (currentSegment.isNotEmpty) {
             segments.add(currentSegment);
             segmentInsertionIndices.add(elementPlaceholders.length - 1);
@@ -260,8 +273,8 @@ class _QuranPageViewState extends State<QuranPageView> {
           headerCount++;
 
           if (surahHasBasmala(surahNum) && pageNumber != 1) {
-            elementPlaceholders.add(
-                const _PageElement(type: _ElementType.basmala));
+            elementPlaceholders
+                .add(const _PageElement(type: _ElementType.basmala));
             basmalaCount++;
           }
         }
@@ -287,7 +300,6 @@ class _QuranPageViewState extends State<QuranPageView> {
     final verseLineCount =
         (targetTotalRows - headerCount - basmalaCount).clamp(1, 100);
 
-    // Distribute lines proportionally across segments.
     final totalWords = segments.fold<int>(0, (s, seg) => s + seg.length);
     final segLines = <int>[];
     int assigned = 0;
@@ -298,7 +310,10 @@ class _QuranPageViewState extends State<QuranPageView> {
         final share = totalWords > 0
             ? (segments[i].length / totalWords * verseLineCount)
                 .round()
-                .clamp(1, verseLineCount - assigned - (segments.length - i - 1))
+                .clamp(
+                  1,
+                  verseLineCount - assigned - (segments.length - i - 1),
+                )
             : 1;
         segLines.add(share);
         assigned += share;
@@ -316,7 +331,6 @@ class _QuranPageViewState extends State<QuranPageView> {
     // ── 4. Merge into final element list ──
     final finalElements = <_PageElement>[];
 
-    // If the first segment appears before any header, insert it first.
     int nextSeg = 0;
     if (segments.isNotEmpty && segmentInsertionIndices.isNotEmpty) {
       if (segmentInsertionIndices[0] < 0 || elementPlaceholders.isEmpty) {
@@ -326,31 +340,26 @@ class _QuranPageViewState extends State<QuranPageView> {
     }
     for (int i = 0; i < elementPlaceholders.length; i++) {
       finalElements.add(elementPlaceholders[i]);
-      // Check if any segment should be inserted after this placeholder.
       while (nextSeg < segmentInsertionIndices.length &&
           segmentInsertionIndices[nextSeg] == i) {
         finalElements.addAll(segmentLines[nextSeg]);
         nextSeg++;
       }
     }
-    // Flush remaining.
     while (nextSeg < segmentLines.length) {
       finalElements.addAll(segmentLines[nextSeg]);
       nextSeg++;
     }
 
-    // ── 5. Render column ──
-    if (finalElements.isEmpty) {
-      return const SizedBox.shrink();
-    }
+    if (finalElements.isEmpty) return const SizedBox.shrink();
 
     final lineSlotHeight =
         availableHeight / finalElements.length.clamp(1, 100);
 
-    // Apply hair-space after the first glyph of the first verse line on this
-    // page to prevent QCF glyph-0 and glyph-1 from visually overlapping.
-    final firstVLIdx = finalElements
-        .indexWhere((el) => el.type == _ElementType.verseLine);
+    // Hair-space after the first glyph of the first verse line to prevent
+    // QCF glyph-0 and glyph-1 from visually overlapping.
+    final firstVLIdx =
+        finalElements.indexWhere((el) => el.type == _ElementType.verseLine);
     if (firstVLIdx >= 0 && finalElements[firstVLIdx].text.length > 1) {
       final el = finalElements[firstVLIdx];
       final newText = '${el.text[0]}\u200A${el.text.substring(1)}';
@@ -359,12 +368,12 @@ class _QuranPageViewState extends State<QuranPageView> {
         type: el.type,
         text: newText,
         spans: el.spans
-            .map((s) => _VerseSpan(s.surah, s.ayah, shift(s.start), shift(s.end)))
+            .map((s) =>
+                _VerseSpan(s.surah, s.ayah, shift(s.start), shift(s.end)))
             .toList(),
       );
     }
 
-    // Store computed layout in cache for instant reuse.
     _layoutCache[cacheKey] = List.of(finalElements);
 
     return Padding(
@@ -376,8 +385,8 @@ class _QuranPageViewState extends State<QuranPageView> {
             SizedBox(
               width: availableWidth,
               height: lineSlotHeight,
-              child: _buildElement(
-                  el, availableWidth, lineSlotHeight, textColor, highlightColor, idx),
+              child: _buildElement(el, availableWidth, lineSlotHeight,
+                  textColor, highlightColor, idx),
             ),
         ],
       ),
@@ -395,9 +404,7 @@ class _QuranPageViewState extends State<QuranPageView> {
   ) {
     if (words.isEmpty || targetLines <= 0) return [];
 
-    // Concatenate with a thin space + zero-width space as break opportunity
-    // to prevent glyph overlap between adjacent QCF words.
-    const wordSep = '\u2009\u200B'; // thin space + ZWSP
+    const wordSep = '\u2009\u200B'; // thin space + zero-width space
     final buf = StringBuffer();
     final wordRanges = <_WordRange>[];
     for (int i = 0; i < words.length; i++) {
@@ -408,7 +415,7 @@ class _QuranPageViewState extends State<QuranPageView> {
     }
     final fullText = buf.toString();
 
-    // Binary-search for fontSize that gives exactly targetLines.
+    // Binary-search for the fontSize that gives exactly targetLines.
     double lo = 5.0, hi = 80.0;
     double bestSize = 28.0;
     for (int iter = 0; iter < 20; iter++) {
@@ -442,7 +449,6 @@ class _QuranPageViewState extends State<QuranPageView> {
     int prevEnd = 0;
 
     for (int i = 0; i < metrics.length; i++) {
-      // Find the text range for this line using a position within the line.
       final yCenter =
           metrics[i].baseline - metrics[i].ascent + metrics[i].height / 2;
       final pos = tp.getPositionForOffset(Offset(maxWidth / 2, yCenter));
@@ -453,10 +459,11 @@ class _QuranPageViewState extends State<QuranPageView> {
       prevEnd = lineEnd;
 
       var lineText = fullText.substring(lineStart, lineEnd);
-      lineText = lineText.replaceAll('\u200B', '').replaceAll('\u2009', '');
+      lineText = lineText
+          .replaceAll('\u200B', '')
+          .replaceAll('\u2009', '');
       if (lineText.isEmpty) continue;
 
-      // Map verse spans.
       final spans = <_VerseSpan>[];
       int localCursor = 0;
       for (final wr in wordRanges) {
@@ -467,8 +474,8 @@ class _QuranPageViewState extends State<QuranPageView> {
         if (prev != null &&
             prev.surah == wr.word.surah &&
             prev.ayah == wr.word.ayah) {
-          spans[spans.length - 1] = _VerseSpan(
-              wr.word.surah, wr.word.ayah, prev.start, idx + wr.word.text.length);
+          spans[spans.length - 1] = _VerseSpan(wr.word.surah, wr.word.ayah,
+              prev.start, idx + wr.word.text.length);
         } else {
           spans.add(_VerseSpan(
               wr.word.surah, wr.word.ayah, idx, idx + wr.word.text.length));
@@ -521,10 +528,8 @@ class _QuranPageViewState extends State<QuranPageView> {
     switch (el.type) {
       case _ElementType.header:
         return _buildSurahHeader(el.surahNumber, width, slotHeight, idx);
-
       case _ElementType.basmala:
         return _buildBasmalaLine(width, textColor);
-
       case _ElementType.verseLine:
         return _buildVerseLine(el, width, textColor, highlightColor);
     }
@@ -562,7 +567,6 @@ class _QuranPageViewState extends State<QuranPageView> {
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Row(
               children: [
-                // ── Right side: verse count ──
                 SizedBox(
                   width: 52,
                   child: Text(
@@ -576,8 +580,6 @@ class _QuranPageViewState extends State<QuranPageView> {
                     ),
                   ),
                 ),
-
-                // ── Center: Surah name (Uthmani / Amiri font) ──
                 Expanded(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
@@ -594,8 +596,6 @@ class _QuranPageViewState extends State<QuranPageView> {
                     ),
                   ),
                 ),
-
-                // ── Left side: surah number ──
                 SizedBox(
                   width: 52,
                   child: Text(
@@ -618,7 +618,7 @@ class _QuranPageViewState extends State<QuranPageView> {
   }
 
   // -------------------------------------------------------------------------
-  // Basmala line — QCF2BSML font when loaded, Amiri fallback
+  // Basmala line — Amiri font (Unicode Arabic)
   // -------------------------------------------------------------------------
 
   Widget _buildBasmalaLine(double width, Color textColor) {
@@ -641,8 +641,10 @@ class _QuranPageViewState extends State<QuranPageView> {
     );
   }
 
-  /// A single verse-text line stretched to fill the available width via
-  /// [FittedBox].
+  // -------------------------------------------------------------------------
+  // Verse-text line — stretched to full width via FittedBox
+  // -------------------------------------------------------------------------
+
   Widget _buildVerseLine(
     _PageElement el,
     double width,
@@ -665,16 +667,19 @@ class _QuranPageViewState extends State<QuranPageView> {
         ));
       }
 
+      final spanKey = '${vs.surah}:${vs.ayah}';
       final isHighlighted =
           widget.highlightSurah == vs.surah && widget.highlightAyah == vs.ayah;
-      final isPressed = _selectedSpan == '${vs.surah}:${vs.ayah}';
+      final isPressed = _selectedSpan == spanKey;
+      final isBookmarked =
+          widget.bookmarkedAyahs?.contains(spanKey) ?? false;
 
       children.add(TextSpan(
         text: el.text.substring(vs.start, vs.end),
         recognizer: LongPressGestureRecognizer()
           ..onLongPress = () {
             HapticFeedback.mediumImpact();
-            setState(() => _selectedSpan = '${vs.surah}:${vs.ayah}');
+            setState(() => _selectedSpan = spanKey);
             widget.onVerseLongPress?.call(vs.surah, vs.ayah);
           }
           ..onLongPressUp = () {
@@ -690,7 +695,9 @@ class _QuranPageViewState extends State<QuranPageView> {
           wordSpacing: 0,
           backgroundColor: (isHighlighted || isPressed)
               ? highlightColor.withValues(alpha: 0.25)
-              : Colors.transparent,
+              : isBookmarked
+                  ? const Color(0xFFF59E0B).withValues(alpha: 0.20)
+                  : Colors.transparent,
         ),
       ));
       cursor = vs.end;
@@ -708,7 +715,6 @@ class _QuranPageViewState extends State<QuranPageView> {
       ));
     }
 
-    // FittedBox stretches the line to fill the full page width.
     return FittedBox(
       fit: BoxFit.fitWidth,
       alignment: AlignmentDirectional.center,
@@ -721,9 +727,7 @@ class _QuranPageViewState extends State<QuranPageView> {
   }
 
   // -------------------------------------------------------------------------
-  // Pages 1 & 2 — qcf_quran–style: header + single centered RichText block
-  // Each verse is one TextSpan with its QCF data (includes verse-number circle).
-  // Basmala on page 2 uses QCF_P001 special glyphs (no ayah circle).
+  // Pages 1 & 2 — centered text block
   // -------------------------------------------------------------------------
 
   Widget _buildPage1Decorative(BoxConstraints constraints, int themeIdx) =>
@@ -747,11 +751,8 @@ class _QuranPageViewState extends State<QuranPageView> {
     final ranges = getPageData(pageNumber);
     final surahNum = ranges.first['surah'] as int;
 
-    // Build one TextSpan per verse.
     final verseSpans = <InlineSpan>[];
 
-    // Page 2: prepend basmala using QCF2BSML glyphs (standalone basmala font).
-    // Characters FC41–FC45 are the five basmala word-glyphs.
     if (pageNumber == 2) {
       verseSpans.add(TextSpan(
         text: 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\n',
@@ -783,10 +784,10 @@ class _QuranPageViewState extends State<QuranPageView> {
         final spanKey = '$s:$ayah';
         final isHighlighted =
             widget.highlightSurah == s && widget.highlightAyah == ayah;
+        final isBookmarked =
+            widget.bookmarkedAyahs?.contains(spanKey) ?? false;
 
         verseSpans.add(TextSpan(
-          // First word of first verse on the page: insert thin space after
-          // the opening glyph (matches qcf_quran behaviour for page rendering).
           text: (ayah == start && ayah == ranges.first['start'])
               ? '${qcf.substring(0, 1)}\u200A${qcf.substring(1)}'
               : qcf,
@@ -809,7 +810,9 @@ class _QuranPageViewState extends State<QuranPageView> {
             wordSpacing: 0,
             backgroundColor: (isHighlighted || _selectedSpan == spanKey)
                 ? highlightColor.withValues(alpha: 0.25)
-                : Colors.transparent,
+                : isBookmarked
+                    ? const Color(0xFFF59E0B).withValues(alpha: 0.20)
+                    : Colors.transparent,
           ),
         ));
       }
@@ -819,7 +822,6 @@ class _QuranPageViewState extends State<QuranPageView> {
       mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // ── Surah header pinned at the very top ──
         Padding(
           padding: EdgeInsets.symmetric(horizontal: hPad),
           child: SizedBox(
@@ -829,7 +831,6 @@ class _QuranPageViewState extends State<QuranPageView> {
           ),
         ),
         const SizedBox(height: 16),
-        // ── All verses as one centered flowing text block ──
         Padding(
           padding: EdgeInsets.symmetric(horizontal: hPad),
           child: RichText(
@@ -902,71 +903,64 @@ class _SurahHeaderPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
-    final r = h * 0.18; // corner radius
+    final r = h * 0.18;
 
-    // ── Outer frame ──
     final outerRect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(0, 0, w, h),
-      Radius.circular(r),
+        Rect.fromLTWH(0, 0, w, h), Radius.circular(r));
+    canvas.drawRRect(
+      outerRect,
+      Paint()
+        ..color = secondaryColor.withValues(alpha: isDark ? 0.35 : 0.55)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.0,
     );
-    final outerPaint = Paint()
-      ..color = secondaryColor.withValues(alpha: isDark ? 0.35 : 0.55)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0;
-    canvas.drawRRect(outerRect, outerPaint);
 
-    // ── Inner frame ──
-    final inset = 3.5;
+    const inset = 3.5;
     final innerRect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(inset, inset, w - inset * 2, h - inset * 2),
-      Radius.circular(r * 0.7),
+        Rect.fromLTWH(inset, inset, w - inset * 2, h - inset * 2),
+        Radius.circular(r * 0.7));
+    canvas.drawRRect(
+      innerRect,
+      Paint()
+        ..color = secondaryColor.withValues(alpha: isDark ? 0.22 : 0.35)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0,
     );
-    final innerPaint = Paint()
-      ..color = secondaryColor.withValues(alpha: isDark ? 0.22 : 0.35)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0;
-    canvas.drawRRect(innerRect, innerPaint);
 
-    // ── Fill gradient ──
     final fillRect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(inset + 0.5, inset + 0.5, w - inset * 2 - 1, h - inset * 2 - 1),
-      Radius.circular(r * 0.6),
+        Rect.fromLTWH(
+            inset + 0.5, inset + 0.5, w - inset * 2 - 1, h - inset * 2 - 1),
+        Radius.circular(r * 0.6));
+    canvas.drawRRect(
+      fillRect,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [
+            secondaryColor.withValues(alpha: isDark ? 0.06 : 0.08),
+            secondaryColor.withValues(alpha: isDark ? 0.12 : 0.16),
+            secondaryColor.withValues(alpha: isDark ? 0.06 : 0.08),
+          ],
+        ).createShader(Rect.fromLTWH(0, 0, w, h)),
     );
-    final fillPaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.centerLeft,
-        end: Alignment.centerRight,
-        colors: [
-          secondaryColor.withValues(alpha: isDark ? 0.06 : 0.08),
-          secondaryColor.withValues(alpha: isDark ? 0.12 : 0.16),
-          secondaryColor.withValues(alpha: isDark ? 0.06 : 0.08),
-        ],
-      ).createShader(Rect.fromLTWH(0, 0, w, h));
-    canvas.drawRRect(fillRect, fillPaint);
 
-    // ── Decorative side medallions ──
-    _drawMedallion(canvas, Offset(r + 4, h / 2), h * 0.22, secondaryColor, isDark);
-    _drawMedallion(canvas, Offset(w - r - 4, h / 2), h * 0.22, secondaryColor, isDark);
+    _drawMedallion(
+        canvas, Offset(r + 4, h / 2), h * 0.22, secondaryColor, isDark);
+    _drawMedallion(
+        canvas, Offset(w - r - 4, h / 2), h * 0.22, secondaryColor, isDark);
 
-    // ── Top & bottom thin accent lines ──
-    final accentPaint = Paint()
+    final accent = Paint()
       ..color = secondaryColor.withValues(alpha: isDark ? 0.15 : 0.2)
       ..strokeWidth = 0.5;
     canvas.drawLine(
-      Offset(r * 2, h * 0.15),
-      Offset(w - r * 2, h * 0.15),
-      accentPaint,
-    );
+        Offset(r * 2, h * 0.15), Offset(w - r * 2, h * 0.15), accent);
     canvas.drawLine(
-      Offset(r * 2, h * 0.85),
-      Offset(w - r * 2, h * 0.85),
-      accentPaint,
-    );
+        Offset(r * 2, h * 0.85), Offset(w - r * 2, h * 0.85), accent);
   }
 
-  void _drawMedallion(
-      Canvas canvas, Offset center, double radius, Color color, bool dark) {
-    // Diamond shape
+  void _drawMedallion(Canvas canvas, Offset center, double radius,
+      Color color, bool dark) {
     final path = Path()
       ..moveTo(center.dx, center.dy - radius)
       ..lineTo(center.dx + radius * 0.65, center.dy)
@@ -975,39 +969,36 @@ class _SurahHeaderPainter extends CustomPainter {
       ..close();
 
     canvas.drawPath(
-      path,
-      Paint()
-        ..color = color.withValues(alpha: dark ? 0.12 : 0.18)
-        ..style = PaintingStyle.fill,
-    );
+        path,
+        Paint()
+          ..color = color.withValues(alpha: dark ? 0.12 : 0.18)
+          ..style = PaintingStyle.fill);
     canvas.drawPath(
-      path,
-      Paint()
-        ..color = color.withValues(alpha: dark ? 0.3 : 0.45)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.8,
-    );
-
-    // Inner circle
+        path,
+        Paint()
+          ..color = color.withValues(alpha: dark ? 0.3 : 0.45)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.8);
     canvas.drawCircle(
-      center,
-      radius * 0.3,
-      Paint()
-        ..color = color.withValues(alpha: dark ? 0.2 : 0.3)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.6,
-    );
+        center,
+        radius * 0.3,
+        Paint()
+          ..color = color.withValues(alpha: dark ? 0.2 : 0.3)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.6);
   }
 
   @override
-  bool shouldRepaint(_SurahHeaderPainter oldDelegate) =>
-      primaryColor != oldDelegate.primaryColor ||
-      secondaryColor != oldDelegate.secondaryColor ||
-      isDark != oldDelegate.isDark;
+  bool shouldRepaint(_SurahHeaderPainter old) =>
+      primaryColor != old.primaryColor ||
+      secondaryColor != old.secondaryColor ||
+      isDark != old.isDark;
 }
 
-/// Cached wrapper using [AutomaticKeepAliveClientMixin] + [RepaintBoundary]
-/// to prevent unnecessary rebuilds in a [PageView].
+// ---------------------------------------------------------------------------
+// CachedQuranPage — keep-alive wrapper for PageView
+// ---------------------------------------------------------------------------
+
 class CachedQuranPage extends StatefulWidget {
   final Widget child;
   const CachedQuranPage({super.key, required this.child});

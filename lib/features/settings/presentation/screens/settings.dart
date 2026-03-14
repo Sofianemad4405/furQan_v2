@@ -956,11 +956,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
             return Container(
               height: isLandscape ? 40 : 54,
               padding: const EdgeInsets.all(6),
+
               decoration: BoxDecoration(
                 color: isDark
                     ? const Color(0xFF0F172A).withValues(alpha: 0.6)
                     : Colors.white.withValues(alpha: 0.8),
-                borderRadius: BorderRadius.circular(100),
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(responsive.radius(14)),
+                  bottomLeft: Radius.circular(responsive.radius(14)),
+                ),
                 border: Border.all(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.1)
@@ -1158,7 +1162,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     borderColor,
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(responsive.radius(32)),
+                    // borderRadius: BorderRadius.circular(32),
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(responsive.radius(14)),
+                      bottomRight: Radius.circular(responsive.radius(14)),
+                    ),
                     child: BackdropFilter(
                       filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                       child: Container(
@@ -1185,15 +1193,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     Colors.white.withValues(alpha: 0.6),
                                   ],
                                 ),
-                          borderRadius: BorderRadius.circular(
-                            responsive.radius(32),
-                          ),
-                          border: Border.all(
-                            color: isDark
-                                ? Colors.white.withValues(alpha: 0.15)
-                                : Colors.black.withValues(alpha: 0.05),
-                            width: 1.5,
-                          ),
+                          // borderRadius: BorderRadius.only(
+                          //   topLeft: Radius.circular(responsive.radius(14)),
+                          //   bottomLeft: Radius.circular(responsive.radius(14)),
+                          // ),
+                          // border: Border.all(
+                          //   color: isDark
+                          //       ? Colors.white.withValues(alpha: 0.15)
+                          //       : Colors.black.withValues(alpha: 0.05),
+                          //   width: 1.5,
+                          // ),
                           boxShadow: [
                             BoxShadow(
                               color: isDark

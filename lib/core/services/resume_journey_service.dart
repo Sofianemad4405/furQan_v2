@@ -18,6 +18,8 @@ class ResumeJourneyService extends ChangeNotifier {
   // Mushaf Text
   static const _keyMushafLastSurah = 'resume_mushaf_last_surah';
   static const _keyMushafLastAyah = 'resume_mushaf_last_ayah';
+  static const _keyMushafLastPageIndex = 'resume_mushaf_last_page_index';
+  static const _keyMushafScrollOffset = 'resume_mushaf_scroll_offset';
 
   // QCF
   static const _keyQcfLastSurah = 'resume_qcf_last_surah';
@@ -48,10 +50,21 @@ class ResumeJourneyService extends ChangeNotifier {
   }
 
   // Core Method: Save Progress for Mushaf Mode
-  Future<void> saveMushafProgress(int surah, int ayah) async {
+  Future<void> saveMushafProgress(
+    int surah,
+    int ayah, {
+    int? pageIndex,
+    double? scrollOffset,
+  }) async {
     dev.log('💾 Saving Mushaf Progress: Surah $surah, Ayah $ayah');
     await _prefs.setInt(_keyMushafLastSurah, surah);
     await _prefs.setInt(_keyMushafLastAyah, ayah);
+    if (pageIndex != null) {
+      await _prefs.setInt(_keyMushafLastPageIndex, pageIndex);
+    }
+    if (scrollOffset != null) {
+      await _prefs.setDouble(_keyMushafScrollOffset, scrollOffset);
+    }
     await _prefs.setString(_keyLastActiveMode, ActiveMode.mushaf.name);
     notifyListeners();
   }
@@ -126,6 +139,8 @@ class ResumeJourneyService extends ChangeNotifier {
 
   int? get mushafLastSurah => _prefs.getInt(_keyMushafLastSurah);
   int? get mushafLastAyah => _prefs.getInt(_keyMushafLastAyah);
+  int? get mushafLastPageIndex => _prefs.getInt(_keyMushafLastPageIndex);
+  double? get mushafScrollOffset => _prefs.getDouble(_keyMushafScrollOffset);
 
   int? get qcfLastSurah => _prefs.getInt(_keyQcfLastSurah);
   int? get qcfLastAyah => _prefs.getInt(_keyQcfLastAyah);

@@ -40,6 +40,17 @@ class _UnifiedTafsirDialogState extends State<UnifiedTafsirDialog> {
   String? _errorMessage;
   late ReadingRepo _readingRepo;
 
+  String get _selectedProviderDisplayName {
+    if (_availableTafsirs.isEmpty) return '';
+    final p = _availableTafsirs[_selectedTafsirIndex];
+    if (_isArabicLocale()) return p.name ?? '';
+    return (p.nameEn != null && p.nameEn!.isNotEmpty) ? p.nameEn! : (p.name ?? '');
+  }
+
+  bool _isArabicLocale() {
+    return _availableTafsirs.isNotEmpty && (_availableTafsirs.first.language == 'ar');
+  }
+
   @override
   void initState() {
     super.initState();
@@ -346,35 +357,37 @@ class _UnifiedTafsirDialogState extends State<UnifiedTafsirDialog> {
                         ),
                       )
                     else if (_currentTafsir != null)
-                      Container(
-                        padding: EdgeInsets.all(responsive.sp(16)),
-                        decoration: BoxDecoration(
-                          color: widget.isDark
-                              ? const Color(0xFF1A1A2E)
-                              : const Color(0xFFF9FAFB),
-                          borderRadius: BorderRadius.circular(
-                            responsive.radius(12),
-                          ),
-                          border: Border.all(
-                            color: widget.isDark
-                                ? Colors.white.withValues(alpha: 0.1)
-                                : Colors.black.withValues(alpha: 0.05),
-                          ),
-                        ),
-                        child: Text(
-                          _currentTafsir!.text,
-                          style: TextStyle(
-                            fontSize: responsive.fontSize(16),
-                            height: 2.0,
-                            fontFamily: 'Amiri',
-                            color: widget.isDark
-                                ? Colors.white.withValues(alpha: 0.9)
-                                : Colors.black87,
-                          ),
-                          textDirection: ui.TextDirection.rtl,
-                          textAlign: TextAlign.justify,
-                        ),
-                      ),
+                      _currentTafsir!.text.trim().isNotEmpty
+                          ? Container(
+                              padding: EdgeInsets.all(responsive.sp(16)),
+                              decoration: BoxDecoration(
+                                color: widget.isDark
+                                    ? const Color(0xFF1A1A2E)
+                                    : const Color(0xFFF9FAFB),
+                                borderRadius: BorderRadius.circular(
+                                  responsive.radius(12),
+                                ),
+                                border: Border.all(
+                                  color: widget.isDark
+                                      ? Colors.white.withValues(alpha: 0.1)
+                                      : Colors.black.withValues(alpha: 0.05),
+                                ),
+                              ),
+                              child: Text(
+                                _currentTafsir!.text,
+                                style: TextStyle(
+                                  fontSize: responsive.fontSize(16),
+                                  height: 2.0,
+                                  fontFamily: 'Amiri',
+                                  color: widget.isDark
+                                      ? Colors.white.withValues(alpha: 0.9)
+                                      : Colors.black87,
+                                ),
+                                textDirection: ui.TextDirection.rtl,
+                                textAlign: TextAlign.justify,
+                              ),
+                            )
+                          : _buildEmptyTafsirState(responsive, isArabic),
                   ],
                 ),
               ),
@@ -402,6 +415,58 @@ class _UnifiedTafsirDialogState extends State<UnifiedTafsirDialog> {
             ),
           ],
         ),
+      ),
+    );
+  }
+  Widget _buildEmptyTafsirState(Responsive responsive, bool isArabic) {
+    final providerName = _selectedProviderDisplayName;
+    return Container(
+      padding: EdgeInsets.all(responsive.sp(24)),
+      decoration: BoxDecoration(
+        color: widget.isDark
+            ? Colors.white.withValues(alpha: 0.04)
+            : Colors.black.withValues(alpha: 0.03),
+        borderRadius: BorderRadius.circular(responsive.radius(12)),
+        border: Border.all(
+          color: Colors.grey.withValues(alpha: 0.2),
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.menu_book_rounded,
+            color: widget.isDark ? Colors.white30 : Colors.black26,
+            size: 48,
+          ),
+          SizedBox(height: responsive.sp(12)),
+          Text(
+            isArabic
+                ? 'التفسير غير متوفر من هذا المصدر.'
+                : 'Tafsir not available from this provider.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: responsive.fontSize(15),
+              fontWeight: FontWeight.w600,
+              color: widget.isDark
+                  ? Colors.white.withValues(alpha: 0.7)
+                  : Colors.black54,
+              fontFamily: 'IBM Plex Sans Arabic',
+            ),
+          ),
+          if (providerName.isNotEmpty) ...[
+            SizedBox(height: responsive.sp(6)),
+            Text(
+              providerName,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: responsive.fontSize(13),
+                color: widget.isDark ? Colors.white38 : Colors.black38,
+                fontFamily: 'IBM Plex Sans Arabic',
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

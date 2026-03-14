@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:furqan/core/utils/responsive.dart';
 import 'package:furqan/features/home/presentation/widgets/stat_card.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 
@@ -100,7 +101,7 @@ class StatsCardsRow extends StatelessWidget {
       builder: (dialogContext) {
         final size = MediaQuery.of(dialogContext).size;
         final isLandscape = size.width > size.height;
-
+        // final responsive = Responsive(context);
         return Dialog(
           backgroundColor: Colors.transparent,
           insetPadding: EdgeInsets.symmetric(
@@ -114,7 +115,10 @@ class StatsCardsRow extends StatelessWidget {
             ),
             decoration: BoxDecoration(
               color: isDark ? const Color(0xFF1E293B) : Colors.white,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(16),
+                bottomRight: Radius.circular(16),
+              ),
               border: Border.all(
                 color: color.withValues(alpha: 0.3),
                 width: 1.5,

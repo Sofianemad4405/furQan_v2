@@ -21,6 +21,7 @@ class Prefs {
   static const _keyReadingModeDefaultReciter = 'reading_mode_default_reciter';
   static const _keyListeningModeDefaultReciter =
       'listening_mode_default_reciter';
+  static const _keyMushafTextContinuousMode = 'mushaf_text_continuous_mode';
   static const _keyIsLandingShown = 'is_landing_shown';
   static const _keyNameAr = 'user_name_ar';
   static const _keyNameEn = 'user_name_en';
@@ -107,6 +108,12 @@ class Prefs {
       _prefs.getInt(_keyReadingModeDefaultReciter) ?? 1;
   int get listeningModeDefaultReciter =>
       _prefs.getInt(_keyListeningModeDefaultReciter) ?? 1;
+  bool get mushafTextContinuousMode =>
+      _prefs.getBool(_keyMushafTextContinuousMode) ?? false;
+
+  Future<void> saveMushafTextContinuousMode(bool value) async {
+    await _prefs.setBool(_keyMushafTextContinuousMode, value);
+  }
   String? get userId => _prefs.getString(_keyUserId);
 
   Future<void> saveShowTranslation(bool value) async {

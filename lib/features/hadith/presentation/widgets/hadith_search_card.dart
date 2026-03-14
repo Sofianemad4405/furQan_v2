@@ -34,6 +34,24 @@ class _HadithSearchCardState extends State<HadithSearchCard> {
   bool _isMarkedAsRead = false;
   bool _showSecondaryContent = false;
 
+  @override
+  void initState() {
+    super.initState();
+    _loadReadState();
+  }
+
+  String get _bookKey => widget.book?.name ?? 'book_${widget.hadith.bookId}';
+
+  Future<void> _loadReadState() async {
+    final isRead = await context.read<UserProgressCubit>().isHadithRead(
+      bookName: _bookKey,
+      hadithId: widget.hadith.hadithId,
+    );
+    if (mounted) {
+      setState(() => _isMarkedAsRead = isRead);
+    }
+  }
+
   /// Get the book name for display
   String _getBookName(String locale) {
     if (widget.book != null) {
@@ -134,10 +152,16 @@ class _HadithSearchCardState extends State<HadithSearchCard> {
 
   Widget _buildReadStatusIndicator(BuildContext context, bool isDark) {
     return GestureDetector(
-      onTap: () {
-        if (!_isMarkedAsRead) {
+      onTap: () async {
+        if (_isMarkedAsRead) return;
+
+        await context.read<UserProgressCubit>().recordHadithRead(
+          bookName: _bookKey,
+          hadithId: widget.hadith.hadithId,
+        );
+
+        if (mounted) {
           setState(() => _isMarkedAsRead = true);
-          context.read<UserProgressCubit>().recordHadithRead();
         }
       },
       child: AnimatedContainer(

@@ -91,6 +91,16 @@ abstract class UserProgressRepository {
     required ActivityPayload payload,
   });
 
+  /// Marks a specific hadith as read using key format: `bookName:hadithId`.
+  /// Returns true when this is the first time the hadith is marked read.
+  Future<bool> markHadithAsRead({
+    required String bookName,
+    required int hadithId,
+  });
+
+  /// Checks whether a specific hadith has already been marked as read.
+  Future<bool> isHadithRead({required String bookName, required int hadithId});
+
   Stream<UserProgress> watchUserProgress();
 }
 

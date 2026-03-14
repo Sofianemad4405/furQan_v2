@@ -6,18 +6,23 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 
 /// Path to the basmalah audio asset for verse 0 (Bismillah)
 const String kBasmalahAssetPath = 'assets/basmalah.mp3';
 
-/// Metadata about a local reciter
+/// Key for storing selected reciter in SharedPreferences
+const String kSelectedReciterKey = 'selected_reciter_id';
+
+/// Metadata about a reciter with CDN database URL
 class LocalReciterInfo {
   final String id;
   final String nameEn;
   final String nameAr;
   final String style;
   final String dbFileName;
+  final String cdnUrl;
 
   const LocalReciterInfo({
     required this.id,
@@ -25,6 +30,7 @@ class LocalReciterInfo {
     required this.nameAr,
     required this.style,
     required this.dbFileName,
+    required this.cdnUrl,
   });
 }
 
@@ -55,94 +61,104 @@ class VerseRecitationInfo {
   }
 }
 
-/// Data source for accessing local ayah recitation SQLite databases
+/// Data source for accessing ayah recitation SQLite databases downloaded from CDN
 class RecitationLocalDataSource {
   /// Map of database instances for each reciter
   final Map<String, Database> _databases = {};
 
-  /// Available local reciters with metadata
-  /// These match the SQLite files in assets/ayah_recitation_sqlites/
+  /// Available reciters with CDN database URLs
   static const List<LocalReciterInfo> availableReciters = [
     LocalReciterInfo(
-      id: 'mishari-rashid-al-afasy',
-      nameEn: 'Mishari Rashid Al-Afasy',
-      nameAr: 'مشاري راشد العفاسي',
-      style: 'Murattal',
-      dbFileName:
-          'ayah-recitation-mishari-rashid-al-afasy-murattal-hafs-953.db',
-    ),
-    LocalReciterInfo(
-      id: 'abdul-basit-abdul-samad',
-      nameEn: 'Abdul Basit Abdul Samad',
+      id: 'abdul_basit',
+      nameEn: 'Abdul Basit',
       nameAr: 'عبد الباسط عبد الصمد',
       style: 'Murattal',
       dbFileName:
           'ayah-recitation-abdul-basit-abdul-samad-murattal-hafs-950.db',
+      cdnUrl:
+          'https://recitations.alfurrqan.me/recitations/ayah-recitation-abdul-basit-abdul-samad-murattal-hafs-950.db',
     ),
     LocalReciterInfo(
-      id: 'abdul-rahman-al-sudais',
+      id: 'sudais',
       nameEn: 'Abdul Rahman Al-Sudais',
       nameAr: 'عبد الرحمن السديس',
       style: 'Murattal',
-      dbFileName: 'ayah-recitation-abdul-rahman-al-sudais-murattal-hafs-951.db',
-    ),
-    LocalReciterInfo(
-      id: 'mahmoud-khalil-al-husary',
-      nameEn: 'Mahmoud Khalil Al-Husary',
-      nameAr: 'محمود خليل الحصري',
-      style: 'Murattal',
       dbFileName:
-          'ayah-recitation-mahmoud-khalil-al-husary-murattal-hafs-955.db',
+          'ayah-recitation-abdul-rahman-al-sudais-murattal-hafs-951.db',
+      cdnUrl:
+          'https://recitations.alfurrqan.me/recitations/ayah-recitation-abdul-rahman-al-sudais-murattal-hafs-951.db',
     ),
     LocalReciterInfo(
-      id: 'khalifa-al-tunaiji',
-      nameEn: 'Khalifa Al-Tunaiji',
-      nameAr: 'خليفة الطنيجي',
-      style: 'Murattal',
-      dbFileName: 'ayah-recitation-khalifa-al-tunaiji-murattal-hafs-958.db',
-    ),
-    LocalReciterInfo(
-      id: 'saud-al-shuraim',
-      nameEn: 'Saud Al-Shuraim',
-      nameAr: 'سعود الشريم',
-      style: 'Murattal',
-      dbFileName: 'ayah-recitation-saud-al-shuraim-murattal-hafs-960.db',
-    ),
-    LocalReciterInfo(
-      id: 'yasser-al-dosari',
-      nameEn: 'Yasser Al-Dosari',
-      nameAr: 'ياسر الدوسري',
-      style: 'Murattal',
-      dbFileName: 'ayah-recitation-yasser-al-dosari-murattal-hafs-961.db',
-    ),
-    LocalReciterInfo(
-      id: 'muhammad-siddiq-al-minshawi',
+      id: 'minshawi',
       nameEn: 'Muhammad Siddiq Al-Minshawi',
       nameAr: 'محمد صديق المنشاوي',
       style: 'Murattal',
       dbFileName:
           'ayah-recitation-muhammad-siddiq-al-minshawi-murattal-hafs-959.db',
+      cdnUrl: '',
     ),
     LocalReciterInfo(
-      id: 'hani-ar-rifai',
-      nameEn: 'Hani Ar-Rifai',
-      nameAr: 'هاني الرفاعي',
+      id: 'husary',
+      nameEn: 'Mahmoud Khalil Al-Husary',
+      nameAr: 'محمود خليل الحصري',
       style: 'Murattal',
       dbFileName:
-          'ayah-recitation-hani-ar-rifai-recitation-murattal-hafs-68.db',
+          'ayah-recitation-mahmoud-khalil-al-husary-murattal-hafs-955.db',
+      cdnUrl: '',
     ),
     LocalReciterInfo(
-      id: 'mohamed-al-tablawi',
+      id: 'afasy',
+      nameEn: 'Mishari Rashid Al-Afasy',
+      nameAr: 'مشاري راشد العفاسي',
+      style: 'Murattal',
+      dbFileName:
+          'ayah-recitation-mishari-rashid-al-afasy-murattal-hafs-953.db',
+      cdnUrl:
+          'https://recitations.alfurrqan.me/recitations/ayah-recitation-mishari-rashid-al-afasy-murattal-hafs-953.db',
+    ),
+    LocalReciterInfo(
+      id: 'tablawi',
       nameEn: 'Mohamed Al-Tablawi',
       nameAr: 'محمد الطبلاوي',
       style: 'Murattal',
       dbFileName:
           'ayah-recitation-mohamed-al-tablawi-recitation-murattal-hafs-73.db',
+      cdnUrl:
+          'https://recitations.alfurrqan.me/recitations/ayah-recitation-mohamed-al-tablawi-recitation-murattal-hafs-73.db',
+    ),
+    LocalReciterInfo(
+      id: 'rifai',
+      nameEn: 'Hani Ar-Rifai',
+      nameAr: 'هاني الرفاعي',
+      style: 'Murattal',
+      dbFileName:
+          'ayah-recitation-hani-ar-rifai-recitation-murattal-hafs-68.db',
+      cdnUrl: '',
+    ),
+    LocalReciterInfo(
+      id: 'shuraim',
+      nameEn: 'Saud Al-Shuraim',
+      nameAr: 'سعود الشريم',
+      style: 'Murattal',
+      dbFileName:
+          'ayah-recitation-saud-al-shuraim-murattal-hafs-960.db',
+      cdnUrl:
+          'https://recitations.alfurrqan.me/recitations/ayah-recitation-saud-al-shuraim-murattal-hafs-960.db',
+    ),
+    LocalReciterInfo(
+      id: 'dosari',
+      nameEn: 'Yasser Al-Dosari',
+      nameAr: 'ياسر الدوسري',
+      style: 'Murattal',
+      dbFileName:
+          'ayah-recitation-yasser-al-dosari-murattal-hafs-961.db',
+      cdnUrl:
+          'https://recitations.alfurrqan.me/recitations/ayah-recitation-yasser-al-dosari-murattal-hafs-961.db',
     ),
   ];
 
   /// Default reciter ID
-  static const String defaultReciterId = 'mishari-rashid-al-afasy';
+  static const String defaultReciterId = 'afasy';
 
   /// Get reciter info by ID
   LocalReciterInfo? getReciterById(String id) {
@@ -156,81 +172,108 @@ class RecitationLocalDataSource {
   /// Get all available reciters
   List<LocalReciterInfo> getAvailableReciters() => availableReciters;
 
-  /// Ensure database is copied from assets and opened
-  Future<Database> _ensureDatabaseReady(String reciterId) async {
-    // Return cached database if available
-    if (_databases.containsKey(reciterId)) {
-      log('📦 Using cached database for: $reciterId');
-      return _databases[reciterId]!;
-    }
-
+  /// Check if a reciter's database is already downloaded locally
+  Future<bool> isReciterDownloaded(String reciterId) async {
     final reciter = getReciterById(reciterId);
-    if (reciter == null) {
-      log('❌ Reciter not found: $reciterId');
-      throw Exception('Reciter not found: $reciterId');
-    }
+    if (reciter == null) return false;
 
-    log('📦 Preparing database for reciter: ${reciter.nameEn}');
+    final documentsDir = await getApplicationDocumentsDirectory();
+    final dbPath =
+        path.join(documentsDir.path, 'recitation_dbs', reciter.dbFileName);
+    final file = File(dbPath);
+    if (!await file.exists()) return false;
+    return await file.length() > 1024;
+  }
 
-    // Get application documents directory
+  /// Get the saved selected reciter ID from SharedPreferences
+  Future<String?> getSavedReciterId() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(kSelectedReciterKey);
+  }
+
+  /// Save the selected reciter ID to SharedPreferences
+  Future<void> saveSelectedReciter(String reciterId) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(kSelectedReciterKey, reciterId);
+  }
+
+  /// Download the reciter database from CDN with progress reporting.
+  /// [onProgress] receives values from 0.0 to 1.0 during download.
+  Future<void> downloadReciter(
+    String reciterId, {
+    void Function(double)? onProgress,
+  }) async {
+    final reciter = getReciterById(reciterId);
+    if (reciter == null) throw Exception('Reciter not found: $reciterId');
+
     final documentsDir = await getApplicationDocumentsDirectory();
     final dbDir = Directory(path.join(documentsDir.path, 'recitation_dbs'));
-
-    // Create directory if it doesn't exist
-    if (!await dbDir.exists()) {
-      await dbDir.create(recursive: true);
-      log('📁 Created recitation_dbs directory');
-    }
+    if (!await dbDir.exists()) await dbDir.create(recursive: true);
 
     final dbPath = path.join(dbDir.path, reciter.dbFileName);
     final dbFile = File(dbPath);
 
-    log('📁 Database path: $dbPath');
-
-    // Check if database exists and has valid size (> 1KB to avoid corrupted empty files)
-    bool needsCopy = !await dbFile.exists();
-    if (!needsCopy) {
-      final fileSize = await dbFile.length();
-      log('📁 Existing database size: $fileSize bytes');
-      if (fileSize < 1024) {
-        log('⚠️ Database file is too small, re-copying...');
-        needsCopy = true;
-        await dbFile.delete();
-      }
+    // Already downloaded and valid?
+    if (await dbFile.exists() && await dbFile.length() > 1024) {
+      onProgress?.call(1.0);
+      return;
     }
 
-    // Copy from assets if needed
-    if (needsCopy) {
-      log('📦 Copying recitation database: ${reciter.dbFileName}');
-      try {
-        final assetPath =
-            'assets/ayah_recitation_sqlites/${reciter.dbFileName}';
-        log('📦 Loading from asset: $assetPath');
-        final ByteData data = await rootBundle.load(assetPath);
-        log('📦 Asset loaded, size: ${data.lengthInBytes} bytes');
-        final bytes = data.buffer.asUint8List();
-        await dbFile.writeAsBytes(bytes, flush: true);
-        log('✅ Database copied successfully to: $dbPath');
-      } catch (e) {
-        log('❌ Error copying database: $e');
-        rethrow;
-      }
-    } else {
-      log('📦 Database already exists at: $dbPath');
+    // Remove any incomplete/corrupted file
+    if (await dbFile.exists()) await dbFile.delete();
+
+    log('� Copying recitation database from assets: ${reciter.dbFileName}');
+    try {
+      final assetPath = 'assets/ayah_recitation_sqlites/${reciter.dbFileName}';
+      final data = await rootBundle.load(assetPath);
+      final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+      await dbFile.writeAsBytes(bytes, flush: true);
+      onProgress?.call(1.0);
+      log('✅ Copied recitation database: ${bytes.length} bytes');
+    } catch (e) {
+      if (await dbFile.exists()) await dbFile.delete();
+      log('❌ Asset copy failed: $e');
+      rethrow;
+    }
+  }
+
+  /// Open an already-downloaded reciter database.
+  /// Throws if the database has not been downloaded yet.
+  Future<Database> _ensureDatabaseReady(String reciterId) async {
+    // Return cached database if available
+    if (_databases.containsKey(reciterId)) {
+      return _databases[reciterId]!;
     }
 
-    // Open database
-    log('📦 Opening database...');
+    final reciter = getReciterById(reciterId);
+    if (reciter == null) throw Exception('Reciter not found: $reciterId');
+
+    final documentsDir = await getApplicationDocumentsDirectory();
+    final dbPath = path.join(
+      documentsDir.path,
+      'recitation_dbs',
+      reciter.dbFileName,
+    );
+    final dbFile = File(dbPath);
+
+    if (!await dbFile.exists()) {
+      throw Exception('Reciter database not downloaded: ${reciter.nameEn}');
+    }
+    final fileSize = await dbFile.length();
+    if (fileSize < 1024) {
+      await dbFile.delete();
+      throw Exception('Reciter database is corrupted: ${reciter.nameEn}');
+    }
+
     final db = await openDatabase(dbPath, readOnly: true);
     _databases[reciterId] = db;
-    log('✅ Database opened successfully');
+    log('✅ Database opened for: ${reciter.nameEn}');
     return db;
   }
 
-  /// Get verse audio info from local database
-  /// Note: The database's ayah_number is a global sequential number (1-6236),
-  /// not the verse number within the surah. We query by URL pattern instead.
-  /// For verse 0 (Basmalah), we return a special constant audio from assets.
+  /// Get verse audio info from the reciter's SQLite database.
+  /// Downloads the database from CDN on first use.
+  /// For verse 0 (Basmalah), returns a special constant audio from assets.
   Future<VerseRecitationInfo?> getVerseAudioInfo({
     required String reciterId,
     required int surahNumber,
@@ -243,26 +286,21 @@ class RecitationLocalDataSource {
 
       // Handle Basmalah (verse 0) - use constant asset instead of database
       if (ayahNumber == 0) {
-        log('🎵 Basmalah requested, returning constant asset');
         return VerseRecitationInfo(
           surahNumber: surahNumber,
           ayahNumber: 0,
-          audioUrl: kBasmalahAssetPath, // Special marker for local asset
+          audioUrl: kBasmalahAssetPath,
           duration: null,
           segments: null,
         );
       }
 
       final db = await _ensureDatabaseReady(reciterId);
-      log('✅ Database ready for reciter: $reciterId');
 
       // Build the expected URL pattern: surah and verse padded to 3 digits
-      // e.g., surah 3 verse 2 -> "003002"
       final surahPadded = surahNumber.toString().padLeft(3, '0');
       final versePadded = ayahNumber.toString().padLeft(3, '0');
       final urlPattern = '%$surahPadded$versePadded%';
-
-      log('🔍 Searching for audio with pattern: $urlPattern');
 
       final results = await db.query(
         'verses',
@@ -271,30 +309,13 @@ class RecitationLocalDataSource {
         limit: 1,
       );
 
-      log('📊 Query returned ${results.length} results');
-
       if (results.isEmpty) {
-        // Debug: try to see what's in the database
-        final allCount = await db.rawQuery(
-          'SELECT COUNT(*) as count FROM verses',
-        );
-        log('📊 Total verses in database: ${allCount.first['count']}');
-
-        // Try a sample query
-        final sample = await db.rawQuery(
-          'SELECT audio_url FROM verses LIMIT 3',
-        );
-        for (var row in sample) {
-          log('📊 Sample URL: ${row['audio_url']}');
-        }
-
         log(
           '❌ No audio found for surah $surahNumber ayah $ayahNumber with pattern $urlPattern',
         );
         return null;
       }
 
-      log('✅ Found audio: ${results.first['audio_url']}');
       return VerseRecitationInfo.fromMap(results.first);
     } catch (e) {
       log('❌ Error getting verse audio info: $e');
@@ -307,17 +328,13 @@ class RecitationLocalDataSource {
     try {
       // Check if this is the basmalah asset
       if (url == kBasmalahAssetPath) {
-        log('📥 Loading basmalah from assets');
         final ByteData data = await rootBundle.load(kBasmalahAssetPath);
-        log('✅ Basmalah loaded successfully');
         return data.buffer.asUint8List();
       }
 
-      log('📥 Downloading audio from: $url');
       final response = await http.get(Uri.parse(url));
 
       if (response.statusCode == 200) {
-        log('✅ Audio downloaded successfully');
         return response.bodyBytes;
       } else {
         log('❌ Failed to download audio: ${response.statusCode}');
@@ -337,7 +354,7 @@ class RecitationLocalDataSource {
     _databases.clear();
   }
 
-  /// Get list of downloaded (copied) reciter databases
+  /// Get list of downloaded reciter databases
   Future<List<String>> getDownloadedReciters() async {
     final documentsDir = await getApplicationDocumentsDirectory();
     final dbDir = Directory(path.join(documentsDir.path, 'recitation_dbs'));

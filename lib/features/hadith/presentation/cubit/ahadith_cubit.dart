@@ -25,7 +25,22 @@ class AhadithCubit extends Cubit<AhadithState> {
 
     try {
       final books = await repository.getAllBooks();
-      emit(AhadithBooksLoaded(books: books));
+      final filteredBooks = books.where((book) {
+        final name = book.name.toLowerCase();
+        final en = book.titleEn.toLowerCase();
+        final ar = book.titleAr;
+
+        final isNawawi =
+            name.contains('nawawi') ||
+            name.contains('40') ||
+            en.contains('nawawi') ||
+            en.contains('forty') ||
+            ar.contains('الأربعون النووية');
+
+        return !isNawawi;
+      }).toList();
+
+      emit(AhadithBooksLoaded(books: filteredBooks));
     } catch (e) {
       log('🔴 Error loading hadith books: $e');
       emit(const AhadithError(message: 'errors_general'));

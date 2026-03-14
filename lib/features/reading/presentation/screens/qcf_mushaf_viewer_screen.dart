@@ -29,6 +29,7 @@ import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/features/reading/data/data_source/local/liked_ayahs_data_source.dart';
 import 'package:furqan/features/reading/data/data_source/local/recitation_local_data_source.dart';
+import 'package:furqan/features/reading/presentation/widgets/reciter_selection_sheet.dart';
 import 'package:furqan/features/reading/data/repos/mushaf_text_repository.dart';
 import 'package:furqan/features/reading/data/repos/reading_repo.dart';
 import 'package:furqan/features/reading/domain/entities/mushaf_text_ayah.dart';
@@ -100,8 +101,13 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
   // Audio player for ayah recitation
   AudioPlayer? _ayahAudioPlayer;
   StreamSubscription? _playerStateSubscription;
+  StreamSubscription<bool>? _playingStreamSubscription;
   int? _audioHighlightSurah;
   int? _audioHighlightAyah; // ignore: unused_field - used in audio playback
+  LocalReciterInfo? _currentReciter;
+  int? _currentAudioSurah;
+  int? _currentAudioAyah;
+  bool _isAudioPlaying = false;
 
   @override
   void initState() {
@@ -203,6 +209,7 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
     _readingTimer?.cancel();
     _uiHideTimer?.cancel();
     _playerStateSubscription?.cancel();
+    _playingStreamSubscription?.cancel();
     _ayahAudioPlayer?.stop();
     _ayahAudioPlayer?.dispose();
     _bookmarkAnimationController.dispose();
@@ -649,9 +656,12 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
                       icon: Icons.headphones_outlined,
                       label: 'mushaf_listen'.tr(),
                       isDark: isDark,
-                      onTap: () {
+                      onTap: () async {
                         Navigator.pop(sheetContext);
-                        _showReciterSelectionSheet(surahNumber, verseNumber);
+                        final reciter = await getOrSelectReciter(context);
+                        if (reciter != null && mounted) {
+                          _playAyahWithReciter(surahNumber, verseNumber, reciter);
+                        }
                       },
                     ),
                     const SizedBox(height: 12),
@@ -1363,78 +1373,6 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
     );
   }
 
-  /// Show reciter selection sheet
-  void _showReciterSelectionSheet(int surahNumber, int verseNumber) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    const reciters = RecitationLocalDataSource.availableReciters;
-    final isArabic = context.locale.languageCode == 'ar';
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (sheetContext) {
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.symmetric(vertical: 12),
-                decoration: BoxDecoration(
-                  color: isDark ? Colors.grey[600] : Colors.grey[300],
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(
-                  isArabic ? 'اختر القارئ' : 'Select Reciter',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : Colors.black,
-                  ),
-                ),
-              ),
-              Flexible(
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: reciters.length,
-                  itemBuilder: (context, index) {
-                    final reciter = reciters[index];
-                    return ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor: isDark
-                            ? const Color(0xFF059669)
-                            : const Color(0xFF10B981),
-                        child: const Icon(Icons.person, color: Colors.white),
-                      ),
-                      title: Text(
-                        isArabic ? reciter.nameAr : reciter.nameEn,
-                        style: TextStyle(
-                          color: isDark ? Colors.white : Colors.black,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      onTap: () {
-                        Navigator.pop(sheetContext);
-                        _playAyahWithReciter(surahNumber, verseNumber, reciter);
-                      },
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
   /// Play ayah audio with selected reciter
   Future<void> _playAyahWithReciter(
     int surahNumber,
@@ -1469,6 +1407,10 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
         _highlightAyah = verseNumber;
         _audioHighlightSurah = surahNumber;
         _audioHighlightAyah = verseNumber;
+        _currentReciter = reciter;
+        _currentAudioSurah = surahNumber;
+        _currentAudioAyah = verseNumber;
+        _isAudioPlaying = true;
       });
 
       await _ayahAudioPlayer?.setUrl(audioInfo.audioUrl);
@@ -1487,8 +1429,20 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
               _highlightAyah = null;
               _audioHighlightSurah = null;
               _audioHighlightAyah = null;
+              _isAudioPlaying = false;
             });
           }
+        }
+      });
+
+      _playingStreamSubscription?.cancel();
+      _playingStreamSubscription = _ayahAudioPlayer?.playingStream.listen((
+        isPlaying,
+      ) {
+        if (mounted) {
+          setState(() {
+            _isAudioPlaying = isPlaying;
+          });
         }
       });
     } catch (e) {
@@ -1498,6 +1452,7 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
         _highlightAyah = null;
         _audioHighlightSurah = null;
         _audioHighlightAyah = null;
+        _isAudioPlaying = false;
       });
       if (mounted) {
         SnackBarHelper.showSnackBarOnce(
@@ -1508,6 +1463,120 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
         );
       }
     }
+  }
+
+  Future<void> _togglePlayPause() async {
+    if (_currentAudioSurah == null ||
+        _currentAudioAyah == null ||
+        _currentReciter == null) {
+      return;
+    }
+
+    final player = _ayahAudioPlayer;
+    if (player == null) return;
+
+    if (player.playing) {
+      await player.pause();
+      return;
+    }
+
+    if (player.audioSource == null || player.processingState == ProcessingState.idle) {
+      await _playAyahWithReciter(
+        _currentAudioSurah!,
+        _currentAudioAyah!,
+        _currentReciter!,
+      );
+      return;
+    }
+
+    if (player.processingState == ProcessingState.completed) {
+      await player.seek(Duration.zero);
+    }
+
+    await player.play();
+  }
+
+  Future<void> _replayCurrentAyah() async {
+    if (_currentAudioSurah == null ||
+        _currentAudioAyah == null ||
+        _currentReciter == null) {
+      return;
+    }
+
+    await _playAyahWithReciter(
+      _currentAudioSurah!,
+      _currentAudioAyah!,
+      _currentReciter!,
+    );
+  }
+
+  Future<void> _playNextAyah() async {
+    if (_currentAudioSurah == null ||
+        _currentAudioAyah == null ||
+        _currentReciter == null) {
+      return;
+    }
+
+    int surah = _currentAudioSurah!;
+    int ayah = _currentAudioAyah!;
+    final verseCount = getVerseCount(surah);
+
+    if (ayah < verseCount) {
+      ayah += 1;
+    } else if (surah < 114) {
+      surah += 1;
+      ayah = 1;
+    }
+
+    await _playAyahWithReciter(surah, ayah, _currentReciter!);
+  }
+
+  Future<void> _playPrevAyah() async {
+    if (_currentAudioSurah == null ||
+        _currentAudioAyah == null ||
+        _currentReciter == null) {
+      return;
+    }
+
+    int surah = _currentAudioSurah!;
+    int ayah = _currentAudioAyah!;
+
+    if (ayah > 1) {
+      ayah -= 1;
+    } else if (surah > 1) {
+      surah -= 1;
+      ayah = getVerseCount(surah);
+    }
+
+    await _playAyahWithReciter(surah, ayah, _currentReciter!);
+  }
+
+  Future<void> _changeReciter() async {
+    final reciter = await showReciterSelectionSheet(context);
+    if (reciter == null || !mounted) return;
+
+    setState(() {
+      _currentReciter = reciter;
+    });
+
+    if (_currentAudioSurah != null && _currentAudioAyah != null) {
+      await _playAyahWithReciter(_currentAudioSurah!, _currentAudioAyah!, reciter);
+    }
+  }
+
+  Future<void> _dismissAudioPlayer() async {
+    await _ayahAudioPlayer?.stop();
+    if (!mounted) return;
+    setState(() {
+      _currentReciter = null;
+      _currentAudioSurah = null;
+      _currentAudioAyah = null;
+      _isAudioPlaying = false;
+      _highlightSurah = null;
+      _highlightAyah = null;
+      _audioHighlightSurah = null;
+      _audioHighlightAyah = null;
+    });
   }
 
   int _getCurrentJuzNumber() {
@@ -1736,6 +1805,8 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
                 ),
               ),
             ),
+            if (_currentAudioSurah != null && _currentReciter != null)
+              _buildAudioPlayerBar(bgColor, textColor),
             // ── Collapsible footer (Juz / Hizb) ─────────────────────────
             AnimatedSize(
               duration: const Duration(milliseconds: 200),
@@ -1968,12 +2039,106 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
   }
 
   Widget _buildSinglePage(int pageNumber) {
+    final bookmarkSet = <String>{};
+    for (final entry in _bookmarkedAyahs.entries) {
+      final surahNum = int.tryParse(entry.key);
+      if (surahNum == null) continue;
+      for (final ayahNum in entry.value) {
+        bookmarkSet.add('$surahNum:$ayahNum');
+      }
+    }
+
     return QuranPageView(
       pageNumber: pageNumber,
       themeIndex: _themeIndex,
       highlightSurah: _highlightSurah,
       highlightAyah: _highlightAyah,
+      bookmarkedAyahs: bookmarkSet.isEmpty ? null : bookmarkSet,
       onVerseLongPress: _onVerseTap,
+    );
+  }
+
+  Widget _buildAudioPlayerBar(Color bgColor, Color textColor) {
+    final isArabic = context.locale.languageCode == 'ar';
+    final reciter = _currentReciter;
+    final surah = _currentAudioSurah;
+    final ayah = _currentAudioAyah;
+    if (reciter == null || surah == null || ayah == null) {
+      return const SizedBox.shrink();
+    }
+
+    final reciterName = isArabic ? reciter.nameAr : reciter.nameEn;
+    final surahName = isArabic ? getSurahNameArabic(surah) : getSurahNameEnglish(surah);
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: textColor.withValues(alpha: 0.15)),
+      ),
+      child: Row(
+        children: [
+          IconButton(
+            onPressed: _playPrevAyah,
+            icon: Icon(Icons.skip_previous_rounded, color: textColor),
+          ),
+          IconButton(
+            onPressed: _togglePlayPause,
+            icon: Icon(
+              _isAudioPlaying ? Icons.pause_circle_filled : Icons.play_circle_fill,
+              color: const Color(0xFF059669),
+              size: 30,
+            ),
+          ),
+          IconButton(
+            onPressed: _playNextAyah,
+            icon: Icon(Icons.skip_next_rounded, color: textColor),
+          ),
+          IconButton(
+            onPressed: _replayCurrentAyah,
+            icon: Icon(Icons.replay_rounded, color: textColor),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '$surahName - ${isArabic ? 'آية' : 'Ayah'} $ayah',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: textColor,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                    fontFamily: 'IBM Plex Sans Arabic',
+                  ),
+                ),
+                Text(
+                  reciterName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: textColor.withValues(alpha: 0.7),
+                    fontSize: 12,
+                    fontFamily: 'IBM Plex Sans Arabic',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          TextButton(
+            onPressed: _changeReciter,
+            child: Text(isArabic ? 'تغيير' : 'Change'),
+          ),
+          IconButton(
+            onPressed: _dismissAudioPlayer,
+            icon: Icon(Icons.close_rounded, color: textColor.withValues(alpha: 0.8)),
+          ),
+        ],
+      ),
     );
   }
 }

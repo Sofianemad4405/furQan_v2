@@ -20,6 +20,8 @@ import 'package:furqan/core/services/resume_journey_service.dart';
 
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
+import 'package:furqan/core/services/prefs.dart';
+import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
 import 'package:furqan/features/reading/data/repos/reading_repo.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/features/reading/domain/entities/mushaf_text_ayah.dart';
@@ -35,6 +37,7 @@ import 'package:furqan/core/services/reading_session_service.dart';
 import 'package:furqan/core/services/reading_session_mixin.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/features/reading/data/data_source/local/recitation_local_data_source.dart';
+import 'package:furqan/features/reading/presentation/widgets/reciter_selection_sheet.dart';
 import 'package:furqan/features/reading/data/data_source/local/liked_ayahs_data_source.dart';
 import 'package:just_audio/just_audio.dart';
 
@@ -42,11 +45,15 @@ import 'package:just_audio/just_audio.dart';
 class MushafTextViewScreen extends StatefulWidget {
   final int? initialSurahNumber;
   final int? initialAyahNumber;
+  final int? initialPageIndex;
+  final double? initialScrollOffset;
 
   const MushafTextViewScreen({
     super.key,
     this.initialSurahNumber,
     this.initialAyahNumber,
+    this.initialPageIndex,
+    this.initialScrollOffset,
   });
 
   @override
@@ -56,7 +63,7 @@ class MushafTextViewScreen extends StatefulWidget {
 class _MushafTextViewScreenState extends State<MushafTextViewScreen>
     with ReadingSessionMixin, SingleTickerProviderStateMixin {
   final ScrollController _scrollController = ScrollController();
-  final PageController _pageController = PageController();
+  late final PageController _pageController;
   bool _surahCompleted = false;
   final Set<int> _visitedPages = {};
   int _lastPageViewIndex = 0;
@@ -83,11 +90,41 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
 
   // Page sharing keys - one per potential page
   final Map<int, GlobalKey> _pageKeys = {};
+  bool _isContinuousMode = false;
+  bool _restoredContinuousScroll = false;
+  Timer? _resumeSaveDebounce;
+  AudioPlayer? _ayahAudioPlayer;
+  StreamSubscription? _playerStateSubscription;
+  StreamSubscription<bool>? _playingStreamSubscription;
+  LocalReciterInfo? _currentReciter;
+  int? _currentAudioSurah;
+  int? _currentAudioAyah;
+  bool _isAudioPlaying = false;
 
   @override
   void initState() {
     super.initState();
     _userProgressCubit = context.read<UserProgressCubit>();
+    _ayahAudioPlayer = AudioPlayer();
+    _isContinuousMode = sl<Prefs>().mushafTextContinuousMode;
+    _lastPageViewIndex = widget.initialPageIndex ?? 0;
+    _pageController = PageController(initialPage: _lastPageViewIndex);
+
+    _scrollController.addListener(() {
+      if (!_isContinuousMode) return;
+      _resumeSaveDebounce?.cancel();
+      _resumeSaveDebounce = Timer(const Duration(milliseconds: 800), () {
+        if (!mounted) return;
+        final state = context.read<MushafTextCubit>().state;
+        if (state.currentSurah == null) return;
+        _saveMushafProgressSnapshot(
+          surah: state.currentSurah!,
+          fontSize: state.fontSize,
+          pageIndex: _lastPageViewIndex,
+          scrollOffset: _scrollController.offset,
+        );
+      });
+    });
 
     // Initialize bookmark animation
     _bookmarkAnimationController = AnimationController(
@@ -149,6 +186,12 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
         sl<ResumeJourneyService>().saveMushafProgress(
           currentSurahNumber,
           currentAyahNumber,
+          pageIndex: _lastPageViewIndex,
+          scrollOffset: _isContinuousMode
+              ? _scrollController.hasClients
+                    ? _scrollController.offset
+                    : 0
+              : 0,
         );
       }
     } catch (_) {}
@@ -158,6 +201,11 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
       _processReadAyahs(_cachedPages!, _lastPageViewIndex, _cachedIsLandscape);
     }
     _bookmarkAnimationController.dispose();
+    _resumeSaveDebounce?.cancel();
+    _playerStateSubscription?.cancel();
+    _playingStreamSubscription?.cancel();
+    _ayahAudioPlayer?.stop();
+    _ayahAudioPlayer?.dispose();
     _bookmarkOverlay?.remove();
     endReadingSession();
     _scrollController.dispose();
@@ -209,6 +257,86 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
     }
   }
 
+  Future<void> _toggleViewMode() async {
+    final nextMode = !_isContinuousMode;
+
+    // Save a snapshot before switching modes so resume remains accurate.
+    final state = context.read<MushafTextCubit>().state;
+    if (state.currentSurah != null) {
+      _saveMushafProgressSnapshot(
+        surah: state.currentSurah!,
+        fontSize: state.fontSize,
+        pageIndex: _lastPageViewIndex,
+        scrollOffset: _scrollController.hasClients ? _scrollController.offset : 0,
+      );
+    }
+
+    await sl<Prefs>().saveMushafTextContinuousMode(nextMode);
+    if (mounted) {
+      setState(() {
+        _isContinuousMode = nextMode;
+        _restoredContinuousScroll = false;
+      });
+    }
+  }
+
+  void _saveMushafProgressSnapshot({
+    required MushafTextSurah surah,
+    required double fontSize,
+    required int pageIndex,
+    required double scrollOffset,
+  }) {
+    final ayahNumber = _isContinuousMode
+        ? _estimateCurrentAyahFromScroll(surah, fontSize)
+        : _estimateCurrentAyahFromPageIndex(surah);
+
+    sl<ResumeJourneyService>().saveMushafProgress(
+      surah.surahNumber,
+      ayahNumber,
+      pageIndex: pageIndex,
+      scrollOffset: scrollOffset,
+    );
+  }
+
+  int _estimateCurrentAyahFromPageIndex(MushafTextSurah surah) {
+    if (_cachedPages == null || _cachedPages!.isEmpty) return 1;
+
+    final safeIndex = _lastPageViewIndex.clamp(0, _cachedPages!.length - 1);
+    final pageAyahs = _cachedPages![safeIndex];
+    if (pageAyahs.isEmpty) return 1;
+    return pageAyahs.first.ayahNumber;
+  }
+
+  int _estimateCurrentAyahFromScroll(MushafTextSurah surah, double fontSize) {
+    if (!_scrollController.hasClients || surah.ayahs.isEmpty) {
+      return widget.initialAyahNumber ?? 1;
+    }
+
+    final offset = _scrollController.offset;
+    final estimatedHeightPerAyah = (fontSize * 2.8).clamp(48.0, 120.0);
+    final estimatedIndex = (offset / estimatedHeightPerAyah).floor().clamp(
+      0,
+      surah.ayahs.length - 1,
+    );
+    return surah.ayahs[estimatedIndex].ayahNumber;
+  }
+
+  void _restoreContinuousScrollIfNeeded() {
+    if (!_isContinuousMode || _restoredContinuousScroll) return;
+    final offset = widget.initialScrollOffset;
+    if (offset == null || offset <= 0) {
+      _restoredContinuousScroll = true;
+      return;
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      final max = _scrollController.position.maxScrollExtent;
+      _scrollController.jumpTo(offset.clamp(0, max));
+      _restoredContinuousScroll = true;
+    });
+  }
+
   void _showBookmarkAnimation() {
     _bookmarkOverlay?.remove();
 
@@ -249,6 +377,293 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
       _bookmarkOverlay?.remove();
       _bookmarkOverlay = null;
     });
+  }
+
+  Future<void> _playAyahWithReciter(
+    int surahNumber,
+    int ayahNumber,
+    LocalReciterInfo reciter,
+  ) async {
+    try {
+      await context.read<AudioCubit>().stop();
+      await _ayahAudioPlayer?.stop();
+
+      final recitationDataSource = sl<RecitationLocalDataSource>();
+      final audioInfo = await recitationDataSource.getVerseAudioInfo(
+        reciterId: reciter.id,
+        surahNumber: surahNumber,
+        ayahNumber: ayahNumber,
+      );
+
+      if (audioInfo == null || audioInfo.audioUrl.isEmpty) {
+        if (mounted) {
+          SnackBarHelper.showSnackBarOnce(
+            context,
+            context.locale.languageCode == 'ar'
+                ? 'لم يتم العثور على الصوت'
+                : 'Audio not found',
+          );
+        }
+        return;
+      }
+
+      setState(() {
+        _currentReciter = reciter;
+        _currentAudioSurah = surahNumber;
+        _currentAudioAyah = ayahNumber;
+        _isAudioPlaying = true;
+      });
+
+      context.read<MushafTextCubit>().setHighlight(ayahNumber);
+
+      await _ayahAudioPlayer?.setUrl(audioInfo.audioUrl);
+      await _ayahAudioPlayer?.play();
+
+      _playerStateSubscription?.cancel();
+      _playerStateSubscription = _ayahAudioPlayer?.playerStateStream.listen((
+        state,
+      ) {
+        if (state.processingState == ProcessingState.completed) {
+          if (mounted) {
+            setState(() {
+              _isAudioPlaying = false;
+            });
+            context.read<MushafTextCubit>().clearHighlight();
+          }
+        }
+      });
+
+      _playingStreamSubscription?.cancel();
+      _playingStreamSubscription = _ayahAudioPlayer?.playingStream.listen((
+        isPlaying,
+      ) {
+        if (mounted) {
+          setState(() {
+            _isAudioPlaying = isPlaying;
+          });
+        }
+      });
+    } catch (e) {
+      dev.log('❌ Error playing ayah: $e');
+      if (mounted) {
+        setState(() {
+          _isAudioPlaying = false;
+        });
+        SnackBarHelper.showSnackBarOnce(
+          context,
+          context.locale.languageCode == 'ar'
+              ? 'حدث خطأ أثناء تشغيل الصوت'
+              : 'Error playing audio',
+        );
+      }
+    }
+  }
+
+  Future<void> _togglePlayPause() async {
+    if (_currentAudioSurah == null ||
+        _currentAudioAyah == null ||
+        _currentReciter == null) {
+      return;
+    }
+
+    final player = _ayahAudioPlayer;
+    if (player == null) return;
+
+    if (player.playing) {
+      await player.pause();
+      return;
+    }
+
+    if (player.audioSource == null ||
+        player.processingState == ProcessingState.idle) {
+      await _playAyahWithReciter(
+        _currentAudioSurah!,
+        _currentAudioAyah!,
+        _currentReciter!,
+      );
+      return;
+    }
+
+    if (player.processingState == ProcessingState.completed) {
+      await player.seek(Duration.zero);
+    }
+
+    await player.play();
+  }
+
+  Future<void> _replayCurrentAyah() async {
+    if (_currentAudioSurah == null ||
+        _currentAudioAyah == null ||
+        _currentReciter == null) {
+      return;
+    }
+
+    await _playAyahWithReciter(
+      _currentAudioSurah!,
+      _currentAudioAyah!,
+      _currentReciter!,
+    );
+  }
+
+  Future<void> _playNextAyah() async {
+    if (_currentAudioSurah == null ||
+        _currentAudioAyah == null ||
+        _currentReciter == null) {
+      return;
+    }
+
+    int surah = _currentAudioSurah!;
+    int ayah = _currentAudioAyah!;
+    final verseCount = getVerseCount(surah);
+
+    if (ayah < verseCount) {
+      ayah += 1;
+    } else if (surah < 114) {
+      surah += 1;
+      ayah = 1;
+    }
+
+    await _playAyahWithReciter(surah, ayah, _currentReciter!);
+  }
+
+  Future<void> _playPrevAyah() async {
+    if (_currentAudioSurah == null ||
+        _currentAudioAyah == null ||
+        _currentReciter == null) {
+      return;
+    }
+
+    int surah = _currentAudioSurah!;
+    int ayah = _currentAudioAyah!;
+
+    if (ayah > 1) {
+      ayah -= 1;
+    } else if (surah > 1) {
+      surah -= 1;
+      ayah = getVerseCount(surah);
+    }
+
+    await _playAyahWithReciter(surah, ayah, _currentReciter!);
+  }
+
+  Future<void> _changeReciter() async {
+    final reciter = await showReciterSelectionSheet(context);
+    if (reciter == null || !mounted) return;
+
+    setState(() {
+      _currentReciter = reciter;
+    });
+
+    if (_currentAudioSurah != null && _currentAudioAyah != null) {
+      await _playAyahWithReciter(
+        _currentAudioSurah!,
+        _currentAudioAyah!,
+        reciter,
+      );
+    }
+  }
+
+  Future<void> _dismissAudioPlayer() async {
+    await _ayahAudioPlayer?.stop();
+    if (!mounted) return;
+    setState(() {
+      _currentReciter = null;
+      _currentAudioSurah = null;
+      _currentAudioAyah = null;
+      _isAudioPlaying = false;
+    });
+    context.read<MushafTextCubit>().clearHighlight();
+  }
+
+  Widget _buildAudioPlayerBar(bool isDark) {
+    final isArabic = context.locale.languageCode == 'ar';
+    final reciter = _currentReciter;
+    final surah = _currentAudioSurah;
+    final ayah = _currentAudioAyah;
+    if (reciter == null || surah == null || ayah == null) {
+      return const SizedBox.shrink();
+    }
+
+    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final bgColor = isDark ? const Color(0xFF162032) : const Color(0xFFF8F3E8);
+    final reciterName = isArabic ? reciter.nameAr : reciter.nameEn;
+    final surahName = isArabic ? getSurahNameArabic(surah) : getSurahNameEnglish(surah);
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: textColor.withValues(alpha: 0.15)),
+      ),
+      child: Row(
+        children: [
+          IconButton(
+            onPressed: _playPrevAyah,
+            icon: Icon(Icons.skip_previous_rounded, color: textColor),
+          ),
+          IconButton(
+            onPressed: _togglePlayPause,
+            icon: Icon(
+              _isAudioPlaying
+                  ? Icons.pause_circle_filled
+                  : Icons.play_circle_fill,
+              color: const Color(0xFF059669),
+              size: 30,
+            ),
+          ),
+          IconButton(
+            onPressed: _playNextAyah,
+            icon: Icon(Icons.skip_next_rounded, color: textColor),
+          ),
+          IconButton(
+            onPressed: _replayCurrentAyah,
+            icon: Icon(Icons.replay_rounded, color: textColor),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '$surahName - ${isArabic ? 'آية' : 'Ayah'} $ayah',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: textColor,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                    fontFamily: 'IBM Plex Sans Arabic',
+                  ),
+                ),
+                Text(
+                  reciterName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: textColor.withValues(alpha: 0.7),
+                    fontSize: 12,
+                    fontFamily: 'IBM Plex Sans Arabic',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          TextButton(
+            onPressed: _changeReciter,
+            child: Text(isArabic ? 'تغيير' : 'Change'),
+          ),
+          IconButton(
+            onPressed: _dismissAudioPlayer,
+            icon: Icon(
+              Icons.close_rounded,
+              color: textColor.withValues(alpha: 0.8),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   /// Share the current page as an image
@@ -514,14 +929,18 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
                           mq.size.width,
                         );
                       },
-                      child: _buildPagesContent(
-                        context,
-                        state,
-                        isDark,
-                        isLandscape,
-                      ),
+                      child: _isContinuousMode
+                          ? _buildContinuousListContent(context, state, isDark)
+                          : _buildPagesContent(
+                              context,
+                              state,
+                              isDark,
+                              isLandscape,
+                            ),
                     ),
                   ),
+                  if (_currentAudioSurah != null && _currentReciter != null)
+                    _buildAudioPlayerBar(isDark),
                 ],
               ),
             );
@@ -565,11 +984,16 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
           if (!isLandscape)
             IconButton(
               icon: Icon(
-                Icons.share_rounded,
+                _isContinuousMode
+                    ? Icons.view_agenda_rounded
+                    : Icons.chrome_reader_mode_rounded,
                 color: isDark ? Colors.white70 : Colors.black54,
               ),
-              onPressed: () => _shareCurrentPage(context, isDark),
-              tooltip: 'Share Page',
+              onPressed: _toggleViewMode,
+              onLongPress: () => _shareCurrentPage(context, isDark),
+              tooltip: _isContinuousMode
+                  ? 'Switch to page mode'
+                  : 'Switch to list mode',
             ),
           IconButton(
             icon: Icon(
@@ -706,6 +1130,72 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
     dev.log('🕌 MushafTextViewScreen: Triggered scroll to ayah $ayahNumber');
   }
 
+  Widget _buildContinuousListContent(
+    BuildContext context,
+    MushafTextState state,
+    bool isDark,
+  ) {
+    final surah = state.currentSurah!;
+    _restoreContinuousScrollIfNeeded();
+
+    return Directionality(
+      textDirection: ui.TextDirection.rtl,
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF0F1420) : const Color(0xFFFAF8F3),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: isDark ? const Color(0xFF1E293B) : const Color(0xFFE8E4DB),
+            width: 0.5,
+          ),
+        ),
+        child: SingleChildScrollView(
+          controller: _scrollController,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (surah.surahNumber != 9 && surah.surahNumber != 1)
+                MushafBasmala(isDark: isDark, fontSize: state.fontSize),
+              if (surah.surahNumber != 9 && surah.surahNumber != 1)
+                const SizedBox(height: 12),
+              _AyahSelectableText(
+                surah: surah,
+                ayahs: surah.ayahs,
+                isDark: isDark,
+                fontSize: state.fontSize,
+                selectedAyah: state.selectedAyah,
+                onAyahSelected: (ayah) {
+                  context.read<MushafTextCubit>().selectAyah(ayah);
+                },
+                isAyahBookmarked: _isAyahBookmarked,
+                onToggleBookmark: _toggleBookmark,
+                onListenAyah: (ayah) async {
+                  final reciter = await getOrSelectReciter(context);
+                  if (reciter != null && mounted) {
+                    await _playAyahWithReciter(
+                      ayah.surahNumber,
+                      ayah.ayahNumber,
+                      reciter,
+                    );
+                  }
+                },
+                scrollController: _scrollController,
+              ),
+              const SizedBox(height: 32),
+              _SinglePageCompletionButton(
+                isDark: isDark,
+                onComplete: () => _handleManualCompletion(surah.surahNumber),
+              ),
+              const SizedBox(height: 24),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   // --- PAGED MODE ---
   Widget _buildPagesContent(
     BuildContext context,
@@ -810,6 +1300,13 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
                     actualPageIndex,
                   );
                   reportPageChange(actualPageIndex);
+
+                  _saveMushafProgressSnapshot(
+                    surah: surah,
+                    fontSize: state.fontSize,
+                    pageIndex: index,
+                    scrollOffset: 0,
+                  );
 
                   // The user now manually marks the surah as completed using the button on the last page.
                   // Removing automatic completion here.
@@ -994,6 +1491,16 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
                   },
                   isAyahBookmarked: _isAyahBookmarked,
                   onToggleBookmark: _toggleBookmark,
+                  onListenAyah: (ayah) async {
+                    final reciter = await getOrSelectReciter(context);
+                    if (reciter != null && mounted) {
+                      await _playAyahWithReciter(
+                        ayah.surahNumber,
+                        ayah.ayahNumber,
+                        reciter,
+                      );
+                    }
+                  },
                   onCompleteSurah: () =>
                       _handleManualCompletion(surah.surahNumber),
                 ),
@@ -1200,6 +1707,7 @@ class _PageContent extends StatefulWidget {
   final Function(MushafTextAyah) onAyahSelected;
   final bool Function(int surahNumber, int ayahNumber) isAyahBookmarked;
   final Future<void> Function(MushafTextAyah ayah) onToggleBookmark;
+  final Future<void> Function(MushafTextAyah ayah) onListenAyah;
   final VoidCallback onCompleteSurah;
 
   const _PageContent({
@@ -1214,6 +1722,7 @@ class _PageContent extends StatefulWidget {
     required this.onAyahSelected,
     required this.isAyahBookmarked,
     required this.onToggleBookmark,
+    required this.onListenAyah,
     required this.onCompleteSurah,
   });
 
@@ -1274,6 +1783,7 @@ class _PageContentState extends State<_PageContent> {
                     onAyahSelected: widget.onAyahSelected,
                     isAyahBookmarked: widget.isAyahBookmarked,
                     onToggleBookmark: widget.onToggleBookmark,
+                    onListenAyah: widget.onListenAyah,
                     scrollController: _scrollController,
                   ),
                   if (widget.isLastPage) ...[
@@ -1303,6 +1813,7 @@ class _AyahSelectableText extends StatefulWidget {
   final Function(MushafTextAyah) onAyahSelected;
   final bool Function(int surahNumber, int ayahNumber) isAyahBookmarked;
   final Future<void> Function(MushafTextAyah ayah) onToggleBookmark;
+  final Future<void> Function(MushafTextAyah ayah) onListenAyah;
   final ScrollController scrollController;
 
   const _AyahSelectableText({
@@ -1314,6 +1825,7 @@ class _AyahSelectableText extends StatefulWidget {
     required this.onAyahSelected,
     required this.isAyahBookmarked,
     required this.onToggleBookmark,
+    required this.onListenAyah,
     required this.scrollController,
   });
 
@@ -1328,15 +1840,9 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
   Timer? _highlightTimer;
   bool _isAudioHighlight = false; // Track if highlight is from audio playback
 
-  // Audio player for ayah recitation (local to this widget)
-  AudioPlayer? _ayahAudioPlayer;
-  // int? _currentlyPlayingAyah; // Unused
-  StreamSubscription? _playerStateSubscription;
-
   @override
   void initState() {
     super.initState();
-    _ayahAudioPlayer = AudioPlayer();
     _checkHighlight();
   }
 
@@ -1438,9 +1944,6 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
   @override
   void dispose() {
     _highlightTimer?.cancel();
-    _playerStateSubscription?.cancel();
-    _ayahAudioPlayer?.stop();
-    _ayahAudioPlayer?.dispose();
     super.dispose();
   }
 
@@ -1578,9 +2081,9 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
                     _buildActionButton(
                       icon: Icons.headphones_outlined,
                       label: 'mushaf_listen'.tr(),
-                      onTap: () {
+                      onTap: () async {
                         Navigator.pop(sheetContext);
-                        _showReciterSelectionSheet(ayah, widget.isDark);
+                        await widget.onListenAyah(ayah);
                       },
                     ),
                     const SizedBox(height: 12),
@@ -2177,161 +2680,4 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
     }
   }
 
-  /// Show reciter selection sheet and play ayah audio
-  void _showReciterSelectionSheet(MushafTextAyah ayah, bool isDark) {
-    const reciters = RecitationLocalDataSource.availableReciters;
-    final isArabic = context.locale.languageCode == 'ar';
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (sheetContext) {
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Handle bar
-              Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.symmetric(vertical: 12),
-                decoration: BoxDecoration(
-                  color: isDark ? Colors.grey[600] : Colors.grey[300],
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              // Title
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(
-                  isArabic ? 'اختر القارئ' : 'Select Reciter',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : Colors.black,
-                  ),
-                ),
-              ),
-              // Reciter list
-              Flexible(
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: reciters.length,
-                  itemBuilder: (context, index) {
-                    final reciter = reciters[index];
-                    return ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor: isDark
-                            ? const Color(0xFF059669)
-                            : const Color(0xFF10B981),
-                        child: const Icon(Icons.person, color: Colors.white),
-                      ),
-                      title: Text(
-                        isArabic ? reciter.nameAr : reciter.nameEn,
-                        style: TextStyle(
-                          color: isDark ? Colors.white : Colors.black,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      onTap: () {
-                        Navigator.pop(sheetContext);
-                        _playAyahWithReciter(ayah, reciter);
-                      },
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  /// Play ayah audio with selected reciter using local audio player
-  Future<void> _playAyahWithReciter(
-    MushafTextAyah ayah,
-    LocalReciterInfo reciter,
-  ) async {
-    try {
-      // Stop any audio from global AudioCubit (surah audio, tafsir, etc.)
-      await context.read<AudioCubit>().stop();
-
-      // Stop any previous ayah playback
-      await _ayahAudioPlayer?.stop();
-
-      final recitationDataSource = sl<RecitationLocalDataSource>();
-      final audioInfo = await recitationDataSource.getVerseAudioInfo(
-        reciterId: reciter.id,
-        surahNumber: ayah.surahNumber,
-        ayahNumber: ayah.ayahNumber,
-      );
-
-      if (audioInfo == null || audioInfo.audioUrl.isEmpty) {
-        dev.log('❌ No audio found for ayah');
-        if (mounted) {
-          SnackBarHelper.showSnackBarOnce(
-            context,
-            context.locale.languageCode == 'ar'
-                ? 'لم يتم العثور على الصوت'
-                : 'Audio not found',
-          );
-        }
-        return;
-      }
-
-      // Set the currently playing ayah for highlighting
-      setState(() {
-        // _currentlyPlayingAyah = ayah.ayahNumber; // Field unused
-        _temporaryHighlightAyah = ayah.ayahNumber;
-        _isAudioHighlight = true;
-      });
-
-      // Set highlight in cubit for text highlighting
-      context.read<MushafTextCubit>().setHighlight(ayah.ayahNumber);
-
-      // Load and play the audio using local player
-      await _ayahAudioPlayer?.setUrl(audioInfo.audioUrl);
-      await _ayahAudioPlayer?.play();
-
-      dev.log('✅ Playing ayah ${ayah.ayahNumber} with ${reciter.nameEn}');
-
-      // Cancel previous subscription if any
-      _playerStateSubscription?.cancel();
-
-      // Listen for playback completion to clear highlight
-      _playerStateSubscription = _ayahAudioPlayer?.playerStateStream.listen((
-        state,
-      ) {
-        if (state.processingState == ProcessingState.completed) {
-          if (mounted) {
-            setState(() {
-              // _currentlyPlayingAyah = null; // Field unused
-              _temporaryHighlightAyah = null;
-              _isAudioHighlight = false;
-            });
-            context.read<MushafTextCubit>().clearHighlight();
-          }
-        }
-      });
-    } catch (e) {
-      dev.log('❌ Error playing ayah: $e');
-      setState(() {
-        // _currentlyPlayingAyah = null; // Field unused
-        _temporaryHighlightAyah = null;
-        _isAudioHighlight = false;
-      });
-      if (mounted) {
-        SnackBarHelper.showSnackBarOnce(
-          context,
-          context.locale.languageCode == 'ar'
-              ? 'حدث خطأ أثناء تشغيل الصوت'
-              : 'Error playing audio',
-        );
-      }
-    }
-  }
 }

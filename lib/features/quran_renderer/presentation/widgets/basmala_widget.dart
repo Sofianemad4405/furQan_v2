@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:furqan/features/quran_renderer/data/mushaf_page_themes.dart';
 
 /// Centred Basmala line for Surahs that start with بسم الله.
-///
-/// Always uses the Amiri font for reliable rendering on all devices.
 class BasmalaWidget extends StatelessWidget {
   /// Theme index (0–16).
   final int themeIndex;
@@ -48,3 +46,4 @@ class BasmalaWidget extends StatelessWidget {
     );
   }
 }
+
