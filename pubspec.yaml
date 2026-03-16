@@ -19,28 +19,23 @@ dependencies:
   easy_localization: ^3.0.8
   equatable: ^2.0.7
   extended_text: ^15.0.2
-  fl_chart: ^0.65.0
   flutter:
     sdk: flutter
   flutter_animate: ^4.5.2
   flutter_bloc: ^8.1.3
   flutter_compass: ^0.8.0
   flutter_dotenv: ^6.0.0
-  flutter_local_notifications: ^19.5.0
 
   flutter_svg: ^2.2.1
-  font_awesome_flutter: ^10.8.0
   gap: ^3.0.1
   geocoding: ^4.0.0
   geolocator: ^14.0.2
   get: ^4.7.2
   get_it: ^8.2.0
-  google_fonts: ^6.1.0
   hive: ^2.2.3
   hive_flutter: ^1.1.0
   http: ^1.1.0
   hugeicons: ^0.0.7
-  iconsax: ^0.0.8
   image_picker: ^1.2.1
   json_annotation: ^4.9.0
   just_audio: ^0.10.5
@@ -105,12 +100,13 @@ flutter:
     - assets/quran/translation/ar/
     - assets/quran/ar_azkar.json
     - assets/quran/en_azkar.json
-    - assets/uthmani_fonts/
     - assets/matching_sqlites/
     - assets/data/
     - assets/syllables/
     - assets/topics/
-    - assets/asbab_nozool/
+    - assets/layout/qpc-v2-15-lines.db/qpc-v2-15-lines.db
+    - assets/layout/Hafs.ttf
+    - assets/uthmani_fonts/
     - assets/basmalah.mp3
     - .env
     - shorebird.yaml
@@ -119,8 +115,6 @@ flutter:
       fonts:
         - asset: assets/fonts/Amiri-Bold.ttf
           weight: 700
-        - asset: assets/fonts/Amiri-Italic.ttf
-          style: italic
         - asset: assets/fonts/Amiri-Regular.ttf
           weight: 400
     - family: IBM Plex Sans Arabic
@@ -147,3 +141,12 @@ flutter:
           weight: 500
         - asset: assets/fonts/Ubuntu-Light.ttf
           weight: 300
+    - family: UthmanicHafs1
+      fonts:
+        - asset: assets/fonts/alfont_com_UthmanicHafs1-Ver18.ttf
+    - family: HafsQuran
+      fonts:
+        - asset: assets/layout/Hafs.ttf
+    - family: QCF2BSML
+      fonts:
+        - asset: assets/uthmani_fonts/QCF2BSML.ttf

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -79,9 +80,7 @@ Future<void> main() async {
   // Initialize Notification Service
   try {
     final notificationService = sl<NotificationService>();
-    await notificationService.initialize(
-      force: true,
-    ); // force: true ensures mock adhan re-schedules after hot restart
+    await notificationService.initialize();
     // Non-blocking permission request
     // Get stored locale to schedule notifications in correct language
     final prefs = sl<Prefs>();
@@ -173,7 +172,9 @@ Future<void> main() async {
         log('❌ Storage cleanup failed: $e');
         return null; // Return FutureOr<Null>
       });
-  debugPrintRebuildDirtyWidgets = true;
+  if (kDebugMode) {
+    debugPrintRebuildDirtyWidgets = true;
+  }
 
   // Catch ALL uncaught errors and log full stack trace to find the bool cast crash
   FlutterError.onError = (FlutterErrorDetails details) {
@@ -185,40 +186,44 @@ Future<void> main() async {
   runZonedGuarded(
     () {
       runApp(
-    EasyLocalization(
-      supportedLocales: const [Locale('en'), Locale('ar')],
-      path: 'assets/translations',
-      fallbackLocale: const Locale('en'),
-      child: MultiBlocProvider(
-        providers: [
-          // Global audio player cubit (Singleton from DI)
-          BlocProvider.value(value: audioCubit),
+        EasyLocalization(
+          supportedLocales: const [Locale('en'), Locale('ar')],
+          path: 'assets/translations',
+          fallbackLocale: const Locale('en'),
+          child: MultiBlocProvider(
+            providers: [
+              // Global audio player cubit (Singleton from DI)
+              BlocProvider.value(value: audioCubit),
 
-          // Core theme and localization cubits
-          BlocProvider(create: (context) => sl<ThemeCubit>()..init()),
-          BlocProvider(create: (context) => sl<LocaleCubit>()..init(context)),
+              // Core theme and localization cubits
+              BlocProvider(create: (context) => sl<ThemeCubit>()..init()),
+              BlocProvider(
+                create: (context) => sl<LocaleCubit>()..init(context),
+              ),
 
-          BlocProvider(create: (context) => sl<AuthCubit>()),
-          BlocProvider<new_reading.ReadingCubit>(
-            create: (context) => sl<new_reading.ReadingCubit>(),
+              BlocProvider(create: (context) => sl<AuthCubit>()),
+              BlocProvider<new_reading.ReadingCubit>(
+                create: (context) => sl<new_reading.ReadingCubit>(),
+              ),
+              BlocProvider(create: (context) => sl<PrayerTimesCubit>()),
+              BlocProvider(create: (context) => sl<HomeCubit>()..loadHome()),
+              BlocProvider(create: (context) => sl<StatsCubit>()),
+              BlocProvider(create: (context) => sl<SettingsCubit>()),
+              BlocProvider(
+                create: (context) => sl<UserProgressCubit>()..load(),
+              ),
+              BlocProvider(create: (context) => sl<KhatmahCubit>()..loadPlan()),
+              BlocProvider(
+                create: (context) =>
+                    sl<AzkarInteractionCubit>()
+                      ..loadData(locale: sl<Prefs>().locale ?? 'en'),
+              ),
+            ],
+            // Removed HadithDatabaseInitializer - now handled in FirstTimeSetupScreen
+            child: const Furqan(),
           ),
-          BlocProvider(create: (context) => sl<PrayerTimesCubit>()),
-          BlocProvider(create: (context) => sl<HomeCubit>()..loadHome()),
-          BlocProvider(create: (context) => sl<StatsCubit>()),
-          BlocProvider(create: (context) => sl<SettingsCubit>()),
-          BlocProvider(create: (context) => sl<UserProgressCubit>()..load()),
-          BlocProvider(create: (context) => sl<KhatmahCubit>()..loadPlan()),
-          BlocProvider(
-            create: (context) =>
-                sl<AzkarInteractionCubit>()
-                  ..loadData(locale: sl<Prefs>().locale ?? 'en'),
-          ),
-        ],
-        // Removed HadithDatabaseInitializer - now handled in FirstTimeSetupScreen
-        child: const Furqan(),
-      ),
-    ),
-  );
+        ),
+      );
     },
     (error, stack) {
       log('🔴 UNCAUGHT ZONE ERROR: $error');

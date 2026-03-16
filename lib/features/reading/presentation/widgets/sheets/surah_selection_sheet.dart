@@ -277,11 +277,11 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                           : Colors.white,
 
                       borderRadius: BorderRadius.circular(16),
-                      // border: Border.all(
-                      //   color: isDark
-                      //       ? Colors.white.withValues(alpha: 0.08)
-                      //       : Colors.grey.shade300,
-                      // ),
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.08)
+                            : Colors.grey.shade300,
+                      ),
                     ),
                     child: TextField(
                       controller: _searchController,

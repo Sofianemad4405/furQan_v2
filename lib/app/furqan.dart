@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:furqan/app/root_page.dart';
 import 'package:furqan/features/landing/presentation/landing.dart';
 import 'package:furqan/features/setup/presentation/screens/first_time_setup_screen.dart';
@@ -80,42 +81,50 @@ class _FurqanState extends State<Furqan> {
           builder: (context, themeState) {
             final lang = localeState.languageCode;
 
-            return AnimatedTheme(
-              data: themeState == ThemeMode.dark
-                  ? QuranAppTheme.darkTheme(lang)
-                  : QuranAppTheme.lightTheme(lang),
-              duration: const Duration(milliseconds: 400),
-              curve: Curves.easeInOut,
-              child: GetMaterialApp(
-                // showPerformanceOverlay: true,
-                localizationsDelegates: context.localizationDelegates,
-                supportedLocales: context.supportedLocales,
-                locale: localeState,
-                debugShowCheckedModeBanner: false,
-                theme: QuranAppTheme.lightTheme(lang),
-                darkTheme: QuranAppTheme.darkTheme(lang),
-                themeMode: themeState,
-                home: _showSplash
-                    ? SplashScreen(
-                        onComplete: () {
-                          setState(() {
-                            _showSplash = false;
-                          });
-                        },
-                      )
-                    : _showLanding
-                    ? LandingPage(
-                        onNext: _handleLandingComplete,
-                        onThemeChanged: (isDark) {
-                          context.read<ThemeCubit>().changeTheme(
-                            isDark ? "dark" : "light",
-                          );
-                        },
-                      )
-                    : _showSetup
-                    ? FirstTimeSetupScreen(onComplete: _handleSetupComplete)
-                    : const RootPage(),
-              ),
+            return ScreenUtilInit(
+              // qcf_quran package design size — must match for correct font scaling
+              designSize: const Size(392.72727272727275, 800.7272727272727),
+              minTextAdapt: true,
+              builder: (context, child) {
+                return AnimatedTheme(
+                  data: themeState == ThemeMode.dark
+                      ? QuranAppTheme.darkTheme(lang)
+                      : QuranAppTheme.lightTheme(lang),
+                  duration: const Duration(milliseconds: 400),
+                  curve: Curves.easeInOut,
+                  child: GetMaterialApp(
+                    localizationsDelegates: context.localizationDelegates,
+                    supportedLocales: context.supportedLocales,
+                    locale: localeState,
+                    debugShowCheckedModeBanner: false,
+                    theme: QuranAppTheme.lightTheme(lang),
+                    darkTheme: QuranAppTheme.darkTheme(lang),
+                    themeMode: themeState,
+                    home: _showSplash
+                        ? SplashScreen(
+                            onComplete: () {
+                              setState(() {
+                                _showSplash = false;
+                              });
+                            },
+                          )
+                        : _showLanding
+                        ? LandingPage(
+                            onNext: _handleLandingComplete,
+                            onThemeChanged: (isDark) {
+                              context.read<ThemeCubit>().changeTheme(
+                                isDark ? "dark" : "light",
+                              );
+                            },
+                          )
+                        : _showSetup
+                        ? FirstTimeSetupScreen(
+                            onComplete: _handleSetupComplete,
+                          )
+                        : const RootPage(),
+                  ),
+                );
+              },
             );
           },
         );

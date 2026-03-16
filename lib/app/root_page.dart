@@ -65,6 +65,7 @@ class _RootPageState extends State<RootPage> {
         // Load settings to sync profile picture
         context.read<SettingsCubit>().loadSettings();
       }
+      // Fonts are now bundled locally - no download needed
     });
   }
 

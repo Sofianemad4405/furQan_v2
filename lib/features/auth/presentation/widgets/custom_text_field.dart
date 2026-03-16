@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:iconsax/iconsax.dart';
 
 class CustomTextField extends StatelessWidget {
   const CustomTextField({
@@ -26,8 +25,8 @@ class CustomTextField extends StatelessWidget {
             ? IconButton(
                 onPressed: onPressed,
                 icon: isPasswordShown
-                    ? const Icon(Iconsax.eye_slash)
-                    : const Icon(Iconsax.eye),
+                    ? const Icon(Icons.visibility_off)
+                    : const Icon(Icons.visibility),
               )
             : null,
         prefixIcon: icon,

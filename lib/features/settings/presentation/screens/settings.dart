@@ -1162,11 +1162,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     borderColor,
                   ),
                   child: ClipRRect(
-                    // borderRadius: BorderRadius.circular(32),
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(responsive.radius(14)),
-                      bottomRight: Radius.circular(responsive.radius(14)),
-                    ),
+                    borderRadius: BorderRadius.circular(14),
+                    // borderRadius: BorderRadius.only(
+                    //   topLeft: Radius.circular(responsive.radius(14)),
+                    //   bottomRight: Radius.circular(responsive.radius(14)),
+                    // ),
                     child: BackdropFilter(
                       filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                       child: Container(

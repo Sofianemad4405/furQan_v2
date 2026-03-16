@@ -172,11 +172,11 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
                       ? Colors.white.withValues(alpha: 0.05)
                       : Colors.grey.shade100,
                   borderRadius: BorderRadius.circular(12),
-                  // border: Border.all(
-                  //   color: isDark
-                  //       ? Colors.white.withValues(alpha: 0.08)
-                  //       : Colors.grey.shade300,
-                  // ),
+                  border: Border.all(
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.08)
+                        : Colors.grey.shade300,
+                  ),
                 ),
                 alignment: Alignment.center,
                 child: TextField(

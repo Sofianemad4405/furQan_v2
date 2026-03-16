@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'dart:ui' as ui;
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/features/reading/data/data_source/data/local_tafsir_data_source.dart';
 import 'package:furqan/features/reading/data/repos/reading_repo.dart';
 import 'package:furqan/features/tafsir/presentation/entities/tafsir_provider_entity.dart';
 import 'package:furqan/core/entities/tafsir_entity.dart';
@@ -38,7 +39,14 @@ class _UnifiedTafsirDialogState extends State<UnifiedTafsirDialog> {
   bool _isLoading = false;
   VerseTafsirEntity? _currentTafsir;
   String? _errorMessage;
+
+  // Download state
+  late LocalTafsirDataSource _localTafsirDataSource;
   late ReadingRepo _readingRepo;
+  Map<int, bool> _downloadedStatus = {}; // index → is downloaded
+  bool _isNotDownloaded = false;
+  bool _isDownloading = false;
+  double _downloadProgress = 0;
 
   String get _selectedProviderDisplayName {
     if (_availableTafsirs.isEmpty) return '';
@@ -55,6 +63,7 @@ class _UnifiedTafsirDialogState extends State<UnifiedTafsirDialog> {
   void initState() {
     super.initState();
     _readingRepo = sl<ReadingRepo>();
+    _localTafsirDataSource = sl<LocalTafsirDataSource>();
     _initializeTafsir();
   }
 
@@ -62,7 +71,6 @@ class _UnifiedTafsirDialogState extends State<UnifiedTafsirDialog> {
     try {
       setState(() => _isLoading = true);
 
-      // Get available tafsir providers
       final providers = await _readingRepo.getTafsirProviders();
 
       if (providers.isEmpty) {
@@ -78,7 +86,9 @@ class _UnifiedTafsirDialogState extends State<UnifiedTafsirDialog> {
         _selectedTafsirIndex = 0;
       });
 
-      // Load tafsir for the first provider
+      // Load download statuses in background — updates dropdown icons
+      _loadDownloadedStatuses();
+
       await _loadTafsir();
     } catch (e) {
       setState(() {
@@ -88,6 +98,17 @@ class _UnifiedTafsirDialogState extends State<UnifiedTafsirDialog> {
     }
   }
 
+  Future<void> _loadDownloadedStatuses() async {
+    final statuses = <int, bool>{};
+    for (int i = 0; i < _availableTafsirs.length; i++) {
+      final info = _localTafsirDataSource.getTafsirInfoById(i + 1);
+      if (info != null) {
+        statuses[i] = await _localTafsirDataSource.isTafsirDownloaded(info.fileName);
+      }
+    }
+    if (mounted) setState(() => _downloadedStatus = statuses);
+  }
+
   Future<void> _loadTafsir() async {
     if (_availableTafsirs.isEmpty) return;
 
@@ -95,6 +116,7 @@ class _UnifiedTafsirDialogState extends State<UnifiedTafsirDialog> {
       _isLoading = true;
       _errorMessage = null;
       _currentTafsir = null;
+      _isNotDownloaded = false;
     });
 
     try {
@@ -110,9 +132,46 @@ class _UnifiedTafsirDialogState extends State<UnifiedTafsirDialog> {
         _isLoading = false;
       });
     } catch (e) {
+      final notDownloaded = e.toString().contains('not downloaded');
       setState(() {
         _isLoading = false;
-        _errorMessage = 'tafsir_error_loading_content'.tr();
+        _isNotDownloaded = notDownloaded;
+        _errorMessage = notDownloaded ? null : 'tafsir_error_loading_content'.tr();
+      });
+    }
+  }
+
+  Future<void> _downloadCurrentTafsir() async {
+    if (_availableTafsirs.isEmpty) return;
+    final provider = _availableTafsirs[_selectedTafsirIndex];
+    final info = _localTafsirDataSource.getTafsirInfoById(provider.id);
+    if (info == null) return;
+
+    setState(() {
+      _isDownloading = true;
+      _downloadProgress = 0;
+      _isNotDownloaded = false;
+    });
+
+    try {
+      await _localTafsirDataSource.downloadTafsir(
+        info.id,
+        onProgress: (p) {
+          if (mounted) setState(() => _downloadProgress = p);
+        },
+      );
+      if (!mounted) return;
+      setState(() {
+        _downloadedStatus[_selectedTafsirIndex] = true;
+        _isDownloading = false;
+      });
+      await _loadTafsir();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isDownloading = false;
+        _isNotDownloaded = false;
+        _errorMessage = 'tafsir_download_failed'.tr();
       });
     }
   }
@@ -121,6 +180,9 @@ class _UnifiedTafsirDialogState extends State<UnifiedTafsirDialog> {
     if (newIndex == null || newIndex == _selectedTafsirIndex) return;
     setState(() {
       _selectedTafsirIndex = newIndex;
+      _isNotDownloaded = false;
+      _isDownloading = false;
+      _downloadProgress = 0;
     });
     _loadTafsir();
   }
@@ -231,9 +293,7 @@ class _UnifiedTafsirDialogState extends State<UnifiedTafsirDialog> {
                             responsive.radius(12),
                           ),
                           border: Border.all(
-                            color: const Color(
-                              0xFF059669,
-                            ).withValues(alpha: 0.3),
+                            color: const Color(0xFF059669).withValues(alpha: 0.3),
                             width: 1,
                           ),
                         ),
@@ -251,14 +311,10 @@ class _UnifiedTafsirDialogState extends State<UnifiedTafsirDialog> {
                             style: TextStyle(
                               fontSize: responsive.fontSize(15),
                               fontWeight: FontWeight.w600,
-                              color: widget.isDark
-                                  ? Colors.white
-                                  : Colors.black,
+                              color: widget.isDark ? Colors.white : Colors.black,
                               fontFamily: 'IBM Plex Sans Arabic',
                             ),
-                            items: List.generate(_availableTafsirs.length, (
-                              index,
-                            ) {
+                            items: List.generate(_availableTafsirs.length, (index) {
                               final provider = _availableTafsirs[index];
                               final displayName = isArabic
                                   ? (provider.name ?? 'Unknown')
@@ -266,11 +322,26 @@ class _UnifiedTafsirDialogState extends State<UnifiedTafsirDialog> {
                                             provider.nameEn!.isNotEmpty
                                         ? provider.nameEn!
                                         : (provider.name ?? 'Unknown'));
+                              final isDownloaded = _downloadedStatus[index];
                               return DropdownMenuItem<int>(
                                 value: index,
-                                child: Text(
-                                  displayName,
-                                  overflow: TextOverflow.ellipsis,
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        displayName,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    if (isDownloaded == false) ...[
+                                      SizedBox(width: responsive.sp(6)),
+                                      Icon(
+                                        Icons.cloud_download_outlined,
+                                        size: 16,
+                                        color: Colors.orange.shade400,
+                                      ),
+                                    ],
+                                  ],
                                 ),
                               );
                             }),
@@ -288,9 +359,7 @@ class _UnifiedTafsirDialogState extends State<UnifiedTafsirDialog> {
                         color: widget.isDark
                             ? Colors.white.withValues(alpha: 0.05)
                             : Colors.black.withValues(alpha: 0.03),
-                        borderRadius: BorderRadius.circular(
-                          responsive.radius(12),
-                        ),
+                        borderRadius: BorderRadius.circular(responsive.radius(12)),
                       ),
                       child: Text(
                         widget.ayahText,
@@ -306,7 +375,7 @@ class _UnifiedTafsirDialogState extends State<UnifiedTafsirDialog> {
                     ),
                     SizedBox(height: responsive.sp(20)),
 
-                    // 3. Tafsir Content or Error
+                    // 3. Tafsir Content / Loading / Error / Not Downloaded
                     if (_isLoading)
                       Center(
                         child: Padding(
@@ -318,44 +387,12 @@ class _UnifiedTafsirDialogState extends State<UnifiedTafsirDialog> {
                           ),
                         ),
                       )
+                    else if (_isDownloading)
+                      _buildDownloadingState(responsive, isArabic)
+                    else if (_isNotDownloaded)
+                      _buildNotDownloadedState(responsive, isArabic)
                     else if (_errorMessage != null)
-                      Container(
-                        padding: EdgeInsets.all(responsive.sp(20)),
-                        margin: EdgeInsets.symmetric(
-                          horizontal: responsive.sp(16),
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.orange.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(
-                            responsive.radius(12),
-                          ),
-                          border: Border.all(
-                            color: Colors.orange.withValues(alpha: 0.3),
-                          ),
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.info_outline_rounded,
-                              color: Colors.orange,
-                              size: 48,
-                            ),
-                            SizedBox(height: responsive.sp(12)),
-                            Text(
-                              _errorMessage!,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: responsive.fontSize(14),
-                                color: widget.isDark
-                                    ? Colors.white.withValues(alpha: 0.85)
-                                    : Colors.black87,
-                                fontFamily: 'IBM Plex Sans Arabic',
-                              ),
-                            ),
-                          ],
-                        ),
-                      )
+                      _buildErrorState(responsive)
                     else if (_currentTafsir != null)
                       _currentTafsir!.text.trim().isNotEmpty
                           ? Container(
@@ -418,6 +455,174 @@ class _UnifiedTafsirDialogState extends State<UnifiedTafsirDialog> {
       ),
     );
   }
+
+  Widget _buildNotDownloadedState(Responsive responsive, bool isArabic) {
+    return Container(
+      padding: EdgeInsets.all(responsive.sp(24)),
+      decoration: BoxDecoration(
+        color: widget.isDark
+            ? Colors.orange.withValues(alpha: 0.08)
+            : Colors.orange.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(responsive.radius(16)),
+        border: Border.all(
+          color: Colors.orange.withValues(alpha: 0.3),
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.cloud_download_outlined,
+            color: Colors.orange.shade400,
+            size: 52,
+          ),
+          SizedBox(height: responsive.sp(12)),
+          Text(
+            'tafsir_not_downloaded'.tr(),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: responsive.fontSize(16),
+              fontWeight: FontWeight.bold,
+              color: widget.isDark ? Colors.white : Colors.black87,
+              fontFamily: 'IBM Plex Sans Arabic',
+            ),
+          ),
+          SizedBox(height: responsive.sp(6)),
+          Text(
+            'tafsir_not_downloaded_desc'.tr(),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: responsive.fontSize(13),
+              color: widget.isDark
+                  ? Colors.white.withValues(alpha: 0.6)
+                  : Colors.black54,
+              fontFamily: 'IBM Plex Sans Arabic',
+            ),
+          ),
+          SizedBox(height: responsive.sp(20)),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: _downloadCurrentTafsir,
+              icon: const Icon(Icons.download_rounded, size: 20),
+              label: Text(
+                'tafsir_download_btn'.tr(),
+                style: TextStyle(
+                  fontSize: responsive.fontSize(15),
+                  fontWeight: FontWeight.w600,
+                  fontFamily: 'IBM Plex Sans Arabic',
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.orange.shade600,
+                foregroundColor: Colors.white,
+                padding: EdgeInsets.symmetric(vertical: responsive.sp(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(responsive.radius(12)),
+                ),
+                elevation: 0,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDownloadingState(Responsive responsive, bool isArabic) {
+    return Container(
+      padding: EdgeInsets.all(responsive.sp(24)),
+      decoration: BoxDecoration(
+        color: widget.isDark
+            ? Colors.blue.withValues(alpha: 0.08)
+            : Colors.blue.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(responsive.radius(16)),
+        border: Border.all(
+          color: Colors.blue.withValues(alpha: 0.25),
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.downloading_rounded,
+            color: Colors.blue.shade400,
+            size: 48,
+          ),
+          SizedBox(height: responsive.sp(12)),
+          Text(
+            'tafsir_lib_downloading'.tr(),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: responsive.fontSize(15),
+              fontWeight: FontWeight.w600,
+              color: widget.isDark ? Colors.white : Colors.black87,
+              fontFamily: 'IBM Plex Sans Arabic',
+            ),
+          ),
+          SizedBox(height: responsive.sp(16)),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: _downloadProgress > 0 ? _downloadProgress : null,
+              backgroundColor: widget.isDark
+                  ? Colors.white.withValues(alpha: 0.1)
+                  : Colors.black.withValues(alpha: 0.08),
+              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF3B82F6)),
+              minHeight: 6,
+            ),
+          ),
+          if (_downloadProgress > 0) ...[
+            SizedBox(height: responsive.sp(8)),
+            Text(
+              '${(_downloadProgress * 100).toStringAsFixed(0)}%',
+              style: TextStyle(
+                fontSize: responsive.fontSize(13),
+                color: widget.isDark ? Colors.white54 : Colors.black45,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildErrorState(Responsive responsive) {
+    return Container(
+      padding: EdgeInsets.all(responsive.sp(20)),
+      margin: EdgeInsets.symmetric(horizontal: responsive.sp(16)),
+      decoration: BoxDecoration(
+        color: Colors.orange.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(responsive.radius(12)),
+        border: Border.all(
+          color: Colors.orange.withValues(alpha: 0.3),
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.info_outline_rounded,
+            color: Colors.orange,
+            size: 48,
+          ),
+          SizedBox(height: responsive.sp(12)),
+          Text(
+            _errorMessage!,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: Responsive(context).fontSize(14),
+              color: widget.isDark
+                  ? Colors.white.withValues(alpha: 0.85)
+                  : Colors.black87,
+              fontFamily: 'IBM Plex Sans Arabic',
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildEmptyTafsirState(Responsive responsive, bool isArabic) {
     final providerName = _selectedProviderDisplayName;
     return Container(

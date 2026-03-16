@@ -1,93 +1,142 @@
 /// Dynamic loader & cache for QCF2 per-page Uthmani fonts.
 ///
-/// QCF2 (Quran Complex Font v2) uses one dedicated TrueType font per Mushaf
-/// page (604 fonts total: QCF2001.ttf–QCF2604.ttf) plus a Basmala font
-/// (QCF2BSML.ttf). Each font maps Private-Use-Area codepoints to the exact
+/// QCF2 (Quran Complex Font v2) uses one dedicated WOFF font per Mushaf
+/// page (604 fonts total: QCF2001.woff–QCF2604.woff) plus a Basmala font
+/// (QCF2BSML.woff). Each font maps Private-Use-Area codepoints to the exact
 /// glyph images for that page's text layout.
 ///
-/// Fonts are loaded lazily via [rootBundle] from bundled assets and
-/// cached so that each font is loaded at most once.
+/// Fonts are loaded lazily via [FontLoader] from Flutter assets, then cached
+/// so that each font is loaded at most once.
 library;
 
-import 'dart:ui' as ui;
+import 'dart:developer' as dev;
 import 'package:flutter/services.dart';
 
-/// Singleton service — call [QcfFontLoader.instance] everywhere.
+/// Returns the per-page QCF font family name for a given [pageNumber].
+///
+/// Family names match the WOFF filenames: QCF2001, QCF2002, … QCF2604.
+String qcfFontFamily(int pageNumber) {
+  final page = pageNumber.clamp(1, 604);
+  return 'QCF2${page.toString().padLeft(3, '0')}';
+}
+
+/// Font family for the Bismillah / Basmala line.
+const String kQcfBsmlFamily = 'QCF2BSML';
+
+/// Alias kept for backward-compatibility.
+const String kUthmanicFontFamily = 'QCF2001';
+
+/// Asset path prefix for the per-page WOFF fonts.
+const String _kFontAssetDir = 'assets/uthmani_fonts';
+
+/// Singleton service that loads QCF per-page fonts from [_kFontAssetDir].
+///
+/// Call [loadPageFont] before rendering a page. Nearby pages are loaded
+/// in the background by [preloadRange].
 class QcfFontLoader {
   QcfFontLoader._();
   static final QcfFontLoader instance = QcfFontLoader._();
 
-  /// Set of font families already loaded into the engine.
   final Set<String> _loaded = {};
+  final Map<String, Future<void>> _pending = {};
 
-  /// In-flight loading futures so we don't start duplicate loads.
-  final Map<String, Future<String>> _pending = {};
-
-  // --------------------------------------------------------------------------
-  // Public API
-  // --------------------------------------------------------------------------
-
-  /// Returns the font family name for Mushaf [pageNumber] (1–604).
-  Future<String> loadPageFont(int pageNumber) {
-    assert(pageNumber >= 1 && pageNumber <= 604);
-    final padded = pageNumber.toString().padLeft(3, '0');
-    final family = 'QCF2$padded';
-    return _ensureLoaded(family, 'assets/uthmani_fonts/$family.ttf');
-  }
-
-  /// Returns the font family name for the Basmala glyph font.
-  Future<String> loadBasmalaFont() {
-    return _ensureLoaded('QCF2BSML', 'assets/uthmani_fonts/QCF2BSML.ttf');
-  }
-
-  /// Preloads fonts for pages in [center ± radius] to reduce per-swipe
-  /// wait times when swiping through a PageView.
-  Future<void> preloadRange(int center, {int radius = 3}) async {
-    final futures = <Future>[];
-    for (int p = center - radius; p <= center + radius; p++) {
-      if (p >= 1 && p <= 604) futures.add(loadPageFont(p));
-    }
-    await Future.wait(futures);
-  }
-
-  /// Returns the already-loaded font family synchronously, or `null` if not
-  /// yet loaded.
+  /// Returns the font family name for [pageNumber] synchronously,
+  /// but only if it has already been loaded. Returns `null` otherwise.
   String? getFontFamilySync(int pageNumber) {
-    final padded = pageNumber.toString().padLeft(3, '0');
-    final family = 'QCF2$padded';
+    final family = qcfFontFamily(pageNumber);
     return _loaded.contains(family) ? family : null;
   }
 
-  /// Whether the font for [pageNumber] is already loaded.
-  bool isLoaded(int pageNumber) {
-    final padded = pageNumber.toString().padLeft(3, '0');
-    return _loaded.contains('QCF2$padded');
+  /// Loads the font for [pageNumber] from local assets if not already loaded.
+  /// Returns the font family name.
+  Future<String> loadPageFont(int pageNumber) async {
+    final page = pageNumber.clamp(1, 604);
+    final family = qcfFontFamily(page);
+    if (_loaded.contains(family)) return family;
+    await _pending.putIfAbsent(
+      family,
+      () => _doLoad(family, '$_kFontAssetDir/$family.woff'),
+    );
+    return family;
+  }
+
+  /// Loads the Bismillah font.
+  Future<void> loadBsmlFont() {
+    if (_loaded.contains(kQcfBsmlFamily)) return Future.value();
+    return _pending.putIfAbsent(
+      kQcfBsmlFamily,
+      () => _doLoad(kQcfBsmlFamily, '$_kFontAssetDir/QCF2BSML.woff'),
+    );
   }
 
   /// Returns the Basmala font family synchronously if already cached.
   String? getBasmalaFontFamilySync() {
-    return _loaded.contains('QCF2BSML') ? 'QCF2BSML' : null;
+    return _loaded.contains(kQcfBsmlFamily) ? kQcfBsmlFamily : null;
   }
 
-  // --------------------------------------------------------------------------
-  // Internals
-  // --------------------------------------------------------------------------
-
-  Future<String> _ensureLoaded(String family, String assetPath) {
-    if (_loaded.contains(family)) return Future.value(family);
-    return _pending.putIfAbsent(family, () => _load(family, assetPath));
-  }
-
-  Future<String> _load(String family, String assetPath) async {
-    try {
-      final data = await rootBundle.load(assetPath);
-      final bytes = data.buffer.asUint8List();
-      await ui.loadFontFromList(bytes, fontFamily: family);
-    } catch (_) {
-      // Font unavailable — callers fall back gracefully.
+  /// Loads the target page and [radius] pages on each side in the background.
+  Future<void> preloadRange(int center, {int radius = 3}) async {
+    final tasks = <Future<void>>[];
+    for (int i = center - radius; i <= center + radius; i++) {
+      if (i >= 1 && i <= 604) tasks.add(loadPageFont(i));
     }
-    _loaded.add(family);
-    _pending.remove(family);
-    return family;
+    await Future.wait(tasks);
   }
+
+  /// Whether the font for [pageNumber] is already resident in memory.
+  bool isLoaded(int pageNumber) =>
+      _loaded.contains(qcfFontFamily(pageNumber.clamp(1, 604)));
+
+  /// Returns status compatible with legacy UI code.
+  Future<FontDownloadStatus> getAssetPackStatus() async =>
+      const FontDownloadStatus(status: 'installed', progress: 1.0);
+
+  /// No-op — fonts are bundled in the app.
+  Future<bool> downloadFontPack({
+    void Function(FontDownloadStatus status)? onProgress,
+  }) async {
+    onProgress?.call(
+      const FontDownloadStatus(status: 'installed', progress: 1.0),
+    );
+    return true;
+  }
+
+  // ── internal ──────────────────────────────────────────────────────────────
+
+  Future<void> _doLoad(String family, String assetPath) async {
+    try {
+      final loader = FontLoader(family);
+      loader.addFont(rootBundle.load(assetPath));
+      await loader.load();
+      _loaded.add(family);
+      _pending.remove(family);
+    } catch (e) {
+      _pending.remove(family);
+      dev.log(
+        '⚠️ [QcfFontLoader] Failed to load $family from $assetPath: $e',
+      );
+    }
+  }
+}
+
+/// Status descriptor kept for UI compatibility.
+class FontDownloadStatus {
+  final String status;
+  final double progress;
+  final int bytesDownloaded;
+  final int totalBytes;
+  final String? errorMessage;
+
+  const FontDownloadStatus({
+    required this.status,
+    required this.progress,
+    this.bytesDownloaded = 0,
+    this.totalBytes = 0,
+    this.errorMessage,
+  });
+
+  bool get isInstalled => status == 'installed';
+  bool get isDownloading => status == 'downloading' || status == 'extracting';
+  bool get isFailed => status == 'failed';
+  bool get isNotDownloaded => status == 'not_downloaded';
 }

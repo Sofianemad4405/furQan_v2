@@ -22,7 +22,7 @@ class MushafSurahHeader extends StatelessWidget {
       child: Text(
         surahText,
         style: TextStyle(
-          fontFamily: 'Amiri',
+          fontFamily: 'UthmanicHafs1',
           fontSize: 20,
           fontWeight: FontWeight.w600,
           color: isDark ? Colors.white70 : Colors.black87,
@@ -51,7 +51,7 @@ class MushafBasmala extends StatelessWidget {
         textAlign: TextAlign.center,
         textDirection: TextDirection.rtl,
         style: TextStyle(
-          fontFamily: 'Amiri',
+          fontFamily: 'UthmanicHafs1',
           fontSize: fontSize,
           color: isDark
               ? const Color(0xFFD4AF37)

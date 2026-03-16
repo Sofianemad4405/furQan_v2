@@ -36,7 +36,7 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
-    
+
     // Optimize APK packaging
     packagingOptions {
         resources {
@@ -55,14 +55,6 @@ android {
             keyPassword = keystoreProperties["keyPassword"] as String
             storeFile = file(keystoreProperties["storeFile"] as String)
             storePassword = keystoreProperties["storePassword"] as String
-        }
-    }
-
-    assetPacks += listOf(":uthmanifonts")
-
-    sourceSets {
-        getByName("debug") {
-            assets.srcDirs("../uthmanifonts/src/main/assets")
         }
     }
 

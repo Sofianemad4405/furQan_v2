@@ -1270,5 +1270,11 @@
   "tafsir_book_zh_jian_desc": "Chinese Translation & Tafsir",
   "tafsir_book_zh_jian_author": "Jian",
   "common_hijri": "Hijri",
-  "common_gregorian": "Gregorian"
+  "common_gregorian": "Gregorian",
+  "tafsir_no_providers": "No tafsir providers available.",
+  "tafsir_error_loading": "An error occurred while loading tafsir.",
+  "tafsir_error_loading_content": "Failed to load tafsir content.",
+  "tafsir_not_downloaded": "Tafsir Not Downloaded",
+  "tafsir_not_downloaded_desc": "This tafsir needs to be downloaded before it can be read.",
+  "tafsir_download_btn": "Download"
 }

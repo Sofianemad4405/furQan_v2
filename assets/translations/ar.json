@@ -1300,5 +1300,11 @@
   "tafsir_book_uz_sodik_author": "صادق",
   "tafsir_book_zh_jian_title": "التفسير الصيني",
   "tafsir_book_zh_jian_desc": "الترجمة والتفسير الصيني",
-  "tafsir_book_zh_jian_author": "جيان"
+  "tafsir_book_zh_jian_author": "جيان",
+  "tafsir_no_providers": "لا توجد مصادر تفسير متاحة.",
+  "tafsir_error_loading": "حدث خطأ أثناء تحميل التفسير.",
+  "tafsir_error_loading_content": "فشل تحميل محتوى التفسير.",
+  "tafsir_not_downloaded": "التفسير غير محمّل",
+  "tafsir_not_downloaded_desc": "يجب تحميل هذا التفسير قبل قراءته.",
+  "tafsir_download_btn": "تحميل"
 }

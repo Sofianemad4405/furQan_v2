@@ -831,22 +831,31 @@ class _QuranPageViewState extends State<QuranPageView> {
           ),
         ),
         const SizedBox(height: 16),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: hPad),
-          child: RichText(
-            textDirection: TextDirection.rtl,
-            textAlign: TextAlign.center,
-            locale: const Locale('ar'),
-            text: TextSpan(
-              style: TextStyle(
-                fontFamily: _fontFamily,
-                fontSize: 28,
-                color: textColor,
-                height: 2.2,
-                letterSpacing: 0,
-                wordSpacing: 0,
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: hPad),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.topCenter,
+              child: SizedBox(
+                width: width,
+                child: RichText(
+                  textDirection: TextDirection.rtl,
+                  textAlign: TextAlign.center,
+                  locale: const Locale('ar'),
+                  text: TextSpan(
+                    style: TextStyle(
+                      fontFamily: _fontFamily,
+                      fontSize: 28,
+                      color: textColor,
+                      height: 2.2,
+                      letterSpacing: 0,
+                      wordSpacing: 0,
+                    ),
+                    children: verseSpans,
+                  ),
+                ),
               ),
-              children: verseSpans,
             ),
           ),
         ),

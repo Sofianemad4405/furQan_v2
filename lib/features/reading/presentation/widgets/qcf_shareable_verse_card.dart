@@ -26,8 +26,8 @@ class QcfShareableVerseCard extends StatelessWidget {
       groupedVerses.putIfAbsent(verse.surahNumber, () => []).add(verse);
     }
 
-    // Get QCF font name for this page (format: QCF_P001, QCF_P002, etc.)
-    final qcfFontFamily = 'QCF_P${pageNumber.toString().padLeft(3, '0')}';
+    // Get QCF font name for this page (format: QCF2001, QCF2002, etc.)
+    final qcfFontFamily = 'QCF2${pageNumber.toString().padLeft(3, '0')}';
 
     return Container(
       width: 800,

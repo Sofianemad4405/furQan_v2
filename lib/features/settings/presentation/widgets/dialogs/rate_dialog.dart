@@ -1,6 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 const String _playStoreUrl =
@@ -92,7 +91,7 @@ void showRateDialog(BuildContext context, bool isDark) {
                       );
                     }
                   },
-                  icon: const FaIcon(FontAwesomeIcons.googlePlay),
+                  icon: const Icon(Icons.play_circle_outline_rounded),
                   label: Text(
                     "settings_rate_submit".tr(),
                     style: TextStyle(

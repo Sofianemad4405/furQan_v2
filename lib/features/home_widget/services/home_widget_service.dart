@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -91,15 +92,27 @@ class HomeWidgetService {
     try {
       final widget = await _buildWidgetWithLiveData();
 
-      // Render to image — 380×200 logical px at 3× pixel ratio = 1140×600 px
-      await HomeWidget.renderFlutterWidget(
-        widget,
-        key: _imageKey,
-        logicalSize: const Size(380, 200),
-        pixelRatio: 3.0,
-      );
+      // renderFlutterWidget requires a platform view (implicitView).
+      // In the WorkManager background isolate this is always null, so the
+      // render is skipped but the native update (with the fresh timestamp
+      // saved by _buildWidgetWithLiveData) still fires.
+      if (ui.PlatformDispatcher.instance.implicitView != null) {
+        try {
+          await GlassyPrayerHomeWidget.preloadLogo();
+          await HomeWidget.renderFlutterWidget(
+            widget,
+            key: _imageKey,
+            logicalSize: const Size(380, 200),
+            pixelRatio: 3.0,
+          );
+        } catch (renderErr) {
+          log('⚠️ Widget image render failed: $renderErr');
+          // Not fatal — native layer will keep the last PNG and use new timestamp.
+        }
+      }
 
-      // Trigger native refresh
+      // Always trigger a native refresh so the Chronometer picks up the
+      // updated next_prayer_timestamp even when rendering was skipped.
       await HomeWidget.updateWidget(
         name: _androidWidgetName,
         iOSName: _iOSWidgetName,
@@ -165,7 +178,13 @@ class HomeWidgetService {
       // Pass locale to demo fallback
       final prefs = await SharedPreferences.getInstance();
       final isArabic = (prefs.getString('locale') ?? '').contains('ar');
-      return GlassyPrayerHomeWidget.demo(isArabic: isArabic);
+      final demo = GlassyPrayerHomeWidget.demo(isArabic: isArabic);
+      // Save a demo timestamp so the Chronometer has a target to count down to.
+      await HomeWidget.saveWidgetData(
+        'next_prayer_timestamp',
+        demo.targetDate.millisecondsSinceEpoch,
+      );
+      return demo;
     }
   }
 

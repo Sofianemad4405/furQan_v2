@@ -166,7 +166,7 @@ class _ResumeJourneyCardState extends State<ResumeJourneyCard> {
       final page = _resumeService.khatmahCurrentPage;
       final start = _resumeService.khatmahStartPage;
       final end = _resumeService.khatmahEndPage;
-      if (page != null && start != null && end != null) {
+      if (page != null && start != null && end != null && start > 0 && end > 0) {
         Navigator.of(context, rootNavigator: true).push(
           MaterialPageRoute(
             builder: (_) => KhatmahPageViewer(
@@ -177,11 +177,19 @@ class _ResumeJourneyCardState extends State<ResumeJourneyCard> {
                 final cubit = context.read<KhatmahCubit>();
                 if (cubit.state is KhatmahActive) {
                   final plan = (cubit.state as KhatmahActive).plan;
-                  if (plan.isJuzBased) {
-                    cubit.completeCurrentJuzs();
-                  } else {
-                    cubit.completeToday();
-                  }
+                  final future = plan.isJuzBased
+                      ? cubit.completeCurrentJuzs()
+                      : cubit.completeToday();
+                  future.then((_) {
+                    final newState = cubit.state;
+                    if (newState is KhatmahActive) {
+                      sl<ResumeJourneyService>().saveKhatmahProgress(
+                        currentPage: newState.plan.todayStartPage,
+                        startPage: newState.plan.todayStartPage,
+                        endPage: newState.plan.todayEndPage,
+                      );
+                    }
+                  });
                 }
               },
             ),

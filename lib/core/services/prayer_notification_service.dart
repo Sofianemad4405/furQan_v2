@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'dart:developer';
-import 'dart:io';
 
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/entities/prayer_status_entity.dart';
 import 'package:furqan/core/services/prefs.dart';
@@ -17,16 +16,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// - Current Hijri/Gregorian date
 /// - User's city location
 ///
-/// The notification updates automatically every minute and survives
-/// app minimization using Android foreground service behavior.
+/// The notification updates automatically every 30 seconds and survives
+/// app minimization using a locked (ongoing) notification.
 class PrayerNotificationService {
   static final PrayerNotificationService _instance =
       PrayerNotificationService._internal();
   factory PrayerNotificationService() => _instance;
   PrayerNotificationService._internal();
-
-  final FlutterLocalNotificationsPlugin _notifications =
-      FlutterLocalNotificationsPlugin();
 
   // Notification channel ID for persistent notification
   static const String _persistentChannelId = 'prayer_times_persistent';
@@ -49,59 +45,20 @@ class PrayerNotificationService {
   Future<void> initialize() async {
     if (_isInitialized) return;
 
-    // Android initialization settings
-    const androidSettings = AndroidInitializationSettings('ic_notification');
-
-    // iOS initialization settings
-    const iosSettings = DarwinInitializationSettings(
-      requestAlertPermission: false,
-      requestBadgePermission: false,
-      requestSoundPermission: false,
+    await AwesomeNotifications().setChannel(
+      NotificationChannel(
+        channelKey: _persistentChannelId,
+        channelName: 'Prayer Times',
+        channelDescription: 'Persistent notification showing next prayer time',
+        importance: NotificationImportance.Low,
+        playSound: false,
+        enableVibration: false,
+        enableLights: false,
+      ),
     );
-
-    const initSettings = InitializationSettings(
-      android: androidSettings,
-      iOS: iosSettings,
-    );
-
-    await _notifications.initialize(
-      initSettings,
-      onDidReceiveNotificationResponse: _onNotificationTap,
-    );
-
-    // Create notification channel for Android
-    if (Platform.isAndroid) {
-      await _createNotificationChannel();
-    }
 
     _isInitialized = true;
     log('✅ PrayerNotificationService initialized');
-  }
-
-  /// Create Android notification channel for persistent notification
-  Future<void> _createNotificationChannel() async {
-    const channel = AndroidNotificationChannel(
-      _persistentChannelId,
-      'Prayer Times',
-      description: 'Persistent notification showing next prayer time',
-      importance: Importance.low, // Low importance so it doesn't make sound
-      playSound: false,
-      enableVibration: false,
-      showBadge: false,
-    );
-
-    final androidPlugin = _notifications
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >();
-
-    await androidPlugin?.createNotificationChannel(channel);
-  }
-
-  /// Handle notification tap
-  void _onNotificationTap(NotificationResponse response) {
-    log('Persistent prayer notification tapped');
-    // Could navigate to prayer times screen
   }
 
   /// Check if persistent notification is enabled
@@ -169,7 +126,7 @@ class PrayerNotificationService {
     _updateTimer?.cancel();
     _updateTimer = null;
 
-    await _notifications.cancel(_persistentNotificationId);
+    await AwesomeNotifications().cancel(_persistentNotificationId);
 
     _isRunning = false;
     log('🔕 Persistent prayer notification stopped');
@@ -251,47 +208,27 @@ class PrayerNotificationService {
           : 'Iqama';
       title = '$prefix: $prayerName';
     } else {
-      title = isArabic
-          ? '$prayerName \u23f3 $countdownText'
-          : '$prayerName \u23f3 $countdownText';
+      title = '$prayerName \u23f3 $countdownText';
     }
 
     final body =
         '\ud83d\udccd ${_cachedCity ?? 'Unknown'}  |  ${_cachedGregorianDate ?? ''}  |  ${_cachedHijriDate ?? ''}';
 
-    final androidDetails = AndroidNotificationDetails(
-      _persistentChannelId,
-      'Prayer Times',
-      channelDescription: 'Persistent notification showing next prayer time',
-      importance: Importance.low,
-      priority: Priority.low,
-      ongoing: true, // Makes notification persistent
-      autoCancel: false, // Cannot be dismissed by tap
-      playSound: false,
-      enableVibration: false,
-      showWhen: true, // Show the timestamp (chronometer)
-      when: status.targetTime.millisecondsSinceEpoch,
-      usesChronometer: true,
-      chronometerCountDown: true,
-      onlyAlertOnce: true, // Don't alert on updates
-      icon: 'ic_notification',
-      category: AndroidNotificationCategory.service,
-      visibility: NotificationVisibility.public,
-      styleInformation: BigTextStyleInformation(body),
+    await AwesomeNotifications().createNotification(
+      content: NotificationContent(
+        id: _persistentNotificationId,
+        channelKey: _persistentChannelId,
+        title: title,
+        body: body,
+        notificationLayout: NotificationLayout.Default,
+        locked: true,
+        autoDismissible: false,
+        wakeUpScreen: false,
+        displayOnBackground: true,
+        displayOnForeground: true,
+        icon: 'resource://drawable/ic_notification',
+      ),
     );
-
-    const iosDetails = DarwinNotificationDetails(
-      presentAlert: false,
-      presentBadge: false,
-      presentSound: false,
-    );
-
-    final details = NotificationDetails(
-      android: androidDetails,
-      iOS: iosDetails,
-    );
-
-    await _notifications.show(_persistentNotificationId, title, body, details);
   }
 
   /// Force refresh the notification

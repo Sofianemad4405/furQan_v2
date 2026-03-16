@@ -153,8 +153,7 @@ class GlassyPrayerHomeWidget extends StatefulWidget {
   static const _bgColor = Color(0x80000000);
 
   @override
-  State<GlassyPrayerHomeWidget> createState() =>
-      _GlassyPrayerHomeWidgetState();
+  State<GlassyPrayerHomeWidget> createState() => _GlassyPrayerHomeWidgetState();
 }
 
 class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
@@ -214,8 +213,8 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
     if (bytes != null) {
       logoWidget = ClipRRect(
         borderRadius: BorderRadius.circular(8),
-        child: Image.memory(
-          bytes,
+        child: Image.asset(
+          "assets/images/logo.png",
           width: 32,
           height: 32,
           fit: BoxFit.cover,
