@@ -14,6 +14,7 @@ import 'package:screenshot/screenshot.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 // App's own quran_renderer — used for mushaf page view (QCF2 WOFF fonts)
@@ -2073,8 +2074,8 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
           IconButton(
             icon: Icon(
               _viewMode == _ViewMode.mushafPage
-                  ? Icons.view_list_rounded
-                  : Icons.menu_book_rounded,
+                  ? FlutterIslamicIcons.quran2
+                  : FlutterIslamicIcons.quran,
               color: EmeraldColors.emerald600,
             ),
             onPressed: () {
@@ -2085,7 +2086,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
               }
             },
             tooltip: _viewMode == _ViewMode.mushafPage
-                ? (isArabic ? 'عرض قائمة السور' : 'Surah List View')
+                ? (isArabic ? 'عرض السورة كقائمة' : 'Surah List View')
                 : (isArabic ? 'عرض صفحة المصحف' : 'Mushaf Page View'),
           ),
           if (_viewMode == _ViewMode.mushafPage) ...[
@@ -2447,19 +2448,25 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
                     child: Row(
                       children: [
                         Container(
-                          width: 32,
-                          height: 32,
-                          alignment: Alignment.center,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           decoration: const BoxDecoration(
                             color: Color(0x1F059669),
-                            shape: BoxShape.circle,
+                            borderRadius: BorderRadius.all(Radius.circular(20)),
                           ),
                           child: Text(
-                            '$verseNumber',
-                            style: const TextStyle(
+                            isArabic
+                                ? 'الآية ${localizeNumber(verseNumber, context)}'
+                                : 'Ayah ${localizeNumber(verseNumber, context)}',
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                               color: EmeraldColors.emerald600,
+                              fontFamily: isArabic
+                                  ? 'IBM Plex Sans Arabic'
+                                  : null,
                             ),
                           ),
                         ),

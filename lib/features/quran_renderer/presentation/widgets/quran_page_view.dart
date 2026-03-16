@@ -576,6 +576,7 @@ class _QuranPageViewState extends State<QuranPageView> {
     final isDark = isMushafThemeDark(themeIdx);
     final surahName = getSurahNameArabic(surahNumber);
     final verseCount = getVerseCount(surahNumber);
+    final quranFontFamily = _fontFamily ?? 'UthmanicHafs1';
 
     return SizedBox(
       width: width,
@@ -606,17 +607,33 @@ class _QuranPageViewState extends State<QuranPageView> {
                   ),
                 ),
                 Expanded(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      'سُورَةُ $surahName',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontFamily: 'Amiri',
-                        fontSize: slotHeight * 0.45,
-                        fontWeight: FontWeight.w700,
-                        color: primaryColor,
-                        height: 1.1,
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: secondaryColor.withValues(
+                        alpha: isDark ? 0.16 : 0.10,
+                      ),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: secondaryColor.withValues(alpha: 0.4),
+                      ),
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        'سُورَةُ $surahName',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: quranFontFamily,
+                          fontSize: slotHeight * 0.46,
+                          fontWeight: FontWeight.w700,
+                          color: primaryColor,
+                          height: 1.1,
+                        ),
                       ),
                     ),
                   ),
@@ -643,18 +660,21 @@ class _QuranPageViewState extends State<QuranPageView> {
   }
 
   // -------------------------------------------------------------------------
-  // Basmala line — Amiri font (Unicode Arabic)
+  // Basmala line — UthmanicHafs1 font (Unicode Arabic)
   // -------------------------------------------------------------------------
 
   Widget _buildBasmalaLine(double width, Color textColor) {
+    final basmalaText = getVerse(1, 1);
+    final quranFontFamily = _fontFamily ?? 'UthmanicHafs1';
+
     return FittedBox(
       fit: BoxFit.scaleDown,
       child: Text(
-        'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ',
+        basmalaText,
         textDirection: TextDirection.rtl,
         textAlign: TextAlign.center,
         style: TextStyle(
-          fontFamily: 'Amiri',
+          fontFamily: quranFontFamily,
           fontSize: 22,
           color: textColor,
           fontWeight: FontWeight.w600,
@@ -782,11 +802,12 @@ class _QuranPageViewState extends State<QuranPageView> {
     final verseSpans = <InlineSpan>[];
 
     if (pageNumber == 2) {
+      final basmalaText = getVerse(1, 1);
       verseSpans.add(
         TextSpan(
-          text: 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\n',
+          text: '$basmalaText\n',
           style: TextStyle(
-            fontFamily: 'Amiri',
+            fontFamily: _fontFamily ?? 'UthmanicHafs1',
             fontSize: 22,
             color: textColor,
             fontWeight: FontWeight.w600,
