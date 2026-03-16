@@ -6,10 +6,14 @@ import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
 class BasmalaWidget extends StatelessWidget {
   /// Theme index (0–16).
   final int themeIndex;
+  final double horizontalPadding;
+  final String fontFamily;
 
   const BasmalaWidget({
     super.key,
     this.themeIndex = 0,
+    this.horizontalPadding = 12,
+    this.fontFamily = 'IBM Plex Sans Arabic',
   });
 
   @override
@@ -25,7 +29,7 @@ class BasmalaWidget extends StatelessWidget {
       width: screenWidth,
       child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: screenWidth * 0.2,
+          horizontal: horizontalPadding,
           vertical: 8,
         ),
         child: Text(
@@ -33,7 +37,7 @@ class BasmalaWidget extends StatelessWidget {
           textAlign: TextAlign.center,
           textDirection: TextDirection.rtl,
           style: TextStyle(
-            fontFamily: 'UthmanicHafs1',
+            fontFamily: fontFamily,
             fontSize: 20,
             color: color,
             fontWeight: FontWeight.w600,

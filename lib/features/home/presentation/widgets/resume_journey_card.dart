@@ -251,7 +251,7 @@ class _ResumeJourneyCardState extends State<ResumeJourneyCard> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           color: cardBg,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(color: borderColor, width: 0.8),
           boxShadow: [
             BoxShadow(

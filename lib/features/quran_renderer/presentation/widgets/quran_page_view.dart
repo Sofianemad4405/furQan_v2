@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:furqan/features/quran_renderer/data/mushaf_page_themes.dart';
 import 'package:furqan/features/quran_renderer/data/qcf_font_loader.dart';
 import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
+import 'package:furqan/features/quran_renderer/presentation/widgets/surah_header_widget.dart';
 
 /// Callback for verse long-press.
 typedef OnVerseTap = void Function(int surahNumber, int verseNumber);
@@ -570,91 +571,14 @@ class _QuranPageViewState extends State<QuranPageView> {
     double slotHeight,
     int themeIdx,
   ) {
-    final primaryColor = mushafPrimaryColors[themeIdx];
-    final secondaryColor = mushafSecondaryColors[themeIdx];
-    final bgColor = mushafBackgroundColors[themeIdx];
-    final isDark = isMushafThemeDark(themeIdx);
-    final surahName = getSurahNameArabic(surahNumber);
-    final verseCount = getVerseCount(surahNumber);
-    final quranFontFamily = _fontFamily ?? 'UthmanicHafs1';
-
     return SizedBox(
       width: width,
       height: slotHeight,
-      child: CustomPaint(
-        painter: _SurahHeaderPainter(
-          primaryColor: primaryColor,
-          secondaryColor: secondaryColor,
-          bgColor: bgColor,
-          isDark: isDark,
-        ),
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 52,
-                  child: Text(
-                    'آياتها\n${_toArabicNumerals(verseCount)}',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: 'Amiri',
-                      fontSize: slotHeight * 0.24,
-                      color: primaryColor,
-                      height: 1.35,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 6),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: secondaryColor.withValues(
-                        alpha: isDark ? 0.16 : 0.10,
-                      ),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(
-                        color: secondaryColor.withValues(alpha: 0.4),
-                      ),
-                    ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        'سُورَةُ $surahName',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontFamily: quranFontFamily,
-                          fontSize: slotHeight * 0.46,
-                          fontWeight: FontWeight.w700,
-                          color: primaryColor,
-                          height: 1.1,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(
-                  width: 52,
-                  child: Text(
-                    'ترتيبها\n${_toArabicNumerals(surahNumber)}',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: 'Amiri',
-                      fontSize: slotHeight * 0.24,
-                      color: primaryColor,
-                      height: 1.35,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+      child: SurahHeaderWidget(
+        surahNumber: surahNumber,
+        themeIndex: themeIdx,
+        height: slotHeight,
+        quranFontFamily: 'IBM Plex Sans Arabic',
       ),
     );
   }
@@ -665,7 +589,6 @@ class _QuranPageViewState extends State<QuranPageView> {
 
   Widget _buildBasmalaLine(double width, Color textColor) {
     final basmalaText = getVerse(1, 1);
-    final quranFontFamily = _fontFamily ?? 'UthmanicHafs1';
 
     return FittedBox(
       fit: BoxFit.scaleDown,
@@ -674,7 +597,7 @@ class _QuranPageViewState extends State<QuranPageView> {
         textDirection: TextDirection.rtl,
         textAlign: TextAlign.center,
         style: TextStyle(
-          fontFamily: quranFontFamily,
+          fontFamily: 'IBM Plex Sans Arabic',
           fontSize: 22,
           color: textColor,
           fontWeight: FontWeight.w600,
@@ -740,11 +663,12 @@ class _QuranPageViewState extends State<QuranPageView> {
             color: textColor,
             letterSpacing: 0,
             wordSpacing: 0,
-            backgroundColor: (isHighlighted || isPressed)
-                ? highlightColor.withValues(alpha: 0.25)
-                : isBookmarked
-                ? const Color(0xFFF59E0B).withValues(alpha: 0.20)
-                : Colors.transparent,
+            background: Paint()
+              ..color = (isHighlighted || isPressed)
+                  ? highlightColor.withValues(alpha: 0.30)
+                  : isBookmarked
+                  ? const Color(0xFFF59E0B).withValues(alpha: 0.22)
+                  : Colors.transparent,
           ),
         ),
       );
@@ -807,7 +731,7 @@ class _QuranPageViewState extends State<QuranPageView> {
         TextSpan(
           text: '$basmalaText\n',
           style: TextStyle(
-            fontFamily: _fontFamily ?? 'UthmanicHafs1',
+            fontFamily: 'IBM Plex Sans Arabic',
             fontSize: 22,
             color: textColor,
             fontWeight: FontWeight.w600,
@@ -859,11 +783,12 @@ class _QuranPageViewState extends State<QuranPageView> {
               color: textColor,
               letterSpacing: 0,
               wordSpacing: 0,
-              backgroundColor: (isHighlighted || _selectedSpan == spanKey)
-                  ? highlightColor.withValues(alpha: 0.25)
-                  : isBookmarked
-                  ? const Color(0xFFF59E0B).withValues(alpha: 0.20)
-                  : Colors.transparent,
+              background: Paint()
+                ..color = (isHighlighted || _selectedSpan == spanKey)
+                    ? highlightColor.withValues(alpha: 0.34)
+                    : isBookmarked
+                    ? const Color(0xFFF59E0B).withValues(alpha: 0.24)
+                    : Colors.transparent,
             ),
           ),
         );
@@ -932,160 +857,6 @@ class _WordRange {
   final int start;
   final int end;
   const _WordRange(this.word, this.start, this.end);
-}
-
-/// Eastern Arabic-Indic numeral conversion.
-String _toArabicNumerals(int n) {
-  const eastern = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  return n.toString().split('').map((c) {
-    final d = int.tryParse(c);
-    return d != null ? eastern[d] : c;
-  }).join();
-}
-
-// ---------------------------------------------------------------------------
-// Surah Header CustomPainter — traditional Mushaf ornamental frame
-// ---------------------------------------------------------------------------
-
-class _SurahHeaderPainter extends CustomPainter {
-  final Color primaryColor;
-  final Color secondaryColor;
-  final Color bgColor;
-  final bool isDark;
-
-  _SurahHeaderPainter({
-    required this.primaryColor,
-    required this.secondaryColor,
-    required this.bgColor,
-    required this.isDark,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final r = h * 0.18;
-
-    final outerRect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(0, 0, w, h),
-      Radius.circular(r),
-    );
-    canvas.drawRRect(
-      outerRect,
-      Paint()
-        ..color = secondaryColor.withValues(alpha: isDark ? 0.35 : 0.55)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.0,
-    );
-
-    const inset = 3.5;
-    final innerRect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(inset, inset, w - inset * 2, h - inset * 2),
-      Radius.circular(r * 0.7),
-    );
-    canvas.drawRRect(
-      innerRect,
-      Paint()
-        ..color = secondaryColor.withValues(alpha: isDark ? 0.22 : 0.35)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.0,
-    );
-
-    final fillRect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(
-        inset + 0.5,
-        inset + 0.5,
-        w - inset * 2 - 1,
-        h - inset * 2 - 1,
-      ),
-      Radius.circular(r * 0.6),
-    );
-    canvas.drawRRect(
-      fillRect,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-          colors: [
-            secondaryColor.withValues(alpha: isDark ? 0.06 : 0.08),
-            secondaryColor.withValues(alpha: isDark ? 0.12 : 0.16),
-            secondaryColor.withValues(alpha: isDark ? 0.06 : 0.08),
-          ],
-        ).createShader(Rect.fromLTWH(0, 0, w, h)),
-    );
-
-    _drawMedallion(
-      canvas,
-      Offset(r + 4, h / 2),
-      h * 0.22,
-      secondaryColor,
-      isDark,
-    );
-    _drawMedallion(
-      canvas,
-      Offset(w - r - 4, h / 2),
-      h * 0.22,
-      secondaryColor,
-      isDark,
-    );
-
-    final accent = Paint()
-      ..color = secondaryColor.withValues(alpha: isDark ? 0.15 : 0.2)
-      ..strokeWidth = 0.5;
-    canvas.drawLine(
-      Offset(r * 2, h * 0.15),
-      Offset(w - r * 2, h * 0.15),
-      accent,
-    );
-    canvas.drawLine(
-      Offset(r * 2, h * 0.85),
-      Offset(w - r * 2, h * 0.85),
-      accent,
-    );
-  }
-
-  void _drawMedallion(
-    Canvas canvas,
-    Offset center,
-    double radius,
-    Color color,
-    bool dark,
-  ) {
-    final path = Path()
-      ..moveTo(center.dx, center.dy - radius)
-      ..lineTo(center.dx + radius * 0.65, center.dy)
-      ..lineTo(center.dx, center.dy + radius)
-      ..lineTo(center.dx - radius * 0.65, center.dy)
-      ..close();
-
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = color.withValues(alpha: dark ? 0.12 : 0.18)
-        ..style = PaintingStyle.fill,
-    );
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = color.withValues(alpha: dark ? 0.3 : 0.45)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.8,
-    );
-    canvas.drawCircle(
-      center,
-      radius * 0.3,
-      Paint()
-        ..color = color.withValues(alpha: dark ? 0.2 : 0.3)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.6,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_SurahHeaderPainter old) =>
-      primaryColor != old.primaryColor ||
-      secondaryColor != old.secondaryColor ||
-      isDark != old.isDark;
 }
 
 // ---------------------------------------------------------------------------

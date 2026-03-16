@@ -13,7 +13,7 @@ import 'package:furqan/features/reading/domain/entities/surah_meta.dart';
 import 'package:furqan/features/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
 import 'package:furqan/features/reading/presentation/cubit/mushaf_text_cubit.dart';
 import 'package:furqan/features/reading/presentation/screens/mushaf_text_view_screen.dart';
-import 'package:furqan/features/reading/presentation/screens/qcf_mushaf_viewer_screen.dart';
+import 'package:furqan/features/reading/presentation/screens/qcf_lite_mushaf_screen.dart';
 import 'package:furqan/features/reading/presentation/screens/reading_session.dart';
 import 'package:gap/gap.dart';
 
@@ -83,7 +83,7 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => MushafViewerScreen(
+        builder: (_) => QcfLiteMushafScreen(
           initialSurahNumber: surah,
           initialAyahNumber: ayah,
         ),
@@ -300,13 +300,13 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
         border: Border.all(
           color: isDark
               ? Colors.white10
-              : const Color(0xFF059669).withOpacity(0.2),
+              : const Color(0xFF059669).withValues(alpha: 0.2),
         ),
         boxShadow: [
           BoxShadow(
             color: isDark
                 ? Colors.black26
-                : const Color(0xFF059669).withOpacity(0.08),
+                : const Color(0xFF059669).withValues(alpha: 0.08),
             blurRadius: 15,
             offset: const Offset(0, 8),
           ),
@@ -359,11 +359,11 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
         color: isDark ? const Color(0xFF1E293B) : Colors.white,
         borderRadius: BorderRadius.circular(responsive.radius(20)),
         border: Border.all(
-          color: isDark ? Colors.white10 : Colors.black.withOpacity(0.05),
+          color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -381,7 +381,7 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
                 Container(
                   padding: EdgeInsets.all(responsive.sp(12)),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF059669).withOpacity(0.1),
+                    color: const Color(0xFF059669).withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(

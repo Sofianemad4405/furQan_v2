@@ -26,6 +26,7 @@ import 'package:furqan/features/quran_renderer/presentation/widgets/hizb_indicat
 import 'package:furqan/features/quran_renderer/presentation/widgets/basmala_widget.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/surah_header_widget.dart'
     as app_widgets;
+import 'package:furqan/features/quran_renderer/presentation/widgets/verse_frame_widget.dart';
 
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
@@ -2299,7 +2300,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
   Widget _buildMushafPageView(Color bgColor, Color textColor) {
     final pageView = PageView.builder(
       controller: _pageController,
-      physics: const BouncingScrollPhysics(),
+      // physics: const BouncingScrollPhysics(),
       itemCount: local_quran.totalMushafPages,
       allowImplicitScrolling: true,
       onPageChanged: (index) {
@@ -2388,12 +2389,20 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
             // Header: surah header + basmallah (except At-Tawbah = 9)
             return Column(
               children: [
-                app_widgets.SurahHeaderWidget(
-                  surahNumber: _listSurahNumber,
-                  themeIndex: _themeIndex,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                  child: app_widgets.SurahHeaderWidget(
+                    surahNumber: _listSurahNumber,
+                    themeIndex: _themeIndex,
+                    quranFontFamily: 'IBM Plex Sans Arabic',
+                  ),
                 ),
                 if (_listSurahNumber != 9)
-                  BasmalaWidget(themeIndex: _themeIndex),
+                  BasmalaWidget(
+                    themeIndex: _themeIndex,
+                    horizontalPadding: 12,
+                    fontFamily: 'IBM Plex Sans Arabic',
+                  ),
               ],
             );
           }
@@ -2425,16 +2434,32 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: isHighlighted ? color.withValues(alpha: 0.18) : bgColor,
-                borderRadius: BorderRadius.circular(12),
+                gradient: isBookmarked
+                    ? LinearGradient(
+                        begin: Alignment.topRight,
+                        end: Alignment.bottomLeft,
+                        colors: [
+                          const Color(0xFFF59E0B).withValues(alpha: 0.18),
+                          bgColor,
+                        ],
+                      )
+                    : null,
+                color: isBookmarked
+                    ? null
+                    : (isHighlighted ? color.withValues(alpha: 0.18) : bgColor),
+                borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: textColor.withValues(alpha: 0.15),
-                  width: 1.0,
+                  color: isBookmarked
+                      ? const Color(0xFFF59E0B).withValues(alpha: 0.75)
+                      : textColor.withValues(alpha: 0.15),
+                  width: isBookmarked ? 1.4 : 1.0,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 4,
+                    color: isBookmarked
+                        ? const Color(0xFFF59E0B).withValues(alpha: 0.12)
+                        : Colors.black.withValues(alpha: 0.04),
+                    blurRadius: isBookmarked ? 8 : 4,
                     offset: const Offset(0, 2),
                   ),
                 ],
@@ -2486,9 +2511,27 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
                       horizontal: 12,
                       vertical: 10,
                     ),
-                    child: Text(
-                      arabicText,
-                      style: ayahStyle,
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(text: arabicText, style: ayahStyle),
+                          WidgetSpan(
+                            alignment: PlaceholderAlignment.middle,
+                            child: Padding(
+                              padding: const EdgeInsetsDirectional.only(
+                                start: 6,
+                              ),
+                              child: VerseFrameWidget(
+                                verseNumber: verseNumber,
+                                color: isBookmarked
+                                    ? const Color(0xFFB45309)
+                                    : textColor,
+                                fontSize: 20,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                       textDirection: TextDirection.rtl,
                       textAlign: TextAlign.center,
                     ),

@@ -69,8 +69,15 @@ class _ReciterSelectionContent extends StatefulWidget {
 
 class _ReciterSelectionContentState extends State<_ReciterSelectionContent> {
   Map<String, bool> _downloadStatus = {};
+
   /// null = idle, 0.0–1.0 = in-progress
   final Map<String, double> _downloadProgress = {};
+
+  String _avatarLetter(LocalReciterInfo reciter) {
+    final label = (widget.isArabic ? reciter.nameAr : reciter.nameEn).trim();
+    if (label.isEmpty) return '?';
+    return label.characters.first.toUpperCase();
+  }
 
   @override
   void initState() {
@@ -81,8 +88,8 @@ class _ReciterSelectionContentState extends State<_ReciterSelectionContent> {
   Future<void> _loadDownloadStatus() async {
     final status = <String, bool>{};
     for (final reciter in RecitationLocalDataSource.availableReciters) {
-      status[reciter.id] =
-          await widget.recitationDataSource.isReciterDownloaded(reciter.id);
+      status[reciter.id] = await widget.recitationDataSource
+          .isReciterDownloaded(reciter.id);
     }
     if (mounted) {
       setState(() => _downloadStatus = status);
@@ -172,69 +179,99 @@ class _ReciterSelectionContentState extends State<_ReciterSelectionContent> {
                 final isSaved = widget.savedReciterId == reciter.id;
                 final progress = _downloadProgress[reciter.id];
 
-                return ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: isSaved
-                        ? const Color(0xFF059669)
-                        : (widget.isDark
-                            ? const Color(0xFF374151)
-                            : const Color(0xFFE5E7EB)),
-                    child: Icon(
-                      Icons.person,
+                return Container(
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isSaved
+                        ? const Color(0xFF059669).withValues(alpha: 0.08)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
                       color: isSaved
-                          ? Colors.white
-                          : (widget.isDark ? Colors.white70 : Colors.black54),
+                          ? const Color(0xFF059669)
+                          : Colors.transparent,
+                      width: 1.4,
                     ),
                   ),
-                  title: Text(
-                    widget.isArabic ? reciter.nameAr : reciter.nameEn,
-                    style: TextStyle(
-                      color: widget.isDark ? Colors.white : Colors.black,
-                      fontWeight: isSaved ? FontWeight.bold : FontWeight.w500,
+                  child: ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
                     ),
-                  ),
-                  trailing: isDownloading
-                      ? SizedBox(
-                          width: 88,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              LinearProgressIndicator(
-                                value: progress,
-                                backgroundColor: Colors.grey.withValues(alpha: 0.2),
-                                valueColor: const AlwaysStoppedAnimation<Color>(
-                                  Color(0xFF059669),
+                    leading: CircleAvatar(
+                      backgroundColor: isSaved
+                          ? const Color(0xFF059669)
+                          : (widget.isDark
+                                ? const Color(0xFF374151)
+                                : const Color(0xFFE5E7EB)),
+                      child: Text(
+                        _avatarLetter(reciter),
+                        style: TextStyle(
+                          color: isSaved
+                              ? Colors.white
+                              : (widget.isDark
+                                    ? Colors.white70
+                                    : Colors.black54),
+                          fontWeight: FontWeight.w700,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                    title: Text(
+                      widget.isArabic ? reciter.nameAr : reciter.nameEn,
+                      style: TextStyle(
+                        color: widget.isDark ? Colors.white : Colors.black,
+                        fontWeight: isSaved ? FontWeight.bold : FontWeight.w500,
+                      ),
+                    ),
+                    trailing: isDownloading
+                        ? SizedBox(
+                            width: 88,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                LinearProgressIndicator(
+                                  value: progress,
+                                  backgroundColor: Colors.grey.withValues(
+                                    alpha: 0.2,
+                                  ),
+                                  valueColor:
+                                      const AlwaysStoppedAnimation<Color>(
+                                        Color(0xFF059669),
+                                      ),
                                 ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                '${((progress ?? 0) * 100).toInt()}%',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: widget.isDark
-                                      ? Colors.white54
-                                      : Colors.black45,
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${((progress ?? 0) * 100).toInt()}%',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: widget.isDark
+                                        ? Colors.white54
+                                        : Colors.black45,
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                        )
-                      : isDownloaded
-                          ? const Icon(
-                              Icons.check_circle,
-                              color: Color(0xFF059669),
-                              size: 20,
-                            )
-                          : Icon(
-                              Icons.cloud_download_outlined,
-                              color: widget.isDark
-                                  ? Colors.white54
-                                  : Colors.black45,
-                              size: 20,
+                              ],
                             ),
-                  enabled: !isDownloading,
-                  onTap: isDownloading ? null : () => _selectReciter(reciter),
+                          )
+                        : isDownloaded
+                        ? const Icon(
+                            Icons.check_circle,
+                            color: Color(0xFF059669),
+                            size: 20,
+                          )
+                        : Icon(
+                            Icons.cloud_download_outlined,
+                            color: widget.isDark
+                                ? Colors.white54
+                                : Colors.black45,
+                            size: 20,
+                          ),
+                    enabled: !isDownloading,
+                    onTap: isDownloading ? null : () => _selectReciter(reciter),
+                  ),
                 );
               },
             ),
