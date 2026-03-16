@@ -497,7 +497,7 @@ class ShareableVerseCard extends StatelessWidget {
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 20,
-                          fontFamily: 'amiri',
+                          fontFamily: 'UthmanicHafs1',
                           height: 1.7,
                           fontWeight: FontWeight.w500,
                         ),
@@ -532,7 +532,9 @@ class ShareableVerseCard extends StatelessWidget {
                               color: Colors.white.withValues(alpha: 0.82),
                               fontSize: 12,
                               height: 1.5,
-                              fontFamily: isArabic ? 'Amiri' : 'Georgia',
+                              fontFamily: isArabic
+                                  ? 'IBM Plex Sans Arabic'
+                                  : 'Georgia',
                               fontStyle: isArabic
                                   ? FontStyle.normal
                                   : FontStyle.italic,
@@ -663,7 +665,7 @@ class ShareableVerseCard extends StatelessWidget {
                         style: const TextStyle(
                           color: _lightTextPrimary,
                           fontSize: 20,
-                          fontFamily: 'Amiri',
+                          fontFamily: 'UthmanicHafs1',
                           height: 1.7,
                           fontWeight: FontWeight.w500,
                         ),
@@ -700,7 +702,9 @@ class ShareableVerseCard extends StatelessWidget {
                               color: _lightTextSecondary,
                               fontSize: 12,
                               height: 1.5,
-                              fontFamily: isArabic ? 'Amiri' : 'Georgia',
+                              fontFamily: isArabic
+                                  ? 'IBM Plex Sans Arabic'
+                                  : 'Georgia',
                               fontStyle: isArabic
                                   ? FontStyle.normal
                                   : FontStyle.italic,
@@ -1018,7 +1022,7 @@ class ShareableVerseCard extends StatelessWidget {
                 color: textColor,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                fontFamily: 'Amiri',
+                fontFamily: 'UthmanicHafs1',
               ),
             ),
           ),
@@ -1232,10 +1236,10 @@ class ShareableVerseCardOriginal extends StatelessWidget {
                       verse.text,
                       textAlign: TextAlign.center,
                       textDirection: ui.TextDirection.rtl,
-                      style: const TextStyle(
+                        style: const TextStyle(
                         color: Colors.white,
                         fontSize: 20,
-                        fontFamily: 'Amiri',
+                        fontFamily: 'UthmanicHafs1',
                         height: 1.8,
                         fontWeight: FontWeight.w500,
                       ),
@@ -1263,7 +1267,7 @@ class ShareableVerseCardOriginal extends StatelessWidget {
                             color: Colors.white.withValues(alpha: 0.8),
                             fontSize: 12,
                             height: 1.6,
-                            fontFamily: 'Amiri',
+                            fontFamily: 'IBM Plex Sans Arabic',
                           ),
                         ),
                       ),
@@ -1339,10 +1343,10 @@ class ShareableVerseCardOriginal extends StatelessWidget {
                       verse.text,
                       textAlign: TextAlign.center,
                       textDirection: ui.TextDirection.rtl,
-                      style: const TextStyle(
+                        style: const TextStyle(
                         color: Colors.white,
                         fontSize: 18,
-                        fontFamily: 'Amiri',
+                        fontFamily: 'UthmanicHafs1',
                         height: 1.8,
                         fontWeight: FontWeight.w500,
                       ),
@@ -1413,7 +1417,7 @@ class ShareableVerseCardOriginal extends StatelessWidget {
                 style: const TextStyle(
                   color: Color(0xFFD4AF37),
                   fontSize: 14,
-                  fontFamily: 'Amiri',
+                  fontFamily: 'IBM Plex Sans Arabic',
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -1455,7 +1459,7 @@ class ShareableVerseCardOriginal extends StatelessWidget {
               color: Color(0xFFD4AF37),
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              fontFamily: 'Amiri',
+              fontFamily: 'IBM Plex Sans Arabic',
             ),
           ),
           const SizedBox(width: 8),
@@ -2063,7 +2067,7 @@ class MultiVerseShareableCard extends StatelessWidget {
           style: TextStyle(
             color: isDark ? Colors.white : _lightTextPrimary,
             fontSize: 20,
-            fontFamily: 'Amiri',
+            fontFamily: 'UthmanicHafs1',
             height: 1.7,
             fontWeight: FontWeight.w500,
           ),
@@ -2131,7 +2135,7 @@ class MultiVerseShareableCard extends StatelessWidget {
               color: isDark ? _goldAccent : const Color(0xFF8B6F47),
               fontSize: 15,
               fontWeight: FontWeight.bold,
-              fontFamily: isArabic ? 'Amiri' : null,
+              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
             ),
           ),
           Text(
@@ -2141,7 +2145,7 @@ class MultiVerseShareableCard extends StatelessWidget {
                   ? Colors.white.withValues(alpha: 0.75)
                   : _lightTextSecondary,
               fontSize: 10,
-              fontFamily: isArabic ? 'Amiri' : null,
+              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
             ),
           ),
         ],
@@ -2202,7 +2206,7 @@ class MultiVerseShareableCard extends StatelessWidget {
             color: _goldAccent.withValues(alpha: 0.95),
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            fontFamily: isArabic ? 'Amiri' : null,
+            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
             letterSpacing: isArabic ? 0 : 0.8,
           ),
         ),
@@ -2232,7 +2236,7 @@ class MultiVerseShareableCard extends StatelessWidget {
             color: const Color(0xFF8B6F47),
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            fontFamily: isArabic ? 'Amiri' : null,
+            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
             letterSpacing: isArabic ? 0 : 0.8,
           ),
         ),

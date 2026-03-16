@@ -19,7 +19,7 @@ import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart';
 import 'package:furqan/features/reading/presentation/cubit/reading_state.dart';
 import 'package:furqan/features/reading/presentation/screens/mushaf_text_view_screen.dart';
 import 'package:furqan/features/reading/presentation/screens/reading_session.dart';
-import 'package:furqan/features/reading/presentation/screens/qcf_mushaf_viewer_screen.dart';
+import 'package:furqan/features/reading/presentation/screens/qcf_lite_mushaf_screen.dart';
 import 'package:furqan/features/reading/presentation/screens/tajweed_viewer_screen.dart';
 import 'package:furqan/features/reading/presentation/cubit/tajweed_cubit.dart';
 
@@ -520,7 +520,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => MushafViewerScreen(
+              builder: (_) => QcfLiteMushafScreen(
                 initialSurahNumber: widget.surahNumber,
                 initialAyahNumber: widget.initialAyahNumber,
               ),

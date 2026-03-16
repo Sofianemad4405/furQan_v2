@@ -124,8 +124,9 @@ class _QuranPageViewState extends State<QuranPageView> {
       _fontError = false;
     });
     try {
-      final family =
-          await QcfFontLoader.instance.loadPageFont(widget.pageNumber);
+      final family = await QcfFontLoader.instance.loadPageFont(
+        widget.pageNumber,
+      );
       if (mounted) setState(() => _fontFamily = family);
       QcfFontLoader.instance.preloadRange(widget.pageNumber);
     } catch (_) {
@@ -188,8 +189,7 @@ class _QuranPageViewState extends State<QuranPageView> {
         child: Directionality(
           textDirection: TextDirection.rtl,
           child: LayoutBuilder(
-            builder: (context, constraints) =>
-                _buildPage(context, constraints),
+            builder: (context, constraints) => _buildPage(context, constraints),
           ),
         ),
       ),
@@ -213,8 +213,10 @@ class _QuranPageViewState extends State<QuranPageView> {
     final ranges = getPageData(pageNumber);
     if (ranges.isEmpty) {
       return Center(
-        child: Text('لا توجد بيانات',
-            style: TextStyle(color: textColor.withValues(alpha: 0.5))),
+        child: Text(
+          'لا توجد بيانات',
+          style: TextStyle(color: textColor.withValues(alpha: 0.5)),
+        ),
       );
     }
 
@@ -237,8 +239,14 @@ class _QuranPageViewState extends State<QuranPageView> {
               SizedBox(
                 width: availableWidth,
                 height: lineSlotHeight,
-                child: _buildElement(el, availableWidth, lineSlotHeight,
-                    textColor, highlightColor, idx),
+                child: _buildElement(
+                  el,
+                  availableWidth,
+                  lineSlotHeight,
+                  textColor,
+                  highlightColor,
+                  idx,
+                ),
               ),
           ],
         ),
@@ -266,26 +274,26 @@ class _QuranPageViewState extends State<QuranPageView> {
             currentSegment = [];
           }
 
-          elementPlaceholders.add(_PageElement(
-            type: _ElementType.header,
-            surahNumber: surahNum,
-          ));
+          elementPlaceholders.add(
+            _PageElement(type: _ElementType.header, surahNumber: surahNum),
+          );
           headerCount++;
 
           if (surahHasBasmala(surahNum) && pageNumber != 1) {
-            elementPlaceholders
-                .add(const _PageElement(type: _ElementType.basmala));
+            elementPlaceholders.add(
+              const _PageElement(type: _ElementType.basmala),
+            );
             basmalaCount++;
           }
         }
 
-        String qcf;
+        String verseText;
         try {
-          qcf = getVerseQcfData(surahNum, ayah);
+          verseText = getVerseQcfData(surahNum, ayah);
         } catch (_) {
           continue;
         }
-        for (final w in qcf.split(' ').where((w) => w.isNotEmpty)) {
+        for (final w in verseText.split(' ').where((w) => w.isNotEmpty)) {
           currentSegment.add(_VerseWord(surahNum, ayah, w));
         }
       }
@@ -296,9 +304,11 @@ class _QuranPageViewState extends State<QuranPageView> {
     }
 
     // ── 2. Target line count ──
-    final int targetTotalRows = _kStandardLineCount;
-    final verseLineCount =
-        (targetTotalRows - headerCount - basmalaCount).clamp(1, 100);
+    const int targetTotalRows = _kStandardLineCount;
+    final verseLineCount = (targetTotalRows - headerCount - basmalaCount).clamp(
+      1,
+      100,
+    );
 
     final totalWords = segments.fold<int>(0, (s, seg) => s + seg.length);
     final segLines = <int>[];
@@ -308,12 +318,10 @@ class _QuranPageViewState extends State<QuranPageView> {
         segLines.add((verseLineCount - assigned).clamp(1, 100));
       } else {
         final share = totalWords > 0
-            ? (segments[i].length / totalWords * verseLineCount)
-                .round()
-                .clamp(
-                  1,
-                  verseLineCount - assigned - (segments.length - i - 1),
-                )
+            ? (segments[i].length / totalWords * verseLineCount).round().clamp(
+                1,
+                verseLineCount - assigned - (segments.length - i - 1),
+              )
             : 1;
         segLines.add(share);
         assigned += share;
@@ -353,13 +361,13 @@ class _QuranPageViewState extends State<QuranPageView> {
 
     if (finalElements.isEmpty) return const SizedBox.shrink();
 
-    final lineSlotHeight =
-        availableHeight / finalElements.length.clamp(1, 100);
+    final lineSlotHeight = availableHeight / finalElements.length.clamp(1, 100);
 
     // Hair-space after the first glyph of the first verse line to prevent
     // QCF glyph-0 and glyph-1 from visually overlapping.
-    final firstVLIdx =
-        finalElements.indexWhere((el) => el.type == _ElementType.verseLine);
+    final firstVLIdx = finalElements.indexWhere(
+      (el) => el.type == _ElementType.verseLine,
+    );
     if (firstVLIdx >= 0 && finalElements[firstVLIdx].text.length > 1) {
       final el = finalElements[firstVLIdx];
       final newText = '${el.text[0]}\u200A${el.text.substring(1)}';
@@ -368,8 +376,9 @@ class _QuranPageViewState extends State<QuranPageView> {
         type: el.type,
         text: newText,
         spans: el.spans
-            .map((s) =>
-                _VerseSpan(s.surah, s.ayah, shift(s.start), shift(s.end)))
+            .map(
+              (s) => _VerseSpan(s.surah, s.ayah, shift(s.start), shift(s.end)),
+            )
             .toList(),
       );
     }
@@ -385,8 +394,14 @@ class _QuranPageViewState extends State<QuranPageView> {
             SizedBox(
               width: availableWidth,
               height: lineSlotHeight,
-              child: _buildElement(el, availableWidth, lineSlotHeight,
-                  textColor, highlightColor, idx),
+              child: _buildElement(
+                el,
+                availableWidth,
+                lineSlotHeight,
+                textColor,
+                highlightColor,
+                idx,
+              ),
             ),
         ],
       ),
@@ -459,9 +474,7 @@ class _QuranPageViewState extends State<QuranPageView> {
       prevEnd = lineEnd;
 
       var lineText = fullText.substring(lineStart, lineEnd);
-      lineText = lineText
-          .replaceAll('\u200B', '')
-          .replaceAll('\u2009', '');
+      lineText = lineText.replaceAll('\u200B', '').replaceAll('\u2009', '');
       if (lineText.isEmpty) continue;
 
       final spans = <_VerseSpan>[];
@@ -474,20 +487,32 @@ class _QuranPageViewState extends State<QuranPageView> {
         if (prev != null &&
             prev.surah == wr.word.surah &&
             prev.ayah == wr.word.ayah) {
-          spans[spans.length - 1] = _VerseSpan(wr.word.surah, wr.word.ayah,
-              prev.start, idx + wr.word.text.length);
+          spans[spans.length - 1] = _VerseSpan(
+            wr.word.surah,
+            wr.word.ayah,
+            prev.start,
+            idx + wr.word.text.length,
+          );
         } else {
-          spans.add(_VerseSpan(
-              wr.word.surah, wr.word.ayah, idx, idx + wr.word.text.length));
+          spans.add(
+            _VerseSpan(
+              wr.word.surah,
+              wr.word.ayah,
+              idx,
+              idx + wr.word.text.length,
+            ),
+          );
         }
         localCursor = idx + wr.word.text.length;
       }
 
-      result.add(_PageElement(
-        type: _ElementType.verseLine,
-        text: lineText,
-        spans: spans,
-      ));
+      result.add(
+        _PageElement(
+          type: _ElementType.verseLine,
+          text: lineText,
+          spans: spans,
+        ),
+      );
     }
 
     tp.dispose();
@@ -656,63 +681,68 @@ class _QuranPageViewState extends State<QuranPageView> {
 
     for (final vs in el.spans) {
       if (vs.start > cursor) {
-        children.add(TextSpan(
-          text: el.text.substring(cursor, vs.start),
-          style: TextStyle(
-            fontFamily: _fontFamily,
-            color: textColor,
-            letterSpacing: 0,
-            wordSpacing: 0,
+        children.add(
+          TextSpan(
+            text: el.text.substring(cursor, vs.start),
+            style: TextStyle(
+              fontFamily: _fontFamily,
+              color: textColor,
+              letterSpacing: 0,
+              wordSpacing: 0,
+            ),
           ),
-        ));
+        );
       }
 
       final spanKey = '${vs.surah}:${vs.ayah}';
       final isHighlighted =
           widget.highlightSurah == vs.surah && widget.highlightAyah == vs.ayah;
       final isPressed = _selectedSpan == spanKey;
-      final isBookmarked =
-          widget.bookmarkedAyahs?.contains(spanKey) ?? false;
+      final isBookmarked = widget.bookmarkedAyahs?.contains(spanKey) ?? false;
 
-      children.add(TextSpan(
-        text: el.text.substring(vs.start, vs.end),
-        recognizer: LongPressGestureRecognizer()
-          ..onLongPress = () {
-            HapticFeedback.mediumImpact();
-            setState(() => _selectedSpan = spanKey);
-            widget.onVerseLongPress?.call(vs.surah, vs.ayah);
-          }
-          ..onLongPressUp = () {
-            setState(() => _selectedSpan = '');
-          }
-          ..onLongPressCancel = () {
-            setState(() => _selectedSpan = '');
-          },
-        style: TextStyle(
-          fontFamily: _fontFamily,
-          color: textColor,
-          letterSpacing: 0,
-          wordSpacing: 0,
-          backgroundColor: (isHighlighted || isPressed)
-              ? highlightColor.withValues(alpha: 0.25)
-              : isBookmarked
-                  ? const Color(0xFFF59E0B).withValues(alpha: 0.20)
-                  : Colors.transparent,
+      children.add(
+        TextSpan(
+          text: el.text.substring(vs.start, vs.end),
+          recognizer: LongPressGestureRecognizer()
+            ..onLongPress = () {
+              HapticFeedback.mediumImpact();
+              setState(() => _selectedSpan = spanKey);
+              widget.onVerseLongPress?.call(vs.surah, vs.ayah);
+            }
+            ..onLongPressUp = () {
+              setState(() => _selectedSpan = '');
+            }
+            ..onLongPressCancel = () {
+              setState(() => _selectedSpan = '');
+            },
+          style: TextStyle(
+            fontFamily: _fontFamily,
+            color: textColor,
+            letterSpacing: 0,
+            wordSpacing: 0,
+            backgroundColor: (isHighlighted || isPressed)
+                ? highlightColor.withValues(alpha: 0.25)
+                : isBookmarked
+                ? const Color(0xFFF59E0B).withValues(alpha: 0.20)
+                : Colors.transparent,
+          ),
         ),
-      ));
+      );
       cursor = vs.end;
     }
 
     if (cursor < el.text.length) {
-      children.add(TextSpan(
-        text: el.text.substring(cursor),
-        style: TextStyle(
-          fontFamily: _fontFamily,
-          color: textColor,
-          letterSpacing: 0,
-          wordSpacing: 0,
+      children.add(
+        TextSpan(
+          text: el.text.substring(cursor),
+          style: TextStyle(
+            fontFamily: _fontFamily,
+            color: textColor,
+            letterSpacing: 0,
+            wordSpacing: 0,
+          ),
         ),
-      ));
+      );
     }
 
     return FittedBox(
@@ -741,8 +771,6 @@ class _QuranPageViewState extends State<QuranPageView> {
     int themeIdx, {
     required int pageNumber,
   }) {
-    if (_fontFamily == null) return const SizedBox.shrink();
-
     final textColor = mushafPrimaryColors[themeIdx];
     final highlightColor = mushafHighlightColors[themeIdx];
     final hPad = constraints.maxWidth * 0.06;
@@ -754,18 +782,20 @@ class _QuranPageViewState extends State<QuranPageView> {
     final verseSpans = <InlineSpan>[];
 
     if (pageNumber == 2) {
-      verseSpans.add(TextSpan(
-        text: 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\n',
-        style: TextStyle(
-          fontFamily: 'Amiri',
-          fontSize: 22,
-          color: textColor,
-          fontWeight: FontWeight.w600,
-          height: 2.2,
-          letterSpacing: 0,
-          wordSpacing: 0,
+      verseSpans.add(
+        TextSpan(
+          text: 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\n',
+          style: TextStyle(
+            fontFamily: 'Amiri',
+            fontSize: 22,
+            color: textColor,
+            fontWeight: FontWeight.w600,
+            height: 2.2,
+            letterSpacing: 0,
+            wordSpacing: 0,
+          ),
         ),
-      ));
+      );
     }
 
     for (final range in ranges) {
@@ -774,9 +804,9 @@ class _QuranPageViewState extends State<QuranPageView> {
       final end = range['end'] as int;
 
       for (int ayah = start; ayah <= end; ayah++) {
-        String qcf;
+        String verseText;
         try {
-          qcf = getVerseQcfData(s, ayah);
+          verseText = getVerseQcfData(s, ayah);
         } catch (_) {
           continue;
         }
@@ -784,37 +814,38 @@ class _QuranPageViewState extends State<QuranPageView> {
         final spanKey = '$s:$ayah';
         final isHighlighted =
             widget.highlightSurah == s && widget.highlightAyah == ayah;
-        final isBookmarked =
-            widget.bookmarkedAyahs?.contains(spanKey) ?? false;
+        final isBookmarked = widget.bookmarkedAyahs?.contains(spanKey) ?? false;
 
-        verseSpans.add(TextSpan(
-          text: (ayah == start && ayah == ranges.first['start'])
-              ? '${qcf.substring(0, 1)}\u200A${qcf.substring(1)}'
-              : qcf,
-          recognizer: LongPressGestureRecognizer()
-            ..onLongPress = () {
-              HapticFeedback.mediumImpact();
-              setState(() => _selectedSpan = spanKey);
-              widget.onVerseLongPress?.call(s, ayah);
-            }
-            ..onLongPressUp = () {
-              setState(() => _selectedSpan = '');
-            }
-            ..onLongPressCancel = () {
-              setState(() => _selectedSpan = '');
-            },
-          style: TextStyle(
-            fontFamily: _fontFamily,
-            color: textColor,
-            letterSpacing: 0,
-            wordSpacing: 0,
-            backgroundColor: (isHighlighted || _selectedSpan == spanKey)
-                ? highlightColor.withValues(alpha: 0.25)
-                : isBookmarked
-                    ? const Color(0xFFF59E0B).withValues(alpha: 0.20)
-                    : Colors.transparent,
+        verseSpans.add(
+          TextSpan(
+            text: (ayah == start && ayah == ranges.first['start'])
+                ? '${verseText.substring(0, 1)}\u200A${verseText.substring(1)}'
+                : verseText,
+            recognizer: LongPressGestureRecognizer()
+              ..onLongPress = () {
+                HapticFeedback.mediumImpact();
+                setState(() => _selectedSpan = spanKey);
+                widget.onVerseLongPress?.call(s, ayah);
+              }
+              ..onLongPressUp = () {
+                setState(() => _selectedSpan = '');
+              }
+              ..onLongPressCancel = () {
+                setState(() => _selectedSpan = '');
+              },
+            style: TextStyle(
+              fontFamily: _fontFamily,
+              color: textColor,
+              letterSpacing: 0,
+              wordSpacing: 0,
+              backgroundColor: (isHighlighted || _selectedSpan == spanKey)
+                  ? highlightColor.withValues(alpha: 0.25)
+                  : isBookmarked
+                  ? const Color(0xFFF59E0B).withValues(alpha: 0.20)
+                  : Colors.transparent,
+            ),
           ),
-        ));
+        );
       }
     }
 
@@ -915,7 +946,9 @@ class _SurahHeaderPainter extends CustomPainter {
     final r = h * 0.18;
 
     final outerRect = RRect.fromRectAndRadius(
-        Rect.fromLTWH(0, 0, w, h), Radius.circular(r));
+      Rect.fromLTWH(0, 0, w, h),
+      Radius.circular(r),
+    );
     canvas.drawRRect(
       outerRect,
       Paint()
@@ -926,8 +959,9 @@ class _SurahHeaderPainter extends CustomPainter {
 
     const inset = 3.5;
     final innerRect = RRect.fromRectAndRadius(
-        Rect.fromLTWH(inset, inset, w - inset * 2, h - inset * 2),
-        Radius.circular(r * 0.7));
+      Rect.fromLTWH(inset, inset, w - inset * 2, h - inset * 2),
+      Radius.circular(r * 0.7),
+    );
     canvas.drawRRect(
       innerRect,
       Paint()
@@ -937,9 +971,14 @@ class _SurahHeaderPainter extends CustomPainter {
     );
 
     final fillRect = RRect.fromRectAndRadius(
-        Rect.fromLTWH(
-            inset + 0.5, inset + 0.5, w - inset * 2 - 1, h - inset * 2 - 1),
-        Radius.circular(r * 0.6));
+      Rect.fromLTWH(
+        inset + 0.5,
+        inset + 0.5,
+        w - inset * 2 - 1,
+        h - inset * 2 - 1,
+      ),
+      Radius.circular(r * 0.6),
+    );
     canvas.drawRRect(
       fillRect,
       Paint()
@@ -955,21 +994,42 @@ class _SurahHeaderPainter extends CustomPainter {
     );
 
     _drawMedallion(
-        canvas, Offset(r + 4, h / 2), h * 0.22, secondaryColor, isDark);
+      canvas,
+      Offset(r + 4, h / 2),
+      h * 0.22,
+      secondaryColor,
+      isDark,
+    );
     _drawMedallion(
-        canvas, Offset(w - r - 4, h / 2), h * 0.22, secondaryColor, isDark);
+      canvas,
+      Offset(w - r - 4, h / 2),
+      h * 0.22,
+      secondaryColor,
+      isDark,
+    );
 
     final accent = Paint()
       ..color = secondaryColor.withValues(alpha: isDark ? 0.15 : 0.2)
       ..strokeWidth = 0.5;
     canvas.drawLine(
-        Offset(r * 2, h * 0.15), Offset(w - r * 2, h * 0.15), accent);
+      Offset(r * 2, h * 0.15),
+      Offset(w - r * 2, h * 0.15),
+      accent,
+    );
     canvas.drawLine(
-        Offset(r * 2, h * 0.85), Offset(w - r * 2, h * 0.85), accent);
+      Offset(r * 2, h * 0.85),
+      Offset(w - r * 2, h * 0.85),
+      accent,
+    );
   }
 
-  void _drawMedallion(Canvas canvas, Offset center, double radius,
-      Color color, bool dark) {
+  void _drawMedallion(
+    Canvas canvas,
+    Offset center,
+    double radius,
+    Color color,
+    bool dark,
+  ) {
     final path = Path()
       ..moveTo(center.dx, center.dy - radius)
       ..lineTo(center.dx + radius * 0.65, center.dy)
@@ -978,23 +1038,26 @@ class _SurahHeaderPainter extends CustomPainter {
       ..close();
 
     canvas.drawPath(
-        path,
-        Paint()
-          ..color = color.withValues(alpha: dark ? 0.12 : 0.18)
-          ..style = PaintingStyle.fill);
+      path,
+      Paint()
+        ..color = color.withValues(alpha: dark ? 0.12 : 0.18)
+        ..style = PaintingStyle.fill,
+    );
     canvas.drawPath(
-        path,
-        Paint()
-          ..color = color.withValues(alpha: dark ? 0.3 : 0.45)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.8);
+      path,
+      Paint()
+        ..color = color.withValues(alpha: dark ? 0.3 : 0.45)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.8,
+    );
     canvas.drawCircle(
-        center,
-        radius * 0.3,
-        Paint()
-          ..color = color.withValues(alpha: dark ? 0.2 : 0.3)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.6);
+      center,
+      radius * 0.3,
+      Paint()
+        ..color = color.withValues(alpha: dark ? 0.2 : 0.3)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.6,
+    );
   }
 
   @override

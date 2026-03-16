@@ -1,6 +1,5 @@
 import 'dart:developer';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -76,26 +75,34 @@ class RecitationLocalDataSource {
       dbFileName:
           'ayah-recitation-abdul-basit-abdul-samad-murattal-hafs-950.db',
       cdnUrl:
-          'https://recitations.alfurrqan.me/recitations/ayah-recitation-abdul-basit-abdul-samad-murattal-hafs-950.db',
+          'https://recitations.alfurrqan.me/recitations/recitations/ayah-recitation-abdul-basit-abdul-samad-murattal-hafs-950.db',
     ),
     LocalReciterInfo(
       id: 'sudais',
       nameEn: 'Abdul Rahman Al-Sudais',
       nameAr: 'عبد الرحمن السديس',
       style: 'Murattal',
-      dbFileName:
-          'ayah-recitation-abdul-rahman-al-sudais-murattal-hafs-951.db',
+      dbFileName: 'ayah-recitation-abdul-rahman-al-sudais-murattal-hafs-951.db',
       cdnUrl:
-          'https://recitations.alfurrqan.me/recitations/ayah-recitation-abdul-rahman-al-sudais-murattal-hafs-951.db',
+          'https://recitations.alfurrqan.me/recitations/recitations/ayah-recitation-abdul-rahman-al-sudais-murattal-hafs-951.db',
     ),
     LocalReciterInfo(
-      id: 'minshawi',
-      nameEn: 'Muhammad Siddiq Al-Minshawi',
-      nameAr: 'محمد صديق المنشاوي',
+      id: 'sudais_alt',
+      nameEn: 'Abdur Rahman As-Sudais',
+      nameAr: 'عبد الرحمن السديس (رواية)',
       style: 'Murattal',
-      dbFileName:
-          'ayah-recitation-muhammad-siddiq-al-minshawi-murattal-hafs-959.db',
-      cdnUrl: '',
+      dbFileName: 'ayah-recitation-abdur-rahman-as-sudais-recitation.db',
+      cdnUrl:
+          'https://recitations.alfurrqan.me/recitations/recitations/ayah-recitation-abdur-rahman-as-sudais-recitation.db',
+    ),
+    LocalReciterInfo(
+      id: 'muaiqly',
+      nameEn: 'Maher Al-Mu\'aiqly',
+      nameAr: 'ماهر المعيقلي',
+      style: 'Murattal',
+      dbFileName: 'ayah-recitation-maher-al-mu-aiqly-murattal-hafs-948.db',
+      cdnUrl:
+          'https://recitations.alfurrqan.me/recitations/recitations/ayah-recitation-maher-al-mu-aiqly-murattal-hafs-948.db',
     ),
     LocalReciterInfo(
       id: 'husary',
@@ -103,8 +110,9 @@ class RecitationLocalDataSource {
       nameAr: 'محمود خليل الحصري',
       style: 'Murattal',
       dbFileName:
-          'ayah-recitation-mahmoud-khalil-al-husary-murattal-hafs-955.db',
-      cdnUrl: '',
+          'ayah-recitation-mahmoud-khalil-al-husary-murattal-hafs-957.db',
+      cdnUrl:
+          'https://recitations.alfurrqan.me/recitations/recitations/ayah-recitation-mahmoud-khalil-al-husary-murattal-hafs-957.db',
     ),
     LocalReciterInfo(
       id: 'afasy',
@@ -114,7 +122,7 @@ class RecitationLocalDataSource {
       dbFileName:
           'ayah-recitation-mishari-rashid-al-afasy-murattal-hafs-953.db',
       cdnUrl:
-          'https://recitations.alfurrqan.me/recitations/ayah-recitation-mishari-rashid-al-afasy-murattal-hafs-953.db',
+          'https://recitations.alfurrqan.me/recitations/recitations/ayah-recitation-mishari-rashid-al-afasy-murattal-hafs-953.db',
     ),
     LocalReciterInfo(
       id: 'tablawi',
@@ -124,36 +132,34 @@ class RecitationLocalDataSource {
       dbFileName:
           'ayah-recitation-mohamed-al-tablawi-recitation-murattal-hafs-73.db',
       cdnUrl:
-          'https://recitations.alfurrqan.me/recitations/ayah-recitation-mohamed-al-tablawi-recitation-murattal-hafs-73.db',
+          'https://recitations.alfurrqan.me/recitations/recitations/ayah-recitation-mohamed-al-tablawi-recitation-murattal-hafs-73.db',
     ),
     LocalReciterInfo(
-      id: 'rifai',
-      nameEn: 'Hani Ar-Rifai',
-      nameAr: 'هاني الرفاعي',
+      id: 'ghamdi',
+      nameEn: 'Saad Al-Ghamdi',
+      nameAr: 'سعد الغامدي',
       style: 'Murattal',
-      dbFileName:
-          'ayah-recitation-hani-ar-rifai-recitation-murattal-hafs-68.db',
-      cdnUrl: '',
+      dbFileName: 'ayah-recitation-saad-al-ghamdi-murattal-hafs-954.db',
+      cdnUrl:
+          'https://recitations.alfurrqan.me/recitations/recitations/ayah-recitation-saad-al-ghamdi-murattal-hafs-954.db',
     ),
     LocalReciterInfo(
       id: 'shuraim',
       nameEn: 'Saud Al-Shuraim',
       nameAr: 'سعود الشريم',
       style: 'Murattal',
-      dbFileName:
-          'ayah-recitation-saud-al-shuraim-murattal-hafs-960.db',
+      dbFileName: 'ayah-recitation-saud-al-shuraim-murattal-hafs-960.db',
       cdnUrl:
-          'https://recitations.alfurrqan.me/recitations/ayah-recitation-saud-al-shuraim-murattal-hafs-960.db',
+          'https://recitations.alfurrqan.me/recitations/recitations/ayah-recitation-saud-al-shuraim-murattal-hafs-960.db',
     ),
     LocalReciterInfo(
       id: 'dosari',
       nameEn: 'Yasser Al-Dosari',
       nameAr: 'ياسر الدوسري',
       style: 'Murattal',
-      dbFileName:
-          'ayah-recitation-yasser-al-dosari-murattal-hafs-961.db',
+      dbFileName: 'ayah-recitation-yasser-al-dosari-murattal-hafs-961.db',
       cdnUrl:
-          'https://recitations.alfurrqan.me/recitations/ayah-recitation-yasser-al-dosari-murattal-hafs-961.db',
+          'https://recitations.alfurrqan.me/recitations/recitations/ayah-recitation-yasser-al-dosari-murattal-hafs-961.db',
     ),
   ];
 
@@ -178,8 +184,11 @@ class RecitationLocalDataSource {
     if (reciter == null) return false;
 
     final documentsDir = await getApplicationDocumentsDirectory();
-    final dbPath =
-        path.join(documentsDir.path, 'recitation_dbs', reciter.dbFileName);
+    final dbPath = path.join(
+      documentsDir.path,
+      'recitation_dbs',
+      reciter.dbFileName,
+    );
     final file = File(dbPath);
     if (!await file.exists()) return false;
     return await file.length() > 1024;
@@ -206,6 +215,11 @@ class RecitationLocalDataSource {
     final reciter = getReciterById(reciterId);
     if (reciter == null) throw Exception('Reciter not found: $reciterId');
 
+    // Reciters with no CDN URL are not available for download
+    if (reciter.cdnUrl.isEmpty) {
+      throw Exception('تلاوة ${reciter.nameAr} غير متوفرة للتحميل حالياً');
+    }
+
     final documentsDir = await getApplicationDocumentsDirectory();
     final dbDir = Directory(path.join(documentsDir.path, 'recitation_dbs'));
     if (!await dbDir.exists()) await dbDir.create(recursive: true);
@@ -222,17 +236,40 @@ class RecitationLocalDataSource {
     // Remove any incomplete/corrupted file
     if (await dbFile.exists()) await dbFile.delete();
 
-    log('� Copying recitation database from assets: ${reciter.dbFileName}');
+    log('⬇️ Downloading recitation database from CDN: ${reciter.cdnUrl}');
     try {
-      final assetPath = 'assets/ayah_recitation_sqlites/${reciter.dbFileName}';
-      final data = await rootBundle.load(assetPath);
-      final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
-      await dbFile.writeAsBytes(bytes, flush: true);
-      onProgress?.call(1.0);
-      log('✅ Copied recitation database: ${bytes.length} bytes');
+      final client = http.Client();
+      try {
+        final request = http.Request('GET', Uri.parse(reciter.cdnUrl));
+        final response = await client.send(request);
+
+        if (response.statusCode != 200) {
+          throw Exception(
+            'CDN download failed with status ${response.statusCode}',
+          );
+        }
+
+        final contentLength = response.contentLength ?? 0;
+        int bytesReceived = 0;
+        final bytes = <int>[];
+
+        await for (final chunk in response.stream) {
+          bytes.addAll(chunk);
+          bytesReceived += chunk.length;
+          if (contentLength > 0) {
+            onProgress?.call(bytesReceived / contentLength);
+          }
+        }
+
+        await dbFile.writeAsBytes(bytes, flush: true);
+        onProgress?.call(1.0);
+        log('✅ Downloaded recitation database: ${bytes.length} bytes');
+      } finally {
+        client.close();
+      }
     } catch (e) {
       if (await dbFile.exists()) await dbFile.delete();
-      log('❌ Asset copy failed: $e');
+      log('❌ CDN download failed: $e');
       rethrow;
     }
   }

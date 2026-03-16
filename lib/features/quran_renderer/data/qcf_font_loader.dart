@@ -112,9 +112,7 @@ class QcfFontLoader {
       _pending.remove(family);
     } catch (e) {
       _pending.remove(family);
-      dev.log(
-        '⚠️ [QcfFontLoader] Failed to load $family from $assetPath: $e',
-      );
+      dev.log('⚠️ [QcfFontLoader] Failed to load $family from $assetPath: $e');
     }
   }
 }
