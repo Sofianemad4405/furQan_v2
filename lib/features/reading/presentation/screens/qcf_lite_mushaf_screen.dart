@@ -2074,7 +2074,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
           // View mode toggle
           IconButton(
             icon: Icon(
-              _viewMode == _ViewMode.mushafPage
+              _viewMode != _ViewMode.mushafPage
                   ? FlutterIslamicIcons.quran2
                   : FlutterIslamicIcons.quran,
               color: EmeraldColors.emerald600,

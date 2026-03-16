@@ -296,7 +296,7 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(responsive.radius(24)),
+        borderRadius: BorderRadius.circular(responsive.radius(8)),
         border: Border.all(
           color: isDark
               ? Colors.white10
@@ -357,7 +357,7 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
       margin: EdgeInsets.only(bottom: responsive.sp(16)),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E293B) : Colors.white,
-        borderRadius: BorderRadius.circular(responsive.radius(20)),
+        borderRadius: BorderRadius.circular(responsive.radius(8)),
         border: Border.all(
           color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
         ),
@@ -372,7 +372,7 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(responsive.radius(20)),
+          borderRadius: BorderRadius.circular(responsive.radius(8)),
           onTap: onTap,
           child: Padding(
             padding: EdgeInsets.all(responsive.sp(20)),
