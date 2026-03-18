@@ -11,6 +11,26 @@ abstract class AhadithState extends Equatable {
   List<Object?> get props => [];
 }
 
+class AhadithDownloadRequired extends AhadithState {
+  const AhadithDownloadRequired();
+}
+
+class AhadithDownloading extends AhadithState {
+  final double progress;
+  const AhadithDownloading({required this.progress});
+
+  @override
+  List<Object?> get props => [progress];
+}
+
+class AhadithDownloadError extends AhadithState {
+  final String message;
+  const AhadithDownloadError({required this.message});
+
+  @override
+  List<Object?> get props => [message];
+}
+
 /// Initial state
 class AhadithInitial extends AhadithState {
   const AhadithInitial();

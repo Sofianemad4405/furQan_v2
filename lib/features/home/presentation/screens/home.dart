@@ -729,7 +729,6 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                   ),
                   SizedBox(height: responsive.sp(16)),
 
-
                   // --- Resume Journey Card ---
                   ResumeJourneyCard(isDark: isDark),
 
@@ -889,17 +888,16 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(isArabic ? 'تم إرسال التنبيه' : 'Notification sent'),
+                content: Text(
+                  isArabic ? 'تم إرسال التنبيه' : 'Notification sent',
+                ),
                 duration: const Duration(seconds: 2),
               ),
             );
           }
         },
         icon: Icon(icon, size: 16),
-        label: Text(
-          label,
-          style: const TextStyle(fontSize: 12),
-        ),
+        label: Text(label, style: const TextStyle(fontSize: 12)),
         style: OutlinedButton.styleFrom(
           foregroundColor: const Color(0xFF059669),
           side: const BorderSide(color: Color(0xFF059669), width: 1),
@@ -936,8 +934,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                   fontWeight: FontWeight.w700,
                   fontSize: 14,
                   color: textColor,
-                  fontFamily:
-                      isArabic ? 'IBM Plex Sans Arabic' : null,
+                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
                 ),
               ),
             ],

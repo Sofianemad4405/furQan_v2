@@ -14,6 +14,7 @@ import 'package:screenshot/screenshot.dart';
 
 import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
 import 'package:furqan/features/quran_renderer/data/mushaf_page_themes.dart';
+import 'package:furqan/features/quran_renderer/data/qcf_font_loader.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/quran_page_view.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/hizb_indicator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -182,6 +183,10 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
     _ayahAudioPlayer = AudioPlayer();
     _loadBookmarkedAyahs();
     _loadThemeIndex();
+
+    // Eagerly preload fonts for a wide window around the initial page so the
+    // first several flips are instant even before onPageChanged fires.
+    QcfFontLoader.instance.preloadRange(initialPage, radius: 8);
 
     // Track the initial page (only if reading mode is on)
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1807,6 +1812,9 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
             ),
             if (_currentAudioSurah != null && _currentReciter != null)
               _buildAudioPlayerBar(bgColor, textColor),
+            // ── Fixed one-handed nav buttons (outside swipe zone) ────────
+            if (_oneHandedModeEnabled)
+              _buildOneHandedNavRow(bgColor),
             // ── Collapsible footer (Juz / Hizb) ─────────────────────────
             AnimatedSize(
               duration: const Duration(milliseconds: 200),
@@ -1817,6 +1825,35 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// Fixed prev/next navigation row shown below the page when one-handed
+  /// mode is active. Lives outside the PageView so it never interferes with
+  /// swipe gestures and is always visible (never auto-hides).
+  Widget _buildOneHandedNavRow(Color bgColor) {
+    return Container(
+      color: bgColor,
+      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 10),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          _FloatingNavBtn(
+            icon: Icons.arrow_back_ios_new_rounded,
+            onTap: () => _pageController.previousPage(
+              duration: const Duration(milliseconds: 350),
+              curve: Curves.easeOutCubic,
+            ),
+          ),
+          _FloatingNavBtn(
+            icon: Icons.arrow_forward_ios_rounded,
+            onTap: () => _pageController.nextPage(
+              duration: const Duration(milliseconds: 350),
+              curve: Curves.easeOutCubic,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1999,13 +2036,20 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
     final pageView = PageView.builder(
       // reverse: true,
       controller: _pageController,
-      physics: const BouncingScrollPhysics(),
+      // ClampingScrollPhysics gives crisp, immediate page snaps without the
+      // rubber-band overshoot that BouncingScrollPhysics adds on iOS-style
+      // physics, which was contributing to perceived scroll lag.
+      physics: const ClampingScrollPhysics(),
       itemCount: totalMushafPages,
       allowImplicitScrolling: true,
       onPageChanged: (index) {
         final pageNumber = index + 1;
         _currentPage = pageNumber;
         _currentPageNotifier.value = pageNumber;
+
+        // Eagerly warm fonts for the next 6 pages in both directions.
+        QcfFontLoader.instance.preloadAhead(pageNumber, count: 6);
+        QcfFontLoader.instance.preloadAhead(pageNumber, count: -6);
 
         // Show hizb transition indicator when entering a new hizb.
         final newHizb = getHizbNumber(pageNumber);
@@ -2024,18 +2068,7 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
       },
     );
 
-    return Stack(
-      children: [
-        pageView,
-        if (_oneHandedModeEnabled)
-          Positioned.fill(
-            child: _OneHandedNavigationOverlay(
-              controller: _pageController,
-              onPageTapped: _toggleUI,
-            ),
-          ),
-      ],
-    );
+    return pageView;
   }
 
   Widget _buildSinglePage(int pageNumber) {
@@ -2143,115 +2176,7 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
   }
 }
 
-// ============ One-Handed UX Components ============
 
-class _OneHandedNavigationOverlay extends StatefulWidget {
-  final PageController controller;
-  final VoidCallback? onPageTapped;
-
-  const _OneHandedNavigationOverlay({
-    required this.controller,
-    this.onPageTapped,
-  });
-
-  @override
-  State<_OneHandedNavigationOverlay> createState() =>
-      _OneHandedNavigationOverlayState();
-}
-
-class _OneHandedNavigationOverlayState
-    extends State<_OneHandedNavigationOverlay> {
-  bool _showButtons = true;
-  Timer? _hideTimer;
-
-  @override
-  void initState() {
-    super.initState();
-    _startHideTimer();
-  }
-
-  @override
-  void dispose() {
-    _hideTimer?.cancel();
-    super.dispose();
-  }
-
-  void _startHideTimer() {
-    _hideTimer?.cancel();
-    if (!_showButtons && mounted) {
-      setState(() => _showButtons = true);
-    }
-    _hideTimer = Timer(const Duration(seconds: 4), () {
-      if (mounted && _showButtons) {
-        setState(() => _showButtons = false);
-      }
-    });
-  }
-
-  void _nextPage() {
-    widget.controller.nextPage(
-      duration: const Duration(milliseconds: 350),
-      curve: Curves.easeOutCubic,
-    );
-  }
-
-  void _prevPage() {
-    widget.controller.previousPage(
-      duration: const Duration(milliseconds: 350),
-      curve: Curves.easeOutCubic,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    // Pure overlay: GestureDetector covers full area (translucent) to reset
-    // the hide timer on any tap/pan, while floating nav buttons sit at bottom.
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onTapUp: (_) {
-        _startHideTimer();
-        widget.onPageTapped?.call();
-      },
-      onPanDown: (_) => _startHideTimer(),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.end,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Bottom floating buttons for thumb-friendly navigation
-          IgnorePointer(
-            ignoring: !_showButtons,
-            child: AnimatedOpacity(
-              duration: const Duration(milliseconds: 300),
-              opacity: _showButtons ? 1.0 : 0.0,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _FloatingNavBtn(
-                      icon: Icons.arrow_back_ios_new_rounded,
-                      onTap: () {
-                        _startHideTimer();
-                        _prevPage();
-                      },
-                    ),
-                    _FloatingNavBtn(
-                      icon: Icons.arrow_forward_ios_rounded,
-                      onTap: () {
-                        _startHideTimer();
-                        _nextPage();
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 class _FloatingNavBtn extends StatelessWidget {
   final IconData icon;

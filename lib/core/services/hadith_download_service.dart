@@ -1,151 +1,99 @@
+import 'dart:async';
 import 'dart:developer';
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:path/path.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 
-/// Service for downloading Hadith database from GitHub
 class HadithDownloadService {
-  static final HadithDownloadService instance = HadithDownloadService._init();
-  HadithDownloadService._init();
+  static final HadithDownloadService instance =
+      HadithDownloadService._internal();
 
-  static const String _databaseUrl =
+  HadithDownloadService._internal();
+
+  static const String _dbUrl =
       'https://github.com/Sofianemad4405/furQan_ahadith/releases/download/v1/hadith.db';
-  static const String _databaseFileName = 'hadith.db';
+  static const String _dbName = 'hadith.db';
+  static const int _dbVersion = 7;
+  static const String _initKey = 'hadith_db_initialized_v$_dbVersion';
 
-  final Dio _dio = Dio(
-    BaseOptions(
-      connectTimeout: const Duration(seconds: 30),
-      receiveTimeout: const Duration(minutes: 5),
-    ),
-  );
+  final Dio _dio = Dio();
 
-  /// Check if hadith database exists locally
+  bool _isDownloading = false;
+  double _currentProgress = 0.0;
+  String? _lastError;
+
+  bool get isDownloading => _isDownloading;
+  double get currentProgress => _currentProgress;
+  String? get lastError => _lastError;
+
+  // Stream controllers to broadcast progress and completion
+  final _progressController = StreamController<double>.broadcast();
+  final _statusController = StreamController<DownloadStatus>.broadcast();
+
+  Stream<double> get progressStream => _progressController.stream;
+  Stream<DownloadStatus> get statusStream => _statusController.stream;
+
   Future<bool> isDatabaseDownloaded() async {
+    final prefs = await SharedPreferences.getInstance();
+    final isInit = prefs.getBool(_initKey) ?? false;
+    if (!isInit) return false;
+
+    final dbPath = await getDatabasesPath();
+    final path = join(dbPath, _dbName);
+    return await File(path).exists();
+  }
+
+  Future<void> startDownload() async {
+    if (_isDownloading) return;
+
+    _isDownloading = true;
+    _currentProgress = 0.0;
+    _lastError = null;
+    _statusController.add(DownloadStatus.downloading);
+
     try {
       final dbPath = await getDatabasesPath();
-      final path = join(dbPath, _databaseFileName);
-      return await File(path).exists();
-    } catch (e) {
-      log('❌ [HadithDownload] Error checking database: $e');
-      return false;
-    }
-  }
+      final path = join(dbPath, _dbName);
 
-  /// Get the local database file path
-  Future<String> getDatabasePath() async {
-    final dbPath = await getDatabasesPath();
-    return join(dbPath, _databaseFileName);
-  }
-
-  /// Download hadith database from GitHub
-  /// [onProgress] callback provides download progress (0.0 to 1.0)
-  /// [onStatus] callback provides status messages
-  Future<bool> downloadDatabase({
-    void Function(double progress)? onProgress,
-    void Function(String status)? onStatus,
-  }) async {
-    try {
-      final path = await getDatabasePath();
-
-      // Check if already exists
-      if (await File(path).exists()) {
-        log('✅ [HadithDownload] Database already exists');
-        onStatus?.call('Database already exists');
-        onProgress?.call(1.0);
-        return true;
+      // Ensure directory exists
+      final dir = Directory(dirname(path));
+      if (!await dir.exists()) {
+        await dir.create(recursive: true);
       }
 
-      log('📥 [HadithDownload] Starting download from GitHub...');
-      onStatus?.call('Connecting to server...');
-
-      // Create directory if needed
-      await Directory(dirname(path)).create(recursive: true);
-
-      // Download to temporary file first
-      final tempPath = '$path.tmp';
+      log('Starting download from $_dbUrl to $path');
 
       await _dio.download(
-        _databaseUrl,
-        tempPath,
+        _dbUrl,
+        path,
         onReceiveProgress: (received, total) {
           if (total != -1) {
-            final progress = received / total;
-            final mbReceived = (received / 1024 / 1024).toStringAsFixed(1);
-            final mbTotal = (total / 1024 / 1024).toStringAsFixed(1);
-
-            log(
-              '📥 [HadithDownload] Progress: ${(progress * 100).toStringAsFixed(1)}% ($mbReceived MB / $mbTotal MB)',
-            );
-
-            onProgress?.call(progress);
-            onStatus?.call('Downloading: $mbReceived MB / $mbTotal MB');
+            _currentProgress = received / total;
+            _progressController.add(_currentProgress);
           }
         },
       );
 
-      // Move temp file to final location
-      await File(tempPath).rename(path);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_initKey, true);
 
-      log('✅ [HadithDownload] Database downloaded successfully');
-      onStatus?.call('Download complete!');
-      onProgress?.call(1.0);
-
-      return true;
-    } on DioException catch (e) {
-      log('❌ [HadithDownload] Download failed: ${e.message}');
-      onStatus?.call('Download failed: ${_getErrorMessage(e)}');
-
-      // Clean up temp file if exists
-      try {
-        final tempPath = '${await getDatabasePath()}.tmp';
-        if (await File(tempPath).exists()) {
-          await File(tempPath).delete();
-        }
-      } catch (_) {}
-
-      return false;
+      log('Download complete');
+      _isDownloading = false;
+      _statusController.add(DownloadStatus.success);
     } catch (e) {
-      log('❌ [HadithDownload] Unexpected error: $e');
-      onStatus?.call('Error: $e');
-      return false;
+      log('Download error: $e');
+      _isDownloading = false;
+      _lastError = e.toString();
+      _statusController.add(DownloadStatus.error);
     }
   }
 
-  /// Delete downloaded database (for reset/retry)
-  Future<void> deleteDatabase() async {
-    try {
-      final path = await getDatabasePath();
-      if (await File(path).exists()) {
-        await File(path).delete();
-        log('🗑️ [HadithDownload] Database deleted');
-      }
-    } catch (e) {
-      log('❌ [HadithDownload] Error deleting database: $e');
-    }
-  }
-
-  /// Get user-friendly error message
-  String _getErrorMessage(DioException e) {
-    switch (e.type) {
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.sendTimeout:
-      case DioExceptionType.receiveTimeout:
-        return 'Connection timed out. Please check your internet.';
-      case DioExceptionType.badResponse:
-        return 'Server error (${e.response?.statusCode ?? 'unknown'}). Please try again.';
-      case DioExceptionType.cancel:
-        return 'Download cancelled.';
-      case DioExceptionType.connectionError:
-        return 'No internet connection. Please check your network.';
-      default:
-        return e.message ?? 'Unknown error. Please try again.';
-    }
-  }
-
-  /// Get estimated database size (for UI display)
-  /// Returns size in MB
-  double getEstimatedDatabaseSizeMB() {
-    return 118.0; // Hadith.db is ~118 MB
+  void dispose() {
+    _progressController.close();
+    _statusController.close();
   }
 }
+
+enum DownloadStatus { downloading, success, error }

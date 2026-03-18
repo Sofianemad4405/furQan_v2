@@ -219,7 +219,6 @@ Future<void> main() async {
                       ..loadData(locale: sl<Prefs>().locale ?? 'en'),
               ),
             ],
-            // Removed HadithDatabaseInitializer - now handled in FirstTimeSetupScreen
             child: const Furqan(),
           ),
         ),

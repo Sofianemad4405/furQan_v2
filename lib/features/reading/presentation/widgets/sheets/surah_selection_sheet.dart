@@ -258,98 +258,121 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
               // Modern Search bar
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 18, 24, 16),
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      if (!isDark)
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.04),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                    ],
-                  ),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? Colors.white.withValues(alpha: 0.06)
-                          : Colors.white,
-
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.08)
-                            : Colors.grey.shade300,
+                child: Builder(
+                  builder: (context) {
+                    final searchRadius = BorderRadius.circular(16);
+                    return Container(
+                      decoration: BoxDecoration(
+                        borderRadius: searchRadius,
+                        boxShadow: [
+                          if (!isDark)
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.04),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                        ],
                       ),
-                    ),
-                    child: TextField(
-                      controller: _searchController,
-                      onChanged: (value) =>
-                          setState(() => _searchQuery = value),
-                      style: TextStyle(
-                        color: isDark ? Colors.white : const Color(0xFF0F172A),
-                        fontSize: 15,
-                      ),
-                      decoration: InputDecoration(
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        hintText: 'reading_surah_selection_search_hint'.tr(),
-                        hintStyle: TextStyle(
+                      child: Container(
+                        decoration: BoxDecoration(
                           color: isDark
-                              ? Colors.grey.shade500
-                              : Colors.grey.shade600,
-                          fontSize: 14,
-                        ),
-                        prefixIcon: Container(
-                          padding: const EdgeInsets.all(12),
-                          child: Icon(
-                            FlutterIslamicIcons.quran,
-                            color: _searchQuery.isNotEmpty
-                                ? const Color(0xFF10B981)
-                                : isDark
-                                ? Colors.grey.shade500
-                                : Colors.grey.shade600,
-                            size: 20,
+                              ? Colors.white.withValues(alpha: 0.06)
+                              : Colors.white,
+                          borderRadius: searchRadius,
+                          border: Border.all(
+                            color: isDark
+                                ? Colors.white.withValues(alpha: 0.08)
+                                : Colors.grey.shade300,
                           ),
                         ),
-                        suffixIcon: _searchQuery.isNotEmpty
-                            ? Material(
-                                color: Colors.transparent,
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(10),
-                                  onTap: () {
-                                    _searchController.clear();
-                                    setState(() => _searchQuery = '');
-                                  },
-                                  child: Container(
-                                    margin: const EdgeInsets.all(8),
-                                    padding: const EdgeInsets.all(6),
-                                    decoration: BoxDecoration(
-                                      color: isDark
-                                          ? Colors.white.withValues(alpha: 0.1)
-                                          : Colors.grey.shade100,
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Icon(
-                                      Icons.close_rounded,
-                                      color: isDark
-                                          ? Colors.grey.shade400
-                                          : Colors.grey.shade600,
-                                      size: 16,
-                                    ),
-                                  ),
+                        child: ClipRRect(
+                          borderRadius: searchRadius,
+                          child: TextField(
+                            controller: _searchController,
+                            onChanged: (value) =>
+                                setState(() => _searchQuery = value),
+                            style: TextStyle(
+                              color: isDark
+                                  ? Colors.white
+                                  : const Color(0xFF0F172A),
+                              fontSize: 15,
+                            ),
+                            decoration: InputDecoration(
+                              border: OutlineInputBorder(
+                                borderRadius: searchRadius,
+                                borderSide: BorderSide.none,
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: searchRadius,
+                                borderSide: BorderSide.none,
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: searchRadius,
+                                borderSide: BorderSide.none,
+                              ),
+                              hintText: 'reading_surah_selection_search_hint'
+                                  .tr(),
+                              hintStyle: TextStyle(
+                                color: isDark
+                                    ? Colors.grey.shade500
+                                    : Colors.grey.shade600,
+                                fontSize: 14,
+                              ),
+                              prefixIcon: Container(
+                                padding: const EdgeInsets.all(12),
+                                child: Icon(
+                                  FlutterIslamicIcons.quran,
+                                  color: _searchQuery.isNotEmpty
+                                      ? const Color(0xFF10B981)
+                                      : isDark
+                                      ? Colors.grey.shade500
+                                      : Colors.grey.shade600,
+                                  size: 20,
                                 ),
-                              )
-                            : null,
-                        border: InputBorder.none,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 16,
+                              ),
+                              suffixIcon: _searchQuery.isNotEmpty
+                                  ? Material(
+                                      color: Colors.transparent,
+                                      child: InkWell(
+                                        borderRadius: BorderRadius.circular(10),
+                                        onTap: () {
+                                          _searchController.clear();
+                                          setState(() => _searchQuery = '');
+                                        },
+                                        child: Container(
+                                          margin: const EdgeInsets.all(8),
+                                          padding: const EdgeInsets.all(6),
+                                          decoration: BoxDecoration(
+                                            color: isDark
+                                                ? Colors.white.withValues(
+                                                    alpha: 0.1,
+                                                  )
+                                                : Colors.grey.shade100,
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
+                                          ),
+                                          child: Icon(
+                                            Icons.close_rounded,
+                                            color: isDark
+                                                ? Colors.grey.shade400
+                                                : Colors.grey.shade600,
+                                            size: 16,
+                                          ),
+                                        ),
+                                      ),
+                                    )
+                                  : null,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 16,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
+                    );
+                  },
                 ),
               ),
 

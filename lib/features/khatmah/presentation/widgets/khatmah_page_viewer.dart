@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
 import 'package:furqan/features/quran_renderer/data/mushaf_page_themes.dart';
+import 'package:furqan/features/quran_renderer/data/qcf_font_loader.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/quran_page_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:screenshot/screenshot.dart';
@@ -151,6 +152,10 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
     _ayahAudioPlayer = AudioPlayer();
     _loadBookmarkedAyahs();
     _loadThemeIndex();
+
+    // Eagerly preload fonts for a wide window around the starting page so
+    // the first several flips are instant even before onPageChanged fires.
+    QcfFontLoader.instance.preloadRange(_currentPage, radius: 8);
 
     // Start reading timer (tracks every 10 seconds)
     _readingTimer = Timer.periodic(const Duration(seconds: 10), (_) {
@@ -543,6 +548,9 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
     final pageView = PageView.builder(
       // reverse: true,
       controller: _pageController,
+      // ClampingScrollPhysics gives crisp, immediate page snaps without the
+      // rubber-band overshoot that BouncingScrollPhysics adds.
+      physics: const ClampingScrollPhysics(),
       allowImplicitScrolling: true,
       itemCount: _totalPages,
       onPageChanged: (index) {
@@ -551,6 +559,9 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
           _currentPage = pageNumber;
         });
         _trackPageProgress(pageNumber);
+        // Eagerly warm fonts for adjacent pages in both directions.
+        QcfFontLoader.instance.preloadAhead(pageNumber, count: 6);
+        QcfFontLoader.instance.preloadAhead(pageNumber, count: -6);
         // Persist so user resumes here if they leave mid-session
         sl<ResumeJourneyService>().saveKhatmahProgress(
           currentPage: pageNumber,

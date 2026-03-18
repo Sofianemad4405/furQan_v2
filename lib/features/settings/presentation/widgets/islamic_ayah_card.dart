@@ -26,7 +26,7 @@ class IslamicAyahCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 24),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(12),
         child: BackdropFilter(
           filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
           child: Container(

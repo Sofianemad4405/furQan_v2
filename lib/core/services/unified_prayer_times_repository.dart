@@ -324,11 +324,11 @@ class UnifiedPrayerTimesRepository {
 
   // Iqama delays in minutes
   static const Map<String, int> iqamaDelays = {
-    'Fajr': 15, // 20-30 min
-    'Dhuhr': 10,
-    'Asr': 10,
-    'Maghrib': 5,
-    'Isha': 15, // 10-15 min
+    'Fajr': 0, // 20-30 min
+    'Dhuhr': 0,
+    'Asr': 0,
+    'Maghrib': 0,
+    'Isha': 0, // 10-15 min
   };
 
   /// Determine current prayer status (Next Prayer or Waiting for Iqama)

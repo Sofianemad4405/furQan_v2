@@ -961,9 +961,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 color: isDark
                     ? const Color(0xFF0F172A).withValues(alpha: 0.6)
                     : Colors.white.withValues(alpha: 0.8),
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(responsive.radius(14)),
-                  bottomLeft: Radius.circular(responsive.radius(14)),
+                borderRadius: BorderRadius.all(
+                  Radius.circular(isLandscape ? 20 : 27),
                 ),
                 border: Border.all(
                   color: isDark

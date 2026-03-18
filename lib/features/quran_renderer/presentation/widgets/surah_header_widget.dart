@@ -65,6 +65,7 @@ class SurahHeaderWidget extends StatelessWidget {
                   ),
                 ),
               ),
+              // surah details
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,

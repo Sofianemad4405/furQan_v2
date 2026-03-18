@@ -34,7 +34,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
     super.didChangeDependencies();
     if (!_isLoaded) {
       _isLoaded = true;
-      context.read<AhadithCubit>().loadBooks();
+      context.read<AhadithCubit>().init();
     }
   }
 
@@ -50,6 +50,18 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
           Expanded(
             child: BlocBuilder<AhadithCubit, AhadithState>(
               builder: (context, state) {
+                if (state is AhadithDownloadRequired) {
+                  return _buildDownloadLandingPage(context);
+                }
+
+                if (state is AhadithDownloading) {
+                  return _buildDownloadingPage(context, state.progress);
+                }
+
+                if (state is AhadithDownloadError) {
+                  return _buildDownloadErrorWidget(context, state.message);
+                }
+
                 if (state is AhadithBooksLoading) {
                   return const Center(
                     child: CircularProgressIndicator(
@@ -71,6 +83,141 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildDownloadLandingPage(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(
+              Icons.download_rounded,
+              size: 80,
+              color: AhadithTheme.primary,
+            ),
+            const SizedBox(height: 24),
+            Text(
+              'ahadith_download_title'.tr(),
+              style: AhadithTheme.mainFont.copyWith(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'ahadith_download_desc'.tr(),
+              style: AhadithTheme.mainFont.copyWith(
+                fontSize: 16,
+                color: Colors.grey[600],
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 32),
+            ElevatedButton.icon(
+              onPressed: () => context.read<AhadithCubit>().downloadDatabase(),
+              icon: const Icon(Icons.cloud_download),
+              label: Text('ahadith_download_btn'.tr(),style: const TextStyle(
+                fontFamily: "IBM Plex Sans Arabic"
+              ),),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AhadithTheme.primary,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 32,
+                  vertical: 16,
+                ),
+                textStyle: AhadithTheme.mainFont.copyWith(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDownloadingPage(BuildContext context, double progress) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const CircularProgressIndicator(color: AhadithTheme.primary),
+            const SizedBox(height: 24),
+            Text(
+              'ahadith_downloading'.tr(),
+              style: AhadithTheme.mainFont.copyWith(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 16),
+            LinearProgressIndicator(
+              value: progress,
+              color: AhadithTheme.primary,
+              backgroundColor: AhadithTheme.primary.withValues(alpha: 0.2),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '${(progress * 100).toStringAsFixed(1)}%',
+              style: AhadithTheme.mainFont.copyWith(
+                fontSize: 14,
+                color: Colors.grey[600],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDownloadErrorWidget(BuildContext context, String message) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.error_outline, size: 64, color: Colors.red),
+            const SizedBox(height: 16),
+            Text(
+              'ahadith_download_failed'.tr(),
+              style: AhadithTheme.mainFont.copyWith(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              message,
+              style: AhadithTheme.mainFont.copyWith(
+                fontSize: 14,
+                color: Colors.grey,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: () => context.read<AhadithCubit>().downloadDatabase(),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AhadithTheme.primary,
+                foregroundColor: Colors.white,
+              ),
+              child: Text('common_retry'.tr()),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -182,7 +329,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
           const Icon(Icons.menu_book_rounded, size: 64, color: Colors.grey),
           const SizedBox(height: 16),
           Text(
-            'No books found',
+            'ahadith_no_books'.tr(),
             style: AhadithTheme.mainFont.copyWith(
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -193,7 +340,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Please wait a moment and try refreshing',
+            'ahadith_no_books_hint'.tr(),
             style: AhadithTheme.mainFont.copyWith(
               fontSize: 14,
               color: Colors.grey,

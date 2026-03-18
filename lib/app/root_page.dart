@@ -217,47 +217,58 @@ class _RootPageState extends State<RootPage> {
           ],
         );
 
-        return Stack(
-          children: [
-            // Animated background (Shooting stars for dark, Floating particles for light)
-            const Positioned.fill(child: AnimatedBackground()),
-            // Main scaffold with adaptive navigation
-            Scaffold(
-              backgroundColor: Colors.transparent,
-              appBar: responsive.isLandscape || responsive.isTablet
-                  ? null // No AppBar in landscape/tablet - more space for content
-                  : ModernAppBar(
-                      title: "FurQan",
-                      currentLanguage: localeState.languageCode,
-                      onLanguageChanged: (value) {
-                        log(value);
-                        context.read<LocaleCubit>().changeLocale(
-                          context,
-                          value,
-                        );
-                      },
-                    ),
-              extendBody: true,
-              body: AdaptiveNavigation(
-                currentIndex: _currentIndex,
-                onTabChanged: (index) {
-                  if (_currentIndex == index) {
-                    _navKeys[index].currentState!.popUntil(
-                      (route) => route.isFirst,
-                    );
-                  } else {
-                    setState(() {
-                      _currentIndex = index;
-                    });
-                  }
-                },
-                content: pageContent,
-                // Mini player is handled by AdaptiveNavigation in landscape mode
-                // In portrait mode, it shows at the top
-                miniPlayer: const WhatsAppMiniPlayer(),
+        return WillPopScope(
+            onWillPop: () async {
+    if (_currentIndex != 0) {
+      setState(() {
+        _currentIndex = 0;
+      });
+      return false;
+    }
+    return true;
+  },
+          child: Stack(
+            children: [
+              // Animated background (Shooting stars for dark, Floating particles for light)
+              const Positioned.fill(child: AnimatedBackground()),
+              // Main scaffold with adaptive navigation
+              Scaffold(
+                backgroundColor: Colors.transparent,
+                appBar: responsive.isLandscape || responsive.isTablet
+                    ? null // No AppBar in landscape/tablet - more space for content
+                    : ModernAppBar(
+                        title: "FurQan",
+                        currentLanguage: localeState.languageCode,
+                        onLanguageChanged: (value) {
+                          log(value);
+                          context.read<LocaleCubit>().changeLocale(
+                            context,
+                            value,
+                          );
+                        },
+                      ),
+                extendBody: true,
+                body: AdaptiveNavigation(
+                  currentIndex: _currentIndex,
+                  onTabChanged: (index) {
+                    if (_currentIndex == index) {
+                      _navKeys[index].currentState!.popUntil(
+                        (route) => route.isFirst,
+                      );
+                    } else {
+                      setState(() {
+                        _currentIndex = index;
+                      });
+                    }
+                  },
+                  content: pageContent,
+                  // Mini player is handled by AdaptiveNavigation in landscape mode
+                  // In portrait mode, it shows at the top
+                  miniPlayer: const WhatsAppMiniPlayer(),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         );
       },
     );

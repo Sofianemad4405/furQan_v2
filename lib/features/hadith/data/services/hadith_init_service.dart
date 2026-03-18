@@ -1,6 +1,5 @@
 import 'dart:developer';
 import 'package:flutter/material.dart';
-import 'package:furqan/core/services/hadith_download_service.dart';
 import 'package:furqan/features/hadith/data/database/hadith_database.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -29,32 +28,17 @@ class HadithInitService {
 
       // Check if already populated
       if (await db.isInitialized()) {
-        log('✅ [HadithInit] Database already initialized');
+        log('✅ [HadithInit] Database already downloaded and initialized');
         _isInitialized = true;
         _isInitializing = false;
         return;
+      } else {
+        log(
+          '📦 [HadithInit] Database not downloaded yet. Skipping startup initialization.',
+        );
+        _isInitialized = false;
+        return;
       }
-
-      log('📦 [HadithInit] Starting database initialization...');
-
-      await HadithDownloadService.instance.downloadDatabase(
-        onProgress: (progress) {
-          log('📥 [HadithInit] Downloading: ${(progress * 100).toStringAsFixed(1)}%');
-          // Scale progress back to 0-100% or integers if needed, but the UI expects 0 to total
-          // Assuming `total` can be passed as 100
-          onProgress?.call('Download', (progress * 100).toInt(), 100);
-        },
-        onStatus: (status) {
-          log('📥 [HadithInit] Status: $status');
-        },
-      );
-
-      // Mark as initialized for this version
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool('hadith_db_initialized_v6', true);
-
-      _isInitialized = true;
-      log('✅ [HadithInit] Database initialization complete');
     } catch (e) {
       log('❌ [HadithInit] Initialization failed: $e');
       rethrow;

@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:furqan/app/root_page.dart';
 import 'package:furqan/features/landing/presentation/landing.dart';
-import 'package:furqan/features/setup/presentation/screens/first_time_setup_screen.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/themes/theme_system.dart';
@@ -16,8 +15,6 @@ import '../features/splash/presentation/splash.dart';
 
 import 'package:furqan/core/services/deep_link_service.dart';
 
-// import 'package:furqan/features/splash/presentation/splash.dart';
-
 class Furqan extends StatefulWidget {
   const Furqan({super.key});
 
@@ -28,7 +25,6 @@ class Furqan extends StatefulWidget {
 class _FurqanState extends State<Furqan> {
   bool _showSplash = true;
   bool _showLanding = false;
-  bool _showSetup = false;
 
   @override
   void initState() {
@@ -45,11 +41,6 @@ class _FurqanState extends State<Furqan> {
   void _checkScreenFlow() {
     final prefs = sl<Prefs>();
     _showLanding = !prefs.isLandingShown;
-    // Show setup only if landing was shown, data not initialized, AND setup screen not shown before
-    _showSetup =
-        prefs.isLandingShown &&
-        !prefs.isDataInitialized &&
-        !prefs.isSetupScreenShown;
   }
 
   void _handleLandingComplete() {
@@ -57,19 +48,6 @@ class _FurqanState extends State<Furqan> {
     prefs.saveLandingShown(true);
     setState(() {
       _showLanding = false;
-      // After landing, show setup screen for first-time data loading only if not shown before
-      _showSetup = !prefs.isDataInitialized && !prefs.isSetupScreenShown;
-      if (!_showSetup) {
-        _showSplash = true;
-      }
-    });
-  }
-
-  void _handleSetupComplete() {
-    final prefs = sl<Prefs>();
-    prefs.saveSetupScreenShown(true);
-    setState(() {
-      _showSetup = false;
     });
   }
 
@@ -100,15 +78,7 @@ class _FurqanState extends State<Furqan> {
                     theme: QuranAppTheme.lightTheme(lang),
                     darkTheme: QuranAppTheme.darkTheme(lang),
                     themeMode: themeState,
-                    home: _showSplash
-                        ? SplashScreen(
-                            onComplete: () {
-                              setState(() {
-                                _showSplash = false;
-                              });
-                            },
-                          )
-                        : _showLanding
+                    home: _showLanding
                         ? LandingPage(
                             onNext: _handleLandingComplete,
                             onThemeChanged: (isDark) {
@@ -117,9 +87,13 @@ class _FurqanState extends State<Furqan> {
                               );
                             },
                           )
-                        : _showSetup
-                        ? FirstTimeSetupScreen(
-                            onComplete: _handleSetupComplete,
+                        : _showSplash
+                        ? SplashScreen(
+                            onComplete: () {
+                              setState(() {
+                                _showSplash = false;
+                              });
+                            },
                           )
                         : const RootPage(),
                   ),

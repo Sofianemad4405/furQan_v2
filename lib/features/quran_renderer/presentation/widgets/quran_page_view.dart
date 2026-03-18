@@ -1,3 +1,4 @@
+// foundation.dart removed — not needed after refactor
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -89,10 +90,11 @@ class _VerseSpan {
 // ---------------------------------------------------------------------------
 
 class _QuranPageViewState extends State<QuranPageView> {
-  // Static layout cache: avoids repeating the expensive TextPainter / binary-
-  // search computation for pages that have already been rendered.
+  // LRU-capped layout cache: avoids repeating the expensive TextPainter /
+  // binary-search computation for pages that have already been rendered.
+  // Capped at 120 entries so memory stays bounded even after long sessions.
   // Key = '$pageNumber:$fontFamily:${availableWidth.round()}'
-  static final Map<String, List<_PageElement>> _layoutCache = {};
+  static final _layoutCache = _LruMap<String, List<_PageElement>>(120);
 
   String? _fontFamily;
   bool _fontError = false;
@@ -116,14 +118,17 @@ class _QuranPageViewState extends State<QuranPageView> {
   Future<void> _loadFont() async {
     final cached = QcfFontLoader.instance.getFontFamilySync(widget.pageNumber);
     if (cached != null) {
-      if (mounted) setState(() => _fontFamily = cached);
+      // Font already in memory — apply immediately, no blank flash.
+      if (mounted && _fontFamily != cached) {
+        setState(() => _fontFamily = cached);
+      }
+      // Kick off background preload without awaiting.
       QcfFontLoader.instance.preloadRange(widget.pageNumber);
       return;
     }
-    setState(() {
-      _fontFamily = null;
-      _fontError = false;
-    });
+    // Font not yet loaded.  Do NOT call setState(null) here — it forces a
+    // rebuild to a blank frame while the previous page widget is still
+    // perfectly valid.  Only update state once we have the real family.
     try {
       final family = await QcfFontLoader.instance.loadPageFont(
         widget.pageNumber,
@@ -881,4 +886,30 @@ class _CachedQuranPageState extends State<CachedQuranPage>
     super.build(context);
     return RepaintBoundary(child: widget.child);
   }
+}
+
+// ---------------------------------------------------------------------------
+// _LruMap — a simple bounded map that evicts the oldest entry when full.
+// ---------------------------------------------------------------------------
+
+class _LruMap<K, V> {
+  final int capacity;
+  final _map = <K, V>{};
+
+  _LruMap(this.capacity);
+
+  V? operator [](K key) => _map[key];
+
+  void operator []=(K key, V value) {
+    if (_map.containsKey(key)) {
+      // Refresh: remove and re-insert to move to end.
+      _map.remove(key);
+    } else if (_map.length >= capacity) {
+      // Evict the oldest (first) entry.
+      _map.remove(_map.keys.first);
+    }
+    _map[key] = value;
+  }
+
+  bool containsKey(K key) => _map.containsKey(key);
 }

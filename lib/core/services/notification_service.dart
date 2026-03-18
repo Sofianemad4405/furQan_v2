@@ -324,7 +324,9 @@ class NotificationService implements INotificationService {
 
     if (receivedAction.buttonKeyPressed == 'cancel_single_download') {
       final state = SurahDownloadService.instance.singleState.value;
-      if (state.surahNumber != null && state.reciterId != null && state.moshafId != null) {
+      if (state.surahNumber != null &&
+          state.reciterId != null &&
+          state.moshafId != null) {
         SurahDownloadService.instance.cancelDownload(
           surahNumber: state.surahNumber!,
           reciterId: state.reciterId!,
@@ -1384,7 +1386,11 @@ class NotificationService implements INotificationService {
         final currentDay = decoded['currentDay'] as int? ?? 1;
         final pagesPerDay = decoded['pagesPerDay'] as int? ?? 10;
         final completedRaw = decoded['completed'];
-        final completed = completedRaw is bool ? completedRaw : (completedRaw is int ? completedRaw != 0 : (completedRaw is double ? completedRaw != 0.0 : false));
+        final completed = completedRaw is bool
+            ? completedRaw
+            : (completedRaw is int
+                  ? completedRaw != 0
+                  : (completedRaw is double ? completedRaw != 0.0 : false));
 
         if (completed) {
           // Plan is completed, skip khatmah-specific message
@@ -1576,7 +1582,7 @@ class NotificationService implements INotificationService {
           title: title,
           body: body,
           payload: payload != null ? {'route': payload} : null,
-          category: NotificationCategory.Message,
+          category: NotificationCategory.Reminder,
           notificationLayout: NotificationLayout.Default,
           autoDismissible: false,
           locked: true,
@@ -1610,7 +1616,7 @@ class NotificationService implements INotificationService {
           title: title,
           body: body,
           payload: payload != null ? {'route': payload} : null,
-          category:NotificationCategory.Reminder,
+          category: NotificationCategory.Reminder,
           notificationLayout: NotificationLayout.Default,
           wakeUpScreen: false,
         ),
@@ -1815,7 +1821,7 @@ class NotificationService implements INotificationService {
           channelKey: _challengeChannelId,
           title: message['title']!,
           body: message['body']!,
-          category: NotificationCategory.Message,
+          category: NotificationCategory.Reminder,
           notificationLayout: NotificationLayout.Default,
         ),
       );
@@ -1914,7 +1920,9 @@ class NotificationService implements INotificationService {
       content: NotificationContent(
         id: 9005,
         channelKey: _prePrayerChannelId,
-        title: isArabic ? 'اختبار تنبيه 5 دقائق' : 'Prayer Reminder Test (5 min)',
+        title: isArabic
+            ? 'اختبار تنبيه 5 دقائق'
+            : 'Prayer Reminder Test (5 min)',
         body: isArabic
             ? 'هذا عرض توضيحي لتنبيه ما قبل الصلاة — صامت بدون اهتزاز'
             : 'This is the silent pre-prayer reminder — should have no vibration.',

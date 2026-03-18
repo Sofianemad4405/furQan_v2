@@ -75,12 +75,24 @@ class QcfFontLoader {
   }
 
   /// Loads the target page and [radius] pages on each side in the background.
-  Future<void> preloadRange(int center, {int radius = 3}) async {
+  Future<void> preloadRange(int center, {int radius = 6}) async {
     final tasks = <Future<void>>[];
     for (int i = center - radius; i <= center + radius; i++) {
       if (i >= 1 && i <= 604) tasks.add(loadPageFont(i));
     }
     await Future.wait(tasks);
+  }
+
+  /// Fire-and-forget: preload [count] pages starting from [from] (exclusive).
+  /// Pass a positive [count] to preload forward, negative to preload backward.
+  void preloadAhead(int from, {int count = 6}) {
+    final step = count >= 0 ? 1 : -1;
+    for (int i = 1; i <= count.abs(); i++) {
+      final page = from + step * i;
+      if (page >= 1 && page <= 604) {
+        loadPageFont(page); // intentionally unawaited
+      }
+    }
   }
 
   /// Whether the font for [pageNumber] is already resident in memory.

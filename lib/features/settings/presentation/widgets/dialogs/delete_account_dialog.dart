@@ -24,8 +24,6 @@ void showDeleteAccountDialog(BuildContext context, bool isDark) {
                   // Handle landing page completion
                   final prefs = sl<Prefs>();
                   prefs.saveLandingShown(true);
-                  // Don't show setup screen again since we already have it shown once
-                  prefs.saveSetupScreenShown(true);
                   // Navigate to root page
                   Navigator.of(
                     context,

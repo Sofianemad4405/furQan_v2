@@ -22,9 +22,113 @@ class HadithDao {
 
   /// Get all books/collections
   Future<List<BookModel>> getAllBooks() async {
-    final db = await database;
-    final result = await db.query('books', orderBy: 'id ASC');
-    return result.map((map) => BookModel.fromMap(map)).toList();
+    List<BookModel> books = [];
+    try {
+      final db = await database;
+      final result = await db.query('books', orderBy: 'id ASC');
+      books = result.map((map) => BookModel.fromMap(map)).toList();
+    } catch (e) {
+      log('Error getting books: $e');
+    }
+
+    if (books.isEmpty) {
+      books = const [
+        BookModel(
+          id: 1,
+          name: "bukhari",
+          titleAr: "صحيح البخاري",
+          titleEn: "Sahih al-Bukhari",
+          authorAr: "الإمام محمد بن إسماعيل البخاري",
+          authorEn: "Imam Muhammad ibn Ismail al-Bukhari",
+          hadithCount: 7277,
+        ),
+        BookModel(
+          id: 2,
+          name: "muslim",
+          titleAr: "صحيح مسلم",
+          titleEn: "Sahih Muslim",
+          authorAr: "الإمام مسلم بن الحجاج القشيري النيسابوري",
+          authorEn: "Imam Muslim ibn al-Hajjaj al-Naysaburi",
+          hadithCount: 7459,
+        ),
+        BookModel(
+          id: 3,
+          name: "nasai",
+          titleAr: "سنن النسائي",
+          titleEn: "Sunan al-Nasa'i",
+          authorAr: "الإمام أبو عبد الرحمن أحمد بن شعيب النسائي",
+          authorEn: "Imam Ahmad ibn Shu'ayb al-Nasa'i",
+          hadithCount: 5768,
+        ),
+        BookModel(
+          id: 4,
+          name: "abudawud",
+          titleAr: "سنن أبي داود",
+          titleEn: "Sunan Abi Dawud",
+          authorAr: "الإمام سليمان بن الأشعث أبو داود السجستاني",
+          authorEn: "Imam Sulayman ibn al-Ash'ath Abu Dawud al-Sijistani",
+          hadithCount: 5276,
+        ),
+        BookModel(
+          id: 5,
+          name: "tirmidhi",
+          titleAr: "جامع الترمذي",
+          titleEn: "Jami' al-Tirmidhi",
+          authorAr: "الإمام أبو عيسى محمد بن عيسى الترمذي",
+          authorEn: "Imam Abu Isa Muhammad ibn Isa al-Tirmidhi",
+          hadithCount: 4053,
+        ),
+        BookModel(
+          id: 6,
+          name: "ibnmajah",
+          titleAr: "سنن ابن ماجه",
+          titleEn: "Sunan Ibn Majah",
+          authorAr: "الإمام محمد بن يزيد بن ماجه القزويني",
+          authorEn: "Imam Muhammad ibn Yazid Ibn Majah al-Qazwini",
+          hadithCount: 4345,
+        ),
+        BookModel(
+          id: 7,
+          name: "malik",
+          titleAr: "موطأ مالك",
+          titleEn: "Muwatta Malik",
+          authorAr: "الإمام مالك بن أنس",
+          authorEn: "Imam Malik ibn Anas",
+          hadithCount: 1985,
+        ),
+        BookModel(
+          id: 8,
+          name: "ahmed",
+          titleAr: "مسند الإمام أحمد بن حنبل",
+          titleEn: "Musnad Ahmad ibn Hanbal",
+          authorAr: "الإمام أحمد بن حنبل",
+          authorEn: "Imam Ahmad ibn Hanbal",
+          hadithCount: 1374,
+        ),
+        BookModel(
+          id: 9,
+          name: "darimi",
+          titleAr: "سنن الدارمي",
+          titleEn: "Sunan al-Darimi",
+          authorAr: "الإمام أبو محمد عبد الرحمن بن عبد الله بن الدارمي",
+          authorEn:
+              "Imam Abu Muhammad Abd al-Rahman ibn Abd Allah ibn al-Darimi",
+          hadithCount: 3406,
+        ),
+      ];
+    }
+
+    // Temporary hide: remove Nawawi from visible Ahadith book lists.
+    // Keep data and dependencies intact; only filter from UI-facing queries.
+    return books
+        .where(
+          (book) =>
+              !book.name.toLowerCase().contains('nawawi') &&
+              !book.titleAr.contains('النووية') &&
+              !book.titleAr.contains('نووي') &&
+              !book.titleEn.toLowerCase().contains('nawawi'),
+        )
+        .toList();
   }
 
   /// Get a single book by ID

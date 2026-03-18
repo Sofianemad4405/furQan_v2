@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:developer';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/core/services/hadith_download_service.dart';
 import 'package:furqan/features/hadith/data/models/book_model.dart';
 import 'package:furqan/features/hadith/data/models/chapter_model.dart';
 import 'package:furqan/features/hadith/data/models/hadith_model.dart';
@@ -9,14 +11,66 @@ import 'package:furqan/features/hadith/presentation/cubit/ahadith_state.dart';
 /// Cubit for managing Ahadith state
 class AhadithCubit extends Cubit<AhadithState> {
   final HadithRepository repository;
+  final HadithDownloadService downloadService;
+  StreamSubscription? _progressSub;
+  StreamSubscription? _statusSub;
 
-  AhadithCubit({HadithRepository? repository})
-    : repository = repository ?? HadithRepository(),
-      super(const AhadithInitial());
+  AhadithCubit({
+    HadithRepository? repository,
+    HadithDownloadService? downloadService,
+  }) : repository = repository ?? HadithRepository(),
+       downloadService = downloadService ?? HadithDownloadService.instance,
+       super(const AhadithInitial());
 
   /// Initialize and load books
   Future<void> init() async {
-    await loadBooks();
+    // If currently downloading, restore the downloading state
+    if (downloadService.isDownloading) {
+      emit(AhadithDownloading(progress: downloadService.currentProgress));
+      _subscribeToDownload();
+      return;
+    }
+
+    final isDownloaded = await downloadService.isDatabaseDownloaded();
+    if (isDownloaded) {
+      await loadBooks();
+    } else {
+      emit(const AhadithDownloadRequired());
+    }
+  }
+
+  void _subscribeToDownload() {
+    _progressSub?.cancel();
+    _statusSub?.cancel();
+
+    _progressSub = downloadService.progressStream.listen((progress) {
+      emit(AhadithDownloading(progress: progress));
+    });
+
+    _statusSub = downloadService.statusStream.listen((status) {
+      if (status == DownloadStatus.success) {
+        loadBooks();
+      } else if (status == DownloadStatus.error) {
+        emit(
+          AhadithDownloadError(
+            message: downloadService.lastError ?? 'Unknown error',
+          ),
+        );
+      }
+    });
+  }
+
+  Future<void> downloadDatabase() async {
+    emit(const AhadithDownloading(progress: 0.0));
+    _subscribeToDownload();
+    await downloadService.startDownload();
+  }
+
+  @override
+  Future<void> close() {
+    _progressSub?.cancel();
+    _statusSub?.cancel();
+    return super.close();
   }
 
   /// Load all hadith books
@@ -55,7 +109,7 @@ class AhadithCubit extends Cubit<AhadithState> {
     try {
       final hadiths = await repository.getHadithsByChapter(
         bookId: book.id,
-        chapterId: chapter.id,
+        chapterId: chapter.chapterId,
       );
       emit(
         AhadithHadithsLoaded(book: book, chapter: chapter, hadiths: hadiths),
