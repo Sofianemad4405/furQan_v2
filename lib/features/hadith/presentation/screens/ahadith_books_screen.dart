@@ -7,6 +7,35 @@ import 'package:furqan/features/hadith/presentation/cubit/ahadith_cubit.dart';
 import 'package:furqan/features/hadith/presentation/cubit/ahadith_state.dart';
 import 'package:furqan/features/hadith/presentation/widgets/ahadith_theme.dart';
 
+/// Inline localization for ahadith download feature
+/// This keeps translations in-code so changes are tracked in patches
+class _AhadithStrings {
+  static String downloadTitle(String locale) => locale == 'ar'
+      ? 'تحميل قاعدة بيانات الأحاديث'
+      : 'Download Ahadith Database';
+
+  static String downloadDesc(String locale) => locale == 'ar'
+      ? 'للوصول إلى مجموعة الأحاديث الكاملة بدون إنترنت، يلزم تحميل قاعدة البيانات لمرة واحدة (~118 ميجابايت).'
+      : 'To access the complete Ahadith collection offline, a one-time database download is required (~118MB).';
+
+  static String downloadBtn(String locale) =>
+      locale == 'ar' ? 'تحميل الآن' : 'Download Now';
+
+  static String downloading(String locale) => locale == 'ar'
+      ? 'جاري تحميل قاعدة البيانات...'
+      : 'Downloading Database...';
+
+  static String downloadFailed(String locale) =>
+      locale == 'ar' ? 'فشل التحميل' : 'Download Failed';
+
+  static String noBooks(String locale) =>
+      locale == 'ar' ? 'لم يتم العثور على كتب' : 'No books found';
+
+  static String noBooksHint(String locale) => locale == 'ar'
+      ? 'يرجى الانتظار قليلاً ثم حاول التحديث'
+      : 'Please wait a moment and try refreshing';
+}
+
 /// Screen displaying all hadith books/collections in a grid layout
 class AhadithBooksScreen extends StatefulWidget {
   final ScrollController? scrollController;
@@ -88,6 +117,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
   }
 
   Widget _buildDownloadLandingPage(BuildContext context) {
+    final locale = context.locale.languageCode;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24.0),
@@ -101,7 +131,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
             ),
             const SizedBox(height: 24),
             Text(
-              'ahadith_download_title'.tr(),
+              _AhadithStrings.downloadTitle(locale),
               style: AhadithTheme.mainFont.copyWith(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
@@ -110,7 +140,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              'ahadith_download_desc'.tr(),
+              _AhadithStrings.downloadDesc(locale),
               style: AhadithTheme.mainFont.copyWith(
                 fontSize: 16,
                 color: Colors.grey[600],
@@ -121,9 +151,10 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
             ElevatedButton.icon(
               onPressed: () => context.read<AhadithCubit>().downloadDatabase(),
               icon: const Icon(Icons.cloud_download),
-              label: Text('ahadith_download_btn'.tr(),style: const TextStyle(
-                fontFamily: "IBM Plex Sans Arabic"
-              ),),
+              label: Text(
+                _AhadithStrings.downloadBtn(locale),
+                style: const TextStyle(fontFamily: "IBM Plex Sans Arabic"),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AhadithTheme.primary,
                 foregroundColor: Colors.white,
@@ -147,6 +178,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
   }
 
   Widget _buildDownloadingPage(BuildContext context, double progress) {
+    final locale = context.locale.languageCode;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32.0),
@@ -156,7 +188,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
             const CircularProgressIndicator(color: AhadithTheme.primary),
             const SizedBox(height: 24),
             Text(
-              'ahadith_downloading'.tr(),
+              _AhadithStrings.downloading(locale),
               style: AhadithTheme.mainFont.copyWith(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -183,6 +215,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
   }
 
   Widget _buildDownloadErrorWidget(BuildContext context, String message) {
+    final locale = context.locale.languageCode;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24.0),
@@ -192,7 +225,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
             const Icon(Icons.error_outline, size: 64, color: Colors.red),
             const SizedBox(height: 16),
             Text(
-              'ahadith_download_failed'.tr(),
+              _AhadithStrings.downloadFailed(locale),
               style: AhadithTheme.mainFont.copyWith(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -322,6 +355,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
   }
 
   Widget _buildEmptyState() {
+    final locale = context.locale.languageCode;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -329,7 +363,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
           const Icon(Icons.menu_book_rounded, size: 64, color: Colors.grey),
           const SizedBox(height: 16),
           Text(
-            'ahadith_no_books'.tr(),
+            _AhadithStrings.noBooks(locale),
             style: AhadithTheme.mainFont.copyWith(
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -340,7 +374,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'ahadith_no_books_hint'.tr(),
+            _AhadithStrings.noBooksHint(locale),
             style: AhadithTheme.mainFont.copyWith(
               fontSize: 14,
               color: Colors.grey,
