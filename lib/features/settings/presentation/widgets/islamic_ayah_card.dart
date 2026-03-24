@@ -418,6 +418,9 @@ class IslamicAyahCard extends StatelessWidget {
     );
   }
 
+  /// Ahkam W fatawy Ahmed Nabil Bonga
+  
+
   Widget _buildOrnament(bool isDark, {bool flip = false}) {
     return Transform.scale(
       scaleX: flip ? -1 : 1,

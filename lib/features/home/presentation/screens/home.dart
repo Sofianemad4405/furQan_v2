@@ -595,8 +595,8 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
           SizedBox(height: responsive.sp(12)),
 
           // --- Spiritual Daily Card ---
-          AdmonitionHomeCard(isDark: isDark),
-          SizedBox(height: responsive.sp(16)),
+          // AdmonitionHomeCard(isDark: isDark),
+          // SizedBox(height: responsive.sp(16)),
 
           // --- Next Prayer Card ---
           NextPrayerCard(isDark: isDark),
@@ -749,8 +749,8 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
 
                   // --- Ramadan Card ---
                   // RamadanHomeCard(isDark: isDark),
-                  AdmonitionHomeCard(isDark: isDark),
-                  SizedBox(height: responsive.sp(12)),
+                  // AdmonitionHomeCard(isDark: isDark),
+                  // SizedBox(height: responsive.sp(12)),
 
                   // --- Next Prayer Card ---
                   NextPrayerCard(isDark: isDark),
