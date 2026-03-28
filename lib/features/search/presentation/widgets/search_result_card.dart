@@ -475,7 +475,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
             _buildHighlightedText(
               widget.ayah.text,
               TextStyle(
-                fontFamily: 'Amiri',
+                fontFamily: 'UthmanicHafs1',
                 fontSize: 22,
                 height: 1.8,
                 color: widget.isDark ? Colors.white : Colors.black87,

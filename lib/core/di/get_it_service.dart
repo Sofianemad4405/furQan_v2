@@ -104,7 +104,7 @@ import 'package:furqan/features/reading/data/repos/tajweed_repository.dart';
 import 'package:furqan/features/reading/presentation/cubit/tajweed_cubit.dart';
 
 // Search feature imports
-import 'package:furqan/features/search/data/data_source/local_search_data_source.dart';
+import 'package:furqan/features/search/data/data_source/normalized_search_data_source.dart';
 import 'package:furqan/features/search/data/repositories/search_repository.dart';
 import 'package:furqan/features/search/presentation/cubit/search_cubit.dart';
 
@@ -170,9 +170,9 @@ Future<void> init() async {
     () => PrayerTimesClient(sl<DioFactory>().getDio()),
   );
 
-  // Local Search Data Source (offline Quran search with FTS5)
-  sl.registerLazySingleton<LocalSearchDataSource>(
-    () => LocalSearchDataSource(),
+  // Normalized Search Data Source (offline Quran search using hardcoded normalized text)
+  sl.registerLazySingleton<NormalizedSearchDataSource>(
+    () => NormalizedSearchDataSource(),
   );
 
   // Local Tafsir Data Source (offline tafsir)
@@ -212,7 +212,7 @@ Future<void> init() async {
   );
 
   sl.registerLazySingleton<SearchRepository>(
-    () => SearchRepository(sl<LocalSearchDataSource>()),
+    () => SearchRepository(sl<NormalizedSearchDataSource>()),
   );
 
   // Discover Repository
