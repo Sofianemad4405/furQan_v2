@@ -133,7 +133,7 @@ class UnifiedPrayerTimesRepository {
     // Julian Day Number calculation
     final y = date.year;
     final m = date.month;
-    final d = date.day - 1;
+    final d = date.day;
 
     int jd;
     if (m <= 2) {

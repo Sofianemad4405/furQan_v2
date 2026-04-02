@@ -331,6 +331,12 @@ class _ZikrCardState extends State<ZikrCard>
                 SizedBox(height: responsive.sp(24)),
                 if (widget.audioUrl.isNotEmpty)
                   _buildAudioControls(isDark, responsive),
+                // For items without audio (like personal duas),
+                // show a standalone translation toggle + translation text
+                if (widget.audioUrl.isEmpty &&
+                    widget.zikr.translatedText.isNotEmpty) ...[
+                  _buildStandaloneTranslationToggle(isDark, responsive),
+                ],
                 if (_showTranslation && widget.zikr.translatedText.isNotEmpty)
                   _buildTranslation(isDark, responsive),
                 SizedBox(height: responsive.sp(32)),
@@ -716,6 +722,63 @@ class _ZikrCardState extends State<ZikrCard>
               ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  /// Standalone translation toggle for items without audio (e.g. personal duas)
+  Widget _buildStandaloneTranslationToggle(bool isDark, Responsive responsive) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: responsive.sp(24)),
+      child: GestureDetector(
+        onTap: () => setState(() => _showTranslation = !_showTranslation),
+        child: Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: responsive.sp(16),
+            vertical: responsive.sp(10),
+          ),
+          decoration: BoxDecoration(
+            color: _showTranslation
+                ? AzkarTheme.emerald.withValues(alpha: 0.1)
+                : (isDark
+                      ? Colors.white.withValues(alpha: 0.05)
+                      : Colors.black.withValues(alpha: 0.03)),
+            borderRadius: BorderRadius.circular(responsive.radius(12)),
+            border: Border.all(
+              color: _showTranslation
+                  ? AzkarTheme.emerald.withValues(alpha: 0.3)
+                  : (isDark
+                        ? Colors.white.withValues(alpha: 0.1)
+                        : Colors.black.withValues(alpha: 0.08)),
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.translate_rounded,
+                color: _showTranslation
+                    ? AzkarTheme.emerald
+                    : (isDark ? Colors.white54 : Colors.black54),
+                size: responsive.iconSize(20),
+              ),
+              SizedBox(width: responsive.sp(8)),
+              Text(
+                _showTranslation
+                    ? (context.locale.languageCode == 'ar' ? 'إخفاء الترجمة' : 'Hide Translation')
+                    : (context.locale.languageCode == 'ar' ? 'عرض الترجمة' : 'Show Translation'),
+                style: TextStyle(
+                  fontSize: responsive.fontSize(13),
+                  fontWeight: FontWeight.w600,
+                  color: _showTranslation
+                      ? AzkarTheme.emerald
+                      : (isDark ? Colors.white54 : Colors.black54),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

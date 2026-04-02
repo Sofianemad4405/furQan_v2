@@ -35,7 +35,7 @@ class PrayerTimesScreen extends StatefulWidget {
 }
 
 class _PrayerTimesScreenState extends State<PrayerTimesScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   static const String _keyUseDefaultLocation = 'use_default_location';
   late AnimationController _animationController;
   bool _isLoading = false;
@@ -63,6 +63,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
       duration: const Duration(milliseconds: 600),
     );
     _animationController.forward();
+    _locationSpinController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 1),
+    );
     Future.microtask(() async {
       await _initLocationService();
       await _checkLocationPermission();
@@ -270,9 +274,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     }
   }
 
+  late AnimationController _locationSpinController;
+
   @override
   void dispose() {
     _animationController.dispose();
+    _locationSpinController.dispose();
     _timer?.cancel();
     super.dispose();
   }
@@ -395,7 +402,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
       final asrTime = getCustom('prayer_asr', response.timings.asr);
       final maghribTime = getCustom('prayer_maghrib', response.timings.maghrib);
       final ishaTime = getCustom('prayer_isha', response.timings.isha);
-      final lastThirdTime = _calculateLastThird(maghribTime, fajrTime);
+      final lastThirdTime = _calculateLastThird(ishaTime, fajrTime);
 
       prayers = [
         PrayerListItem(
@@ -453,7 +460,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
           'prayer_last_third',
           'prayer_last_third'.tr(),
           lastThirdTime,
-          'prayer_last_third_benefit'.tr(),
+          '${'prayer_last_third_benefit'.tr()} — أفضل وقت للدعاء',
           FlutterIslamicIcons.lantern,
           isCustomized: false, // last third is calculated
         ),
@@ -1136,16 +1143,19 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
             ),
           ),
           IconButton(
-            onPressed: _backToCurrentLocation,
-            icon: AnimatedRotation(
-              turns: _isLoading ? 1 : 0,
-              duration: const Duration(seconds: 1),
+            onPressed: _isLoading ? null : _backToCurrentLocation,
+            icon: RotationTransition(
+              turns: _locationSpinController,
               child: Icon(
                 Icons.my_location_rounded,
                 size: isLandscape ? 22 : responsive.iconSize(24),
-                color: isDark
-                    ? const Color(0xFF6EE7B7)
-                    : const Color(0xFF047857),
+                color: _isLoading
+                    ? (isDark
+                          ? const Color(0xFF6EE7B7).withValues(alpha: 0.5)
+                          : const Color(0xFF047857).withValues(alpha: 0.5))
+                    : (isDark
+                          ? const Color(0xFF6EE7B7)
+                          : const Color(0xFF047857)),
               ),
             ),
             tooltip: 'prayer_tooltip_use_current_location'.tr(),
@@ -1222,6 +1232,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   }
 
   Future<void> _backToCurrentLocation() async {
+    // Prevent multiple taps while loading
+    if (_isLoading) return;
+
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_keyUseDefaultLocation, false);
@@ -1231,31 +1244,72 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
           _useDefaultLocation = false;
           _isLoading = true;
         });
+        _locationSpinController.repeat();
       } else {
         _useDefaultLocation = false;
       }
 
-      await _checkLocationPermission();
-      if (!_hasLocationPermission) return;
+      // Step 1: Check if location service is enabled
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        // Prompt user to enable GPS
+        await Geolocator.openLocationSettings();
+        // Wait a moment and re-check
+        await Future.delayed(const Duration(seconds: 2));
+        serviceEnabled = await Geolocator.isLocationServiceEnabled();
+        if (!serviceEnabled) {
+          // User did not enable, abort
+          return;
+        }
+      }
 
-      final position = await _loadCoordinates(forceRefresh: true);
-      if (position == null) return;
+      // Step 2: Check permission
+      LocationPermission permission = await Geolocator.checkPermission();
 
-      // Refresh prayer times immediately from fresh coordinates.
-      // Address reverse-geocoding is slower, so do it in background.
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+
+      if (permission == LocationPermission.deniedForever) {
+        // Open app settings so user can grant from there
+        await Geolocator.openAppSettings();
+        return;
+      }
+
+      if (permission == LocationPermission.denied) {
+        // User declined permission again
+        if (mounted) {
+          setState(() => _hasLocationPermission = false);
+        }
+        return;
+      }
+
+      // Step 3: Permission granted — update state
+      if (mounted) {
+        setState(() => _hasLocationPermission = true);
+      }
+
+      // Step 4: Get current position
+      final position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      ).timeout(const Duration(seconds: 15));
+
+      if (mounted) {
+        setState(() => userPosition = position);
+      }
+      await locationService.saveCachedPosition(position);
+
+      // Step 5: Refresh prayer times immediately
       await _loadPrayerTimes(position: position);
-
       _startNextPrayerTimer();
+
+      // Step 6: Reverse-geocode address in background
       unawaited(() async {
         final resolved = await _loadAddressForPosition(position);
         if (!resolved) {
           await _loadAddress();
         }
       }());
-
-      if (mounted) {
-        Navigator.of(context).maybePop();
-      }
     } catch (e) {
       log('Error switching to current location: $e');
     } finally {
@@ -1263,6 +1317,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         setState(() {
           _isLoading = false;
         });
+        _locationSpinController.stop();
+        _locationSpinController.reset();
       }
     }
   }
@@ -2931,11 +2987,80 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     final prayerMinutes =
         int.parse(timeParts[0]) * 60 + int.parse(timeParts[1]);
 
+    // Special handling for last third of night:
+    // Night spans from Isha → Fajr (next day), so we must NOT mark it
+    // as "passed" simply because midnight has passed.
+    // Find the prayer that triggered this call
+    final matchingPrayer = prayers.where((p) => p.name == prayerName);
+    if (matchingPrayer.isNotEmpty && matchingPrayer.first.key == 'prayer_last_third') {
+      return _getLastThirdStatus();
+    }
+
     if (prayerMinutes < currentMinutes) {
       return PrayerStatus.passed;
     }
 
     return PrayerStatus.upcoming;
+  }
+
+  /// Determine the status of the last third of the night.
+  /// Night = Isha → Fajr(next day). Last third = Isha + 2/3 * nightDuration.
+  /// We must NOT rely on midnight as a day boundary.
+  PrayerStatus _getLastThirdStatus() {
+    try {
+      final now = DateTime.now();
+
+      // Get Isha and Fajr times
+      final ishaPrayer = prayers.firstWhere((p) => p.key == 'prayer_isha');
+      final fajrPrayer = prayers.firstWhere((p) => p.key == 'prayer_fajr');
+      final lastThirdPrayer = prayers.firstWhere((p) => p.key == 'prayer_last_third');
+
+      final ishaParts = ishaPrayer.time.split(':');
+      final fajrParts = fajrPrayer.time.split(':');
+      final lastThirdParts = lastThirdPrayer.time.split(':');
+
+      final ishaMinutes = int.parse(ishaParts[0]) * 60 + int.parse(ishaParts[1]);
+      final fajrMinutes = int.parse(fajrParts[0]) * 60 + int.parse(fajrParts[1]);
+      final lastThirdMinutes = int.parse(lastThirdParts[0]) * 60 + int.parse(lastThirdParts[1]);
+      final currentMinutes = now.hour * 60 + now.minute;
+
+      // Normalize everything relative to Isha as "start of night".
+      // Fajr is always < Isha in clock terms (e.g., Isha 20:00, Fajr 05:00).
+      // Add 24h (1440 min) to values that wrapped past midnight.
+      int normalizeFajr = fajrMinutes < ishaMinutes
+          ? fajrMinutes + 1440
+          : fajrMinutes;
+      int normalizeLastThird = lastThirdMinutes < ishaMinutes
+          ? lastThirdMinutes + 1440
+          : lastThirdMinutes;
+      int normalizeCurrent = currentMinutes < ishaMinutes
+          ? currentMinutes + 1440
+          : currentMinutes;
+
+      // Before Isha in real clock AND also before Fajr?
+      // This means daytime — after Fajr but before Isha.
+      if (currentMinutes >= fajrMinutes && currentMinutes < ishaMinutes) {
+        // Daytime: last third has passed (it ended at Fajr)
+        return PrayerStatus.passed;
+      }
+
+      // Now we are in the night period (after Isha or before Fajr).
+      if (normalizeCurrent >= ishaMinutes && normalizeCurrent < normalizeLastThird) {
+        // Between Isha and last third start → upcoming
+        return PrayerStatus.upcoming;
+      }
+
+      if (normalizeCurrent >= normalizeLastThird && normalizeCurrent < normalizeFajr) {
+        // Inside last third → next/active
+        return PrayerStatus.next;
+      }
+
+      // After Fajr (normalized) → passed
+      return PrayerStatus.passed;
+    } catch (e) {
+      // Fallback to default behavior
+      return PrayerStatus.upcoming;
+    }
   }
 
   String _formatTime12Hour(String time24, {bool localize = false}) {
@@ -3043,17 +3168,19 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   //   );
   // }
 
-  String _calculateLastThird(String maghribTime, String fajrTime) {
+  /// Calculate the start time of the last third of the night.
+  /// Night = Isha → Fajr (next day). Last third starts at Isha + 2/3 * nightDuration.
+  String _calculateLastThird(String ishaTime, String fajrTime) {
     try {
       final now = DateTime.now();
 
-      final maghribParts = maghribTime.split(':');
-      final maghrib = DateTime(
+      final ishaParts = ishaTime.split(':');
+      final isha = DateTime(
         now.year,
         now.month,
         now.day,
-        int.parse(maghribParts[0]),
-        int.parse(maghribParts[1]),
+        int.parse(ishaParts[0]),
+        int.parse(ishaParts[1]),
       );
 
       final fajrParts = fajrTime.split(':');
@@ -3065,22 +3192,16 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         int.parse(fajrParts[1]),
       );
 
-      // If fajr is before maghrib, it means fajr is tomorrow relative to today
-      // e.g. Maghrib 18:00, Fajr 05:00
-      // But if we parsed today's date, 05:00 < 18:00.
-      if (fajr.isBefore(maghrib)) {
-        fajr = fajr.add(const Duration(days: 1));
-      } else {
-        // Even if it's after (unlikely for Fajr vs Maghrib of same day unless looking backwards),
-        // The "Night" starts at Maghrib and ends at following Fajr.
-        // So Fajr is always +1 day relative to Maghrib date if Maghrib is in evening.
+      // Fajr is always the next day relative to Isha
+      // e.g. Isha 20:00, Fajr 05:00 — Fajr must be tomorrow
+      if (fajr.isBefore(isha) || fajr.isAtSameMomentAs(isha)) {
         fajr = fajr.add(const Duration(days: 1));
       }
 
-      final nightDuration = fajr.difference(maghrib);
-      final thirdDuration = Duration(seconds: nightDuration.inSeconds ~/ 3);
+      final nightDuration = fajr.difference(isha);
+      final twoThirds = Duration(seconds: (nightDuration.inSeconds * 2) ~/ 3);
 
-      final lastThirdStart = fajr.subtract(thirdDuration);
+      final lastThirdStart = isha.add(twoThirds);
 
       final hour = lastThirdStart.hour.toString().padLeft(2, '0');
       final minute = lastThirdStart.minute.toString().padLeft(2, '0');
