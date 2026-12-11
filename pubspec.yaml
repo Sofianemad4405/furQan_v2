@@ -144,4 +144,4 @@ flutter:
         - asset: assets/fonts/alfont_com_UthmanicHafs1-Ver18.ttf
     - family: QCF2BSML
       fonts:
-        - asset: assets/uthmani_fonts/QCF2BSML.ttf
+        - asset: assets/uthmani_fonts/QCF2BSML.woff
