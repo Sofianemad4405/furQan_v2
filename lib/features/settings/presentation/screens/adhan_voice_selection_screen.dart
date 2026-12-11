@@ -5,7 +5,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/services/adhan_service.dart';
-import 'package:furqan/core/services/notification_service.dart';
 import 'package:furqan/core/ui/snackbar_helper.dart';
 import 'package:just_audio/just_audio.dart';
 
@@ -19,13 +18,11 @@ class AdhanVoiceSelectionScreen extends StatefulWidget {
 
 class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
   final AdhanService _adhanService = AdhanService();
-  final NotificationService _notificationService = NotificationService();
   List<AdhanReciter> _reciters = [];
   String _selectedReciterId = 'adhan_adhan_mecca';
   final AudioPlayer _audioPlayer = AudioPlayer();
   String? _playingReciterId;
   bool _isLoading = true;
-  bool _isSendingTest = false;
 
   @override
   void initState() {
@@ -120,38 +117,6 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
         });
         SnackBarHelper.showSnackBarOnce(context, 'Error playing audio'.tr());
       }
-    }
-  }
-
-  /// Fires a real OS notification in 5 seconds using the currently selected
-  /// adhan reciter, so the user can verify sound + banner without waiting.
-  Future<void> _testNotification() async {
-    if (_isSendingTest) return;
-    setState(() => _isSendingTest = true);
-    try {
-      await _notificationService.initialize();
-      await _notificationService.triggerInstantAdhan();
-      if (mounted) {
-        final isArabic = context.locale.languageCode == 'ar';
-        SnackBarHelper.showSnackBarOnce(
-          context,
-          isArabic
-              ? '✅ ستصلك إشعار الأذان خلال 5 ثوانٍ'
-              : '✅ Adhan notification will arrive in 5 seconds',
-        );
-      }
-    } catch (e) {
-      debugPrint('Error triggering test adhan: $e');
-      if (mounted) {
-        SnackBarHelper.showSnackBarOnce(
-          context,
-          context.locale.languageCode == 'ar'
-              ? '❌ فشل إرسال إشعار الاختبار'
-              : '❌ Failed to send test notification',
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isSendingTest = false);
     }
   }
 

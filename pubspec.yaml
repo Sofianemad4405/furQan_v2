@@ -1,5 +1,5 @@
 name: furqan
-description: "A new Flutter project."
+description: "Quran, prayer times, azkar and hadith app."
 publish_to: "none"
 version: 1.0.1+519
 
@@ -24,7 +24,6 @@ dependencies:
   flutter_animate: ^4.5.2
   flutter_bloc: ^8.1.3
   flutter_compass: ^0.8.0
-  flutter_dotenv: ^6.0.0
 
   flutter_svg: ^2.2.1
   gap: ^3.0.1
@@ -108,7 +107,6 @@ flutter:
     - assets/topics/
     - assets/uthmani_fonts/
     - assets/basmalah.mp3
-    - .env
     - shorebird.yaml
   fonts:
     - family: Amiri
@@ -146,4 +144,4 @@ flutter:
         - asset: assets/fonts/alfont_com_UthmanicHafs1-Ver18.ttf
     - family: QCF2BSML
       fonts:
-        - asset: assets/uthmani_fonts/QCF2BSML.ttf
+        - asset: assets/uthmani_fonts/QCF2BSML.woff

@@ -3,6 +3,7 @@ name: Flutter CI
 on:
   push:
     branches: [main]
+  pull_request:
 
 jobs:
   build:
@@ -15,14 +16,15 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.22.0"
+          flutter-version: "3.38.10"
           cache: true
 
       - name: Install dependencies
         run: flutter pub get
 
+      # Warnings fail the build. Infos (mostly deprecations) do not yet.
       - name: Analyze code
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
 
       - name: Run tests
         run: flutter test
