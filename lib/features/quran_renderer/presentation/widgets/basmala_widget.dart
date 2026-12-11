@@ -30,7 +30,9 @@ class BasmalaWidget extends StatelessWidget {
               textScaler: TextScaler.noScaling,
               style: TextStyle(
                 fontFamily: kQcfOrnamentFamily,
-                fontSize: h * 0.62,
+                // About 0.85 of the text size: the basmala then spans a bit
+                // over half the line, as in the printed Mushaf.
+                fontSize: h * 0.48,
                 height: 1,
                 color: theme.ink,
               ),
