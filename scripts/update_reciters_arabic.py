@@ -238,7 +238,7 @@ reciter_arabic_names = {
 }
 
 # Read the reciters.json file
-with open('/home/sofiii/furQan_v2/assets/quran/reciters.json', 'r', encoding='utf-8') as f:
+with open('assets/quran/reciters.json', 'r', encoding='utf-8') as f:
     data = json.load(f)
 
 # Update each reciter with nameAr
@@ -252,7 +252,7 @@ for reciter in data['reciters']:
         reciter['nameAr'] = name  # Fallback to English name
 
 # Write the updated data back to the file
-with open('/home/sofiii/furQan_v2/assets/quran/reciters.json', 'w', encoding='utf-8') as f:
+with open('assets/quran/reciters.json', 'w', encoding='utf-8') as f:
     json.dump(data, f, ensure_ascii=False, indent=4)
 
 print("Successfully updated reciters.json with Arabic names!")
