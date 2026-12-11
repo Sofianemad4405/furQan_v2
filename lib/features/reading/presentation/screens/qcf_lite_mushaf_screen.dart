@@ -2324,15 +2324,10 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
                   child: app_widgets.SurahHeaderWidget(
                     surahNumber: _listSurahNumber,
                     themeIndex: _themeIndex,
-                    quranFontFamily: 'IBM Plex Sans Arabic',
                   ),
                 ),
                 if (_listSurahNumber != 9)
-                  BasmalaWidget(
-                    themeIndex: _themeIndex,
-                    horizontalPadding: 12,
-                    fontFamily: 'IBM Plex Sans Arabic',
-                  ),
+                  BasmalaWidget(themeIndex: _themeIndex),
               ],
             );
           }
