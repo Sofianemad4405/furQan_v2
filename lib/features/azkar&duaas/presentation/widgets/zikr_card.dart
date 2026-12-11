@@ -13,6 +13,7 @@ import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit
 import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/features/azkar&duaas/domain/entities/zikr_item_entity.dart';
+import 'package:furqan/features/azkar&duaas/domain/zikr_progress.dart';
 import 'package:furqan/features/azkar&duaas/presentation/widgets/azkar_theme.dart';
 import 'package:furqan/features/azkar&duaas/presentation/widgets/shareable_zikr_card.dart';
 import 'dart:io';
@@ -31,6 +32,13 @@ class ZikrCard extends StatefulWidget {
   final ValueChanged<bool>? onBookmarkToggle;
   final VoidCallback? onDelete;
 
+  /// Shared counts, so a count survives the card being disposed. Cards
+  /// without one count on their own.
+  final ZikrProgress? progress;
+
+  /// Called once, on the tap that reaches the target.
+  final VoidCallback? onCompleted;
+
   const ZikrCard({
     super.key,
     required this.zikr,
@@ -42,6 +50,8 @@ class ZikrCard extends StatefulWidget {
     this.isBookmarked = false,
     this.onBookmarkToggle,
     this.onDelete,
+    this.progress,
+    this.onCompleted,
   });
 
   @override
@@ -50,8 +60,7 @@ class ZikrCard extends StatefulWidget {
 
 class _ZikrCardState extends State<ZikrCard>
     with SingleTickerProviderStateMixin {
-  int _count = 0;
-  bool _hasCompletedOnce = false;
+  late final ZikrProgress _counts = widget.progress ?? ZikrProgress();
   bool _showTranslation = false;
 
   final AudioPlayer _audioPlayer = AudioPlayer();
@@ -121,26 +130,26 @@ class _ZikrCardState extends State<ZikrCard>
     super.dispose();
   }
 
+  int get _count => _counts.countOf(widget.zikr);
+  int get _target => _counts.targetOf(widget.zikr);
+
   void _incrementCount() {
-    setState(() => _count++);
+    final reachedTarget = _counts.increment(widget.zikr);
+    setState(() {});
     HapticFeedback.lightImpact();
 
     _scaleController.forward().then((_) => _scaleController.reverse());
     context.read<UserProgressCubit>().recordDuasAndAzkar(count: 1);
 
-    if (_count >= widget.zikr.repeatCount && !_hasCompletedOnce) {
-      _hasCompletedOnce = true;
+    if (reachedTarget) {
       HapticFeedback.heavyImpact();
       _confettiController.play();
-      // No auto flip to next zekr
+      widget.onCompleted?.call();
     }
   }
 
   void _resetCount() {
-    setState(() {
-      _count = 0;
-      _hasCompletedOnce = false;
-    });
+    setState(() => _counts.reset(widget.zikr));
     HapticFeedback.mediumImpact();
   }
 
@@ -182,11 +191,10 @@ class _ZikrCardState extends State<ZikrCard>
   }
 
   double get _counterProgress {
-    if (widget.zikr.repeatCount == 0) return 0;
-    return (_count / widget.zikr.repeatCount).clamp(0.0, 1.0);
+    return (_count / _target).clamp(0.0, 1.0);
   }
 
-  bool get _isCompleted => _count >= widget.zikr.repeatCount;
+  bool get _isCompleted => _counts.isCompleted(widget.zikr);
 
   Future<void> _shareZikrAsCard({required GlobalKey repaintBoundaryKey}) async {
     try {
@@ -436,7 +444,7 @@ class _ZikrCardState extends State<ZikrCard>
               borderRadius: BorderRadius.circular(responsive.radius(20)),
             ),
             child: Text(
-              '${'azkar_target'.tr()} ${localizeNumber(widget.zikr.repeatCount, context)}',
+              '${'azkar_target'.tr()} ${localizeNumber(_target, context)}',
               style: TextStyle(
                 fontSize: responsive.fontSize(12),
                 fontWeight: FontWeight.w600,
@@ -532,7 +540,7 @@ class _ZikrCardState extends State<ZikrCard>
                         ),
                       ),
                       Text(
-                        '/${localizeNumber(widget.zikr.repeatCount, context)}',
+                        '/${localizeNumber(_target, context)}',
                         style: TextStyle(
                           fontSize: responsive.fontSize(16),
                           fontWeight: FontWeight.w600,

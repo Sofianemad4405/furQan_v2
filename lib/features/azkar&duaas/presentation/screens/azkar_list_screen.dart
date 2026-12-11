@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/features/azkar&duaas/domain/entities/azkar_category_entity.dart';
 import 'package:furqan/features/azkar&duaas/domain/entities/zikr_item_entity.dart';
+import 'package:furqan/features/azkar&duaas/domain/zikr_progress.dart';
 import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_cubit.dart';
 import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_state.dart';
 import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_interaction_cubit.dart';
@@ -38,6 +39,10 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
   int _currentIndex = 0;
   late PageController _pageController;
 
+  /// Counts for this session. Kept here, not in the cards, so swiping back
+  /// to a dhikr shows the count it had.
+  final ZikrProgress _zikrProgress = ZikrProgress();
+
   // Search state
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
@@ -47,6 +52,20 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
   void initState() {
     super.initState();
     _pageController = PageController();
+  }
+
+  /// Moves to the next dhikr once the current one reaches its target. The
+  /// short pause lets the completion feedback show first.
+  void _advanceAfterCompletion(int index, int itemCount) {
+    if (index >= itemCount - 1) return;
+    Future.delayed(const Duration(milliseconds: 600), () {
+      if (!mounted || _currentIndex != index) return;
+      if (!_pageController.hasClients) return;
+      _pageController.nextPage(
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOut,
+      );
+    });
   }
 
   @override
@@ -387,6 +406,9 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
                       onBookmarkToggle: (_) => context
                           .read<AzkarInteractionCubit>()
                           .toggleFavorite(item),
+                      progress: _zikrProgress,
+                      onCompleted: () =>
+                          _advanceAfterCompletion(index, items.length),
                     );
                   },
                 ),
