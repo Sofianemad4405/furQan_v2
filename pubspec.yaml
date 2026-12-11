@@ -24,7 +24,6 @@ dependencies:
   flutter_animate: ^4.5.2
   flutter_bloc: ^8.1.3
   flutter_compass: ^0.8.0
-  flutter_dotenv: ^6.0.0
 
   flutter_svg: ^2.2.1
   gap: ^3.0.1
@@ -108,7 +107,6 @@ flutter:
     - assets/topics/
     - assets/uthmani_fonts/
     - assets/basmalah.mp3
-    - .env
     - shorebird.yaml
   fonts:
     - family: Amiri

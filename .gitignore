@@ -46,3 +46,7 @@ ios/Runner/UthmaniFont/QCF*.ttf
 
 # Generated reciter list
 assets/quraan_2.2/reciters.dart
+
+# Local secrets: never commit, never bundle as an asset
+.env
+.env.*
