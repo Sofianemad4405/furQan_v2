@@ -14,6 +14,7 @@ import 'package:screenshot/screenshot.dart';
 
 import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
 import 'package:furqan/features/quran_renderer/data/mushaf_page_themes.dart';
+import 'package:furqan/features/quran_renderer/presentation/widgets/mushaf_theme_picker.dart';
 import 'package:furqan/features/quran_renderer/data/qcf_font_loader.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/quran_page_view.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/hizb_indicator.dart';
@@ -243,7 +244,7 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
 
   Future<void> _loadThemeIndex() async {
     final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getInt('mushaf_theme_index') ?? 0;
+    final saved = readMushafTheme(prefs);
     final oneHanded = prefs.getBool('mushaf_one_handed') ?? true;
     if (mounted) {
       setState(() {
@@ -259,7 +260,7 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
       _themeIndex = clamped;
     });
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('mushaf_theme_index', clamped);
+    await writeMushafTheme(prefs, clamped);
   }
 
   void _toggleUI() {
@@ -274,81 +275,10 @@ class _MushafViewerScreenState extends State<MushafViewerScreen>
   }
 
   void _showThemePicker() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        return Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Theme.of(context).scaffoldBackgroundColor,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade400,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              Text(
-                context.locale.languageCode == 'ar' ? 'لون الصفحة' : 'Page Theme',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                height: 60,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: mushafBackgroundColors.length,
-                  itemBuilder: (_, i) {
-                    final isSelected = i == _themeIndex;
-                    return GestureDetector(
-                      onTap: () {
-                        _setThemeIndex(i);
-                        Navigator.pop(ctx);
-                      },
-                      child: Container(
-                        width: 44,
-                        height: 44,
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                        decoration: BoxDecoration(
-                          color: mushafBackgroundColors[i],
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: isSelected
-                                ? Theme.of(context).colorScheme.primary
-                                : Colors.grey.shade300,
-                            width: isSelected ? 3 : 1,
-                          ),
-                          boxShadow: isSelected
-                              ? [
-                                  BoxShadow(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .primary
-                                        .withValues(alpha: 0.4),
-                                    blurRadius: 8,
-                                    spreadRadius: 1,
-                                  )
-                                ]
-                              : null,
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 16),
-            ],
-          ),
-        );
-      },
+    showMushafThemePicker(
+      context,
+      current: _themeIndex,
+      onSelected: _setThemeIndex,
     );
   }
 
