@@ -95,7 +95,6 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
   StreamSubscription? _playerStateSubscription;
   StreamSubscription<bool>? _playingStreamSubscription;
   int? _audioHighlightSurah;
-  int? _audioHighlightAyah;
   LocalReciterInfo? _currentReciter;
   int? _currentAudioSurah;
   int? _currentAudioAyah;
@@ -1524,7 +1523,6 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
         _highlightSurah = surahNumber;
         _highlightAyah = verseNumber;
         _audioHighlightSurah = surahNumber;
-        _audioHighlightAyah = verseNumber;
         _currentReciter = reciter;
         _currentAudioSurah = surahNumber;
         _currentAudioAyah = verseNumber;
@@ -1546,7 +1544,6 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
               _highlightSurah = null;
               _highlightAyah = null;
               _audioHighlightSurah = null;
-              _audioHighlightAyah = null;
               _isAudioPlaying = false;
             });
           }
@@ -1569,7 +1566,6 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
         _highlightSurah = null;
         _highlightAyah = null;
         _audioHighlightSurah = null;
-        _audioHighlightAyah = null;
         _isAudioPlaying = false;
       });
       if (mounted) {
@@ -1692,7 +1688,6 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
       _highlightSurah = null;
       _highlightAyah = null;
       _audioHighlightSurah = null;
-      _audioHighlightAyah = null;
     });
   }
 

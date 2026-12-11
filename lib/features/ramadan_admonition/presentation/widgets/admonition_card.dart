@@ -33,7 +33,6 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
   static const Color _gold = Color(0xFFD4AF37);
   static const Color _lightGold = Color(0xFFF5E6B8);
   static const Color _emerald = Color(0xFF047857);
-  static const Color _emeraldLight = Color(0xFF10B981);
   static const Color _nightBlue = Color(0xFF1E3A5F);
   static const Color _nightBlueDark = Color(0xFF0F2136);
   static const Color _deepPurple = Color(0xFF1A1040);
@@ -409,74 +408,6 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
           ],
           const SizedBox(height: 8),
           _buildSourceTag(admonition.getHadithSource(isArabic), isArabic),
-        ],
-      ),
-    );
-  }
-
-  // ─── Action (Today's Practice) Section ───
-  Widget _buildActionSection(bool isArabic) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: isDark
-              ? [
-                  _emeraldLight.withValues(alpha: 0.1),
-                  _emerald.withValues(alpha: 0.15),
-                ]
-              : [
-                  _emerald.withValues(alpha: 0.06),
-                  _emeraldLight.withValues(alpha: 0.08),
-                ],
-        ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _emerald.withValues(alpha: 0.2), width: 0.5),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: _emerald.withValues(alpha: isDark ? 0.2 : 0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              FlutterIslamicIcons.solidPrayingPerson,
-              color: isDark ? _emeraldLight : _emerald,
-              size: 22,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  isArabic ? 'عمل تطبيقي لليوم' : "Today's Practice",
-                  style: TextStyle(
-                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : 'Ubuntu',
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: isDark ? _emeraldLight : _emerald,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  admonition.getAction(isArabic),
-                  style: TextStyle(
-                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : 'Ubuntu',
-                    fontSize: 14,
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.85)
-                        : const Color(0xFF374151),
-                    height: 1.7,
-                  ),
-                ),
-              ],
-            ),
-          ),
         ],
       ),
     );
