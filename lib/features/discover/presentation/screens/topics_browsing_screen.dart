@@ -236,7 +236,9 @@ class _TopicCard extends StatelessWidget {
                 ),
                 SizedBox(width: responsive.sp(8)),
                 Text(
-                  'discover_ayahs_count'.tr(args: [topic.ayahCount.toString()]),
+                  'discover_ayahs_count'.tr(
+                    namedArgs: {'count': topic.ayahCount.toString()},
+                  ),
                   style: TextStyle(
                     fontSize: responsive.fontSize(12),
                     color: isDark ? Colors.white60 : Colors.black54,
