@@ -31,6 +31,7 @@ import 'package:furqan/features/quran_renderer/presentation/widgets/verse_frame_
 
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
+import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
@@ -89,7 +90,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
   final ScreenshotController _screenshotController = ScreenshotController();
   bool _isSharing = false;
   final Set<int> _trackedPages = {};
-  bool _readingModeEnabled = false;
+  bool _readingModeEnabled = true;
   Timer? _readingTimer;
 
   // ── Surah list mode ────────────────────────────────────────────────────
@@ -137,6 +138,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
   void initState() {
     super.initState();
     WakelockPlus.enable();
+    _readingModeEnabled = sl<Prefs>().mushafReadingModeEnabled;
 
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
@@ -208,7 +210,10 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
     _loadThemeIndex();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_readingModeEnabled) _trackPageProgress(_currentPage);
+      if (_readingModeEnabled) {
+        _trackPageProgress(_currentPage);
+        _startReadingTimer();
+      }
     });
   }
 
@@ -1615,22 +1620,31 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
 
   // ─────────────────────── Reading Mode Toggle ───────────────────────────
 
+  void _startReadingTimer() {
+    _readingTimer?.cancel();
+    _readingTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+      if (mounted && _readingModeEnabled) {
+        context.read<UserProgressCubit>().recordReadingTime(minutes: 10 / 60.0);
+      }
+    });
+  }
+
+  void _stopReadingTimer() {
+    _readingTimer?.cancel();
+    _readingTimer = null;
+  }
+
   Widget _buildReadingModeToggle() {
     final isArabic = context.locale.languageCode == 'ar';
     final textColor = mushafPrimaryColors[clampThemeIndex(_themeIndex)];
     return GestureDetector(
       onTap: () {
-        setState(() => _readingModeEnabled = !_readingModeEnabled);
-        if (_readingModeEnabled) {
+        final enabled = !_readingModeEnabled;
+        setState(() => _readingModeEnabled = enabled);
+        sl<Prefs>().saveMushafReadingModeEnabled(enabled);
+        if (enabled) {
           _trackPageProgress(_currentPage);
-          _readingTimer?.cancel();
-          _readingTimer = Timer.periodic(const Duration(seconds: 10), (_) {
-            if (mounted && _readingModeEnabled) {
-              context.read<UserProgressCubit>().recordReadingTime(
-                minutes: 10 / 60.0,
-              );
-            }
-          });
+          _startReadingTimer();
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
@@ -1642,7 +1656,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
             ),
           );
         } else {
-          _readingTimer?.cancel();
+          _stopReadingTimer();
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
