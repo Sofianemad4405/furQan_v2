@@ -23,6 +23,7 @@ class QuranDbDataSource {
   static const String _fileName = 'Quraan.db';
   static const String _assetPath = 'assets/quran/db/$_fileName';
   static const String _tableName = 'ALL';
+  static const int _expectedDbVersion = 2;
 
   /// Initialize the database (call on app startup)
   Future<void> init() async {
@@ -48,7 +49,10 @@ class QuranDbDataSource {
     final targetPath = p.join(dbPath, _fileName);
 
     if (await File(targetPath).exists()) {
-      return targetPath;
+      if (await _isDatabaseCurrent(targetPath)) {
+        return targetPath;
+      }
+      log('🔄 QuranDB: Upgrading cached Quran database to v$_expectedDbVersion');
     }
 
     try {
@@ -62,6 +66,20 @@ class QuranDbDataSource {
     }
 
     return targetPath;
+  }
+
+  Future<bool> _isDatabaseCurrent(String dbPath) async {
+    Database? db;
+    try {
+      db = await openDatabase(dbPath, readOnly: true);
+      final result = await db.rawQuery('PRAGMA user_version');
+      final version = result.first.values.first as int? ?? 0;
+      return version >= _expectedDbVersion;
+    } catch (_) {
+      return false;
+    } finally {
+      await db?.close();
+    }
   }
 
   Future<Database> _openDatabase() async {
