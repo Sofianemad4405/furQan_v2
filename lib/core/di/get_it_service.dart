@@ -170,9 +170,9 @@ Future<void> init() async {
     () => PrayerTimesClient(sl<DioFactory>().getDio()),
   );
 
-  // Normalized Search Data Source (offline Quran search using hardcoded normalized text)
+  // Normalized Search Data Source (offline Quran search backed by Quraan.db)
   sl.registerLazySingleton<NormalizedSearchDataSource>(
-    () => NormalizedSearchDataSource(),
+    () => NormalizedSearchDataSource(quranDb: sl<QuranDbDataSource>()),
   );
 
   // Local Tafsir Data Source (offline tafsir)
