@@ -12,6 +12,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          lfs: true
 
       # The ubuntu-latest image now ships JDK 25, which the Kotlin/Gradle
       # versions pinned by this repo reject. Pin the JDK matching local dev.
