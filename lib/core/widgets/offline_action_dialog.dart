@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:furqan/app/furqan.dart';
 import 'package:gap/gap.dart';
-import 'package:get/get.dart';
 
 class OfflineActionDialog extends StatelessWidget {
   final VoidCallback onRetry;
@@ -17,10 +17,16 @@ class OfflineActionDialog extends StatelessWidget {
     required VoidCallback onRetry,
     required VoidCallback onGoToDownloads,
   }) {
-    Get.dialog(
-      OfflineActionDialog(onRetry: onRetry, onGoToDownloads: onGoToDownloads),
+    final context = appNavigatorKey.currentContext;
+    if (context == null) return;
+    showDialog<void>(
+      context: context,
       barrierDismissible: true,
       useSafeArea: true,
+      builder: (_) => OfflineActionDialog(
+        onRetry: onRetry,
+        onGoToDownloads: onGoToDownloads,
+      ),
     );
   }
 
@@ -94,7 +100,7 @@ class OfflineActionDialog extends StatelessWidget {
                 Expanded(
                   child: TextButton(
                     onPressed: () {
-                      Get.back();
+                      Navigator.of(context).pop();
                       onGoToDownloads();
                     },
                     style: TextButton.styleFrom(
@@ -116,7 +122,7 @@ class OfflineActionDialog extends StatelessWidget {
                 Expanded(
                   child: ElevatedButton(
                     onPressed: () {
-                      Get.back();
+                      Navigator.of(context).pop();
                       onRetry();
                     },
                     style: ElevatedButton.styleFrom(

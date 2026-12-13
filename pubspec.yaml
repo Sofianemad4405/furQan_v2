@@ -29,7 +29,6 @@ dependencies:
   gap: ^3.0.1
   geocoding: ^4.0.0
   geolocator: ^14.0.2
-  get: ^4.7.2
   get_it: ^8.2.0
   http: ^1.1.0
   hugeicons: ^0.0.7
@@ -40,7 +39,6 @@ dependencies:
   package_info_plus: ^9.0.0
   path: ^1.9.1
   path_provider: ^2.1.5
-  provider: ^6.1.1
   retrofit: ^4.7.2
   screenshot: ^3.0.0
   share_plus: ^12.0.1
