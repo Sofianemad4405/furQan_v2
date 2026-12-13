@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:http/http.dart' as http;
+import 'package:dio/dio.dart';
 
 class PlaceResult {
   final String displayName;
@@ -26,24 +26,34 @@ class PlaceSearchService {
   // https://nominatim.org/release-docs/develop/api/Search/
   static const String _baseUrl = 'https://nominatim.openstreetmap.org/search';
 
+  final Dio _dio;
+
+  PlaceSearchService({Dio? dio}) : _dio = dio ?? Dio();
+
   Future<List<PlaceResult>> searchPlace(String query) async {
     if (query.trim().isEmpty) return [];
 
-    final q = Uri.encodeComponent(query);
-    final url = Uri.parse(
-      '$_baseUrl?q=$q&format=json&limit=5&addressdetails=1',
-    );
-
     try {
-      final response = await http.get(
-        url,
-        headers: {
-          'User-Agent': 'FurqanApp/1.0', // Required by Nominatim policy
+      final response = await _dio.get<dynamic>(
+        _baseUrl,
+        queryParameters: {
+          'q': query,
+          'format': 'json',
+          'limit': 5,
+          'addressdetails': 1,
         },
+        options: Options(
+          headers: {
+            'User-Agent': 'FurqanApp/1.0', // Required by Nominatim policy
+          },
+        ),
       );
 
       if (response.statusCode == 200) {
-        final List<dynamic> data = json.decode(response.body);
+        final raw = response.data;
+        final List<dynamic> data = raw is String
+            ? json.decode(raw) as List<dynamic>
+            : raw as List<dynamic>;
         return data.map((e) => PlaceResult.fromJson(e)).toList();
       } else {
         throw Exception('Failed to load places: ${response.statusCode}');

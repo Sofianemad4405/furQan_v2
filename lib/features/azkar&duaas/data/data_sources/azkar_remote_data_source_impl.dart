@@ -1,13 +1,13 @@
 import 'dart:convert';
-import 'package:http/http.dart' as http;
+import 'package:dio/dio.dart';
 import 'package:furqan/features/azkar&duaas/data/data_sources/azkar_remote_data_source.dart';
 import 'package:furqan/features/azkar&duaas/data/models/zikr_item_model.dart';
 
 /// Implementation of remote data source for fetching azkar from API
 class AzkarRemoteDataSourceImpl implements AzkarRemoteDataSource {
-  final http.Client client;
+  final Dio dio;
 
-  AzkarRemoteDataSourceImpl({required this.client});
+  AzkarRemoteDataSourceImpl({required this.dio});
 
   @override
   Future<List<ZikrItemModel>> getAzkarItems({
@@ -20,10 +20,13 @@ class AzkarRemoteDataSourceImpl implements AzkarRemoteDataSource {
         'http://www.hisnmuslim.com/api/$langCode/$categoryId.json';
 
     try {
-      final response = await client.get(Uri.parse(url));
+      final response = await dio.get<dynamic>(url);
 
       if (response.statusCode == 200) {
-        final Map<String, dynamic> jsonData = json.decode(response.body);
+        final raw = response.data;
+        final Map<String, dynamic> jsonData = raw is String
+            ? json.decode(raw) as Map<String, dynamic>
+            : raw as Map<String, dynamic>;
 
         // The API returns data with a dynamic key based on category title
         // Get the first key that contains the azkar list

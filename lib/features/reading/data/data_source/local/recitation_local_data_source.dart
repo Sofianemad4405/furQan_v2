@@ -1,8 +1,8 @@
 import 'dart:developer';
 import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
-import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -237,40 +237,31 @@ class RecitationLocalDataSource {
     if (await dbFile.exists()) await dbFile.delete();
 
     log('⬇️ Downloading recitation database from CDN: ${reciter.cdnUrl}');
+    final tempPath = '$dbPath.tmp';
+    final dio = Dio();
     try {
-      final client = http.Client();
-      try {
-        final request = http.Request('GET', Uri.parse(reciter.cdnUrl));
-        final response = await client.send(request);
-
-        if (response.statusCode != 200) {
-          throw Exception(
-            'CDN download failed with status ${response.statusCode}',
-          );
-        }
-
-        final contentLength = response.contentLength ?? 0;
-        int bytesReceived = 0;
-        final bytes = <int>[];
-
-        await for (final chunk in response.stream) {
-          bytes.addAll(chunk);
-          bytesReceived += chunk.length;
-          if (contentLength > 0) {
-            onProgress?.call(bytesReceived / contentLength);
+      await dio.download(
+        reciter.cdnUrl,
+        tempPath,
+        onReceiveProgress: (received, total) {
+          if (total > 0) {
+            onProgress?.call(received / total);
           }
-        }
+        },
+      );
 
-        await dbFile.writeAsBytes(bytes, flush: true);
-        onProgress?.call(1.0);
-        log('✅ Downloaded recitation database: ${bytes.length} bytes');
-      } finally {
-        client.close();
-      }
+      await File(tempPath).rename(dbPath);
+      final size = await dbFile.length();
+      onProgress?.call(1.0);
+      log('✅ Downloaded recitation database: $size bytes');
     } catch (e) {
+      final tmp = File(tempPath);
+      if (await tmp.exists()) await tmp.delete();
       if (await dbFile.exists()) await dbFile.delete();
       log('❌ CDN download failed: $e');
       rethrow;
+    } finally {
+      dio.close();
     }
   }
 
@@ -369,13 +360,21 @@ class RecitationLocalDataSource {
         return data.buffer.asUint8List();
       }
 
-      final response = await http.get(Uri.parse(url));
+      final dio = Dio();
+      try {
+        final response = await dio.get<List<int>>(
+          url,
+          options: Options(responseType: ResponseType.bytes),
+        );
 
-      if (response.statusCode == 200) {
-        return response.bodyBytes;
-      } else {
-        log('❌ Failed to download audio: ${response.statusCode}');
-        return null;
+        if (response.statusCode == 200 && response.data != null) {
+          return Uint8List.fromList(response.data!);
+        } else {
+          log('❌ Failed to download audio: ${response.statusCode}');
+          return null;
+        }
+      } finally {
+        dio.close();
       }
     } catch (e) {
       log('❌ Error downloading audio: $e');

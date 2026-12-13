@@ -57,7 +57,6 @@ import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:http/http.dart' as http;
 import 'package:furqan/core/services/resume_journey_service.dart';
 
 // Achievement Engine import
@@ -500,14 +499,12 @@ Future<void> setupLocator() async {
   );
 
   // Azkar feature - Data Sources
-  sl.registerLazySingleton<http.Client>(() => http.Client());
-
   sl.registerLazySingleton<AzkarLocalDataSource>(
     () => AzkarLocalDataSourceImpl(),
   );
 
   sl.registerLazySingleton<AzkarRemoteDataSource>(
-    () => AzkarRemoteDataSourceImpl(client: sl<http.Client>()),
+    () => AzkarRemoteDataSourceImpl(dio: sl<DioFactory>().getDio()),
   );
 
   sl.registerLazySingleton<AzkarCacheDataSource>(

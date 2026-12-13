@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:math' as math;
-import 'package:http/http.dart' as http;
+import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:furqan/features/qibla/data/models/qibla_response.dart';
 
@@ -16,8 +16,9 @@ class QiblaService {
   static const String _cacheKeyLon = 'cached_qibla_lon';
 
   final SharedPreferences _prefs;
+  final Dio _dio;
 
-  QiblaService(this._prefs);
+  QiblaService(this._prefs, {Dio? dio}) : _dio = dio ?? Dio();
 
   /// Get Qibla direction from API or cache
   Future<QiblaData?> getQiblaDirection({
@@ -50,12 +51,19 @@ class QiblaService {
       final url = '$_baseUrl/$latitude/$longitude';
       log('🔄 Fetching Qibla direction from: $url');
 
-      final response = await http
-          .get(Uri.parse(url))
-          .timeout(const Duration(seconds: 10));
+      final response = await _dio.get<dynamic>(
+        url,
+        options: Options(
+          sendTimeout: const Duration(seconds: 10),
+          receiveTimeout: const Duration(seconds: 10),
+        ),
+      );
 
       if (response.statusCode == 200) {
-        final json = jsonDecode(response.body) as Map<String, dynamic>;
+        final raw = response.data;
+        final json = raw is String
+            ? jsonDecode(raw) as Map<String, dynamic>
+            : raw as Map<String, dynamic>;
         final qiblaResponse = QiblaResponse.fromJson(json);
 
         // Cache the result
