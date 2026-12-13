@@ -24,6 +24,7 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
   final AudioPlayer _audioPlayer = AudioPlayer();
   String? _playingReciterId;
   bool _isLoading = true;
+  bool _isSendingTest = false;
 
   @override
   void initState() {
@@ -67,6 +68,38 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
       setState(() {
         _selectedReciterId = reciterId;
       });
+    }
+  }
+
+  Future<void> _testNotification() async {
+    if (_isSendingTest) return;
+    setState(() => _isSendingTest = true);
+    try {
+      await NotificationService().triggerInstantAdhan();
+      if (!mounted) return;
+      final isArabic = context.locale.languageCode == 'ar';
+      SnackBarHelper.showSnackBarOnce(
+        context,
+        isArabic
+            ? 'سيصلك إشعار الأذان خلال 5 ثوانٍ'
+            : 'Adhan notification will arrive in 5 seconds',
+        backgroundColor: const Color(0xFF059669),
+      );
+    } catch (e) {
+      log('❌ Failed to trigger test adhan: $e');
+      if (!mounted) return;
+      final isArabic = context.locale.languageCode == 'ar';
+      SnackBarHelper.showSnackBarOnce(
+        context,
+        isArabic
+            ? 'تعذّر إرسال إشعار الأذان التجريبي'
+            : 'Failed to schedule test Adhan notification',
+        backgroundColor: Colors.redAccent,
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSendingTest = false);
+      }
     }
   }
 
@@ -153,85 +186,84 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
               : Column(
                   children: [
                     // ── Test notification banner ──────────────────────────
-                    // Padding(
-                    //   padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                    //   child: Material(
-                    //     color: Colors.transparent,
-                    //     borderRadius: BorderRadius.circular(14),
-                    //     child: InkWell(
-                    //       onTap: _isSendingTest ? null : _testNotification,
-                    //       borderRadius: BorderRadius.circular(14),
-                    //       child: Ink(
-                    //         decoration: BoxDecoration(
-                    //           gradient: const LinearGradient(
-                    //             colors: [Color(0xFF047857), Color(0xFF10B981)],
-                    //           ),
-                    //           borderRadius: BorderRadius.circular(14),
-                    //         ),
-                    //         child: Padding(
-                    //           padding: const EdgeInsets.symmetric(
-                    //             horizontal: 20,
-                    //             vertical: 14,
-                    //           ),
-                    //           child: Row(
-                    //             mainAxisAlignment: MainAxisAlignment.center,
-                    //             children: [
-                    //               if (_isSendingTest)
-                    //                 const SizedBox(
-                    //                   width: 18,
-                    //                   height: 18,
-                    //                   child: CircularProgressIndicator(
-                    //                     strokeWidth: 2,
-                    //                     color: Colors.white,
-                    //                   ),
-                    //                 )
-                    //               else
-                    //                 const Icon(
-                    //                   Icons.notifications_active_rounded,
-                    //                   color: Colors.white,
-                    //                   size: 20,
-                    //                 ),
-                    //               const SizedBox(width: 10),
-                    //               Text(
-                    //                 isArabic
-                    //                     ? 'اختبار إشعار الأذان'
-                    //                     : 'Test Adhan Notification',
-                    //                 style: TextStyle(
-                    //                   fontFamily: isArabic
-                    //                       ? 'IBM Plex Sans Arabic'
-                    //                       : 'Ubuntu',
-                    //                   color: Colors.white,
-                    //                   fontWeight: FontWeight.w600,
-                    //                   fontSize: 15,
-                    //                 ),
-                    //               ),
-                    //             ],
-                    //           ),
-                    //         ),
-                    //       ),
-                    //     ),
-                    //   ),
-                    // ),
-
-                    // Padding(
-                    //   padding: const EdgeInsets.symmetric(
-                    //     horizontal: 20,
-                    //     vertical: 4,
-                    //   ),
-                    //   child: Text(
-                    //     isArabic
-                    //         ? 'سيصلك الإشعار مع الأذان المختار خلال 5 ثوانٍ'
-                    //         : 'A real notification with the selected adhan will arrive in 5 sec',
-                    //     textAlign: TextAlign.center,
-                    //     style: TextStyle(
-                    //       fontFamily: isArabic
-                    //           ? 'IBM Plex Sans Arabic'
-                    //           : 'Ubuntu',
-                    //       fontSize: 12,
-                    //       color: isDark ? Colors.white54 : Colors.black45,
-                    //     ),
-                    //   ),
-                    // ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                      child: Material(
+                        color: Colors.transparent,
+                        borderRadius: BorderRadius.circular(14),
+                        child: InkWell(
+                          onTap: _isSendingTest ? null : _testNotification,
+                          borderRadius: BorderRadius.circular(14),
+                          child: Ink(
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF047857), Color(0xFF10B981)],
+                              ),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                                vertical: 14,
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  if (_isSendingTest)
+                                    const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  else
+                                    const Icon(
+                                      Icons.notifications_active_rounded,
+                                      color: Colors.white,
+                                      size: 20,
+                                    ),
+                                  const SizedBox(width: 10),
+                                  Text(
+                                    isArabic
+                                        ? 'اختبار إشعار الأذان'
+                                        : 'Test Adhan Notification',
+                                    style: TextStyle(
+                                      fontFamily: isArabic
+                                          ? 'IBM Plex Sans Arabic'
+                                          : 'Ubuntu',
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 15,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 4,
+                      ),
+                      child: Text(
+                        isArabic
+                            ? 'سيصلك الإشعار مع الأذان المختار خلال 5 ثوانٍ'
+                            : 'A real notification with the selected adhan will arrive in 5 sec',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: isArabic
+                              ? 'IBM Plex Sans Arabic'
+                              : 'Ubuntu',
+                          fontSize: 12,
+                          color: isDark ? Colors.white54 : Colors.black45,
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     // ── Reciter list ─────────────────────────────────────
                     Expanded(

@@ -16,6 +16,7 @@ import 'package:furqan/core/services/adhan_service.dart';
 import 'package:furqan/core/services/download_notification_service.dart';
 import 'package:furqan/core/services/offline_prayer_times_service.dart';
 import 'package:furqan/core/services/prayer_notification_planner.dart';
+import 'package:furqan/core/services/prayer_notification_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/services/surah_download_service.dart';
 import 'dart:math' as math;
@@ -172,7 +173,7 @@ class NotificationService implements INotificationService {
   static const String _challengeChannelId = 'challenge_reminders';
   static const String _khatmahChannelId = 'khatmah_reminders';
   static const String _azkarChannelId = 'azkar_reminders';
-  static const String _prayerChannelVersion = 'v4';
+  static const String _prayerChannelVersion = 'v5';
 
   // Notification IDs
   static const int _fajrNotificationId = 1;
@@ -365,6 +366,13 @@ class NotificationService implements INotificationService {
     ReceivedNotification notification,
   ) async {
     log('📱 Notification Displayed: ${notification.title}');
+    if (notification.id == PrayerNotificationService.persistentNotificationId) {
+      try {
+        await PrayerNotificationService().refresh();
+      } catch (e) {
+        log('⚠️ Failed to chain next persistent prayer banner: $e');
+      }
+    }
   }
 
   @pragma('vm:entry-point')
@@ -387,7 +395,7 @@ class NotificationService implements INotificationService {
     final adhanReciterId = await _getNormalizedAdhanReciterId(prefs);
     log("Selected adhan reciter: $adhanReciterId");
     final channelId =
-        'prayer_notifications_mock_${_prayerChannelVersion}_$adhanReciterId';
+        'prayer_notifications_${_prayerChannelVersion}_$adhanReciterId';
 
     final now = DateTime.now();
     log('🕒 Current Mock Time Basis: $now');
@@ -1730,7 +1738,7 @@ class NotificationService implements INotificationService {
           enableLights: true,
           locked: false,
           criticalAlerts: false,
-          defaultRingtoneType: DefaultRingtoneType.Alarm,
+          defaultRingtoneType: DefaultRingtoneType.Notification,
         ),
       );
 
@@ -1741,7 +1749,7 @@ class NotificationService implements INotificationService {
           title: title,
           body: body,
           payload: payload != null ? {'route': payload} : null,
-          category: NotificationCategory.Alarm,
+          category: NotificationCategory.Reminder,
           notificationLayout: NotificationLayout.Default,
           customSound: soundSource,
           autoDismissible: true,
