@@ -74,11 +74,12 @@ Future<void> main() async {
 
     notificationService.requestPermissions().then((granted) {
       log('🔔 Notification permissions granted: $granted');
-      // notificationService.scheduleDailyChallengeReminders(isArabic: isArabic)
+      if (granted) {
+        NotificationService().scheduleMultiDayPrayerNotifications(
+          isArabic: isArabic,
+        );
+      }
       notificationService.scheduleKhatmahReminders(isArabic: isArabic);
-
-      // Trigger instant adhan on startup for testing/user request
-      // notificationService.triggerInstantAdhan();
     });
   } catch (e) {
     log('❌ Notification Service initialization failed: $e');
@@ -125,7 +126,6 @@ Future<void> main() async {
     //       log('❌ Azkar widget render failed: $e');
     //     });
   } catch (e) {
-    /// i want to die as i ofnt want to continue in this life fuck it i wanna die, why the fuck wlad el metnaka bto3 google msh 3ayzeen y2blo l7d enharda
     log('❌ Home Widget Service initialization failed: $e');
   }
 

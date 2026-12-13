@@ -5,6 +5,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/services/adhan_service.dart';
+import 'package:furqan/core/services/notification_service.dart';
 import 'package:furqan/core/ui/snackbar_helper.dart';
 import 'package:just_audio/just_audio.dart';
 
@@ -60,6 +61,8 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
 
   Future<void> _selectReciter(String reciterId) async {
     await _adhanService.setSelectedReciterId(reciterId);
+    // Reschedule prayer notifications immediately with the new Adhan voice.
+    NotificationService().scheduleMultiDayPrayerNotifications();
     if (mounted) {
       setState(() {
         _selectedReciterId = reciterId;

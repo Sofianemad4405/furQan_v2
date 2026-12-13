@@ -3,45 +3,35 @@ import 'dart:developer';
 
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:furqan/core/di/get_it_service.dart';
-import 'package:furqan/core/entities/prayer_status_entity.dart';
+import 'package:furqan/core/services/offline_prayer_times_service.dart';
+import 'package:furqan/core/services/prayer_notification_planner.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/services/unified_prayer_times_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Persistent Prayer Notification Service
+/// Persistent Prayer Notification Service.
 ///
-/// Displays an ongoing notification in the notification tray with:
-/// - Next prayer name
-/// - Live countdown timer
-/// - Current Hijri/Gregorian date
-/// - User's city location
+/// Displays one ongoing notification in the notification bar with:
+/// - Next prayer name and exact time (never freezes when app is killed)
+/// - All 5 daily prayer times (Fajr, Dhuhr, Asr, Maghrib, Isha)
+/// - User's city and Hijri/Gregorian dates when expanded
 ///
-/// The notification updates automatically every 30 seconds and survives
-/// app minimization using a locked (ongoing) notification.
+/// Also schedules an exact silent update for the next prayer transition so the
+/// notification bar updates automatically even after the app is closed.
 class PrayerNotificationService {
   static final PrayerNotificationService _instance =
       PrayerNotificationService._internal();
   factory PrayerNotificationService() => _instance;
   PrayerNotificationService._internal();
 
-  // Notification channel ID for persistent notification
   static const String _persistentChannelId = 'prayer_times_persistent';
-  static const int _persistentNotificationId = 500;
-
-  // SharedPreferences keys
+  static const int persistentNotificationId = 500;
   static const String _enabledKey = 'persistent_prayer_notification_enabled';
 
-  Timer? _updateTimer;
+  Timer? _refreshTimer;
   bool _isInitialized = false;
   bool _isRunning = false;
 
-  // Cached prayer data
-  PrayerStatusEntity? _cachedStatus;
-  String? _cachedCity;
-  String? _cachedHijriDate;
-  String? _cachedGregorianDate;
-
-  /// Initialize the persistent notification service
   Future<void> initialize() async {
     if (_isInitialized) return;
 
@@ -49,11 +39,13 @@ class PrayerNotificationService {
       NotificationChannel(
         channelKey: _persistentChannelId,
         channelName: 'Prayer Times',
-        channelDescription: 'Persistent notification showing next prayer time',
+        channelDescription:
+            'Persistent notification showing next prayer and daily prayer times',
         importance: NotificationImportance.Low,
         playSound: false,
         enableVibration: false,
         enableLights: false,
+        onlyAlertOnce: true,
       ),
     );
 
@@ -61,13 +53,11 @@ class PrayerNotificationService {
     log('✅ PrayerNotificationService initialized');
   }
 
-  /// Check if persistent notification is enabled
   Future<bool> isEnabled() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(_enabledKey) ?? true; // Default: enabled
+    return prefs.getBool(_enabledKey) ?? true;
   }
 
-  /// Enable/disable persistent notification
   Future<void> setEnabled(bool enabled) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_enabledKey, enabled);
@@ -79,17 +69,13 @@ class PrayerNotificationService {
     }
   }
 
-  /// Toggle persistent notification
   Future<void> toggle() async {
     final enabled = await isEnabled();
     await setEnabled(!enabled);
   }
 
-  /// Start the persistent notification service
   Future<void> start() async {
-    // On hot restart, _isRunning may be stale - always allow re-start
     if (_isRunning) {
-      // Already running, just refresh
       await refresh();
       return;
     }
@@ -104,201 +90,180 @@ class PrayerNotificationService {
       await initialize();
     }
 
-    // Load initial data
-    await _loadPrayerData();
+    await _showAndScheduleNext();
 
-    // Show initial notification
-    await _updateNotification();
-
-    // Start timer to update every 30 seconds so countdown text stays fresh
-    _updateTimer?.cancel();
-    _updateTimer = Timer.periodic(const Duration(seconds: 30), (_) async {
-      await _loadPrayerData();
-      await _updateNotification();
+    // Lightweight foreground safety refresh every 15 minutes.
+    _refreshTimer?.cancel();
+    _refreshTimer = Timer.periodic(const Duration(minutes: 15), (_) async {
+      await _showAndScheduleNext();
     });
 
     _isRunning = true;
     log('✅ Persistent prayer notification started');
   }
 
-  /// Stop the persistent notification service
   Future<void> stop() async {
-    _updateTimer?.cancel();
-    _updateTimer = null;
+    _refreshTimer?.cancel();
+    _refreshTimer = null;
 
-    await AwesomeNotifications().cancel(_persistentNotificationId);
+    await AwesomeNotifications().cancel(persistentNotificationId);
 
     _isRunning = false;
     log('🔕 Persistent prayer notification stopped');
   }
 
-  /// Load prayer times data from repository
-  Future<void> _loadPrayerData() async {
+  Future<void> refresh() async {
+    final enabled = await isEnabled();
+    if (!enabled) return;
+    if (!_isInitialized) {
+      await initialize();
+    }
+    await _showAndScheduleNext();
+  }
+
+  /// Renders the current persistent prayer notification and schedules the next
+  /// transition update using Android's AlarmManager so the banner updates even
+  /// when the app is killed.
+  Future<void> _showAndScheduleNext() async {
     try {
-      final prefs = sl<Prefs>();
-      final sharedPrefs = sl<SharedPreferences>();
+      final sharedPrefs = sl.isRegistered<SharedPreferences>()
+          ? sl<SharedPreferences>()
+          : await SharedPreferences.getInstance();
+      final appPrefs = sl.isRegistered<Prefs>() ? sl<Prefs>() : null;
 
-      // Get user location
-      final latitude = prefs.userLatitude ?? 30.0444; // Default: Cairo
-      final longitude = prefs.userLongitude ?? 31.2357;
+      final latitude = appPrefs?.userLatitude ?? 30.0444;
+      final longitude = appPrefs?.userLongitude ?? 31.2357;
+      final isArabic = (appPrefs?.locale ?? sharedPrefs.getString('locale')) == 'ar';
 
-      // Get user's city from cached address
-      final addressParts = prefs.userAddress;
+      String? city;
+      final addressParts = appPrefs?.userAddress;
       if (addressParts != null && addressParts.isNotEmpty) {
-        // addressParts is typically [street, locality, country]
-        // Use locality (city) if available, otherwise first non-empty
-        _cachedCity = addressParts.length > 1 && addressParts[1].isNotEmpty
+        city = addressParts.length > 1 && addressParts[1].isNotEmpty
             ? addressParts[1]
             : addressParts.where((s) => s.isNotEmpty).firstOrNull;
       }
-      _cachedCity ??= 'Unknown';
 
-      // Get prayer times using repository
-      final repository = UnifiedPrayerTimesRepository(sharedPrefs);
-      final prayerResponse = await repository.getPrayerTimes(
+      final offlineService = OfflinePrayerTimesService(sharedPrefs);
+      final now = DateTime.now();
+      final todayDate = DateTime(now.year, now.month, now.day);
+      final tomorrowDate = todayDate.add(const Duration(days: 1));
+
+      final todayInput = _buildDayInput(
+        offlineService: offlineService,
+        date: todayDate,
         latitude: latitude,
         longitude: longitude,
-        date: DateTime.now(),
+        city: city,
+        isArabic: isArabic,
+      );
+      final tomorrowInput = _buildDayInput(
+        offlineService: offlineService,
+        date: tomorrowDate,
+        latitude: latitude,
+        longitude: longitude,
+        city: city,
+        isArabic: isArabic,
       );
 
-      final dateInfo = prayerResponse.date;
-
-      // Set date info
-      _cachedHijriDate =
-          '${dateInfo.hijriDay} ${dateInfo.hijriMonthEn} ${dateInfo.hijriYear}';
-      _cachedGregorianDate = dateInfo.readable;
-
-      // Determine status
-      _cachedStatus = repository.determinePrayerStatus(
-        prayerResponse.timings,
-        DateTime.now(),
+      final current = PrayerNotificationPlanner.buildCurrentBanner(
+        today: todayInput,
+        tomorrow: tomorrowInput,
+        now: now,
+        isArabic: isArabic,
       );
+      if (current == null) return;
+
+      // 1. Show/update the immediate ongoing banner.
+      await AwesomeNotifications().createNotification(
+        content: _buildBannerContent(current),
+      );
+
+      // 2. Schedule the next transition to replace ID 500 in-place even if the
+      //    app process is killed before the next prayer arrives.
+      final transitions = PrayerNotificationPlanner.planPersistentTransitions(
+        days: [todayInput, tomorrowInput],
+        now: now,
+        isArabic: isArabic,
+      );
+      if (transitions.isNotEmpty) {
+        final next = transitions.first;
+        await AwesomeNotifications().createNotification(
+          content: _buildBannerContent(next),
+          schedule: NotificationCalendar.fromDate(
+            date: next.triggerAt,
+            preciseAlarm: true,
+            allowWhileIdle: true,
+          ),
+        );
+      }
     } catch (e) {
-      log('❌ Error loading prayer data: $e');
+      log('❌ Error updating persistent prayer notification: $e');
     }
   }
 
-  /// Update the persistent notification
-  Future<void> _updateNotification() async {
-    if (!_isRunning && !(await isEnabled())) return;
-    if (_cachedStatus == null) return;
-
-    final status = _cachedStatus!;
-    final isIqama = status.type == PrayerStatusType.iqama;
-
-    // Get user locale from prefs (cannot use .tr() in service context
-    // because EasyLocalization may not be initialized yet)
-    final prefs = sl<Prefs>();
-    final isArabic = prefs.locale == 'ar';
-
-    // Resolve prayer name using hardcoded map (safe for service context)
-    final prayerName = _getLocalizedPrayerName(
-      status.nextPrayerNameKey,
-      isArabic,
-    );
-    // Build countdown string
-    final remaining = status.targetTime.difference(DateTime.now());
-    final countdownText = _formatCountdown(remaining, isArabic);
-
-    // Title: "Fajr ⏳ 2h 34m" or "Iqama: Fajr"
-    final String title;
-    if (isIqama) {
-      final prefix = isArabic
-          ? '\u0625\u0642\u0627\u0645\u0629 \u0627\u0644\u0635\u0644\u0627\u0629'
-          : 'Iqama';
-      title = '$prefix: $prayerName';
-    } else {
-      title = '$prayerName \u23f3 $countdownText';
-    }
-
-    final body =
-        '\ud83d\udccd ${_cachedCity ?? 'Unknown'}  |  ${_cachedGregorianDate ?? ''}  |  ${_cachedHijriDate ?? ''}';
-
-    await AwesomeNotifications().createNotification(
-      content: NotificationContent(
-        id: _persistentNotificationId,
-        channelKey: _persistentChannelId,
-        title: title,
-        body: body,
-        notificationLayout: NotificationLayout.Default,
-        locked: true,
-        autoDismissible: false,
-        wakeUpScreen: false,
-        displayOnBackground: true,
-        displayOnForeground: true,
-        icon: 'resource://drawable/ic_notification',
-      ),
+  NotificationContent _buildBannerContent(PlannedPersistentBanner banner) {
+    return NotificationContent(
+      id: persistentNotificationId,
+      channelKey: _persistentChannelId,
+      title: banner.title,
+      body: banner.body,
+      category: NotificationCategory.Status,
+      notificationLayout: NotificationLayout.BigText,
+      locked: true,
+      autoDismissible: false,
+      wakeUpScreen: false,
+      displayOnBackground: true,
+      displayOnForeground: true,
+      icon: 'resource://drawable/ic_notification',
     );
   }
 
-  /// Force refresh the notification
-  Future<void> refresh() async {
-    if (!_isRunning) return;
-    await _loadPrayerData();
-    await _updateNotification();
+  DailyPrayerScheduleInput _buildDayInput({
+    required OfflinePrayerTimesService offlineService,
+    required DateTime date,
+    required double latitude,
+    required double longitude,
+    required String? city,
+    required bool isArabic,
+  }) {
+    final times = offlineService.getPrayerTimes(
+      latitude: latitude,
+      longitude: longitude,
+      date: date,
+    );
+    final hijri = UnifiedPrayerTimesRepository.gregorianToHijri(date);
+    final hijriMonth = hijri['month'] ?? 1;
+    final hijriStr = isArabic
+        ? '${hijri['day']} ${UnifiedPrayerTimesRepository.getHijriMonthArabic(hijriMonth)} ${hijri['year']}'
+        : '${hijri['day']} ${UnifiedPrayerTimesRepository.getHijriMonthEnglish(hijriMonth)} ${hijri['year']}';
+    const monthsEn = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    final gregorianStr = '${date.day} ${monthsEn[date.month - 1]} ${date.year}';
+
+    return DailyPrayerScheduleInput(
+      date: date,
+      fajr: times.fajr,
+      dhuhr: times.dhuhr,
+      asr: times.asr,
+      maghrib: times.maghrib,
+      isha: times.isha,
+      city: city,
+      hijriDate: hijriStr,
+      gregorianDate: gregorianStr,
+    );
   }
 
-  /// Resolve prayer name key to localized string without EasyLocalization context
-  /// This avoids the issue where .tr() returns raw keys when called from services
-  String _getLocalizedPrayerName(String key, bool isArabic) {
-    const enMap = {
-      'prayer_fajr': 'Fajr',
-      'prayer_sunrise': 'Sunrise',
-      'prayer_dhuhr': 'Dhuhr',
-      'prayer_asr': 'Asr',
-      'prayer_maghrib': 'Maghrib',
-      'prayer_isha': 'Isha',
-    };
-    const arMap = {
-      'prayer_fajr': '\u0627\u0644\u0641\u062c\u0631',
-      'prayer_sunrise': '\u0627\u0644\u0634\u0631\u0648\u0642',
-      'prayer_dhuhr': '\u0627\u0644\u0638\u0647\u0631',
-      'prayer_asr': '\u0627\u0644\u0639\u0635\u0631',
-      'prayer_maghrib': '\u0627\u0644\u0645\u063a\u0631\u0628',
-      'prayer_isha': '\u0627\u0644\u0639\u0634\u0627\u0621',
-    };
-    final map = isArabic ? arMap : enMap;
-    return map[key] ?? key;
-  }
-
-  /// Format a [Duration] into a compact human-readable countdown string.
-  ///
-  /// Examples:
-  ///   3h 05m  (Arabic: ٣س ٠٥د)
-  ///   47m     (Arabic: ٤٧د)
-  ///   < 1m    (Arabic: < ١د)
-  String _formatCountdown(Duration remaining, bool isArabic) {
-    if (remaining.isNegative || remaining.inSeconds < 60) {
-      return isArabic ? '< ١د' : '< 1m';
-    }
-
-    final hours = remaining.inHours;
-    final minutes = remaining.inMinutes.remainder(60);
-
-    if (isArabic) {
-      // Convert to Eastern Arabic-Indic numerals
-      String toArabicNumerals(int n) {
-        const western = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
-        const eastern = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-        return n.toString().split('').map((c) {
-          final i = western.indexOf(c);
-          return i >= 0 ? eastern[i] : c;
-        }).join();
-      }
-
-      if (hours > 0) {
-        final paddedMin = minutes.toString().padLeft(2, '0');
-        return '${toArabicNumerals(hours)}س ${toArabicNumerals(int.parse(paddedMin))}د';
-      }
-      return '${toArabicNumerals(minutes)}د';
-    } else {
-      if (hours > 0) {
-        return '${hours}h ${minutes.toString().padLeft(2, '0')}m';
-      }
-      return '${minutes}m';
-    }
-  }
-
-  /// Get current status
   bool get isRunning => _isRunning;
 }

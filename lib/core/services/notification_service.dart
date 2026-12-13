@@ -11,8 +11,12 @@ import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:furqan/core/constants/challenges.dart';
+import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/adhan_service.dart';
 import 'package:furqan/core/services/download_notification_service.dart';
+import 'package:furqan/core/services/offline_prayer_times_service.dart';
+import 'package:furqan/core/services/prayer_notification_planner.dart';
+import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/services/surah_download_service.dart';
 import 'dart:math' as math;
 import 'package:path_provider/path_provider.dart';
@@ -168,7 +172,7 @@ class NotificationService implements INotificationService {
   static const String _challengeChannelId = 'challenge_reminders';
   static const String _khatmahChannelId = 'khatmah_reminders';
   static const String _azkarChannelId = 'azkar_reminders';
-  static const String _prayerChannelVersion = 'v3';
+  static const String _prayerChannelVersion = 'v4';
 
   // Notification IDs
   static const int _fajrNotificationId = 1;
@@ -637,8 +641,17 @@ class NotificationService implements INotificationService {
   Future<bool> requestPermissions() async {
     final isAllowed = await AwesomeNotifications().isNotificationAllowed();
     if (!isAllowed) {
-      return await AwesomeNotifications()
-          .requestPermissionToSendNotifications();
+      final granted = await AwesomeNotifications()
+          .requestPermissionToSendNotifications(
+            permissions: const [
+              NotificationPermission.Alert,
+              NotificationPermission.Sound,
+              NotificationPermission.Badge,
+              NotificationPermission.Vibration,
+              NotificationPermission.PreciseAlarms,
+            ],
+          );
+      return granted;
     }
     return true;
   }
@@ -754,7 +767,148 @@ class NotificationService implements INotificationService {
       adhanReciterId: adhanReciterId,
     );
 
+    // Also schedule upcoming days offline so Adhan continues even if the user
+    // does not open the app every day.
+    await _scheduleUpcomingDaysOffline(
+      prefs: prefs,
+      now: now,
+      isArabic: isArabic,
+      channelId: channelId,
+      adhanReciterId: adhanReciterId,
+      startDayOffset: 1,
+    );
+
     log('✅ Prayer notifications scheduled');
+  }
+
+  /// Schedules multi-day prayer notifications completely offline using saved
+  /// coordinates (or Cairo fallback). Safe to call on startup and when the user
+  /// changes the Adhan voice.
+  Future<void> scheduleMultiDayPrayerNotifications({
+    int days = PrayerNotificationPlanner.maxPlannedDays,
+    bool? isArabic,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    final enabled = prefs.getBool(_prayerNotificationsEnabledKey) ?? true;
+    if (!enabled) {
+      log('🔔 Prayer notifications disabled by user');
+      return;
+    }
+
+    await cancelPrayerNotifications();
+
+    final now = DateTime.now();
+    final arabic = isArabic ?? (prefs.getString('locale') == 'ar');
+    final adhanReciterId = await _getNormalizedAdhanReciterId(prefs);
+    final channelId =
+        'prayer_notifications_${_prayerChannelVersion}_$adhanReciterId';
+
+    await _scheduleUpcomingDaysOffline(
+      prefs: prefs,
+      now: now,
+      isArabic: arabic,
+      channelId: channelId,
+      adhanReciterId: adhanReciterId,
+      startDayOffset: 0,
+      days: days,
+    );
+
+    log('✅ Multi-day offline prayer notifications scheduled ($days days)');
+  }
+
+  Future<void> _scheduleUpcomingDaysOffline({
+    required SharedPreferences prefs,
+    required DateTime now,
+    required bool isArabic,
+    required String channelId,
+    required String adhanReciterId,
+    required int startDayOffset,
+    int days = PrayerNotificationPlanner.maxPlannedDays,
+  }) async {
+    try {
+      final appPrefs = sl.isRegistered<Prefs>() ? sl<Prefs>() : null;
+      final lat = appPrefs?.userLatitude ?? 30.0444;
+      final lon = appPrefs?.userLongitude ?? 31.2357;
+      final offlineService = OfflinePrayerTimesService(prefs);
+
+      final dayInputs = <DailyPrayerScheduleInput>[];
+      for (int d = startDayOffset; d < days; d++) {
+        final date = DateTime(now.year, now.month, now.day).add(Duration(days: d));
+        final times = offlineService.getPrayerTimes(
+          latitude: lat,
+          longitude: lon,
+          date: date,
+        );
+        dayInputs.add(
+          DailyPrayerScheduleInput(
+            date: date,
+            fajr: times.fajr,
+            dhuhr: times.dhuhr,
+            asr: times.asr,
+            maghrib: times.maghrib,
+            isha: times.isha,
+          ),
+        );
+      }
+
+      final alerts = PrayerNotificationPlanner.planPrayerAlerts(
+        days: dayInputs,
+        now: now,
+      );
+
+      for (final alert in alerts) {
+        final prayerName = PrayerNotificationPlanner.localizedPrayerName(
+          alert.prayerKey,
+          isArabic,
+        );
+        switch (alert.kind) {
+          case PrayerAlertKind.beforeFiveMin:
+            final msg = _getPrayerBeforeMessage(alert.prayerKey, isArabic);
+            await _scheduleNotification(
+              id: alert.id,
+              title: msg['title']!,
+              body: msg['body']!,
+              scheduledDate: alert.scheduledAt,
+              channelId: _prePrayerChannelId,
+              payload: 'prayer_before_${alert.prayerKey}',
+              prayerName: '$prayerName (Before)',
+              isAdhan: false,
+              isArabic: isArabic,
+            );
+          case PrayerAlertKind.atTimeAdhan:
+            final msg = _getPrayerAtTimeMessage(alert.prayerKey, isArabic);
+            await _scheduleNotification(
+              id: alert.id,
+              title: msg['title']!,
+              body: msg['body']!,
+              scheduledDate: alert.scheduledAt,
+              channelId: channelId,
+              payload: 'prayer_at_${alert.prayerKey}',
+              prayerName: '$prayerName (At time)',
+              isAdhan: true,
+              isArabic: isArabic,
+              adhanReciterId: adhanReciterId,
+            );
+          case PrayerAlertKind.afterTenMinAdhkar:
+            await _scheduleNotification(
+              id: alert.id,
+              title: isArabic
+                  ? 'تذكير بأذكار ما بعد الصلاة'
+                  : 'Post-Prayer Adhkar Reminder',
+              body: isArabic
+                  ? 'لا تنسَ أذكار ما بعد صلاة $prayerName - اضغط للوصول إلى الأذكار'
+                  : 'Don\'t forget your post-$prayerName adhkar - Tap to view adhkar',
+              scheduledDate: alert.scheduledAt,
+              channelId: _prePrayerChannelId,
+              payload: 'adhkar_25',
+              prayerName: '$prayerName (Adhkar)',
+              isArabic: isArabic,
+            );
+        }
+      }
+    } catch (e) {
+      log('❌ Error scheduling upcoming offline prayer notifications: $e');
+    }
   }
 
   /// Get the localized notification message for 5 MINUTES BEFORE prayer time
@@ -1071,6 +1225,10 @@ class NotificationService implements INotificationService {
     await AwesomeNotifications().cancel(_asrAdhkarNotificationId);
     await AwesomeNotifications().cancel(_maghribAdhkarNotificationId);
     await AwesomeNotifications().cancel(_ishaAdhkarNotificationId);
+    // Cancel all multi-day scheduled prayer notifications
+    for (final id in PrayerNotificationPlanner.allScheduledPrayerIds()) {
+      await AwesomeNotifications().cancel(id);
+    }
     if (logAsCancelled) {
       log('🔕 Prayer notifications cancelled (disabled by user)');
     }
@@ -1559,44 +1717,45 @@ class NotificationService implements INotificationService {
     if (isAdhan && adhanReciterId != null) {
       await AwesomeNotifications().setChannel(
         NotificationChannel(
-          channelKey: channelId, // ← use as-is, no double-suffix
+          channelKey: channelId, // use as-is, no double-suffix
           channelName: 'Prayer Times ($adhanReciterId)',
           channelDescription: 'Adhan notification for prayer times',
           importance: NotificationImportance.Max,
-          defaultColor: const Color(0xFF6366F1),
+          defaultColor: const Color(0xFF059669),
           ledColor: Colors.white,
           playSound: true,
           soundSource: soundSource,
-          enableVibration: false,
+          enableVibration: true,
+          vibrationPattern: Int64List.fromList([0, 300]),
           enableLights: true,
-          locked: true,
+          locked: false,
           criticalAlerts: false,
-          defaultRingtoneType: DefaultRingtoneType.Notification,
+          defaultRingtoneType: DefaultRingtoneType.Alarm,
         ),
       );
 
       await AwesomeNotifications().createNotification(
         content: NotificationContent(
           id: id,
-          channelKey: channelId, // ← same key used for channel above
+          channelKey: channelId,
           title: title,
           body: body,
           payload: payload != null ? {'route': payload} : null,
-          category: NotificationCategory.Reminder,
+          category: NotificationCategory.Alarm,
           notificationLayout: NotificationLayout.Default,
-          autoDismissible: false,
-          locked: true,
+          customSound: soundSource,
+          autoDismissible: true,
+          locked: false,
           fullScreenIntent: false,
-          wakeUpScreen: false,
+          wakeUpScreen: true,
           criticalAlert: false,
-          backgroundColor: const Color(0xFF6366F1),
+          backgroundColor: const Color(0xFF059669),
           color: const Color(0xFFFFFFFF),
-          duration: const Duration(minutes: 5),
         ),
         actionButtons: [
           NotificationActionButton(
             key: 'stop_adhan',
-            label: isArabic ? 'إيقاف' : 'Stop',
+            label: isArabic ? 'إيقاف الأذان' : 'Stop Adhan',
             autoDismissible: true,
             actionType: ActionType.DismissAction,
           ),
