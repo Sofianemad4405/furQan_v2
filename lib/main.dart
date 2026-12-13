@@ -22,11 +22,9 @@ import 'package:furqan/features/prayer_times/presentation/cubit/prayer_times_cub
 import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart'
     as new_reading;
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
-import 'package:furqan/features/reading/domain/entities/surah_base_entity.dart';
 import 'package:furqan/features/reading/data/data_source/local/quran_db_data_source.dart';
 import 'package:furqan/features/khatmah/presentation/cubit/khatmah_cubit.dart';
 import 'package:furqan/features/home_widget/services/home_widget_service.dart';
-import 'package:hive_flutter/hive_flutter.dart';
 import 'package:furqan/features/hadith/data/services/hadith_init_service.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_interaction_cubit.dart';
@@ -34,11 +32,6 @@ import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_interaction
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
-
-  // Initialize Hive
-  await Hive.initFlutter();
-  Hive.registerAdapter(SurahBaseEntityAdapter());
-  await Hive.openBox<SurahBaseEntity>('surahs');
 
   // Initialize main app services (DI)
   await init();

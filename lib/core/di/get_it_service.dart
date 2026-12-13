@@ -56,7 +56,6 @@ import 'package:furqan/features/reading/data/repos/reading_repo.dart';
 import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:get_it/get_it.dart';
-import 'package:hive/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 import 'package:furqan/core/services/resume_journey_service.dart';
@@ -219,7 +218,6 @@ Future<void> init() async {
   sl.registerLazySingleton<TopicRepository>(
     () => TopicRepositoryImpl(sl<DiscoverLocalDataSource>()),
   );
-  sl.registerLazySingleton<Box<bool>>(() => sl<Box<bool>>());
 
   // Quran Database Data Source (main Quran text from SQLite)
   sl.registerLazySingleton<QuranDbDataSource>(() => QuranDbDataSource());
