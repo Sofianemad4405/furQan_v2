@@ -21,6 +21,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:furqan/features/quran_renderer/data/quran_data_service.dart'
     as local_quran;
 import 'package:furqan/features/quran_renderer/data/mushaf_page_themes.dart';
+import 'package:furqan/features/quran_renderer/presentation/widgets/cached_quran_page.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/mushaf_theme_picker.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/quran_page_view.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/hizb_indicator.dart';
@@ -2262,7 +2263,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
       },
       itemBuilder: (context, index) {
         final pageNumber = index + 1;
-        return _CachedQuranPage(child: _buildSinglePage(pageNumber));
+        return CachedQuranPage(child: _buildSinglePage(pageNumber));
       },
     );
 
@@ -2872,29 +2873,6 @@ class _TileIconBtn extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-// ════════════════════ Cached Quran Page ══════════════════════════════════
-
-class _CachedQuranPage extends StatefulWidget {
-  final Widget child;
-
-  const _CachedQuranPage({required this.child});
-
-  @override
-  State<_CachedQuranPage> createState() => _CachedQuranPageState();
-}
-
-class _CachedQuranPageState extends State<_CachedQuranPage>
-    with AutomaticKeepAliveClientMixin {
-  @override
-  bool get wantKeepAlive => true;
-
-  @override
-  Widget build(BuildContext context) {
-    super.build(context);
-    return RepaintBoundary(child: widget.child);
   }
 }
 

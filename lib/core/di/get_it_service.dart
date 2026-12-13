@@ -91,11 +91,6 @@ import 'package:furqan/core/services/notification_service.dart';
 import 'package:furqan/features/reading/data/repos/mushaf_text_repository.dart';
 import 'package:furqan/features/reading/presentation/cubit/mushaf_text_cubit.dart';
 
-// Uthmani Reading feature imports
-import 'package:furqan/features/reading/data/data_source/local/uthmani_local_data_source.dart';
-import 'package:furqan/features/reading/data/repos/uthmani_repository.dart';
-import 'package:furqan/features/reading/presentation/cubit/uthmani_cubit.dart';
-
 // Tajweed Reading feature imports
 import 'package:furqan/features/reading/data/data_source/local/tajweed_local_data_source.dart';
 import 'package:furqan/features/reading/data/repos/tajweed_repository.dart';
@@ -290,17 +285,6 @@ Future<void> init() async {
   );
   sl.registerFactory<MushafTextCubit>(
     () => MushafTextCubit(repository: sl<MushafTextRepository>()),
-  );
-
-  // Uthmani Reading feature
-  sl.registerLazySingleton<UthmaniLocalDataSource>(
-    () => UthmaniLocalDataSource(),
-  );
-  sl.registerLazySingleton<UthmaniRepository>(
-    () => UthmaniRepository(sl<UthmaniLocalDataSource>()),
-  );
-  sl.registerFactory<UthmaniCubit>(
-    () => UthmaniCubit(repository: sl<UthmaniRepository>()),
   );
 
   // Tajweed Reading feature

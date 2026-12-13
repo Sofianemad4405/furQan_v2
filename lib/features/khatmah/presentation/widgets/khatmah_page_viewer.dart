@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
+import 'package:furqan/features/quran_renderer/presentation/widgets/cached_quran_page.dart';
 import 'package:furqan/features/quran_renderer/data/mushaf_page_themes.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/mushaf_theme_picker.dart';
 import 'package:furqan/features/quran_renderer/data/qcf_font_loader.dart';
@@ -571,7 +572,7 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
       },
       itemBuilder: (context, index) {
         final pageNumber = widget.startPage + index;
-        return _CachedQuranPage(
+        return CachedQuranPage(
           child: QuranPageView(
             pageNumber: pageNumber,
             themeIndex: _themeIndex,
@@ -1843,26 +1844,5 @@ class _FloatingNavBtn extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-class _CachedQuranPage extends StatefulWidget {
-  final Widget child;
-
-  const _CachedQuranPage({required this.child});
-
-  @override
-  State<_CachedQuranPage> createState() => _CachedQuranPageState();
-}
-
-class _CachedQuranPageState extends State<_CachedQuranPage>
-    with AutomaticKeepAliveClientMixin {
-  @override
-  bool get wantKeepAlive => true;
-
-  @override
-  Widget build(BuildContext context) {
-    super.build(context);
-    return RepaintBoundary(child: widget.child);
   }
 }
