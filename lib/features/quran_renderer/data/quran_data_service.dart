@@ -1,16 +1,12 @@
-/// Quran Data Service — replaces all qcf_quran package API calls.
+/// Quran Data Service -- offline access to Quran metadata and verse text.
 ///
-/// Provides offline access to:
-///   - verse text (Arabic Uthmanic)
-///   - page ↔ surah/ayah mapping
+/// Provides:
+///   - verse text backed by the canonical SQLite database (`Quraan.db`)
+///   - page <-> surah/ayah mapping
 ///   - surah metadata (names, verse counts)
 ///   - juz & hizb boundaries
-///
-/// All data comes from the local `assets/quraan_2.2/` dart files which
-/// contain `const` lists, so they're compiled into the binary with zero I/O.
 library;
 
-import 'quran_data/quran_text.dart';
 import 'quran_data/page_data.dart';
 import 'quran_data/surah_data.dart';
 import 'quran_data/juz_data.dart';
@@ -36,22 +32,24 @@ const int totalHizbCount = 60;
 // Lookup indices — built lazily on first use.
 // ---------------------------------------------------------------------------
 
-/// verse key "surah:ayah" → index in [quranText]
-Map<String, int>? _verseIndex;
+/// verse key "surah:ayah" -> Arabic text, populated from `Quraan.db`.
+Map<String, String> _verseTextCache = const {};
 
-/// page number (1-based) → index in [pageData]  (page - 1)
-/// (trivial, but _surahAyahToPage is the real work-horse)
-Map<String, int>? _surahAyahToPage; // "surah:ayah" → 1-based page
+/// page number (1-based) -> index in [pageData] (page - 1)
+Map<String, int>? _surahAyahToPage; // "surah:ayah" -> 1-based page
 
-void _ensureIndices() {
-  if (_verseIndex != null) return;
+/// Populates the synchronous verse text cache from `QuranDbDataSource`.
+void populateVerseCache(Map<String, String> verses) {
+  _verseTextCache = Map<String, String>.unmodifiable(verses);
+}
 
-  _verseIndex = {};
-  for (int i = 0; i < quranText.length; i++) {
-    final v = quranText[i];
-    final key = '${v["surah_number"]}:${v["verse_number"]}';
-    _verseIndex![key] = i;
-  }
+/// Clears the synchronous verse text cache (for tests).
+void clearVerseCache() {
+  _verseTextCache = const {};
+}
+
+void _ensurePageIndex() {
+  if (_surahAyahToPage != null) return;
 
   _surahAyahToPage = {};
   for (int p = 0; p < pageData.length; p++) {
@@ -83,7 +81,7 @@ List<Map<String, dynamic>> getPageData(int pageNumber) {
 /// Returns the 1-based page number that contains surah [surahNumber],
 /// ayah [ayahNumber].  Throws if not found.
 int getPageNumber(int surahNumber, int ayahNumber) {
-  _ensureIndices();
+  _ensurePageIndex();
   final page = _surahAyahToPage!['$surahNumber:$ayahNumber'];
   if (page == null) {
     throw ArgumentError(
@@ -93,47 +91,17 @@ int getPageNumber(int surahNumber, int ayahNumber) {
   return page;
 }
 
-/// Returns the Uthmanic Arabic text for a verse.
-String getVerse(int surahNumber, int ayahNumber) {
-  _ensureIndices();
-  final idx = _verseIndex!['$surahNumber:$ayahNumber'];
-  if (idx == null) {
-    throw ArgumentError('Verse $surahNumber:$ayahNumber not found');
-  }
-  return quranText[idx]['content'] as String;
-}
-
-/// Returns the QCF2 glyph data for a verse (PUA codepoints for the per-page
-/// Uthmani font).
-String getVerseQcfData(int surahNumber, int ayahNumber) {
-  _ensureIndices();
-  final idx = _verseIndex!['$surahNumber:$ayahNumber'];
-  if (idx == null) {
-    throw ArgumentError('Verse $surahNumber:$ayahNumber not found');
-  }
-  return quranText[idx]['qcfData'] as String;
-}
-
-/// Returns all verse maps for the given [pageNumber].
+/// Returns the Arabic text for a verse from the `Quraan.db` cache.
 ///
-/// Each element: `{surah_number, verse_number, qcfData, content}`.
-List<Map<String, dynamic>> getVersesForPage(int pageNumber) {
-  final ranges = getPageData(pageNumber);
-  final List<Map<String, dynamic>> result = [];
-  _ensureIndices();
-
-  for (final range in ranges) {
-    final s = range['surah'] as int;
-    final start = range['start'] as int;
-    final end = range['end'] as int;
-    for (int a = start; a <= end; a++) {
-      final idx = _verseIndex!['$s:$a'];
-      if (idx != null) {
-        result.add(quranText[idx] as Map<String, dynamic>);
-      }
-    }
+/// Returns an empty string if the cache has not been populated yet (for
+/// example in widget tests that render a Mushaf page without SQLite).
+String getVerse(int surahNumber, int ayahNumber) {
+  if (_verseTextCache.isEmpty) return '';
+  final text = _verseTextCache['$surahNumber:$ayahNumber'];
+  if (text == null) {
+    throw ArgumentError('Verse $surahNumber:$ayahNumber not found');
   }
-  return result;
+  return text;
 }
 
 /// Arabic name of a surah (1-indexed).

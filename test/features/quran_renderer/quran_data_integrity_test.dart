@@ -92,5 +92,27 @@ void main() {
         'مِنَ الْجِنَّةِ وَالنَّاسِ',
       );
     });
+
+    test('QuranDbDataSource.init populates QuranDataService.getVerse cache', () async {
+      clearVerseCache();
+      expect(getVerse(1, 1), '');
+
+      final dataSource = QuranDbDataSource(database: db);
+      await dataSource.init();
+
+      expect(getVerse(1, 1), 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ');
+      expect(
+        getVerse(24, 19),
+        'إِنَّ الَّذِينَ يُحِبُّونَ أَن تَشِيعَ الْفَاحِشَةُ فِي الَّذِينَ آمَنُوا لَهُمْ عَذَابٌ أَلِيمٌ فِي الدُّنْيَا وَالْآخِرَةِ ۚ وَاللَّهُ يَعْلَمُ وَأَنتُمْ لَا تَعْلَمُونَ',
+      );
+      expect(
+        getVerse(27, 30),
+        'إِنَّهُ مِن سُلَيْمَانَ وَإِنَّهُ بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+      );
+      expect(getVerse(114, 6), 'مِنَ الْجِنَّةِ وَالنَّاسِ');
+      expect(() => getVerse(999, 1), throwsArgumentError);
+
+      clearVerseCache();
+    });
   });
 }

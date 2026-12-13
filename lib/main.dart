@@ -44,17 +44,14 @@ Future<void> main() async {
   await init();
   await setupLocator();
 
-  // Initialize Quran Database (copy from assets if needed)
-  // This is non-blocking - DB will be ready when reading features are used
-  sl<QuranDbDataSource>()
-      .init()
-      .then((_) {
-        log('✅ Quran Database initialized successfully');
-      })
-      .catchError((e) {
-        log('❌ Quran Database initialization failed: $e');
-        return null;
-      });
+  // Initialize Quran Database and warm the synchronous verse cache so
+  // getVerse() is ready before UI renders.
+  try {
+    await sl<QuranDbDataSource>().init();
+    log('✅ Quran Database initialized successfully');
+  } catch (e) {
+    log('❌ Quran Database initialization failed: $e');
+  }
 
   // Initialize Hadith Database (check version and import if needed)
   // This ensures upgrades happen even for existing users who skip onboarding
