@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:furqan/core/services/adhan_service.dart';
 import 'package:furqan/core/services/notification_service.dart';
 import 'package:furqan/core/services/prayer_notification_planner.dart';
+import 'package:furqan/core/services/prayer_notification_service.dart';
 import 'package:furqan/core/services/prayer_schedule_source.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
@@ -131,6 +132,35 @@ void main() {
       await AdhanService().setSelectedReciterId('adhan_abdul_basit');
       await service.scheduleMultiDayPrayerNotifications();
       checkFajr('adhan_abdul_basit');
+    },
+  );
+
+  test(
+    'only a scheduled banner chains, without another immediate post',
+    () async {
+      final service = PrayerNotificationService();
+      await service.refresh();
+      expect(notifications.posts, hasLength(2));
+      final current = notifications.posts.first.content;
+      final next = notifications.posts.last.content;
+      expect(
+        PrayerNotificationService.isScheduledTransition(
+          current.id,
+          current.payload,
+        ),
+        isFalse,
+      );
+      expect(
+        PrayerNotificationService.isScheduledTransition(next.id, next.payload),
+        isTrue,
+      );
+      expect(
+        PrayerNotificationService.isScheduledTransition(99, next.payload),
+        isFalse,
+      );
+      notifications.posts.clear();
+      await service.scheduleNextTransition();
+      expect(notifications.posts.single.schedule, isNotNull);
     },
   );
 }
