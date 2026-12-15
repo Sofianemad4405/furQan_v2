@@ -26,6 +26,12 @@ class PrayerNotificationService {
   static const int persistentNotificationId = 500;
   static const String _enabledKey = 'persistent_prayer_notification_enabled';
 
+  static const _transitionPayload = {'prayer_banner': 'transition'};
+
+  static bool isScheduledTransition(int? id, Map<String, String?>? payload) =>
+      id == persistentNotificationId &&
+      payload?['prayer_banner'] == _transitionPayload['prayer_banner'];
+
   Timer? _refreshTimer;
   bool _isInitialized = false;
   bool _isRunning = false;
@@ -122,7 +128,16 @@ class PrayerNotificationService {
   /// Renders the current persistent prayer notification and schedules the next
   /// transition update using Android's AlarmManager so the banner updates even
   /// when the app is killed.
-  Future<void> _showAndScheduleNext() async {
+  Future<void> _showAndScheduleNext() => _update(showCurrent: true);
+
+  /// A scheduled banner is already visible. Only queue its successor.
+  Future<void> scheduleNextTransition() async {
+    if (!await isEnabled()) return;
+    if (!_isInitialized) await initialize();
+    await _update(showCurrent: false);
+  }
+
+  Future<void> _update({required bool showCurrent}) async {
     try {
       final sharedPrefs = await SharedPreferences.getInstance();
       final source = PrayerScheduleSource(sharedPrefs);
@@ -152,21 +167,22 @@ class PrayerNotificationService {
         isArabic: isArabic,
       );
 
-      final current = PrayerNotificationPlanner.buildCurrentBanner(
-        today: todayInput,
-        tomorrow: tomorrowInput,
-        now: now,
-        isArabic: isArabic,
-      );
-      if (current == null) return;
+      if (showCurrent) {
+        final current = PrayerNotificationPlanner.buildCurrentBanner(
+          today: todayInput,
+          tomorrow: tomorrowInput,
+          now: now,
+          isArabic: isArabic,
+        );
+        if (current == null) return;
 
-      // 1. Show/update the immediate ongoing banner.
-      await AwesomeNotifications().createNotification(
-        content: _buildBannerContent(current),
-      );
+        await AwesomeNotifications().createNotification(
+          content: _buildBannerContent(current),
+        );
+      }
 
-      // 2. Schedule the next transition to replace ID 500 in-place even if the
-      //    app process is killed before the next prayer arrives.
+      // Schedule the next transition to replace ID 500 in-place even if the
+      // app process is killed before the next prayer arrives.
       final transitions = PrayerNotificationPlanner.planPersistentTransitions(
         days: [todayInput, tomorrowInput],
         now: now,
@@ -175,7 +191,7 @@ class PrayerNotificationService {
       if (transitions.isNotEmpty) {
         final next = transitions.first;
         await AwesomeNotifications().createNotification(
-          content: _buildBannerContent(next),
+          content: _buildBannerContent(next, scheduled: true),
           schedule: NotificationCalendar.fromDate(
             date: next.triggerAt,
             preciseAlarm: true,
@@ -188,9 +204,13 @@ class PrayerNotificationService {
     }
   }
 
-  NotificationContent _buildBannerContent(PlannedPersistentBanner banner) {
+  NotificationContent _buildBannerContent(
+    PlannedPersistentBanner banner, {
+    bool scheduled = false,
+  }) {
     return NotificationContent(
       id: persistentNotificationId,
+      payload: scheduled ? _transitionPayload : null,
       channelKey: _persistentChannelId,
       title: banner.title,
       body: banner.body,

@@ -364,9 +364,12 @@ class NotificationService implements INotificationService {
     ReceivedNotification notification,
   ) async {
     log('📱 Notification Displayed: ${notification.title}');
-    if (notification.id == PrayerNotificationService.persistentNotificationId) {
+    if (PrayerNotificationService.isScheduledTransition(
+      notification.id,
+      notification.payload,
+    )) {
       try {
-        await PrayerNotificationService().refresh();
+        await PrayerNotificationService().scheduleNextTransition();
       } catch (e) {
         log('⚠️ Failed to chain next persistent prayer banner: $e');
       }
