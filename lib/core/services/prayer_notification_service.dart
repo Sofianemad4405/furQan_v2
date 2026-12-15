@@ -2,10 +2,8 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:awesome_notifications/awesome_notifications.dart';
-import 'package:furqan/core/di/get_it_service.dart';
-import 'package:furqan/core/services/offline_prayer_times_service.dart';
+import 'package:furqan/core/services/prayer_schedule_source.dart';
 import 'package:furqan/core/services/prayer_notification_planner.dart';
-import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/services/unified_prayer_times_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -126,41 +124,30 @@ class PrayerNotificationService {
   /// when the app is killed.
   Future<void> _showAndScheduleNext() async {
     try {
-      final sharedPrefs = sl.isRegistered<SharedPreferences>()
-          ? sl<SharedPreferences>()
-          : await SharedPreferences.getInstance();
-      final appPrefs = sl.isRegistered<Prefs>() ? sl<Prefs>() : null;
-
-      final latitude = appPrefs?.userLatitude ?? 30.0444;
-      final longitude = appPrefs?.userLongitude ?? 31.2357;
-      final isArabic = (appPrefs?.locale ?? sharedPrefs.getString('locale')) == 'ar';
-
+      final sharedPrefs = await SharedPreferences.getInstance();
+      final source = PrayerScheduleSource(sharedPrefs);
+      final isArabic = sharedPrefs.getString('locale') == 'ar';
       String? city;
-      final addressParts = appPrefs?.userAddress;
+      final addressParts = sharedPrefs.getStringList('user_address');
       if (addressParts != null && addressParts.isNotEmpty) {
         city = addressParts.length > 1 && addressParts[1].isNotEmpty
             ? addressParts[1]
             : addressParts.where((s) => s.isNotEmpty).firstOrNull;
       }
 
-      final offlineService = OfflinePrayerTimesService(sharedPrefs);
       final now = DateTime.now();
       final todayDate = DateTime(now.year, now.month, now.day);
-      final tomorrowDate = todayDate.add(const Duration(days: 1));
+      final tomorrowDate = DateTime(now.year, now.month, now.day + 1);
 
       final todayInput = _buildDayInput(
-        offlineService: offlineService,
+        source: source,
         date: todayDate,
-        latitude: latitude,
-        longitude: longitude,
         city: city,
         isArabic: isArabic,
       );
       final tomorrowInput = _buildDayInput(
-        offlineService: offlineService,
+        source: source,
         date: tomorrowDate,
-        latitude: latitude,
-        longitude: longitude,
         city: city,
         isArabic: isArabic,
       );
@@ -219,18 +206,11 @@ class PrayerNotificationService {
   }
 
   DailyPrayerScheduleInput _buildDayInput({
-    required OfflinePrayerTimesService offlineService,
+    required PrayerScheduleSource source,
     required DateTime date,
-    required double latitude,
-    required double longitude,
     required String? city,
     required bool isArabic,
   }) {
-    final times = offlineService.getPrayerTimes(
-      latitude: latitude,
-      longitude: longitude,
-      date: date,
-    );
     final hijri = UnifiedPrayerTimesRepository.gregorianToHijri(date);
     final hijriMonth = hijri['month'] ?? 1;
     final hijriStr = isArabic
@@ -252,13 +232,8 @@ class PrayerNotificationService {
     ];
     final gregorianStr = '${date.day} ${monthsEn[date.month - 1]} ${date.year}';
 
-    return DailyPrayerScheduleInput(
-      date: date,
-      fajr: times.fajr,
-      dhuhr: times.dhuhr,
-      asr: times.asr,
-      maghrib: times.maghrib,
-      isha: times.isha,
+    return source.day(
+      date,
       city: city,
       hijriDate: hijriStr,
       gregorianDate: gregorianStr,
