@@ -1,14 +1,40 @@
+import 'package:awesome_notifications/awesome_notifications.dart';
+import 'package:awesome_notifications/awesome_notifications_empty.dart';
+import 'package:awesome_notifications/awesome_notifications_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:furqan/core/services/adhan_service.dart';
+import 'package:furqan/core/services/notification_service.dart';
 import 'package:furqan/core/services/prayer_notification_planner.dart';
 import 'package:furqan/core/services/prayer_schedule_source.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timezone/data/latest.dart' as tz_data;
+
+class _Notifications extends AwesomeNotificationsEmpty {
+  final posts =
+      <({NotificationContent content, NotificationCalendar? schedule})>[];
+
+  @override
+  Future<bool> createNotification({
+    required NotificationContent content,
+    NotificationSchedule? schedule,
+    List<NotificationActionButton>? actionButtons,
+    Map<String, NotificationLocalization>? localizations,
+  }) async {
+    posts.add((content: content, schedule: schedule as NotificationCalendar?));
+    return true;
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(tz_data.initializeTimeZones);
+  late _Notifications notifications;
   late SharedPreferences prefs;
   late PrayerScheduleSource source;
 
   setUp(() async {
+    notifications = _Notifications();
+    AwesomeNotificationsPlatform.instance = notifications;
     SharedPreferences.setMockInitialValues({
       'use_default_location': true,
       'default_latitude': 24.71,
@@ -17,6 +43,7 @@ void main() {
     prefs = await SharedPreferences.getInstance();
     source = PrayerScheduleSource(prefs);
   });
+  tearDown(AwesomeNotificationsPlatform.resetInstance);
 
   test(
     'uses the active default or a complete cached pair, never mixed keys',
@@ -74,4 +101,36 @@ void main() {
     );
     expect(banner!.nextPrayerTime, '1:15 PM');
   });
+
+  test(
+    'screen refresh and voice change schedule one custom Fajr per future day',
+    () async {
+      await prefs.setString('custom_time_prayer_fajr', '05:30');
+      final service = NotificationService();
+      await service.schedulePrayerNotifications(
+        fajr: '05:10',
+        dhuhr: '12:00',
+        asr: '15:00',
+        maghrib: '17:00',
+        isha: '19:00',
+      );
+      void checkFajr(String voice) {
+        final posts = notifications.posts.where(
+          (p) => p.content.payload?['route'] == 'prayer_at_fajr',
+        );
+        expect(posts.length, inInclusiveRange(4, 5));
+        expect(posts.map((p) => p.schedule!.day).toSet().length, posts.length);
+        for (final post in posts) {
+          expect(post.content.channelKey, endsWith(voice));
+          expect((post.schedule!.hour, post.schedule!.minute), (5, 30));
+        }
+      }
+
+      checkFajr('adhan_adhan_mecca');
+      notifications.posts.clear();
+      await AdhanService().setSelectedReciterId('adhan_abdul_basit');
+      await service.scheduleMultiDayPrayerNotifications();
+      checkFajr('adhan_abdul_basit');
+    },
+  );
 }
