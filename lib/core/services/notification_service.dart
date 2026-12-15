@@ -409,17 +409,19 @@ class NotificationService implements INotificationService {
 
     log('🗓 Scheduling $name at $triggerTime (${delay}s from now)');
 
-    await _schedulePrayerNotification(
-      idBefore: 1000 + delay, // Unique mock IDs
-      idAtTime: 2000 + delay,
-      prayerName: name,
-      prayerKey: key,
-      timeString: '00:00', // Ignored due to exactTime
-      now: now,
-      isArabic: prefs.getString('locale') == 'ar',
+    final isArabic = prefs.getString('locale') == 'ar';
+    final message = _getPrayerAtTimeMessage(key, isArabic);
+    await _scheduleNotification(
+      id: 2000 + delay,
+      title: message['title']!,
+      body: message['body']!,
+      scheduledDate: triggerTime,
       channelId: channelId,
+      payload: 'prayer_at_$key',
+      prayerName: name,
+      isAdhan: true,
+      isArabic: isArabic,
       adhanReciterId: adhanReciterId,
-      exactTime: triggerTime, // ⚡ PASS EXACT TIME
     );
 
     log('✅ 🧪 Mock Adhan Scheduled ($delay s)');
