@@ -61,4 +61,17 @@ void main() {
       expect(alerts.first.scheduledAt, DateTime(2026, 12, 17, 12, 40));
     },
   );
+
+  test('uses Friday overrides for both alerts and the banner', () async {
+    await prefs.setString('custom_time_prayer_dhuhr', '12:25');
+    await prefs.setString('custom_time_prayer_jumuah', '13:15');
+    final days = source.daysFrom(DateTime(2026, 12, 17), count: 3);
+    expect(days.map((day) => day.dhuhr), ['12:25', '13:15', '12:25']);
+    final banner = PrayerNotificationPlanner.buildCurrentBanner(
+      today: days[1],
+      now: DateTime(2026, 12, 18, 12),
+      isArabic: false,
+    );
+    expect(banner!.nextPrayerTime, '1:15 PM');
+  });
 }
