@@ -8,6 +8,7 @@ import 'package:furqan/features/azkar_duaas/presentation/cubit/azkar_cubit.dart'
 import 'package:furqan/features/azkar_duaas/presentation/screens/azkar_navigator.dart';
 import 'package:furqan/features/hadith/presentation/cubit/ahadith_cubit.dart';
 import 'package:furqan/features/hadith/presentation/screens/ahadith_navigator.dart';
+import 'package:furqan/features/home/presentation/screens/daily_worship_screen.dart';
 import 'package:furqan/features/prayer_times/presentation/screens/prayer_times_screen.dart';
 import 'package:furqan/features/tafsir_books/presentation/screens/tafsir_books_screen.dart';
 import 'package:furqan/features/tafsir/presentation/cubit/tafsir_cubit.dart';
@@ -144,6 +145,21 @@ class QuickAccessGrid extends StatelessWidget {
                 ),
               ),
             ),
+          );
+        },
+      ),
+      _GridItem(
+        label: context.locale.languageCode == 'ar'
+            ? 'عباداتي اليومية'
+            : 'Daily Worship',
+        subtitle: context.locale.languageCode == 'ar'
+            ? 'مهام لكل صلاة وعبادات مثبّتة'
+            : 'Per-prayer & pinned worship',
+        icon: Icons.task_alt_rounded,
+        color: const Color(0xFF10B981),
+        onTap: () {
+          Navigator.of(context, rootNavigator: true).push(
+            MaterialPageRoute(builder: (_) => const DailyWorshipScreen()),
           );
         },
       ),
