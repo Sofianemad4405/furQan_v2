@@ -21,6 +21,7 @@ import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:gap/gap.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source_impl.dart';
 import 'package:furqan/features/reading/domain/entities/surah_meta.dart';
@@ -1806,6 +1807,16 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                   tooltip: isArabic ? 'خيارات التحميل' : 'Download options',
                   onPressed: _startCurrentSurahDownload,
                 ),
+              // Share / Copy audio button
+              if (_selectedReciter != null && _selectedMoshaf != null)
+                IconButton(
+                  icon: Icon(
+                    Icons.share_rounded,
+                    color: isDark ? Colors.white : Colors.black,
+                  ),
+                  tooltip: isArabic ? 'مشاركة الصوت' : 'Share audio',
+                  onPressed: () => _showShareAudioSheet(isDark, isArabic),
+                ),
               // Lyrics button
               IconButton(
                 icon: Icon(
@@ -1827,6 +1838,158 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  void _showShareAudioSheet(bool isDark, bool isArabic) {
+    final reciter = _selectedReciter;
+    final moshaf = _selectedMoshaf;
+    if (reciter == null || moshaf == null) return;
+    final url = moshaf.getSurahAudioUrl(_currentSurahNumber);
+    if (url == null || url.isEmpty) return;
+    final surahTitle = _currentSurahName;
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.withValues(alpha: 0.4),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                ListTile(
+                  leading: const Icon(
+                    Icons.audio_file_rounded,
+                    color: Color(0xFF10B981),
+                  ),
+                  title: Text(
+                    isArabic
+                        ? 'مشاركة ملف الصوت (MP3)'
+                        : 'Share MP3 Audio File',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Text(
+                    isArabic
+                        ? 'للاستخدام في المونتاج ومشاركة المقاطع'
+                        : 'Ready for video editors and sharing',
+                  ),
+                  onTap: () async {
+                    Navigator.pop(sheetContext);
+                    await _shareCurrentSurahAudioFile(
+                      reciter: reciter,
+                      moshaf: moshaf,
+                      surahTitle: surahTitle,
+                      isArabic: isArabic,
+                    );
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(
+                    Icons.link_rounded,
+                    color: Color(0xFF0EA5E9),
+                  ),
+                  title: Text(
+                    isArabic ? 'نسخ رابط الصوت المباشر' : 'Copy Direct Audio Link',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Text(
+                    url,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  onTap: () async {
+                    Navigator.pop(sheetContext);
+                    await Clipboard.setData(ClipboardData(text: url));
+                    if (!mounted) return;
+                    SnackBarHelper.showSnackBarOnce(
+                      context,
+                      'audio_link_copied',
+                      content: Text(
+                        isArabic
+                            ? 'تم نسخ رابط التلاوة'
+                            : 'Audio link copied to clipboard',
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _shareCurrentSurahAudioFile({
+    required Reciter reciter,
+    required Moshaf moshaf,
+    required String surahTitle,
+    required bool isArabic,
+  }) async {
+    String? path = await _downloadService.getDownloadedSurahPath(
+      surahNumber: _currentSurahNumber,
+      reciterId: reciter.id,
+      moshafId: moshaf.id,
+    );
+    if (path == null) {
+      if (mounted) {
+        SnackBarHelper.showSnackBarOnce(
+          context,
+          'preparing_audio_share',
+          content: Text(
+            isArabic
+                ? 'جاري تجهيز ملف الصوت للمشاركة...'
+                : 'Preparing MP3 audio file for sharing...',
+          ),
+        );
+      }
+      final audioUrl = moshaf.getSurahAudioUrl(_currentSurahNumber);
+      if (audioUrl == null || audioUrl.isEmpty) return;
+      path = await _downloadService.downloadSurah(
+        audioUrl: audioUrl,
+        surahNumber: _currentSurahNumber,
+        reciterId: reciter.id,
+        reciterName: reciter.name,
+        moshafId: moshaf.id,
+        surahName: surahTitle,
+      );
+      _checkIfSurahDownloaded();
+    }
+
+    if (path == null) {
+      if (mounted) {
+        SnackBarHelper.showSnackBarOnce(
+          context,
+          'audio_share_failed',
+          content: Text(
+            isArabic
+                ? 'تعذّر تجهيز ملف الصوت للمشاركة'
+                : 'Could not download audio file to share',
+          ),
+        );
+      }
+      return;
+    }
+
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(path, mimeType: 'audio/mpeg')],
+        text: '$surahTitle - ${reciter.name}',
       ),
     );
   }
