@@ -678,18 +678,7 @@ extension _SettingsGeneralTab on _SettingsScreenState {
                 children: [
                   _buildLanguageSelector(isDark, isArabic),
                   SettingsDivider(isDark: isDark),
-                  SwitchRow(
-                    label: 'settings_appearance_dark_mode'.tr(),
-                    icon: isDark
-                        ? Icons.dark_mode_rounded
-                        : Icons.light_mode_rounded,
-                    iconColor: isDark
-                        ? const Color(0xFF8B5CF6)
-                        : const Color(0xFFF59E0B),
-                    value: isDark,
-                    onChanged: (v) => context.read<ThemeCubit>().toggleTheme(),
-                    isDark: isDark,
-                  ),
+                  _buildThemeModeSelector(isDark, isArabic),
                   SettingsDivider(isDark: isDark),
                   SwitchRow(
                     label: 'settings_audio_language_auto_play_next'.tr(),
@@ -882,6 +871,137 @@ extension _SettingsGeneralTab on _SettingsScreenState {
     );
   }
 
+
+  Widget _buildThemeModeSelector(bool isDark, bool isArabic) {
+    return BlocBuilder<ThemeCubit, ThemeMode>(
+      builder: (context, mode) {
+        final options = <(String key, String label, IconData icon)>[
+          ('light', isArabic ? 'فاتح' : 'Light', Icons.light_mode_rounded),
+          ('dark', isArabic ? 'داكن' : 'Dark', Icons.dark_mode_rounded),
+          (
+            'system',
+            isArabic ? 'النظام' : 'System',
+            Icons.brightness_auto_rounded,
+          ),
+        ];
+
+        final activeKey = mode == ThemeMode.dark
+            ? 'dark'
+            : mode == ThemeMode.system
+            ? 'system'
+            : 'light';
+
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color:
+                          (isDark
+                                  ? const Color(0xFF8B5CF6)
+                                  : const Color(0xFFF59E0B))
+                              .withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      mode == ThemeMode.system
+                          ? Icons.brightness_auto_rounded
+                          : (isDark
+                                ? Icons.dark_mode_rounded
+                                : Icons.light_mode_rounded),
+                      color: isDark
+                          ? const Color(0xFF8B5CF6)
+                          : const Color(0xFFF59E0B),
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      isArabic ? 'المظهر' : 'Appearance',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: isDark ? Colors.white : const Color(0xFF0F172A),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.06)
+                      : Colors.black.withValues(alpha: 0.05),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: options.map((opt) {
+                    final (key, label, icon) = opt;
+                    final selected = activeKey == key;
+                    return Expanded(
+                      child: GestureDetector(
+                        onTap: () =>
+                            context.read<ThemeCubit>().changeTheme(key),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          decoration: BoxDecoration(
+                            color: selected
+                                ? (isDark
+                                      ? const Color(0xFF059669)
+                                      : const Color(0xFF047857))
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(9),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                icon,
+                                size: 16,
+                                color: selected
+                                    ? Colors.white
+                                    : (isDark
+                                          ? Colors.white70
+                                          : const Color(0xFF475569)),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                label,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: selected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: selected
+                                      ? Colors.white
+                                      : (isDark
+                                            ? Colors.white70
+                                            : const Color(0xFF475569)),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   Widget _buildLanguageSelector(bool isDark, bool isArabic) {
     const activeColor = Color(0xFFEAB308); // Yellow/Gold for language
