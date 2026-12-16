@@ -4,6 +4,7 @@ import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/features/listening/data/datasources/reciters_data_source.dart';
 import 'package:furqan/features/listening/domain/entities/reciter.dart';
+import 'package:furqan/features/listening/domain/reciter_qiraat_filter.dart';
 import 'package:furqan/features/listening/presentation/screens/recitation_selection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -35,6 +36,8 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
   List<Reciter> _filteredReciters = [];
   bool _isLoading = true;
   bool _isGridView = false; // Toggle between list and grid view
+  String _searchQuery = '';
+  QiraatFilter _selectedFilter = QiraatFilter.all;
 
   static const String _gridViewPrefKey = 'reciter_selection_grid_view';
 
@@ -71,16 +74,22 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
   }
 
   void _filterReciters(String query) {
+    _searchQuery = query;
+    _applyFilters();
+  }
+
+  void _selectQiraatFilter(QiraatFilter filter) {
+    _selectedFilter = filter;
+    _applyFilters();
+  }
+
+  void _applyFilters() {
     setState(() {
-      if (query.isEmpty) {
-        _filteredReciters = _allReciters;
-      } else {
-        final lowerQuery = query.toLowerCase();
-        _filteredReciters = _allReciters.where((r) {
-          return r.name.toLowerCase().contains(lowerQuery) ||
-              r.nameAr.contains(query);
-        }).toList();
-      }
+      _filteredReciters = ReciterQiraatFilter.apply(
+        reciters: _allReciters,
+        query: _searchQuery,
+        filter: _selectedFilter,
+      );
     });
   }
 
@@ -210,6 +219,35 @@ class _ReciterSelectionPageState extends State<ReciterSelectionPage> {
                       ),
                     ),
                   ),
+
+                  // Qira'at / recitation style filter chips
+                  SizedBox(
+                    height: 40,
+                    child: ListView.separated(
+                      padding: EdgeInsets.symmetric(horizontal: searchPadding),
+                      scrollDirection: Axis.horizontal,
+                      itemCount: QiraatFilter.values.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      itemBuilder: (context, index) {
+                        final filter = QiraatFilter.values[index];
+                        final selected = _selectedFilter == filter;
+                        return ChoiceChip(
+                          label: Text(filter.label(isArabic)),
+                          selected: selected,
+                          selectedColor: const Color(0xFF059669),
+                          labelStyle: TextStyle(
+                            fontSize: 12,
+                            fontWeight: selected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: selected ? Colors.white : subTextColor,
+                          ),
+                          onSelected: (_) => _selectQiraatFilter(filter),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 8),
 
                   // Results count and view toggle
                   Padding(

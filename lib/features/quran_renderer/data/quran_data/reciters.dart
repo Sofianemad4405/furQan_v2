@@ -106,6 +106,15 @@ List reciters = [{
     "direction": null
   },
   {
+    "identifier": "ar.husarymuallim",
+    "language": "ar",
+    "name": "محمود خليل الحصري (المعلم)",
+    "englishName": "Husary (Mu'allim)",
+    "format": "audio",
+    "type": "versebyverse",
+    "direction": null
+  },
+  {
     "identifier": "ar.hudhaify",
     "language": "ar",
     "name": "علي بن عبدالرحمن الحذيفي",
