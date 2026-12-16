@@ -22,5 +22,13 @@ class ZikrProgress {
     return count == targetOf(zikr);
   }
 
+  void restore(ZikrItemEntity zikr, int count) {
+    if (count > 0) {
+      _counts[zikr.id] = count;
+    } else {
+      _counts.remove(zikr.id);
+    }
+  }
+
   void reset(ZikrItemEntity zikr) => _counts.remove(zikr.id);
 }

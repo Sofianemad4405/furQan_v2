@@ -16,6 +16,7 @@ import 'package:furqan/features/azkar_duaas/presentation/widgets/azkar_theme.dar
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/features/azkar_duaas/presentation/screens/favorites_azkar_screen.dart';
 import 'package:furqan/features/azkar_duaas/presentation/screens/my_duas_screen.dart';
+import 'package:furqan/features/azkar_duaas/presentation/screens/tasbih_screen.dart';
 
 /// Screen displaying all azkar categories in a grid layout
 class AzkarCategoriesScreen extends StatefulWidget {
@@ -474,6 +475,21 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
                   ),
                 ),
               ],
+            ),
+          ),
+          IconButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const TasbihScreen()),
+              );
+            },
+            tooltip: context.locale.languageCode == 'ar'
+                ? 'ركن التسبيح'
+                : 'Tasbih Corner',
+            icon: Icon(
+              Icons.touch_app_rounded,
+              size: responsive.iconSize(isLandscape ? 16 : 24),
             ),
           ),
           IconButton(
