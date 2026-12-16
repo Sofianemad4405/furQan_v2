@@ -4,8 +4,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:furqan/core/entities/prayer_response_entity.dart';
+import 'package:furqan/core/services/prayer_schedule_source.dart';
 import 'package:furqan/core/services/unified_prayer_times_repository.dart';
 import 'package:furqan/features/home_widget/presentation/glassy_prayer_home_widget.dart';
+import 'package:furqan/features/home_widget/services/prayer_widget_schedule.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -278,8 +280,38 @@ class HomeWidgetService {
       isArabic,
     );
 
+    final dualDate = PrayerWidgetSchedule.formatDualDate(
+      now,
+      isArabic: isArabic,
+    );
+
+    // Persist multi-day prayer timestamps so PrayerTimesWidgetProvider can
+    // roll the countdown forward natively when a prayer passes, without
+    // requiring a tap or waiting for a cold Flutter isolate.
+    final multiDay = PrayerScheduleSource(prefs).daysFrom(
+      now,
+      count: 2,
+      today: (
+        fajr: fajrTime,
+        dhuhr: dhuhrTime,
+        asr: asrTime,
+        maghrib: maghribTime,
+        isha: ishaTime,
+      ),
+    );
+    final upcomingTimestamps = PrayerWidgetSchedule.buildUpcomingTimestampsMs(
+      now: now,
+      days: multiDay,
+    );
+
     // Save data for Native Widget (if supported)
     await HomeWidget.saveWidgetData('next_prayer_timestamp', targetMillis);
+    await HomeWidget.saveWidgetData(
+      'prayer_schedule_timestamps',
+      upcomingTimestamps.join(','),
+    );
+    await HomeWidget.saveWidgetData('hijri_date', dualDate.hijri);
+    await HomeWidget.saveWidgetData('gregorian_date', dualDate.gregorian);
     await HomeWidget.saveWidgetData('is_arabic', isArabic);
     await HomeWidget.saveWidgetData(_countdownKey, countdownText);
 
@@ -298,6 +330,8 @@ class HomeWidgetService {
       nextPrayerName: nextNameLocalized,
       nextPrayerTime: nextTimeFormatted,
       nextPrayerLabel: nextPrayerLabel,
+      hijriDate: dualDate.hijri,
+      gregorianDate: dualDate.gregorian,
       targetDate: targetDate,
       prayers: prayers,
       isArabic: isArabic,

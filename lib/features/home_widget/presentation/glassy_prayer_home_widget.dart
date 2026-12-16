@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:furqan/features/home_widget/services/prayer_widget_schedule.dart';
 
 /// Data model for a single prayer time entry displayed in the widget.
 class PrayerWidgetData {
@@ -33,6 +34,8 @@ class GlassyPrayerHomeWidget extends StatefulWidget {
   final String nextPrayerName;
   final String nextPrayerTime;
   final String nextPrayerLabel;
+  final String hijriDate;
+  final String gregorianDate;
   final DateTime targetDate;
   final List<PrayerWidgetData> prayers;
   final bool isArabic;
@@ -43,6 +46,8 @@ class GlassyPrayerHomeWidget extends StatefulWidget {
     required this.nextPrayerName,
     required this.nextPrayerTime,
     required this.nextPrayerLabel,
+    this.hijriDate = '',
+    this.gregorianDate = '',
     required this.targetDate,
     required this.prayers,
     this.isArabic = false,
@@ -68,6 +73,10 @@ class GlassyPrayerHomeWidget extends StatefulWidget {
   factory GlassyPrayerHomeWidget.demo({bool isArabic = false}) {
     final now = DateTime.now();
     final demoTargetDate = now.add(const Duration(hours: 1, minutes: 15));
+    final dualDate = PrayerWidgetSchedule.formatDualDate(
+      now,
+      isArabic: isArabic,
+    );
 
     if (isArabic) {
       return GlassyPrayerHomeWidget(
@@ -75,6 +84,8 @@ class GlassyPrayerHomeWidget extends StatefulWidget {
         nextPrayerName: 'العصر',
         nextPrayerTime: '٣:٤٥',
         nextPrayerLabel: 'الصلاة القادمة',
+        hijriDate: dualDate.hijri,
+        gregorianDate: dualDate.gregorian,
         targetDate: demoTargetDate,
         isArabic: true,
         prayers: const [
@@ -112,6 +123,8 @@ class GlassyPrayerHomeWidget extends StatefulWidget {
       nextPrayerName: 'Asr',
       nextPrayerTime: '3:45',
       nextPrayerLabel: 'Next Prayer',
+      hijriDate: dualDate.hijri,
+      gregorianDate: dualDate.gregorian,
       targetDate: demoTargetDate,
       prayers: const [
         PrayerWidgetData(
@@ -187,11 +200,11 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
               borderRadius: BorderRadius.circular(24),
               border: Border.all(color: Colors.white.withAlpha(20), width: 0.5),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             child: Column(
               children: [
                 _buildTopRow(),
-                const SizedBox(height: 8),
+                const SizedBox(height: 4),
                 _buildCenter(),
                 const Spacer(),
                 _buildPrayerRow(),
@@ -233,38 +246,72 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
       );
     }
 
+    final hasDates =
+        widget.hijriDate.isNotEmpty || widget.gregorianDate.isNotEmpty;
+    final dateLine = [
+      if (widget.hijriDate.isNotEmpty) widget.hijriDate,
+      if (widget.gregorianDate.isNotEmpty) widget.gregorianDate,
+    ].join(' · ');
+
     return Row(
       children: [
         logoWidget,
         const SizedBox(width: 6),
-        Text(
-          widget.isArabic ? 'فُرقــــــــان' : 'FurQan',
-          style: const TextStyle(
-            color: GlassyPrayerHomeWidget._white,
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            decoration: TextDecoration.none,
-            fontFamily: font,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                widget.isArabic ? 'فُرقــــــــان' : 'FurQan',
+                style: const TextStyle(
+                  color: GlassyPrayerHomeWidget._white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  decoration: TextDecoration.none,
+                  fontFamily: font,
+                  height: 1.1,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              if (hasDates)
+                Text(
+                  dateLine,
+                  style: const TextStyle(
+                    color: GlassyPrayerHomeWidget._gold,
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w500,
+                    decoration: TextDecoration.none,
+                    fontFamily: font,
+                    height: 1.2,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+            ],
           ),
         ),
-        const Spacer(),
+        const SizedBox(width: 6),
         const Icon(
           Icons.location_on_outlined,
           color: GlassyPrayerHomeWidget._dimWhite,
-          size: 14,
+          size: 13,
         ),
-        const SizedBox(width: 4),
-        Flexible(
+        const SizedBox(width: 3),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 110),
           child: Text(
             widget.locationName,
             style: const TextStyle(
               color: GlassyPrayerHomeWidget._dimWhite,
-              fontSize: 12,
+              fontSize: 11,
               fontWeight: FontWeight.w400,
               decoration: TextDecoration.none,
               fontFamily: font,
               overflow: TextOverflow.ellipsis,
             ),
+            maxLines: 1,
           ),
         ),
       ],
