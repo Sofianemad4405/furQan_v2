@@ -78,6 +78,7 @@ Future<void> main() async {
         NotificationService().scheduleMultiDayPrayerNotifications(
           isArabic: isArabic,
         );
+        notificationService.scheduleDailyAzkarReminders(isArabic: isArabic);
       }
       notificationService.scheduleKhatmahReminders(isArabic: isArabic);
     });

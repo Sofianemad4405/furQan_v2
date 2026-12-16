@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:furqan/features/azkar&duaas/data/data_sources/azkar_local_data_source.dart';
 import 'package:furqan/features/azkar&duaas/data/models/azkar_category_model.dart';
 import 'package:furqan/features/azkar&duaas/data/models/zikr_item_model.dart';
+import 'package:furqan/features/azkar&duaas/domain/azkar_morning_evening_splitter.dart';
 
 /// Implementation of local data source for azkar
 class AzkarLocalDataSourceImpl implements AzkarLocalDataSource {
@@ -29,50 +30,34 @@ class AzkarLocalDataSourceImpl implements AzkarLocalDataSource {
         )
         .toList();
 
-    // Refactoring Morning & Evening Azkar (ID 27) into Morning (271) and Evening (272)
-    final splitIndex = loadedCategories.indexWhere((c) => c.id == 27);
+    // Split combined Morning & Evening Azkar (ID 27) into Morning (271) and Evening (272)
+    final splitIndex = loadedCategories.indexWhere(
+      (c) => c.id == MorningEveningAzkarSplitter.combinedCategoryId,
+    );
     if (splitIndex != -1) {
       final original = loadedCategories[splitIndex];
-      final originalAzkar = original.azkar ?? [];
+      final originalAzkar = (original.azkar ?? const [])
+          .whereType<ZikrItemModel>()
+          .toList();
 
-      final morningAzkar = <ZikrItemModel>[];
-      final eveningAzkar = <ZikrItemModel>[];
-
-      for (final zekr in originalAzkar) {
-        // Safe to cast since we know AzkarCategoryModel uses ZikrItemModel
-        final z = zekr as ZikrItemModel;
-        final text = z.arabicText;
-
-        final hasMorning = text.contains("أصبح") || text.contains("هذا اليوم");
-        final hasEvening = text.contains("أمسى") || text.contains("هذه الليلة");
-
-        if (hasMorning && !hasEvening) {
-          morningAzkar.add(z);
-        } else if (hasEvening && !hasMorning) {
-          eveningAzkar.add(z);
-        } else {
-          // Contains both or neither
-          morningAzkar.add(z);
-          eveningAzkar.add(z);
-        }
-      }
+      final split = MorningEveningAzkarSplitter.split(originalAzkar);
 
       final morningCategory = AzkarCategoryModel(
-        id: 271,
-        title: locale == 'ar' ? "أذكار الصباح" : "Morning Azkar",
+        id: MorningEveningAzkarSplitter.morningCategoryId,
+        title: locale == 'ar' ? 'أذكار الصباح' : 'Morning Azkar',
         audioUrl: original.audioUrl,
         textUrl: original.textUrl,
-        azkar: morningAzkar,
-        itemCount: morningAzkar.length,
+        azkar: split.morning,
+        itemCount: split.morning.length,
       );
 
       final eveningCategory = AzkarCategoryModel(
-        id: 272,
-        title: locale == 'ar' ? "أذكار المساء" : "Evening Azkar",
+        id: MorningEveningAzkarSplitter.eveningCategoryId,
+        title: locale == 'ar' ? 'أذكار المساء' : 'Evening Azkar',
         audioUrl: original.audioUrl,
         textUrl: original.textUrl,
-        azkar: eveningAzkar,
-        itemCount: eveningAzkar.length,
+        azkar: split.evening,
+        itemCount: split.evening.length,
       );
 
       loadedCategories.removeAt(splitIndex);

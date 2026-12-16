@@ -2,8 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/global_audio_manager.dart';
+import 'package:furqan/core/services/notification_service.dart';
+import 'package:furqan/core/services/prayer_schedule_source.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
+import 'package:furqan/features/azkar&duaas/domain/azkar_context_planner.dart';
 import 'package:furqan/features/azkar&duaas/domain/entities/azkar_category_entity.dart';
 import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_cubit.dart';
 import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_state.dart';
@@ -31,10 +36,29 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
   double _playProgress = 0.0;
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
+  AzkarTimeSlot _activeSlot = AzkarTimeSlot.morning;
 
   @override
   void initState() {
     super.initState();
+    _resolveActiveSlot();
+  }
+
+  void _resolveActiveSlot() {
+    try {
+      final today = PrayerScheduleSource(
+        sl<SharedPreferences>(),
+      ).day(DateTime.now());
+      _activeSlot = AzkarContextPlanner.activeSlot(
+        now: DateTime.now(),
+        fajr: today.fajr,
+        dhuhr: today.dhuhr,
+        asr: today.asr,
+        isha: today.isha,
+      );
+    } catch (_) {
+      _activeSlot = AzkarContextPlanner.activeSlot(now: DateTime.now());
+    }
   }
 
   @override
@@ -284,10 +308,123 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
   List<AzkarCategoryEntity> _filterCategories(
     List<AzkarCategoryEntity> categories,
   ) {
-    if (_searchQuery.isEmpty) return categories;
+    if (_searchQuery.isEmpty) {
+      return AzkarContextPlanner.orderCategories(categories, _activeSlot);
+    }
     return categories.where((cat) {
       return cat.title.toLowerCase().contains(_searchQuery.toLowerCase());
     }).toList();
+  }
+
+  Future<void> _showAzkarRemindersSheet() async {
+    final notificationService = sl<NotificationService>();
+    final isArabic = context.locale.languageCode == 'ar';
+    var enabled = await notificationService.areAzkarRemindersEnabled();
+    final schedule = await notificationService.getDailyAzkarReminderSchedule();
+    if (!mounted) return;
+
+    String fmt(({int hour, int minute}) t) =>
+        '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (sheetContext, setSheetState) {
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isArabic ? 'تذكيرات الأذكار اليومية' : 'Daily Azkar Reminders',
+                      style: AzkarTheme.mainFont.copyWith(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      activeTrackColor: AzkarTheme.emerald,
+                      title: Text(
+                        isArabic
+                            ? 'تفعيل إشعارات الصباح والمساء والنوم'
+                            : 'Enable Morning, Evening & Sleep reminders',
+                        style: AzkarTheme.mainFont.copyWith(fontSize: 14),
+                      ),
+                      value: enabled,
+                      onChanged: (value) async {
+                        setSheetState(() => enabled = value);
+                        await notificationService.setAzkarRemindersEnabled(
+                          value,
+                          isArabic: isArabic,
+                        );
+                      },
+                    ),
+                    const Divider(),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(
+                        Icons.wb_sunny_outlined,
+                        color: AzkarTheme.emerald,
+                      ),
+                      title: Text(
+                        isArabic ? 'أذكار الصباح' : 'Morning Azkar',
+                        style: AzkarTheme.mainFont,
+                      ),
+                      trailing: Text(
+                        fmt(schedule.morning),
+                        style: AzkarTheme.mainFont.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(
+                        Icons.wb_twilight_rounded,
+                        color: AzkarTheme.emerald,
+                      ),
+                      title: Text(
+                        isArabic ? 'أذكار المساء' : 'Evening Azkar',
+                        style: AzkarTheme.mainFont,
+                      ),
+                      trailing: Text(
+                        fmt(schedule.evening),
+                        style: AzkarTheme.mainFont.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(
+                        Icons.bedtime_outlined,
+                        color: AzkarTheme.emerald,
+                      ),
+                      title: Text(
+                        isArabic ? 'أذكار النوم' : 'Sleep Azkar',
+                        style: AzkarTheme.mainFont,
+                      ),
+                      trailing: Text(
+                        fmt(schedule.sleep),
+                        style: AzkarTheme.mainFont.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 
   Widget _buildHeader(
@@ -337,6 +474,16 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
                   ),
                 ),
               ],
+            ),
+          ),
+          IconButton(
+            onPressed: _showAzkarRemindersSheet,
+            tooltip: context.locale.languageCode == 'ar'
+                ? 'تذكيرات الأذكار'
+                : 'Azkar Reminders',
+            icon: Icon(
+              Icons.notifications_active_outlined,
+              size: responsive.iconSize(isLandscape ? 16 : 24),
             ),
           ),
           IconButton(
@@ -460,6 +607,9 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
         final gradient = AzkarTheme.getGradientForCategory(category.title);
         final icon = AzkarTheme.getIconForCategory(category.title);
         final isCurrentlyPlaying = _playingIndex == index && _isPlaying;
+        final isFeaturedNow =
+            _searchQuery.isEmpty &&
+            category.id == AzkarContextPlanner.categoryIdForSlot(_activeSlot);
 
         return _CategoryListCard(
           category: category,
@@ -467,6 +617,7 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
           icon: icon,
           isPlaying: isCurrentlyPlaying,
           playProgress: isCurrentlyPlaying ? _playProgress : 0.0,
+          isFeaturedNow: isFeaturedNow,
           onTap: () => widget.onSelect(category),
           onPlayTap: () => _playAudio(index, category.audioUrl),
           responsive: responsive,
@@ -559,6 +710,7 @@ class _CategoryListCard extends StatelessWidget {
   final IconData icon;
   final bool isPlaying;
   final double playProgress;
+  final bool isFeaturedNow;
   final VoidCallback onTap;
   final VoidCallback onPlayTap;
   final Responsive responsive;
@@ -570,6 +722,7 @@ class _CategoryListCard extends StatelessWidget {
     required this.icon,
     required this.isPlaying,
     required this.playProgress,
+    this.isFeaturedNow = false,
     required this.onTap,
     required this.onPlayTap,
     required this.responsive,
@@ -682,27 +835,59 @@ class _CategoryListCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                           SizedBox(height: responsive.sp(4)),
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: responsive.sp(8),
-                              vertical: responsive.sp(2),
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(
-                                responsive.radius(12),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: responsive.sp(8),
+                                  vertical: responsive.sp(2),
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.2),
+                                  borderRadius: BorderRadius.circular(
+                                    responsive.radius(12),
+                                  ),
+                                ),
+                                child: Text(
+                                  'adhkar_items_count'.tr(
+                                    namedArgs: {
+                                      'count': '${category.itemCount}',
+                                    },
+                                  ),
+                                  style: AzkarTheme.mainFont.copyWith(
+                                    fontSize: responsive.fontSize(10),
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white.withValues(alpha: 0.95),
+                                  ),
+                                ),
                               ),
-                            ),
-                            child: Text(
-                              'adhkar_items_count'.tr(
-                                namedArgs: {'count': '${category.itemCount}'},
-                              ),
-                              style: AzkarTheme.mainFont.copyWith(
-                                fontSize: responsive.fontSize(10),
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white.withValues(alpha: 0.95),
-                              ),
-                            ),
+                              if (isFeaturedNow) ...[
+                                SizedBox(width: responsive.sp(6)),
+                                Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: responsive.sp(8),
+                                    vertical: responsive.sp(2),
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.28),
+                                    borderRadius: BorderRadius.circular(
+                                      responsive.radius(12),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    context.locale.languageCode == 'ar'
+                                        ? 'الآن'
+                                        : 'Now',
+                                    style: AzkarTheme.mainFont.copyWith(
+                                      fontSize: responsive.fontSize(10),
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
                         ],
                       ),

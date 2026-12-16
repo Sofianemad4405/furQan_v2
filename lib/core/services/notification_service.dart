@@ -9,6 +9,8 @@ import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:furqan/features/azkar&duaas/domain/azkar_context_planner.dart';
+import 'package:furqan/features/azkar&duaas/domain/azkar_morning_evening_splitter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:furqan/core/constants/challenges.dart';
 import 'package:furqan/core/services/adhan_service.dart';
@@ -56,6 +58,22 @@ abstract class INotificationService {
   /// Cancels a previously scheduled Azkar reminder by [id].
 
   Future<void> cancelAzkarReminder(int id);
+
+  /// Schedules daily Morning, Evening, and Sleep Azkar reminders.
+
+  Future<void> scheduleDailyAzkarReminders({bool isArabic = false});
+
+  /// Cancels daily Morning, Evening, and Sleep Azkar reminders.
+
+  Future<void> cancelDailyAzkarReminders({bool logAsCancelled = false});
+
+  /// Persists and applies daily Azkar reminder enable/disable state.
+
+  Future<void> setAzkarRemindersEnabled(bool enabled, {bool isArabic = false});
+
+  /// Returns whether daily Azkar reminders are enabled in preferences.
+
+  Future<bool> areAzkarRemindersEnabled();
 
   /// Returns and clears any pending navigation payload from tapped notifications.
 
@@ -204,12 +222,18 @@ class NotificationService implements INotificationService {
   static const int _khatmahNotificationId =
       301; // For daily khatmah plan notification
 
+  // Daily Azkar reminder IDs (Morning, Evening, Sleep)
+  static const int _morningAzkarReminderId = 401;
+  static const int _eveningAzkarReminderId = 402;
+  static const int _sleepAzkarReminderId = 403;
+
   // SharedPreferences keys
   static const String _prayerNotificationsEnabledKey =
       'prayer_notifications_enabled';
   static const String _challengeRemindersEnabledKey =
       'challenge_reminders_enabled';
   static const String _khatmahRemindersEnabledKey = 'khatmah_reminders_enabled';
+  static const String _azkarRemindersEnabledKey = 'azkar_reminders_enabled';
 
   // static const bool mockAdhanMode = true; // Disabled for production flow
 
@@ -532,6 +556,107 @@ class NotificationService implements INotificationService {
     } catch (e) {
       log('Error cancelling Azkar reminder: $e');
     }
+  }
+
+  /// Resolves the daily Morning, Evening, and Sleep Azkar reminder times
+  /// from the user's saved prayer schedule.
+  Future<AzkarReminderSchedule> getDailyAzkarReminderSchedule() async {
+    final prefs = await SharedPreferences.getInstance();
+    try {
+      final today = PrayerScheduleSource(prefs).day(DateTime.now());
+      return AzkarContextPlanner.computeReminderTimes(
+        fajr: today.fajr,
+        asr: today.asr,
+        isha: today.isha,
+      );
+    } catch (_) {
+      return AzkarContextPlanner.computeReminderTimes();
+    }
+  }
+
+  @override
+  Future<void> scheduleDailyAzkarReminders({bool isArabic = false}) async {
+    final enabled = await areAzkarRemindersEnabled();
+    if (!enabled) {
+      await cancelDailyAzkarReminders();
+      return;
+    }
+
+    await cancelDailyAzkarReminders();
+    final schedule = await getDailyAzkarReminderSchedule();
+
+    await _scheduleDailyRepeatingNotification(
+      id: _morningAzkarReminderId,
+      title: isArabic ? 'أذكار الصباح' : 'Morning Azkar',
+      body: isArabic
+          ? 'حان وقت أذكار الصباح. ابدأ يومك بذكر الله.'
+          : 'Time for Morning Azkar. Begin your day with remembrance of Allah.',
+      hour: schedule.morning.hour,
+      minute: schedule.morning.minute,
+      channelId: _azkarChannelId,
+      payload: 'azkar_${MorningEveningAzkarSplitter.morningCategoryId}',
+    );
+
+    await _scheduleDailyRepeatingNotification(
+      id: _eveningAzkarReminderId,
+      title: isArabic ? 'أذكار المساء' : 'Evening Azkar',
+      body: isArabic
+          ? 'حان وقت أذكار المساء. حصّن نفسك بذكر الله.'
+          : 'Time for Evening Azkar. Protect your evening with remembrance of Allah.',
+      hour: schedule.evening.hour,
+      minute: schedule.evening.minute,
+      channelId: _azkarChannelId,
+      payload: 'azkar_${MorningEveningAzkarSplitter.eveningCategoryId}',
+    );
+
+    await _scheduleDailyRepeatingNotification(
+      id: _sleepAzkarReminderId,
+      title: isArabic ? 'أذكار النوم' : 'Sleep Azkar',
+      body: isArabic
+          ? 'لا تنسَ أذكار النوم قبل أن تنام.'
+          : 'Do not forget your Sleep Azkar before resting.',
+      hour: schedule.sleep.hour,
+      minute: schedule.sleep.minute,
+      channelId: _azkarChannelId,
+      payload: 'azkar_${MorningEveningAzkarSplitter.sleepCategoryId}',
+    );
+
+    log(
+      'Scheduled daily Azkar reminders: morning ${schedule.morning.hour}:${schedule.morning.minute}, '
+      'evening ${schedule.evening.hour}:${schedule.evening.minute}, '
+      'sleep ${schedule.sleep.hour}:${schedule.sleep.minute}',
+    );
+  }
+
+  @override
+  Future<void> cancelDailyAzkarReminders({bool logAsCancelled = false}) async {
+    await AwesomeNotifications().cancel(_morningAzkarReminderId);
+    await AwesomeNotifications().cancel(_eveningAzkarReminderId);
+    await AwesomeNotifications().cancel(_sleepAzkarReminderId);
+    if (logAsCancelled) {
+      log('Daily Azkar reminders cancelled (disabled by user)');
+    }
+  }
+
+  @override
+  Future<void> setAzkarRemindersEnabled(
+    bool enabled, {
+    bool isArabic = false,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_azkarRemindersEnabledKey, enabled);
+
+    if (enabled) {
+      await scheduleDailyAzkarReminders(isArabic: isArabic);
+    } else {
+      await cancelDailyAzkarReminders(logAsCancelled: true);
+    }
+  }
+
+  @override
+  Future<bool> areAzkarRemindersEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_azkarRemindersEnabledKey) ?? true;
   }
 
   /// Set local timezone using flutter_timezone for accurate device timezone
