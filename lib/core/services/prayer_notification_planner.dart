@@ -32,7 +32,7 @@ class DailyPrayerScheduleInput {
   ];
 }
 
-enum PrayerAlertKind { beforeFiveMin, atTimeAdhan, afterTenMinAdhkar }
+enum PrayerAlertKind { beforeFiveMin, atTimeAdhan, afterTenMinAdhkar, fajrAlarm }
 
 class PlannedPrayerAlert {
   final int id;
@@ -71,6 +71,7 @@ class PrayerNotificationPlanner {
   static const int beforeIdBase = 4100;
   static const int atTimeIdBase = 4200;
   static const int adhkarIdBase = 4300;
+  static const int fajrAlarmIdBase = 4400;
   static const int persistentScheduleIdBase = 4500;
 
   /// All notification IDs owned by multi-day prayer scheduling so cancellation
@@ -84,6 +85,7 @@ class PrayerNotificationPlanner {
         ids.add(atTimeIdBase + offset);
         ids.add(adhkarIdBase + offset);
       }
+      ids.add(fajrAlarmIdBase + d);
     }
     return ids;
   }
@@ -111,14 +113,18 @@ class PrayerNotificationPlanner {
     return DateTime(date.year, date.month, date.day, hour, minute);
   }
 
-  /// Plans all future before-prayer, at-time Adhan, and post-prayer adhkar
-  /// alerts across [days].
+  /// Plans all future before-prayer, at-time Adhan, post-prayer adhkar, and
+  /// optional Fajr wake-up alarm alerts across [days].
   static List<PlannedPrayerAlert> planPrayerAlerts({
     required List<DailyPrayerScheduleInput> days,
     required DateTime now,
+    bool includeRegularPrayers = true,
+    bool fajrAlarmEnabled = false,
+    int fajrAlarmOffsetMinutes = 0,
   }) {
     final alerts = <PlannedPrayerAlert>[];
     final count = days.length < maxPlannedDays ? days.length : maxPlannedDays;
+    final clampedOffset = fajrAlarmOffsetMinutes.clamp(0, 60);
 
     for (int d = 0; d < count; d++) {
       final day = days[d];
@@ -127,6 +133,22 @@ class PrayerNotificationPlanner {
         final (key, timeStr) = prayers[p];
         final atTime = parsePrayerTime(day.date, timeStr);
         if (atTime == null) continue;
+
+        if (key == 'fajr' && fajrAlarmEnabled) {
+          final alarmTime = atTime.subtract(Duration(minutes: clampedOffset));
+          if (alarmTime.isAfter(now)) {
+            alerts.add(
+              PlannedPrayerAlert(
+                id: fajrAlarmIdBase + d,
+                prayerKey: 'fajr',
+                kind: PrayerAlertKind.fajrAlarm,
+                scheduledAt: alarmTime,
+              ),
+            );
+          }
+        }
+
+        if (!includeRegularPrayers) continue;
 
         final offset = d * 10 + p;
         final beforeTime = atTime.subtract(const Duration(minutes: 5));

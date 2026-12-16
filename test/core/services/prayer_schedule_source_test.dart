@@ -84,7 +84,11 @@ void main() {
       expect(alerts.length, 27);
       expect(
         alerts.where((a) => a.prayerKey == 'fajr').map((a) => a.kind),
-        unorderedEquals(PrayerAlertKind.values),
+        unorderedEquals([
+          PrayerAlertKind.beforeFiveMin,
+          PrayerAlertKind.atTimeAdhan,
+          PrayerAlertKind.afterTenMinAdhkar,
+        ]),
       );
       expect(alerts.first.scheduledAt, DateTime(2026, 12, 17, 12, 40));
     },

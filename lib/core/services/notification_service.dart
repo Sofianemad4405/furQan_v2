@@ -822,6 +822,30 @@ class NotificationService implements INotificationService {
   }
 
   /// Schedules multi-day prayer notifications completely offline using saved
+  static const String _fajrAlarmEnabledKey = 'fajr_alarm_enabled';
+  static const String _fajrAlarmOffsetMinutesKey = 'fajr_alarm_offset_minutes';
+
+  Future<bool> isFajrAlarmEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_fajrAlarmEnabledKey) ?? false;
+  }
+
+  Future<int> getFajrAlarmOffsetMinutes() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt(_fajrAlarmOffsetMinutesKey) ?? 15;
+  }
+
+  Future<void> setFajrAlarmSettings({
+    required bool enabled,
+    required int offsetMinutes,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_fajrAlarmEnabledKey, enabled);
+    await prefs.setInt(_fajrAlarmOffsetMinutesKey, offsetMinutes.clamp(0, 60));
+    await scheduleMultiDayPrayerNotifications();
+  }
+
+  /// Schedules offline prayer notifications across the next [days] days using
   /// coordinates and time overrides. Call on startup and when the user
   /// changes the Adhan voice.
   Future<void> scheduleMultiDayPrayerNotifications({
@@ -831,8 +855,11 @@ class NotificationService implements INotificationService {
   }) async {
     final prefs = await SharedPreferences.getInstance();
     final enabled = prefs.getBool(_prayerNotificationsEnabledKey) ?? true;
-    if (!enabled) {
-      log('🔔 Prayer notifications disabled by user');
+    final fajrAlarmEnabled = prefs.getBool(_fajrAlarmEnabledKey) ?? false;
+    final fajrAlarmOffset = prefs.getInt(_fajrAlarmOffsetMinutesKey) ?? 15;
+    if (!enabled && !fajrAlarmEnabled) {
+      await cancelPrayerNotifications();
+      log('🔔 Prayer notifications and Fajr alarm disabled by user');
       return;
     }
 
@@ -852,6 +879,9 @@ class NotificationService implements INotificationService {
       adhanReciterId: adhanReciterId,
       today: today,
       days: days,
+      includeRegularPrayers: enabled,
+      fajrAlarmEnabled: fajrAlarmEnabled,
+      fajrAlarmOffsetMinutes: fajrAlarmOffset,
     );
 
     log('✅ Multi-day offline prayer notifications scheduled ($days days)');
@@ -865,6 +895,9 @@ class NotificationService implements INotificationService {
     required String adhanReciterId,
     PrayerTimesForDay? today,
     int days = PrayerNotificationPlanner.maxPlannedDays,
+    bool includeRegularPrayers = true,
+    bool fajrAlarmEnabled = false,
+    int fajrAlarmOffsetMinutes = 15,
   }) async {
     try {
       final dayInputs = PrayerScheduleSource(prefs)
@@ -872,6 +905,9 @@ class NotificationService implements INotificationService {
       final alerts = PrayerNotificationPlanner.planPrayerAlerts(
         days: dayInputs,
         now: now,
+        includeRegularPrayers: includeRegularPrayers,
+        fajrAlarmEnabled: fajrAlarmEnabled,
+        fajrAlarmOffsetMinutes: fajrAlarmOffsetMinutes,
       );
 
       for (final alert in alerts) {
@@ -921,6 +957,26 @@ class NotificationService implements INotificationService {
               payload: 'adhkar_25',
               prayerName: '$prayerName (Adhkar)',
               isArabic: isArabic,
+            );
+          case PrayerAlertKind.fajrAlarm:
+            final offsetLabel = fajrAlarmOffsetMinutes == 0
+                ? (isArabic ? 'حان وقت الفجر' : 'Time for Fajr')
+                : (isArabic
+                      ? 'باقي $fajrAlarmOffsetMinutes دقيقة على صلاة الفجر'
+                      : '$fajrAlarmOffsetMinutes minutes until Fajr');
+            await _scheduleNotification(
+              id: alert.id,
+              title: isArabic ? 'منبّه صلاة الفجر' : 'Fajr Wake-Up Alarm',
+              body: isArabic
+                  ? '$offsetLabel — الصلاة خير من النوم'
+                  : '$offsetLabel — Prayer is better than sleep',
+              scheduledDate: alert.scheduledAt,
+              channelId: channelId,
+              payload: 'fajr_alarm',
+              prayerName: 'Fajr (Alarm)',
+              isAdhan: true,
+              isArabic: isArabic,
+              adhanReciterId: adhanReciterId,
             );
         }
       }

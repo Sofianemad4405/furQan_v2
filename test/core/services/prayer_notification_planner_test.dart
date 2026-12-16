@@ -117,5 +117,32 @@ void main() {
       expect(transitions[2].triggerAt, DateTime(2026, 12, 14, 19, 10));
       expect(transitions[2].nextPrayerKey, 'fajr');
     });
+
+    test('plans Fajr wake-up alarm on same scheduler with offset', () {
+      final day0 = DateTime(2026, 12, 14);
+      final now = DateTime(2026, 12, 14, 10, 0);
+      final days = List.generate(
+        3,
+        (i) => sampleDay(day0.add(Duration(days: i))),
+      );
+
+      final alerts = PrayerNotificationPlanner.planPrayerAlerts(
+        days: days,
+        now: now,
+        includeRegularPrayers: false,
+        fajrAlarmEnabled: true,
+        fajrAlarmOffsetMinutes: 15,
+      );
+
+      // Day 0 Fajr (05:10) already passed; Day 1 & Day 2 scheduled at 04:55.
+      expect(alerts.length, 2);
+      expect(alerts.every((a) => a.kind == PrayerAlertKind.fajrAlarm), isTrue);
+      expect(alerts[0].scheduledAt, DateTime(2026, 12, 15, 4, 55));
+      expect(alerts[1].scheduledAt, DateTime(2026, 12, 16, 4, 55));
+      expect(
+        PrayerNotificationPlanner.allScheduledPrayerIds(),
+        containsAll(alerts.map((a) => a.id)),
+      );
+    });
   });
 }

@@ -773,6 +773,8 @@ extension _SettingsGeneralTab on _SettingsScreenState {
                     isDark: isDark,
                   ),
                   SettingsDivider(isDark: isDark),
+                  _buildFajrAlarmRow(isDark),
+                  SettingsDivider(isDark: isDark),
                   SwitchRow(
                     label: 'settings_notifications_reading_reminders'.tr(),
                     icon: Icons.menu_book_rounded,
@@ -871,6 +873,53 @@ extension _SettingsGeneralTab on _SettingsScreenState {
     );
   }
 
+
+  Widget _buildFajrAlarmRow(bool isDark) {
+    final isArabic = context.locale.languageCode == 'ar';
+    const offsets = [0, 5, 10, 15, 30];
+    return Column(
+      children: [
+        SwitchRow(
+          label: isArabic ? 'منبّه صلاة الفجر' : 'Fajr Wake-Up Alarm',
+          subtitle: isArabic
+              ? 'تنبيه بصوت الأذان للاستيقاظ لصلاة الفجر'
+              : 'Adhan wake-up alert scheduled before or at Fajr',
+          icon: Icons.alarm_rounded,
+          iconColor: const Color(0xFF10B981),
+          value: _isFajrAlarmEnabled,
+          onChanged: (v) => _updateFajrAlarm(enabled: v),
+          isDark: isDark,
+        ),
+        if (_isFajrAlarmEnabled)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: offsets.map((mins) {
+                final selected = _fajrAlarmOffsetMinutes == mins;
+                final label = mins == 0
+                    ? (isArabic ? 'عند الأذان' : 'At Fajr')
+                    : (isArabic ? 'قبل $mins د' : '-${mins}m');
+                return ChoiceChip(
+                  label: Text(label),
+                  selected: selected,
+                  selectedColor: const Color(0xFF059669),
+                  labelStyle: TextStyle(
+                    fontSize: 12,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    color: selected
+                        ? Colors.white
+                        : (isDark ? Colors.white70 : const Color(0xFF334155)),
+                  ),
+                  onSelected: (_) => _updateFajrAlarm(offsetMinutes: mins),
+                );
+              }).toList(),
+            ),
+          ),
+      ],
+    );
+  }
 
   Widget _buildThemeModeSelector(bool isDark, bool isArabic) {
     return BlocBuilder<ThemeCubit, ThemeMode>(

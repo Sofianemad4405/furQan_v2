@@ -50,6 +50,7 @@ import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_state.dart';
 import 'package:furqan/features/home_widget/services/home_widget_service.dart';
 import 'package:furqan/core/services/prayer_notification_service.dart';
+import 'package:furqan/core/services/notification_service.dart';
 
 
 part 'settings_parts/settings_data_actions.dart';
@@ -86,9 +87,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _loadBookmarkedAyahs();
     _loadDownloadedVerses();
     _loadPersistentPrayerSettings();
+    _loadFajrAlarmSettings();
   }
 
   bool _isPersistentPrayerEnabled = true;
+  bool _isFajrAlarmEnabled = false;
+  int _fajrAlarmOffsetMinutes = 15;
 
 
   @override

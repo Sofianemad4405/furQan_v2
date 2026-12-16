@@ -17,6 +17,29 @@ extension _SettingsDataActions on _SettingsScreenState {
     await PrayerNotificationService().setEnabled(value);
   }
 
+  Future<void> _loadFajrAlarmSettings() async {
+    final service = NotificationService();
+    final enabled = await service.isFajrAlarmEnabled();
+    final offset = await service.getFajrAlarmOffsetMinutes();
+    _updateState(() {
+      _isFajrAlarmEnabled = enabled;
+      _fajrAlarmOffsetMinutes = offset;
+    });
+  }
+
+  Future<void> _updateFajrAlarm({bool? enabled, int? offsetMinutes}) async {
+    final nextEnabled = enabled ?? _isFajrAlarmEnabled;
+    final nextOffset = offsetMinutes ?? _fajrAlarmOffsetMinutes;
+    _updateState(() {
+      _isFajrAlarmEnabled = nextEnabled;
+      _fajrAlarmOffsetMinutes = nextOffset;
+    });
+    await NotificationService().setFajrAlarmSettings(
+      enabled: nextEnabled,
+      offsetMinutes: nextOffset,
+    );
+  }
+
 
   Future<void> _getUserData() async {
     final prefs = sl<Prefs>();
