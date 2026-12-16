@@ -24,6 +24,7 @@ class ResumeJourneyService extends ChangeNotifier {
   // QCF
   static const _keyQcfLastSurah = 'resume_qcf_last_surah';
   static const _keyQcfLastAyah = 'resume_qcf_last_ayah';
+  static const _keyQcfLastPage = 'resume_qcf_last_page';
 
   // Listening
   static const _keyListeningSurah = 'resume_listening_last_surah';
@@ -70,10 +71,15 @@ class ResumeJourneyService extends ChangeNotifier {
   }
 
   // Core Method: Save Progress for QCF Mushaf
-  Future<void> saveQcfProgress(int surah, int ayah) async {
-    dev.log('💾 Saving QCF Progress: Surah $surah, Ayah $ayah');
+  Future<void> saveQcfProgress(int surah, int ayah, {int? pageNumber}) async {
+    dev.log(
+      '💾 Saving QCF Progress: Surah $surah, Ayah $ayah, Page $pageNumber',
+    );
     await _prefs.setInt(_keyQcfLastSurah, surah);
     await _prefs.setInt(_keyQcfLastAyah, ayah);
+    if (pageNumber != null) {
+      await _prefs.setInt(_keyQcfLastPage, pageNumber.clamp(1, 604));
+    }
     await _prefs.setString(_keyLastActiveMode, ActiveMode.qcf.name);
     notifyListeners();
   }
@@ -144,6 +150,13 @@ class ResumeJourneyService extends ChangeNotifier {
 
   int? get qcfLastSurah => _prefs.getInt(_keyQcfLastSurah);
   int? get qcfLastAyah => _prefs.getInt(_keyQcfLastAyah);
+  int? get qcfLastPage {
+    final page = _prefs.getInt(_keyQcfLastPage);
+    if (page == null || page < 1 || page > 604) return null;
+    return page;
+  }
+
+  bool get hasQcfProgress => qcfLastPage != null || qcfLastSurah != null;
 
   int? get khatmahCurrentPage => _prefs.getInt(_keyKhatmahCurrentPage);
   int? get khatmahStartPage => _prefs.getInt(_keyKhatmahStartPage);

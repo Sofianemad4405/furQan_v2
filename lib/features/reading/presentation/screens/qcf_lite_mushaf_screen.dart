@@ -72,10 +72,14 @@ class QcfLiteMushafScreen extends StatefulWidget {
   /// Optional ayah number to highlight initially (1-indexed).
   final int? initialAyahNumber;
 
+  /// Optional Mushaf page number (1-indexed, 1..604) to open directly.
+  final int? initialPage;
+
   const QcfLiteMushafScreen({
     super.key,
     required this.initialSurahNumber,
     this.initialAyahNumber,
+    this.initialPage,
   });
 
   @override
@@ -83,7 +87,7 @@ class QcfLiteMushafScreen extends StatefulWidget {
 }
 
 class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   // ── View mode ──────────────────────────────────────────────────────────
   _ViewMode _viewMode = _ViewMode.mushafPage;
   int _listSurahNumber = 1;
@@ -97,6 +101,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
   final Set<int> _trackedPages = {};
   bool _readingModeEnabled = true;
   Timer? _readingTimer;
+  Timer? _resumeSaveDebounce;
 
   // ── Surah list mode ────────────────────────────────────────────────────
   final ItemScrollController _itemScrollController = ItemScrollController();
@@ -142,6 +147,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WakelockPlus.enable();
     _readingModeEnabled = sl<Prefs>().mushafReadingModeEnabled;
 
@@ -177,16 +183,23 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
           ),
         );
 
-    // Resolve initial page from surah + ayah
-    final ayah = widget.initialAyahNumber ?? 1;
+    // Resolve initial page from explicit page or surah + ayah
     int initialPage;
-    try {
-      initialPage = local_quran.getPageNumber(widget.initialSurahNumber, ayah);
-    } catch (_) {
+    if (widget.initialPage != null) {
+      initialPage = widget.initialPage!.clamp(1, local_quran.totalMushafPages);
+    } else {
+      final ayah = widget.initialAyahNumber ?? 1;
       try {
-        initialPage = local_quran.getPageNumber(widget.initialSurahNumber, 1);
+        initialPage = local_quran.getPageNumber(
+          widget.initialSurahNumber,
+          ayah,
+        );
       } catch (_) {
-        initialPage = 1;
+        try {
+          initialPage = local_quran.getPageNumber(widget.initialSurahNumber, 1);
+        } catch (_) {
+          initialPage = 1;
+        }
       }
     }
 
@@ -215,6 +228,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
     _loadThemeIndex();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _persistResumeProgress();
       if (_readingModeEnabled) {
         _trackPageProgress(_currentPage);
         _startReadingTimer();
@@ -223,21 +237,47 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
   }
 
   @override
-  void dispose() {
-    WakelockPlus.disable();
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      _resumeSaveDebounce?.cancel();
+      _persistResumeProgress();
+    }
+  }
 
-    // Save progress
+  void _scheduleResumeSave() {
+    _resumeSaveDebounce?.cancel();
+    _resumeSaveDebounce = Timer(const Duration(milliseconds: 500), () {
+      _persistResumeProgress();
+    });
+  }
+
+  void _persistResumeProgress() {
     try {
+      int surah = widget.initialSurahNumber;
+      int ayah = 1;
       final pageRanges = local_quran.getPageData(_currentPage);
       if (pageRanges.isNotEmpty) {
         final first = pageRanges.first as Map;
-        final surah = int.tryParse(first['surah'].toString());
-        final ayah = int.tryParse(first['start'].toString());
-        if (surah != null && ayah != null) {
-          sl<ResumeJourneyService>().saveQcfProgress(surah, ayah);
-        }
+        surah = int.tryParse(first['surah'].toString()) ?? surah;
+        ayah = int.tryParse(first['start'].toString()) ?? ayah;
       }
+      sl<ResumeJourneyService>().saveQcfProgress(
+        surah,
+        ayah,
+        pageNumber: _currentPage,
+      );
     } catch (_) {}
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    WakelockPlus.disable();
+
+    _resumeSaveDebounce?.cancel();
+    _persistResumeProgress();
 
     _readingTimer?.cancel();
     _uiHideTimer?.cancel();
@@ -480,6 +520,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
     if (_pageController.hasClients) _pageController.jumpToPage(targetPage - 1);
     _currentPage = targetPage;
     _currentPageNotifier.value = targetPage;
+    _scheduleResumeSave();
     _trackPageProgress(targetPage);
   }
 
@@ -490,6 +531,8 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
 
     if (_pageController.hasClients) _pageController.jumpToPage(targetPage - 1);
     setState(() => _currentPage = targetPage);
+    _currentPageNotifier.value = targetPage;
+    _scheduleResumeSave();
     _trackPageProgress(targetPage);
 
     try {
@@ -966,6 +1009,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
       }
       _currentPage = page;
       _currentPageNotifier.value = page;
+      _scheduleResumeSave();
     } catch (_) {}
 
     setState(() => _viewMode = _ViewMode.mushafPage);
@@ -1359,6 +1403,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
         }
 
         if (_readingModeEnabled) _trackPageProgress(pageNumber);
+        _scheduleResumeSave();
       },
       itemBuilder: (context, index) {
         final pageNumber = index + 1;

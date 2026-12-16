@@ -9,6 +9,7 @@ import 'package:furqan/features/khatmah/data/local/khatmah_local_storage.dart';
 import 'package:furqan/features/khatmah/presentation/widgets/khatmah_page_viewer.dart';
 import 'package:furqan/features/reading/domain/entities/surah_meta.dart';
 import 'package:furqan/features/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
+import 'package:furqan/features/reading/presentation/screens/qcf_lite_mushaf_screen.dart';
 import 'package:furqan/features/resume_journey/presentation/screens/resume_journey_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/features/khatmah/presentation/cubit/khatmah_cubit.dart';
@@ -94,8 +95,18 @@ class _ResumeJourneyCardState extends State<ResumeJourneyCard> {
 
       case ActiveMode.qcf:
         final surah = _resumeService.qcfLastSurah;
+        final page = _resumeService.qcfLastPage;
         final name = _surahName(surah);
-        if (name.isEmpty) return '';
+        if (name.isEmpty && page == null) return '';
+        if (page != null) {
+          final pageStr = isAr ? _toArabicNumerals('$page') : '$page';
+          if (name.isEmpty) {
+            return isAr ? 'آخر صفحة قرأتها · صفحة $pageStr' : 'Last read · Page $pageStr';
+          }
+          return isAr
+              ? 'آخر ما قرأت كانت سورة $name · صفحة $pageStr'
+              : 'Last read: $name · Page $pageStr';
+        }
         return isAr ? 'آخر ما قرأت كانت سورة $name' : 'Last read: $name';
 
       case ActiveMode.mushaf:
@@ -162,6 +173,21 @@ class _ResumeJourneyCardState extends State<ResumeJourneyCard> {
 
   void _navigate() {
     final mode = _lastMode;
+    if (mode == ActiveMode.qcf && _resumeService.hasQcfProgress) {
+      final savedPage = _resumeService.qcfLastPage;
+      final savedSurah = _resumeService.qcfLastSurah ?? 1;
+      final savedAyah = savedPage == null ? _resumeService.qcfLastAyah : null;
+      Navigator.of(context, rootNavigator: true).push(
+        MaterialPageRoute(
+          builder: (_) => QcfLiteMushafScreen(
+            initialSurahNumber: savedSurah,
+            initialAyahNumber: savedAyah,
+            initialPage: savedPage,
+          ),
+        ),
+      );
+      return;
+    }
     if (mode == ActiveMode.khatmah) {
       final page = _resumeService.khatmahCurrentPage;
       final start = _resumeService.khatmahStartPage;

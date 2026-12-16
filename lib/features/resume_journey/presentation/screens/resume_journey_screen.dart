@@ -76,16 +76,18 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
   }
 
   void _resumeQcf() {
+    final page = resumeService.qcfLastPage;
     final surah = resumeService.qcfLastSurah;
-    final ayah = resumeService.qcfLastAyah;
-    if (surah == null) return;
+    final ayah = page == null ? resumeService.qcfLastAyah : null;
+    if (page == null && surah == null) return;
 
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => QcfLiteMushafScreen(
-          initialSurahNumber: surah,
+          initialSurahNumber: surah ?? 1,
           initialAyahNumber: ayah,
+          initialPage: page,
         ),
       ),
     );
@@ -134,18 +136,31 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
     );
   }
 
-  String _formatProgressText(int? surah, int? ayah, {int? positionMs}) {
-    if (surah == null) return '';
-    final meta = _getSurahMeta(surah);
-    final surahName = meta != null
-        ? (context.locale.languageCode == 'ar' ? meta.titleAr : meta.title)
-        : 'Surah $surah';
+  String _formatProgressText(
+    int? surah,
+    int? ayah, {
+    int? pageNumber,
+    int? positionMs,
+  }) {
+    if (surah == null && pageNumber == null) return '';
+    final meta = surah != null ? _getSurahMeta(surah) : null;
+    final surahName = surah == null
+        ? ''
+        : (meta != null
+              ? (context.locale.languageCode == 'ar' ? meta.titleAr : meta.title)
+              : 'Surah $surah');
     // Listening mode: show saved playback position (mm:ss) instead of ayah
     if (positionMs != null && positionMs > 0) {
       final dur = Duration(milliseconds: positionMs);
       final m = dur.inMinutes.toString().padLeft(2, '0');
       final s = (dur.inSeconds % 60).toString().padLeft(2, '0');
       return '$surahName • $m:$s';
+    }
+    if (pageNumber != null) {
+      final pageText = 'reading_page_of'.tr(
+        namedArgs: {'page': '$pageNumber'},
+      );
+      return surahName.isEmpty ? pageText : '$surahName • $pageText';
     }
     if (ayah != null) {
       return '$surahName, Ayah $ayah';
@@ -216,7 +231,7 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
                             icon: FlutterIslamicIcons.quran,
                             onTap: _resumeReading,
                           ),
-                        if (resumeService.qcfLastSurah != null)
+                        if (resumeService.hasQcfProgress)
                           _buildJourneyCard(
                             isDark: isDark,
                             responsive: responsive,
@@ -224,6 +239,7 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
                             progress: _formatProgressText(
                               resumeService.qcfLastSurah,
                               resumeService.qcfLastAyah,
+                              pageNumber: resumeService.qcfLastPage,
                             ),
                             icon: FlutterIslamicIcons.quran,
                             onTap: _resumeQcf,
@@ -255,7 +271,7 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
                           ),
 
                         if (resumeService.readingLastSurah == null &&
-                            resumeService.qcfLastSurah == null &&
+                            !resumeService.hasQcfProgress &&
                             resumeService.mushafLastSurah == null &&
                             resumeService.listeningLastSurah == null)
                           Center(
