@@ -23,6 +23,32 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      # GitHub-hosted runners occasionally hit HTTP 429 against Maven Central.
+      # Prepend Google's official Maven Central mirror for reliable CI builds.
+      - name: Configure Gradle Maven Central mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat <<'EOF' > ~/.gradle/init.d/ci-maven-mirror.gradle
+          beforeSettings { settings ->
+            settings.pluginManagement.repositories {
+              maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
+            }
+          }
+          allprojects {
+            buildscript {
+              repositories {
+                maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
+              }
+            }
+            repositories {
+              maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
+            }
+          }
+          EOF
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:

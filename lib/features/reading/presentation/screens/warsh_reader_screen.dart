@@ -170,7 +170,7 @@ class _WarshReaderScreenState extends State<WarshReaderScreen> {
                       return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Text(
-                          '${ayah.text} ﴿${ayah.numberInSurah}﴾',
+                          '${ayah.text.trim()} ﴿${ayah.numberInSurah}﴾',
                           textAlign: TextAlign.right,
                           textDirection: ui.TextDirection.rtl,
                           style: TextStyle(

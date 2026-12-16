@@ -5,6 +5,7 @@ import 'package:furqan/features/quran_renderer/presentation/widgets/basmala_widg
 import 'package:furqan/features/quran_renderer/presentation/widgets/surah_header_widget.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/verse_frame_widget.dart';
 import 'package:furqan/features/reading/data/data_source/local/tajweed_local_data_source.dart';
+import 'package:furqan/features/reading/presentation/widgets/tajweed_text.dart';
 
 /// A Quran page widget that renders text with Tajweed coloring.
 /// Uses Amiri font (no QCF font dependency) with colored Tajweed markers,
@@ -31,25 +32,8 @@ class QcfTajweedPage extends StatefulWidget {
     this.isDark = false,
   });
 
-  /// Color mapping for Tajweed rules
-  static const Map<String, Color> tajweedColors = {
-    'ghunnah': Color(0xFF00A86B),
-    'qalqalah': Color(0xFF8A2BE2),
-    'madda_normal': Color(0xFF2196F3),
-    'madda_permissible': Color(0xFF64B5F6),
-    'madda_necessary': Color(0xFF1565C0),
-    'madda_obligatory': Color(0xFF0D47A1),
-    'ham_wasl': Color(0xFF9E9E9E),
-    'laam_shamsiyah': Color(0xFF9E9E9E),
-    'idghaam_wo_ghunnah': Color(0xFF00A86B),
-    'idghaam_w_ghunnah': Color(0xFF00A86B),
-    'idghaam_mutajanisayn': Color(0xFF00A86B),
-    'idghaam_mutaqaribayn': Color(0xFF00A86B),
-    'ikhfa': Color(0xFFFF9800),
-    'ikhfa_shafawi': Color(0xFFFF9800),
-    'iqlab': Color(0xFFE91E63),
-    'slnt': Color(0xFFBDBDBD),
-  };
+  /// Color mapping for Tajweed rules (Dar al-Ma'rifa palette).
+  static const Map<String, Color> tajweedColors = TajweedText.tajweedColors;
 
   @override
   State<QcfTajweedPage> createState() => _QcfTajweedPageState();
@@ -257,17 +241,24 @@ class _QcfTajweedPageState extends State<QcfTajweedPage> {
     );
   }
 
+  static final RegExp _ayahNumeralWord = RegExp(
+    r'^[\u0660-\u0669\u06F0-\u06F9\d]+$',
+  );
+
   List<InlineSpan> _buildTajweedTextSpans(
     List<String> words,
     Color defaultColor,
     double fontSize,
   ) {
+    final filtered = words
+        .where((w) => !_ayahNumeralWord.hasMatch(w.trim()))
+        .toList();
     final List<InlineSpan> spans = [];
-    for (int i = 0; i < words.length; i++) {
-      final word = words[i];
+    for (int i = 0; i < filtered.length; i++) {
+      final word = filtered[i];
       final wordSpans = _parseTajweedWord(word, defaultColor, fontSize);
       spans.addAll(wordSpans);
-      if (i < words.length - 1) {
+      if (i < filtered.length - 1) {
         spans.add(
           TextSpan(
             text: ' ',
