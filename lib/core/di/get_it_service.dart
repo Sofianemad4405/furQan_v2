@@ -73,18 +73,18 @@ import 'package:furqan/data/local/repos/local_home_repo.dart';
 import 'package:furqan/data/local/repos/local_stats_repo.dart';
 
 // Azkar feature imports
-import 'package:furqan/features/azkar&duaas/data/data_sources/azkar_local_data_source.dart';
-import 'package:furqan/features/azkar&duaas/data/data_sources/azkar_local_data_source_impl.dart';
-import 'package:furqan/features/azkar&duaas/data/data_sources/azkar_remote_data_source.dart';
-import 'package:furqan/features/azkar&duaas/data/data_sources/azkar_remote_data_source_impl.dart';
-import 'package:furqan/features/azkar&duaas/data/data_sources/azkar_cache_data_source.dart';
-import 'package:furqan/features/azkar&duaas/data/data_sources/azkar_cache_data_source_impl.dart';
-import 'package:furqan/features/azkar&duaas/domain/repositories/azkar_repository.dart';
-import 'package:furqan/features/azkar&duaas/data/repositories/azkar_repository_impl.dart';
-import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_cubit.dart';
-import 'package:furqan/features/azkar&duaas/domain/repositories/azkar_interaction_repository.dart';
-import 'package:furqan/features/azkar&duaas/data/repositories/azkar_interaction_repository_impl.dart';
-import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_interaction_cubit.dart';
+import 'package:furqan/features/azkar_duaas/data/data_sources/azkar_local_data_source.dart';
+import 'package:furqan/features/azkar_duaas/data/data_sources/azkar_local_data_source_impl.dart';
+import 'package:furqan/features/azkar_duaas/data/data_sources/azkar_remote_data_source.dart';
+import 'package:furqan/features/azkar_duaas/data/data_sources/azkar_remote_data_source_impl.dart';
+import 'package:furqan/features/azkar_duaas/data/data_sources/azkar_cache_data_source.dart';
+import 'package:furqan/features/azkar_duaas/data/data_sources/azkar_cache_data_source_impl.dart';
+import 'package:furqan/features/azkar_duaas/domain/repositories/azkar_repository.dart';
+import 'package:furqan/features/azkar_duaas/data/repositories/azkar_repository_impl.dart';
+import 'package:furqan/features/azkar_duaas/presentation/cubit/azkar_cubit.dart';
+import 'package:furqan/features/azkar_duaas/domain/repositories/azkar_interaction_repository.dart';
+import 'package:furqan/features/azkar_duaas/data/repositories/azkar_interaction_repository_impl.dart';
+import 'package:furqan/features/azkar_duaas/presentation/cubit/azkar_interaction_cubit.dart';
 import 'package:furqan/core/services/notification_service.dart';
 
 // Mushaf Text View feature imports

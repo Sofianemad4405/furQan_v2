@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:furqan/features/azkar&duaas/presentation/widgets/glass_widgets.dart';
+import 'package:furqan/features/azkar_duaas/presentation/widgets/glass_widgets.dart';
 import 'package:furqan/features/hadith/data/models/book_model.dart';
 import 'package:furqan/features/hadith/data/models/chapter_model.dart';
 import 'package:furqan/features/hadith/presentation/cubit/ahadith_cubit.dart';

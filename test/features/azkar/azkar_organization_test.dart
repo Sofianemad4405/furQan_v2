@@ -2,11 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:furqan/features/azkar&duaas/data/models/azkar_category_model.dart';
-import 'package:furqan/features/azkar&duaas/data/models/zikr_item_model.dart';
-import 'package:furqan/features/azkar&duaas/domain/azkar_context_planner.dart';
-import 'package:furqan/features/azkar&duaas/domain/azkar_morning_evening_splitter.dart';
-import 'package:furqan/features/azkar&duaas/domain/entities/azkar_category_entity.dart';
+import 'package:furqan/features/azkar_duaas/data/models/azkar_category_model.dart';
+import 'package:furqan/features/azkar_duaas/data/models/zikr_item_model.dart';
+import 'package:furqan/features/azkar_duaas/domain/azkar_context_planner.dart';
+import 'package:furqan/features/azkar_duaas/domain/azkar_morning_evening_splitter.dart';
+import 'package:furqan/features/azkar_duaas/domain/entities/azkar_category_entity.dart';
 
 void main() {
   group('MorningEveningAzkarSplitter', () {

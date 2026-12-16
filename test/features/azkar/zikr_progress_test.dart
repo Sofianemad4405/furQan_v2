@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:furqan/features/azkar&duaas/domain/entities/zikr_item_entity.dart';
-import 'package:furqan/features/azkar&duaas/domain/zikr_progress.dart';
+import 'package:furqan/features/azkar_duaas/domain/entities/zikr_item_entity.dart';
+import 'package:furqan/features/azkar_duaas/domain/zikr_progress.dart';
 
 ZikrItemEntity zikr(int id, int repeat) => ZikrItemEntity(
   id: id,

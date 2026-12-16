@@ -27,7 +27,7 @@ import 'package:furqan/features/khatmah/presentation/cubit/khatmah_cubit.dart';
 import 'package:furqan/features/home_widget/services/home_widget_service.dart';
 import 'package:furqan/features/hadith/data/services/hadith_init_service.dart';
 import 'package:home_widget/home_widget.dart';
-import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_interaction_cubit.dart';
+import 'package:furqan/features/azkar_duaas/presentation/cubit/azkar_interaction_cubit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
