@@ -38,6 +38,7 @@ class Moshaf {
       return null;
     }
     final formatted = surahNumber.toString().padLeft(3, '0');
-    return '$server$formatted.mp3';
+    final base = server.endsWith('/') ? server : '$server/';
+    return '$base$formatted.mp3';
   }
 }

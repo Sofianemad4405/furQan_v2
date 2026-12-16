@@ -86,7 +86,7 @@ const List<_BookDef> _catalogue = [
   // ── Indonesian / Malay ──────────────────────────────────────────────────
   _BookDef(id: 'id_indonesian', lang: 'id', rank: 1),
   _BookDef(id: 'indonesian', lang: 'id', rank: 2),
-  _BookDef(id: 'ms_basmeh', lang: 'ms', rank: 1),
+  _BookDef(id: 'ms_basmeh', lang: 'ms', rank: 1, urlOverride: 'ms_basmeih'),
 
   // ── Bengali ─────────────────────────────────────────────────────────────
   _BookDef(id: 'bn_bengali', lang: 'bn', rank: 1),
@@ -110,7 +110,8 @@ const List<_BookDef> _catalogue = [
   _BookDef(id: 'sv_bernstrom', lang: 'sv', rank: 1),
 
   // ── Kurdish ─────────────────────────────────────────────────────────────
-  _BookDef(id: 'ku_asani', lang: 'ku', rank: 1),
+  // ID kept as 'ku_asani' for existing localization keys; CDN file is ku_asan.json
+  _BookDef(id: 'ku_asani', lang: 'ku', rank: 1, urlOverride: 'ku_asan'),
 
   // ── Albanian ────────────────────────────────────────────────────────────
   _BookDef(id: 'sq_nahi', lang: 'sq', rank: 1),
