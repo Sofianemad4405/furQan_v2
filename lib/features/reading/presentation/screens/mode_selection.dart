@@ -21,9 +21,18 @@ import 'package:furqan/features/reading/presentation/screens/mushaf_text_view_sc
 import 'package:furqan/features/reading/presentation/screens/reading_session.dart';
 import 'package:furqan/features/reading/presentation/screens/qcf_lite_mushaf_screen.dart';
 import 'package:furqan/features/reading/presentation/screens/tajweed_viewer_screen.dart';
+import 'package:furqan/features/reading/presentation/screens/warsh_reader_screen.dart';
 import 'package:furqan/features/reading/presentation/cubit/tajweed_cubit.dart';
 
-enum ModeType { reading, listening, pages, qcfMushaf, tajweed, mushafText }
+enum ModeType {
+  reading,
+  listening,
+  pages,
+  qcfMushaf,
+  tajweed,
+  warsh,
+  mushafText,
+}
 
 class ModeSelectionScreen extends StatefulWidget {
   final int surahNumber;
@@ -254,18 +263,38 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                     responsive: responsive,
                     isLandscape: false,
                   ),
-                  // SizedBox(height: responsive.sp(16)),
-                  // _buildModeCard(
-                  //   context: context,
-                  //   mode: ModeType.tajweed,
-                  //   title: 'reading_tajweed_mode'.tr(),
-                  //   subtitle: 'reading_mode_tajweed_subtitle'.tr(),
-                  //   icon: Icons.auto_awesome_rounded,
-                  //   highlight: false,
-                  //   isDark: isDark,
-                  //   responsive: responsive,
-                  //   isLandscape: false,
-                  // ),
+                  SizedBox(height: responsive.sp(16)),
+                  _buildModeCard(
+                    context: context,
+                    mode: ModeType.tajweed,
+                    title: context.locale.languageCode == 'ar'
+                        ? 'مصحف التجويد الملوّن'
+                        : 'Coloured Tajweed Mushaf',
+                    subtitle: context.locale.languageCode == 'ar'
+                        ? 'أحكام التجويد بألوان دار المعرفة'
+                        : 'Dar al-Ma\'rifa colour-coded tajweed rules',
+                    icon: Icons.auto_awesome_rounded,
+                    highlight: false,
+                    isDark: isDark,
+                    responsive: responsive,
+                    isLandscape: false,
+                  ),
+                  SizedBox(height: responsive.sp(16)),
+                  _buildModeCard(
+                    context: context,
+                    mode: ModeType.warsh,
+                    title: context.locale.languageCode == 'ar'
+                        ? 'رواية ورش عن نافع'
+                        : 'Warsh \'an Nafi\' Mushaf',
+                    subtitle: context.locale.languageCode == 'ar'
+                        ? 'قراءة السورة برواية ورش مع الحفظ المحلي'
+                        : 'Read in Warsh \'an Nafi\' with offline cache',
+                    icon: Icons.menu_book_rounded,
+                    highlight: false,
+                    isDark: isDark,
+                    responsive: responsive,
+                    isLandscape: false,
+                  ),
                   SizedBox(height: responsive.sp(16)),
                   _buildModeCard(
                     context: context,
@@ -391,18 +420,38 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                   isLandscape: true,
                 ),
                 const SizedBox(height: 8),
-                // _buildModeCard(
-                //   context: context,
-                //   mode: ModeType.tajweed,
-                //   title: 'reading_tajweed_mode'.tr(),
-                //   subtitle: 'reading_mode_tajweed_subtitle'.tr(),
-                //   icon: Icons.auto_awesome_rounded,
-                //   highlight: false,
-                //   isDark: isDark,
-                //   responsive: responsive,
-                //   isLandscape: true,
-                // ),
-                // const SizedBox(height: 8),
+                _buildModeCard(
+                  context: context,
+                  mode: ModeType.tajweed,
+                  title: context.locale.languageCode == 'ar'
+                      ? 'مصحف التجويد الملوّن'
+                      : 'Coloured Tajweed Mushaf',
+                  subtitle: context.locale.languageCode == 'ar'
+                      ? 'أحكام التجويد بألوان دار المعرفة'
+                      : 'Dar al-Ma\'rifa colour-coded tajweed rules',
+                  icon: Icons.auto_awesome_rounded,
+                  highlight: false,
+                  isDark: isDark,
+                  responsive: responsive,
+                  isLandscape: true,
+                ),
+                const SizedBox(height: 8),
+                _buildModeCard(
+                  context: context,
+                  mode: ModeType.warsh,
+                  title: context.locale.languageCode == 'ar'
+                      ? 'رواية ورش عن نافع'
+                      : 'Warsh \'an Nafi\' Mushaf',
+                  subtitle: context.locale.languageCode == 'ar'
+                      ? 'قراءة السورة برواية ورش مع الحفظ المحلي'
+                      : 'Read in Warsh \'an Nafi\' with offline cache',
+                  icon: Icons.menu_book_rounded,
+                  highlight: false,
+                  isDark: isDark,
+                  responsive: responsive,
+                  isLandscape: true,
+                ),
+                const SizedBox(height: 8),
                 _buildModeCard(
                   context: context,
                   mode: ModeType.listening,
@@ -541,6 +590,15 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                   initialSurahNumber: widget.surahNumber,
                   initialAyahNumber: widget.initialAyahNumber,
                 ),
+              ),
+            ),
+          );
+        } else if (mode == ModeType.warsh) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => WarshReaderScreen(
+                initialSurahNumber: widget.surahNumber,
               ),
             ),
           );

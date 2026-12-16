@@ -1,15 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// Widget that parses and renders Tajweed text with color-coded rules
+/// Widget that parses and renders Tajweed text with Dar al-Ma'rifa color-coded rules.
 ///
-/// Tajweed text contains XML-like tags: <rule class=rule_name>text</rule>
-///
-/// Examples:
-/// - <rule class=ham_wasl>ٱ</rule> - Hamza Wasl
-/// - <rule class=laam_shamsiyah>ل</rule> - Laam Shamsiyah
-/// - <rule class=madda_normal>ـٰ</rule> - Normal Madda
-/// - <rule class=qalaqah>ب</rule> - Qalaqah
-/// - <rule class=ghunnah>ن</rule> - Ghunnah
+/// Tajweed text from `qpc-hafs-tajweed.db` uses tags: `<rule class=rule_name>text</rule>`.
 class TajweedText extends StatelessWidget {
   final String text;
   final double fontSize;
@@ -24,79 +17,62 @@ class TajweedText extends StatelessWidget {
     this.textDirection = TextDirection.rtl,
   });
 
-  /// Color mapping for Tajweed rules
+  /// Dar al-Ma'rifa color mapping covering all 18 rules in `qpc-hafs-tajweed.db`.
   static const Map<String, Color> tajweedColors = {
-    // Ghunnah (Nasal sound)
-    'ghunnah': Color(0xFF00A86B), // Green
-    // Qalqalah (Echo/bounce)
-    'qalqalah': Color(0xFF8A2BE2), // Purple
-    // Madda (Prolongation)
-    'madda_normal': Color(0xFF2196F3), // Blue
-    'madda_permissible': Color(0xFF64B5F6), // Light Blue
-    'madda_necessary': Color(0xFF1565C0), // Dark Blue
-    'madda_obligatory': Color(0xFF0D47A1), // Darker Blue
-    // Hamza Wasl (Connecting Hamza)
-    'ham_wasl': Color(0xFF9E9E9E), // Grey
-    // Laam Shamsiyah (Sun letter Laam)
-    'laam_shamsiyah': Color(0xFF9E9E9E), // Grey
-    // Idghaam (Merging)
-    'idghaam_wo_ghunnah': Color(0xFF00A86B), // Green
-    'idghaam_w_ghunnah': Color(0xFF00A86B), // Green
-    'idghaam_mutajanisayn': Color(0xFF00A86B), // Green
-    'idghaam_mutaqaribayn': Color(0xFF00A86B), // Green
-    // Ikhfa (Hiding)
-    'ikhfa': Color(0xFFFF9800), // Orange
-    'ikhfa_shafawi': Color(0xFFFF9800), // Orange
-    // Iqlab (Conversion)
-    'iqlab': Color(0xFFE91E63), // Pink
-    // Slnt (Silent)
-    'slnt': Color(0xFFBDBDBD), // Light Grey
-    // Default color for unrecognized rules
-    'default': Color(0xFF000000), // Black
+    // Maddah (Prolongation) - Dar al-Ma'rifa crimson/red spectrum
+    'madda_necessary': Color(0xFF991B1B),
+    'madda_obligatory': Color(0xFFB91C1C),
+    'madda_obligatory_mottasel': Color(0xFFB91C1C),
+    'madda_obligatory_monfasel': Color(0xFFDC2626),
+    'madda_permissible': Color(0xFFEA580C),
+    'madda_normal': Color(0xFFD97706),
+    // Ghunnah & Idgham with Ghunnah - emerald green
+    'ghunnah': Color(0xFF16A34A),
+    'idgham_ghunnah': Color(0xFF16A34A),
+    'idghaam_w_ghunnah': Color(0xFF16A34A),
+    'idgham_shafawi': Color(0xFF15803D),
+    'idgham_mutajanisayn': Color(0xFF0D9488),
+    'idgham_mutaqaribayn': Color(0xFF0D9488),
+    'idgham_wo_ghunnah': Color(0xFF64748B),
+    'idghaam_wo_ghunnah': Color(0xFF64748B),
+    // Ikhfa & Iqlab - warm amber / magenta
+    'ikhafa': Color(0xFFD97706),
+    'ikhfa': Color(0xFFD97706),
+    'ikhafa_shafawi': Color(0xFFD97706),
+    'ikhfa_shafawi': Color(0xFFD97706),
+    'iqlab': Color(0xFFDB2777),
+    // Qalqalah (Echo/bounce) - Dar al-Ma'rifa royal blue
+    'qalaqah': Color(0xFF2563EB),
+    'qalqalah': Color(0xFF2563EB),
+    // Silent / Hamzat Wasl / Laam Shamsiyah - muted grey
+    'ham_wasl': Color(0xFF94A3B8),
+    'laam_shamsiyah': Color(0xFF94A3B8),
+    'slnt': Color(0xFF94A3B8),
   };
 
-  @override
-  Widget build(BuildContext context) {
-    final spans = _parseTajweedText(text);
-
-    return Text.rich(
-      TextSpan(children: spans),
-      textAlign: textAlign,
-      textDirection: textDirection,
-      style: TextStyle(
-        fontSize: fontSize,
-        fontFamily: 'AmiriQuran', // Use Amiri Quran font for Arabic text
-        height: 1.8,
-        letterSpacing: 0.5,
-      ),
-    );
-  }
-
-  /// Parse Tajweed text and create TextSpan widgets with appropriate colors
-  List<TextSpan> _parseTajweedText(String input) {
+  /// Parses `<rule class=...>...</rule>` into styled [TextSpan] segments.
+  static List<TextSpan> parseSpans(
+    String input, {
+    required Color defaultColor,
+  }) {
     final List<TextSpan> spans = [];
     final RegExp rulePattern = RegExp(r'<rule class=([^>]+)>([^<]*)</rule>');
 
     int lastIndex = 0;
 
     for (final match in rulePattern.allMatches(input)) {
-      // Add text before the match (normal text)
       if (match.start > lastIndex) {
-        final normalText = input.substring(lastIndex, match.start);
         spans.add(
           TextSpan(
-            text: normalText,
-            style: const TextStyle(
-              color: Color(0xFF0F172A),
-            ), // Default dark color
+            text: input.substring(lastIndex, match.start),
+            style: TextStyle(color: defaultColor),
           ),
         );
       }
 
-      // Add the matched rule text with color
-      final ruleName = match.group(1) ?? 'default';
+      final ruleName = (match.group(1) ?? '').trim();
       final ruleText = match.group(2) ?? '';
-      final color = tajweedColors[ruleName] ?? tajweedColors['default']!;
+      final color = tajweedColors[ruleName] ?? defaultColor;
 
       spans.add(
         TextSpan(
@@ -108,17 +84,34 @@ class TajweedText extends StatelessWidget {
       lastIndex = match.end;
     }
 
-    // Add remaining text after last match
     if (lastIndex < input.length) {
-      final remainingText = input.substring(lastIndex);
       spans.add(
         TextSpan(
-          text: remainingText,
-          style: const TextStyle(color: Color(0xFF0F172A)),
+          text: input.substring(lastIndex),
+          style: TextStyle(color: defaultColor),
         ),
       );
     }
 
     return spans;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final defaultColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final spans = parseSpans(text, defaultColor: defaultColor);
+
+    return Text.rich(
+      TextSpan(children: spans),
+      textAlign: textAlign,
+      textDirection: textDirection,
+      style: TextStyle(
+        fontSize: fontSize,
+        fontFamily: 'AmiriQuran',
+        height: 1.9,
+        letterSpacing: 0.4,
+      ),
+    );
   }
 }
