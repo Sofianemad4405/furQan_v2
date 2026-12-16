@@ -27,25 +27,33 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       # GitHub-hosted runners occasionally hit HTTP 429 against Maven Central.
-      # Prepend Google's official Maven Central mirror for reliable CI builds.
+      # Rewrite Maven Central URLs in-place to Google's official mirror without
+      # adding project repositories (which fails flutter_tools/gradle's
+      # FAIL_ON_PROJECT_REPOS setting).
       - name: Configure Gradle Maven Central mirror
         run: |
           mkdir -p ~/.gradle/init.d
           cat <<'EOF' > ~/.gradle/init.d/ci-maven-mirror.gradle
-          beforeSettings { settings ->
-            settings.pluginManagement.repositories {
-              maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
-            }
-          }
-          allprojects {
-            buildscript {
-              repositories {
-                maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
+          def mirrorUrl = "https://maven-central.storage-download.googleapis.com/maven2/"
+          def rewriteMavenCentral = { RepositoryHandler repos ->
+            repos.all { ArtifactRepository repo ->
+              if (repo instanceof MavenArtifactRepository) {
+                def url = repo.url?.toString()
+                if (url != null && url.startsWith("https://repo.maven.apache.org/maven2")) {
+                  repo.setUrl(mirrorUrl)
+                }
               }
             }
-            repositories {
-              maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
-            }
+          }
+
+          gradle.settingsEvaluated { Settings settings ->
+            rewriteMavenCentral(settings.pluginManagement.repositories)
+            rewriteMavenCentral(settings.dependencyResolutionManagement.repositories)
+          }
+
+          gradle.allprojects { Project proj ->
+            rewriteMavenCentral(proj.buildscript.repositories)
+            rewriteMavenCentral(proj.repositories)
           }
           EOF
 
