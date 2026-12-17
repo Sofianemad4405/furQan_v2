@@ -642,9 +642,13 @@ ${widget.hadith.textEn ?? ''}
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
-                          isArabic
-                              ? 'تعذّر جلب الشرح من الدرر السنية حالياً. تحقق من الاتصال بالإنترنت أو راجع سياق الباب: ${widget.chapterTitle}.'
-                              : 'Could not load Durar as-Saniyyah notes right now. Check your connection or review the chapter context: ${widget.chapterTitle}.',
+                          snapshot.hasError
+                              ? (isArabic
+                                    ? 'تعذّر جلب الشرح من الدرر السنية حالياً. تحقق من الاتصال بالإنترنت أو راجع سياق الباب: ${widget.chapterTitle}.'
+                                    : 'Could not load Durar as-Saniyyah notes right now. Check your connection or review the chapter context: ${widget.chapterTitle}.')
+                              : (isArabic
+                                    ? 'لم نجد في الدرر السنية نتيجة مطابقة لهذا الحديث بشكل موثوق، لذلك لا نعرض حكماً قد يخص حديثاً آخر.'
+                                    : 'No reliable Durar as-Saniyyah match was found for this hadith, so no grading is shown rather than one that may belong to a different narration.'),
                           style: TextStyle(
                             fontSize: 14,
                             height: 1.6,

@@ -47,5 +47,59 @@ void main() {
       expect(parsed.source, 'صحيح البخاري');
       expect(parsed.ruling, '[صحيح]');
     });
+
+    test('queries different matns despite a shared chain of narration', () {
+      const isnad =
+          'حَدَّثَنَا عَبْدُ اللَّهِ بْنُ يُوسُفَ قَالَ أَخْبَرَنَا مَالِكٌ عَنْ نَافِعٍ عَنْ عَبْدِ اللَّهِ بْنِ عُمَرَ أَنَّ رَسُولَ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ قَالَ ';
+      final a = HadithExplanationService.buildSearchQuery(
+        '$isnad إِذَا جَاءَ أَحَدُكُمُ الْجُمُعَةَ فَلْيَغْتَسِلْ',
+      );
+      final b = HadithExplanationService.buildSearchQuery(
+        '$isnad صَلاَةُ الْجَمَاعَةِ تَفْضُلُ صَلاَةَ الْفَذِّ بِسَبْعٍ وَعِشْرِينَ دَرَجَةً',
+      );
+      expect(a, isNot(b));
+      expect(a, startsWith('إذا جاء'));
+      expect(b, startsWith('صلاة الجماعة'));
+    });
+
+    test('drops "no results" responses', () {
+      expect(
+        HadithExplanationService.parseDorarEntries('<div>لا توجد نتائج</div>'),
+        isEmpty,
+      );
+      expect(
+        HadithExplanationService.parseDorarHtml('<div>لا توجد نتائج</div>'),
+        isNull,
+      );
+    });
+
+    test('only accepts a result whose text matches the requested hadith', () {
+      const html = '''
+      <div>1 - صلاة الجماعة تفضل صلاة الفذ بسبع وعشرين درجة</div>
+      <span>الراوي: عبدالله بن عمر</span><br/>
+      <span>المحدث: البخاري</span><br/>
+      <span>خلاصة حكم المحدث: [صحيح]</span>
+      --------------
+      <div>2 - إذا جاء أحدكم الجمعة فليغتسل</div>
+      <span>الراوي: عبدالله بن عمر</span><br/>
+      <span>المحدث: مسلم</span><br/>
+      <span>خلاصة حكم المحدث: [صحيح]</span>
+      ''';
+      final entries = HadithExplanationService.parseDorarEntries(html);
+      expect(entries, hasLength(2));
+
+      final match = HadithExplanationService.selectMatchingEntry(
+        'عن ابن عمر أن رسول الله صلى الله عليه وسلم قال إِذَا جَاءَ أَحَدُكُمُ الْجُمُعَةَ فَلْيَغْتَسِلْ',
+        entries,
+      );
+      expect(match, isNotNull);
+      expect(match!.muhaddith, 'مسلم');
+
+      final none = HadithExplanationService.selectMatchingEntry(
+        'مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ',
+        entries,
+      );
+      expect(none, isNull);
+    });
   });
 }
