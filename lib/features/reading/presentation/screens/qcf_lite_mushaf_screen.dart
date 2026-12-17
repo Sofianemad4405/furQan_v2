@@ -38,6 +38,7 @@ import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
+import 'package:furqan/core/utils/arabic_letter_counter.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/core/ui/snackbar_helper.dart';
@@ -49,6 +50,7 @@ import 'package:furqan/features/reading/data/repos/reading_repo.dart';
 import 'package:furqan/features/reading/domain/entities/mushaf_text_ayah.dart';
 import 'package:furqan/features/reading/domain/entities/surah.dart';
 import 'package:furqan/features/reading/domain/entities/verse.dart';
+import 'package:furqan/features/reading/domain/mushaf_reading_credit.dart';
 import 'package:furqan/features/reading/presentation/widgets/reciter_selection_sheet.dart';
 import 'package:furqan/features/reading/presentation/widgets/shareable_verse_card.dart';
 import 'package:furqan/features/reading/presentation/widgets/similarity_match_sheet.dart';
@@ -98,9 +100,12 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
   late PageController _pageController;
   final ScreenshotController _screenshotController = ScreenshotController();
   bool _isSharing = false;
-  final Set<int> _trackedPages = {};
+  /// Pages the reader stayed on long enough for their ayahs to be counted.
+  final Set<int> _creditedPages = {};
   bool _readingModeEnabled = true;
   Timer? _readingTimer;
+  Timer? _pageCreditTimer;
+  bool _appInForeground = true;
   Timer? _resumeSaveDebounce;
 
   // ── Surah list mode ────────────────────────────────────────────────────
@@ -238,6 +243,18 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _appInForeground = true;
+      if (_readingModeEnabled) {
+        _startReadingTimer();
+        _trackPageProgress(_currentPage);
+      }
+      return;
+    }
+    // Reading time and page credit only accrue while the Mushaf is visible.
+    _appInForeground = false;
+    _stopReadingTimer();
+    _pageCreditTimer?.cancel();
     if (state == AppLifecycleState.inactive ||
         state == AppLifecycleState.paused ||
         state == AppLifecycleState.detached) {
@@ -245,6 +262,14 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
       _persistResumeProgress();
     }
   }
+
+  /// True while the reader can actually see the Mushaf: reading mode is on,
+  /// the app is in the foreground and no other route covers this screen.
+  bool get _isActivelyReading =>
+      mounted &&
+      _readingModeEnabled &&
+      _appInForeground &&
+      (ModalRoute.of(context)?.isCurrent ?? true);
 
   void _scheduleResumeSave() {
     _resumeSaveDebounce?.cancel();
@@ -280,6 +305,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
     _persistResumeProgress();
 
     _readingTimer?.cancel();
+    _pageCreditTimer?.cancel();
     _uiHideTimer?.cancel();
     _playerStateSubscription?.cancel();
     _playingStreamSubscription?.cancel();
@@ -430,43 +456,81 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
 
   // ─────────────────────── Page Progress Tracking ────────────────────────
 
+  /// Starts the dwell countdown for [pageNumber]. Its ayahs are credited
+  /// only if the reader is still on that page, actively reading, when the
+  /// countdown ends; turning the page cancels it.
   void _trackPageProgress(int pageNumber) {
+    _pageCreditTimer?.cancel();
     if (!_readingModeEnabled) return;
-    if (_trackedPages.contains(pageNumber)) return;
-    _trackedPages.add(pageNumber);
+    if (_creditedPages.contains(pageNumber)) return;
 
+    final List<ReadAyahPayload> payloads;
     try {
-      final pageRanges = local_quran.getPageData(pageNumber);
-      if (pageRanges.isEmpty) return;
-
-      final List<ReadAyahPayload> payloads = [];
-
-      for (final range in pageRanges) {
-        final r = range as Map;
-        final surah = int.tryParse(r['surah'].toString());
-        final start = int.tryParse(r['start'].toString());
-        final end = int.tryParse(r['end'].toString());
-        if (surah == null || start == null || end == null) continue;
-
-        for (int verse = start; verse <= end; verse++) {
-          payloads.add(
-            ReadAyahPayload(surahId: surah, ayahId: verse, lettersCount: 50),
-          );
-        }
-
-        try {
-          final totalVerses = local_quran.getVerseCount(surah);
-          if (end >= totalVerses && mounted) {
-            context.read<UserProgressCubit>().finishSurah(surahId: surah);
-          }
-        } catch (_) {}
-      }
-
-      if (payloads.isNotEmpty && mounted) {
-        context.read<UserProgressCubit>().readAyahs(payloads);
-      }
+      payloads = _pagePayloads(pageNumber);
     } catch (e) {
-      dev.log('Error tracking page $pageNumber: $e');
+      dev.log('Error preparing page $pageNumber progress: $e');
+      return;
+    }
+    if (payloads.isEmpty) return;
+
+    final letters = payloads.fold<int>(0, (sum, p) => sum + p.lettersCount);
+    _pageCreditTimer = Timer(MushafReadingCredit.pageDwell(letters), () {
+      if (!mounted || _currentPage != pageNumber) return;
+      if (!_isActivelyReading) {
+        // Covered by another screen: try again once the reader is back.
+        _trackPageProgress(pageNumber);
+        return;
+      }
+      _creditPage(pageNumber, payloads);
+    });
+  }
+
+  List<ReadAyahPayload> _pagePayloads(int pageNumber) {
+    final payloads = <ReadAyahPayload>[];
+    for (final range in local_quran.getPageData(pageNumber)) {
+      final r = range as Map;
+      final surah = int.tryParse(r['surah'].toString());
+      final start = int.tryParse(r['start'].toString());
+      final end = int.tryParse(r['end'].toString());
+      if (surah == null || start == null || end == null) continue;
+      for (int verse = start; verse <= end; verse++) {
+        payloads.add(
+          ReadAyahPayload(
+            surahId: surah,
+            ayahId: verse,
+            lettersCount: _ayahLetters(surah, verse),
+          ),
+        );
+      }
+    }
+    return payloads;
+  }
+
+  int _ayahLetters(int surah, int ayah) {
+    try {
+      final letters = countArabicLetters(local_quran.getVerse(surah, ayah));
+      if (letters > 0) return letters;
+    } catch (_) {}
+    return MushafReadingCredit.fallbackLettersPerAyah;
+  }
+
+  void _creditPage(int pageNumber, List<ReadAyahPayload> payloads) {
+    if (!_creditedPages.add(pageNumber)) return;
+    final progress = context.read<UserProgressCubit>();
+    progress.readAyahs(payloads);
+
+    for (final surah in payloads.map((p) => p.surahId).toSet()) {
+      try {
+        final finished = MushafReadingCredit.isSurahFinished(
+          creditedPages: _creditedPages,
+          firstPage: local_quran.getPageNumber(surah, 1),
+          lastPage: local_quran.getPageNumber(
+            surah,
+            local_quran.getVerseCount(surah),
+          ),
+        );
+        if (finished) progress.finishSurah(surahId: surah);
+      } catch (_) {}
     }
   }
 
@@ -875,7 +939,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
   void _startReadingTimer() {
     _readingTimer?.cancel();
     _readingTimer = Timer.periodic(const Duration(seconds: 10), (_) {
-      if (mounted && _readingModeEnabled) {
+      if (_isActivelyReading) {
         context.read<UserProgressCubit>().recordReadingTime(minutes: 10 / 60.0);
       }
     });
@@ -909,6 +973,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
           );
         } else {
           _stopReadingTimer();
+          _pageCreditTimer?.cancel();
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
