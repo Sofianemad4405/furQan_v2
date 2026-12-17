@@ -86,38 +86,56 @@ class MorningEveningAzkarSplitter {
     );
   }
 
+  /// English evening translations for the dual adhkar in
+  /// [_eveningArabicOverrides], taken from the evening wording Hisn al-Muslim
+  /// gives for each one.
+  static const Map<int, String> _eveningEnglishOverrides = {
+    77: '‘We have reached the evening and at this very time unto Allah belongs all sovereignty, and all praise is for Allah. None has the right to be worshipped except Allah, alone, without any partner, to Him belong all sovereignty and praise and He is over all things omnipotent. My Lord, I ask You for the good of this night and the good of what follows it and I take refuge in You from the evil of this night and the evil of what follows it. My Lord, I take refuge in You from laziness and senility. My Lord, I take refuge in You from torment in the Fire and punishment in the grave.’',
+    78: '(O Allah, by Your leave we have reached the evening and by Your leave we have reached the morning, by Your leave we live and die and unto You is our return.)',
+    80: '(O Allah, verily I have reached the evening and call on You, the bearers of Your throne, Your angels, and all of Your creation to witness that You are Allah, none has the right to be worshipped except You, alone, without partner and that Muhammad is Your Servant and Messenger.) (four times)',
+    81: '(O Allah, what blessing I or any of Your creation have reached the evening with, is from You alone, without partner, so for You is all praise and unto You all thanks.)(…whoever says this in the evening has indeed offered his night’s thanks.)',
+    89: '(We have reached the evening and at this very time all sovereignty belongs to Allah, Lord of the worlds. O Allah, I ask You for the good of tonight, its triumphs and its victories, its light and its blessings and its guidance, and I take refuge in You from the evil of tonight and the evil that follows it.)',
+    90: '(We have reached the evening upon the fitrah of Islam, and the word of pure faith, and upon the religion of our Prophet Muhammad and the religion of our forefather Ibraheem, who was a Muslim and of true faith and was not of those who associate others with Allah.)(fitrah: the religion of Islam, the way of Ibraheem.)',
+  };
+
+  /// Evening transliterations matching [_eveningArabicOverrides].
+  static const Map<int, String> _eveningTransliterationOverrides = {
+    77: 'Amsayna wa-amsal-mulku lillah walhamdu lillah la ilaha illal-lah, wahdahu la shareeka lah, lahul-mulku walahul-hamd, wahuwa AAala kulli shayin qadeer, rabbi as-aluka khayra ma fee hathihil-laylah, wakhayra ma baAAdaha, wa-aAAoothu bika min sharri hathihil-laylah, washarri ma baAAdaha, rabbi aAAoothu bika minal-kasal, wasoo-il kibar, rabbi aAAoothu bika min AAathabin fin-nar, waAAathabin fil-qabr.',
+    78: '(Allahumma bika amsayna, wabika asbahna, wabika nahya wabika namootu wa-ilaykal-maseer.)',
+    80: '(Allahumma innee amsaytu oshhiduk, wa-oshhidu hamalata AAarshik, wamala-ikatak, wajameeAAa khalqik, annaka antal-lahu la ilaha illa ant, wahdaka la shareeka lak, wa-anna Muhammadan AAabduka warasooluk.) (four times)',
+    81: '(Allahumma ma amsa bee min niAAmatin, aw bi-ahadin min khalqik, faminka wahdaka la shareeka lak, falakal-hamdu walakash-shukr.)',
+    89: '(Amsayna wa-amsal-mulku lillahi rabbil-AAalameen, allahumma innee as-aluka khayra hathihil-laylah, fat-haha, wanasraha, wanooraha, wabarakataha, wahudaha, wa-aAAoothu bika min sharri ma feeha washarri ma baAAdaha.)',
+    90: '(Amsayna AAala fitratil-islam, waAAala kalimatil-ikhlas, waAAala deeni nabiyyina Muhammad waAAala millati abeena Ibraheem, haneefan musliman wama kana minal-mushrikeen.)',
+  };
+
+  static final RegExp _latinLetters = RegExp('[A-Za-z]');
+
+  /// Uses [override] only in place of Latin-script (English) source text, so
+  /// other locales keep their own translation untouched.
+  static String _englishOrOriginal(String original, String? override) {
+    if (override == null || !_latinLetters.hasMatch(original)) {
+      return original;
+    }
+    return override;
+  }
+
   static ZikrItemModel _forEvening(ZikrItemModel z) {
     final eveningArabic = _eveningArabicOverrides[z.id];
     if (eveningArabic == null) return z;
 
-    final eveningTranslation = _adaptEnglishForEvening(z.translatedText);
     return ZikrItemModel(
       id: z.id,
       arabicText: eveningArabic,
-      translatedText: eveningTranslation,
-      languageArabicTranslatedText: z.languageArabicTranslatedText,
+      translatedText: _englishOrOriginal(
+        z.translatedText,
+        _eveningEnglishOverrides[z.id],
+      ),
+      languageArabicTranslatedText: _englishOrOriginal(
+        z.languageArabicTranslatedText,
+        _eveningTransliterationOverrides[z.id],
+      ),
       repeatCount: z.repeatCount,
       audioUrl: z.audioUrl,
     );
-  }
-
-  static String _adaptEnglishForEvening(String text) {
-    if (text.isEmpty) return text;
-    var updated = text;
-    if (updated.contains('reached the morning') &&
-        updated.contains('reached the evening')) {
-      updated = updated
-          .replaceAll('reached the morning', '__EVENING_TMP__')
-          .replaceAll('reached the evening', 'reached the morning')
-          .replaceAll('__EVENING_TMP__', 'reached the evening')
-          .replaceAll('our resurrection', 'our final return');
-    } else {
-      updated = updated
-          .replaceAll('reached the morning', 'reached the evening')
-          .replaceAll('have risen upon', 'have entered the evening upon')
-          .replaceAll('We rise upon', 'We enter the evening upon')
-          .replaceAll('this day', 'this night');
-    }
-    return updated;
   }
 }

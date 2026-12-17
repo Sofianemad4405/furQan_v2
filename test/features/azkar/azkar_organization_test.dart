@@ -85,6 +85,52 @@ void main() {
         contains('أمسينا على فطرة'),
       );
     });
+
+    test('gives real en_azkar.json evening adhkar evening-only English', () {
+      final raw = jsonDecode(
+        File('assets/quran/en_azkar.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      final categories = (raw.values.first as List)
+          .map((e) => AzkarCategoryModel.fromJson(e as Map<String, dynamic>))
+          .toList();
+      final combined = categories
+          .firstWhere(
+            (c) => c.id == MorningEveningAzkarSplitter.combinedCategoryId,
+          )
+          .azkar!
+          .whereType<ZikrItemModel>()
+          .toList();
+
+      final evening = {
+        for (final z in MorningEveningAzkarSplitter.split(combined).evening)
+          z.id: z,
+      };
+
+      for (final id in const [77, 78, 80, 81, 89, 90]) {
+        final zikr = evening[id]!;
+        expect(zikr.translatedText, contains('evening'), reason: 'ID $id');
+        expect(
+          zikr.translatedText,
+          isNot(contains('reached the morning and')),
+          reason: 'ID $id',
+        );
+        expect(zikr.translatedText, isNot(contains('[In the evening')));
+        expect(
+          zikr.languageArabicTranslatedText.toLowerCase(),
+          isNot(contains('asbaha')),
+          reason: 'ID $id',
+        );
+      }
+
+      // ID 78 previously had its morning and evening halves swapped into a
+      // contradictory text.
+      expect(
+        evening[78]!.translatedText,
+        '(O Allah, by Your leave we have reached the evening and by Your '
+        'leave we have reached the morning, by Your leave we live and die '
+        'and unto You is our return.)',
+      );
+    });
   });
 
   group('AzkarContextPlanner', () {
