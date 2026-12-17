@@ -206,6 +206,7 @@ class SurahDownloadService {
       int? totalBytes;
       int retries = 0;
       const maxRetries = 5;
+      var streamCompleted = false;
       DateTime lastProgressEmit = DateTime.fromMillisecondsSinceEpoch(0);
 
       // Try fetching headers first to get file length if possible
@@ -308,6 +309,7 @@ class SurahDownloadService {
             throw Exception('Downloaded audio stream was empty');
           }
           // If we finish the stream normally, break the retry loop
+          streamCompleted = true;
           break;
         } on dio_pkg.DioException catch (e) {
           if (raf != null) {
@@ -350,9 +352,16 @@ class SurahDownloadService {
         }
       }
 
-      if (!await tempFile.exists() || await tempFile.length() == 0) {
-        throw Exception('Downloaded audio file is empty');
-      }
+      // The loop also exits when the download is cancelled while waiting to
+      // retry; a partial temp file must never be promoted to a finished one.
+      final tempLength = await tempFile.exists() ? await tempFile.length() : 0;
+      final failure = validateCompletedDownload(
+        cancelled: cancelToken.isCancelled,
+        streamCompleted: streamCompleted,
+        bytesOnDisk: tempLength,
+        expectedBytes: totalBytes,
+      );
+      if (failure != null) throw Exception(failure);
       final finalFile = File(filePath);
       if (await finalFile.exists()) {
         await finalFile.delete();
@@ -408,6 +417,26 @@ class SurahDownloadService {
         _activeDownloads.remove(downloadKey);
       }
     }
+  }
+
+  /// Returns why a finished download loop must not be saved, or null when the
+  /// temp file is a complete download.
+  @visibleForTesting
+  static String? validateCompletedDownload({
+    required bool cancelled,
+    required bool streamCompleted,
+    required int bytesOnDisk,
+    int? expectedBytes,
+  }) {
+    if (cancelled) return 'Download cancelled';
+    if (!streamCompleted) return 'Download did not finish';
+    if (bytesOnDisk <= 0) return 'Downloaded audio file is empty';
+    if (expectedBytes != null &&
+        expectedBytes > 0 &&
+        bytesOnDisk < expectedBytes) {
+      return 'Downloaded $bytesOnDisk of $expectedBytes bytes';
+    }
+    return null;
   }
 
   /// Download multiple surahs in sequence (background safe)
