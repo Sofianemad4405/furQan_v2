@@ -1146,10 +1146,16 @@ class NotificationService implements INotificationService {
   @override
   Future<void> setPrayerNotificationsEnabled(bool enabled) async {
     final prefs = await SharedPreferences.getInstance();
+    final previous = prefs.getBool(_prayerNotificationsEnabledKey) ?? true;
     await prefs.setBool(_prayerNotificationsEnabledKey, enabled);
+    if (previous == enabled) return;
 
+    // Regular prayer alerts and the Fajr wake-up alarm are independent
+    // settings that share one ID range, so re-plan from both instead of
+    // cancelling everything (which would silently drop the Fajr alarm).
+    await scheduleMultiDayPrayerNotifications();
     if (!enabled) {
-      await cancelPrayerNotifications(logAsCancelled: true);
+      log('🔕 Prayer notifications disabled by user');
     }
   }
 
