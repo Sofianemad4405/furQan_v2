@@ -1590,7 +1590,8 @@ class NotificationService implements INotificationService {
   // HELPER METHODS
   // ============================================
 
-  /// Schedule a one-time notification
+  /// Schedule a notification once at [scheduledDate], or every day at its
+  /// time of day when [repeatsDaily] is true.
   Future<void> _scheduleNotification({
     required int id,
     required String title,
@@ -1602,7 +1603,26 @@ class NotificationService implements INotificationService {
     bool isAdhan = false,
     bool isArabic = false,
     String? adhanReciterId,
+    bool repeatsDaily = false,
   }) async {
+    // A calendar with only hour/minute and `repeats: true` fires every day at
+    // that time; `fromDate` fires once.
+    final NotificationSchedule schedule = repeatsDaily
+        ? NotificationCalendar(
+            hour: scheduledDate.hour,
+            minute: scheduledDate.minute,
+            second: 0,
+            millisecond: 0,
+            repeats: true,
+            preciseAlarm: true,
+            allowWhileIdle: true,
+          )
+        : NotificationCalendar.fromDate(
+            date: scheduledDate,
+            preciseAlarm: true,
+            allowWhileIdle: true,
+          );
+
     // Get adhan sound path if this is an adhan notification
     String? soundSource;
     if (isAdhan && adhanReciterId != null) {
@@ -1673,11 +1693,7 @@ class NotificationService implements INotificationService {
             actionType: ActionType.DismissAction,
           ),
         ],
-        schedule: NotificationCalendar.fromDate(
-          date: scheduledDate,
-          preciseAlarm: true,
-          allowWhileIdle: true,
-        ),
+        schedule: schedule,
       );
     } else {
       // Regular notification (non-adhan)
@@ -1692,11 +1708,7 @@ class NotificationService implements INotificationService {
           notificationLayout: NotificationLayout.Default,
           wakeUpScreen: false,
         ),
-        schedule: NotificationCalendar.fromDate(
-          date: scheduledDate,
-          preciseAlarm: true,
-          allowWhileIdle: true,
-        ),
+        schedule: schedule,
       );
     }
 
@@ -1770,6 +1782,7 @@ class NotificationService implements INotificationService {
       channelId: channelId,
       payload: payload,
       prayerName: 'Daily Reminder',
+      repeatsDaily: true,
     );
   }
 
