@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/core/services/unified_prayer_times_repository.dart';
-import 'package:intl/intl.dart';
+import 'package:furqan/features/home_widget/services/prayer_widget_schedule.dart';
 
 class WeekRow extends StatefulWidget {
   const WeekRow({
@@ -38,18 +38,10 @@ class _WeekRowState extends State<WeekRow> {
     return dayKeys[index].tr();
   }
 
-  String _getMonthName(BuildContext context) {
+  String _getDualDateHeader(BuildContext context) {
     final now = DateTime.now();
     final isArabic = context.locale.languageCode == 'ar';
-    if (_showHijri) {
-      final hijriDate = UnifiedPrayerTimesRepository.gregorianToHijri(now);
-      final monthIndex = hijriDate['month'] ?? 1;
-      return isArabic
-          ? UnifiedPrayerTimesRepository.getHijriMonthArabic(monthIndex)
-          : UnifiedPrayerTimesRepository.getHijriMonthEnglish(monthIndex);
-    } else {
-      return DateFormat.MMMM(context.locale.toString()).format(now);
-    }
+    return PrayerWidgetSchedule.formatDualDate(now, isArabic: isArabic).combined;
   }
 
   bool _showHijri = false;
@@ -108,17 +100,22 @@ class _WeekRowState extends State<WeekRow> {
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text(
-                _getMonthName(context),
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: context.locale.languageCode == 'ar'
-                      ? 'IBM Plex Sans Arabic'
-                      : null,
-                  color: widget.textColor,
+            const SizedBox(width: 8),
+            Flexible(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  _getDualDateHeader(context),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: context.locale.languageCode == 'ar'
+                        ? 'IBM Plex Sans Arabic'
+                        : null,
+                    color: widget.textColor,
+                  ),
                 ),
               ),
             ),

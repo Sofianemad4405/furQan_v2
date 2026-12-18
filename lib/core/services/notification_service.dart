@@ -9,10 +9,15 @@ import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:furqan/features/azkar_duaas/domain/azkar_context_planner.dart';
+import 'package:furqan/features/azkar_duaas/domain/azkar_morning_evening_splitter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:furqan/core/constants/challenges.dart';
 import 'package:furqan/core/services/adhan_service.dart';
 import 'package:furqan/core/services/download_notification_service.dart';
+import 'package:furqan/core/services/prayer_schedule_source.dart';
+import 'package:furqan/core/services/prayer_notification_planner.dart';
+import 'package:furqan/core/services/prayer_notification_service.dart';
 import 'package:furqan/core/services/surah_download_service.dart';
 import 'dart:math' as math;
 import 'package:path_provider/path_provider.dart';
@@ -53,6 +58,22 @@ abstract class INotificationService {
   /// Cancels a previously scheduled Azkar reminder by [id].
 
   Future<void> cancelAzkarReminder(int id);
+
+  /// Schedules daily Morning, Evening, and Sleep Azkar reminders.
+
+  Future<void> scheduleDailyAzkarReminders({bool isArabic = false});
+
+  /// Cancels daily Morning, Evening, and Sleep Azkar reminders.
+
+  Future<void> cancelDailyAzkarReminders({bool logAsCancelled = false});
+
+  /// Persists and applies daily Azkar reminder enable/disable state.
+
+  Future<void> setAzkarRemindersEnabled(bool enabled, {bool isArabic = false});
+
+  /// Returns whether daily Azkar reminders are enabled in preferences.
+
+  Future<bool> areAzkarRemindersEnabled();
 
   /// Returns and clears any pending navigation payload from tapped notifications.
 
@@ -168,7 +189,7 @@ class NotificationService implements INotificationService {
   static const String _challengeChannelId = 'challenge_reminders';
   static const String _khatmahChannelId = 'khatmah_reminders';
   static const String _azkarChannelId = 'azkar_reminders';
-  static const String _prayerChannelVersion = 'v3';
+  static const String _prayerChannelVersion = 'v5';
 
   // Notification IDs
   static const int _fajrNotificationId = 1;
@@ -201,12 +222,18 @@ class NotificationService implements INotificationService {
   static const int _khatmahNotificationId =
       301; // For daily khatmah plan notification
 
+  // Daily Azkar reminder IDs (Morning, Evening, Sleep)
+  static const int _morningAzkarReminderId = 401;
+  static const int _eveningAzkarReminderId = 402;
+  static const int _sleepAzkarReminderId = 403;
+
   // SharedPreferences keys
   static const String _prayerNotificationsEnabledKey =
       'prayer_notifications_enabled';
   static const String _challengeRemindersEnabledKey =
       'challenge_reminders_enabled';
   static const String _khatmahRemindersEnabledKey = 'khatmah_reminders_enabled';
+  static const String _azkarRemindersEnabledKey = 'azkar_reminders_enabled';
 
   // static const bool mockAdhanMode = true; // Disabled for production flow
 
@@ -361,6 +388,16 @@ class NotificationService implements INotificationService {
     ReceivedNotification notification,
   ) async {
     log('📱 Notification Displayed: ${notification.title}');
+    if (PrayerNotificationService.isScheduledTransition(
+      notification.id,
+      notification.payload,
+    )) {
+      try {
+        await PrayerNotificationService().scheduleNextTransition();
+      } catch (e) {
+        log('⚠️ Failed to chain next persistent prayer banner: $e');
+      }
+    }
   }
 
   @pragma('vm:entry-point')
@@ -383,7 +420,7 @@ class NotificationService implements INotificationService {
     final adhanReciterId = await _getNormalizedAdhanReciterId(prefs);
     log("Selected adhan reciter: $adhanReciterId");
     final channelId =
-        'prayer_notifications_mock_${_prayerChannelVersion}_$adhanReciterId';
+        'prayer_notifications_${_prayerChannelVersion}_$adhanReciterId';
 
     final now = DateTime.now();
     log('🕒 Current Mock Time Basis: $now');
@@ -397,17 +434,19 @@ class NotificationService implements INotificationService {
 
     log('🗓 Scheduling $name at $triggerTime (${delay}s from now)');
 
-    await _schedulePrayerNotification(
-      idBefore: 1000 + delay, // Unique mock IDs
-      idAtTime: 2000 + delay,
-      prayerName: name,
-      prayerKey: key,
-      timeString: '00:00', // Ignored due to exactTime
-      now: now,
-      isArabic: prefs.getString('locale') == 'ar',
+    final isArabic = prefs.getString('locale') == 'ar';
+    final message = _getPrayerAtTimeMessage(key, isArabic);
+    await _scheduleNotification(
+      id: 2000 + delay,
+      title: message['title']!,
+      body: message['body']!,
+      scheduledDate: triggerTime,
       channelId: channelId,
+      payload: 'prayer_at_$key',
+      prayerName: name,
+      isAdhan: true,
+      isArabic: isArabic,
       adhanReciterId: adhanReciterId,
-      exactTime: triggerTime, // ⚡ PASS EXACT TIME
     );
 
     log('✅ 🧪 Mock Adhan Scheduled ($delay s)');
@@ -517,6 +556,107 @@ class NotificationService implements INotificationService {
     } catch (e) {
       log('Error cancelling Azkar reminder: $e');
     }
+  }
+
+  /// Resolves the daily Morning, Evening, and Sleep Azkar reminder times
+  /// from the user's saved prayer schedule.
+  Future<AzkarReminderSchedule> getDailyAzkarReminderSchedule() async {
+    final prefs = await SharedPreferences.getInstance();
+    try {
+      final today = PrayerScheduleSource(prefs).day(DateTime.now());
+      return AzkarContextPlanner.computeReminderTimes(
+        fajr: today.fajr,
+        asr: today.asr,
+        isha: today.isha,
+      );
+    } catch (_) {
+      return AzkarContextPlanner.computeReminderTimes();
+    }
+  }
+
+  @override
+  Future<void> scheduleDailyAzkarReminders({bool isArabic = false}) async {
+    final enabled = await areAzkarRemindersEnabled();
+    if (!enabled) {
+      await cancelDailyAzkarReminders();
+      return;
+    }
+
+    await cancelDailyAzkarReminders();
+    final schedule = await getDailyAzkarReminderSchedule();
+
+    await _scheduleDailyRepeatingNotification(
+      id: _morningAzkarReminderId,
+      title: isArabic ? 'أذكار الصباح' : 'Morning Azkar',
+      body: isArabic
+          ? 'حان وقت أذكار الصباح. ابدأ يومك بذكر الله.'
+          : 'Time for Morning Azkar. Begin your day with remembrance of Allah.',
+      hour: schedule.morning.hour,
+      minute: schedule.morning.minute,
+      channelId: _azkarChannelId,
+      payload: 'azkar_${MorningEveningAzkarSplitter.morningCategoryId}',
+    );
+
+    await _scheduleDailyRepeatingNotification(
+      id: _eveningAzkarReminderId,
+      title: isArabic ? 'أذكار المساء' : 'Evening Azkar',
+      body: isArabic
+          ? 'حان وقت أذكار المساء. حصّن نفسك بذكر الله.'
+          : 'Time for Evening Azkar. Protect your evening with remembrance of Allah.',
+      hour: schedule.evening.hour,
+      minute: schedule.evening.minute,
+      channelId: _azkarChannelId,
+      payload: 'azkar_${MorningEveningAzkarSplitter.eveningCategoryId}',
+    );
+
+    await _scheduleDailyRepeatingNotification(
+      id: _sleepAzkarReminderId,
+      title: isArabic ? 'أذكار النوم' : 'Sleep Azkar',
+      body: isArabic
+          ? 'لا تنسَ أذكار النوم قبل أن تنام.'
+          : 'Do not forget your Sleep Azkar before resting.',
+      hour: schedule.sleep.hour,
+      minute: schedule.sleep.minute,
+      channelId: _azkarChannelId,
+      payload: 'azkar_${MorningEveningAzkarSplitter.sleepCategoryId}',
+    );
+
+    log(
+      'Scheduled daily Azkar reminders: morning ${schedule.morning.hour}:${schedule.morning.minute}, '
+      'evening ${schedule.evening.hour}:${schedule.evening.minute}, '
+      'sleep ${schedule.sleep.hour}:${schedule.sleep.minute}',
+    );
+  }
+
+  @override
+  Future<void> cancelDailyAzkarReminders({bool logAsCancelled = false}) async {
+    await AwesomeNotifications().cancel(_morningAzkarReminderId);
+    await AwesomeNotifications().cancel(_eveningAzkarReminderId);
+    await AwesomeNotifications().cancel(_sleepAzkarReminderId);
+    if (logAsCancelled) {
+      log('Daily Azkar reminders cancelled (disabled by user)');
+    }
+  }
+
+  @override
+  Future<void> setAzkarRemindersEnabled(
+    bool enabled, {
+    bool isArabic = false,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_azkarRemindersEnabledKey, enabled);
+
+    if (enabled) {
+      await scheduleDailyAzkarReminders(isArabic: isArabic);
+    } else {
+      await cancelDailyAzkarReminders(logAsCancelled: true);
+    }
+  }
+
+  @override
+  Future<bool> areAzkarRemindersEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_azkarRemindersEnabledKey) ?? true;
   }
 
   /// Set local timezone using flutter_timezone for accurate device timezone
@@ -637,8 +777,17 @@ class NotificationService implements INotificationService {
   Future<bool> requestPermissions() async {
     final isAllowed = await AwesomeNotifications().isNotificationAllowed();
     if (!isAllowed) {
-      return await AwesomeNotifications()
-          .requestPermissionToSendNotifications();
+      final granted = await AwesomeNotifications()
+          .requestPermissionToSendNotifications(
+            permissions: const [
+              NotificationPermission.Alert,
+              NotificationPermission.Sound,
+              NotificationPermission.Badge,
+              NotificationPermission.Vibration,
+              NotificationPermission.PreciseAlarms,
+            ],
+          );
+      return granted;
     }
     return true;
   }
@@ -666,95 +815,174 @@ class NotificationService implements INotificationService {
     required String isha,
     bool isArabic = false,
   }) async {
-    // 🛑 INTERCEPT: If in mock mode, ignore production scheduling
-    // if (mockAdhanMode) {
-    //   log('⚠️ mocking enabled - ignoring production prayer schedule request');
-    //   return;
-    // }
+    await scheduleMultiDayPrayerNotifications(
+      isArabic: isArabic,
+      today: (fajr: fajr, dhuhr: dhuhr, asr: asr, maghrib: maghrib, isha: isha),
+    );
+  }
 
+  /// Schedules multi-day prayer notifications completely offline using saved
+  static const String _fajrAlarmEnabledKey = 'fajr_alarm_enabled';
+  static const String _fajrAlarmOffsetMinutesKey = 'fajr_alarm_offset_minutes';
+
+  Future<bool> isFajrAlarmEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_fajrAlarmEnabledKey) ?? false;
+  }
+
+  Future<int> getFajrAlarmOffsetMinutes() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt(_fajrAlarmOffsetMinutesKey) ?? 15;
+  }
+
+  Future<void> setFajrAlarmSettings({
+    required bool enabled,
+    required int offsetMinutes,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_fajrAlarmEnabledKey, enabled);
+    await prefs.setInt(_fajrAlarmOffsetMinutesKey, offsetMinutes.clamp(0, 60));
+    await scheduleMultiDayPrayerNotifications();
+  }
+
+  /// Schedules offline prayer notifications across the next [days] days using
+  /// coordinates and time overrides. Call on startup and when the user
+  /// changes the Adhan voice.
+  Future<void> scheduleMultiDayPrayerNotifications({
+    int days = PrayerNotificationPlanner.maxPlannedDays,
+    bool? isArabic,
+    PrayerTimesForDay? today,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     final enabled = prefs.getBool(_prayerNotificationsEnabledKey) ?? true;
-
-    if (!enabled) {
-      log('🔔 Prayer notifications disabled by user');
+    final fajrAlarmEnabled = prefs.getBool(_fajrAlarmEnabledKey) ?? false;
+    final fajrAlarmOffset = prefs.getInt(_fajrAlarmOffsetMinutesKey) ?? 15;
+    if (!enabled && !fajrAlarmEnabled) {
+      await cancelPrayerNotifications();
+      log('🔔 Prayer notifications and Fajr alarm disabled by user');
       return;
     }
 
-    // Cancel existing prayer notifications
     await cancelPrayerNotifications();
 
     final now = DateTime.now();
-
-    // Get selected adhan sound
+    final arabic = isArabic ?? (prefs.getString('locale') == 'ar');
     final adhanReciterId = await _getNormalizedAdhanReciterId(prefs);
-
     final channelId =
         'prayer_notifications_${_prayerChannelVersion}_$adhanReciterId';
 
-    log('🔊 Using adhan reciter: $adhanReciterId for channel: $channelId');
-
-    // Schedule each prayer notification (both 5 min before AND at prayer time)
-    await _schedulePrayerNotification(
-      idBefore: _fajrNotificationId,
-      idAtTime: _fajrAtTimeNotificationId,
-      prayerName: isArabic ? 'الفجر' : 'Fajr',
-      prayerKey: 'fajr',
-      timeString: fajr,
+    await _scheduleUpcomingDaysOffline(
+      prefs: prefs,
       now: now,
-      isArabic: isArabic,
+      isArabic: arabic,
       channelId: channelId,
       adhanReciterId: adhanReciterId,
+      today: today,
+      days: days,
+      includeRegularPrayers: enabled,
+      fajrAlarmEnabled: fajrAlarmEnabled,
+      fajrAlarmOffsetMinutes: fajrAlarmOffset,
     );
 
-    await _schedulePrayerNotification(
-      idBefore: _dhuhrNotificationId,
-      idAtTime: _dhuhrAtTimeNotificationId,
-      prayerName: isArabic ? 'الظهر' : 'Dhuhr',
-      prayerKey: 'dhuhr',
-      timeString: dhuhr,
-      now: now,
-      isArabic: isArabic,
-      channelId: channelId,
-      adhanReciterId: adhanReciterId,
-    );
+    log('✅ Multi-day offline prayer notifications scheduled ($days days)');
+  }
 
-    await _schedulePrayerNotification(
-      idBefore: _asrNotificationId,
-      idAtTime: _asrAtTimeNotificationId,
-      prayerName: isArabic ? 'العصر' : 'Asr',
-      prayerKey: 'asr',
-      timeString: asr,
-      now: now,
-      isArabic: isArabic,
-      channelId: channelId,
-      adhanReciterId: adhanReciterId,
-    );
+  Future<void> _scheduleUpcomingDaysOffline({
+    required SharedPreferences prefs,
+    required DateTime now,
+    required bool isArabic,
+    required String channelId,
+    required String adhanReciterId,
+    PrayerTimesForDay? today,
+    int days = PrayerNotificationPlanner.maxPlannedDays,
+    bool includeRegularPrayers = true,
+    bool fajrAlarmEnabled = false,
+    int fajrAlarmOffsetMinutes = 15,
+  }) async {
+    try {
+      final dayInputs = PrayerScheduleSource(prefs)
+          .daysFrom(now, count: days, today: today);
+      final alerts = PrayerNotificationPlanner.planPrayerAlerts(
+        days: dayInputs,
+        now: now,
+        includeRegularPrayers: includeRegularPrayers,
+        fajrAlarmEnabled: fajrAlarmEnabled,
+        fajrAlarmOffsetMinutes: fajrAlarmOffsetMinutes,
+      );
 
-    await _schedulePrayerNotification(
-      idBefore: _maghribNotificationId,
-      idAtTime: _maghribAtTimeNotificationId,
-      prayerName: isArabic ? 'المغرب' : 'Maghrib',
-      prayerKey: 'maghrib',
-      timeString: maghrib,
-      now: now,
-      isArabic: isArabic,
-      channelId: channelId,
-      adhanReciterId: adhanReciterId,
-    );
-
-    await _schedulePrayerNotification(
-      idBefore: _ishaNotificationId,
-      idAtTime: _ishaAtTimeNotificationId,
-      prayerName: isArabic ? 'العشاء' : 'Isha',
-      prayerKey: 'isha',
-      timeString: isha,
-      now: now,
-      isArabic: isArabic,
-      channelId: channelId,
-      adhanReciterId: adhanReciterId,
-    );
-
-    log('✅ Prayer notifications scheduled');
+      for (final alert in alerts) {
+        final prayerName = PrayerNotificationPlanner.localizedPrayerName(
+          alert.prayerKey,
+          isArabic,
+        );
+        switch (alert.kind) {
+          case PrayerAlertKind.beforeFiveMin:
+            final msg = _getPrayerBeforeMessage(alert.prayerKey, isArabic);
+            await _scheduleNotification(
+              id: alert.id,
+              title: msg['title']!,
+              body: msg['body']!,
+              scheduledDate: alert.scheduledAt,
+              channelId: _prePrayerChannelId,
+              payload: 'prayer_before_${alert.prayerKey}',
+              prayerName: '$prayerName (Before)',
+              isAdhan: false,
+              isArabic: isArabic,
+            );
+          case PrayerAlertKind.atTimeAdhan:
+            final msg = _getPrayerAtTimeMessage(alert.prayerKey, isArabic);
+            await _scheduleNotification(
+              id: alert.id,
+              title: msg['title']!,
+              body: msg['body']!,
+              scheduledDate: alert.scheduledAt,
+              channelId: channelId,
+              payload: 'prayer_at_${alert.prayerKey}',
+              prayerName: '$prayerName (At time)',
+              isAdhan: true,
+              isArabic: isArabic,
+              adhanReciterId: adhanReciterId,
+            );
+          case PrayerAlertKind.afterTenMinAdhkar:
+            await _scheduleNotification(
+              id: alert.id,
+              title: isArabic
+                  ? 'تذكير بأذكار ما بعد الصلاة'
+                  : 'Post-Prayer Adhkar Reminder',
+              body: isArabic
+                  ? 'لا تنسَ أذكار ما بعد صلاة $prayerName - اضغط للوصول إلى الأذكار'
+                  : 'Don\'t forget your post-$prayerName adhkar - Tap to view adhkar',
+              scheduledDate: alert.scheduledAt,
+              channelId: _prePrayerChannelId,
+              payload: 'adhkar_25',
+              prayerName: '$prayerName (Adhkar)',
+              isArabic: isArabic,
+            );
+          case PrayerAlertKind.fajrAlarm:
+            final offsetLabel = fajrAlarmOffsetMinutes == 0
+                ? (isArabic ? 'حان وقت الفجر' : 'Time for Fajr')
+                : (isArabic
+                      ? 'باقي $fajrAlarmOffsetMinutes دقيقة على صلاة الفجر'
+                      : '$fajrAlarmOffsetMinutes minutes until Fajr');
+            await _scheduleNotification(
+              id: alert.id,
+              title: isArabic ? 'منبّه صلاة الفجر' : 'Fajr Wake-Up Alarm',
+              body: isArabic
+                  ? '$offsetLabel — الصلاة خير من النوم'
+                  : '$offsetLabel — Prayer is better than sleep',
+              scheduledDate: alert.scheduledAt,
+              channelId: channelId,
+              payload: 'fajr_alarm',
+              prayerName: 'Fajr (Alarm)',
+              isAdhan: true,
+              isArabic: isArabic,
+              adhanReciterId: adhanReciterId,
+            );
+        }
+      }
+    } catch (e) {
+      log('❌ Error scheduling upcoming offline prayer notifications: $e');
+    }
   }
 
   /// Get the localized notification message for 5 MINUTES BEFORE prayer time
@@ -881,173 +1109,6 @@ class NotificationService implements INotificationService {
     return _getPrayerBeforeMessage(prayerKey, isArabic);
   }
 
-  /// Schedule prayer notifications (5 minutes before AND at prayer time)
-  Future<void> _schedulePrayerNotification({
-    required int idBefore,
-    required int idAtTime,
-    required String prayerName,
-    required String prayerKey,
-    required String timeString,
-    required DateTime now,
-    required bool isArabic,
-    required String channelId,
-    required String adhanReciterId,
-    DateTime? exactTime, // ⚡ Optional exact time for testing
-  }) async {
-    try {
-      DateTime prayerTime;
-
-      if (exactTime != null) {
-        // Use exact time if provided (Mock Mode)
-        prayerTime = exactTime;
-      } else {
-        // Parse time string (e.g., "05:30")
-        final cleanTime = timeString.split(' ')[0];
-        final parts = cleanTime.split(':');
-        if (parts.length < 2) return;
-
-        final hour = int.tryParse(parts[0]);
-        final minute = int.tryParse(parts[1]);
-        if (hour == null || minute == null) return;
-
-        // Calculate actual prayer time in local timezone
-        prayerTime = DateTime(now.year, now.month, now.day, hour, minute);
-      }
-
-      // Log current status for Requirement 1 & 2
-      log('--- Scheduling $prayerName ---');
-      log('Current Device Time: ${now.toString()} (TZ: ${now.timeZoneName})');
-      log('Calculated Prayer Time: ${prayerTime.toString()}');
-
-      // Schedule notification 5 minutes BEFORE prayer time
-      // For mock mode, this will result in a time in the past (now + 10s - 5m)
-      // which is fine, zonedSchedule handles past times by ignoring or scheduling next day.
-      // But we just want the Adhan (At Time) for testing.
-      var beforeTime = prayerTime.subtract(const Duration(minutes: 5));
-      if (beforeTime.isBefore(now) && exactTime == null) {
-        // Only rolling over to next day for production, not mock
-        // Mock times are short-lived.
-        beforeTime = beforeTime.add(const Duration(days: 1));
-      }
-
-      final beforeDiff = beforeTime.difference(now).inMinutes;
-      log('Scheduled (5m before) Time: $beforeTime');
-      log('Time Difference: $beforeDiff minutes');
-      log('Is in Future: ${beforeTime.isAfter(now)}');
-
-      final beforeMessage = _getPrayerBeforeMessage(prayerKey, isArabic);
-      if (beforeTime.isAfter(now)) {
-        await _scheduleNotification(
-          id: idBefore,
-          title: beforeMessage['title']!,
-          body: beforeMessage['body']!,
-          scheduledDate: beforeTime,
-          channelId: _prePrayerChannelId, // Always silent
-          payload: 'prayer_before_$prayerKey',
-          prayerName: '$prayerName (Before)',
-          isAdhan: false,
-          isArabic: isArabic,
-        );
-      }
-
-      // Schedule notification AT prayer time
-      var atTime = prayerTime;
-      if (atTime.isBefore(now) && exactTime == null) {
-        atTime = atTime.add(const Duration(days: 1));
-      }
-
-      final atDiff = atTime.difference(now).inSeconds;
-      log('Scheduled (At time) Time: $atTime');
-      log('Time Difference: $atDiff seconds');
-
-      final atTimeMessage = _getPrayerAtTimeMessage(prayerKey, isArabic);
-      await _scheduleNotification(
-        id: idAtTime,
-        title: atTimeMessage['title']!,
-        body: atTimeMessage['body']!,
-        scheduledDate: atTime,
-        channelId: channelId, // Use the dynamic channel ID
-        payload: 'prayer_at_$prayerKey',
-        prayerName: '$prayerName (At time)',
-        isAdhan: true, // This enables full screen intent & sound
-        isArabic: isArabic,
-        adhanReciterId: adhanReciterId,
-      );
-
-      // Schedule adhkar notification 10 minutes AFTER prayer time
-      await _scheduleAdhkarNotification(
-        prayerName: prayerName,
-        prayerKey: prayerKey,
-        prayerTime: atTime,
-        isArabic: isArabic,
-      );
-
-      log('------------------------------');
-    } catch (e) {
-      log('❌ Error scheduling $prayerName notifications: $e');
-    }
-  }
-
-  /// Schedule adhkar notification 10 minutes after prayer time
-  Future<void> _scheduleAdhkarNotification({
-    required String prayerName,
-    required String prayerKey,
-    required DateTime prayerTime,
-    required bool isArabic,
-  }) async {
-    try {
-      // Determine the notification ID based on prayer
-      int adhkarId;
-      switch (prayerKey.toLowerCase()) {
-        case 'fajr':
-          adhkarId = _fajrAdhkarNotificationId;
-          break;
-        case 'dhuhr':
-          adhkarId = _dhuhrAdhkarNotificationId;
-          break;
-        case 'asr':
-          adhkarId = _asrAdhkarNotificationId;
-          break;
-        case 'maghrib':
-          adhkarId = _maghribAdhkarNotificationId;
-          break;
-        case 'isha':
-          adhkarId = _ishaAdhkarNotificationId;
-          break;
-        default:
-          log('Unknown prayer key: $prayerKey');
-          return;
-      }
-
-      // Schedule notification 10 minutes AFTER prayer time
-      final adhkarTime = prayerTime.add(const Duration(minutes: 10));
-
-      final title = isArabic
-          ? 'تذكير بأذكار ما بعد الصلاة'
-          : 'Post-Prayer Adhkar Reminder';
-
-      final body = isArabic
-          ? 'لا تنسَ أذكار ما بعد صلاة $prayerName - اضغط للوصول إلى الأذكار'
-          : 'Don\'t forget your post-$prayerName adhkar - Tap to view adhkar';
-
-      await _scheduleNotification(
-        id: adhkarId,
-        title: title,
-        body: body,
-        scheduledDate: adhkarTime,
-        channelId: _prePrayerChannelId,
-        payload:
-            'adhkar_25', // Adhkar ID 25: "What to say after completing the prayer"
-        prayerName: '$prayerName (Adhkar)',
-        isArabic: isArabic,
-      );
-
-      log('✅ Adhkar reminder scheduled for $prayerName at $adhkarTime');
-    } catch (e) {
-      log('❌ Error scheduling adhkar notification for $prayerName: $e');
-    }
-  }
-
   /// Cancel all prayer notifications (both before and at-time)
   /// Set [logAsCancelled] to true only when user explicitly disables notifications
 
@@ -1071,6 +1132,10 @@ class NotificationService implements INotificationService {
     await AwesomeNotifications().cancel(_asrAdhkarNotificationId);
     await AwesomeNotifications().cancel(_maghribAdhkarNotificationId);
     await AwesomeNotifications().cancel(_ishaAdhkarNotificationId);
+    // Cancel all multi-day scheduled prayer notifications
+    for (final id in PrayerNotificationPlanner.allScheduledPrayerIds()) {
+      await AwesomeNotifications().cancel(id);
+    }
     if (logAsCancelled) {
       log('🔕 Prayer notifications cancelled (disabled by user)');
     }
@@ -1081,10 +1146,16 @@ class NotificationService implements INotificationService {
   @override
   Future<void> setPrayerNotificationsEnabled(bool enabled) async {
     final prefs = await SharedPreferences.getInstance();
+    final previous = prefs.getBool(_prayerNotificationsEnabledKey) ?? true;
     await prefs.setBool(_prayerNotificationsEnabledKey, enabled);
+    if (previous == enabled) return;
 
+    // Regular prayer alerts and the Fajr wake-up alarm are independent
+    // settings that share one ID range, so re-plan from both instead of
+    // cancelling everything (which would silently drop the Fajr alarm).
+    await scheduleMultiDayPrayerNotifications();
     if (!enabled) {
-      await cancelPrayerNotifications(logAsCancelled: true);
+      log('🔕 Prayer notifications disabled by user');
     }
   }
 
@@ -1519,7 +1590,8 @@ class NotificationService implements INotificationService {
   // HELPER METHODS
   // ============================================
 
-  /// Schedule a one-time notification
+  /// Schedule a notification once at [scheduledDate], or every day at its
+  /// time of day when [repeatsDaily] is true.
   Future<void> _scheduleNotification({
     required int id,
     required String title,
@@ -1531,7 +1603,26 @@ class NotificationService implements INotificationService {
     bool isAdhan = false,
     bool isArabic = false,
     String? adhanReciterId,
+    bool repeatsDaily = false,
   }) async {
+    // A calendar with only hour/minute and `repeats: true` fires every day at
+    // that time; `fromDate` fires once.
+    final NotificationSchedule schedule = repeatsDaily
+        ? NotificationCalendar(
+            hour: scheduledDate.hour,
+            minute: scheduledDate.minute,
+            second: 0,
+            millisecond: 0,
+            repeats: true,
+            preciseAlarm: true,
+            allowWhileIdle: true,
+          )
+        : NotificationCalendar.fromDate(
+            date: scheduledDate,
+            preciseAlarm: true,
+            allowWhileIdle: true,
+          );
+
     // Get adhan sound path if this is an adhan notification
     String? soundSource;
     if (isAdhan && adhanReciterId != null) {
@@ -1559,17 +1650,18 @@ class NotificationService implements INotificationService {
     if (isAdhan && adhanReciterId != null) {
       await AwesomeNotifications().setChannel(
         NotificationChannel(
-          channelKey: channelId, // ← use as-is, no double-suffix
+          channelKey: channelId, // use as-is, no double-suffix
           channelName: 'Prayer Times ($adhanReciterId)',
           channelDescription: 'Adhan notification for prayer times',
           importance: NotificationImportance.Max,
-          defaultColor: const Color(0xFF6366F1),
+          defaultColor: const Color(0xFF059669),
           ledColor: Colors.white,
           playSound: true,
           soundSource: soundSource,
-          enableVibration: false,
+          enableVibration: true,
+          vibrationPattern: Int64List.fromList([0, 300]),
           enableLights: true,
-          locked: true,
+          locked: false,
           criticalAlerts: false,
           defaultRingtoneType: DefaultRingtoneType.Notification,
         ),
@@ -1578,34 +1670,30 @@ class NotificationService implements INotificationService {
       await AwesomeNotifications().createNotification(
         content: NotificationContent(
           id: id,
-          channelKey: channelId, // ← same key used for channel above
+          channelKey: channelId,
           title: title,
           body: body,
           payload: payload != null ? {'route': payload} : null,
           category: NotificationCategory.Reminder,
           notificationLayout: NotificationLayout.Default,
-          autoDismissible: false,
-          locked: true,
+          customSound: soundSource,
+          autoDismissible: true,
+          locked: false,
           fullScreenIntent: false,
-          wakeUpScreen: false,
+          wakeUpScreen: true,
           criticalAlert: false,
-          backgroundColor: const Color(0xFF6366F1),
+          backgroundColor: const Color(0xFF059669),
           color: const Color(0xFFFFFFFF),
-          duration: const Duration(minutes: 5),
         ),
         actionButtons: [
           NotificationActionButton(
             key: 'stop_adhan',
-            label: isArabic ? 'إيقاف' : 'Stop',
+            label: isArabic ? 'إيقاف الأذان' : 'Stop Adhan',
             autoDismissible: true,
             actionType: ActionType.DismissAction,
           ),
         ],
-        schedule: NotificationCalendar.fromDate(
-          date: scheduledDate,
-          preciseAlarm: true,
-          allowWhileIdle: true,
-        ),
+        schedule: schedule,
       );
     } else {
       // Regular notification (non-adhan)
@@ -1620,11 +1708,7 @@ class NotificationService implements INotificationService {
           notificationLayout: NotificationLayout.Default,
           wakeUpScreen: false,
         ),
-        schedule: NotificationCalendar.fromDate(
-          date: scheduledDate,
-          preciseAlarm: true,
-          allowWhileIdle: true,
-        ),
+        schedule: schedule,
       );
     }
 
@@ -1698,6 +1782,7 @@ class NotificationService implements INotificationService {
       channelId: channelId,
       payload: payload,
       prayerName: 'Daily Reminder',
+      repeatsDaily: true,
     );
   }
 

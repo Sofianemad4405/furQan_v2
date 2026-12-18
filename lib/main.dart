@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:developer';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/app/furqan.dart';
@@ -23,42 +22,29 @@ import 'package:furqan/features/prayer_times/presentation/cubit/prayer_times_cub
 import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart'
     as new_reading;
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
-import 'package:furqan/features/reading/domain/entities/surah_base_entity.dart';
 import 'package:furqan/features/reading/data/data_source/local/quran_db_data_source.dart';
 import 'package:furqan/features/khatmah/presentation/cubit/khatmah_cubit.dart';
 import 'package:furqan/features/home_widget/services/home_widget_service.dart';
-import 'package:hive_flutter/hive_flutter.dart';
 import 'package:furqan/features/hadith/data/services/hadith_init_service.dart';
 import 'package:home_widget/home_widget.dart';
-import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_interaction_cubit.dart';
+import 'package:furqan/features/azkar_duaas/presentation/cubit/azkar_interaction_cubit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
 
-  // Load environment variables
-  await dotenv.load(fileName: ".env");
-
-  // Initialize Hive
-  await Hive.initFlutter();
-  Hive.registerAdapter(SurahBaseEntityAdapter());
-  await Hive.openBox<SurahBaseEntity>('surahs');
-
   // Initialize main app services (DI)
   await init();
   await setupLocator();
 
-  // Initialize Quran Database (copy from assets if needed)
-  // This is non-blocking - DB will be ready when reading features are used
-  sl<QuranDbDataSource>()
-      .init()
-      .then((_) {
-        log('✅ Quran Database initialized successfully');
-      })
-      .catchError((e) {
-        log('❌ Quran Database initialization failed: $e');
-        return null;
-      });
+  // Initialize Quran Database and warm the synchronous verse cache so
+  // getVerse() is ready before UI renders.
+  try {
+    await sl<QuranDbDataSource>().init();
+    log('✅ Quran Database initialized successfully');
+  } catch (e) {
+    log('❌ Quran Database initialization failed: $e');
+  }
 
   // Initialize Hadith Database (check version and import if needed)
   // This ensures upgrades happen even for existing users who skip onboarding
@@ -88,11 +74,13 @@ Future<void> main() async {
 
     notificationService.requestPermissions().then((granted) {
       log('🔔 Notification permissions granted: $granted');
-      // notificationService.scheduleDailyChallengeReminders(isArabic: isArabic)
+      if (granted) {
+        NotificationService().scheduleMultiDayPrayerNotifications(
+          isArabic: isArabic,
+        );
+        notificationService.scheduleDailyAzkarReminders(isArabic: isArabic);
+      }
       notificationService.scheduleKhatmahReminders(isArabic: isArabic);
-
-      // Trigger instant adhan on startup for testing/user request
-      // notificationService.triggerInstantAdhan();
     });
   } catch (e) {
     log('❌ Notification Service initialization failed: $e');
@@ -139,7 +127,6 @@ Future<void> main() async {
     //       log('❌ Azkar widget render failed: $e');
     //     });
   } catch (e) {
-    /// i want to die as i ofnt want to continue in this life fuck it i wanna die, why the fuck wlad el metnaka bto3 google msh 3ayzeen y2blo l7d enharda
     log('❌ Home Widget Service initialization failed: $e');
   }
 

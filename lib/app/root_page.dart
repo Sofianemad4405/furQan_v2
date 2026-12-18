@@ -12,6 +12,7 @@ import 'package:furqan/features/reading/presentation/screens/reading_landing.dar
 import 'package:furqan/features/settings/presentation/screens/settings.dart';
 import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_cubit.dart';
 import 'package:furqan/features/stats/presentation/screens/stats.dart';
+import 'package:furqan/features/stats/presentation/cubit/stats_cubit.dart';
 import 'package:furqan/features/search/presentation/screens/search_landing_screen.dart';
 import 'package:furqan/core/widgets/whatsapp_mini_player.dart';
 import 'package:furqan/core/widgets/adaptive_navigation.dart';
@@ -218,15 +219,15 @@ class _RootPageState extends State<RootPage> {
         );
 
         return WillPopScope(
-            onWillPop: () async {
-    if (_currentIndex != 0) {
-      setState(() {
-        _currentIndex = 0;
-      });
-      return false;
-    }
-    return true;
-  },
+          onWillPop: () async {
+            if (_currentIndex != 0) {
+              setState(() {
+                _currentIndex = 0;
+              });
+              return false;
+            }
+            return true;
+          },
           child: Stack(
             children: [
               // Animated background (Shooting stars for dark, Floating particles for light)
@@ -251,6 +252,9 @@ class _RootPageState extends State<RootPage> {
                 body: AdaptiveNavigation(
                   currentIndex: _currentIndex,
                   onTabChanged: (index) {
+                    if (index == 3) {
+                      sl<StatsCubit>().loadStats();
+                    }
                     if (_currentIndex == index) {
                       _navKeys[index].currentState!.popUntil(
                         (route) => route.isFirst,

@@ -1,11 +1,10 @@
 import 'dart:convert';
-import 'package:http/http.dart' as http;
+import 'package:dio/dio.dart';
 
 class MosqueRemoteDataSource {
-  final http.Client client;
+  final Dio dio;
 
-  MosqueRemoteDataSource({http.Client? client})
-    : client = client ?? http.Client();
+  MosqueRemoteDataSource({Dio? dio}) : dio = dio ?? Dio();
 
   Future<List<Map<String, dynamic>>> fetchNearbyMosques(
     double lat,
@@ -29,10 +28,15 @@ class MosqueRemoteDataSource {
         ');out center;';
 
     try {
-      final response = await client.post(Uri.parse(baseUrl), body: query);
+      final response = await dio.post<dynamic>(
+        baseUrl,
+        data: query,
+        options: Options(contentType: Headers.textPlainContentType),
+      );
 
       if (response.statusCode == 200) {
-        final data = json.decode(response.body);
+        final raw = response.data;
+        final data = raw is String ? json.decode(raw) : raw;
         final elements = data['elements'] as List;
         return List<Map<String, dynamic>>.from(elements);
       } else {

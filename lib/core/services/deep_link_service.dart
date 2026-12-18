@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:app_links/app_links.dart';
-import 'package:get/get.dart';
+import 'package:flutter/material.dart';
+import 'package:furqan/app/furqan.dart';
 import 'package:furqan/features/reading/presentation/screens/mode_selection.dart';
 import 'package:furqan/app/root_page.dart';
 
@@ -152,11 +153,13 @@ class DeepLinkService {
   void _navigateToVerse(int surahNumber, int ayahNumber) {
     log('📖 Navigating to Surah $surahNumber, Ayah $ayahNumber');
 
-    Get.to(
-      () => ModeSelectionScreen(
-        surahNumber: surahNumber,
-        surahName: "", // Will be loaded by ModeSelectionScreen
-        initialAyahNumber: ayahNumber,
+    appNavigatorKey.currentState?.push(
+      MaterialPageRoute<void>(
+        builder: (_) => ModeSelectionScreen(
+          surahNumber: surahNumber,
+          surahName: "", // Will be loaded by ModeSelectionScreen
+          initialAyahNumber: ayahNumber,
+        ),
       ),
     );
   }
@@ -164,7 +167,10 @@ class DeepLinkService {
   /// Navigate to home screen on invalid links
   void _navigateToHome() {
     log('🏠 Navigating to home screen');
-    Get.offAll(() => const RootPage());
+    appNavigatorKey.currentState?.pushAndRemoveUntil(
+      MaterialPageRoute<void>(builder: (_) => const RootPage()),
+      (_) => false,
+    );
   }
 
   /// Dispose resources

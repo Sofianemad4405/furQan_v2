@@ -56,9 +56,7 @@ import 'package:furqan/features/reading/data/repos/reading_repo.dart';
 import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:get_it/get_it.dart';
-import 'package:hive/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:http/http.dart' as http;
 import 'package:furqan/core/services/resume_journey_service.dart';
 
 // Achievement Engine import
@@ -75,28 +73,23 @@ import 'package:furqan/data/local/repos/local_home_repo.dart';
 import 'package:furqan/data/local/repos/local_stats_repo.dart';
 
 // Azkar feature imports
-import 'package:furqan/features/azkar&duaas/data/data_sources/azkar_local_data_source.dart';
-import 'package:furqan/features/azkar&duaas/data/data_sources/azkar_local_data_source_impl.dart';
-import 'package:furqan/features/azkar&duaas/data/data_sources/azkar_remote_data_source.dart';
-import 'package:furqan/features/azkar&duaas/data/data_sources/azkar_remote_data_source_impl.dart';
-import 'package:furqan/features/azkar&duaas/data/data_sources/azkar_cache_data_source.dart';
-import 'package:furqan/features/azkar&duaas/data/data_sources/azkar_cache_data_source_impl.dart';
-import 'package:furqan/features/azkar&duaas/domain/repositories/azkar_repository.dart';
-import 'package:furqan/features/azkar&duaas/data/repositories/azkar_repository_impl.dart';
-import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_cubit.dart';
-import 'package:furqan/features/azkar&duaas/domain/repositories/azkar_interaction_repository.dart';
-import 'package:furqan/features/azkar&duaas/data/repositories/azkar_interaction_repository_impl.dart';
-import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_interaction_cubit.dart';
+import 'package:furqan/features/azkar_duaas/data/data_sources/azkar_local_data_source.dart';
+import 'package:furqan/features/azkar_duaas/data/data_sources/azkar_local_data_source_impl.dart';
+import 'package:furqan/features/azkar_duaas/data/data_sources/azkar_remote_data_source.dart';
+import 'package:furqan/features/azkar_duaas/data/data_sources/azkar_remote_data_source_impl.dart';
+import 'package:furqan/features/azkar_duaas/data/data_sources/azkar_cache_data_source.dart';
+import 'package:furqan/features/azkar_duaas/data/data_sources/azkar_cache_data_source_impl.dart';
+import 'package:furqan/features/azkar_duaas/domain/repositories/azkar_repository.dart';
+import 'package:furqan/features/azkar_duaas/data/repositories/azkar_repository_impl.dart';
+import 'package:furqan/features/azkar_duaas/presentation/cubit/azkar_cubit.dart';
+import 'package:furqan/features/azkar_duaas/domain/repositories/azkar_interaction_repository.dart';
+import 'package:furqan/features/azkar_duaas/data/repositories/azkar_interaction_repository_impl.dart';
+import 'package:furqan/features/azkar_duaas/presentation/cubit/azkar_interaction_cubit.dart';
 import 'package:furqan/core/services/notification_service.dart';
 
 // Mushaf Text View feature imports
 import 'package:furqan/features/reading/data/repos/mushaf_text_repository.dart';
 import 'package:furqan/features/reading/presentation/cubit/mushaf_text_cubit.dart';
-
-// Uthmani Reading feature imports
-import 'package:furqan/features/reading/data/data_source/local/uthmani_local_data_source.dart';
-import 'package:furqan/features/reading/data/repos/uthmani_repository.dart';
-import 'package:furqan/features/reading/presentation/cubit/uthmani_cubit.dart';
 
 // Tajweed Reading feature imports
 import 'package:furqan/features/reading/data/data_source/local/tajweed_local_data_source.dart';
@@ -170,9 +163,9 @@ Future<void> init() async {
     () => PrayerTimesClient(sl<DioFactory>().getDio()),
   );
 
-  // Normalized Search Data Source (offline Quran search using hardcoded normalized text)
+  // Normalized Search Data Source (offline Quran search backed by Quraan.db)
   sl.registerLazySingleton<NormalizedSearchDataSource>(
-    () => NormalizedSearchDataSource(),
+    () => NormalizedSearchDataSource(quranDb: sl<QuranDbDataSource>()),
   );
 
   // Local Tafsir Data Source (offline tafsir)
@@ -219,7 +212,6 @@ Future<void> init() async {
   sl.registerLazySingleton<TopicRepository>(
     () => TopicRepositoryImpl(sl<DiscoverLocalDataSource>()),
   );
-  sl.registerLazySingleton<Box<bool>>(() => sl<Box<bool>>());
 
   // Quran Database Data Source (main Quran text from SQLite)
   sl.registerLazySingleton<QuranDbDataSource>(() => QuranDbDataSource());
@@ -293,17 +285,6 @@ Future<void> init() async {
   );
   sl.registerFactory<MushafTextCubit>(
     () => MushafTextCubit(repository: sl<MushafTextRepository>()),
-  );
-
-  // Uthmani Reading feature
-  sl.registerLazySingleton<UthmaniLocalDataSource>(
-    () => UthmaniLocalDataSource(),
-  );
-  sl.registerLazySingleton<UthmaniRepository>(
-    () => UthmaniRepository(sl<UthmaniLocalDataSource>()),
-  );
-  sl.registerFactory<UthmaniCubit>(
-    () => UthmaniCubit(repository: sl<UthmaniRepository>()),
   );
 
   // Tajweed Reading feature
@@ -502,14 +483,12 @@ Future<void> setupLocator() async {
   );
 
   // Azkar feature - Data Sources
-  sl.registerLazySingleton<http.Client>(() => http.Client());
-
   sl.registerLazySingleton<AzkarLocalDataSource>(
     () => AzkarLocalDataSourceImpl(),
   );
 
   sl.registerLazySingleton<AzkarRemoteDataSource>(
-    () => AzkarRemoteDataSourceImpl(client: sl<http.Client>()),
+    () => AzkarRemoteDataSourceImpl(dio: sl<DioFactory>().getDio()),
   );
 
   sl.registerLazySingleton<AzkarCacheDataSource>(
