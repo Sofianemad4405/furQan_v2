@@ -47,7 +47,14 @@ jobs:
           }
 
           gradle.settingsEvaluated { Settings settings ->
-            rewriteMavenCentral(settings.pluginManagement.repositories)
+            // Flutter's included build uses the implicit plugin portal, which
+            // redirects Kotlin dependencies to rate-limited Maven Central.
+            def plugins = settings.pluginManagement.repositories
+            if (plugins.isEmpty()) {
+              plugins.maven { url = uri(mirrorUrl) }
+              plugins.gradlePluginPortal()
+            }
+            rewriteMavenCentral(plugins)
             rewriteMavenCentral(settings.dependencyResolutionManagement.repositories)
           }
 
