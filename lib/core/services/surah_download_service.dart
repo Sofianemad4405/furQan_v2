@@ -71,7 +71,7 @@ class SurahDownloadService {
         }
       } catch (_) {}
     }
-    _activeDownloads.clear();
+    // Each owner releases its slot after cleaning up its temporary file.
     bulkState.value = const BulkDownloadState();
   }
 
@@ -87,7 +87,6 @@ class SurahDownloadService {
         if (!_activeDownloads[key]!.isCancelled) {
           _activeDownloads[key]!.cancel();
         }
-        _activeDownloads.remove(key);
         log('🛑 Download cancelled: $key');
       } catch (e) {
         log('Error cancelling download: $e');
@@ -156,6 +155,12 @@ class SurahDownloadService {
     String moshafNameAr = 'تلاوة',
     Function(double progress)? onProgress,
   }) async {
+    // Claim the file before any await. A duplicate must never run the
+    // owner's cleanup, even if cancellation is already in progress.
+    final downloadKey = '${surahNumber}_${reciterId}_$moshafId';
+    if (_activeDownloads.containsKey(downloadKey)) return null;
+    final cancelToken = dio_pkg.CancelToken();
+    _activeDownloads[downloadKey] = cancelToken;
     try {
       log('📥 Starting download: $audioUrl');
 
@@ -163,7 +168,7 @@ class SurahDownloadService {
       final fileName = _getFileName(surahNumber, reciterId, moshafId);
       final filePath = path.join(downloadDir.path, fileName);
 
-      final downloadKey = '${surahNumber}_${reciterId}_$moshafId';
+      if (cancelToken.isCancelled) return null;
 
       // Always update SingleDownloadState at start
       singleState.value = SingleDownloadState(
@@ -176,15 +181,6 @@ class SurahDownloadService {
 
       // Determine local language once
       final isArabic = sl<Prefs>().locale == 'ar';
-
-      // Allow only one download of same file at a time
-      if (_activeDownloads.containsKey(downloadKey)) {
-        log('⚠️ Download already in progress for $downloadKey');
-        return null;
-      }
-
-      final cancelToken = dio_pkg.CancelToken();
-      _activeDownloads[downloadKey] = cancelToken;
 
       final dio = dio_pkg.Dio(
         dio_pkg.BaseOptions(
@@ -252,8 +248,13 @@ class SurahDownloadService {
           final getLength = int.tryParse(
             response.headers.value(HttpHeaders.contentLengthHeader) ?? '',
           );
-          if (getLength != null && getLength > 0) {
-            totalBytes = isPartialContent ? downloaded + getLength : getLength;
+          if (isPartialContent) {
+            totalBytes = resumedFileSize(
+              response.headers.value(HttpHeaders.contentRangeHeader),
+              downloaded,
+            );
+          } else if (getLength != null && getLength > 0) {
+            totalBytes = getLength;
           }
 
           raf = await tempFile.open(
@@ -362,10 +363,6 @@ class SurahDownloadService {
         expectedBytes: totalBytes,
       );
       if (failure != null) throw Exception(failure);
-      final finalFile = File(filePath);
-      if (await finalFile.exists()) {
-        await finalFile.delete();
-      }
       await tempFile.rename(filePath);
 
       // Save download metadata
@@ -411,12 +408,23 @@ class SurahDownloadService {
       
       return null;
     } finally {
-      // Clean up from active downloads map
-      final downloadKey = '${surahNumber}_${reciterId}_$moshafId';
-      if (_activeDownloads.containsKey(downloadKey)) {
-        _activeDownloads.remove(downloadKey);
-      }
+      _activeDownloads.remove(downloadKey);
     }
+  }
+
+  /// A 206 Content-Length describes only the returned slice. Accept it only
+  /// when it starts at our offset and reaches the end of the audio file.
+  @visibleForTesting
+  static int resumedFileSize(String? range, int offset) {
+    final match = RegExp(r'^bytes (\d+)-(\d+)/(\d+)$', caseSensitive: false)
+        .firstMatch(range?.trim() ?? '');
+    if (match != null) {
+      final start = int.parse(match[1]!);
+      final end = int.parse(match[2]!);
+      final size = int.parse(match[3]!);
+      if (start == offset && end >= start && end == size - 1) return size;
+    }
+    throw const FormatException('Invalid or incomplete audio byte range');
   }
 
   /// Returns why a finished download loop must not be saved, or null when the
@@ -433,7 +441,7 @@ class SurahDownloadService {
     if (bytesOnDisk <= 0) return 'Downloaded audio file is empty';
     if (expectedBytes != null &&
         expectedBytes > 0 &&
-        bytesOnDisk < expectedBytes) {
+        bytesOnDisk != expectedBytes) {
       return 'Downloaded $bytesOnDisk of $expectedBytes bytes';
     }
     return null;
