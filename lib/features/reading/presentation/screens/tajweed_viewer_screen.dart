@@ -1,5 +1,5 @@
 import 'dart:developer' as dev;
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -159,6 +159,7 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
     return Scaffold(
       backgroundColor: const Color(0xFFFEF8E2), // QCF background color
       appBar: AppBar(
+        systemOverlayStyle: SystemUiOverlayStyle.dark,
         backgroundColor: const Color(0xFFFEF8E2),
         elevation: 0,
         leading: IconButton(
@@ -200,7 +201,7 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
           );
         },
       ),
-      bottomNavigationBar: _buildBottomNavBar(),
+      bottomNavigationBar: SafeArea(top: false, child: _buildBottomNavBar()),
     );
   }
 
@@ -227,7 +228,7 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
       key: const ValueKey(Orientation.portrait),
       controller: controller,
       itemCount: totalMushafPages,
-      reverse: true, // RTL page flipping
+      reverse: Directionality.of(context) == TextDirection.ltr,
       onPageChanged: (index) {
         final pageNumber = index + 1;
         setState(() {
@@ -250,7 +251,7 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
       key: const ValueKey(Orientation.landscape),
       controller: controller,
       itemCount: spreadCount,
-      reverse: true, // RTL page flipping
+      reverse: Directionality.of(context) == TextDirection.ltr,
       onPageChanged: (index) {
         final rightPage = index * 2 + 1;
         setState(() {
