@@ -85,6 +85,14 @@ class Prefs {
   String? get nextPrayerKey => _prefs.getString(_keyNextPrayerKey);
   int? get nextPrayerHours => _prefs.getInt(_keyNextPrayerHours);
   int? get nextPrayerMinutes => _prefs.getInt(_keyNextPrayerMinutes);
+  // Repeating a denied request can open Android settings on every launch.
+  bool get shouldPromptForNotifications =>
+      !isLandingShown && !(_prefs.getBool('notification_prompt_shown') ?? false);
+
+  Future<void> markNotificationPromptShown() async {
+    await _prefs.setBool('notification_prompt_shown', true);
+  }
+
   bool get isLandingShown => _prefs.getBool(_keyIsLandingShown) ?? false;
   String? get nameAr => _prefs.getString(_keyNameAr);
   String? get nameEn => _prefs.getString(_keyNameEn);

@@ -1,7 +1,6 @@
-import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
 import 'dart:developer';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/app/furqan.dart';
@@ -72,10 +71,15 @@ Future<void> main() async {
     final prefs = sl<Prefs>();
     final isArabic = prefs.locale == 'ar';
 
-    notificationService.requestPermissions().then((granted) {
+    final permission = prefs.shouldPromptForNotifications
+        ? prefs.markNotificationPromptShown().then(
+            (_) => notificationService.requestPermissions(),
+          )
+        : notificationService.hasNotificationPermission();
+    permission.then((granted) {
       log('🔔 Notification permissions granted: $granted');
       if (granted) {
-        NotificationService().scheduleMultiDayPrayerNotifications(
+        notificationService.scheduleMultiDayPrayerNotifications(
           isArabic: isArabic,
         );
         notificationService.scheduleDailyAzkarReminders(isArabic: isArabic);
@@ -159,61 +163,51 @@ Future<void> main() async {
         log('❌ Storage cleanup failed: $e');
         return null; // Return FutureOr<Null>
       });
-  if (kDebugMode) {
-    debugPrintRebuildDirtyWidgets = true;
-  }
 
-  // Catch ALL uncaught errors and log full stack trace to find the bool cast crash
   FlutterError.onError = (FlutterErrorDetails details) {
     log('🔴 FLUTTER ERROR: ${details.exception}');
     log('🔴 STACK TRACE:\n${details.stack}');
     FlutterError.presentError(details);
   };
 
-  runZonedGuarded(
-    () {
-      runApp(
-        EasyLocalization(
-          supportedLocales: const [Locale('en'), Locale('ar')],
-          path: 'assets/translations',
-          fallbackLocale: const Locale('en'),
-          child: MultiBlocProvider(
-            providers: [
-              // Global audio player cubit (Singleton from DI)
-              BlocProvider.value(value: audioCubit),
+  // Keep runApp in the same zone as WidgetsFlutterBinding initialization.
+  PlatformDispatcher.instance.onError = (error, stack) {
+    log('Uncaught application error', error: error, stackTrace: stack);
+    return true;
+  };
 
-              // Core theme and localization cubits
-              BlocProvider(create: (context) => sl<ThemeCubit>()..init()),
-              BlocProvider(
-                create: (context) => sl<LocaleCubit>()..init(context),
-              ),
+  runApp(
+    EasyLocalization(
+      supportedLocales: const [Locale('en'), Locale('ar')],
+      path: 'assets/translations',
+      fallbackLocale: const Locale('en'),
+      child: MultiBlocProvider(
+        providers: [
+          // Global audio player cubit (Singleton from DI)
+          BlocProvider.value(value: audioCubit),
 
-              BlocProvider(create: (context) => sl<AuthCubit>()),
-              BlocProvider<new_reading.ReadingCubit>(
-                create: (context) => sl<new_reading.ReadingCubit>(),
-              ),
-              BlocProvider(create: (context) => sl<PrayerTimesCubit>()),
-              BlocProvider(create: (context) => sl<HomeCubit>()..loadHome()),
-              BlocProvider(create: (context) => sl<StatsCubit>()),
-              BlocProvider(create: (context) => sl<SettingsCubit>()),
-              BlocProvider(
-                create: (context) => sl<UserProgressCubit>()..load(),
-              ),
-              BlocProvider(create: (context) => sl<KhatmahCubit>()..loadPlan()),
-              BlocProvider(
-                create: (context) =>
-                    sl<AzkarInteractionCubit>()
-                      ..loadData(locale: sl<Prefs>().locale ?? 'en'),
-              ),
-            ],
-            child: const Furqan(),
+          // Core theme and localization cubits
+          BlocProvider(create: (context) => sl<ThemeCubit>()..init()),
+          BlocProvider(create: (context) => sl<LocaleCubit>()..init(context)),
+
+          BlocProvider(create: (context) => sl<AuthCubit>()),
+          BlocProvider<new_reading.ReadingCubit>(
+            create: (context) => sl<new_reading.ReadingCubit>(),
           ),
-        ),
-      );
-    },
-    (error, stack) {
-      log('🔴 UNCAUGHT ZONE ERROR: $error');
-      log('🔴 STACK TRACE:\n$stack');
-    },
+          BlocProvider(create: (context) => sl<PrayerTimesCubit>()),
+          BlocProvider(create: (context) => sl<HomeCubit>()..loadHome()),
+          BlocProvider(create: (context) => sl<StatsCubit>()),
+          BlocProvider(create: (context) => sl<SettingsCubit>()),
+          BlocProvider(create: (context) => sl<UserProgressCubit>()..load()),
+          BlocProvider(create: (context) => sl<KhatmahCubit>()..loadPlan()),
+          BlocProvider(
+            create: (context) =>
+                sl<AzkarInteractionCubit>()
+                  ..loadData(locale: sl<Prefs>().locale ?? 'en'),
+          ),
+        ],
+        child: const Furqan(),
+      ),
+    ),
   );
 }
