@@ -1,4 +1,4 @@
-import 'dart:async';
+import 'package:furqan/core/widgets/visible_timer.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -25,7 +25,11 @@ class NextPrayerCard extends StatefulWidget {
 }
 
 class _NextPrayerCardState extends State<NextPrayerCard> {
-  Timer? _countdownTimer;
+  late final _countdownTimer = VisibleTimer(
+    const Duration(seconds: 1),
+    _calculateNextPrayer,
+    onStart: _calculateNextPrayer,
+  );
   String? _nextPrayerKey;
   String? _nextPrayerTime;
   final _remaining = ValueNotifier(Duration.zero);
@@ -43,7 +47,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
 
   @override
   void dispose() {
-    _countdownTimer?.cancel();
+    _countdownTimer.dispose();
     _remaining.dispose();
     super.dispose();
   }
@@ -70,16 +74,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
   }
 
   void _syncCountdown() {
-    if (!TickerMode.of(context) || !_hasLocationPermission) {
-      _countdownTimer?.cancel();
-      _countdownTimer = null;
-      return;
-    }
-    if (_countdownTimer != null) return;
-    _calculateNextPrayer();
-    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      _calculateNextPrayer();
-    });
+    _countdownTimer.update(context, enabled: _hasLocationPermission);
   }
 
   void _calculateNextPrayer() {

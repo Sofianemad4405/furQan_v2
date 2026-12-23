@@ -20,6 +20,7 @@ import 'package:furqan/features/prayer_times/presentation/cubit/prayer_times_cub
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:furqan/core/widgets/visible_timer.dart';
 import 'dart:async';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -54,7 +55,11 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   Position? userPosition;
   Placemark? userPlaceMark;
   List<PrayerListItem> prayers = [];
-  Timer? _timer;
+  late final _timer = VisibleTimer(
+    const Duration(seconds: 1),
+    _updateNextPrayer,
+    onStart: _updateNextPrayer,
+  );
 
   List<String?>? _userAddress;
   late AnimationController _locationSpinController;
@@ -69,6 +74,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   String formattedDate() {
     final now = DateTime.now();
     return "${now.day}-${now.month}-${now.year}";
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _timer.update(context, enabled: prayers.isNotEmpty);
   }
 
   @override
@@ -90,7 +101,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         // Load coordinates first, then use the position for prayer times
         final position = await _loadCoordinates();
         await _loadPrayerTimes(position: position);
-        _startNextPrayerTimer();
       }
     });
   }
@@ -100,7 +110,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   void dispose() {
     _animationController.dispose();
     _locationSpinController.dispose();
-    _timer?.cancel();
+    _timer.dispose();
     _countdown.dispose();
     super.dispose();
   }

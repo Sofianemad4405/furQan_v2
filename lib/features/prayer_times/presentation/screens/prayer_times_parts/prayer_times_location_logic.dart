@@ -51,7 +51,6 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
         await locationService.saveCachedPosition(position);
         // Load prayer times with actual location
         await _loadPrayerTimes(position: position);
-        _startNextPrayerTimer();
       }
     }
   }
@@ -388,6 +387,8 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
         isArabic: isArabic,
       );
 
+      if (!mounted) return;
+      _timer.update(context, enabled: prayers.isNotEmpty);
       _updateNextPrayer();
       _updateState(() {
         _isLoading = false;
@@ -466,20 +467,6 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
     await prefs.remove('custom_time_$key');
     await _loadPrayerTimes();
   }
-
-  void _startNextPrayerTimer() {
-    if (!mounted) return;
-    _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (mounted) {
-        _updateNextPrayer();
-      } else {
-        timer.cancel();
-      }
-    });
-  }
-
-
 
   void _updateNextPrayer() async {
     if (!mounted || _prayerTimes == null) return;
@@ -732,7 +719,6 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
 
       // Step 5: Refresh prayer times immediately
       await _loadPrayerTimes(position: position);
-      _startNextPrayerTimer();
 
       // Step 6: Reverse-geocode address in background
       unawaited(() async {
