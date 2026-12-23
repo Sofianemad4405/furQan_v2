@@ -3,6 +3,17 @@ import 'dart:developer';
 import 'package:drift/drift.dart';
 import 'package:furqan/data/local/databases/app_data_base.dart';
 
+typedef AchievementSummary = ({
+  String id,
+  int difficultyRank,
+  String titleEn,
+  String titleAr,
+  String descriptionEn,
+  String descriptionAr,
+  String icon,
+  bool unlocked,
+});
+
 /// Simplified Achievement Engine - Single User, Auto-tracking
 /// Monitors user_progress table and automatically unlocks achievements
 class AchievementEngine {
@@ -334,102 +345,58 @@ class AchievementEngine {
   }
 
   // ================================================
-  // Get current month achievements for UI
-  // ================================================
-  Future<List<Map<String, dynamic>>> getCurrentMonthAchievements() async {
-    final currentMonth = await _getCurrentMonth();
 
-    var achievements =
-        await (_db.select(_db.achievementsTable)
-              ..where((t) => t.monthNumber.equals(currentMonth))
-              ..orderBy([(t) => OrderingTerm(expression: t.difficultyRank)]))
-            .get();
-
-    // If empty, try reloading from JSON (handles case where migration failed to load assets in background)
-    if (achievements.isEmpty) {
-      await _db.loadAchievementsFromJson();
-      achievements =
-          await (_db.select(_db.achievementsTable)
-                ..where((t) => t.monthNumber.equals(currentMonth))
-                ..orderBy([(t) => OrderingTerm(expression: t.difficultyRank)]))
-              .get();
-    }
-
-    final unlocked = await _db.select(_db.unlockedAchievementsTable).get();
-    final unlockedIds = unlocked.map((u) => u.achievementId).toSet();
-
-    return achievements.map((a) {
-      return {'achievement': a, 'unlocked': unlockedIds.contains(a.id)};
-    }).toList();
-  }
-
-  // ================================================
-  // Stream current month achievements (reactive)
-  // ================================================
-  Stream<List<Map<String, dynamic>>> watchCurrentMonthAchievements() async* {
-    final currentMonth = await _getCurrentMonth();
-
-    // Ensure achievements are loaded if the table is empty
-    final existing = await _db.select(_db.achievementsTable).get();
-    if (existing.isEmpty) {
+  /// A single join observes definitions, unlocks and the active month together.
+  Stream<List<AchievementSummary>> watchCurrentMonthAchievements() async* {
+    await _getCurrentMonth();
+    final definitions = _db.achievementsTable;
+    final state = _db.achievementStateTable;
+    final unlocks = _db.unlockedAchievementsTable;
+    if (await (_db.select(definitions)..limit(1)).getSingleOrNull() == null) {
       await _db.loadAchievementsFromJson();
     }
-
-    await for (final _ in _db.select(_db.achievementsTable).watch()) {
-      final achievements =
-          await (_db.select(_db.achievementsTable)
-                ..where((t) => t.monthNumber.equals(currentMonth))
-                ..orderBy([(t) => OrderingTerm(expression: t.difficultyRank)]))
-              .get();
-
-      final unlocked = await _db.select(_db.unlockedAchievementsTable).get();
-      final unlockedIds = unlocked.map((u) => u.achievementId).toSet();
-
-      yield achievements.map((a) {
-        return {'achievement': a, 'unlocked': unlockedIds.contains(a.id)};
-      }).toList();
-    }
+    final query = _db.select(definitions).join([
+      innerJoin(
+        state,
+        state.currentMonth.equalsExp(definitions.monthNumber),
+        useColumns: false,
+      ),
+      leftOuterJoin(unlocks, unlocks.achievementId.equalsExp(definitions.id)),
+    ])..orderBy([OrderingTerm.asc(definitions.difficultyRank)]);
+    yield* query.watch().map(
+      (rows) => rows.map((row) {
+        final definition = row.readTable(definitions);
+        return (
+          id: definition.id,
+          titleEn: definition.titleEn,
+          titleAr: definition.titleAr,
+          descriptionEn: definition.descriptionEn,
+          descriptionAr: definition.descriptionAr,
+          icon: definition.icon,
+          difficultyRank: definition.difficultyRank,
+          unlocked: row.readTableOrNull(unlocks) != null,
+        );
+      }).toList(),
+    );
   }
 
-  // ================================================
-  // Get newly unlocked achievements to celebrate
-  // ================================================
-  Future<List<AchievementEntry>> getNewlyUnlockedAchievements() async {
-    try {
-      final state = await (_db.select(
-        _db.achievementStateTable,
-      )..limit(1)).getSingleOrNull();
-
-      if (state == null) return [];
-
-      // If lastCheckAt is 0, it means we never checked before.
-      // Set it to now and return empty to avoid showing all old achievements as "new"
-      if (state.lastCheckAt == null || state.lastCheckAt == 0) {
-        await acknowledgeCelebrations();
-        return [];
-      }
-
-      final lastCheck = state.lastCheckAt!;
-
-      final newlyUnlockedEntries = await (_db.select(
-        _db.unlockedAchievementsTable,
-      )..where((t) => t.unlockedAt.isBiggerThanValue(lastCheck))).get();
-
-      if (newlyUnlockedEntries.isEmpty) return [];
-
-      final ids = newlyUnlockedEntries.map((e) => e.achievementId).toList();
-      final achievements = await (_db.select(
-        _db.achievementsTable,
-      )..where((t) => t.id.isIn(ids))).get();
-
-      return achievements;
-    } catch (e) {
-      log('❌ Error getting newly unlocked achievements: $e');
-      return [];
+  Future<bool> hasNewAchievements() async {
+    final state = await (_db.select(
+      _db.achievementStateTable,
+    )..limit(1)).getSingleOrNull();
+    if (state == null) return false;
+    final lastCheck = state.lastCheckAt;
+    if (lastCheck == null || lastCheck == 0) {
+      await acknowledgeCelebrations();
+      return false;
     }
+    return await (_db.select(_db.unlockedAchievementsTable)
+              ..where((row) => row.unlockedAt.isBiggerThanValue(lastCheck))
+              ..limit(1))
+            .getSingleOrNull() !=
+        null;
   }
 
-  // ================================================
   // Mark celebrations as done
   // ================================================
   Future<void> acknowledgeCelebrations() async {

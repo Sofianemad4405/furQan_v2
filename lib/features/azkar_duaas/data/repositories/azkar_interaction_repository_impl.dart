@@ -1,9 +1,26 @@
+import '../../domain/entities/zikr_item_entity.dart';
+import '../data_sources/my_duas_database_helper.dart';
 import 'package:furqan/features/azkar_duaas/data/data_sources/azkar_database_helper.dart';
 import 'package:furqan/features/azkar_duaas/domain/entities/azkar_reminder_entity.dart';
 import 'package:furqan/features/azkar_duaas/domain/repositories/azkar_interaction_repository.dart';
 
 class AzkarInteractionRepositoryImpl implements AzkarInteractionRepository {
   final AzkarDatabaseHelper _databaseHelper = AzkarDatabaseHelper.instance;
+
+  @override
+  Future<List<ZikrItemEntity>> getMyDuas() =>
+      MyDuasDatabaseHelper.instance.getMyDuas();
+
+  @override
+  Future<int> addDua(String arabicText, String translation, int repeatCount) =>
+      MyDuasDatabaseHelper.instance.addDua(
+        arabicText,
+        translation,
+        repeatCount,
+      );
+
+  @override
+  Future<void> deleteDua(int id) => MyDuasDatabaseHelper.instance.deleteDua(id);
 
   @override
   Future<List<int>> getFavorites() async {

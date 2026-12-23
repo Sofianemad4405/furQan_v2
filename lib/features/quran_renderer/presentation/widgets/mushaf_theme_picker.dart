@@ -1,7 +1,8 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
-import '../../data/mushaf_page_themes.dart';
+import '../../rendering/mushaf_page_themes.dart';
 
 /// Bottom sheet that lets the reader choose a page theme. Each choice is a
 /// small page sample in its own colours, so the reader sees the result
@@ -32,10 +33,10 @@ Future<void> showMushafThemePicker(
                 color: theme.ink,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                fontFamily: 'IBM Plex Sans Arabic',
+                fontFamily: FurqanType.arabicFamily,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: FurqanSpace.lg),
             Row(
               children: [
                 for (final t in MushafPageTheme.all)
@@ -87,7 +88,7 @@ class _Swatch extends StatelessWidget {
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(FurqanRadius.sm),
         child: Column(
           children: [
             AspectRatio(
@@ -108,22 +109,22 @@ class _Swatch extends StatelessWidget {
                     style: TextStyle(
                       color: theme.ink,
                       fontSize: 18,
-                      fontFamily: 'IBM Plex Sans Arabic',
+                      fontFamily: FurqanType.arabicFamily,
                     ),
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: FurqanSpace.sm),
             Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: labelColor,
-                fontSize: 12,
+                fontSize: FurqanType.caption,
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                fontFamily: 'IBM Plex Sans Arabic',
+                fontFamily: FurqanType.arabicFamily,
               ),
             ),
           ],

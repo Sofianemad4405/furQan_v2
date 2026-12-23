@@ -1,3 +1,5 @@
+import 'package:furqan/core/quran/surah_audio_url.dart';
+
 /// Domain entity for a Moshaf (recitation style/version)
 class Moshaf {
   final int id;
@@ -37,8 +39,6 @@ class Moshaf {
     if (!isSurahAvailable(surahNumber)) {
       return null;
     }
-    final formatted = surahNumber.toString().padLeft(3, '0');
-    final base = server.endsWith('/') ? server : '$server/';
-    return '$base$formatted.mp3';
+    return surahAudioUrl(server, surahNumber);
   }
 }

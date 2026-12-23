@@ -10,7 +10,7 @@ void main() {
     test('increments, completes at target, saves, and restores counts', () async {
       SharedPreferences.setMockInitialValues({});
       final progress = ZikrProgress();
-      final items = TasbihPresets.defaults;
+      const items = TasbihPresets.defaults;
       final subhan = TasbihPresets.withTarget(items.first, 3);
 
       expect(progress.increment(subhan), isFalse);

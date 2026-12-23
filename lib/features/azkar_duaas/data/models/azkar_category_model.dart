@@ -26,7 +26,7 @@ class AzkarCategoryModel extends AzkarCategoryEntity {
       title: json['TITLE'] as String,
       audioUrl: json['AUDIO_URL'] as String,
       textUrl: json['TEXT'] as String,
-      azkar: azkarList,
+      azkar: azkarList == null ? null : List.unmodifiable(azkarList),
       itemCount: azkarList?.length ?? 0,
     );
   }
@@ -40,14 +40,7 @@ class AzkarCategoryModel extends AzkarCategoryEntity {
       if (azkar != null)
         'AZKAR': azkar!
             .map(
-              (a) => ZikrItemModel(
-                id: a.id,
-                arabicText: a.arabicText,
-                translatedText: a.translatedText,
-                languageArabicTranslatedText: a.languageArabicTranslatedText,
-                repeatCount: a.repeatCount,
-                audioUrl: a.audioUrl,
-              ).toJson(),
+              (a) => ZikrItemModel.fromEntity(a).toJson(),
             )
             .toList(),
     };

@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'dart:developer';
 import 'dart:ui' as ui;
 
@@ -5,8 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
-import 'package:furqan/features/hadith/data/models/book_model.dart';
-import 'package:furqan/features/hadith/data/models/chapter_model.dart';
+import 'package:furqan/features/hadith/domain/entities/book_model.dart';
+import 'package:furqan/features/hadith/domain/entities/chapter_model.dart';
 import 'package:furqan/features/hadith/presentation/cubit/ahadith_cubit.dart';
 import 'package:furqan/features/hadith/presentation/cubit/ahadith_state.dart';
 import 'package:furqan/features/hadith/presentation/widgets/ahadith_theme.dart';
@@ -131,7 +132,7 @@ class _AhadithChaptersScreenState extends State<AhadithChaptersScreen> {
       child: Row(
         children: [
           AppBackButton(contained: true, onPressed: widget.onBack),
-          const SizedBox(width: 16),
+          const SizedBox(width: FurqanSpace.lg),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -149,7 +150,7 @@ class _AhadithChaptersScreenState extends State<AhadithChaptersScreen> {
                 Text(
                   'ahadith_chapters'.tr(),
                   style: AhadithTheme.mainFont.copyWith(
-                    fontSize: 12,
+                    fontSize: FurqanType.caption,
                     color: AhadithTheme.textSec,
                   ),
                 ),
@@ -229,7 +230,7 @@ class _AhadithChaptersScreenState extends State<AhadithChaptersScreen> {
             size: 64,
             color: AhadithTheme.textSec.withValues(alpha: 0.5),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: FurqanSpace.lg),
           Text(
             'ahadith_no_results'.tr(),
             style: AhadithTheme.mainFont.copyWith(
@@ -253,7 +254,7 @@ class _AhadithChaptersScreenState extends State<AhadithChaptersScreen> {
             size: 64,
             color: AhadithTheme.textSec.withValues(alpha: 0.5),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: FurqanSpace.lg),
           Text(
             'No chapters found',
             style: AhadithTheme.mainFont.copyWith(
@@ -262,7 +263,7 @@ class _AhadithChaptersScreenState extends State<AhadithChaptersScreen> {
               color: isDark ? Colors.white : Colors.black87,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: FurqanSpace.sm),
           Text(
             'This book might still be importing...',
             style: AhadithTheme.mainFont.copyWith(
@@ -270,7 +271,7 @@ class _AhadithChaptersScreenState extends State<AhadithChaptersScreen> {
               color: AhadithTheme.textSec,
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: FurqanSpace.xl),
           ElevatedButton.icon(
             onPressed: () =>
                 context.read<AhadithCubit>().loadChapters(widget.book),
@@ -295,7 +296,7 @@ class _AhadithChaptersScreenState extends State<AhadithChaptersScreen> {
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
       itemCount: chapters.length,
       key: PageStorageKey('ahadith_chapters_list $key'),
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      separatorBuilder: (_, __) => const SizedBox(height: FurqanSpace.sm),
       itemBuilder: (context, index) {
         final chapter = chapters[index];
         final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -306,10 +307,10 @@ class _AhadithChaptersScreenState extends State<AhadithChaptersScreen> {
         return GestureDetector(
           onTap: () => widget.onSelect(chapter),
           child: Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(FurqanSpace.lg),
             decoration: BoxDecoration(
               color: isDark ? AhadithTheme.cardDark : Colors.white,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(FurqanRadius.lg),
               border: Border.all(
                 color: isDark
                     ? Colors.white.withValues(alpha: 0.05)
@@ -341,7 +342,7 @@ class _AhadithChaptersScreenState extends State<AhadithChaptersScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: FurqanSpace.md),
                 // Chapter title
                 Expanded(
                   child: Text(
@@ -360,7 +361,7 @@ class _AhadithChaptersScreenState extends State<AhadithChaptersScreen> {
                   ),
                 ),
                 // Arrow
-                Icon(
+                const Icon(
                   Icons.chevron_right,
                   color: AhadithTheme.textSec,
                   size: 20,
@@ -379,13 +380,13 @@ class _AhadithChaptersScreenState extends State<AhadithChaptersScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Icon(Icons.error_outline, size: 48, color: Colors.red),
-          const SizedBox(height: 16),
+          const SizedBox(height: FurqanSpace.lg),
           Text(
             message.tr(),
-            style: const TextStyle(fontSize: 12, color: Colors.grey),
+            style: const TextStyle(fontSize: FurqanType.caption, color: Colors.grey),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: FurqanSpace.lg),
           ElevatedButton(
             onPressed: () =>
                 context.read<AhadithCubit>().loadChapters(widget.book),

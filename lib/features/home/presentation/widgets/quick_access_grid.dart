@@ -1,9 +1,13 @@
+import 'package:furqan/features/ramadan/presentation/screens/ramadan_page.dart';
+import 'package:furqan/features/zakat/presentation/screens/zakat_screen.dart';
+import 'package:furqan/core/design/furqan_tokens.dart';
+import 'package:furqan/features/home/presentation/home_prayer_clock.dart';
+import 'package:furqan/features/prayer_times/presentation/prayer_countdown.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:furqan/core/bgs/bgs.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/features/azkar_duaas/presentation/cubit/azkar_cubit.dart';
 import 'package:furqan/features/azkar_duaas/presentation/screens/azkar_navigator.dart';
 import 'package:furqan/features/hadith/presentation/cubit/ahadith_cubit.dart';
@@ -16,27 +20,23 @@ import 'package:furqan/features/tafsir/presentation/screens/tafsir_main_page.dar
 
 class QuickAccessGrid extends StatelessWidget {
   final bool isDark;
-  final String? nextPrayer;
+  final HomePrayerClock clock;
 
-  const QuickAccessGrid({super.key, required this.isDark, this.nextPrayer});
+  const QuickAccessGrid({super.key, required this.isDark, required this.clock});
 
   @override
   Widget build(BuildContext context) {
-    final prayerSubtitle = (nextPrayer != null && nextPrayer!.isNotEmpty)
-        ? nextPrayer!
-        : 'home_quick_prayer_times_subtitle'.tr();
-
     final items = [
       _GridItem(
         label: 'home_quick_tafsir'.tr(),
-        subtitle: 'home_quick_tafsir_subtitle'.tr(),
+        subtitle: Text('home_quick_tafsir_subtitle'.tr()),
         icon: FlutterIslamicIcons.quran,
         color: Colors.teal,
         onTap: () {
           Navigator.of(context, rootNavigator: true).push(
             MaterialPageRoute(
               builder: (context) => BlocProvider(
-                create: (_) => sl<TafsirCubit>(),
+                create: (context) => context.read<TafsirCubit Function()>()(),
                 child: const Scaffold(
                   backgroundColor: Colors.transparent,
                   extendBody: true,
@@ -54,7 +54,7 @@ class QuickAccessGrid extends StatelessWidget {
       ),
       _GridItem(
         label: 'tafsir_lib_title'.tr(),
-        subtitle: 'tafsir_lib_subtitle'.tr(),
+        subtitle: Text('tafsir_lib_subtitle'.tr()),
         icon: FlutterIslamicIcons.quran2,
         color: Colors.brown,
         onTap: () {
@@ -76,14 +76,14 @@ class QuickAccessGrid extends StatelessWidget {
       ),
       _GridItem(
         label: 'home_quick_adhkar_and_duaas'.tr(),
-        subtitle: 'home_quick_adhkar_and_duaas_subtitle'.tr(),
+        subtitle: Text('home_quick_adhkar_and_duaas_subtitle'.tr()),
         icon: FlutterIslamicIcons.tasbih,
         color: Colors.amber,
         onTap: () {
           Navigator.of(context, rootNavigator: true).push(
             MaterialPageRoute(
               builder: (context) => BlocProvider(
-                create: (_) => sl<AzkarCubit>(),
+                create: (context) => context.read<AzkarCubit Function()>()(),
                 child: Scaffold(
                   backgroundColor: Colors.transparent,
                   extendBody: true,
@@ -101,7 +101,22 @@ class QuickAccessGrid extends StatelessWidget {
       ),
       _GridItem(
         label: 'home_quick_prayer_times'.tr(),
-        subtitle: prayerSubtitle,
+        subtitle: ListenableBuilder(
+          listenable: Listenable.merge([clock, clock.remaining]),
+          builder: (context, _) {
+            final status = clock.value;
+            if (status == null) {
+              return Text('home_quick_prayer_times_subtitle'.tr());
+            }
+            final remaining = formatPrayerCountdown(
+              clock.remaining.value,
+              isArabic: context.locale.languageCode == 'ar',
+            );
+            return Text(
+              "${status.prayerNameKey.tr()} ${'prayer_in'.tr()} $remaining",
+            );
+          },
+        ),
         icon: FlutterIslamicIcons.prayer,
         color: Colors.indigo,
         onTap: () {
@@ -123,14 +138,15 @@ class QuickAccessGrid extends StatelessWidget {
       ),
       _GridItem(
         label: 'home_quick_ahadith'.tr(),
-        subtitle: 'home_quick_ahadith_subtitle'.tr(),
+        subtitle: Text('home_quick_ahadith_subtitle'.tr()),
         icon: FlutterIslamicIcons.quran,
         color: const Color(0xFF6366F1),
         onTap: () {
           Navigator.of(context, rootNavigator: true).push(
             MaterialPageRoute(
               builder: (context) => BlocProvider(
-                create: (_) => AhadithCubit()..init(),
+                create: (context) =>
+                    context.read<AhadithCubit Function()>()()..init(),
                 child: Scaffold(
                   backgroundColor: Colors.transparent,
                   extendBody: true,
@@ -152,148 +168,73 @@ class QuickAccessGrid extends StatelessWidget {
         label: context.locale.languageCode == 'ar'
             ? 'عباداتي اليومية'
             : 'Daily Worship',
-        subtitle: context.locale.languageCode == 'ar'
-            ? 'مهام لكل صلاة وعبادات مثبّتة'
-            : 'Per-prayer & pinned worship',
+        subtitle: Text(
+          context.locale.languageCode == 'ar'
+              ? 'مهام لكل صلاة وعبادات مثبّتة'
+              : 'Per-prayer & pinned worship',
+        ),
         icon: Icons.task_alt_rounded,
-        color: const Color(0xFF10B981),
+        color: FurqanColors.emeraldBright,
         onTap: () {
-          Navigator.of(context, rootNavigator: true).push(
-            MaterialPageRoute(builder: (_) => const DailyWorshipScreen()),
-          );
+          Navigator.of(
+            context,
+            rootNavigator: true,
+          ).push(MaterialPageRoute(builder: (_) => const DailyWorshipScreen()));
         },
       ),
 
-      // ── Seerah ──
-      // _GridItem(
-      //   label: 'home_quick_seerah'.tr(),
-      //   subtitle: 'home_quick_seerah_subtitle'.tr(),
-      //   icon: FlutterIslamicIcons.mosque,
-      //   color: const Color(0xFF8B5CF6),
-      //   onTap: () {
-      //     Navigator.of(context, rootNavigator: true).push(
-      //       MaterialPageRoute(
-      //         builder: (context) => BlocProvider(
-      //           create: (_) =>
-      //               IslamicContentCubit(const SeerahDataSource())
-      //                 ..loadCategories(),
-      //           child: const IslamicContentPage(
-      //             titleAr: 'السيرة النبوية',
-      //             titleEn: 'Prophetic Biography',
-      //             categoryIcons: [
-      //               FlutterIslamicIcons.mosque,
-      //               FlutterIslamicIcons.quran,
-      //               FlutterIslamicIcons.prayer,
-      //               FlutterIslamicIcons.crescentMoon,
-      //             ],
-      //             verseText: 'وَإِنَّكَ لَعَلَىٰ خُلُقٍ عَظِيمٍ',
-      //             verseTranslation:
-      //                 'And indeed, you are of a great moral character',
-      //             verseReferenceAr: 'سورة القلم: ٤',
-      //             verseReferenceEn: 'Surah Al-Qalam: 4',
-      //           ),
-      //         ),
-      //       ),
-      //     );
-      //   },
-      // ),
-      // // ── Islamic Stories ──
-      // _GridItem(
-      //   label: 'home_quick_stories'.tr(),
-      //   subtitle: 'home_quick_stories_subtitle'.tr(),
-      //   icon: FlutterIslamicIcons.quran2,
-      //   color: const Color(0xFFE67E22),
-      //   onTap: () {
-      //     Navigator.of(context, rootNavigator: true).push(
-      //       MaterialPageRoute(
-      //         builder: (context) => BlocProvider(
-      //           create: (_) =>
-      //               IslamicContentCubit(const IslamicStoriesDataSource())
-      //                 ..loadCategories(),
-      //           child: const IslamicContentPage(
-      //             titleAr: 'قصص إسلامية',
-      //             titleEn: 'Islamic Stories',
-      //             categoryIcons: [
-      //               FlutterIslamicIcons.quran,
-      //               FlutterIslamicIcons.quran2,
-      //               FlutterIslamicIcons.mosque,
-      //               FlutterIslamicIcons.prayer,
-      //               FlutterIslamicIcons.tasbih,
-      //               FlutterIslamicIcons.crescentMoon,
-      //             ],
-      //             verseText: 'نَحْنُ نَقُصُّ عَلَيْكَ أَحْسَنَ الْقَصَصِ',
-      //             verseTranslation: 'We relate to you the best of stories',
-      //             verseReferenceAr: 'سورة يوسف: ٣',
-      //             verseReferenceEn: 'Surah Yusuf: 3',
-      //           ),
-      //         ),
-      //       ),
-      //     );
-      //   },
-      // ),
-      // // // ── Zakat Calculator ──
-      // // _GridItem(
-      // //   label: 'zakat_title'.tr(),
-      // //   subtitle: 'zakat_subtitle'.tr(),
-      // //   icon: Icons.calculate_outlined,
-      // //   color: const Color(0xFF10B981),
-      // //   onTap: () {
-      // //     Navigator.of(
-      // //       context,
-      // //       rootNavigator: true,
-      // //     ).push(MaterialPageRoute(builder: (context) => const ZakatScreen()));
-      // //   },
-      // // ),
-      // // // ── General Islamic Content (last item) ──
-      // _GridItem(
-      //   label: 'home_quick_general'.tr(),
-      //   subtitle: 'home_quick_general_subtitle'.tr(),
-      //   icon: FlutterIslamicIcons.lantern,
-      //   color: const Color(0xFF10B981),
-      //   onTap: () {
-      //     Navigator.of(context, rootNavigator: true).push(
-      //       MaterialPageRoute(
-      //         builder: (context) => BlocProvider(
-      //           create: (_) =>
-      //               IslamicContentCubit(const GeneralIslamicDataSource())
-      //                 ..loadCategories(),
-      //           child: const IslamicContentPage(
-      //             titleAr: 'محتوى إسلامي',
-      //             titleEn: 'Islamic Content',
-      //             verseText:
-      //                 'إِنَّ هَٰذَا الْقُرْآنَ يَهْدِي لِلَّتِي هِيَ أَقْوَمُ',
-      //             verseTranslation:
-      //                 'Indeed, this Quran guides to that which is most suitable',
-      //             verseReferenceAr: 'سورة الإسراء: ٩',
-      //             verseReferenceEn: 'Surah Al-Isra: 9',
-      //           ),
-      //         ),
-      //       ),
-      //     );
-      //   },
-      // ),
+      _GridItem(
+        label: 'home_quick_ramadan'.tr(),
+        subtitle: Text('home_quick_ramadan_subtitle'.tr()),
+        icon: FlutterIslamicIcons.crescentMoon,
+        color: FurqanColors.goldInk,
+        onTap: () => RamadanPage.open(context),
+      ),
+      _GridItem(
+        label: 'zakat_title'.tr(),
+        subtitle: Text('zakat_subtitle'.tr()),
+        icon: Icons.calculate_outlined,
+        color: FurqanColors.emerald,
+        onTap: () => Navigator.of(
+          context,
+          rootNavigator: true,
+        ).push(MaterialPageRoute<void>(builder: (_) => const ZakatScreen())),
+      ),
     ];
 
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
 
-    return GridView.builder(
-      padding: EdgeInsets.zero,
-      physics: const NeverScrollableScrollPhysics(),
-      shrinkWrap: true,
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 14,
-        mainAxisSpacing: 14,
-        // Landscape: taller cards for full text, Portrait: balanced cards
-        childAspectRatio: isLandscape ? 1.2 : 1.1,
-      ),
-      itemCount: items.length,
-      itemBuilder: (context, index) {
-        return _QuickAccessCard(
-          isDark: isDark,
-          item: items[index],
-          isLandscape: isLandscape,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const gap = 14.0;
+        final width = (constraints.maxWidth - gap) / 2;
+        return Column(
+          children: [
+            for (var row = 0; row < items.length; row += 2) ...[
+              if (row > 0) const SizedBox(height: gap),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = row; i < row + 2; i++) ...[
+                      if (i != row) const SizedBox(width: gap),
+                      Expanded(
+                        child: i >= items.length
+                            ? const SizedBox.shrink()
+                            : _QuickAccessCard(
+                                isDark: isDark,
+                                item: items[i],
+                                isLandscape: isLandscape,
+                                width: width,
+                              ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ],
         );
       },
     );
@@ -302,7 +243,7 @@ class QuickAccessGrid extends StatelessWidget {
 
 class _GridItem {
   final String label;
-  final String subtitle;
+  final Widget subtitle;
   final IconData icon;
   final Color color;
   final VoidCallback onTap;
@@ -320,70 +261,71 @@ class _QuickAccessCard extends StatelessWidget {
   final bool isDark;
   final _GridItem item;
   final bool isLandscape;
+  final double width;
 
   const _QuickAccessCard({
     required this.isDark,
     required this.item,
-    this.isLandscape = false,
+    required this.width,
+    required this.isLandscape,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: item.onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: isDark
-                ? [const Color(0xFF1E293B), const Color(0xFF0F172A)]
-                : [Colors.white, Colors.grey.shade50],
+    return Semantics(
+      button: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: item.onTap,
+        child: Container(
+          constraints: BoxConstraints(
+            minHeight: width / (isLandscape ? 1.2 : 1.1),
           ),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isDark
-                ? item.color.withValues(alpha: 0.2)
-                : item.color.withValues(alpha: 0.15),
-            width: 1.5,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: isDark
+                  ? [FurqanColors.nightRaised, FurqanColors.night]
+                  : [Colors.white, Colors.grey.shade50],
+            ),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: isDark
+                  ? item.color.withValues(alpha: 0.2)
+                  : item.color.withValues(alpha: 0.15),
+              width: 1.5,
+            ),
           ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return Stack(
-              children: [
-                // Large decorative icon at bottom-left with opacity
-                Positioned(
-                  left: -15,
-                  bottom: -15,
-                  child: Icon(
-                    item.icon,
-                    size: isLandscape
-                        ? constraints.maxHeight * .9
-                        : constraints.maxWidth * 0.55,
-                    color: item.color.withValues(alpha: 0.12),
-                  ),
+          clipBehavior: Clip.antiAlias,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              PositionedDirectional(
+                start: -15,
+                bottom: -15,
+                child: Icon(
+                  item.icon,
+                  size: width * 0.55,
+                  color: item.color.withValues(alpha: 0.12),
                 ),
-
-                // Main content
-                Padding(
-                  padding: EdgeInsets.all(isLandscape ? 10 : 14),
-                  child: isLandscape
-                      ? _buildLandscapeContent(constraints)
-                      : _buildPortraitContent(constraints),
-                ),
-              ],
-            );
-          },
+              ),
+              Padding(
+                padding: EdgeInsets.all(isLandscape ? 10 : 14),
+                child: isLandscape
+                    ? _buildLandscapeContent()
+                    : _buildPortraitContent(),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
   /// Landscape: Horizontal layout - icon on left, text on right
-  Widget _buildLandscapeContent(BoxConstraints constraints) {
-    final iconSize = (constraints.maxHeight * 0.28).clamp(16.0, 22.0);
+  Widget _buildLandscapeContent() {
+    final iconSize = (width * 0.20).clamp(16.0, 22.0);
 
     return Row(
       children: [
@@ -407,7 +349,7 @@ class _QuickAccessCard extends StatelessWidget {
           ),
           child: Icon(item.icon, size: iconSize, color: item.color),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: FurqanSpace.sm),
         // Text content - FittedBox to auto-scale title
         Flexible(
           child: Column(
@@ -422,7 +364,7 @@ class _QuickAccessCard extends StatelessWidget {
                 child: Text(
                   item.label,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: FurqanType.label,
                     fontWeight: FontWeight.w700,
                     color: isDark ? Colors.white : Colors.black87,
                     letterSpacing: -0.3,
@@ -430,17 +372,8 @@ class _QuickAccessCard extends StatelessWidget {
                   maxLines: 1,
                 ),
               ),
-              const SizedBox(height: 2),
-              Text(
-                item.subtitle,
-                style: TextStyle(
-                  fontSize: 9,
-                  fontWeight: FontWeight.w500,
-                  color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              const SizedBox(height: FurqanSpace.xxs),
+              _subtitle(9),
             ],
           ),
         ),
@@ -448,16 +381,25 @@ class _QuickAccessCard extends StatelessWidget {
     );
   }
 
+  Widget _subtitle(double fontSize) {
+    final style = TextStyle(
+      fontSize: fontSize,
+      fontWeight: FontWeight.w500,
+      color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+    );
+    return DefaultTextStyle.merge(style: style, child: item.subtitle);
+  }
+
   /// Portrait: Vertical layout - icon on top, text below
-  Widget _buildPortraitContent(BoxConstraints constraints) {
-    final iconSize = (constraints.maxWidth * 0.16).clamp(20.0, 28.0);
+  Widget _buildPortraitContent() {
+    final iconSize = (width * 0.16).clamp(20.0, 28.0);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Icon container
         Container(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(FurqanSpace.sm),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
@@ -467,7 +409,7 @@ class _QuickAccessCard extends StatelessWidget {
                 item.color.withValues(alpha: 0.1),
               ],
             ),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(FurqanRadius.md),
             border: Border.all(
               color: item.color.withValues(alpha: 0.3),
               width: 1,
@@ -475,6 +417,7 @@ class _QuickAccessCard extends StatelessWidget {
           ),
           child: Icon(item.icon, size: iconSize, color: item.color),
         ),
+        const SizedBox(height: FurqanSpace.sm),
         const Spacer(),
         // Title
         Text(
@@ -485,21 +428,10 @@ class _QuickAccessCard extends StatelessWidget {
             color: isDark ? Colors.white : Colors.black87,
             letterSpacing: -0.3,
           ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 3),
         // Subtitle
-        Text(
-          item.subtitle,
-          style: TextStyle(
-            fontSize: 10,
-            fontWeight: FontWeight.w500,
-            color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
-          ),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
+        _subtitle(10),
       ],
     );
   }

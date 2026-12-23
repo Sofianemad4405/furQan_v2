@@ -1,5 +1,5 @@
-import 'package:furqan/features/reading/data/enums/enums.dart';
-import 'package:furqan/features/reading/data/data_source/local/recitation_local_data_source.dart';
+import 'package:furqan/features/reading/domain/reading_status.dart';
+import 'package:furqan/features/reading/domain/reciter_downloads.dart';
 import 'package:furqan/features/reading/domain/entities/surah.dart';
 import 'package:furqan/features/reading/domain/entities/verse.dart';
 
@@ -15,7 +15,7 @@ class ReadingState {
     this.surah,
     this.currentVerseIndex = 0,
     this.errorMessage,
-    this.currentReciterId = RecitationLocalDataSource.defaultReciterId,
+    this.currentReciterId = ReciterDownloads.defaultReciterId,
   });
 
   Verse? get currentVerse {
@@ -29,11 +29,11 @@ class ReadingState {
   /// Get the current reciter info
   LocalReciterInfo? get currentReciter {
     try {
-      return RecitationLocalDataSource.availableReciters.firstWhere(
+      return ReciterDownloads.availableReciters.firstWhere(
         (r) => r.id == currentReciterId,
       );
     } catch (_) {
-      return RecitationLocalDataSource.availableReciters.first;
+      return ReciterDownloads.availableReciters.first;
     }
   }
 

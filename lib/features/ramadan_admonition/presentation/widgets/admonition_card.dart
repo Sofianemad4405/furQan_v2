@@ -1,8 +1,9 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'dart:math' as math;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
-import 'package:furqan/features/ramadan_admonition/data/models/ramadan_admonition_model.dart';
+import 'package:furqan/features/ramadan_admonition/domain/ramadan_admonition_model.dart';
 
 /// ─────────────────────────────────────────────────
 /// Ramadan Spiritual Admonition Card
@@ -30,9 +31,9 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
   bool get isDark => widget.isDark;
 
   // ─── Islamic Color Palette ───
-  static const Color _gold = Color(0xFFD4AF37);
+  static const Color _gold = FurqanColors.gold;
   static const Color _lightGold = Color(0xFFF5E6B8);
-  static const Color _emerald = Color(0xFF047857);
+  static const Color _emerald = FurqanColors.emeraldInk;
   static const Color _nightBlue = Color(0xFF1E3A5F);
   static const Color _nightBlueDark = Color(0xFF0F2136);
   static const Color _deepPurple = Color(0xFF1A1040);
@@ -72,7 +73,7 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
                     const Color(0xFFFFFBF0),
                   ],
           ),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(FurqanRadius.xl),
           border: Border.all(
             color: isDark
                 ? _gold.withValues(alpha: 0.3)
@@ -90,7 +91,7 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(FurqanRadius.xl),
           child: Stack(
             children: [
               _buildIslamicPatternOverlay(),
@@ -161,7 +162,7 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
             Expanded(child: _ornamentalDivider()),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: FurqanSpace.md),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
           decoration: BoxDecoration(
@@ -177,19 +178,19 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
           child: Text(
             dayLabel,
             style: TextStyle(
-              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : 'Ubuntu',
+              fontFamily: isArabic ? FurqanType.arabicFamily : 'Ubuntu',
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: isDark ? _lightGold : _nightBlue,
             ),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: FurqanSpace.sm),
         Text(
           subtitle,
           style: TextStyle(
-            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : 'Ubuntu',
-            fontSize: 12,
+            fontFamily: isArabic ? FurqanType.arabicFamily : 'Ubuntu',
+            fontSize: FurqanType.caption,
             color: isDark
                 ? _gold.withValues(alpha: 0.7)
                 : _emerald.withValues(alpha: 0.8),
@@ -216,7 +217,7 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
                   _gold.withValues(alpha: 0.05),
                 ],
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(FurqanRadius.lg),
         border: Border.all(
           color: isDark
               ? _emerald.withValues(alpha: 0.25)
@@ -228,7 +229,7 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
         admonition.getTitle(isArabic),
         textAlign: TextAlign.center,
         style: TextStyle(
-          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : 'Ubuntu',
+          fontFamily: isArabic ? FurqanType.arabicFamily : 'Ubuntu',
           fontSize: 22,
           fontWeight: FontWeight.w700,
           // Dark mode: use warm gold-white; light mode: night blue
@@ -254,12 +255,12 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
             textDirection: TextDirection.rtl,
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(FurqanSpace.lg),
               decoration: BoxDecoration(
                 color: isDark
                     ? _emerald.withValues(alpha: 0.08)
                     : _emerald.withValues(alpha: 0.04),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(FurqanRadius.md),
                 border: Border.all(
                   color: _emerald.withValues(alpha: 0.15),
                   width: 0.5,
@@ -273,7 +274,7 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
                 textDirection: TextDirection.rtl,
                 style: TextStyle(
                   fontFamily: 'Amiri',
-                  fontSize: 20,
+                  fontSize: FurqanType.stat,
                   fontWeight: FontWeight.w400,
                   color: isDark ? const Color(0xFFE8F5E9) : _emerald,
                   height: 2.0,
@@ -281,7 +282,7 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: FurqanSpace.sm),
           _buildSourceTag(admonition.getVerseSource(isArabic), isArabic),
           // In English mode: show expandable English translation
           if (!isArabic && admonition.verseEn.isNotEmpty)
@@ -315,12 +316,12 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
               textDirection: TextDirection.rtl,
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(FurqanSpace.lg),
                 decoration: BoxDecoration(
                   color: isDark
                       ? _gold.withValues(alpha: 0.06)
                       : _gold.withValues(alpha: 0.04),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(FurqanRadius.md),
                   border: Border.all(
                     color: _gold.withValues(alpha: 0.2),
                     width: 0.5,
@@ -346,12 +347,12 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
               textDirection: TextDirection.rtl,
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(FurqanSpace.lg),
                 decoration: BoxDecoration(
                   color: isDark
                       ? _gold.withValues(alpha: 0.06)
                       : _gold.withValues(alpha: 0.04),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(FurqanRadius.md),
                   border: Border.all(
                     color: _gold.withValues(alpha: 0.2),
                     width: 0.5,
@@ -383,7 +384,7 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
                   color: isDark
                       ? _gold.withValues(alpha: 0.04)
                       : _gold.withValues(alpha: 0.06),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(FurqanRadius.md),
                   border: Border.all(
                     color: _gold.withValues(alpha: 0.15),
                     width: 0.5,
@@ -406,7 +407,7 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
               ),
             ],
           ],
-          const SizedBox(height: 8),
+          const SizedBox(height: FurqanSpace.sm),
           _buildSourceTag(admonition.getHadithSource(isArabic), isArabic),
         ],
       ),
@@ -428,7 +429,7 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
             textDirection: TextDirection.rtl,
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(FurqanSpace.lg),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: isDark
@@ -438,7 +439,7 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
                         ]
                       : [const Color(0xFFF0F4FF), const Color(0xFFFFFBF0)],
                 ),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(FurqanRadius.md),
                 border: Border.all(
                   color: isDark
                       ? _lightBlue.withValues(alpha: 0.2)
@@ -452,7 +453,7 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
                 textDirection: TextDirection.rtl,
                 style: TextStyle(
                   fontFamily: 'Amiri',
-                  fontSize: 20,
+                  fontSize: FurqanType.stat,
                   fontWeight: FontWeight.w400,
                   color: isDark ? Colors.white : _nightBlue,
                   height: 2.0,
@@ -460,7 +461,7 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: FurqanSpace.sm),
           _buildSourceTag(admonition.getDuaSource(isArabic), isArabic),
           // English mode: show expandable English du'a
           if (!isArabic && admonition.duaEn.isNotEmpty)
@@ -490,8 +491,8 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
               child: Text(
                 isArabic ? 'المصادر' : 'References',
                 style: TextStyle(
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : 'Ubuntu',
-                  fontSize: 12,
+                  fontFamily: isArabic ? FurqanType.arabicFamily : 'Ubuntu',
+                  fontSize: FurqanType.caption,
                   fontWeight: FontWeight.w600,
                   color: isDark
                       ? _gold.withValues(alpha: 0.6)
@@ -502,7 +503,7 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
             Expanded(child: _ornamentalDivider()),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: FurqanSpace.sm),
         Wrap(
           spacing: 6,
           runSpacing: 6,
@@ -534,8 +535,8 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
                 child: Text(
                   ref,
                   style: TextStyle(
-                    fontFamily: 'IBM Plex Sans Arabic',
-                    fontSize: 11,
+                    fontFamily: FurqanType.arabicFamily,
+                    fontSize: FurqanType.minimum,
                     fontWeight: FontWeight.w500,
                     color: isDark
                         ? Colors.white.withValues(alpha: 0.6)
@@ -563,7 +564,7 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
     required String translation,
   }) {
     return [
-      const SizedBox(height: 8),
+      const SizedBox(height: FurqanSpace.sm),
       GestureDetector(
         onTap: onToggle,
         child: Container(
@@ -584,13 +585,13 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
                     ? (isArabic ? 'إخفاء الترجمة' : 'Hide translation')
                     : (isArabic ? 'عرض الترجمة' : 'Show translation'),
                 style: TextStyle(
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : 'Ubuntu',
-                  fontSize: 12,
+                  fontFamily: isArabic ? FurqanType.arabicFamily : 'Ubuntu',
+                  fontSize: FurqanType.caption,
                   fontWeight: FontWeight.w500,
                   color: isDark ? color.withValues(alpha: 0.85) : color,
                 ),
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: FurqanSpace.xs),
               Icon(
                 isExpanded
                     ? Icons.keyboard_arrow_up_rounded
@@ -643,17 +644,17 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
         Row(
           children: [
             Icon(icon, size: 16, color: accentColor),
-            const SizedBox(width: 8),
+            const SizedBox(width: FurqanSpace.sm),
             Text(
               sectionLabel,
               style: TextStyle(
-                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : 'Ubuntu',
+                fontFamily: isArabic ? FurqanType.arabicFamily : 'Ubuntu',
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: accentColor,
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: FurqanSpace.sm),
             Expanded(
               child: Container(
                 height: 0.5,
@@ -688,8 +689,8 @@ class _AdmonitionCardState extends State<AdmonitionCard> {
             source,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : 'Ubuntu',
-              fontSize: 11,
+              fontFamily: isArabic ? FurqanType.arabicFamily : 'Ubuntu',
+              fontSize: FurqanType.minimum,
               fontWeight: FontWeight.w500,
               color: isDark ? color.withValues(alpha: 0.9) : color,
             ),

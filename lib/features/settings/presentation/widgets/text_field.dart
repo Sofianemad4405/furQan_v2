@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
@@ -40,9 +41,9 @@ class FTextField extends StatelessWidget {
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: FurqanType.caption,
                   fontWeight: FontWeight.bold,
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                  fontFamily: isArabic ? FurqanType.arabicFamily : null,
                   color: subTextColor,
                 ),
               ),
@@ -59,7 +60,7 @@ class FTextField extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: FurqanSpace.sm),
           TextField(
             controller: TextEditingController(text: initialValue),
             maxLines: maxLines,
@@ -68,29 +69,29 @@ class FTextField extends StatelessWidget {
             readOnly: !enabled,
             style: TextStyle(
               color: textColor,
-              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+              fontFamily: isArabic ? FurqanType.arabicFamily : null,
             ),
             decoration: InputDecoration(
               filled: true,
               fillColor: enabled ? cardColor : cardColor.withValues(alpha: 0.5),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(FurqanRadius.md),
                 borderSide: BorderSide(color: borderColor),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(FurqanRadius.md),
                 borderSide: BorderSide(color: borderColor),
               ),
               disabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(FurqanRadius.md),
                 borderSide: BorderSide(
                   color: borderColor.withValues(alpha: 0.5),
                 ),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(FurqanRadius.md),
                 borderSide: const BorderSide(
-                  color: Color(0xFF10B981),
+                  color: FurqanColors.emeraldBright,
                   width: 2,
                 ),
               ),

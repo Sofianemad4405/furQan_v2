@@ -1,11 +1,12 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'dart:async';
 import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
-import 'package:furqan/features/hadith/data/models/book_model.dart';
-import 'package:furqan/features/hadith/data/models/hadith_model.dart';
+import 'package:furqan/features/hadith/domain/entities/book_model.dart';
+import 'package:furqan/features/hadith/domain/entities/hadith_model.dart';
 import 'package:furqan/features/hadith/presentation/cubit/ahadith_cubit.dart';
 import 'package:furqan/features/hadith/presentation/cubit/ahadith_state.dart';
 import 'package:furqan/features/hadith/presentation/widgets/hadith_search_card.dart';
@@ -72,7 +73,7 @@ class _AhadithSearchScreenState extends State<AhadithSearchScreen> {
 
     return Scaffold(
       backgroundColor: isDark
-          ? const Color(0xFF0F172A)
+          ? FurqanColors.night
           : const Color(0xFFF8FAFC),
       body: SafeArea(
         child: Column(
@@ -102,8 +103,8 @@ class _AhadithSearchScreenState extends State<AhadithSearchScreen> {
             child: Container(
               height: isLandscape ? 40 : 48,
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                borderRadius: BorderRadius.circular(12),
+                color: isDark ? FurqanColors.nightRaised : Colors.white,
+                borderRadius: BorderRadius.circular(FurqanRadius.md),
                 border: Border.all(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.1)
@@ -112,13 +113,13 @@ class _AhadithSearchScreenState extends State<AhadithSearchScreen> {
               ),
               child: Row(
                 children: [
-                  const SizedBox(width: 12),
+                  const SizedBox(width: FurqanSpace.md),
                   Icon(
                     Icons.search,
                     color: const Color(0xFFD97706),
                     size: isLandscape ? 18 : 20,
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: FurqanSpace.md),
                   Expanded(
                     child: TextField(
                       controller: _searchController,
@@ -153,7 +154,7 @@ class _AhadithSearchScreenState extends State<AhadithSearchScreen> {
                         setState(() {});
                       },
                     ),
-                  if (isLandscape) const SizedBox(width: 8),
+                  if (isLandscape) const SizedBox(width: FurqanSpace.sm),
                 ],
               ),
             ),
@@ -192,7 +193,7 @@ class _AhadithSearchScreenState extends State<AhadithSearchScreen> {
                     ? 'ahadith_all_books'.tr()
                     : book!.getTitle(isArabic ? 'ar' : 'en'),
                 style: TextStyle(
-                  fontFamily: "IBM Plex Sans Arabic",
+                  fontFamily: FurqanType.arabicFamily,
                   fontSize: isLandscape ? 11 : 12,
                   color: isSelected
                       ? Colors.white
@@ -234,13 +235,13 @@ class _AhadithSearchScreenState extends State<AhadithSearchScreen> {
                   height: 80,
                   child: Icon(Icons.search),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: FurqanSpace.lg),
                 Text(
                   'ahadith_searching'.tr(),
                   style: TextStyle(
                     color: isDark ? Colors.white70 : Colors.black54,
                     fontSize: 14,
-                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                    fontFamily: isArabic ? FurqanType.arabicFamily : null,
                   ),
                 ),
               ],
@@ -254,7 +255,7 @@ class _AhadithSearchScreenState extends State<AhadithSearchScreen> {
           }
 
           return ListView.builder(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(FurqanSpace.lg),
             itemCount: state.results.length,
             itemBuilder: (context, index) {
               final hadith = state.results[index];
@@ -295,7 +296,7 @@ class _AhadithSearchScreenState extends State<AhadithSearchScreen> {
                           ? Colors.white10
                           : Colors.black.withValues(alpha: 0.05),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: FurqanSpace.lg),
                     Text(
                       'ahadith_search_hint'.tr(),
                       style: TextStyle(
@@ -339,7 +340,7 @@ class _AhadithSearchScreenState extends State<AhadithSearchScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: 12),
+              const SizedBox(height: FurqanSpace.md),
               Container(
                 width: 40,
                 height: 4,
@@ -348,7 +349,7 @@ class _AhadithSearchScreenState extends State<AhadithSearchScreen> {
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: FurqanSpace.lg),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Row(
@@ -373,7 +374,7 @@ class _AhadithSearchScreenState extends State<AhadithSearchScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: FurqanSpace.md),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -384,7 +385,7 @@ class _AhadithSearchScreenState extends State<AhadithSearchScreen> {
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
                               fontFamily: isArabic
-                                  ? 'IBM Plex Sans Arabic'
+                                  ? FurqanType.arabicFamily
                                   : null,
                               color: isDark ? Colors.white : Colors.black87,
                             ),
@@ -394,7 +395,7 @@ class _AhadithSearchScreenState extends State<AhadithSearchScreen> {
                               namedArgs: {'number': hadith.idInBook.toString()},
                             ),
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: FurqanType.caption,
                               color: isDark ? Colors.white60 : Colors.black54,
                             ),
                           ),
@@ -408,7 +409,7 @@ class _AhadithSearchScreenState extends State<AhadithSearchScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: FurqanSpace.lg),
               Flexible(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -416,12 +417,12 @@ class _AhadithSearchScreenState extends State<AhadithSearchScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(FurqanSpace.lg),
                         decoration: BoxDecoration(
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.05)
                               : const Color(0xFFD97706).withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(FurqanRadius.md),
                           border: Border.all(
                             color: isDark
                                 ? Colors.white.withValues(alpha: 0.1)
@@ -436,21 +437,21 @@ class _AhadithSearchScreenState extends State<AhadithSearchScreen> {
                           textDirection: ui.TextDirection.rtl,
                           style: TextStyle(
                             fontFamily: 'Amiri',
-                            fontSize: 20,
+                            fontSize: FurqanType.stat,
                             height: 1.8,
                             color: isDark ? Colors.white : Colors.black87,
                           ),
                         ),
                       ),
                       if (hadith.hasEnglishTranslation) ...[
-                        const SizedBox(height: 16),
+                        const SizedBox(height: FurqanSpace.lg),
                         Container(
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.all(FurqanSpace.lg),
                           decoration: BoxDecoration(
                             color: isDark
                                 ? Colors.white.withValues(alpha: 0.03)
                                 : Colors.grey.withValues(alpha: 0.05),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(FurqanRadius.md),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -460,7 +461,7 @@ class _AhadithSearchScreenState extends State<AhadithSearchScreen> {
                                 Text(
                                   hadith.narratorEn!,
                                   style: TextStyle(
-                                    fontSize: 13,
+                                    fontSize: FurqanType.label,
                                     fontStyle: FontStyle.italic,
                                     color: isDark
                                         ? Colors.white60
@@ -470,11 +471,11 @@ class _AhadithSearchScreenState extends State<AhadithSearchScreen> {
                                 ),
                               if (hadith.textEn != null &&
                                   hadith.textEn!.isNotEmpty) ...[
-                                const SizedBox(height: 8),
+                                const SizedBox(height: FurqanSpace.sm),
                                 Text(
                                   hadith.textEn!,
                                   style: TextStyle(
-                                    fontSize: 15,
+                                    fontSize: FurqanType.body,
                                     height: 1.6,
                                     color: isDark
                                         ? Colors.white70
@@ -487,7 +488,7 @@ class _AhadithSearchScreenState extends State<AhadithSearchScreen> {
                           ),
                         ),
                       ],
-                      const SizedBox(height: 24),
+                      const SizedBox(height: FurqanSpace.xl),
                     ],
                   ),
                 ),
@@ -502,12 +503,12 @@ class _AhadithSearchScreenState extends State<AhadithSearchScreen> {
   Widget _buildEmptyResults(bool isDark, bool isArabic, bool isLandscape) {
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(FurqanSpace.xl),
         child: Container(
           width: double.infinity,
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1E293B) : Colors.white,
-            borderRadius: BorderRadius.circular(24),
+            color: isDark ? FurqanColors.nightRaised : Colors.white,
+            borderRadius: BorderRadius.circular(FurqanRadius.xl),
             border: Border.all(
               color: isDark
                   ? Colors.white.withValues(alpha: 0.1)
@@ -538,24 +539,24 @@ class _AhadithSearchScreenState extends State<AhadithSearchScreen> {
                     color: Color(0xFFD97706),
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: FurqanSpace.xl),
                 Text(
                   'ahadith_no_results'.tr(),
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: FurqanType.stat,
                     fontWeight: FontWeight.bold,
-                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                    fontFamily: isArabic ? FurqanType.arabicFamily : null,
                     color: isDark ? Colors.white : Colors.black87,
                   ),
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: FurqanSpace.md),
                 Text(
                   'ahadith_no_results_subtitle'.tr(),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 14,
-                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                    fontFamily: isArabic ? FurqanType.arabicFamily : null,
                     color: isDark ? Colors.white38 : Colors.grey.shade600,
                     height: 1.5,
                   ),

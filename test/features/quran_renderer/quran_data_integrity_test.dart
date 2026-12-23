@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
+import 'package:furqan/core/quran/quran_data_service.dart';
 import 'package:furqan/features/reading/data/data_source/local/quran_db_data_source.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 

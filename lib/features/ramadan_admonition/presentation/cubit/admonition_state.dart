@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:furqan/features/ramadan_admonition/data/models/ramadan_admonition_model.dart';
+import 'package:furqan/features/ramadan_admonition/domain/ramadan_admonition_model.dart';
 
 abstract class AdmonitionState extends Equatable {
   const AdmonitionState();

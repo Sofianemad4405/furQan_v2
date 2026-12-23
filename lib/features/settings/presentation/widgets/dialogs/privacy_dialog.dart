@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
@@ -6,8 +7,8 @@ void showPrivacyDialog(BuildContext context, bool isDark) {
     context: context,
     barrierDismissible: true,
     builder: (ctx) => Dialog(
-      backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      backgroundColor: isDark ? FurqanColors.night : Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(FurqanRadius.xl)),
       child: Container(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.of(context).size.height * 0.75,
@@ -24,24 +25,24 @@ void showPrivacyDialog(BuildContext context, bool isDark) {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF10B981).withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(12),
+                      color: FurqanColors.emeraldBright.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(FurqanRadius.md),
                     ),
                     child: const Icon(
                       Icons.shield_rounded,
-                      color: Color(0xFF10B981),
+                      color: FurqanColors.emeraldBright,
                       size: 24,
                     ),
                   ),
-                  const SizedBox(width: 16),
+                  const SizedBox(width: FurqanSpace.lg),
                   Expanded(
                     child: Text(
                       "settings_privacy_title".tr(),
                       style: TextStyle(
-                        fontSize: 20,
+                        fontSize: FurqanType.stat,
                         fontWeight: FontWeight.bold,
                         fontFamily: context.locale.languageCode == 'ar'
-                            ? 'IBM Plex Sans Arabic'
+                            ? FurqanType.arabicFamily
                             : null,
                         color: isDark ? Colors.white : Colors.black87,
                       ),
@@ -106,10 +107,10 @@ void showPrivacyDialog(BuildContext context, bool isDark) {
                 child: ElevatedButton(
                   onPressed: () => Navigator.pop(ctx),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF10B981),
+                    backgroundColor: FurqanColors.emeraldBright,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(FurqanRadius.md),
                     ),
                   ),
                   child: Text(
@@ -117,7 +118,7 @@ void showPrivacyDialog(BuildContext context, bool isDark) {
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontFamily: context.locale.languageCode == 'ar'
-                          ? 'IBM Plex Sans Arabic'
+                          ? FurqanType.arabicFamily
                           : null,
                       color: Colors.white,
                     ),
@@ -149,19 +150,19 @@ Widget _buildSection(
             fontSize: 16,
             fontWeight: FontWeight.bold,
             fontFamily: context.locale.languageCode == 'ar'
-                ? 'IBM Plex Sans Arabic'
+                ? FurqanType.arabicFamily
                 : null,
             color: isDark ? Colors.white : Colors.black87,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: FurqanSpace.sm),
         Text(
           content,
           style: TextStyle(
             fontSize: 14,
             height: 1.5,
             fontFamily: context.locale.languageCode == 'ar'
-                ? 'IBM Plex Sans Arabic'
+                ? FurqanType.arabicFamily
                 : null,
             color: isDark ? Colors.blueGrey[300] : Colors.black54,
           ),

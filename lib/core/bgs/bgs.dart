@@ -5,117 +5,45 @@ import 'dart:math' as math;
 enum BgMode { dark, light }
 
 /// Animated background that responds to animation toggle in real-time
-class AnimatedBackground extends StatefulWidget {
+class AnimatedBackground extends StatelessWidget {
   const AnimatedBackground({super.key});
-
-  @override
-  State<AnimatedBackground> createState() => _AnimatedBackgroundState();
-}
-
-class _AnimatedBackgroundState extends State<AnimatedBackground>
-    with TickerProviderStateMixin {
-  late bool _animationsEnabled;
-  late bool _decorationsEnabled;
-  late AnimationController _patternController;
-
-  @override
-  void initState() {
-    super.initState();
-    _animationsEnabled = Prefs.animationsNotifier.value;
-    _decorationsEnabled = Prefs.decorationsNotifier.value;
-    Prefs.animationsNotifier.addListener(_onAnimationToggle);
-    Prefs.decorationsNotifier.addListener(_onDecorationsToggle);
-
-    // Pattern rotation controller
-    _patternController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 120),
-    );
-
-    if (_animationsEnabled && _decorationsEnabled) {
-      _patternController.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    Prefs.animationsNotifier.removeListener(_onAnimationToggle);
-    Prefs.decorationsNotifier.removeListener(_onDecorationsToggle);
-    _patternController.dispose();
-    super.dispose();
-  }
-
-  void _onAnimationToggle() {
-    if (mounted) {
-      setState(() {
-        _animationsEnabled = Prefs.animationsNotifier.value;
-        if (_animationsEnabled && _decorationsEnabled) {
-          _patternController.repeat();
-        } else {
-          _patternController.stop();
-        }
-      });
-    }
-  }
-
-  void _onDecorationsToggle() {
-    if (mounted) {
-      setState(() {
-        _decorationsEnabled = Prefs.decorationsNotifier.value;
-        if (_animationsEnabled && _decorationsEnabled) {
-          _patternController.repeat();
-        } else {
-          _patternController.stop();
-        }
-      });
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Stack(
-      children: [
-        // Base animated background
-        AnimatedSwitcher(
-          key: ValueKey('$isDark-$_animationsEnabled'),
-          duration: const Duration(milliseconds: 300),
-          child: isDark
-              ? _ShootingStars(
-                  key: ValueKey(_animationsEnabled),
-                  animate: _animationsEnabled,
-                )
-              : _FloatingParticles(
-                  key: ValueKey(_animationsEnabled),
-                  animate: _animationsEnabled,
-                ),
-        ),
-        // Islamic pattern overlay (only if decorations enabled)
-        if (_decorationsEnabled)
-          AnimatedBuilder(
-            animation: _patternController,
-            builder: (context, child) {
-              return Opacity(
-                opacity: 0.15,
-                child: Transform.rotate(
-                  angle: _animationsEnabled
-                      ? _patternController.value * 2 * math.pi * 0.02
-                      : 0,
-                  child: CustomPaint(
-                    size: MediaQuery.of(context).size,
-                    painter: _IslamicPatternPainter(
-                      color: isDark
-                          ? const Color(0xFF10B981)
-                          : const Color(0xFF047857),
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        Prefs.animationsNotifier,
+        Prefs.decorationsNotifier,
+      ]),
+      builder: (context, _) {
+        final animate = Prefs.animationsNotifier.value && !reduceMotion;
+        final decorate = Prefs.decorationsNotifier.value;
+        return Stack(
+          children: [
+            RepaintBoundary(
+              child: isDark
+                  ? _ShootingStars(key: ValueKey(animate), animate: animate)
+                  : _FloatingParticles(
+                      key: ValueKey(animate),
+                      animate: animate,
                     ),
-                  ),
+            ),
+            if (decorate) ...[
+              CustomPaint(
+                size: MediaQuery.sizeOf(context),
+                painter: _IslamicPatternPainter(
+                  color: isDark
+                      ? const Color(0x2610B981)
+                      : const Color(0x26047857),
                 ),
-              );
-            },
-          ),
-        // Subtle corner decorations (only if decorations enabled)
-        if (_decorationsEnabled) _buildCornerDecorations(isDark),
-      ],
+              ),
+              _buildCornerDecorations(isDark),
+            ],
+          ],
+        );
+      },
     );
   }
 
@@ -268,7 +196,8 @@ class _IslamicPatternPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(_IslamicPatternPainter oldDelegate) =>
+      color != oldDelegate.color;
 }
 
 // --- Dark Mode: Shooting Stars ---
@@ -295,34 +224,17 @@ class _ShootingStarsState extends State<_ShootingStars>
     }
 
     if (widget.animate) {
-      _startAnimation();
-    }
-  }
-
-  void _startAnimation() {
-    _controller =
-        AnimationController(vsync: this, duration: const Duration(seconds: 10))
-          ..addListener(() {
-            setState(() {
-              for (var star in _stars) {
+      _controller =
+          AnimationController(
+              vsync: this,
+              duration: const Duration(seconds: 10),
+            )
+            ..addListener(() {
+              for (final star in _stars) {
                 star.update();
               }
-            });
-          })
-          ..repeat();
-  }
-
-  @override
-  void didUpdateWidget(_ShootingStars oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.animate != oldWidget.animate) {
-      if (widget.animate) {
-        _startAnimation();
-      } else {
-        _controller?.stop();
-        _controller?.dispose();
-        _controller = null;
-      }
+            })
+            ..repeat();
     }
   }
 
@@ -355,7 +267,10 @@ class _ShootingStarsState extends State<_ShootingStars>
         ),
       ),
       child: widget.animate
-          ? CustomPaint(painter: _StarPainter(_stars), child: Container())
+          ? CustomPaint(
+              painter: _StarPainter(_stars, _controller!),
+              child: Container(),
+            )
           : Container(), // No stars when animation is disabled
     );
   }
@@ -385,7 +300,8 @@ class _Star {
 
 class _StarPainter extends CustomPainter {
   final List<_Star> stars;
-  _StarPainter(this.stars);
+  final _paint = Paint()..strokeCap = StrokeCap.round;
+  _StarPainter(this.stars, Listenable repaint) : super(repaint: repaint);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -395,17 +311,16 @@ class _StarPainter extends CustomPainter {
       final tailDx = dx + (star.length * size.width);
       final tailDy = dy - (star.length * size.height);
 
-      final paint = Paint()
+      _paint
         ..shader = LinearGradient(
           colors: [
             Colors.white.withValues(alpha: 0),
             Colors.white.withValues(alpha: star.opacity),
           ],
         ).createShader(Rect.fromPoints(Offset(tailDx, tailDy), Offset(dx, dy)))
-        ..strokeWidth = star.size
-        ..strokeCap = StrokeCap.round;
+        ..strokeWidth = star.size;
 
-      canvas.drawLine(Offset(tailDx, tailDy), Offset(dx, dy), paint);
+      canvas.drawLine(Offset(tailDx, tailDy), Offset(dx, dy), _paint);
     }
   }
 
@@ -440,34 +355,17 @@ class _FloatingParticlesState extends State<_FloatingParticles>
     }
 
     if (widget.animate) {
-      _startAnimation();
-    }
-  }
-
-  void _startAnimation() {
-    _controller =
-        AnimationController(vsync: this, duration: const Duration(seconds: 30))
-          ..addListener(() {
-            setState(() {
-              for (var shape in _shapes) {
+      _controller =
+          AnimationController(
+              vsync: this,
+              duration: const Duration(seconds: 30),
+            )
+            ..addListener(() {
+              for (final shape in _shapes) {
                 shape.update();
               }
-            });
-          })
-          ..repeat();
-  }
-
-  @override
-  void didUpdateWidget(_FloatingParticles oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.animate != oldWidget.animate) {
-      if (widget.animate) {
-        _startAnimation();
-      } else {
-        _controller?.stop();
-        _controller?.dispose();
-        _controller = null;
-      }
+            })
+            ..repeat();
     }
   }
 
@@ -503,7 +401,7 @@ class _FloatingParticlesState extends State<_FloatingParticles>
       ),
       child: widget.animate
           ? CustomPaint(
-              painter: _IslamicShapePainter(_shapes),
+              painter: _IslamicShapePainter(_shapes, _controller!),
               child: Container(),
             )
           : Container(),
@@ -544,7 +442,14 @@ class _IslamicShape {
 
 class _IslamicShapePainter extends CustomPainter {
   final List<_IslamicShape> shapes;
-  _IslamicShapePainter(this.shapes);
+  final _fill = Paint();
+  final _stroke = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 1;
+  final _crescent = _makeCrescent(1);
+  final _star = _makeStar(1);
+  _IslamicShapePainter(this.shapes, Listenable repaint)
+    : super(repaint: repaint);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -556,32 +461,20 @@ class _IslamicShapePainter extends CustomPainter {
       canvas.translate(cx, cy);
       canvas.rotate(shape.rotation);
 
-      // Golden color for Islamic theme
-      final paint = Paint()
-        ..color = const Color(0xFFD4AF37).withValues(alpha: shape.opacity)
-        ..style = PaintingStyle.fill;
-
-      final strokePaint = Paint()
+      canvas.scale(shape.size);
+      _fill.color = const Color(0xFFD4AF37).withValues(alpha: shape.opacity);
+      _stroke
         ..color = const Color(0xFFB8962D).withValues(alpha: shape.opacity * 0.8)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.0;
-
-      if (shape.type == ShapeType.crescent) {
-        _drawCrescent(canvas, shape.size, paint, strokePaint);
-      } else {
-        _drawStar(canvas, shape.size, paint, strokePaint);
-      }
+        ..strokeWidth = 1 / shape.size;
+      final path = shape.type == ShapeType.crescent ? _crescent : _star;
+      canvas.drawPath(path, _fill);
+      canvas.drawPath(path, _stroke);
 
       canvas.restore();
     }
   }
 
-  void _drawCrescent(
-    Canvas canvas,
-    double size,
-    Paint fillPaint,
-    Paint strokePaint,
-  ) {
+  static Path _makeCrescent(double size) {
     final path = Path();
     final outerRadius = size;
     final innerRadius = size * 0.7;
@@ -603,16 +496,10 @@ class _IslamicShapePainter extends CustomPainter {
     );
 
     path.close();
-    canvas.drawPath(path, fillPaint);
-    canvas.drawPath(path, strokePaint);
+    return path;
   }
 
-  void _drawStar(
-    Canvas canvas,
-    double size,
-    Paint fillPaint,
-    Paint strokePaint,
-  ) {
+  static Path _makeStar(double size) {
     final path = Path();
     const points = 5;
     final outerRadius = size;
@@ -632,8 +519,7 @@ class _IslamicShapePainter extends CustomPainter {
     }
     path.close();
 
-    canvas.drawPath(path, fillPaint);
-    canvas.drawPath(path, strokePaint);
+    return path;
   }
 
   @override

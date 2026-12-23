@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -146,8 +147,8 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
                                 Icons.search_off_rounded,
                                 size: responsive.iconSize(48),
                                 color: isDark
-                                    ? Colors.white.withOpacity(0.5)
-                                    : Colors.black.withOpacity(0.5),
+                                    ? Colors.white.withValues(alpha: 0.5)
+                                    : Colors.black.withValues(alpha: 0.5),
                               ),
                               SizedBox(height: responsive.sp(16)),
                               Text(
@@ -238,7 +239,7 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
                 child: Icon(
                   Icons.close_rounded,
                   size: iconSize,
-                  color: isDark ? Colors.white : const Color(0xFF0F172A),
+                  color: isDark ? Colors.white : FurqanColors.night,
                 ),
               ),
             ),

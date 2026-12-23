@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
@@ -90,7 +91,7 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
                         widget.onBack();
                       },
                     ),
-                    const SizedBox(height: 32),
+                    const SizedBox(height: FurqanSpace.xxl),
 
                     // Only the dynamic content is wrapped in BlocBuilder
                     BlocBuilder<HomeCubit, HomeState>(
@@ -115,8 +116,8 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
                               child: CircularProgressIndicator(
                                 valueColor: AlwaysStoppedAnimation<Color>(
                                   isDark
-                                      ? const Color(0xFF10B981)
-                                      : const Color(0xFF047857),
+                                      ? FurqanColors.emeraldBright
+                                      : FurqanColors.emeraldInk,
                                 ),
                               ),
                             ),
@@ -160,7 +161,7 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
                               isDark: isDark,
                               scaleAnimation: _scaleAnimation,
                             ),
-                            const SizedBox(height: 32),
+                            const SizedBox(height: FurqanSpace.xxl),
 
                             // Challenges List
                             ...challenges.asMap().entries.map((entry) {
@@ -195,7 +196,7 @@ class _DailyChallengesScreenState extends State<DailyChallengesScreen>
                               );
                             }),
 
-                            const SizedBox(height: 24),
+                            const SizedBox(height: FurqanSpace.xl),
 
                             // Tips
                             Tips(isDark: isDark),

@@ -1,8 +1,9 @@
 import 'dart:convert';
 import 'dart:developer';
 import 'package:flutter/services.dart';
-import 'package:furqan/core/di/get_it_service.dart';
-import 'package:furqan/features/reading/data/data_source/local/liked_ayahs_data_source.dart';
+import '../../../domain/repo/reading_repo.dart' show VerseText;
+import 'package:furqan/features/reading/data/data_source/local/english_translation.dart';
+import 'package:furqan/features/reading/domain/repo/bookmark_repository.dart';
 import 'package:furqan/features/reading/data/data_source/local/quran_db_data_source.dart';
 import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source.dart';
 import 'package:furqan/features/reading/data/models/surah_meta_model.dart';
@@ -16,8 +17,16 @@ import 'package:furqan/features/reading/data/models/verse_model.dart';
 class ReadingLocalDataSourceImpl implements ReadingLocalDataSource {
   final QuranDbDataSource _quranDb;
 
-  ReadingLocalDataSourceImpl({QuranDbDataSource? quranDb})
-    : _quranDb = quranDb ?? sl<QuranDbDataSource>();
+  final BookmarkRepository _bookmarks;
+  ReadingLocalDataSourceImpl(this._quranDb, this._bookmarks);
+
+  @override
+  Future<VerseText?> getAyah(int surahNumber, int ayahNumber) async {
+    final row = await _quranDb.getAyah(surahNumber, ayahNumber);
+    return row == null
+        ? null
+        : (surahNameArabic: row.surahNameArabic, ayahText: row.ayahText);
+  }
 
   @override
   Future<SurahModel> getSurah(String surahIndex) async {
@@ -32,19 +41,7 @@ class ReadingLocalDataSourceImpl implements ReadingLocalDataSource {
       throw Exception('Surah $surahNumber not found in database');
     }
 
-    // Load English translation (still from JSON - translations not in main DB)
-    Map<String, dynamic> translationMap = {};
-    try {
-      final translationString = await rootBundle.loadString(
-        'assets/quran/translation/en/en_translation_$surahNumber.json',
-      );
-      final Map<String, dynamic> translationData = json.decode(
-        translationString,
-      );
-      translationMap = translationData['verse'] as Map<String, dynamic>? ?? {};
-    } catch (e) {
-      log('⚠️ Could not load translation for surah $surahNumber: $e');
-    }
+    final translationMap = await loadEnglishTranslation(surahNumber);
 
     // Fetch liked ayahs from local data source
     final likedAyahs = await _getLikedAyahsForSurah(surahIndex);
@@ -86,24 +83,9 @@ class ReadingLocalDataSourceImpl implements ReadingLocalDataSource {
 
   Future<List<int>> _getLikedAyahsForSurah(String surahIndex) async {
     try {
-      final likedAyahsMap = await sl<LikedAyahsDataSource>().getLikedAyahs();
+      final likedAyahsMap = await _bookmarks.getLikedAyahs();
 
-      // Check both padded and plain format since bookmarks may be stored either way
-      // surahIndex could be "001" or "1" - check both
-      final plainKey = int.parse(surahIndex).toString(); // "001" -> "1"
-      final paddedKey = int.parse(
-        surahIndex,
-      ).toString().padLeft(3, '0'); // "1" -> "001"
-
-      // Return whichever has data (prioritize exact match, then try other format)
-      if (likedAyahsMap.containsKey(surahIndex)) {
-        return likedAyahsMap[surahIndex] ?? [];
-      } else if (likedAyahsMap.containsKey(plainKey)) {
-        return likedAyahsMap[plainKey] ?? [];
-      } else if (likedAyahsMap.containsKey(paddedKey)) {
-        return likedAyahsMap[paddedKey] ?? [];
-      }
-      return [];
+      return likedAyahsMap[int.parse(surahIndex).toString()] ?? [];
     } catch (e) {
       log('🔴 Error fetching liked ayahs locally: $e');
       return [];

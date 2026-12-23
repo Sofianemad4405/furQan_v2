@@ -67,8 +67,28 @@ class DeepLinkService {
     );
   }
 
-  /// Parse and route deep links
+  ({GlobalKey<NavigatorState> target, Uri uri})? _pending;
+
   void _handleDeepLink(Uri uri) {
+    final target = appNavigatorKey;
+    if (target.currentState == null) {
+      // The old stack is gone, but localization can delay the replacement.
+      _pending = (target: target, uri: uri);
+      return;
+    }
+    _pending = null;
+    _routeLink(uri);
+  }
+
+  /// Drain only the latest link for this session once its navigator mounts.
+  void navigatorReady() {
+    final pending = _pending;
+    if (pending == null || appNavigatorKey.currentState == null) return;
+    _pending = null;
+    if (pending.target == appNavigatorKey) _routeLink(pending.uri);
+  }
+
+  void _routeLink(Uri uri) {
     try {
       // Support multiple formats:
       // 1. https://alfurrqan.me/ayah/2/255 (App Links)
@@ -175,6 +195,7 @@ class DeepLinkService {
 
   /// Dispose resources
   void dispose() {
+    _pending = null;
     _linkSubscription?.cancel();
   }
 }

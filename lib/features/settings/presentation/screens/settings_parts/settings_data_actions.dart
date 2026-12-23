@@ -2,7 +2,7 @@ part of '../settings.dart';
 
 extension _SettingsDataActions on _SettingsScreenState {
   Future<void> _loadPersistentPrayerSettings() async {
-    final enabled = await PrayerNotificationService().isEnabled();
+    final enabled = await context.read<PrayerNotificationService>().isEnabled();
     if (mounted) {
       _updateState(() {
         _isPersistentPrayerEnabled = enabled;
@@ -14,11 +14,11 @@ extension _SettingsDataActions on _SettingsScreenState {
     _updateState(() {
       _isPersistentPrayerEnabled = value;
     });
-    await PrayerNotificationService().setEnabled(value);
+    await context.read<PrayerNotificationService>().setEnabled(value);
   }
 
   Future<void> _loadFajrAlarmSettings() async {
-    final service = NotificationService();
+    final service = context.read<NotificationService>();
     final enabled = await service.isFajrAlarmEnabled();
     final offset = await service.getFajrAlarmOffsetMinutes();
     _updateState(() {
@@ -34,15 +34,19 @@ extension _SettingsDataActions on _SettingsScreenState {
       _isFajrAlarmEnabled = nextEnabled;
       _fajrAlarmOffsetMinutes = nextOffset;
     });
-    await NotificationService().setFajrAlarmSettings(
-      enabled: nextEnabled,
-      offsetMinutes: nextOffset,
-    );
+    try {
+      await context.read<NotificationService>().setFajrAlarmSettings(
+        enabled: nextEnabled,
+        offsetMinutes: nextOffset,
+      );
+    } catch (_) {
+      if (mounted) SnackBarHelper.showSnackBarOnce(context, 'prayer_alert_update_failed'.tr());
+    }
   }
 
 
   Future<void> _getUserData() async {
-    final prefs = sl<Prefs>();
+    final prefs = widget.prefs;
     final nameEn = prefs.nameEn;
     final nameAr = prefs.nameAr;
     final photo = prefs.photo;
@@ -102,10 +106,10 @@ extension _SettingsDataActions on _SettingsScreenState {
               'widget_pin_not_supported'.tr(),
               style: const TextStyle(color: Colors.white),
             ),
-            backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.black87,
+            backgroundColor: isDark ? FurqanColors.nightRaised : Colors.black87,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(FurqanRadius.md),
             ),
           );
         }
@@ -123,59 +127,7 @@ extension _SettingsDataActions on _SettingsScreenState {
           backgroundColor: Colors.red.shade700,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        );
-      }
-    }
-  }
-
-  /// Renders the azkar widget image and pins it to the home screen.
-  // ignore: unused_element
-  Future<void> _pinAzkarWidget(BuildContext context, bool isDark) async {
-    try {
-      // First render the latest widget image
-      // await AzkarWidgetService.updateWidget();
-
-      // Check if pin-to-home is supported (Android 8.0+)
-      final supported = await HomeWidget.isRequestPinWidgetSupported() ?? false;
-      if (supported) {
-        await HomeWidget.requestPinWidget(
-          name: 'AzkarWidgetProvider',
-          qualifiedAndroidName: 'com.sofiiiaaan.furqan.AzkarWidgetProvider',
-        );
-      } else {
-        // Fallback: tell the user to add manually
-        if (context.mounted) {
-          SnackBarHelper.showSnackBarOnce(
-            context,
-            'widget_pin_not_supported'.tr(),
-            content: Text(
-              'widget_pin_not_supported'.tr(),
-              style: const TextStyle(color: Colors.white),
-            ),
-            backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.black87,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          );
-        }
-      }
-    } catch (e) {
-      log('❌ Pin azkar widget failed: $e');
-      if (context.mounted) {
-        SnackBarHelper.showSnackBarOnce(
-          context,
-          'widget_pin_error'.tr(),
-          content: Text(
-            'widget_pin_error'.tr(),
-            style: const TextStyle(color: Colors.white),
-          ),
-          backgroundColor: Colors.red.shade700,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(FurqanRadius.md),
           ),
         );
       }
@@ -183,77 +135,22 @@ extension _SettingsDataActions on _SettingsScreenState {
   }
 
   Future<void> _loadBookmarkedAyahs() async {
-    if (_isLoadingBookmarks) return;
+    final revision = ++_bookmarkRevision;
+    bool superseded() => !mounted || revision != _bookmarkRevision;
 
     _updateState(() {
       _isLoadingBookmarks = true;
     });
 
     try {
-      final likedAyahsDataSource = sl<LikedAyahsDataSource>();
-      final readingLocalDataSource = sl<ReadingLocalDataSource>();
-
-      // Get the bookmarked ayahs map: {"1": [1, 5, 10], "2": [3, 7]}
-      final likedMap = await likedAyahsDataSource.getLikedAyahs();
-
-      final List<LikedAyahDisplay> displayList = [];
-
-      // For each surah with bookmarked ayahs
-      for (final entry in likedMap.entries) {
-        final surahIndex = entry.key;
-        final verseNumbers = entry.value;
-
-        if (verseNumbers.isEmpty) continue;
-
-        try {
-          // Get the surah data
-          final surah = await readingLocalDataSource.getSurah(surahIndex);
-
-          // For each bookmarked verse in this surah
-          for (final verseNumber in verseNumbers) {
-            // Find the verse in the surah
-            final verse = surah.verses.firstWhere(
-              (v) => v.verseNumber == verseNumber,
-              orElse: () => surah.verses.first,
-            );
-
-            // Get surah meta forname
-            final allMeta = await readingLocalDataSource.getAllSurahMeta();
-            final surahMeta = allMeta.firstWhere(
-              (m) => int.parse(m.index) == int.parse(surahIndex),
-              orElse: () => allMeta.first,
-            );
-
-            displayList.add(
-              LikedAyahDisplay(
-                surahIndex: surahIndex,
-                surahName: surahMeta.titleEn,
-                surahNameAr: surahMeta.titleAr,
-                verseNumber: verseNumber,
-                text: verse.text,
-                translation: verse.translation,
-              ),
-            );
-          }
-        } catch (e) {
-          log('Error loading surah $surahIndex: $e');
-        }
-      }
-
-      // Sort by surah index, then by verse number
-      displayList.sort((a, b) {
-        final surahCompare = int.parse(
-          a.surahIndex,
-        ).compareTo(int.parse(b.surahIndex));
-        if (surahCompare != 0) return surahCompare;
-        return a.verseNumber.compareTo(b.verseNumber);
-      });
-
+      final displayList = await widget.library.bookmarks();
+      if (superseded()) return;
       _updateState(() {
         _bookmarkedAyahs = displayList;
         _isLoadingBookmarks = false;
       });
     } catch (e) {
+      if (superseded()) return;
       log('Error loading bookmarked ayahs: $e');
       _updateState(() {
         _isLoadingBookmarks = false;
@@ -272,51 +169,7 @@ extension _SettingsDataActions on _SettingsScreenState {
       // Load downloaded surahs
       await _loadDownloadedSurahs();
 
-      final cacheDataSource = sl<ReadingCacheDataSource>();
-      final readingLocalDataSource = sl<ReadingLocalDataSource>();
-
-      final cachedVerses = await cacheDataSource.listCachedVerses();
-      final List<LikedAyahDisplay> displayList = [];
-
-      for (final item in cachedVerses) {
-        try {
-          final surah = await readingLocalDataSource.getSurah(item.surahIndex);
-          final verse = surah.verses.firstWhere(
-            (v) => v.verseNumber == item.verseNumber,
-            orElse: () => surah.verses.first,
-          );
-
-          final allMeta = await readingLocalDataSource.getAllSurahMeta();
-          final surahMeta = allMeta.firstWhere(
-            (m) => int.parse(m.index) == int.parse(item.surahIndex),
-            orElse: () => allMeta.first,
-          );
-
-          displayList.add(
-            LikedAyahDisplay(
-              surahIndex: item.surahIndex,
-              surahName: surahMeta.titleEn,
-              surahNameAr: surahMeta.titleAr,
-              verseNumber: item.verseNumber,
-              text: verse.text,
-              translation: verse.translation,
-              reciterId: item.reciterId,
-            ),
-          );
-        } catch (e) {
-          log('Error loading cached verse: $e');
-        }
-      }
-
-      // Sort by surah index, then by verse number
-      displayList.sort((a, b) {
-        final surahCompare = int.parse(
-          a.surahIndex,
-        ).compareTo(int.parse(b.surahIndex));
-        if (surahCompare != 0) return surahCompare;
-        return a.verseNumber.compareTo(b.verseNumber);
-      });
-
+      final displayList = await widget.library.downloads();
       _updateState(() {
         _downloadedVerses = displayList;
         _isLoadingDownloaded = false;
@@ -377,9 +230,9 @@ extension _SettingsDataActions on _SettingsScreenState {
               : 'Downloaded surah deleted',
           style: const TextStyle(color: Colors.white),
         ),
-        backgroundColor: const Color(0xFF10B981),
+        backgroundColor: FurqanColors.emeraldBright,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(FurqanRadius.md)),
       );
     }
   }
@@ -415,43 +268,16 @@ extension _SettingsDataActions on _SettingsScreenState {
         isArabic
             ? 'تم حذف ${surahs.length} سورة'
             : '${surahs.length} surahs deleted',
-        backgroundColor: const Color(0xFF10B981),
+        backgroundColor: FurqanColors.emeraldBright,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(FurqanRadius.md)),
       );
     }
   }
 
   Future<void> _unbookmarkAyah(LikedAyahDisplay ayah) async {
     try {
-      final likedAyahsDataSource = sl<LikedAyahsDataSource>();
-      await likedAyahsDataSource.toggleAyahLike(
-        surahIndex: ayah.surahIndex,
-        verseNumber: ayah.verseNumber,
-      );
-
-      // Find the index of the ayah to remove
-      final index = _bookmarkedAyahs.indexWhere(
-        (a) =>
-            a.surahIndex == ayah.surahIndex &&
-            a.verseNumber == ayah.verseNumber,
-      );
-
-      if (index != -1) {
-        // Remove with animation
-        final removedAyah = _bookmarkedAyahs[index];
-        _updateState(() {
-          _bookmarkedAyahs.removeAt(index);
-        });
-
-        _bookmarkedAyahsListKey.currentState?.removeItem(index, (
-          context,
-          animation,
-        ) {
-          return _buildAnimatedAyahCard(removedAyah, animation);
-        }, duration: const Duration(milliseconds: 400));
-      }
-
+      await widget.library.remove([ayah]);
       if (mounted) {
         SnackBarHelper.showSnackBarOnce(
           context,
@@ -471,7 +297,7 @@ extension _SettingsDataActions on _SettingsScreenState {
 
   Future<void> _removeDownloadedVerse(LikedAyahDisplay ayah) async {
     try {
-      await sl<ReadingRepository>().removeVerseAudio(
+      await context.read<ReadingRepository>().removeVerseAudio(
         ayah.surahIndex,
         ayah.verseNumber,
         reciterId: ayah.reciterId,
@@ -492,7 +318,7 @@ extension _SettingsDataActions on _SettingsScreenState {
           'settings_ayah_removed_download'.tr(),
           content: Text('settings_ayah_removed_download'.tr()),
           behavior: SnackBarBehavior.floating,
-          backgroundColor: const Color(0xFF10B981),
+          backgroundColor: FurqanColors.emeraldBright,
         );
       }
     } catch (e) {
@@ -508,14 +334,14 @@ extension _SettingsDataActions on _SettingsScreenState {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
+        backgroundColor: isDark ? FurqanColors.night : Colors.white,
         title: Text(
           isArabic
               ? 'حذف جميع السور المحملة؟'
               : 'Remove all downloaded surahs?',
           style: TextStyle(
             color: isDark ? Colors.white : Colors.black,
-            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+            fontFamily: isArabic ? FurqanType.arabicFamily : null,
           ),
         ),
         content: Text(
@@ -524,7 +350,7 @@ extension _SettingsDataActions on _SettingsScreenState {
               : 'This will remove ${_downloadedSurahs.length} downloaded surahs. This action cannot be undone.',
           style: TextStyle(
             color: isDark ? Colors.blueGrey[200] : Colors.black87,
-            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+            fontFamily: isArabic ? FurqanType.arabicFamily : null,
           ),
         ),
         actions: [
@@ -533,7 +359,7 @@ extension _SettingsDataActions on _SettingsScreenState {
             child: Text(
               'common_cancel'.tr(),
               style: TextStyle(
-                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                fontFamily: isArabic ? FurqanType.arabicFamily : null,
               ),
             ),
           ),
@@ -543,7 +369,7 @@ extension _SettingsDataActions on _SettingsScreenState {
               isArabic ? 'حذف الكل' : 'Remove All',
               style: TextStyle(
                 color: Colors.red,
-                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                fontFamily: isArabic ? FurqanType.arabicFamily : null,
               ),
             ),
           ),
@@ -573,7 +399,7 @@ extension _SettingsDataActions on _SettingsScreenState {
             style: const TextStyle(color: Colors.white),
           ),
           behavior: SnackBarBehavior.floating,
-          backgroundColor: const Color(0xFF10B981),
+          backgroundColor: FurqanColors.emeraldBright,
         );
       }
     } catch (e) {
@@ -588,13 +414,13 @@ extension _SettingsDataActions on _SettingsScreenState {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
+        backgroundColor: isDark ? FurqanColors.night : Colors.white,
         title: Text(
           'settings_remove_all_bookmarks_title'.tr(),
           style: TextStyle(
             color: isDark ? Colors.white : Colors.black,
             fontFamily: context.locale.languageCode == 'ar'
-                ? 'IBM Plex Sans Arabic'
+                ? FurqanType.arabicFamily
                 : null,
           ),
         ),
@@ -603,7 +429,7 @@ extension _SettingsDataActions on _SettingsScreenState {
           style: TextStyle(
             color: isDark ? Colors.blueGrey[200] : Colors.black87,
             fontFamily: context.locale.languageCode == 'ar'
-                ? 'IBM Plex Sans Arabic'
+                ? FurqanType.arabicFamily
                 : null,
           ),
         ),
@@ -614,7 +440,7 @@ extension _SettingsDataActions on _SettingsScreenState {
               'common_cancel'.tr(),
               style: TextStyle(
                 fontFamily: context.locale.languageCode == 'ar'
-                    ? 'IBM Plex Sans Arabic'
+                    ? FurqanType.arabicFamily
                     : null,
               ),
             ),
@@ -626,7 +452,7 @@ extension _SettingsDataActions on _SettingsScreenState {
               style: TextStyle(
                 color: Colors.red,
                 fontFamily: context.locale.languageCode == 'ar'
-                    ? 'IBM Plex Sans Arabic'
+                    ? FurqanType.arabicFamily
                     : null,
               ),
             ),
@@ -638,18 +464,7 @@ extension _SettingsDataActions on _SettingsScreenState {
     if (confirmed != true) return;
 
     try {
-      final likedAyahsDataSource = sl<LikedAyahsDataSource>();
-      for (final ayah in List.from(_bookmarkedAyahs)) {
-        await likedAyahsDataSource.toggleAyahLike(
-          surahIndex: ayah.surahIndex,
-          verseNumber: ayah.verseNumber,
-        );
-      }
-
-      _updateState(() {
-        _bookmarkedAyahs.clear();
-      });
-
+      await widget.library.remove(_bookmarkedAyahs);
       if (mounted) {
         SnackBarHelper.showSnackBarOnce(
           context,

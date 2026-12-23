@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart';
@@ -32,8 +33,8 @@ class AvatarUpload extends StatelessWidget {
             height: 100,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: hasImage ? null : const Color(0xFF10B981),
-              border: Border.all(color: const Color(0xFF10B981), width: 3),
+              color: hasImage ? null : FurqanColors.emeraldBright,
+              border: Border.all(color: FurqanColors.emeraldBright, width: 3),
               image: hasImage
                   ? DecorationImage(
                       image: isLocalFile
@@ -55,7 +56,7 @@ class AvatarUpload extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 40,
                         fontWeight: FontWeight.bold,
-                        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                        fontFamily: isArabic ? FurqanType.arabicFamily : null,
                         color: Colors.white,
                       ),
                     ),
@@ -66,9 +67,9 @@ class AvatarUpload extends StatelessWidget {
             bottom: 0,
             right: 0,
             child: Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(FurqanSpace.sm),
               decoration: const BoxDecoration(
-                color: Color(0xFF10B981),
+                color: FurqanColors.emeraldBright,
                 shape: BoxShape.circle,
               ),
               child: const Icon(

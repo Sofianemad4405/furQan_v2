@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
@@ -27,20 +28,20 @@ class _ProgressCardState extends State<ProgressCard> {
   Widget build(BuildContext context) {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 500),
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(FurqanSpace.xl),
       decoration: BoxDecoration(
         gradient: widget.isAllCompleted
             ? const LinearGradient(
-                colors: [Color(0xFF059669), Color(0xFF064E3B)],
+                colors: [FurqanColors.emerald, FurqanColors.emeraldDeep],
               )
             : (widget.isDark
                   ? const LinearGradient(
-                      colors: [Color(0xFF312E81), Color(0xFF0F172A)],
+                      colors: [Color(0xFF312E81), FurqanColors.night],
                     )
                   : const LinearGradient(
                       colors: [Color(0xFF6366F1), Color(0xFF2563EB)],
                     )),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(FurqanRadius.xl),
         border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
         boxShadow: [
           BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 20),
@@ -89,7 +90,7 @@ class _ProgressCardState extends State<ProgressCard> {
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: FurqanSpace.md),
               Container(
                 width: 60,
                 height: 60,
@@ -127,14 +128,14 @@ class _ProgressCardState extends State<ProgressCard> {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: FurqanSpace.lg),
           TweenAnimationBuilder<double>(
             duration: const Duration(milliseconds: 500),
             curve: Curves.easeInOut,
             tween: Tween<double>(begin: 0, end: widget.progress),
             builder: (context, value, _) {
               return ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(FurqanRadius.sm),
                 child: LinearProgressIndicator(
                   value: value,
                   minHeight: 8,

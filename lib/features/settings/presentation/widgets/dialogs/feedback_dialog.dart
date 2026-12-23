@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/features/settings/presentation/widgets/dialogs/dialog_helpers.dart';
@@ -55,14 +56,14 @@ void showFeedbackDialog(BuildContext context, bool isDark) {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: FurqanSpace.lg),
             TextField(
               controller: messageController,
               maxLines: 4,
               style: TextStyle(
                 color: isDark ? Colors.white : Colors.black87,
                 fontFamily: context.locale.languageCode == 'ar'
-                    ? 'IBM Plex Sans Arabic'
+                    ? FurqanType.arabicFamily
                     : null,
               ),
               decoration: InputDecoration(
@@ -70,7 +71,7 @@ void showFeedbackDialog(BuildContext context, bool isDark) {
                 hintStyle: TextStyle(
                   color: isDark ? Colors.white30 : Colors.black38,
                   fontFamily: context.locale.languageCode == 'ar'
-                      ? 'IBM Plex Sans Arabic'
+                      ? FurqanType.arabicFamily
                       : null,
                 ),
                 filled: true,
@@ -78,12 +79,12 @@ void showFeedbackDialog(BuildContext context, bool isDark) {
                     ? Colors.white.withValues(alpha: 0.05)
                     : Colors.grey[100],
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(FurqanRadius.md),
                   borderSide: BorderSide.none,
                 ),
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: FurqanSpace.xl),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -155,7 +156,7 @@ void showFeedbackDialog(BuildContext context, bool isDark) {
                   "settings_feedback_submit".tr(),
                   style: TextStyle(
                     fontFamily: context.locale.languageCode == 'ar'
-                        ? 'IBM Plex Sans Arabic'
+                        ? FurqanType.arabicFamily
                         : null,
                   ),
                 ),

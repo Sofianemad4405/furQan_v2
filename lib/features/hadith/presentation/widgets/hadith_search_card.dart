@@ -1,11 +1,12 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'dart:ui' as ui;
-import 'package:furqan/features/hadith/data/models/hadith_model.dart';
-import 'package:furqan/features/hadith/data/models/book_model.dart';
+import 'package:furqan/features/hadith/domain/entities/hadith_model.dart';
+import 'package:furqan/features/hadith/domain/entities/book_model.dart';
 
 /// Card widget for displaying Hadith search results inside the Hadith feature
 class HadithSearchCard extends StatefulWidget {
@@ -131,7 +132,7 @@ class _HadithSearchCardState extends State<HadithSearchCard> {
         TextSpan(
           text: text.substring(index, index + query.length),
           style: baseStyle.copyWith(
-            backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.3),
+            backgroundColor: FurqanColors.emeraldBright.withValues(alpha: 0.3),
             color: widget.isDark ? Colors.white : Colors.black,
             fontWeight: FontWeight.bold,
           ),
@@ -170,14 +171,14 @@ class _HadithSearchCardState extends State<HadithSearchCard> {
         height: 32,
         decoration: BoxDecoration(
           color: _isMarkedAsRead
-              ? const Color(0xFF10B981)
+              ? FurqanColors.emeraldBright
               : widget.isDark
               ? Colors.white.withValues(alpha: 0.05)
               : Colors.grey.shade100,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(FurqanRadius.sm),
           border: Border.all(
             color: _isMarkedAsRead
-                ? const Color(0xFF059669)
+                ? FurqanColors.emerald
                 : widget.isDark
                 ? Colors.white.withValues(alpha: 0.1)
                 : Colors.grey.shade300,
@@ -215,8 +216,8 @@ class _HadithSearchCardState extends State<HadithSearchCard> {
       child: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: widget.isDark ? const Color(0xFF1E293B) : Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          color: widget.isDark ? FurqanColors.nightRaised : Colors.white,
+          borderRadius: BorderRadius.circular(FurqanRadius.md),
           border: Border.all(
             color: widget.isDark
                 ? Colors.white.withValues(alpha: 0.05)
@@ -257,31 +258,31 @@ class _HadithSearchCardState extends State<HadithSearchCard> {
                   Text(
                     _getBookName(isArabic ? 'ar' : 'en'),
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: FurqanType.label,
                       fontWeight: FontWeight.bold,
-                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                      fontFamily: isArabic ? FurqanType.arabicFamily : null,
                       color: widget.isDark ? Colors.white : Colors.black87,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: FurqanSpace.xxs),
                   Text(
                     'hadith_number'.tr(
                       namedArgs: {'number': widget.hadith.idInBook.toString()},
                     ),
                     style: TextStyle(
                       fontSize: 10,
-                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                      fontFamily: isArabic ? FurqanType.arabicFamily : null,
                       color: widget.isDark ? Colors.white60 : Colors.black54,
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: FurqanSpace.sm),
             _buildReadStatusIndicator(context, widget.isDark),
-            const SizedBox(width: 8),
+            const SizedBox(width: FurqanSpace.sm),
             // Icon
             Container(
               width: 32,
@@ -316,8 +317,8 @@ class _HadithSearchCardState extends State<HadithSearchCard> {
       child: Container(
         margin: const EdgeInsets.only(bottom: 8),
         decoration: BoxDecoration(
-          color: widget.isDark ? const Color(0xFF1E293B) : Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          color: widget.isDark ? FurqanColors.nightRaised : Colors.white,
+          borderRadius: BorderRadius.circular(FurqanRadius.lg),
           border: Border.all(
             color: widget.isDark
                 ? Colors.white.withValues(alpha: 0.05)
@@ -333,7 +334,7 @@ class _HadithSearchCardState extends State<HadithSearchCard> {
           ],
         ),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(FurqanSpace.md),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -357,12 +358,12 @@ class _HadithSearchCardState extends State<HadithSearchCard> {
                         style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
-                          fontSize: 12,
+                          fontSize: FurqanType.caption,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: FurqanSpace.md),
                   // Book info
                   Expanded(
                     child: Column(
@@ -371,10 +372,10 @@ class _HadithSearchCardState extends State<HadithSearchCard> {
                         Text(
                           _getBookName(isArabic ? 'ar' : 'en'),
                           style: TextStyle(
-                            fontSize: 15,
+                            fontSize: FurqanType.body,
                             fontWeight: FontWeight.bold,
                             fontFamily: isArabic
-                                ? 'IBM Plex Sans Arabic'
+                                ? FurqanType.arabicFamily
                                 : null,
                             color: widget.isDark
                                 ? Colors.white
@@ -390,9 +391,9 @@ class _HadithSearchCardState extends State<HadithSearchCard> {
                             },
                           ),
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: FurqanType.minimum,
                             fontFamily: isArabic
-                                ? 'IBM Plex Sans Arabic'
+                                ? FurqanType.arabicFamily
                                 : null,
                             color: widget.isDark
                                 ? Colors.white60
@@ -403,7 +404,7 @@ class _HadithSearchCardState extends State<HadithSearchCard> {
                     ),
                   ),
                   _buildReadStatusIndicator(context, widget.isDark),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: FurqanSpace.sm),
                   // Hadith icon badge
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -412,7 +413,7 @@ class _HadithSearchCardState extends State<HadithSearchCard> {
                     ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFD97706).withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(FurqanRadius.md),
                       border: Border.all(
                         color: const Color(0xFFD97706).withValues(alpha: 0.3),
                       ),
@@ -425,14 +426,14 @@ class _HadithSearchCardState extends State<HadithSearchCard> {
                           color: Color(0xFFD97706),
                           size: 14,
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: FurqanSpace.xs),
                         Text(
                           'hadith'.tr(),
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
                             fontFamily: isArabic
-                                ? 'IBM Plex Sans Arabic'
+                                ? FurqanType.arabicFamily
                                 : null,
                             color: const Color(0xFFD97706),
                           ),
@@ -442,7 +443,7 @@ class _HadithSearchCardState extends State<HadithSearchCard> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: FurqanSpace.md),
 
               // Primary Content
               useArabicPrimary ? _buildArabicContent() : _buildEnglishContent(),
@@ -450,7 +451,7 @@ class _HadithSearchCardState extends State<HadithSearchCard> {
               // Toggle Button
               // Only modify display if we actually have English to toggle TO or FROM.
               if (hasEnglish) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: FurqanSpace.sm),
                 Center(
                   child: InkWell(
                     onTap: () => setState(
@@ -471,11 +472,11 @@ class _HadithSearchCardState extends State<HadithSearchCard> {
                                       : 'Show Arabic'),
                             style: const TextStyle(
                               color: Color(0xFFD97706),
-                              fontSize: 12,
+                              fontSize: FurqanType.caption,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          const SizedBox(width: 4),
+                          const SizedBox(width: FurqanSpace.xs),
                           Icon(
                             _showSecondaryContent
                                 ? Icons.keyboard_arrow_up
@@ -491,7 +492,7 @@ class _HadithSearchCardState extends State<HadithSearchCard> {
 
                 // Secondary Content
                 if (_showSecondaryContent) ...[
-                  const SizedBox(height: 4),
+                  const SizedBox(height: FurqanSpace.xs),
                   useArabicPrimary
                       ? _buildEnglishContent()
                       : _buildArabicContent(),
@@ -507,12 +508,12 @@ class _HadithSearchCardState extends State<HadithSearchCard> {
   Widget _buildArabicContent() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(FurqanSpace.md),
       decoration: BoxDecoration(
         color: widget.isDark
             ? Colors.white.withValues(alpha: 0.05)
             : const Color(0xFFD97706).withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(FurqanRadius.md),
         border: Border.all(
           color: widget.isDark
               ? Colors.white.withValues(alpha: 0.1)
@@ -540,7 +541,7 @@ class _HadithSearchCardState extends State<HadithSearchCard> {
         color: widget.isDark
             ? Colors.white.withValues(alpha: 0.03)
             : Colors.grey.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(FurqanRadius.sm),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -550,18 +551,18 @@ class _HadithSearchCardState extends State<HadithSearchCard> {
             Text(
               widget.hadith.narratorEn!,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: FurqanType.minimum,
                 fontStyle: FontStyle.italic,
                 color: widget.isDark ? Colors.white60 : Colors.black54,
               ),
             ),
           if (widget.hadith.textEn != null &&
               widget.hadith.textEn!.isNotEmpty) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: FurqanSpace.xs),
             _buildHighlightedText(
               widget.hadith.textEn!,
               TextStyle(
-                fontSize: 13,
+                fontSize: FurqanType.label,
                 height: 1.5,
                 color: widget.isDark ? Colors.white70 : Colors.black87,
               ),

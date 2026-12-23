@@ -1,3 +1,5 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -18,7 +20,7 @@ class AdhanScreen extends StatefulWidget {
 
 class _AdhanScreenState extends State<AdhanScreen> {
   final AudioPlayer _audioPlayer = AudioPlayer();
-  final AdhanService _adhanService = AdhanService();
+  late final _adhanService = context.read<AdhanService>();
   bool _isPlaying = false;
   bool _isLoading = true;
   String? _error;
@@ -129,9 +131,9 @@ class _AdhanScreenState extends State<AdhanScreen> {
   Widget build(BuildContext context) {
     final isArabic = context.locale.languageCode == 'ar';
 
-    return WillPopScope(
+    return PopScope(
       // Prevent accidental dismissal - must use STOP button
-      onWillPop: () async => false,
+      canPop: false,
       child: Stack(
         children: [
           const AnimatedBackground(),
@@ -150,22 +152,22 @@ class _AdhanScreenState extends State<AdhanScreen> {
                           Icon(
                             Icons.error_outline,
                             size: 64,
-                            color: Colors.white.withOpacity(0.8),
+                            color: Colors.white.withValues(alpha: 0.8),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: FurqanSpace.lg),
                           Text(
                             'common_error'.tr(),
                             style: TextStyle(
-                              fontSize: 20,
-                              color: Colors.white.withOpacity(0.9),
-                              fontFamily: 'IBM Plex Sans Arabic',
+                              fontSize: FurqanType.stat,
+                              color: Colors.white.withValues(alpha: 0.9),
+                              fontFamily: FurqanType.arabicFamily,
                             ),
                           ),
-                          const SizedBox(height: 32),
+                          const SizedBox(height: FurqanSpace.xxl),
                           ElevatedButton(
                             onPressed: () => Navigator.of(context).pop(),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white.withOpacity(0.2),
+                              backgroundColor: Colors.white.withValues(alpha: 0.2),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 32,
                                 vertical: 16,
@@ -193,11 +195,11 @@ class _AdhanScreenState extends State<AdhanScreen> {
                               style: TextStyle(
                                 fontSize: 48,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white.withOpacity(0.9),
-                                fontFamily: 'IBM Plex Sans Arabic',
+                                color: Colors.white.withValues(alpha: 0.9),
+                                fontFamily: FurqanType.arabicFamily,
                               ),
                             ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: FurqanSpace.lg),
 
                           // Prayer name
                           Text(
@@ -205,8 +207,8 @@ class _AdhanScreenState extends State<AdhanScreen> {
                             style: TextStyle(
                               fontSize: 32,
                               fontWeight: FontWeight.w600,
-                              color: Colors.white.withOpacity(0.85),
-                              fontFamily: 'IBM Plex Sans Arabic',
+                              color: Colors.white.withValues(alpha: 0.85),
+                              fontFamily: FurqanType.arabicFamily,
                             ),
                           ),
 
@@ -225,8 +227,8 @@ class _AdhanScreenState extends State<AdhanScreen> {
                                   : 'Playing Adhan...',
                               style: TextStyle(
                                 fontSize: 18,
-                                color: Colors.white.withOpacity(0.8),
-                                fontFamily: 'IBM Plex Sans Arabic',
+                                color: Colors.white.withValues(alpha: 0.8),
+                                fontFamily: FurqanType.arabicFamily,
                               ),
                             ),
 
@@ -236,14 +238,14 @@ class _AdhanScreenState extends State<AdhanScreen> {
                           ElevatedButton(
                             onPressed: _stopAdhan,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.red.withOpacity(0.8),
+                              backgroundColor: Colors.red.withValues(alpha: 0.8),
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 48,
                                 vertical: 20,
                               ),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
+                                borderRadius: BorderRadius.circular(FurqanRadius.lg),
                               ),
                               elevation: 8,
                             ),
@@ -251,13 +253,13 @@ class _AdhanScreenState extends State<AdhanScreen> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 const Icon(Icons.stop_circle, size: 32),
-                                const SizedBox(width: 12),
+                                const SizedBox(width: FurqanSpace.md),
                                 Text(
                                   isArabic ? 'إيقاف' : 'STOP',
                                   style: const TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.bold,
-                                    fontFamily: 'IBM Plex Sans Arabic',
+                                    fontFamily: FurqanType.arabicFamily,
                                   ),
                                 ),
                               ],
@@ -317,7 +319,7 @@ class _PulsingMosqueIconState extends State<_PulsingMosqueIcon>
           child: Icon(
             FlutterIslamicIcons.mosque,
             size: 120,
-            color: Colors.white.withOpacity(0.7),
+            color: Colors.white.withValues(alpha: 0.7),
           ),
         );
       },

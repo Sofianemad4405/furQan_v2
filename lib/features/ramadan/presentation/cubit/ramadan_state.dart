@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:furqan/features/ramadan/data/models/ramadan_section.dart';
+import 'package:furqan/features/ramadan/domain/ramadan_section.dart';
 
 abstract class RamadanState extends Equatable {
   const RamadanState();

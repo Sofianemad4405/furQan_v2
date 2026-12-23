@@ -100,7 +100,7 @@ class StorageManager {
 
     int bytesFreed = 0;
     final now = DateTime.now();
-    final maxAge = const Duration(
+    const maxAge = Duration(
       days: 14,
     ); // Keep files accessed in last 14 days
 
@@ -125,7 +125,7 @@ class StorageManager {
         totalSize += fs.stat.size;
       }
 
-      final targetSize = _maxAudioCacheSizeMB * 1024 * 1024;
+      const targetSize = _maxAudioCacheSizeMB * 1024 * 1024;
 
       // Delete old files until we're under the target
       for (final fs in fileStats) {

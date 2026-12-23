@@ -1,6 +1,6 @@
-import 'package:furqan/features/stats/data/models/monthly_stats.dart';
-import 'package:furqan/features/stats/data/models/weekly_stats.dart';
-import 'package:furqan/features/home/data/models/today_stats.dart';
+import 'package:furqan/features/stats/domain/entities/monthly_stats.dart';
+import 'package:furqan/features/stats/domain/entities/weekly_stats.dart';
+import 'package:furqan/features/home/domain/entities/today_stats.dart';
 
 abstract class StatsRepository {
   Future<MonthlyStats> getMonthlyStats();

@@ -1,8 +1,9 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
-import 'package:furqan/features/hadith/data/models/book_model.dart';
+import 'package:furqan/features/hadith/domain/entities/book_model.dart';
 import 'package:furqan/features/hadith/presentation/cubit/ahadith_cubit.dart';
 import 'package:furqan/features/hadith/presentation/cubit/ahadith_state.dart';
 import 'package:furqan/features/hadith/presentation/widgets/ahadith_theme.dart';
@@ -129,7 +130,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
               size: 80,
               color: AhadithTheme.primary,
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: FurqanSpace.xl),
             Text(
               _AhadithStrings.downloadTitle(locale),
               style: AhadithTheme.mainFont.copyWith(
@@ -138,7 +139,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: FurqanSpace.lg),
             Text(
               _AhadithStrings.downloadDesc(locale),
               style: AhadithTheme.mainFont.copyWith(
@@ -147,13 +148,13 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: FurqanSpace.xxl),
             ElevatedButton.icon(
               onPressed: () => context.read<AhadithCubit>().downloadDatabase(),
               icon: const Icon(Icons.cloud_download),
               label: Text(
                 _AhadithStrings.downloadBtn(locale),
-                style: const TextStyle(fontFamily: "IBM Plex Sans Arabic"),
+                style: const TextStyle(fontFamily: FurqanType.arabicFamily),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AhadithTheme.primary,
@@ -167,7 +168,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
                   fontWeight: FontWeight.bold,
                 ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(FurqanRadius.lg),
                 ),
               ),
             ),
@@ -186,7 +187,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const CircularProgressIndicator(color: AhadithTheme.primary),
-            const SizedBox(height: 24),
+            const SizedBox(height: FurqanSpace.xl),
             Text(
               _AhadithStrings.downloading(locale),
               style: AhadithTheme.mainFont.copyWith(
@@ -194,13 +195,13 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: FurqanSpace.lg),
             LinearProgressIndicator(
               value: progress,
               color: AhadithTheme.primary,
               backgroundColor: AhadithTheme.primary.withValues(alpha: 0.2),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: FurqanSpace.sm),
             Text(
               '${(progress * 100).toStringAsFixed(1)}%',
               style: AhadithTheme.mainFont.copyWith(
@@ -223,7 +224,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Icon(Icons.error_outline, size: 64, color: Colors.red),
-            const SizedBox(height: 16),
+            const SizedBox(height: FurqanSpace.lg),
             Text(
               _AhadithStrings.downloadFailed(locale),
               style: AhadithTheme.mainFont.copyWith(
@@ -231,7 +232,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: FurqanSpace.sm),
             Text(
               message,
               style: AhadithTheme.mainFont.copyWith(
@@ -240,7 +241,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: FurqanSpace.xl),
             ElevatedButton(
               onPressed: () => context.read<AhadithCubit>().downloadDatabase(),
               style: ElevatedButton.styleFrom(
@@ -262,7 +263,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
         children: [
           if (widget.onBack != null) ...[
             AppBackButton(contained: true, onPressed: widget.onBack),
-            const SizedBox(width: 16),
+            const SizedBox(width: FurqanSpace.lg),
           ],
           Expanded(
             child: Column(
@@ -279,7 +280,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
                 Text(
                   'ahadith_subtitle'.tr(),
                   style: AhadithTheme.mainFont.copyWith(
-                    fontSize: 12,
+                    fontSize: FurqanType.caption,
                     color: AhadithTheme.textSec,
                   ),
                 ),
@@ -294,7 +295,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
               height: 40,
               decoration: BoxDecoration(
                 color: const Color(0xFFD97706).withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(FurqanRadius.md),
                 border: Border.all(
                   color: const Color(0xFFD97706).withValues(alpha: 0.2),
                 ),
@@ -361,7 +362,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Icon(Icons.menu_book_rounded, size: 64, color: Colors.grey),
-          const SizedBox(height: 16),
+          const SizedBox(height: FurqanSpace.lg),
           Text(
             _AhadithStrings.noBooks(locale),
             style: AhadithTheme.mainFont.copyWith(
@@ -372,7 +373,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
                   : Colors.black87,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: FurqanSpace.sm),
           Text(
             _AhadithStrings.noBooksHint(locale),
             style: AhadithTheme.mainFont.copyWith(
@@ -381,7 +382,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
             ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: FurqanSpace.xl),
           ElevatedButton.icon(
             onPressed: () => context.read<AhadithCubit>().loadBooks(),
             icon: const Icon(Icons.refresh),
@@ -403,7 +404,7 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Icon(Icons.error_outline, size: 48, color: Colors.red),
-          const SizedBox(height: 16),
+          const SizedBox(height: FurqanSpace.lg),
           Text(
             'ahadith_error_loading'.tr(),
             style: AhadithTheme.mainFont.copyWith(
@@ -413,16 +414,16 @@ class _AhadithBooksScreenState extends State<AhadithBooksScreen> {
                   : Colors.black87,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: FurqanSpace.sm),
           Text(
             message.tr(),
             style: AhadithTheme.mainFont.copyWith(
-              fontSize: 12,
+              fontSize: FurqanType.caption,
               color: Colors.grey,
             ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: FurqanSpace.lg),
           ElevatedButton(
             onPressed: () => context.read<AhadithCubit>().loadBooks(),
             style: ElevatedButton.styleFrom(
@@ -533,7 +534,7 @@ class _BookCard extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(FurqanRadius.sm),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,

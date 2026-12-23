@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/painting.dart';
-import 'package:furqan/features/quran_renderer/data/mushaf_layout.dart';
+import 'package:furqan/features/quran_renderer/rendering/mushaf_layout.dart';
 
 /// Sizes of one Mushaf page on a given screen.
 ///
@@ -57,7 +57,9 @@ class MushafPageGeometry {
     );
   }
 
-  static final Map<String, MushafPageGeometry> _cache = {};
+  // Keep only the most recent viewport for each page. Hiding the bars and
+  // resizing the window can otherwise create a new entry on every frame.
+  static final Map<String, (Size, MushafPageGeometry)> _cache = {};
   static final Map<String, List<double>> _widthCache = {};
 
   static MushafPageGeometry of({
@@ -66,9 +68,12 @@ class MushafPageGeometry {
     required String fontFamily,
     required Size available,
   }) {
-    final key =
-        '$pageNumber:$fontFamily:${available.width.round()}x${available.height.round()}';
-    return _cache[key] ??= _compute(pageNumber, lines, fontFamily, available);
+    final key = '$pageNumber:$fontFamily';
+    final cached = _cache[key];
+    if (cached != null && cached.$1 == available) return cached.$2;
+    final geometry = _compute(pageNumber, lines, fontFamily, available);
+    _cache[key] = (available, geometry);
+    return geometry;
   }
 
   static MushafPageGeometry _compute(

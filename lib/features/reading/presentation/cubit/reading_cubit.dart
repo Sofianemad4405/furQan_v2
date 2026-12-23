@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:furqan/features/reading/data/enums/enums.dart';
-import 'package:furqan/features/reading/data/data_source/local/recitation_local_data_source.dart';
+import 'package:furqan/features/reading/domain/reading_status.dart';
+import 'package:furqan/features/reading/domain/reciter_downloads.dart';
 import 'package:furqan/features/reading/domain/entities/surah.dart';
 import 'package:furqan/features/reading/domain/repo/use_cases/get_surah_use_case.dart';
 import 'package:furqan/features/reading/domain/repo/use_cases/get_verse_audio_usecase.dart';
@@ -23,6 +23,7 @@ class ReadingCubit extends Cubit<ReadingState> {
 
   /// تحميل السورة
   Future<void> loadSurah(String surahIndex) async {
+    if (isClosed) return;
     dev.log('🔵 loadSurah called for surah: $surahIndex');
     dev.log(
       '🔵 Current state BEFORE: index=${state.currentVerseIndex}, surah=${state.surah?.index}',
@@ -44,6 +45,7 @@ class ReadingCubit extends Cubit<ReadingState> {
 
     try {
       final surah = await getSurahUseCase(surahIndex);
+      if (isClosed) return;
       dev.log(
         '🔵 Surah loaded: ${surah.index}, verses: ${surah.verses.length}',
       );
@@ -61,6 +63,7 @@ class ReadingCubit extends Cubit<ReadingState> {
         '🔵 State AFTER emit: index=${state.currentVerseIndex}, surah=${state.surah?.index}',
       );
     } catch (e) {
+      if (isClosed) return;
       dev.log('🔴 Error loading surah: $e');
       String errorMessage = 'errors_general';
       if (e.toString().contains('SocketException') ||
@@ -176,6 +179,6 @@ class ReadingCubit extends Cubit<ReadingState> {
 
   /// Get all available reciters
   List<LocalReciterInfo> getAvailableReciters() {
-    return RecitationLocalDataSource.availableReciters;
+    return ReciterDownloads.availableReciters;
   }
 }

@@ -1,5 +1,5 @@
-import 'dart:typed_data';
 
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:furqan/features/home_widget/services/prayer_widget_schedule.dart';
@@ -193,18 +193,18 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
         width: 380,
         height: 200,
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(FurqanRadius.xl),
           child: Container(
             decoration: BoxDecoration(
               color: GlassyPrayerHomeWidget._bgColor,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(FurqanRadius.xl),
               border: Border.all(color: Colors.white.withAlpha(20), width: 0.5),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             child: Column(
               children: [
                 _buildTopRow(),
-                const SizedBox(height: 4),
+                const SizedBox(height: FurqanSpace.xs),
                 _buildCenter(),
                 const Spacer(),
                 _buildPrayerRow(),
@@ -218,14 +218,14 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
 
   // ─────────────────── top row ───────────────────
   Widget _buildTopRow() {
-    const font = 'IBM Plex Sans Arabic';
+    const font = FurqanType.arabicFamily;
 
     // Build logo widget from cached bytes (never uses AssetImage).
     Widget logoWidget;
     final bytes = GlassyPrayerHomeWidget._logoBytesCache;
     if (bytes != null) {
       logoWidget = ClipRRect(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(FurqanRadius.sm),
         child: Image.asset(
           "assets/images/logo.png",
           width: 32,
@@ -241,7 +241,7 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
         height: 32,
         decoration: BoxDecoration(
           color: GlassyPrayerHomeWidget._gold.withAlpha(40),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(FurqanRadius.sm),
         ),
       );
     }
@@ -266,7 +266,7 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
                 widget.isArabic ? 'فُرقــــــــان' : 'FurQan',
                 style: const TextStyle(
                   color: GlassyPrayerHomeWidget._white,
-                  fontSize: 12,
+                  fontSize: FurqanType.caption,
                   fontWeight: FontWeight.w600,
                   decoration: TextDecoration.none,
                   fontFamily: font,
@@ -305,7 +305,7 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
             widget.locationName,
             style: const TextStyle(
               color: GlassyPrayerHomeWidget._dimWhite,
-              fontSize: 11,
+              fontSize: FurqanType.minimum,
               fontWeight: FontWeight.w400,
               decoration: TextDecoration.none,
               fontFamily: font,
@@ -320,7 +320,7 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
 
   // ─────────────────── center ───────────────────
   Widget _buildCenter() {
-    const font = 'IBM Plex Sans Arabic';
+    const font = FurqanType.arabicFamily;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -335,7 +335,7 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
                 widget.isArabic ? 'المتبقي' : 'Remaining',
                 style: const TextStyle(
                   color: GlassyPrayerHomeWidget._dimWhite,
-                  fontSize: 12,
+                  fontSize: FurqanType.caption,
                   fontWeight: FontWeight.w400,
                   fontFamily: font,
                 ),
@@ -345,7 +345,7 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
             ],
           ),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: FurqanSpace.lg),
         // Right: next prayer info
         Expanded(
           flex: 2,
@@ -363,7 +363,7 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
                   fontFamily: font,
                 ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: FurqanSpace.xxs),
               Text(
                 widget.nextPrayerName,
                 style: const TextStyle(
@@ -374,7 +374,7 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
                   fontFamily: font,
                 ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: FurqanSpace.xxs),
               Text(
                 widget.nextPrayerTime,
                 style: const TextStyle(
@@ -420,7 +420,7 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            padding: const EdgeInsets.all(4),
+            padding: const EdgeInsets.all(FurqanSpace.xs),
             decoration: prayer.isHighlighted
                 ? BoxDecoration(
                     shape: BoxShape.circle,
@@ -435,7 +435,7 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
                 : null,
             child: Icon(prayer.icon, color: color, size: 18),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: FurqanSpace.xs),
           Text(
             prayer.name,
             style: TextStyle(
@@ -443,21 +443,21 @@ class _GlassyPrayerHomeWidgetState extends State<GlassyPrayerHomeWidget> {
               fontSize: 10,
               fontWeight: FontWeight.w500,
               decoration: TextDecoration.none,
-              fontFamily: widget.isArabic ? 'IBM Plex Sans Arabic' : 'Roboto',
+              fontFamily: widget.isArabic ? FurqanType.arabicFamily : 'Roboto',
             ),
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: FurqanSpace.xxs),
           Text(
             prayer.time,
             style: TextStyle(
               color: color,
-              fontSize: 12,
+              fontSize: FurqanType.caption,
               fontWeight: FontWeight.w600,
               decoration: TextDecoration.none,
-              fontFamily: widget.isArabic ? 'IBM Plex Sans Arabic' : 'Roboto',
+              fontFamily: widget.isArabic ? FurqanType.arabicFamily : 'Roboto',
             ),
             textAlign: TextAlign.center,
           ),

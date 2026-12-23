@@ -1,14 +1,14 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'dart:developer' as dev;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
+import 'package:furqan/core/quran/quran_data_service.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/cached_quran_page.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/reading_session_mixin.dart';
 import 'package:furqan/core/services/reading_session_service.dart';
-import 'package:furqan/features/reading/data/data_source/local/tajweed_local_data_source.dart';
+import 'package:furqan/features/reading/domain/tajweed_words.dart';
 import 'package:furqan/features/reading/presentation/cubit/tajweed_cubit.dart';
 import 'package:furqan/features/reading/presentation/cubit/tajweed_state.dart';
 import 'package:furqan/features/reading/presentation/widgets/qcf_tajweed_page.dart';
@@ -49,7 +49,7 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
   PageController? _pageController;
   Orientation? _controllerOrientation;
   final Set<int> _trackedPages = {};
-  final TajweedLocalDataSource _dataSource = sl<TajweedLocalDataSource>();
+  late final TajweedWords _dataSource = context.read<TajweedWords>();
 
   // Highlight state
   int? _highlightSurah;
@@ -163,14 +163,14 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
         backgroundColor: const Color(0xFFFEF8E2),
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF0F172A)),
+          icon: const Icon(Icons.arrow_back, color: FurqanColors.night),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           'reading_tajweed_mode'.tr(),
           style: const TextStyle(
-            color: Color(0xFF0F172A),
-            fontFamily: 'IBM Plex Sans Arabic',
+            color: FurqanColors.night,
+            fontFamily: FurqanType.arabicFamily,
           ),
         ),
         centerTitle: true,
@@ -283,7 +283,7 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
                   end: Alignment.bottomCenter,
                   colors: [
                     Colors.transparent,
-                    const Color(0xFF0F172A).withValues(alpha: 0.15),
+                    FurqanColors.night.withValues(alpha: 0.15),
                     Colors.transparent,
                   ],
                 ),
@@ -312,7 +312,7 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
           ? (int surahNumber, int verseNumber) {
               if (surahNumber == _highlightSurah &&
                   verseNumber == _highlightAyah) {
-                return const Color(0xFF10B981).withValues(alpha: 0.35);
+                return FurqanColors.emeraldBright.withValues(alpha: 0.35);
               }
               return null;
             }
@@ -355,7 +355,7 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
         color: const Color(0xFFFEF8E2),
         border: Border(
           top: BorderSide(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.1),
+            color: FurqanColors.night.withValues(alpha: 0.1),
             width: 1,
           ),
         ),
@@ -379,7 +379,7 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
             icon: Icon(
               Icons.arrow_back_ios_rounded,
               size: 20,
-              color: const Color(0xFF0F172A).withValues(alpha: 0.5),
+              color: FurqanColors.night.withValues(alpha: 0.5),
             ),
           ),
           // Page info
@@ -388,9 +388,9 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
               child: Text(
                 'FurQan - ${_getCurrentPageInfo()} - ${context.locale.languageCode == 'ar' ? 'صفحة' : 'Page'} $_currentPage',
                 style: TextStyle(
-                  fontSize: 11,
-                  color: const Color(0xFF0F172A).withValues(alpha: 0.5),
-                  fontFamily: 'IBM Plex Sans Arabic',
+                  fontSize: FurqanType.minimum,
+                  color: FurqanColors.night.withValues(alpha: 0.5),
+                  fontFamily: FurqanType.arabicFamily,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -412,7 +412,7 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
             icon: Icon(
               Icons.arrow_forward_ios_rounded,
               size: 20,
-              color: const Color(0xFF0F172A).withValues(alpha: 0.5),
+              color: FurqanColors.night.withValues(alpha: 0.5),
             ),
           ),
         ],

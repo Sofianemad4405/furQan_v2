@@ -8,7 +8,7 @@ import 'package:furqan/core/models/external_models/audio_model.dart';
 import 'package:furqan/core/models/external_models/surah_base.dart';
 import 'package:furqan/core/models/external_models/surah_model.dart';
 import 'package:furqan/core/network/retrofit_client.dart';
-import 'package:furqan/features/tafsir/presentation/entities/tafsir_provider_entity.dart';
+import 'package:furqan/features/tafsir/domain/entities/tafsir_provider_entity.dart';
 import 'package:furqan/features/reading/data/data_source/local/transliteration_local_data_source.dart';
 
 abstract class ReadingDataSource {
@@ -98,26 +98,7 @@ class ReadingDataSourceImpl implements ReadingDataSource {
     int tafseerId,
     int surahNo,
     int ayahNumber,
-  ) async {
-    log(
-      "🔄 ReadingDataSource: Getting local tafsir for $surahNo:$ayahNumber (tafsir ID: $tafseerId)",
-    );
-
-    try {
-      final response = await _localTafsirDataSource.getVerseTafsir(
-        tafseerId,
-        surahNo,
-        ayahNumber,
-      );
-
-      log("✅ Response received from local tafsir");
-      return response;
-    } catch (e, stack) {
-      log("❌ Local Tafsir Error: ${e.toString()}");
-      log("📋 Stack trace: $stack");
-      throw Exception("Failed to fetch tafsir: ${e.toString()}");
-    }
-  }
+  ) => _localTafsirDataSource.getVerseTafsir(tafseerId, surahNo, ayahNumber);
 
   @override
   Future<List<TafsirProviderEntity>> getTafsirProviders() async {

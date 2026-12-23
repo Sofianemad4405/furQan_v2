@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 
@@ -44,7 +45,7 @@ class _FavoritesAzkarScreenState extends State<FavoritesAzkarScreen> {
       },
     );
 
-    if (pickedTime != null && mounted) {
+    if (pickedTime != null && context.mounted) {
       final now = DateTime.now();
       final dt = DateTime(
         now.year,
@@ -75,8 +76,8 @@ class _FavoritesAzkarScreenState extends State<FavoritesAzkarScreen> {
 
     // Default gradient for favorites
     const gradient = [
-      Color(0xFF10B981), // Emerald
-      Color(0xFF059669),
+      FurqanColors.emeraldBright, // Emerald
+      FurqanColors.emerald,
     ];
 
     return Scaffold(

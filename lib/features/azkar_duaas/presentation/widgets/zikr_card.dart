@@ -15,7 +15,6 @@ import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/features/azkar_duaas/domain/entities/zikr_item_entity.dart';
 import 'package:furqan/features/azkar_duaas/domain/zikr_progress.dart';
 import 'package:furqan/features/azkar_duaas/presentation/widgets/azkar_theme.dart';
-import 'package:flutter/rendering.dart';
 
 class ZikrCard extends StatefulWidget {
   final ZikrItemEntity zikr;

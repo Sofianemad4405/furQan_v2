@@ -12,16 +12,11 @@ part 'locale_state.dart';
 class LocaleCubit extends Cubit<Locale> {
   final Prefs prefs;
 
-  LocaleCubit(this.prefs) : super(const Locale('ar'));
+  LocaleCubit(this.prefs) : super(Locale(prefs.locale ?? 'en'));
 
-  /// Initialize locale from saved preference
-  void init(BuildContext context) {
-    final savedLocale = prefs.locale;
-    if (savedLocale != null) {
-      final locale = Locale(savedLocale);
-      emit(locale);
-      context.setLocale(locale);
-    }
+  /// Follow the locale resolved by EasyLocalization, including first launch.
+  void syncLocale(Locale locale) {
+    if (state != locale) emit(locale);
   }
 
   /// Change the app locale

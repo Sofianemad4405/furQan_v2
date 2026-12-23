@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:furqan/features/home/data/models/daily_challenge_progress.dart';
-import 'package:furqan/features/home/data/models/daily_challenge_view.dart';
+import 'package:furqan/features/home/domain/entities/daily_challenge_progress.dart';
+import 'package:furqan/features/home/domain/entities/daily_challenge_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Cache keys for daily challenges

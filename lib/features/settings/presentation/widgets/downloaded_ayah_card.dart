@@ -1,12 +1,13 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'dart:async';
 import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/services/global_audio_manager.dart';
-import 'package:furqan/features/settings/data/models/liked_ayah_display.dart';
+import 'package:furqan/features/settings/domain/liked_ayah_display.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:furqan/core/di/get_it_service.dart';
-import 'package:furqan/features/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
+import 'package:furqan/features/reading/domain/repo/reading_cache_data_source.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 
 class DownloadedAyahCard extends StatefulWidget {
@@ -114,7 +115,7 @@ class _DownloadedAyahCardState extends State<DownloadedAyahCard> {
         // Stop all other audio sources first (fire-and-forget)
         GlobalAudioManager().stopAllExcept('settings_player');
 
-        final cacheDataSource = sl<ReadingCacheDataSource>();
+        final cacheDataSource = context.read<ReadingCacheDataSource>();
         // Construct the cache key with reciterId if available
         final cacheReciterId = widget.ayah.reciterId ?? 'default';
         final cacheKey = '${cacheReciterId}_${widget.ayah.surahIndex}';
@@ -151,7 +152,7 @@ class _DownloadedAyahCardState extends State<DownloadedAyahCard> {
                       end: Alignment.bottomRight,
                       colors: [
                         const Color(0xFF6366F1).withValues(alpha: 0.15),
-                        const Color(0xFF0F172A).withValues(alpha: 0.6),
+                        FurqanColors.night.withValues(alpha: 0.6),
                       ],
                     )
                   : LinearGradient(
@@ -180,7 +181,7 @@ class _DownloadedAyahCardState extends State<DownloadedAyahCard> {
               ],
             ),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(FurqanSpace.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -193,18 +194,18 @@ class _DownloadedAyahCardState extends State<DownloadedAyahCard> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF10B981).withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
+                    color: FurqanColors.emeraldBright.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(FurqanRadius.md),
                   ),
                   child: Text(
                     isArabic
                         ? "${widget.ayah.surahNameAr} • ${localizeNumber(widget.ayah.verseNumber, context)}"
                         : "${widget.ayah.surahName} • ${widget.ayah.verseNumber}",
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: FurqanType.caption,
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFF10B981),
-                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : 'Amiri',
+                      color: FurqanColors.emeraldBright,
+                      fontFamily: isArabic ? FurqanType.arabicFamily : 'Amiri',
                     ),
                   ),
                 ),
@@ -222,13 +223,13 @@ class _DownloadedAyahCardState extends State<DownloadedAyahCard> {
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                       ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: FurqanSpace.md),
                     GestureDetector(
                       onTap: _togglePlay,
                       child: Container(
-                        padding: const EdgeInsets.all(8),
+                        padding: const EdgeInsets.all(FurqanSpace.sm),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF10B981),
+                          color: FurqanColors.emeraldBright,
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
@@ -253,7 +254,7 @@ class _DownloadedAyahCardState extends State<DownloadedAyahCard> {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: FurqanSpace.md),
             if (_isPlaying) ...[
               LinearProgressIndicator(
                 value: _progress,
@@ -261,11 +262,11 @@ class _DownloadedAyahCardState extends State<DownloadedAyahCard> {
                     ? Colors.white10
                     : Colors.grey[200],
                 valueColor: const AlwaysStoppedAnimation<Color>(
-                  Color(0xFF10B981),
+                  FurqanColors.emeraldBright,
                 ),
                 minHeight: 2,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: FurqanSpace.sm),
             ],
             Text(
               widget.ayah.text,
@@ -273,16 +274,16 @@ class _DownloadedAyahCardState extends State<DownloadedAyahCard> {
               textDirection: ui.TextDirection.rtl,
               style: TextStyle(
                 fontFamily: 'Amiri',
-                fontSize: 20,
+                fontSize: FurqanType.stat,
                 height: 1.8,
                 color: widget.isDark ? Colors.white : Colors.black87,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: FurqanSpace.sm),
             Text(
               widget.ayah.translation,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: FurqanType.label,
                 color: widget.isDark ? Colors.white60 : Colors.black54,
                 fontStyle: FontStyle.italic,
               ),

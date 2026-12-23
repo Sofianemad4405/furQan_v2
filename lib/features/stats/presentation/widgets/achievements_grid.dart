@@ -1,8 +1,8 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/achievement_engine.dart';
-import 'package:furqan/data/local/databases/app_data_base.dart';
 
 class AchievementsGrid extends StatefulWidget {
   final bool isDark;
@@ -26,12 +26,14 @@ class AchievementsGrid extends StatefulWidget {
 }
 
 class _AchievementsGridState extends State<AchievementsGrid> {
-  late AchievementEngine _achievementEngine;
+  late final Stream<List<AchievementSummary>> _achievements;
 
   @override
   void initState() {
     super.initState();
-    _achievementEngine = sl<AchievementEngine>();
+    _achievements = context
+        .read<AchievementEngine>()
+        .watchCurrentMonthAchievements();
   }
 
   Color _getColorForDifficulty(int difficulty) {
@@ -59,8 +61,8 @@ class _AchievementsGridState extends State<AchievementsGrid> {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<List<Map<String, dynamic>>>(
-      stream: _achievementEngine.watchCurrentMonthAchievements(),
+    return StreamBuilder<List<AchievementSummary>>(
+      stream: _achievements,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(
@@ -71,6 +73,9 @@ class _AchievementsGridState extends State<AchievementsGrid> {
           );
         }
 
+        if (snapshot.hasError) {
+          return Center(child: Text('errors_general'.tr()));
+        }
         final achievements = snapshot.data ?? [];
 
         if (achievements.isEmpty) {
@@ -102,10 +107,8 @@ class _AchievementsGridState extends State<AchievementsGrid> {
           ),
           itemCount: achievements.length,
           itemBuilder: (context, index) {
-            final item = achievements[index];
-            final AchievementEntry achievement =
-                item['achievement'] as AchievementEntry;
-            final bool unlocked = item['unlocked'] as bool;
+            final achievement = achievements[index];
+            final unlocked = achievement.unlocked;
             final Color color = _getColorForDifficulty(
               achievement.difficultyRank,
             );
@@ -152,7 +155,7 @@ class _AchievementsGridState extends State<AchievementsGrid> {
                   color: unlocked
                       ? null
                       : widget.isDark
-                      ? const Color(0xFF1E293B).withValues(alpha: 0.2)
+                      ? FurqanColors.nightRaised.withValues(alpha: 0.2)
                       : Colors.grey.shade100.withValues(alpha: 0.4),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
@@ -210,7 +213,7 @@ class _AchievementsGridState extends State<AchievementsGrid> {
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.bold,
                             fontSize: isLandscape ? 10 : 13,
-                            fontFamily: 'IBM Plex Sans Arabic',
+                            fontFamily: FurqanType.arabicFamily,
                           ),
                         ),
                       ),
@@ -230,7 +233,7 @@ class _AchievementsGridState extends State<AchievementsGrid> {
                                 .onSurfaceVariant
                                 .withValues(alpha: 0.8),
                             fontSize: isLandscape ? 8 : 10,
-                            fontFamily: 'IBM Plex Sans Arabic',
+                            fontFamily: FurqanType.arabicFamily,
                           ),
                         ),
                       ),

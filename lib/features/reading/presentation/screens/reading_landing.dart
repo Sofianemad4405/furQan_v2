@@ -1,9 +1,10 @@
-import 'dart:developer';
+import 'package:furqan/core/design/furqan_tokens.dart';
+import 'package:furqan/core/widgets/resume_journey_scope.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/features/reading/domain/entities/surah_meta.dart';
@@ -20,31 +21,14 @@ class ReadingLandingScreen extends StatefulWidget {
 }
 
 class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
-  List<SurahMeta> surahs = [];
+  List<SurahMeta>? _surahs;
+  bool _openingPicker = false;
   late final ResumeJourneyService _resumeService;
 
   @override
   void initState() {
     super.initState();
-    _resumeService = sl<ResumeJourneyService>();
-    _resumeService.addListener(_onResumeChanged);
-    _getSurahs();
-  }
-
-  @override
-  void dispose() {
-    _resumeService.removeListener(_onResumeChanged);
-    super.dispose();
-  }
-
-  void _onResumeChanged() {
-    if (mounted) setState(() {});
-  }
-
-  void _getSurahs() async {
-    final getAllSurahMetaUseCase = sl<GetAllSurahMetaUseCase>();
-    surahs = await getAllSurahMetaUseCase();
-    if (mounted) setState(() {});
+    _resumeService = ResumeJourneyScope.read(context);
   }
 
   void _openLastMushafPage(BuildContext context) {
@@ -129,7 +113,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
           _buildSubtitle(isDark, isArabic, responsive, TextAlign.center),
           SizedBox(height: responsive.sp(32)),
           Center(child: _buildCTAButton(context, isArabic, responsive)),
-          SizedBox(height: responsive.sp(32)),
+          const SizedBox(height: 100),
         ],
       ),
     );
@@ -156,7 +140,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
                 child: _buildHeroIcon(isDark, iconContainerSize, iconSize),
               ),
             ),
-            const SizedBox(width: 32),
+            const SizedBox(width: FurqanSpace.xxl),
             // Right side: Text and button
             Expanded(
               flex: 5,
@@ -166,14 +150,14 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   _buildTitle(isDark, isArabic, responsive, TextAlign.center),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: FurqanSpace.md),
                   _buildSubtitle(
                     isDark,
                     isArabic,
                     responsive,
                     TextAlign.center,
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: FurqanSpace.xl),
                   Center(child: _buildCTAButton(context, isArabic, responsive)),
                 ],
               ),
@@ -195,22 +179,22 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
           end: Alignment.bottomRight,
           colors: isDark
               ? [
-                  const Color(0xFF059669).withValues(alpha: 0.2),
+                  FurqanColors.emerald.withValues(alpha: 0.2),
                   Colors.transparent,
                 ]
               : [
-                  const Color(0xFF10B981).withValues(alpha: 0.2),
+                  FurqanColors.emeraldBright.withValues(alpha: 0.2),
                   Colors.transparent,
                 ],
         ),
         border: Border.all(
           color: isDark
               ? Colors.white.withValues(alpha: 0.1)
-              : const Color(0xFF10B981).withValues(alpha: 0.3),
+              : FurqanColors.emeraldBright.withValues(alpha: 0.3),
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF10B981).withValues(alpha: 0.2),
+            color: FurqanColors.emeraldBright.withValues(alpha: 0.2),
             blurRadius: containerSize * 0.3,
             spreadRadius: containerSize * 0.05,
           ),
@@ -219,7 +203,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
       child: Icon(
         FlutterIslamicIcons.quran,
         size: iconSize,
-        color: isDark ? const Color(0xFF34D399) : const Color(0xFF059669),
+        color: isDark ? const Color(0xFF34D399) : FurqanColors.emerald,
       ),
     );
   }
@@ -233,14 +217,12 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
     return Text(
       'reading_journey_title'.tr(),
       textAlign: align,
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
       style: TextStyle(
-        fontSize: responsive.fontSize(24),
+        fontSize: responsive.fontSize(24, allowScaling: false),
         height: 1.2,
         fontWeight: FontWeight.bold,
-        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-        color: isDark ? Colors.white : const Color(0xFF1E293B),
+        fontFamily: isArabic ? FurqanType.arabicFamily : null,
+        color: isDark ? Colors.white : FurqanColors.nightRaised,
       ),
     );
   }
@@ -254,12 +236,10 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
     return Text(
       'reading_journey_desc'.tr(),
       textAlign: align,
-      maxLines: 3,
-      overflow: TextOverflow.ellipsis,
       style: TextStyle(
-        fontSize: responsive.fontSize(13),
+        fontSize: responsive.fontSize(13, allowScaling: false),
         height: 1.5,
-        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+        fontFamily: isArabic ? FurqanType.arabicFamily : null,
         color: isDark ? Colors.blueGrey[400] : Colors.blueGrey[600],
       ),
     );
@@ -270,31 +250,30 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
     bool isArabic,
     Responsive responsive,
   ) {
-    final hasResume = _resumeService.hasQcfProgress;
+    final hasResume = ResumeJourneyScope.watch(context).hasQcfProgress;
     final savedPage = _resumeService.qcfLastPage;
 
     if (!hasResume) {
-      return SizedBox(
-        height: 48,
+      return ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
         child: ElevatedButton(
-          onPressed: () => _showSurahDialog(context, surahs),
+          onPressed: _showSurahDialog,
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF059669),
+            backgroundColor: FurqanColors.emerald,
             foregroundColor: Colors.white,
             elevation: 6,
-            shadowColor: const Color(0xFF059669).withValues(alpha: 0.4),
+            shadowColor: FurqanColors.emerald.withValues(alpha: 0.4),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(FurqanRadius.md),
             ),
           ),
           child: Text(
             'reading_choose_surah_btn'.tr(),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,
-              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+              fontFamily: isArabic ? FurqanType.arabicFamily : null,
             ),
           ),
         ),
@@ -308,52 +287,50 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
-          height: 48,
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
           child: ElevatedButton.icon(
             onPressed: () => _openLastMushafPage(context),
             icon: const Icon(FlutterIslamicIcons.quran, size: 18),
             label: Text(
               resumeLabel,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
-                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                fontFamily: isArabic ? FurqanType.arabicFamily : null,
               ),
             ),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF059669),
+              backgroundColor: FurqanColors.emerald,
               foregroundColor: Colors.white,
               elevation: 6,
-              shadowColor: const Color(0xFF059669).withValues(alpha: 0.4),
+              shadowColor: FurqanColors.emerald.withValues(alpha: 0.4),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(FurqanRadius.md),
               ),
             ),
           ),
         ),
-        const SizedBox(height: 12),
-        SizedBox(
-          height: 44,
+        const SizedBox(height: FurqanSpace.md),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
           child: OutlinedButton(
-            onPressed: () => _showSurahDialog(context, surahs),
+            onPressed: _showSurahDialog,
             style: OutlinedButton.styleFrom(
-              foregroundColor: const Color(0xFF059669),
-              side: const BorderSide(color: Color(0xFF059669)),
+              foregroundColor: FurqanColors.emerald,
+              side: const BorderSide(color: FurqanColors.emerald),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(FurqanRadius.md),
               ),
             ),
             child: Text(
               'reading_choose_surah_btn'.tr(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                fontFamily: isArabic ? FurqanType.arabicFamily : null,
               ),
             ),
           ),
@@ -362,39 +339,39 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
     );
   }
 
-  void _showSurahDialog(BuildContext context, List<SurahMeta> surahs) async {
-    log("kiki");
-    // If surahs are not loaded yet, load them first
-    if (surahs.isEmpty) {
-      final getAllSurahMetaUseCase = sl<GetAllSurahMetaUseCase>();
-      final loadedSurahs = await getAllSurahMetaUseCase();
-      if (loadedSurahs.isNotEmpty) {
-        setState(() {
-          this.surahs = loadedSurahs;
-        });
-        surahs = loadedSurahs;
+  Future<void> _showSurahDialog() async {
+    if (_openingPicker) return;
+    _openingPicker = true;
+    try {
+      final surahs = _surahs ?? await context.read<GetAllSurahMetaUseCase>()();
+      if (!mounted || !TickerMode.of(context)) return;
+      if (surahs.isEmpty) throw StateError('No surah metadata');
+      _surahs = surahs;
+      await showGeneralDialog<void>(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel: 'reading_select_surah'.tr(),
+        pageBuilder: (context, anim1, anim2) =>
+            SurahSelectionDialog(surahs: surahs),
+        transitionDuration: const Duration(milliseconds: 300),
+        transitionBuilder: (context, anim1, anim2, child) {
+          return Transform.scale(
+            scale: CurvedAnimation(
+              parent: anim1,
+              curve: Curves.easeOutBack,
+            ).value,
+            child: Opacity(opacity: anim1.value, child: child),
+          );
+        },
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('errors_general'.tr())));
       }
+    } finally {
+      _openingPicker = false;
     }
-
-    if (!mounted) return;
-
-    showGeneralDialog(
-      // ignore: use_build_context_synchronously
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: 'reading_select_surah'.tr(),
-      pageBuilder: (context, anim1, anim2) =>
-          SurahSelectionDialog(surahs: surahs),
-      transitionDuration: const Duration(milliseconds: 300),
-      transitionBuilder: (context, anim1, anim2, child) {
-        return Transform.scale(
-          scale: CurvedAnimation(
-            parent: anim1,
-            curve: Curves.easeOutBack,
-          ).value,
-          child: Opacity(opacity: anim1.value, child: child),
-        );
-      },
-    );
   }
 }

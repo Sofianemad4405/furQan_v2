@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:flutter/material.dart';
 
 class StatCard extends StatelessWidget {
@@ -46,33 +47,17 @@ class StatCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           child: Stack(
             children: [
-              // Big opacity icon as spiritual background
-              //              Positioned(
-              //                right: -15,
-              //                top: -15,
-              //                child: Opacity(
-              //                  opacity: 0.12,
-              //                  child: Icon(icon, size: 100, color: Colors.white),
-              //                ),
-              //              ),
-              //
-              // Decorative corner element
-              Positioned(
-                left: 0,
-                bottom: 0,
-                child: Container(
-                  width: 40,
-                  height: 40,
+              PositionedDirectional(
+                start: -22,
+                bottom: -22,
+                child: DecoratedBox(
                   decoration: BoxDecoration(
+                    shape: BoxShape.circle,
                     color: Colors.white.withValues(alpha: 0.1),
-                    borderRadius: const BorderRadius.only(
-                      topRight: Radius.circular(20),
-                      bottomLeft: Radius.circular(20),
-                    ),
                   ),
+                  child: const SizedBox.square(dimension: 108),
                 ),
               ),
-
               Padding(
                 padding: const EdgeInsets.all(10),
                 child: Column(
@@ -102,7 +87,7 @@ class StatCard extends StatelessWidget {
                             ),
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(FurqanRadius.md),
                               border: Border.all(
                                 color: Colors.white.withValues(alpha: 0.3),
                               ),
@@ -136,7 +121,7 @@ class StatCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: FurqanSpace.xxs),
                     Text(
                       subtitle,
                       style: TextStyle(

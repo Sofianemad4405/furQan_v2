@@ -1,3 +1,4 @@
+import 'package:furqan/core/services/prefs.dart';
 import 'dart:developer';
 import 'dart:ui';
 
@@ -10,6 +11,7 @@ import 'package:furqan/features/home/presentation/screens/home.dart';
 import 'package:furqan/features/prayer_times/presentation/screens/adhan_screen.dart';
 import 'package:furqan/features/reading/presentation/screens/reading_landing.dart';
 import 'package:furqan/features/settings/presentation/screens/settings.dart';
+import 'package:furqan/features/settings/domain/saved_verses.dart';
 import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_cubit.dart';
 import 'package:furqan/features/stats/presentation/screens/stats.dart';
 import 'package:furqan/features/stats/presentation/cubit/stats_cubit.dart';
@@ -17,7 +19,6 @@ import 'package:furqan/features/search/presentation/screens/search_landing_scree
 import 'package:furqan/core/widgets/whatsapp_mini_player.dart';
 import 'package:furqan/core/widgets/adaptive_navigation.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/widgets/app_bar.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/features/khatmah/presentation/widgets/khatmah_page_viewer.dart';
@@ -36,30 +37,40 @@ class _RootPageState extends State<RootPage> {
 
   final _navKeys = List.generate(5, (_) => GlobalKey<NavigatorState>());
 
-  void _refresh() => setState(() {});
+  final _visited = <int>{0};
+
+  void _selectTab(int index) {
+    setState(() {
+      _visited.add(index);
+      _currentIndex = index;
+    });
+  }
 
   Widget _buildOffstageNavigator(int index, Widget child) {
-    return Navigator(
-      key: _navKeys[index],
-      observers: [_RouteObserver(() => _refresh())],
-      onGenerateRoute: (settings) {
-        // Use PageRouteBuilder with opaque: false to allow the animated background
-        // to show through on all child pages
-        return PageRouteBuilder(
-          opaque: false,
-          pageBuilder: (context, animation, secondaryAnimation) => child,
-          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-            return child;
-          },
-        );
-      },
+    if (!_visited.contains(index)) return const SizedBox.shrink();
+    return TickerMode(
+      enabled: index == _currentIndex,
+      child: Navigator(
+        key: _navKeys[index],
+        onGenerateRoute: (settings) {
+          // Use PageRouteBuilder with opaque: false to allow the animated background
+          // to show through on all child pages
+          return PageRouteBuilder(
+            opaque: false,
+            pageBuilder: (context, animation, secondaryAnimation) => child,
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  return child;
+                },
+          );
+        },
+      ),
     );
   }
 
   @override
   void initState() {
     super.initState();
-    _loadUserProgress();
     _handleNotificationPayload();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -72,7 +83,7 @@ class _RootPageState extends State<RootPage> {
 
   /// Check for notification tap navigation and handle routing
   Future<void> _handleNotificationPayload() async {
-    final notificationService = sl<NotificationService>();
+    final notificationService = context.read<NotificationService>();
 
     // Delay to ensure widget tree is built
     await Future.delayed(const Duration(milliseconds: 500));
@@ -145,9 +156,7 @@ class _RootPageState extends State<RootPage> {
           );
         } else {
           // Fallback: Navigate to reading tab (khatmah landing)
-          setState(() {
-            _currentIndex = 1; // Reading tab
-          });
+          _selectTab(1);
         }
       } else if (payload.startsWith('prayer_at_')) {
         // Extract prayer name from payload (e.g., "prayer_at_Fajr")
@@ -164,12 +173,6 @@ class _RootPageState extends State<RootPage> {
         );
       }
     }
-  }
-
-  Future<void> _loadUserProgress() async {
-    final homeCubit = sl<HomeCubit>();
-
-    await homeCubit.loadHome();
   }
 
   @override
@@ -210,23 +213,17 @@ class _RootPageState extends State<RootPage> {
             _buildOffstageNavigator(
               4,
               SettingsScreen(
-                toggleTheme: () {},
-                fontSize: 'MEDIUM',
-                onFontSizeChanged: (String p1) {},
+                library: context.read<SavedVerses>(),
+                prefs: context.read<Prefs>(),
               ),
             ),
           ],
         );
 
-        return WillPopScope(
-          onWillPop: () async {
-            if (_currentIndex != 0) {
-              setState(() {
-                _currentIndex = 0;
-              });
-              return false;
-            }
-            return true;
+        return PopScope(
+          canPop: _currentIndex == 0,
+          onPopInvokedWithResult: (didPop, result) {
+            if (!didPop && _currentIndex != 0) _selectTab(0);
           },
           child: Stack(
             children: [
@@ -252,17 +249,15 @@ class _RootPageState extends State<RootPage> {
                 body: AdaptiveNavigation(
                   currentIndex: _currentIndex,
                   onTabChanged: (index) {
-                    if (index == 3) {
-                      sl<StatsCubit>().loadStats();
+                    if (index == 3 && _visited.contains(index)) {
+                      context.read<StatsCubit>().loadStats();
                     }
                     if (_currentIndex == index) {
                       _navKeys[index].currentState!.popUntil(
                         (route) => route.isFirst,
                       );
                     } else {
-                      setState(() {
-                        _currentIndex = index;
-                      });
+                      _selectTab(index);
                     }
                   },
                   content: pageContent,
@@ -276,29 +271,6 @@ class _RootPageState extends State<RootPage> {
         );
       },
     );
-  }
-}
-
-class _RouteObserver extends NavigatorObserver {
-  final VoidCallback onChange;
-  _RouteObserver(this.onChange);
-
-  void _safeNotify() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      onChange();
-    });
-  }
-
-  @override
-  void didPop(Route route, Route? previousRoute) {
-    _safeNotify();
-    super.didPop(route, previousRoute);
-  }
-
-  @override
-  void didPush(Route route, Route? previousRoute) {
-    _safeNotify();
-    super.didPush(route, previousRoute);
   }
 }
 

@@ -1,4 +1,4 @@
-import 'package:furqan/features/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
+import 'package:furqan/features/reading/domain/repo/reading_cache_data_source.dart';
 import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source.dart';
 import 'package:furqan/features/reading/data/data_source/remote/reading_remote_data_source_abstract.dart';
 import 'package:furqan/features/reading/domain/entities/surah.dart';
@@ -16,6 +16,10 @@ class ReadingRepositoryImpl implements ReadingRepository {
     required this.remoteDataSource,
     required this.cacheDataSource,
   });
+
+  @override
+  Future<VerseText?> getAyah(int surahNumber, int ayahNumber) =>
+      localDataSource.getAyah(surahNumber, ayahNumber);
 
   @override
   Future<Surah> getSurah(String surahIndex) async {

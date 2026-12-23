@@ -1,28 +1,31 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
+import 'package:furqan/core/widgets/resume_journey_scope.dart';
+import '../widgets/verse_share.dart';
+import '../widgets/mushaf_navigation.dart';
+import '../widgets/bookmark_feedback.dart';
+import 'package:furqan/features/reading/presentation/widgets/verse_actions.dart';
 import 'dart:async';
-import 'dart:io';
-import 'dart:ui' as ui;
 import 'dart:developer' as dev;
 
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:just_audio/just_audio.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:furqan/features/reading/presentation/reader_audio.dart';
+import 'package:furqan/features/reading/presentation/verse_playback.dart';
 import 'package:screenshot/screenshot.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:share_plus/share_plus.dart';
-import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 // App's own quran_renderer — used for mushaf page view (QCF2 WOFF fonts)
-import 'package:furqan/features/quran_renderer/data/quran_data_service.dart'
+import 'package:furqan/core/quran/quran_data_service.dart'
     as local_quran;
-import 'package:furqan/features/quran_renderer/data/mushaf_page_themes.dart';
+import 'package:furqan/features/quran_renderer/rendering/mushaf_page_themes.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/cached_quran_page.dart';
-import 'package:furqan/features/reading/presentation/widgets/mushaf/one_handed_navigation_overlay.dart';
+import 'package:furqan/features/quran_renderer/presentation/widgets/mushaf_page_controls.dart';
+import 'package:furqan/features/reading/presentation/widgets/mushaf/mushaf_tile.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/mushaf_theme_picker.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/quran_page_view.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/hizb_indicator.dart';
@@ -31,34 +34,24 @@ import 'package:furqan/features/quran_renderer/presentation/widgets/surah_header
     as app_widgets;
 import 'package:furqan/features/quran_renderer/presentation/widgets/verse_frame_widget.dart';
 
-import 'package:furqan/core/di/get_it_service.dart';
-import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
-import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
+import 'package:furqan/core/user_progress/domain/user_progress_repo.dart';
+import 'package:furqan/core/widgets/visible_timer.dart';
+import 'package:furqan/features/reading/presentation/reading_clock.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/utils/arabic_letter_counter.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
-import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/core/ui/snackbar_helper.dart';
 
-import 'package:furqan/features/reading/data/data_source/local/liked_ayahs_data_source.dart';
-import 'package:furqan/features/reading/data/data_source/local/recitation_local_data_source.dart';
-import 'package:furqan/features/reading/data/repos/mushaf_text_repository.dart';
-import 'package:furqan/features/reading/data/repos/reading_repo.dart';
-import 'package:furqan/features/reading/domain/entities/mushaf_text_ayah.dart';
-import 'package:furqan/features/reading/domain/entities/surah.dart';
-import 'package:furqan/features/reading/domain/entities/verse.dart';
+import 'package:furqan/features/reading/presentation/reader_bookmarks.dart';
 import 'package:furqan/features/reading/domain/mushaf_reading_credit.dart';
-import 'package:furqan/features/reading/presentation/widgets/reciter_selection_sheet.dart';
-import 'package:furqan/features/reading/presentation/widgets/shareable_verse_card.dart';
-import 'package:furqan/features/reading/presentation/widgets/similarity_match_sheet.dart';
-import 'package:furqan/features/reading/presentation/widgets/unified_tafsir_dialog.dart';
 
 /// Reading view mode: full 604-page Mushaf or per-surah scrollable list.
-part 'mushaf_parts/mushaf_ayah_sheets.dart';
 part 'mushaf_parts/mushaf_surah_list_view.dart';
+
+part 'mushaf_page_credit.dart';
 
 enum _ViewMode { mushafPage, surahList }
 
@@ -89,7 +82,12 @@ class QcfLiteMushafScreen extends StatefulWidget {
 }
 
 class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
-    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+    with
+        SingleTickerProviderStateMixin,
+        BookmarkFeedback,
+        WidgetsBindingObserver,
+        ReaderBookmarks,
+        ReaderAudio {
   // ── View mode ──────────────────────────────────────────────────────────
   _ViewMode _viewMode = _ViewMode.mushafPage;
   int _listSurahNumber = 1;
@@ -100,12 +98,14 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
   late PageController _pageController;
   final ScreenshotController _screenshotController = ScreenshotController();
   bool _isSharing = false;
+
   /// Pages the reader stayed on long enough for their ayahs to be counted.
   final Set<int> _creditedPages = {};
   bool _readingModeEnabled = true;
-  Timer? _readingTimer;
+  late final ReadingClock _clock;
   Timer? _pageCreditTimer;
   bool _appInForeground = true;
+  bool _routeVisible = false;
   Timer? _resumeSaveDebounce;
 
   // ── Surah list mode ────────────────────────────────────────────────────
@@ -127,66 +127,43 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
 
   // ── UI visibility ──────────────────────────────────────────────────────
   bool _uiVisible = true;
-  Timer? _uiHideTimer;
-
-  // ── Bookmarks ──────────────────────────────────────────────────────────
-  Map<String, List<int>> _bookmarkedAyahs = {};
-  OverlayEntry? _bookmarkOverlay;
-  late AnimationController _bookmarkAnimationController;
-  late Animation<double> _bookmarkScaleAnimation;
-  late Animation<double> _bookmarkOpacityAnimation;
-
-  // ── Audio player ───────────────────────────────────────────────────────
-  AudioPlayer? _ayahAudioPlayer;
-  StreamSubscription? _playerStateSubscription;
-  StreamSubscription<bool>? _playingStreamSubscription;
-  int? _audioHighlightSurah;
-  int? _audioHighlightAyah;
-  LocalReciterInfo? _currentReciter;
-  int? _currentAudioSurah;
-  int? _currentAudioAyah;
-  bool _isAudioPlaying = false;
 
   // ─────────────────────────── Lifecycle ──────────────────────────────────
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _clock.update(context, enabled: _readingModeEnabled);
+    final visible = VisibleTimer.isVisible(context);
+    if (_routeVisible == visible) return;
+    _routeVisible = visible;
+    WakelockPlus.toggle(enable: visible && _appInForeground);
+    if (visible) {
+      _trackPageProgress(_currentPage);
+    } else {
+      _pageCreditTimer?.cancel();
+    }
+  }
+
+  late final ResumeJourneyService _resumeService;
+
+  @override
   void initState() {
     super.initState();
+    _resumeService = ResumeJourneyScope.read(context);
+    final progress = context.read<UserProgressCubit>();
+    _clock = ReadingClock(
+      saveMinutes: (minutes) => progress.recordReadingTime(minutes: minutes),
+    );
+    _appInForeground =
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
     WidgetsBinding.instance.addObserver(this);
-    WakelockPlus.enable();
-    _readingModeEnabled = sl<Prefs>().mushafReadingModeEnabled;
+    _readingModeEnabled = context.read<Prefs>().mushafReadingModeEnabled;
 
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
     ]);
-
-    _bookmarkAnimationController = AnimationController(
-      duration: const Duration(milliseconds: 600),
-      vsync: this,
-    );
-    _bookmarkScaleAnimation =
-        TweenSequence<double>([
-          TweenSequenceItem(tween: Tween(begin: 0.0, end: 1.3), weight: 40),
-          TweenSequenceItem(tween: Tween(begin: 1.3, end: 1.0), weight: 30),
-          TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.0), weight: 30),
-        ]).animate(
-          CurvedAnimation(
-            parent: _bookmarkAnimationController,
-            curve: Curves.easeInOut,
-          ),
-        );
-    _bookmarkOpacityAnimation =
-        TweenSequence<double>([
-          TweenSequenceItem(tween: Tween(begin: 0.0, end: 1.0), weight: 30),
-          TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.0), weight: 40),
-          TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.0), weight: 30),
-        ]).animate(
-          CurvedAnimation(
-            parent: _bookmarkAnimationController,
-            curve: Curves.easeInOut,
-          ),
-        );
 
     // Resolve initial page from explicit page or surah + ayah
     int initialPage;
@@ -228,32 +205,28 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
       });
     }
 
-    _ayahAudioPlayer = AudioPlayer();
-    _loadBookmarkedAyahs();
+    loadBookmarks();
     _loadThemeIndex();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       _persistResumeProgress();
-      if (_readingModeEnabled) {
-        _trackPageProgress(_currentPage);
-        _startReadingTimer();
-      }
     });
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      if (_routeVisible) WakelockPlus.enable();
       _appInForeground = true;
       if (_readingModeEnabled) {
-        _startReadingTimer();
         _trackPageProgress(_currentPage);
       }
       return;
     }
     // Reading time and page credit only accrue while the Mushaf is visible.
+    if (_appInForeground && _routeVisible) WakelockPlus.disable();
     _appInForeground = false;
-    _stopReadingTimer();
     _pageCreditTimer?.cancel();
     if (state == AppLifecycleState.inactive ||
         state == AppLifecycleState.paused ||
@@ -266,10 +239,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
   /// True while the reader can actually see the Mushaf: reading mode is on,
   /// the app is in the foreground and no other route covers this screen.
   bool get _isActivelyReading =>
-      mounted &&
-      _readingModeEnabled &&
-      _appInForeground &&
-      (ModalRoute.of(context)?.isCurrent ?? true);
+      mounted && _readingModeEnabled && _appInForeground && _routeVisible;
 
   void _scheduleResumeSave() {
     _resumeSaveDebounce?.cancel();
@@ -288,31 +258,20 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
         surah = int.tryParse(first['surah'].toString()) ?? surah;
         ayah = int.tryParse(first['start'].toString()) ?? ayah;
       }
-      sl<ResumeJourneyService>().saveQcfProgress(
-        surah,
-        ayah,
-        pageNumber: _currentPage,
-      );
+      _resumeService.saveQcfProgress(surah, ayah, pageNumber: _currentPage);
     } catch (_) {}
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    WakelockPlus.disable();
+    if (_routeVisible) WakelockPlus.disable();
 
     _resumeSaveDebounce?.cancel();
     _persistResumeProgress();
 
-    _readingTimer?.cancel();
+    _clock.dispose();
     _pageCreditTimer?.cancel();
-    _uiHideTimer?.cancel();
-    _playerStateSubscription?.cancel();
-    _playingStreamSubscription?.cancel();
-    _ayahAudioPlayer?.stop();
-    _ayahAudioPlayer?.dispose();
-    _bookmarkAnimationController.dispose();
-    _bookmarkOverlay?.remove();
     _hizbOverlay?.remove();
     _pageController.dispose();
     _currentPageNotifier.dispose();
@@ -323,14 +282,6 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
       DeviceOrientation.landscapeRight,
     ]);
     super.dispose();
-  }
-
-  // ─────────────────────── Preferences & Bookmarks ───────────────────────
-
-  Future<void> _loadBookmarkedAyahs() async {
-    final ds = sl<LikedAyahsDataSource>();
-    final bookmarks = await ds.getLikedAyahs();
-    if (mounted) setState(() => _bookmarkedAyahs = bookmarks);
   }
 
   Future<void> _loadThemeIndex() async {
@@ -352,25 +303,9 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
     await writeMushafTheme(prefs, clamped);
   }
 
-  bool _isAyahBookmarked(int surahNumber, int ayahNumber) {
-    final plainKey = surahNumber.toString();
-    final paddedKey = surahNumber.toString().padLeft(3, '0');
-    return (_bookmarkedAyahs[plainKey]?.contains(ayahNumber) ?? false) ||
-        (_bookmarkedAyahs[paddedKey]?.contains(ayahNumber) ?? false);
-  }
-
   Future<void> _toggleBookmark(int surahNumber, int ayahNumber) async {
-    final ds = sl<LikedAyahsDataSource>();
-    final wasBookmarked = _isAyahBookmarked(surahNumber, ayahNumber);
-    final paddedKey = surahNumber.toString().padLeft(3, '0');
-    final plainKey = surahNumber.toString();
-    final surahKey = _bookmarkedAyahs.containsKey(paddedKey)
-        ? paddedKey
-        : plainKey;
-
-    await ds.toggleAyahLike(surahIndex: surahKey, verseNumber: ayahNumber);
-    await _loadBookmarkedAyahs();
-    if (!wasBookmarked && mounted) _showBookmarkAnimation();
+    final added = await toggleBookmark(surahNumber, ayahNumber);
+    if (mounted && added) showBookmarkAnimation();
   }
 
   // ─────────────────────── UI Visibility ─────────────────────────────────
@@ -378,12 +313,6 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
   void _toggleUI() {
     HapticFeedback.lightImpact();
     setState(() => _uiVisible = !_uiVisible);
-    _uiHideTimer?.cancel();
-    if (_uiVisible) {
-      _uiHideTimer = Timer(const Duration(seconds: 4), () {
-        if (mounted) setState(() => _uiVisible = false);
-      });
-    }
   }
 
   // ─────────────────────── Hizb Transition ───────────────────────────────
@@ -412,164 +341,11 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
     overlay.insert(_hizbOverlay!);
   }
 
-  // ─────────────────────── Bookmark Animation ────────────────────────────
-
-  void _showBookmarkAnimation() {
-    _bookmarkOverlay?.remove();
-    _bookmarkOverlay = OverlayEntry(
-      builder: (context) => Positioned.fill(
-        child: IgnorePointer(
-          child: Center(
-            child: AnimatedBuilder(
-              animation: _bookmarkAnimationController,
-              builder: (context, child) {
-                return Transform.scale(
-                  scale: _bookmarkScaleAnimation.value,
-                  child: Opacity(
-                    opacity: _bookmarkOpacityAnimation.value,
-                    child: Container(
-                      padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF059669).withValues(alpha: 0.9),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const Icon(
-                        Icons.bookmark_rounded,
-                        color: Colors.white,
-                        size: 64,
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-    );
-    Overlay.of(context).insert(_bookmarkOverlay!);
-    _bookmarkAnimationController.forward(from: 0).then((_) {
-      _bookmarkOverlay?.remove();
-      _bookmarkOverlay = null;
-    });
-  }
-
   // ─────────────────────── Page Progress Tracking ────────────────────────
 
   /// Starts the dwell countdown for [pageNumber]. Its ayahs are credited
   /// only if the reader is still on that page, actively reading, when the
   /// countdown ends; turning the page cancels it.
-  void _trackPageProgress(int pageNumber) {
-    _pageCreditTimer?.cancel();
-    if (!_readingModeEnabled) return;
-    if (_creditedPages.contains(pageNumber)) return;
-
-    final List<ReadAyahPayload> payloads;
-    try {
-      payloads = _pagePayloads(pageNumber);
-    } catch (e) {
-      dev.log('Error preparing page $pageNumber progress: $e');
-      return;
-    }
-    if (payloads.isEmpty) return;
-
-    final letters = payloads.fold<int>(0, (sum, p) => sum + p.lettersCount);
-    _pageCreditTimer = Timer(MushafReadingCredit.pageDwell(letters), () {
-      if (!mounted || _currentPage != pageNumber) return;
-      if (!_isActivelyReading) {
-        // Covered by another screen: try again once the reader is back.
-        _trackPageProgress(pageNumber);
-        return;
-      }
-      _creditPage(pageNumber, payloads);
-    });
-  }
-
-  List<ReadAyahPayload> _pagePayloads(int pageNumber) {
-    final payloads = <ReadAyahPayload>[];
-    for (final range in local_quran.getPageData(pageNumber)) {
-      final r = range as Map;
-      final surah = int.tryParse(r['surah'].toString());
-      final start = int.tryParse(r['start'].toString());
-      final end = int.tryParse(r['end'].toString());
-      if (surah == null || start == null || end == null) continue;
-      for (int verse = start; verse <= end; verse++) {
-        payloads.add(
-          ReadAyahPayload(
-            surahId: surah,
-            ayahId: verse,
-            lettersCount: _ayahLetters(surah, verse),
-          ),
-        );
-      }
-    }
-    return payloads;
-  }
-
-  int _ayahLetters(int surah, int ayah) {
-    try {
-      final letters = countArabicLetters(local_quran.getVerse(surah, ayah));
-      if (letters > 0) return letters;
-    } catch (_) {}
-    return MushafReadingCredit.fallbackLettersPerAyah;
-  }
-
-  void _creditPage(int pageNumber, List<ReadAyahPayload> payloads) {
-    if (!_creditedPages.add(pageNumber)) return;
-    final progress = context.read<UserProgressCubit>();
-    progress.readAyahs(payloads);
-
-    for (final surah in payloads.map((p) => p.surahId).toSet()) {
-      try {
-        final finished = MushafReadingCredit.isSurahFinished(
-          creditedPages: _creditedPages,
-          firstPage: local_quran.getPageNumber(surah, 1),
-          lastPage: local_quran.getPageNumber(
-            surah,
-            local_quran.getVerseCount(surah),
-          ),
-        );
-        if (finished) progress.finishSurah(surahId: surah);
-      } catch (_) {}
-    }
-  }
-
-  // ─────────────────────── Navigation Helpers ────────────────────────────
-
-  String _getCurrentPageInfo() {
-    try {
-      final pageRanges = local_quran.getPageData(_currentPage);
-      if (pageRanges.isNotEmpty) {
-        final first = pageRanges.first as Map;
-        final firstSurah = int.tryParse(first['surah'].toString());
-        if (firstSurah != null) {
-          final isArabic = context.locale.languageCode == 'ar';
-          return isArabic
-              ? local_quran.getSurahNameArabic(firstSurah)
-              : local_quran.getSurahNameEnglish(firstSurah);
-        }
-      }
-    } catch (_) {}
-    return '';
-  }
-
-  int _getCurrentJuzNumber() {
-    try {
-      final pageRanges = local_quran.getPageData(_currentPage);
-      if (pageRanges.isNotEmpty) {
-        final first = pageRanges.first as Map;
-        final surah = int.tryParse(first['surah'].toString());
-        final ayah = int.tryParse(first['start'].toString());
-        if (surah != null && ayah != null) {
-          return local_quran.getJuzNumber(surah, ayah);
-        }
-      }
-    } catch (_) {}
-    if (_currentPage == 1) return 1;
-    if (_currentPage < 22) return 1;
-    return ((_currentPage - 2) ~/ 20) + 1;
-  }
-
   int _getCurrentHizbNumber() {
     final juz = _getCurrentJuzNumber();
     int hizb = (juz - 1) * 2 + 1;
@@ -648,20 +424,20 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
     }
 
     // Audio playback highlight
-    if (_audioHighlightSurah != null && _audioHighlightAyah != null) {
+    if (audioHighlight != null) {
       int page;
       try {
         page = local_quran.getPageNumber(
-          _audioHighlightSurah!,
-          _audioHighlightAyah!,
+          audioHighlight!.surah,
+          audioHighlight!.ayah,
         );
       } catch (_) {
         page = _currentPage;
       }
       highlights.add(
         MushafHighlightVerse(
-          surah: _audioHighlightSurah!,
-          verseNumber: _audioHighlightAyah!,
+          surah: audioHighlight!.surah,
+          verseNumber: audioHighlight!.ayah,
           page: page,
           color: color.withValues(alpha: 0.5),
         ),
@@ -687,26 +463,12 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
     if (_isSharing) return;
     setState(() => _isSharing = true);
     try {
+      final number = _currentPage;
+      final title = _getCurrentPageInfo();
       final image = await _screenshotController.capture();
-      if (image == null) return;
-
-      final tempDir = await getTemporaryDirectory();
-      final file = File('${tempDir.path}/quran_page_$_currentPage.png');
-      await file.writeAsBytes(image);
-
-      final surahName = _getCurrentPageInfo();
-      await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(file.path)],
-          text: 'page_share_title'.tr(
-            namedArgs: {
-              'surah': surahName.isNotEmpty ? surahName : 'Quran',
-              'page': _currentPage.toString(),
-            },
-          ),
-          subject: 'Quran Page - FurQan App',
-        ),
-      );
+      if (image == null || !mounted) return;
+      final file = await VerseShareUtils.pngFile(image, 'quran_page_$number');
+      await VerseShareUtils.sharePage(file, number, title);
     } catch (e) {
       dev.log('Error sharing full page: $e');
     } finally {
@@ -724,230 +486,25 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
     _showAyahActionsSheet(surahNumber, verseNumber);
   }
 
-  Future<MushafTextAyah?> _getMushafTextAyah(
-    int surahNumber,
-    int ayahNumber,
-  ) async {
-    try {
-      final repo = sl<MushafTextRepository>();
-      final surah = await repo.getSurah(surahNumber);
-      if (surah != null) {
-        return surah.ayahs.firstWhere((a) => a.ayahNumber == ayahNumber);
-      }
-    } catch (e) {
-      dev.log('Error getting MushafTextAyah: $e');
-    }
-    return null;
-  }
-
-  // ─────────────────────── Audio Playback ────────────────────────────────
-
-  Future<void> _playAyahWithReciter(
-    int surahNumber,
-    int verseNumber,
-    LocalReciterInfo reciter,
-  ) async {
-    try {
-      await context.read<AudioCubit>().stop();
-      await _ayahAudioPlayer?.stop();
-
-      final ds = sl<RecitationLocalDataSource>();
-      final audioInfo = await ds.getVerseAudioInfo(
-        reciterId: reciter.id,
-        surahNumber: surahNumber,
-        ayahNumber: verseNumber,
-      );
-
-      if (audioInfo == null || audioInfo.audioUrl.isEmpty) {
-        if (mounted) {
-          SnackBarHelper.showSnackBarOnce(
-            context,
-            context.locale.languageCode == 'ar'
-                ? 'لم يتم العثور على الصوت'
-                : 'Audio not found',
-          );
-        }
-        return;
-      }
-
-      setState(() {
-        _highlightSurah = surahNumber;
-        _highlightAyah = verseNumber;
-        _audioHighlightSurah = surahNumber;
-        _audioHighlightAyah = verseNumber;
-        _currentReciter = reciter;
-        _currentAudioSurah = surahNumber;
-        _currentAudioAyah = verseNumber;
-        _isAudioPlaying = true;
-      });
-
-      await _ayahAudioPlayer?.setUrl(audioInfo.audioUrl);
-      await _ayahAudioPlayer?.play();
-
-      _playerStateSubscription?.cancel();
-      _playerStateSubscription = _ayahAudioPlayer?.playerStateStream.listen((
-        state,
-      ) {
-        if (state.processingState == ProcessingState.completed) {
-          if (mounted) {
-            setState(() {
-              _highlightSurah = null;
-              _highlightAyah = null;
-              _audioHighlightSurah = null;
-              _audioHighlightAyah = null;
-              _isAudioPlaying = false;
-            });
-          }
-        }
-      });
-
-      _playingStreamSubscription?.cancel();
-      _playingStreamSubscription = _ayahAudioPlayer?.playingStream.listen((
-        isPlaying,
-      ) {
-        if (mounted) setState(() => _isAudioPlaying = isPlaying);
-      });
-    } catch (e) {
-      dev.log('Error playing ayah: $e');
-      setState(() {
-        _highlightSurah = null;
-        _highlightAyah = null;
-        _audioHighlightSurah = null;
-        _audioHighlightAyah = null;
-        _isAudioPlaying = false;
-      });
-      if (mounted) {
-        SnackBarHelper.showSnackBarOnce(
-          context,
-          context.locale.languageCode == 'ar'
-              ? 'حدث خطأ أثناء تشغيل الصوت'
-              : 'Error playing audio',
-        );
-      }
-    }
-  }
-
-  Future<void> _togglePlayPause() async {
-    if (_currentAudioSurah == null ||
-        _currentAudioAyah == null ||
-        _currentReciter == null) {
-      return;
-    }
-
-    final player = _ayahAudioPlayer;
-    if (player == null) return;
-
-    if (player.playing) {
-      await player.pause();
-      return;
-    }
-
-    if (player.audioSource == null ||
-        player.processingState == ProcessingState.idle) {
-      await _playAyahWithReciter(
-        _currentAudioSurah!,
-        _currentAudioAyah!,
-        _currentReciter!,
-      );
-      return;
-    }
-
-    if (player.processingState == ProcessingState.completed) {
-      await player.seek(Duration.zero);
-    }
-    await player.play();
-  }
-
-  Future<void> _replayCurrentAyah() async {
-    if (_currentAudioSurah == null ||
-        _currentAudioAyah == null ||
-        _currentReciter == null) {
-      return;
-    }
-    await _playAyahWithReciter(
-      _currentAudioSurah!,
-      _currentAudioAyah!,
-      _currentReciter!,
-    );
-  }
-
-  Future<void> _playNextAyah() async {
-    if (_currentAudioSurah == null ||
-        _currentAudioAyah == null ||
-        _currentReciter == null) {
-      return;
-    }
-    int surah = _currentAudioSurah!;
-    int ayah = _currentAudioAyah!;
-    final verseCount = local_quran.getVerseCount(surah);
-    if (ayah < verseCount) {
-      ayah += 1;
-    } else if (surah < 114) {
-      surah += 1;
-      ayah = 1;
-    }
-    await _playAyahWithReciter(surah, ayah, _currentReciter!);
-  }
-
-  Future<void> _playPrevAyah() async {
-    if (_currentAudioSurah == null ||
-        _currentAudioAyah == null ||
-        _currentReciter == null) {
-      return;
-    }
-    int surah = _currentAudioSurah!;
-    int ayah = _currentAudioAyah!;
-    if (ayah > 1) {
-      ayah -= 1;
-    } else if (surah > 1) {
-      surah -= 1;
-      ayah = local_quran.getVerseCount(surah);
-    }
-    await _playAyahWithReciter(surah, ayah, _currentReciter!);
-  }
-
-  Future<void> _changeReciter() async {
-    final reciter = await showReciterSelectionSheet(context);
-    if (reciter == null || !mounted) return;
-    setState(() => _currentReciter = reciter);
-    if (_currentAudioSurah != null && _currentAudioAyah != null) {
-      await _playAyahWithReciter(
-        _currentAudioSurah!,
-        _currentAudioAyah!,
-        reciter,
-      );
-    }
-  }
-
-  Future<void> _dismissAudioPlayer() async {
-    await _ayahAudioPlayer?.stop();
-    if (!mounted) return;
+  Future<void> _showAyahActionsSheet(int surah, int verse) async {
     setState(() {
-      _currentReciter = null;
-      _currentAudioSurah = null;
-      _currentAudioAyah = null;
-      _isAudioPlaying = false;
-      _highlightSurah = null;
-      _highlightAyah = null;
-      _audioHighlightSurah = null;
-      _audioHighlightAyah = null;
+      _highlightSurah = surah;
+      _highlightAyah = verse;
     });
+    await VerseActions(context).show(
+      surah,
+      verse,
+      bookmarked: isBookmarked(surah, verse),
+      onBookmark: () => _toggleBookmark(surah, verse),
+      onListen: () => listenToVerse(surah, verse),
+    );
+    if (mounted) setState(() => updateAudioHighlight(audioHighlight));
   }
 
-  // ─────────────────────── Reading Mode Toggle ───────────────────────────
-
-  void _startReadingTimer() {
-    _readingTimer?.cancel();
-    _readingTimer = Timer.periodic(const Duration(seconds: 10), (_) {
-      if (_isActivelyReading) {
-        context.read<UserProgressCubit>().recordReadingTime(minutes: 10 / 60.0);
-      }
-    });
-  }
-
-  void _stopReadingTimer() {
-    _readingTimer?.cancel();
-    _readingTimer = null;
+  @override
+  void updateAudioHighlight(VerseSelection? verse) {
+    _highlightSurah = verse?.surah;
+    _highlightAyah = verse?.ayah;
   }
 
   Widget _buildReadingModeToggle() {
@@ -957,10 +514,10 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
       onTap: () {
         final enabled = !_readingModeEnabled;
         setState(() => _readingModeEnabled = enabled);
-        sl<Prefs>().saveMushafReadingModeEnabled(enabled);
+        _clock.update(context, enabled: enabled);
+        context.read<Prefs>().saveMushafReadingModeEnabled(enabled);
         if (enabled) {
           _trackPageProgress(_currentPage);
-          _startReadingTimer();
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
@@ -972,7 +529,6 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
             ),
           );
         } else {
-          _stopReadingTimer();
           _pageCreditTimer?.cancel();
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -1011,7 +567,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
         margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 10),
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.all(FurqanSpace.sm),
         decoration: BoxDecoration(
           color: _readingModeEnabled
               ? EmeraldColors.emerald600
@@ -1087,362 +643,89 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
     final bgColor = mushafBackgroundColors[_themeIndex];
     final textColor = mushafPrimaryColors[_themeIndex];
 
-    return Scaffold(
-      backgroundColor: bgColor,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // ── Collapsible top bar ────────────────────────────────────
-            AnimatedSize(
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeInOut,
-              child: _uiVisible
-                  ? _buildTopBar(bgColor, textColor)
-                  : const SizedBox.shrink(),
-            ),
-            // ── Content ────────────────────────────────────────────────
-            Expanded(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: _toggleUI,
-                child: Screenshot(
-                  controller: _screenshotController,
-                  child: Container(
-                    color: bgColor,
-                    child: _viewMode == _ViewMode.mushafPage
-                        ? _buildMushafPageView(bgColor, textColor)
-                        : _buildSurahListView(bgColor, textColor),
-                  ),
-                ),
+    return MushafSystemBars(
+      background: bgColor,
+      child: Scaffold(
+        backgroundColor: bgColor,
+        body: SafeArea(
+          child: Column(
+            children: [
+              // ── Collapsible top bar ────────────────────────────────────
+              AnimatedSize(
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeInOut,
+                child: _uiVisible
+                    ? MushafToolbar(
+                        bgColor: bgColor,
+                        textColor: textColor,
+                        oneHanded: _oneHandedModeEnabled,
+                        page: _currentPageNotifier,
+                        surah: _listSurahNumber,
+                        pageMode: _viewMode == _ViewMode.mushafPage,
+                        pageTitle: _getCurrentPageInfo,
+                        readingToggle: _buildReadingModeToggle(),
+                        onSelectSurah: _showSurahPickerForListMode,
+                        onSwitch: _viewMode == _ViewMode.mushafPage
+                            ? _switchToSurahList
+                            : _switchToMushafPage,
+                        onTheme: _showThemePicker,
+                        onShare: _isSharing ? null : _shareCurrentPage,
+                        onOneHanded: () async {
+                          setState(
+                            () =>
+                                _oneHandedModeEnabled = !_oneHandedModeEnabled,
+                          );
+                          final prefs = await SharedPreferences.getInstance();
+                          await prefs.setBool(
+                            'mushaf_one_handed',
+                            _oneHandedModeEnabled,
+                          );
+                        },
+                      )
+                    : const SizedBox.shrink(),
               ),
-            ),
-            // ── Audio player bar ───────────────────────────────────────
-            if (_currentAudioSurah != null && _currentReciter != null)
-              _buildAudioPlayerBar(bgColor, textColor),
-            // ── Collapsible footer ─────────────────────────────────────
-            AnimatedSize(
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeInOut,
-              child: _uiVisible
-                  ? _buildFooterNav(bgColor, textColor)
-                  : const SizedBox.shrink(),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ─────────────────────── Top Bar ───────────────────────────────────────
-
-  Widget _buildTopBar(Color bgColor, Color textColor) {
-    final isArabic = context.locale.languageCode == 'ar';
-
-    return Container(
-      height: kToolbarHeight,
-      color: bgColor,
-      child: Row(
-        children: [
-          IconButton(
-            icon: Icon(Icons.arrow_back_rounded, color: textColor),
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-          Expanded(
-            child: _viewMode == _ViewMode.mushafPage
-                ? ValueListenableBuilder<int>(
-                    valueListenable: _currentPageNotifier,
-                    builder: (context, pageNum, _) => Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          _getCurrentPageInfo(),
-                          style: TextStyle(
-                            color: textColor,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 16,
-                            fontFamily: 'IBM Plex Sans Arabic',
-                          ),
-                        ),
-                        Text(
-                          'khatmah_page_label'.tr(
-                            namedArgs: {
-                              'current': localizeNumber(pageNum, context),
-                            },
-                          ),
-                          style: TextStyle(
-                            color: textColor.withValues(alpha: 0.6),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w400,
-                            fontFamily: 'IBM Plex Sans Arabic',
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                : GestureDetector(
-                    onTap: _showSurahPickerForListMode,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              isArabic
-                                  ? local_quran.getSurahNameArabic(
-                                      _listSurahNumber,
-                                    )
-                                  : local_quran.getSurahNameEnglish(
-                                      _listSurahNumber,
-                                    ),
-                              style: TextStyle(
-                                color: textColor,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 16,
-                                fontFamily: 'IBM Plex Sans Arabic',
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Icon(
-                              Icons.keyboard_arrow_down_rounded,
-                              color: textColor.withValues(alpha: 0.6),
-                              size: 20,
-                            ),
-                          ],
-                        ),
-                        Text(
-                          '${local_quran.getVerseCount(_listSurahNumber)} ${isArabic ? 'آيات' : 'verses'}',
-                          style: TextStyle(
-                            color: textColor.withValues(alpha: 0.6),
-                            fontSize: 12,
-                            fontFamily: 'IBM Plex Sans Arabic',
-                          ),
-                        ),
-                      ],
+              // ── Content ────────────────────────────────────────────────
+              Expanded(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _toggleUI,
+                  child: Screenshot(
+                    controller: _screenshotController,
+                    child: Container(
+                      color: bgColor,
+                      child: _viewMode == _ViewMode.mushafPage
+                          ? _buildMushafPageView(bgColor, textColor)
+                          : _buildSurahListView(bgColor, textColor),
                     ),
                   ),
+                ),
+              ),
+              versePlayerBar(bgColor, textColor),
+              // ── Collapsible footer ─────────────────────────────────────
+              AnimatedSize(
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeInOut,
+                child: _uiVisible
+                    ? MushafFooter(
+                        bgColor: bgColor,
+                        textColor: textColor,
+                        oneHanded: _oneHandedModeEnabled,
+                        page: _currentPageNotifier,
+                        listSurah: _viewMode == _ViewMode.surahList
+                            ? _listSurahNumber
+                            : null,
+                        onSurah: (value) =>
+                            setState(() => _listSurahNumber = value),
+                        juz: _getCurrentJuzNumber,
+                        hizb: _getCurrentHizbNumber,
+                        onJuz: _navigateToJuz,
+                        onHizb: _navigateToHizb,
+                        controller: _pageController,
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ],
           ),
-          _buildReadingModeToggle(),
-          // View mode toggle
-          IconButton(
-            icon: Icon(
-              _viewMode != _ViewMode.mushafPage
-                  ? FlutterIslamicIcons.quran2
-                  : FlutterIslamicIcons.quran,
-              color: EmeraldColors.emerald600,
-            ),
-            onPressed: () {
-              if (_viewMode == _ViewMode.mushafPage) {
-                _switchToSurahList();
-              } else {
-                _switchToMushafPage();
-              }
-            },
-            tooltip: _viewMode == _ViewMode.mushafPage
-                ? (isArabic ? 'عرض السورة كقائمة' : 'Surah List View')
-                : (isArabic ? 'عرض صفحة المصحف' : 'Mushaf Page View'),
-          ),
-          if (_viewMode == _ViewMode.mushafPage) ...[
-            IconButton(
-              icon: Icon(
-                _oneHandedModeEnabled
-                    ? Icons.touch_app_rounded
-                    : Icons.touch_app_outlined,
-                color: _oneHandedModeEnabled
-                    ? EmeraldColors.emerald600
-                    : textColor.withValues(alpha: 0.5),
-              ),
-              onPressed: () async {
-                setState(() => _oneHandedModeEnabled = !_oneHandedModeEnabled);
-                final prefs = await SharedPreferences.getInstance();
-                await prefs.setBool('mushaf_one_handed', _oneHandedModeEnabled);
-              },
-              tooltip: isArabic ? 'التصفح بيد واحدة' : 'One-handed mode',
-            ),
-          ],
-          IconButton(
-            icon: const Icon(
-              Icons.palette_outlined,
-              color: EmeraldColors.emerald600,
-            ),
-            onPressed: _showThemePicker,
-            tooltip: 'Page Theme',
-          ),
-          _isSharing
-              ? const Padding(
-                  padding: EdgeInsets.all(16.0),
-                  child: SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation(
-                        EmeraldColors.emerald600,
-                      ),
-                    ),
-                  ),
-                )
-              : IconButton(
-                  icon: const Icon(
-                    Icons.share_outlined,
-                    color: EmeraldColors.emerald600,
-                  ),
-                  onPressed: _shareCurrentPage,
-                  tooltip: 'Share',
-                ),
-        ],
-      ),
-    );
-  }
-
-  // ─────────────────────── Footer Nav ────────────────────────────────────
-
-  Widget _buildFooterNav(Color bgColor, Color textColor) {
-    if (_viewMode == _ViewMode.surahList) {
-      // In surah list mode, show surah navigation arrows
-      final isArabic = context.locale.languageCode == 'ar';
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(12, 2, 12, 8),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            TextButton.icon(
-              onPressed: _listSurahNumber > 1
-                  ? () => setState(() => _listSurahNumber--)
-                  : null,
-              icon: Icon(
-                Icons.arrow_back_ios_rounded,
-                size: 14,
-                color: _listSurahNumber > 1
-                    ? EmeraldColors.emerald600
-                    : textColor.withValues(alpha: 0.3),
-              ),
-              label: Text(
-                isArabic ? 'السابقة' : 'Previous',
-                style: TextStyle(
-                  color: _listSurahNumber > 1
-                      ? EmeraldColors.emerald600
-                      : textColor.withValues(alpha: 0.3),
-                  fontSize: 12,
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                ),
-              ),
-            ),
-            Text(
-              '${isArabic ? 'سورة' : 'Surah'} $_listSurahNumber / 114',
-              style: TextStyle(
-                color: textColor.withValues(alpha: 0.6),
-                fontSize: 12,
-                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-              ),
-            ),
-            TextButton.icon(
-              onPressed: _listSurahNumber < 114
-                  ? () => setState(() => _listSurahNumber++)
-                  : null,
-              icon: Text(
-                isArabic ? 'التالية' : 'Next',
-                style: TextStyle(
-                  color: _listSurahNumber < 114
-                      ? EmeraldColors.emerald600
-                      : textColor.withValues(alpha: 0.3),
-                  fontSize: 12,
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                ),
-              ),
-              label: Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 14,
-                color: _listSurahNumber < 114
-                    ? EmeraldColors.emerald600
-                    : textColor.withValues(alpha: 0.3),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    // Mushaf page mode — Juz & Hizb dropdowns
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 2, 12, 8),
-      child: ValueListenableBuilder<int>(
-        valueListenable: _currentPageNotifier,
-        builder: (context, _, child) => Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            DropdownButtonHideUnderline(
-              child: DropdownButton<int>(
-                value: _getCurrentJuzNumber(),
-                icon: const Icon(
-                  Icons.keyboard_arrow_down_rounded,
-                  color: Color(0xFF059669),
-                  size: 16,
-                ),
-                isDense: true,
-                dropdownColor: mushafBackgroundColors[_themeIndex],
-                elevation: 8,
-                borderRadius: BorderRadius.circular(12),
-                style: TextStyle(
-                  color: const Color(0xFF059669),
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                  fontFamily: context.locale.languageCode == 'ar'
-                      ? 'IBM Plex Sans Arabic'
-                      : null,
-                ),
-                onChanged: (int? newValue) {
-                  if (newValue != null) _navigateToJuz(newValue);
-                },
-                items: List.generate(30, (index) => index + 1)
-                    .map<DropdownMenuItem<int>>((int value) {
-                      final isArabic = context.locale.languageCode == 'ar';
-                      return DropdownMenuItem<int>(
-                        value: value,
-                        child: Text(juzLabel(value, isArabic)),
-                      );
-                    })
-                    .toList(),
-              ),
-            ),
-            DropdownButtonHideUnderline(
-              child: DropdownButton<int>(
-                value: _getCurrentHizbNumber(),
-                icon: Icon(
-                  Icons.keyboard_arrow_down_rounded,
-                  color: mushafPrimaryColors[_themeIndex],
-                  size: 16,
-                ),
-                isDense: true,
-                dropdownColor: mushafBackgroundColors[_themeIndex],
-                elevation: 8,
-                borderRadius: BorderRadius.circular(12),
-                style: TextStyle(
-                  color: mushafPrimaryColors[_themeIndex].withValues(
-                    alpha: 0.8,
-                  ),
-                  fontWeight: FontWeight.w600,
-                  fontSize: 12,
-                  fontFamily: context.locale.languageCode == 'ar'
-                      ? 'IBM Plex Sans Arabic'
-                      : null,
-                ),
-                onChanged: (int? newValue) {
-                  if (newValue != null) _navigateToHizb(newValue);
-                },
-                items: List.generate(60, (index) => index + 1)
-                    .map<DropdownMenuItem<int>>((int value) {
-                      final isArabic = context.locale.languageCode == 'ar';
-                      return DropdownMenuItem<int>(
-                        value: value,
-                        child: Text(hizbLabel(value, isArabic)),
-                      );
-                    })
-                    .toList(),
-              ),
-            ),
-          ],
         ),
       ),
     );
@@ -1451,9 +734,9 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
   // ─────────────────────── Mushaf Page View ──────────────────────────────
 
   Widget _buildMushafPageView(Color bgColor, Color textColor) {
-    final pageView = PageView.builder(
+    return PageView.builder(
+      dragStartBehavior: DragStartBehavior.down,
       controller: _pageController,
-      // physics: const BouncingScrollPhysics(),
       itemCount: local_quran.totalMushafPages,
       allowImplicitScrolling: true,
       onPageChanged: (index) {
@@ -1475,41 +758,18 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
         return CachedQuranPage(child: _buildSinglePage(pageNumber));
       },
     );
-
-    return Stack(
-      children: [
-        pageView,
-        if (_oneHandedModeEnabled)
-          Positioned.fill(
-            child: OneHandedNavigationOverlay(
-              controller: _pageController,
-              onPageTapped: _toggleUI,
-            ),
-          ),
-      ],
-    );
   }
 
   Widget _buildSinglePage(int pageNumber) {
-    final bookmarkSet = <String>{};
-    for (final entry in _bookmarkedAyahs.entries) {
-      final surahNum = int.tryParse(entry.key);
-      if (surahNum == null) continue;
-      for (final ayahNum in entry.value) {
-        bookmarkSet.add('$surahNum:$ayahNum');
-      }
-    }
-
     return QuranPageView(
       pageNumber: pageNumber,
       themeIndex: _themeIndex,
       highlightSurah: _highlightSurah,
       highlightAyah: _highlightAyah,
-      bookmarkedAyahs: bookmarkSet.isEmpty ? null : bookmarkSet,
+      bookmarkedAyahs: bookmarkedVerseIds,
       onVerseLongPress: _showAyahActionsSheet,
     );
   }
-
 
   void _updateState(VoidCallback fn) => setState(fn);
 }

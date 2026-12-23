@@ -1,3 +1,4 @@
+import 'package:furqan/features/hadith/domain/hadith_reading.dart';
 import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -5,9 +6,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Persisted font-size preference for Hadith reading screens.
 class HadithFontPreferences {
   static const String _key = 'hadith_arabic_font_size';
-  static const double defaultFontSize = 22.0;
-  static const double minFontSize = 16.0;
-  static const double maxFontSize = 32.0;
+  static const defaultFontSize = HadithReading.defaultFontSize;
+  static const minFontSize = HadithReading.minFontSize;
+  static const maxFontSize = HadithReading.maxFontSize;
 
   static Future<double> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -24,47 +25,13 @@ class HadithFontPreferences {
   }
 }
 
-/// Structured short explanation / verification entry parsed from Dorar.net.
-class HadithExplanation {
-  final String text;
-  final String? narrator;
-  final String? muhaddith;
-  final String? source;
-  final String? ruling;
-  final String? summary;
-
-  const HadithExplanation({
-    required this.text,
-    this.narrator,
-    this.muhaddith,
-    this.source,
-    this.ruling,
-    this.summary,
-  });
-
-  Map<String, dynamic> toJson() => {
-    'text': text,
-    'narrator': narrator,
-    'muhaddith': muhaddith,
-    'source': source,
-    'ruling': ruling,
-    'summary': summary,
-  };
-
-  factory HadithExplanation.fromJson(Map<String, dynamic> json) {
-    return HadithExplanation(
-      text: json['text'] as String? ?? '',
-      narrator: json['narrator'] as String?,
-      muhaddith: json['muhaddith'] as String?,
-      source: json['source'] as String?,
-      ruling: json['ruling'] as String?,
-      summary: json['summary'] as String?,
-    );
-  }
-}
-
 /// Fetches and caches short Hadith explanations & grading from Durar as-Saniyyah.
-class HadithExplanationService {
+class HadithExplanationService implements HadithReading {
+  @override
+  Future<double> loadFontSize() => HadithFontPreferences.load();
+  @override
+  Future<double> saveFontSize(double size) => HadithFontPreferences.save(size);
+
   // v1 entries were cached without verifying the match, so they are ignored
   // and removed.
   static const String _legacyCachePrefix = 'hadith_explanation_v1_';
@@ -288,6 +255,7 @@ class HadithExplanationService {
     return lines.join('\n').trim();
   }
 
+  @override
   Future<HadithExplanation?> fetchExplanation({
     required int bookId,
     required int hadithId,

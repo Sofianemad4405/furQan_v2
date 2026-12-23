@@ -1,9 +1,10 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'dart:developer';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
 
 import 'package:furqan/features/settings/presentation/widgets/text_field.dart';
@@ -69,7 +70,7 @@ class _EditProfileViewState extends State<EditProfileView>
     super.initState();
 
     // Get both names from SharedPreferences
-    final prefs = sl<Prefs>();
+    final prefs = context.read<Prefs>();
     final nameEn = prefs.nameEn ?? '';
     final nameAr = prefs.nameAr ?? '';
 
@@ -123,7 +124,7 @@ class _EditProfileViewState extends State<EditProfileView>
 
     try {
       // Save avatar path locally instead of uploading to Supabase
-      final prefs = sl<Prefs>();
+      final prefs = context.read<Prefs>();
       await prefs.savePhoto(_profileImagePath!);
 
       if (mounted) {
@@ -134,29 +135,29 @@ class _EditProfileViewState extends State<EditProfileView>
             content: Row(
               children: [
                 const Icon(Icons.check_circle, color: Colors.white),
-                const SizedBox(width: 12),
+                const SizedBox(width: FurqanSpace.md),
                 Text(
                   'success_updated'.tr(),
                   style: TextStyle(
                     color: Colors.white,
                     fontFamily: context.locale.languageCode == 'ar'
-                        ? 'IBM Plex Sans Arabic'
+                        ? FurqanType.arabicFamily
                         : null,
                   ),
                 ),
               ],
             ),
-            backgroundColor: const Color(0xFF10B981),
+            backgroundColor: FurqanColors.emeraldBright,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(FurqanRadius.md),
             ),
           );
         }
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.showSnackBarOnce(context, 'common_error'.tr() + ': $e');
+        SnackBarHelper.showSnackBarOnce(context, '${'common_error'.tr()}: $e');
       }
     } finally {
       if (mounted) {
@@ -171,7 +172,7 @@ class _EditProfileViewState extends State<EditProfileView>
 
       try {
         // Save both names to SharedPreferences
-        final prefs = sl<Prefs>();
+        final prefs = context.read<Prefs>();
         await prefs.saveUserNameEn(_nameEnController.text);
         await prefs.saveUserNameAr(_nameArController.text);
 
@@ -187,21 +188,21 @@ class _EditProfileViewState extends State<EditProfileView>
             content: Row(
               children: [
                 const Icon(Icons.check_circle, color: Colors.white),
-                const SizedBox(width: 12),
+                const SizedBox(width: FurqanSpace.md),
                 Text(
                   'success_updated'.tr(),
                   style: TextStyle(
                     fontFamily: context.locale.languageCode == 'ar'
-                        ? 'IBM Plex Sans Arabic'
+                        ? FurqanType.arabicFamily
                         : null,
                   ),
                 ),
               ],
             ),
-            backgroundColor: const Color(0xFF10B981),
+            backgroundColor: FurqanColors.emeraldBright,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(FurqanRadius.md),
             ),
           );
 
@@ -213,7 +214,7 @@ class _EditProfileViewState extends State<EditProfileView>
           log(e.toString());
           SnackBarHelper.showSnackBarOnce(
             context,
-            'common_error'.tr() + ': $e',
+            '${'common_error'.tr()}: $e',
           );
         }
       } finally {
@@ -244,7 +245,7 @@ class _EditProfileViewState extends State<EditProfileView>
         child: FadeTransition(
           opacity: _fadeAnimation,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(FurqanSpace.xl),
             child: Form(
               key: _formKey,
               child: Column(
@@ -255,19 +256,19 @@ class _EditProfileViewState extends State<EditProfileView>
                         onPressed: _isLoading ? null : _handleCancel,
                         color: widget.textColor,
                       ),
-                      const SizedBox(width: 16),
+                      const SizedBox(width: FurqanSpace.lg),
                       Text(
                         "profile_edit_profile".tr(),
                         style: TextStyle(
-                          fontSize: 20,
+                          fontSize: FurqanType.stat,
                           fontWeight: FontWeight.bold,
-                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                          fontFamily: isArabic ? FurqanType.arabicFamily : null,
                           color: widget.textColor,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: FurqanSpace.xxl),
 
                   // Avatar Edit with loading indicator
                   Stack(
@@ -296,7 +297,7 @@ class _EditProfileViewState extends State<EditProfileView>
                         ),
                     ],
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: FurqanSpace.xxl),
 
                   // Fields with controllers
                   FTextField(
@@ -309,7 +310,7 @@ class _EditProfileViewState extends State<EditProfileView>
                     cardColor: widget.cardColor,
                     onChanged: (value) => _nameEnController.text = value,
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: FurqanSpace.lg),
                   FTextField(
                     label: "profile_name_arabic".tr(),
                     initialValue: _nameArController.text,
@@ -320,7 +321,7 @@ class _EditProfileViewState extends State<EditProfileView>
                     cardColor: widget.cardColor,
                     onChanged: (value) => _nameArController.text = value,
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: FurqanSpace.xxl),
 
                   // Stats Row in Edit
                   Row(
@@ -335,7 +336,7 @@ class _EditProfileViewState extends State<EditProfileView>
                           bgColor: widget.cardColor,
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: FurqanSpace.md),
                       Expanded(
                         child: EditStat(
                           icon: Icons.local_fire_department_rounded,
@@ -346,7 +347,7 @@ class _EditProfileViewState extends State<EditProfileView>
                           bgColor: widget.cardColor,
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: FurqanSpace.md),
                       Expanded(
                         child: EditStat(
                           icon: Icons.menu_book_rounded,
@@ -371,7 +372,7 @@ class _EditProfileViewState extends State<EditProfileView>
                             padding: const EdgeInsets.symmetric(vertical: 16),
                             side: BorderSide(color: widget.borderColor),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(FurqanRadius.md),
                             ),
                           ),
                           child: Text(
@@ -379,21 +380,21 @@ class _EditProfileViewState extends State<EditProfileView>
                             style: TextStyle(
                               color: widget.subTextColor,
                               fontFamily: isArabic
-                                  ? 'IBM Plex Sans Arabic'
+                                  ? FurqanType.arabicFamily
                                   : null,
                             ),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 16),
+                      const SizedBox(width: FurqanSpace.lg),
                       Expanded(
                         child: ElevatedButton(
                           onPressed: _isLoading ? null : _saveProfile,
                           style: ElevatedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 16),
-                            backgroundColor: const Color(0xFF10B981),
+                            backgroundColor: FurqanColors.emeraldBright,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(FurqanRadius.md),
                             ),
                           ),
                           child: _isLoading
@@ -413,7 +414,7 @@ class _EditProfileViewState extends State<EditProfileView>
                                     fontWeight: FontWeight.bold,
                                     color: Colors.white,
                                     fontFamily: isArabic
-                                        ? 'IBM Plex Sans Arabic'
+                                        ? FurqanType.arabicFamily
                                         : null,
                                   ),
                                 ),

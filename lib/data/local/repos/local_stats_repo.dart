@@ -1,8 +1,8 @@
 import 'dart:developer';
-import 'package:furqan/features/stats/data/models/monthly_stats.dart';
-import 'package:furqan/features/stats/data/models/weekly_stats.dart';
+import 'package:furqan/features/stats/domain/entities/monthly_stats.dart';
+import 'package:furqan/features/stats/domain/entities/weekly_stats.dart';
 import 'package:furqan/features/stats/domain/repo/stats_repo.dart';
-import 'package:furqan/features/home/data/models/today_stats.dart';
+import 'package:furqan/features/home/domain/entities/today_stats.dart';
 import '../databases/app_data_base.dart';
 import '../databases/daos/user_progress_dao.dart';
 import '../databases/daos/user_daily_progress_dao.dart';
@@ -144,8 +144,9 @@ class LocalStatsRepository implements StatsRepository {
 
       for (int weekIndex = 0; weekIndex < 5; weekIndex++) {
         final weekStart = firstDayOfMonth.add(Duration(days: weekIndex * 7));
-        if (weekStart.month != now.month)
+        if (weekStart.month != now.month) {
           break; // Stop if we've gone past the month
+        }
 
         final weekEntries = weekGroups[weekIndex] ?? [];
 

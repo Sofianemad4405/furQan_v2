@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:furqan/features/khatmah/data/models/khatmah_plan.dart';
-import 'package:furqan/features/khatmah/data/local/khatmah_local_storage.dart';
+import 'package:furqan/features/khatmah/domain/khatmah_plan.dart';
+import 'package:furqan/features/khatmah/domain/khatmah_plans.dart';
 import 'package:furqan/core/services/notification_service.dart';
 
 /// States for the Khatmah cubit.
@@ -29,9 +29,11 @@ class KhatmahCompleted extends KhatmahState {
 /// Cubit managing Khatmah plan state.
 /// Completely independent from the app reading/progress system.
 class KhatmahCubit extends Cubit<KhatmahState> {
-  final KhatmahLocalStorage _storage;
+  final KhatmahPlans _storage;
 
-  KhatmahCubit(this._storage) : super(const KhatmahInitial());
+  final NotificationService _notifications;
+
+  KhatmahCubit(this._storage, this._notifications) : super(const KhatmahInitial());
 
   int get completedKhatmahCount => _storage.getCompletedKhatmahCount();
 
@@ -62,12 +64,14 @@ class KhatmahCubit extends Cubit<KhatmahState> {
       juzPerDay: isJuzBased ? 1 : 1, // To be configurable if needed
     );
     await _storage.savePlan(plan);
+    if (isClosed) return;
 
     if (reminderHour != null && reminderMinute != null) {
-      await NotificationService().scheduleKhatmahReminder(
+      await _notifications.scheduleKhatmahReminder(
         reminderHour,
         reminderMinute,
       );
+      if (isClosed) return;
     }
 
     emit(KhatmahActive(plan));
@@ -89,12 +93,14 @@ class KhatmahCubit extends Cubit<KhatmahState> {
       juzPerDay: juzPerDay,
     );
     await _storage.savePlan(plan);
+    if (isClosed) return;
 
     if (reminderHour != null && reminderMinute != null) {
-      await NotificationService().scheduleKhatmahReminder(
+      await _notifications.scheduleKhatmahReminder(
         reminderHour,
         reminderMinute,
       );
+      if (isClosed) return;
     }
 
     emit(KhatmahActive(plan));
@@ -111,9 +117,11 @@ class KhatmahCubit extends Cubit<KhatmahState> {
       );
 
       await _storage.savePlan(updated);
+      if (isClosed) return;
       if (updated.isFinished) {
         if (!current.plan.isFinished) {
           await _storage.incrementCompletedKhatmahCount();
+          if (isClosed) return;
         }
         emit(KhatmahCompleted(updated));
       } else {
@@ -128,6 +136,7 @@ class KhatmahCubit extends Cubit<KhatmahState> {
     if (current is KhatmahActive && current.plan.isJuzBased) {
       final updated = current.plan.copyWith(activeJuzs: juzs);
       await _storage.savePlan(updated);
+      if (isClosed) return;
       emit(KhatmahActive(updated));
     }
   }
@@ -173,9 +182,11 @@ class KhatmahCubit extends Cubit<KhatmahState> {
       }
 
       await _storage.savePlan(updated);
+      if (isClosed) return;
       if (updated.isFinished || updatedJuzs.length >= 30) {
         if (!current.plan.isFinished) {
           await _storage.incrementCompletedKhatmahCount();
+          if (isClosed) return;
         }
         emit(KhatmahCompleted(updated));
       } else {
@@ -189,7 +200,9 @@ class KhatmahCubit extends Cubit<KhatmahState> {
   /// Delete plan and return to no-plan state.
   Future<void> deletePlan() async {
     await _storage.deletePlan();
-    await NotificationService().cancelKhatmahReminder();
+    if (isClosed) return;
+    await _notifications.cancelKhatmahReminder();
+    if (isClosed) return;
     emit(const KhatmahNoPlan());
   }
 
@@ -214,12 +227,14 @@ class KhatmahCubit extends Cubit<KhatmahState> {
       );
 
       await _storage.savePlan(updated);
+      if (isClosed) return;
 
       if (reminderHour != null && reminderMinute != null) {
-        await NotificationService().scheduleKhatmahReminder(
+        await _notifications.scheduleKhatmahReminder(
           reminderHour,
           reminderMinute,
         );
+        if (isClosed) return;
       } else if (reminderHour == null && reminderMinute == null) {
         // If passed as null, maybe we don't want to change it? Or do we want to clear it?
         // The dialog will pass the current value or new value.
@@ -258,12 +273,14 @@ class KhatmahCubit extends Cubit<KhatmahState> {
       );
 
       await _storage.savePlan(updated);
+      if (isClosed) return;
 
       if (reminderHour != null && reminderMinute != null) {
-        await NotificationService().scheduleKhatmahReminder(
+        await _notifications.scheduleKhatmahReminder(
           reminderHour,
           reminderMinute,
         );
+        if (isClosed) return;
       }
 
       emit(KhatmahActive(updated));
@@ -284,12 +301,14 @@ class KhatmahCubit extends Cubit<KhatmahState> {
       isJuzBased: isJuzBased,
     );
     await _storage.savePlan(plan);
+    if (isClosed) return;
 
     if (reminderHour != null && reminderMinute != null) {
-      await NotificationService().scheduleKhatmahReminder(
+      await _notifications.scheduleKhatmahReminder(
         reminderHour,
         reminderMinute,
       );
+      if (isClosed) return;
     }
 
     emit(KhatmahActive(plan));
@@ -309,12 +328,14 @@ class KhatmahCubit extends Cubit<KhatmahState> {
       isJuzBased: isJuzBased,
     );
     await _storage.savePlan(plan);
+    if (isClosed) return;
 
     if (reminderHour != null && reminderMinute != null) {
-      await NotificationService().scheduleKhatmahReminder(
+      await _notifications.scheduleKhatmahReminder(
         reminderHour,
         reminderMinute,
       );
+      if (isClosed) return;
     }
 
     emit(KhatmahActive(plan));
@@ -323,6 +344,7 @@ class KhatmahCubit extends Cubit<KhatmahState> {
   /// Dismiss completion and go back to no-plan state.
   Future<void> dismissCompletion() async {
     await _storage.deletePlan();
+    if (isClosed) return;
     emit(const KhatmahNoPlan());
   }
 }

@@ -1,14 +1,16 @@
+import 'package:furqan/features/reading/domain/mushaf_text.dart';
 import 'dart:convert';
 import 'dart:developer';
 import 'package:flutter/services.dart';
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/features/reading/data/data_source/local/english_translation.dart';
 import 'package:furqan/features/reading/data/data_source/local/quran_db_data_source.dart';
 import 'package:furqan/features/reading/domain/entities/mushaf_text_ayah.dart';
 import 'package:furqan/features/reading/domain/entities/mushaf_text_surah.dart';
 
 /// Repository for loading Quran data for Mushaf Text View
 /// Uses SQLite database (Quraan.db) for ayah text and JSON for metadata
-class MushafTextRepository {
+class MushafTextRepository implements MushafText {
   List<MushafTextSurah>? _cachedSurahs;
   Map<int, MushafTextAyah>? _ayahByGlobalIndex;
 
@@ -18,6 +20,7 @@ class MushafTextRepository {
     : _quranDb = quranDb ?? sl<QuranDbDataSource>();
 
   /// Loads all surahs with their metadata
+  @override
   Future<List<MushafTextSurah>> loadAllSurahs() async {
     if (_cachedSurahs != null) {
       return _cachedSurahs!;
@@ -29,6 +32,10 @@ class MushafTextRepository {
     // Load surah metadata from JSON (for English names, revelation type, etc.)
     final metadataJson = await rootBundle.loadString('assets/quran/surah.json');
     final List<dynamic> metadataList = json.decode(metadataJson);
+
+    final translations = await Future.wait([
+      for (var i = 1; i <= metadataList.length; i++) loadEnglishTranslation(i),
+    ]);
 
     for (int i = 0; i < metadataList.length; i++) {
       final meta = metadataList[i];
@@ -43,23 +50,7 @@ class MushafTextRepository {
         continue;
       }
 
-      // Load translation from JSON (translations not in main DB)
-      Map<String, dynamic> translationMap = {};
-      try {
-        final translationJson = await rootBundle.loadString(
-          'assets/quran/translation/en/en_translation_$surahNumber.json',
-        );
-        final Map<String, dynamic> translationData = json.decode(
-          translationJson,
-        );
-        translationMap =
-            translationData['verse'] as Map<String, dynamic>? ?? {};
-      } catch (e) {
-        log(
-          '⚠️ MushafTextRepo: Could not load translation for surah $surahNumber',
-        );
-      }
-
+      final translationMap = translations[i];
       final ayahs = <MushafTextAyah>[];
 
       for (final row in ayahRows) {
@@ -100,6 +91,7 @@ class MushafTextRepository {
   }
 
   /// Gets a specific surah by number (1-114)
+  @override
   Future<MushafTextSurah?> getSurah(int surahNumber) async {
     final surahs = await loadAllSurahs();
     if (surahNumber < 1 || surahNumber > surahs.length) return null;

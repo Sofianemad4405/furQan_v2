@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
@@ -20,7 +21,7 @@ class SectionTitle extends StatelessWidget {
           fontSize: 10,
           fontWeight: FontWeight.bold,
           letterSpacing: 1.5,
-          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+          fontFamily: isArabic ? FurqanType.arabicFamily : null,
           color: color,
         ),
       ),

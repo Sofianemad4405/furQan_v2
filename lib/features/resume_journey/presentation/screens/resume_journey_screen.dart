@@ -1,10 +1,10 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
+import 'package:furqan/core/widgets/resume_journey_scope.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:furqan/core/bgs/bgs.dart';
-import 'package:furqan/core/di/get_it_service.dart';
-import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:furqan/core/utils/responsive_ui.dart' hide Gap;
 import 'package:furqan/core/widgets/app_back_button.dart';
 
@@ -25,7 +25,7 @@ class ResumeJourneyScreen extends StatefulWidget {
 }
 
 class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
-  final resumeService = sl<ResumeJourneyService>();
+  late final resumeService = ResumeJourneyScope.read(context);
   List<SurahMeta> _surahs = [];
   bool _isLoading = true;
 
@@ -37,7 +37,7 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
 
   Future<void> _loadSurahs() async {
     try {
-      final getAllSurahMetaUseCase = sl<GetAllSurahMetaUseCase>();
+      final getAllSurahMetaUseCase = context.read<GetAllSurahMetaUseCase>();
       final surahs = await getAllSurahMetaUseCase();
       if (mounted) {
         setState(() {
@@ -104,7 +104,7 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
       context,
       MaterialPageRoute(
         builder: (_) => BlocProvider<MushafTextCubit>(
-          create: (_) => sl<MushafTextCubit>(),
+          create: (context) => context.read<MushafTextCubit Function()>()(),
           child: MushafTextViewScreen(
             initialSurahNumber: surah,
             initialAyahNumber: ayah,
@@ -147,7 +147,9 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
     final surahName = surah == null
         ? ''
         : (meta != null
-              ? (context.locale.languageCode == 'ar' ? meta.titleAr : meta.title)
+              ? (context.locale.languageCode == 'ar'
+                    ? meta.titleAr
+                    : meta.title)
               : 'Surah $surah');
     // Listening mode: show saved playback position (mm:ss) instead of ayah
     if (positionMs != null && positionMs > 0) {
@@ -157,9 +159,7 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
       return '$surahName • $m:$s';
     }
     if (pageNumber != null) {
-      final pageText = 'reading_page_of'.tr(
-        namedArgs: {'page': '$pageNumber'},
-      );
+      final pageText = 'reading_page_of'.tr(namedArgs: {'page': '$pageNumber'});
       return surahName.isEmpty ? pageText : '$surahName • $pageText';
     }
     if (ayah != null) {
@@ -210,7 +210,7 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
                   const Expanded(
                     child: Center(
                       child: CircularProgressIndicator(
-                        color: Color(0xFF059669),
+                        color: FurqanColors.emerald,
                       ),
                     ),
                   )
@@ -307,7 +307,7 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: isDark
-              ? [const Color(0xFF1E293B), const Color(0xFF0F172A)]
+              ? [FurqanColors.nightRaised, FurqanColors.night]
               : [const Color(0xFFF0FDF4), Colors.white],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -316,13 +316,13 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
         border: Border.all(
           color: isDark
               ? Colors.white10
-              : const Color(0xFF059669).withValues(alpha: 0.2),
+              : FurqanColors.emerald.withValues(alpha: 0.2),
         ),
         boxShadow: [
           BoxShadow(
             color: isDark
                 ? Colors.black26
-                : const Color(0xFF059669).withValues(alpha: 0.08),
+                : FurqanColors.emerald.withValues(alpha: 0.08),
             blurRadius: 15,
             offset: const Offset(0, 8),
           ),
@@ -333,7 +333,7 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
           Icon(
             FlutterIslamicIcons.quran2,
             size: responsive.iconSize(32),
-            color: const Color(0xFF059669),
+            color: FurqanColors.emerald,
           ),
           Gap(responsive.sp(16)),
           Text(
@@ -342,7 +342,7 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
             style: TextStyle(
               fontFamily: 'Amiri',
               fontSize: responsive.fontSize(22),
-              color: isDark ? const Color(0xFF34D399) : const Color(0xFF059669),
+              color: isDark ? const Color(0xFF34D399) : FurqanColors.emerald,
               height: 1.8,
             ),
           ),
@@ -372,7 +372,7 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
     return Container(
       margin: EdgeInsets.only(bottom: responsive.sp(16)),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+        color: isDark ? FurqanColors.nightRaised : Colors.white,
         borderRadius: BorderRadius.circular(responsive.radius(8)),
         border: Border.all(
           color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
@@ -397,12 +397,12 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
                 Container(
                   padding: EdgeInsets.all(responsive.sp(12)),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF059669).withValues(alpha: 0.1),
+                    color: FurqanColors.emerald.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     icon,
-                    color: const Color(0xFF059669),
+                    color: FurqanColors.emerald,
                     size: responsive.iconSize(24),
                   ),
                 ),

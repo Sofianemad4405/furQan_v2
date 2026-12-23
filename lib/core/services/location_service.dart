@@ -150,7 +150,7 @@ class LocationService {
       await saveLocationPermission(true);
 
       final position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
       ).timeout(const Duration(seconds: 10));
 
       log(
@@ -181,11 +181,12 @@ class LocationService {
 
       final permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever)
+          permission == LocationPermission.deniedForever) {
         return;
+      }
 
       final position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
       ).timeout(const Duration(seconds: 15));
 
       await saveCachedPosition(position);
@@ -196,6 +197,7 @@ class LocationService {
   }
 
   Future<List<String?>?> getUserAddress(BuildContext context) async {
+    final locale = context.locale;
     try {
       Position? position = await getCurrentLocation();
       if (position == null) {
@@ -205,8 +207,7 @@ class LocationService {
         }
         return null;
       }
-      // ignore: use_build_context_synchronously
-      await setLocaleIdentifier(context.locale.toString());
+      await setLocaleIdentifier(locale.toString());
       List<Placemark> placemarks = await placemarkFromCoordinates(
         position.latitude,
         position.longitude,
@@ -215,7 +216,7 @@ class LocationService {
       Placemark place = placemarks.first;
 
       // Localized comma separator
-      final isArabic = context.locale.languageCode == 'ar';
+      final isArabic = locale.languageCode == 'ar';
       final separator = isArabic ? ' ، ' : ', ';
 
       final line1 = [
