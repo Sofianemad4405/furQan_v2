@@ -1,3 +1,5 @@
+import '../design/furqan_tokens.dart';
+import 'emerald_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -13,16 +15,16 @@ class QuranAppTheme {
   // ========================================
 
   // Emerald Colors (Primary Islamic Green)
-  static const Color emerald50 = Color(0xFFECFDF5);
-  static const Color emerald100 = Color(0xFFD1FAE5);
-  static const Color emerald200 = Color(0xFFA7F3D0);
-  static const Color emerald300 = Color(0xFF6EE7B7);
-  static const Color emerald400 = Color(0xFF34D399);
-  static const Color emerald500 = Color(0xFF10B981);
-  static const Color emerald600 = Color(0xFF059669);
-  static const Color emerald700 = Color(0xFF047857);
-  static const Color emerald800 = Color(0xFF065F46);
-  static const Color emerald900 = Color(0xFF064E3B);
+  static const Color emerald50 = EmeraldColors.emerald50;
+  static const Color emerald100 = EmeraldColors.emerald100;
+  static const Color emerald200 = EmeraldColors.emerald200;
+  static const Color emerald300 = EmeraldColors.emerald300;
+  static const Color emerald400 = EmeraldColors.emerald400;
+  static const Color emerald500 = EmeraldColors.emerald500;
+  static const Color emerald600 = EmeraldColors.emerald600;
+  static const Color emerald700 = EmeraldColors.emerald700;
+  static const Color emerald800 = EmeraldColors.emerald800;
+  static const Color emerald900 = EmeraldColors.emerald900;
   static const Color emerald950 = Color(0xFF022C22);
   static const Color green = Color(0xff00B578);
   static const Color containerBorderDark = Color(0xff0A0A0A);
@@ -152,7 +154,10 @@ class QuranAppTheme {
       fontFamilyFallback: const ['Ubuntu', 'IBM Plex Sans Arabic', 'Amiri'],
       useMaterial3: true,
       colorScheme: lightColorScheme,
-      fontFamily: languageCode == 'ar' ? 'IBM Plex Sans Arabic' : 'Ubuntu',
+      extensions: const [FurqanPalette.light],
+      fontFamily: languageCode == 'ar'
+          ? FurqanType.arabicFamily
+          : FurqanType.latinFamily,
 
       // ========================================
       // SCAFFOLD THEME
@@ -471,7 +476,10 @@ class QuranAppTheme {
       fontFamilyFallback: const ['Ubuntu', 'IBM Plex Sans Arabic'],
       useMaterial3: true,
       colorScheme: darkColorScheme,
-      fontFamily: languageCode == 'ar' ? 'IBM Plex Sans Arabic' : 'Ubuntu',
+      extensions: const [FurqanPalette.dark],
+      fontFamily: languageCode == 'ar'
+          ? FurqanType.arabicFamily
+          : FurqanType.latinFamily,
 
       // ========================================
       // SCAFFOLD THEME

@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/features/home/presentation/widgets/stat_card.dart';
@@ -79,11 +80,9 @@ class StatsCardsRow extends StatelessWidget {
   const StatsCardsRow({
     super.key,
     required this.isDark,
-    required this.context,
     required this.values,
   });
   final bool isDark;
-  final BuildContext context;
   final List<String> values;
 
   void _showStatDialog(
@@ -409,11 +408,10 @@ List<Widget> statsCards(
 ) => [
   Expanded(
     child: StatCard(
-      isDark: isDark,
       label: 'home_stat_ayahs'.tr(),
       value: values[0],
       icon: Icons.auto_stories_outlined,
-      color: Colors.amber,
+      color: context.furqan.goldText,
       onTap: () => showDialog(
         context,
         'home_stat_ayahs_title'.tr(),
@@ -428,11 +426,10 @@ List<Widget> statsCards(
   const SizedBox(width: 12),
   Expanded(
     child: StatCard(
-      isDark: isDark,
       label: 'home_stat_surahs'.tr(),
       value: values[1],
       icon: Icons.check_circle_outline,
-      color: Colors.blue,
+      color: isDark ? Colors.blue.shade300 : Colors.blue.shade800,
       onTap: () => showDialog(
         context,
         'home_stat_surahs_title'.tr(),
@@ -447,11 +444,10 @@ List<Widget> statsCards(
   const SizedBox(width: 12),
   Expanded(
     child: StatCard(
-      isDark: isDark,
       label: 'home_stat_minutes'.tr(),
       value: values[2],
       icon: Icons.access_time_rounded,
-      color: const Color(0xFF10B981),
+      color: context.furqan.accentText,
       onTap: () => showDialog(
         context,
         'home_stat_minutes_title'.tr(),

@@ -1,8 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:furqan/core/design/app_design_system.dart';
-import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 
@@ -183,13 +182,12 @@ class _GlassBottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     context.watch<LocaleCubit>();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final responsive = Responsive(context);
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(responsive.radius(20)),
       child: CustomContainer(
-        color: isDark ? const Color(0x33000000) : const Color(0xB3FFFFFF),
+        color: context.furqan.navSurface,
         child: Padding(
           padding: EdgeInsets.symmetric(
             horizontal: responsive.sp(8),
@@ -202,11 +200,9 @@ class _GlassBottomNavBar extends StatelessWidget {
               final isActive = currentIndex == index;
 
               return Expanded(
-                child: _BottomNavItem(
-                  icon: tab.icon,
-                  label: tab.labelKey.tr(),
+                child: _NavItem(
+                  tab: tab,
                   isActive: isActive,
-                  isDark: isDark,
                   onTap: () => onTabChanged(index),
                 ),
               );
@@ -247,9 +243,7 @@ class _GlassSideRail extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           child: Container(
             decoration: BoxDecoration(
-              color: isDark
-                  ? Colors.black.withValues(alpha: 0.3)
-                  : Colors.white.withValues(alpha: 0.7),
+              color: context.furqan.navSurface,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: isDark
@@ -294,10 +288,10 @@ class _GlassSideRail extends StatelessWidget {
                             final tab = entry.value;
                             final isActive = currentIndex == index;
 
-                            return _SideRailNavItem(
-                              icon: tab.icon,
+                            return _NavItem(
+                              tab: tab,
+                              rail: true,
                               isActive: isActive,
-                              isDark: isDark,
                               onTap: () => onTabChanged(index),
                             );
                           }).toList(),
@@ -332,117 +326,84 @@ class _GlassSideRail extends StatelessWidget {
 }
 
 /// Bottom nav item
-class _BottomNavItem extends StatelessWidget {
-  final dynamic icon;
-  final String label;
-  final bool isActive;
-  final bool isDark;
-  final VoidCallback onTap;
-
-  const _BottomNavItem({
-    required this.icon,
-    required this.label,
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.tab,
     required this.isActive,
-    required this.isDark,
     required this.onTap,
+    this.rail = false,
   });
+  final NavTabData tab;
+  final bool isActive;
+  final VoidCallback onTap;
+  final bool rail;
 
   @override
   Widget build(BuildContext context) {
-    final responsive = Responsive(context);
-    final activeColor =
-        QuranDesignSystem.components.bottomNavigation.activeColor;
-    final inactiveColor =
-        QuranDesignSystem.components.bottomNavigation.inactiveColor;
-
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: EdgeInsets.symmetric(vertical: responsive.sp(4)),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            HugeIcon(
-              icon: icon,
-              size: responsive.iconSize(24),
-              color: isActive ? activeColor : inactiveColor,
-            ),
-            SizedBox(height: responsive.sp(2)),
-            Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontFamily: context.locale.languageCode == 'ar'
-                        ? "IBM Plex Sans Arabic"
-                        : "Ubuntu",
-                    fontSize: responsive.fontSize(9, allowScaling: false),
-                    fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-                    color: isActive
-                        ? activeColor
-                        : isDark
-                        ? Colors.grey[400]
-                        : Colors.grey[600],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
+    final palette = context.furqan;
+    final label = tab.labelKey.tr();
+    final color = isActive ? palette.accentText : palette.textMuted;
+    final icon = AnimatedContainer(
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 200),
+      curve: Curves.easeOut,
+      padding: EdgeInsets.symmetric(
+        horizontal: FurqanSpace.md,
+        vertical: rail ? FurqanSpace.sm : FurqanSpace.xs,
       ),
+      decoration: BoxDecoration(
+        color: isActive ? palette.accentSoft : Colors.transparent,
+        borderRadius: FurqanRadius.tile,
+      ),
+      child: HugeIcon(icon: tab.icon, size: 22, color: color),
     );
-  }
-}
-
-/// Side rail nav item (icon only) - compact for landscape
-class _SideRailNavItem extends StatelessWidget {
-  final dynamic icon;
-  final bool isActive;
-  final bool isDark;
-  final VoidCallback onTap;
-
-  const _SideRailNavItem({
-    required this.icon,
-    required this.isActive,
-    required this.isDark,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final activeColor =
-        QuranDesignSystem.components.bottomNavigation.activeColor;
-    final inactiveColor =
-        QuranDesignSystem.components.bottomNavigation.inactiveColor;
-
-    return GestureDetector(
+    final button = Semantics(
+      button: true,
+      selected: isActive,
+      label: label,
+      excludeSemantics: true,
       onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: isActive
-              ? activeColor.withValues(alpha: 0.15)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
-          border: isActive
-              ? Border.all(color: activeColor.withValues(alpha: 0.3), width: 1)
-              : null,
-        ),
-        child: Center(
-          child: HugeIcon(
-            icon: icon,
-            size: 20,
-            color: isActive ? activeColor : inactiveColor,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: FurqanRadius.tile,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: FurqanTouch.minTarget,
+            minHeight: FurqanTouch.minTarget,
           ),
+          child: rail
+              ? Center(child: icon)
+              : Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    icon,
+                    const SizedBox(height: FurqanSpace.xxs),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontSize: FurqanType.minimum,
+                            height: 1.3,
+                            fontWeight: isActive
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: color,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
         ),
       ),
     );
+    return rail
+        ? Tooltip(message: label, excludeFromSemantics: true, child: button)
+        : button;
   }
 }
 
@@ -469,7 +430,8 @@ class _SideRailMiniPlayer extends StatelessWidget {
           int totalAyahs = 0;
 
           try {
-            final getAllSurahMetaUseCase = sl<GetAllSurahMetaUseCase>();
+            final getAllSurahMetaUseCase = context
+                .read<GetAllSurahMetaUseCase>();
             final surahs = await getAllSurahMetaUseCase();
 
             if (audioState.currentSurahNumber > 0 &&

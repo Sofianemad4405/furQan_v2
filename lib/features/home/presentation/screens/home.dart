@@ -444,7 +444,6 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
           // --- Stats Cards ---
           StatsCardsRow(
             isDark: isDark,
-            context: context,
             values: [
               progress.totalAyahsRead.toString(),
               progress.totalSurahsRead.toString(),
@@ -585,7 +584,6 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                   // --- Stats Cards ---
                   StatsCardsRow(
                     isDark: isDark,
-                    context: context,
                     values: [
                       progress.totalAyahsRead.toString(),
                       progress.totalSurahsRead.toString(),

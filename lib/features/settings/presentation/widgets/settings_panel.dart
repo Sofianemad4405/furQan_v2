@@ -1,4 +1,5 @@
 import 'dart:ui' as ui;
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/utils/responsive.dart';
 
@@ -6,7 +7,7 @@ Widget settingsPanel({
   required Widget child,
   required bool isDark,
   required Responsive responsive,
-  double borderRadius = 24.0,
+  double borderRadius = FurqanRadius.xl,
   EdgeInsetsGeometry? padding,
 }) {
   return ClipRRect(
@@ -14,10 +15,10 @@ Widget settingsPanel({
     child: BackdropFilter(
       filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
       child: Container(
-        padding: padding ?? EdgeInsets.all(responsive.sp(16)),
+        padding: padding ?? EdgeInsets.all(responsive.sp(FurqanSpace.lg)),
         decoration: BoxDecoration(
           color: isDark
-              ? const Color(0xFF0F172A).withValues(alpha: 0.55)
+              ? FurqanColors.night.withValues(alpha: 0.55)
               : Colors.white.withValues(alpha: 0.75),
           borderRadius: BorderRadius.circular(responsive.radius(borderRadius)),
           border: Border.all(

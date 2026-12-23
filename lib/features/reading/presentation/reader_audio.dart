@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/ui/snackbar_helper.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
@@ -111,7 +112,7 @@ class _VersePlayerBar extends StatelessWidget {
                     player.playing
                         ? Icons.pause_circle_filled
                         : Icons.play_circle_fill,
-                    color: const Color(0xFF059669),
+                    color: context.furqan.accentText,
                     size: 30,
                   ),
                 ),

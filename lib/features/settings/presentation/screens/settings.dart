@@ -37,9 +37,6 @@ import 'package:furqan/features/settings/presentation/widgets/settings_divider.d
 import 'package:furqan/features/settings/presentation/widgets/quick_action_btn.dart';
 import 'package:furqan/features/settings/presentation/widgets/dialogs/feedback_dialog.dart';
 
-// Commented out: About FurQan dialog import
-// import 'package:furqan/core/dumb/settings/presentation/widgets/dialogs/about_dialog.dart'
-//     as settings_dialogs;
 import 'package:share_plus/share_plus.dart';
 import 'package:furqan/features/settings/presentation/widgets/dialogs/privacy_dialog.dart';
 import 'package:home_widget/home_widget.dart';

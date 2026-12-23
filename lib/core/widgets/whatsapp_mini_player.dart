@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/features/listening/presentation/screens/listening_session.dart';
 import 'package:furqan/features/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
@@ -296,7 +295,7 @@ class WhatsAppMiniPlayer extends StatelessWidget {
     String surahNameArabic = '';
 
     try {
-      final getAllSurahMetaUseCase = sl<GetAllSurahMetaUseCase>();
+      final getAllSurahMetaUseCase = context.read<GetAllSurahMetaUseCase>();
       final surahs = await getAllSurahMetaUseCase();
 
       if (surahNumber > 0 && surahNumber <= surahs.length) {
