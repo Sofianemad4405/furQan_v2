@@ -305,87 +305,11 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
 
       if (!mounted) return;
 
-      _prayerTimes = response;
-
       final prefs = await SharedPreferences.getInstance();
-      String getCustom(String key, String def) =>
-          prefs.getString('custom_time_$key') ?? def;
-      bool isCust(String key) => prefs.containsKey('custom_time_$key');
-
-      final fajrTime = getCustom('prayer_fajr', response.timings.fajr);
-      final sunriseTime = getCustom('prayer_sunrise', response.timings.sunrise);
-      final dhuhrKey = DateTime.now().weekday == DateTime.friday
-          ? 'prayer_jumuah'
-          : 'prayer_dhuhr';
-      final dhuhrTime = getCustom(dhuhrKey, response.timings.dhuhr);
-      final asrTime = getCustom('prayer_asr', response.timings.asr);
-      final maghribTime = getCustom('prayer_maghrib', response.timings.maghrib);
-      final ishaTime = getCustom('prayer_isha', response.timings.isha);
-      final lastThirdTime = _calculateLastThird(ishaTime, fajrTime);
-
-      prayers = [
-        PrayerListItem(
-          'prayer_fajr',
-          'prayer_fajr'.tr(),
-          fajrTime,
-          'prayer_dawn_prayer'.tr(),
-          FlutterIslamicIcons.crescentMoon,
-          isCustomized: isCust('prayer_fajr'),
-        ),
-        PrayerListItem(
-          'prayer_sunrise',
-          'prayer_sunrise'.tr(),
-          sunriseTime,
-          'prayer_sunrise_no_prayer'.tr(),
-          FlutterIslamicIcons.ramadan,
-          isCustomized: isCust('prayer_sunrise'),
-        ),
-        // Show Jumu'ah on Fridays, Dhuhr on other days
-        PrayerListItem(
-          dhuhrKey,
-          dhuhrKey.tr(),
-          dhuhrTime,
-          DateTime.now().weekday == DateTime.friday
-              ? 'prayer_friday_prayer'.tr()
-              : 'prayer_midday_prayer'.tr(),
-          FlutterIslamicIcons.mosque,
-          isCustomized: isCust(dhuhrKey),
-        ),
-        PrayerListItem(
-          'prayer_asr',
-          'prayer_asr'.tr(),
-          asrTime,
-          'prayer_afternoon_prayer'.tr(),
-          FlutterIslamicIcons.prayer,
-          isCustomized: isCust('prayer_asr'),
-        ),
-        PrayerListItem(
-          'prayer_maghrib',
-          'prayer_maghrib'.tr(),
-          maghribTime,
-          'prayer_sunset_prayer'.tr(),
-          FlutterIslamicIcons.crescentMoon,
-          isCustomized: isCust('prayer_maghrib'),
-        ),
-        PrayerListItem(
-          'prayer_isha',
-          'prayer_isha'.tr(),
-          ishaTime,
-          'prayer_night_prayer'.tr(),
-          FlutterIslamicIcons.crescentMoon,
-          isCustomized: isCust('prayer_isha'),
-        ),
-        PrayerListItem(
-          'prayer_last_third',
-          'prayer_last_third'.tr(),
-          lastThirdTime,
-          'prayer_last_third_benefit'.tr(),
-          FlutterIslamicIcons.lantern,
-          isCustomized: false, // last third is calculated
-        ),
-      ];
-
       if (!mounted) return;
+      _prayerTimes = response;
+      _repository = UnifiedPrayerTimesRepository(prefs);
+      prayers = prayerRows(response.timings, prefs, DateTime.now());
       final isArabic = context.locale.languageCode == 'ar';
       _timer.update(context, enabled: prayers.isNotEmpty);
       _updateNextPrayer();
@@ -393,46 +317,10 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
 
       // A city preview must not replace alerts for the pinned location.
       if (_manuallySelected) return;
-      await NotificationService().schedulePrayerNotifications(
-        fajr: fajrTime,
-        dhuhr: dhuhrTime,
-        asr: asrTime,
-        maghrib: maghribTime,
-        isha: ishaTime,
-        isArabic: isArabic,
-      );
-
-      // Update home widget whenever prayer times are loaded
-      try {
-        HomeWidgetService.updateHomeScreenWidget()
-            .then((_) {
-              log('✅ Home widget updated after prayer times loaded');
-            })
-            .catchError((e) {
-              log('⚠️ Failed to update home widget: $e');
-            });
-
-        // Also refresh the persistent prayer notification
-        PrayerNotificationService()
-            .refresh()
-            .then((_) {
-              log(
-                '✅ Persistent prayer notification updated after prayer times loaded',
-              );
-            })
-            .catchError((e) {
-              log('⚠️ Failed to update persistent prayer notification: $e');
-            });
-      } catch (e) {
-        log('⚠️ Failed to trigger home widget update: $e');
-      }
-    } catch (e) {
-      if (!mounted) return;
-
-      _updateState(() {
-        _isLoading = false;
-        // _error = e.toString(); // Commented out
-      });
+      await _refreshPrayerServices(response, isArabic);
+    } catch (error) {
+      log('Could not load prayer times', error: error);
+      _updateState(() => _isLoading = false);
     }
   }
 
@@ -482,81 +370,28 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
     final locale = Localizations.localeOf(context);
     final isArabic = locale.languageCode == 'ar';
 
-    NextPrayerInfo? nextPrayerInfo;
-
-    for (final prayer in prayers) {
-      // Skip Sunrise
-      if (prayer.key == 'prayer_sunrise') continue;
-
-      final timeParts = prayer.time.split(':');
-      final prayerTime = DateTime(
-        now.year,
-        now.month,
-        now.day,
-        int.parse(timeParts[0]),
-        int.parse(timeParts[1]),
-      );
-
-      if (prayerTime.isAfter(now)) {
-        nextPrayerInfo = NextPrayerInfo(
-          name: prayer.name,
-          time: prayer.time,
-          remaining: formatPrayerCountdown(
-            prayerTime.difference(now),
-            isArabic: isArabic,
-          ),
-          key: prayer.key,
-        );
-        break;
-      }
+    final status = _repository.determinePrayerStatus(
+      _prayerTimes!.timings,
+      now,
+    );
+    _countdown.value = formatPrayerCountdown(
+      status.remaining,
+      isArabic: isArabic,
+    );
+    final next = prayers
+        .where((p) => p.key == status.prayerNameKey)
+        .firstOrNull;
+    if (now.minute != _lastDisplayedMinute || _nextPrayer != next) {
+      _updateState(() => _nextPrayer = next);
     }
-
-    // If no prayer left today, show tomorrow's Fajr
-    if (nextPrayerInfo == null) {
-      final String fajrTime = prayers
-          .firstWhere(
-            (p) => p.key == 'prayer_fajr',
-            orElse: () => prayers.first,
-          )
-          .time;
-      final fajrParts = fajrTime.split(':');
-      final tomorrowFajr = DateTime(
-        now.year,
-        now.month,
-        now.day + 1,
-        int.parse(fajrParts[0]),
-        int.parse(fajrParts[1]),
-      );
-
-      nextPrayerInfo = NextPrayerInfo(
-        name: 'prayer_fajr'.tr(),
-        time: fajrTime,
-        remaining: formatPrayerCountdown(
-          tomorrowFajr.difference(now),
-          isArabic: isArabic,
-        ),
-        key: 'prayer_fajr',
-      );
-    }
-
-    _countdown.value = nextPrayerInfo.remaining;
-    // The date and the status of other prayers can change at minute boundaries.
-    if (now.minute != _lastDisplayedMinute ||
-        _nextPrayer?.key != nextPrayerInfo.key ||
-        _nextPrayer?.name != nextPrayerInfo.name ||
-        _nextPrayer?.time != nextPrayerInfo.time) {
-      _updateState(() {
-        _nextPrayer = nextPrayerInfo;
-      });
-    }
-
     _lastDisplayedMinute = now.minute;
   }
 
   void _showSearchDialog() {
     showDialog<PlaceResult>(
       context: context,
-      builder: (context) => _SearchLocationDialog(
+      builder: (context) => SearchLocationDialog(
+        search: sl<PlaceSearchService>(),
         isDark: Theme.of(context).brightness == Brightness.dark,
       ),
     ).then((place) {
@@ -767,26 +602,11 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
         );
       }
 
-      // Schedule prayer notifications for this location
-      if (_prayerTimes != null) {
-        final isArabic = context.locale.languageCode == 'ar';
-        final notificationService = NotificationService();
-        await notificationService.schedulePrayerNotifications(
-          fajr: _prayerTimes!.timings.fajr,
-          dhuhr: _prayerTimes!.timings.dhuhr,
-          asr: _prayerTimes!.timings.asr,
-          maghrib: _prayerTimes!.timings.maghrib,
-          isha: _prayerTimes!.timings.isha,
-          isArabic: isArabic,
+      if (_prayerTimes != null && mounted) {
+        await _refreshPrayerServices(
+          _prayerTimes!,
+          context.locale.languageCode == 'ar',
         );
-      }
-
-      // Update home widget with new location
-      try {
-        await HomeWidgetService.updateHomeScreenWidget();
-        log('✅ Home widget updated with new default location');
-      } catch (e) {
-        log('⚠️ Failed to update home widget: $e');
       }
 
       if (mounted) {
@@ -825,247 +645,30 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
     }
   }
 
-  PrayerStatus _getPrayerStatus(String prayerName, String prayerTime) {
-    if (_nextPrayer?.name == prayerName) {
-      return PrayerStatus.next;
-    }
-
-    final now = DateTime.now();
-    final currentMinutes = now.hour * 60 + now.minute;
-    final timeParts = prayerTime.split(':');
-    final prayerMinutes =
-        int.parse(timeParts[0]) * 60 + int.parse(timeParts[1]);
-
-    // Special handling for last third of night:
-    // Night spans from Isha → Fajr (next day), so we must NOT mark it
-    // as "passed" simply because midnight has passed.
-    // Find the prayer that triggered this call
-    final matchingPrayer = prayers.where((p) => p.name == prayerName);
-    if (matchingPrayer.isNotEmpty &&
-        matchingPrayer.first.key == 'prayer_last_third') {
-      return _getLastThirdStatus();
-    }
-
-    if (prayerMinutes < currentMinutes) {
-      return PrayerStatus.passed;
-    }
-
-    return PrayerStatus.upcoming;
-  }
-
-  /// Determine the status of the last third of the night.
-  /// Night = Isha → Fajr(next day). Last third = Isha + 2/3 * nightDuration.
-  /// We must NOT rely on midnight as a day boundary.
-  PrayerStatus _getLastThirdStatus() {
+  Future<void> _refreshPrayerServices(
+    PrayerResponseEntity response,
+    bool isArabic,
+  ) async {
     try {
-      final now = DateTime.now();
-
-      // Get Isha and Fajr times
-      final ishaPrayer = prayers.firstWhere((p) => p.key == 'prayer_isha');
-      final fajrPrayer = prayers.firstWhere((p) => p.key == 'prayer_fajr');
-      final lastThirdPrayer = prayers.firstWhere(
-        (p) => p.key == 'prayer_last_third',
+      await NotificationService().scheduleMultiDayPrayerNotifications(
+        today: response.timings.schedule,
+        isArabic: isArabic,
       );
-
-      final ishaParts = ishaPrayer.time.split(':');
-      final fajrParts = fajrPrayer.time.split(':');
-      final lastThirdParts = lastThirdPrayer.time.split(':');
-
-      final ishaMinutes =
-          int.parse(ishaParts[0]) * 60 + int.parse(ishaParts[1]);
-      final fajrMinutes =
-          int.parse(fajrParts[0]) * 60 + int.parse(fajrParts[1]);
-      final lastThirdMinutes =
-          int.parse(lastThirdParts[0]) * 60 + int.parse(lastThirdParts[1]);
-      final currentMinutes = now.hour * 60 + now.minute;
-
-      // Normalize everything relative to Isha as "start of night".
-      // Fajr is always < Isha in clock terms (e.g., Isha 20:00, Fajr 05:00).
-      // Add 24h (1440 min) to values that wrapped past midnight.
-      int normalizeFajr = fajrMinutes < ishaMinutes
-          ? fajrMinutes + 1440
-          : fajrMinutes;
-      int normalizeLastThird = lastThirdMinutes < ishaMinutes
-          ? lastThirdMinutes + 1440
-          : lastThirdMinutes;
-      int normalizeCurrent = currentMinutes < ishaMinutes
-          ? currentMinutes + 1440
-          : currentMinutes;
-
-      // Before Isha in real clock AND also before Fajr?
-      // This means daytime — after Fajr but before Isha.
-      if (currentMinutes >= fajrMinutes && currentMinutes < ishaMinutes) {
-        // Daytime: last third has passed (it ended at Fajr)
-        return PrayerStatus.passed;
-      }
-
-      // Now we are in the night period (after Isha or before Fajr).
-      if (normalizeCurrent >= ishaMinutes &&
-          normalizeCurrent < normalizeLastThird) {
-        // Between Isha and last third start → upcoming
-        return PrayerStatus.upcoming;
-      }
-
-      if (normalizeCurrent >= normalizeLastThird &&
-          normalizeCurrent < normalizeFajr) {
-        // Inside last third → next/active
-        return PrayerStatus.next;
-      }
-
-      // After Fajr (normalized) → passed
-      return PrayerStatus.passed;
-    } catch (e) {
-      // Fallback to default behavior
-      return PrayerStatus.upcoming;
-    }
-  }
-
-  String _formatTime12Hour(String time24, {bool localize = false}) {
-    final parts = time24.split(':');
-    final hour = int.parse(parts[0]);
-    final minute = parts[1];
-    final period = hour >= 12 ? 'PM' : 'AM';
-    final hour12 = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
-
-    if (localize) {
-      final locale = Localizations.localeOf(context);
-      if (locale.languageCode == 'ar') {
-        final localizedHour = toArabicDigits(hour12.toString());
-        final localizedMinute = toArabicDigits(minute);
-        final localizedPeriod = period == 'AM' ? 'ص' : 'م';
-        return '$localizedHour:$localizedMinute $localizedPeriod';
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('prayer_alert_update_failed'.tr())),
+        );
       }
     }
-    return '$hour12:$minute $period';
-  }
-
-  // Commented out unused method - keeping for future use
-  // Widget _buildMosqueFinderButton(bool isDark, Responsive responsive) {
-  //   final isLandscape = responsive.isLandscape;
-  //   final isArabic = context.locale.languageCode == 'ar';
-  //   return Container(
-  //     margin: EdgeInsets.zero,
-  //     decoration: BoxDecoration(
-  //       color: isDark ? const Color(0xFF1E293B) : Colors.white,
-  //       borderRadius: BorderRadius.circular(
-  //         responsive.radius(isLandscape ? 12 : 16),
-  //       ),
-  //       border: Border.all(
-  //         color: isDark ? Colors.white10 : Colors.grey.withValues(alpha: 0.1),
-  //       ),
-  //     ),
-  //     child: Material(
-  //       color: Colors.transparent,
-  //       child: InkWell(
-  //         borderRadius: BorderRadius.circular(
-  //           responsive.radius(isLandscape ? 12 : 16),
-  //         ),
-  //         onTap: () {
-  //           Navigator.push(
-  //             context,
-  //             MaterialPageRoute(
-  //               builder: (context) => const NearestMosqueScreen(),
-  //             ),
-  //           );
-  //         },
-  //         child: Padding(
-  //           padding: EdgeInsets.all(isLandscape ? 12 : responsive.sp(16)),
-  //           child: Row(
-  //             children: [
-  //               Container(
-  //                 padding: EdgeInsets.all(isLandscape ? 8 : responsive.sp(10)),
-  //                 decoration: BoxDecoration(
-  //                   color: const Color(0xFF10B981).withValues(alpha: 0.1),
-  //                   shape: BoxShape.circle,
-  //                 ),
-  //                 child: Icon(
-  //                   FlutterIslamicIcons.mosque,
-  //                   color: const Color(0xFF10B981),
-  //                   size: isLandscape ? 20 : responsive.iconSize(24),
-  //                 ),
-  //             ),
-  //             SizedBox(width: isLandscape ? 12 : responsive.sp(16)),
-  //             Expanded(
-  //               child: Column(
-  //                 crossAxisAlignment: CrossAxisAlignment.start,
-  //                 children: [
-  //                   Text(
-  //                     'mosque_finder_title'.tr(),
-  //                     style: TextStyle(
-  //                       fontSize: isLandscape ? 14 : responsive.fontSize(16),
-  //                       fontWeight: FontWeight.bold,
-  //                       color: isDark ? Colors.white : Colors.black87,
-  //                       fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-  //                     ),
-  //                   ),
-  //                   if (!isLandscape) SizedBox(height: responsive.sp(4)),
-  //                   if (!isLandscape)
-  //                     Text(
-  //                       'find_nearest_mosque'.tr(),
-  //                       style: TextStyle(
-  //                         fontSize: responsive.fontSize(12),
-  //                         color: isDark ? Colors.white60 : Colors.black54,
-  //                         fontFamily: isArabic
-  //                             ? 'IBM Plex Sans Arabic'
-  //                             : null,
-  //                       ),
-  //                     ),
-  //                 ],
-  //               ),
-  //             ),
-  //             Icon(
-  //               FlutterIslamicIcons.crescentMoon,
-  //               color: isDark ? Colors.white30 : Colors.black26,
-  //               size: isLandscape ? 14 : responsive.iconSize(16),
-  //             ),
-  //           ],
-  //         ),
-  //       ),
-  //     ),
-  //   );
-  // }
-
-  /// Calculate the start time of the last third of the night.
-  /// Night = Isha → Fajr (next day). Last third starts at Isha + 2/3 * nightDuration.
-  String _calculateLastThird(String ishaTime, String fajrTime) {
+    // A rejected alarm must not block the widget or banner.
     try {
-      final now = DateTime.now();
-
-      final ishaParts = ishaTime.split(':');
-      final isha = DateTime(
-        now.year,
-        now.month,
-        now.day,
-        int.parse(ishaParts[0]),
-        int.parse(ishaParts[1]),
-      );
-
-      final fajrParts = fajrTime.split(':');
-      var fajr = DateTime(
-        now.year,
-        now.month,
-        now.day,
-        int.parse(fajrParts[0]),
-        int.parse(fajrParts[1]),
-      );
-
-      // Fajr is always the next day relative to Isha
-      // e.g. Isha 20:00, Fajr 05:00 — Fajr must be tomorrow
-      if (fajr.isBefore(isha) || fajr.isAtSameMomentAs(isha)) {
-        fajr = fajr.add(const Duration(days: 1));
-      }
-
-      final nightDuration = fajr.difference(isha);
-      final twoThirds = Duration(seconds: (nightDuration.inSeconds * 2) ~/ 3);
-
-      final lastThirdStart = isha.add(twoThirds);
-
-      final hour = lastThirdStart.hour.toString().padLeft(2, '0');
-      final minute = lastThirdStart.minute.toString().padLeft(2, '0');
-
-      return "$hour:$minute";
-    } catch (e) {
-      return "00:00";
+      await Future.wait([
+        HomeWidgetService.updateHomeScreenWidget(),
+        PrayerNotificationService().refresh(),
+      ]);
+    } catch (error) {
+      log('Could not refresh prayer widget or banner', error: error);
     }
   }
 }

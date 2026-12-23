@@ -918,6 +918,7 @@
   "profile_image_upload_success": "Image uploaded successfully",
   "profile_image_upload_error": "Failed to upload image",
   "// ---- Errors ----": "",
+  "prayer_alert_update_failed": "Could not update prayer alerts. Check notification and alarm permissions, then try again.",
   "errors_general": "Something went wrong",
   "errors_network": "Network error. Please check your connection",
   "errors_not_found": "Not found",

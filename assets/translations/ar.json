@@ -926,6 +926,7 @@
   "profile_image_upload_success": "تم رفع الصورة بنجاح",
   "profile_image_upload_error": "فشل رفع الصورة",
   "// ---- Errors ----": "",
+  "prayer_alert_update_failed": "تعذر تحديث تنبيهات الصلاة. تحقق من أذونات الإشعارات والمنبهات ثم أعد المحاولة.",
   "errors_general": "حدث خطأ ما",
   "errors_network": "خطأ في الشبكة. يرجى التحقق من اتصالك",
   "errors_not_found": "غير موجود",

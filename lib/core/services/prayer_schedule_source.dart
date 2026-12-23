@@ -1,3 +1,4 @@
+import '../entities/timings_entity.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'location_service.dart';
@@ -11,6 +12,11 @@ typedef PrayerTimesForDay = ({
   String maghrib,
   String isha,
 });
+
+extension PrayerTimesInput on TimingsEntity {
+  PrayerTimesForDay get schedule =>
+      (fajr: fajr, dhuhr: dhuhr, asr: asr, maghrib: maghrib, isha: isha);
+}
 
 /// Resolves the same saved location and time overrides for alerts and banners.
 class PrayerScheduleSource {

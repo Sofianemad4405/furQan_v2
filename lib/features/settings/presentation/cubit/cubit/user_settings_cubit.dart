@@ -111,12 +111,12 @@ class SettingsCubit extends Cubit<SettingsState> {
 
     // Sync with NotificationService when notification preferences change
     if (prayerNotifications != null) {
-      await _notificationService.setPrayerNotificationsEnabled(
-        prayerNotifications,
-      );
-      log(
-        '🔔 Prayer notifications ${prayerNotifications ? "enabled" : "disabled"}',
-      );
+      try {
+        await _notificationService.setPrayerNotificationsEnabled(prayerNotifications);
+      } catch (_) {
+        emit(state.copyWith(preferences: updated, error: 'prayer_alert_update_failed'));
+        return;
+      }
     }
 
     if (dailyChallengesNotifications != null) {

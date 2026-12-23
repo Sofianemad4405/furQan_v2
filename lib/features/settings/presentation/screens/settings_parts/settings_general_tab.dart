@@ -734,7 +734,9 @@ extension _SettingsGeneralTab on _SettingsScreenState {
     Responsive responsive,
     Color subTextColor,
   ) {
-    return BlocBuilder<SettingsCubit, SettingsState>(
+    return BlocConsumer<SettingsCubit, SettingsState>(
+      listenWhen: (_, state) => state.error == 'prayer_alert_update_failed',
+      listener: (context, state) => SnackBarHelper.showSnackBarOnce(context, state.error!.tr()),
       // Only rebuild when notification preferences change
       buildWhen: (previous, current) =>
           previous.preferences.prayerNotifications !=

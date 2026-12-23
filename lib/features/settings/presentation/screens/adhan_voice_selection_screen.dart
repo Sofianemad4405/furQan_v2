@@ -63,11 +63,16 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
   Future<void> _selectReciter(String reciterId) async {
     await _adhanService.setSelectedReciterId(reciterId);
     // Reschedule prayer notifications immediately with the new Adhan voice.
-    NotificationService().scheduleMultiDayPrayerNotifications();
+
     if (mounted) {
       setState(() {
         _selectedReciterId = reciterId;
       });
+    }
+    try {
+      await NotificationService().scheduleMultiDayPrayerNotifications();
+    } catch (_) {
+      if (mounted) SnackBarHelper.showSnackBarOnce(context, 'prayer_alert_update_failed'.tr());
     }
   }
 

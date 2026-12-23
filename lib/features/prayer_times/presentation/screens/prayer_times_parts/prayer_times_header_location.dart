@@ -272,7 +272,11 @@ extension _PrayerTimesHeaderLocation on _PrayerTimesScreenState {
                           ],
                           const SizedBox(height: 12),
                           if (_nextPrayer != null)
-                            _buildNextPrayerCard(isDark, responsive),
+                            PrayerSummary(
+                              animation: _animationController,
+                              countdown: _countdown,
+                              nextPrayer: _nextPrayer!,
+                            ),
                         ],
                       ),
                     ),
@@ -288,9 +292,17 @@ extension _PrayerTimesHeaderLocation on _PrayerTimesScreenState {
                                 child: ListView(
                                   padding: EdgeInsets.zero,
                                   children: [
-                                    _buildPrayerTimesList(isDark, responsive),
+                                    PrayerList(
+                                      animation: _animationController,
+                                      prayers: prayers,
+                                      nextKey: _nextPrayer?.key,
+                                      onEdit: _editPrayerTime,
+                                      onReset: _resetPrayerTime,
+                                    ),
                                     const SizedBox(height: 12),
-                                    _buildQuoteCard(isDark, responsive),
+                                    PrayerQuote(
+                                      animation: _animationController,
+                                    ),
                                     const SizedBox(height: 12),
                                   ],
                                 ),
@@ -327,17 +339,27 @@ extension _PrayerTimesHeaderLocation on _PrayerTimesScreenState {
                         VGap(responsive.sp(16)),
                       ],
                       if (_nextPrayer != null) ...[
-                        _buildNextPrayerCard(isDark, responsive),
+                        PrayerSummary(
+                          animation: _animationController,
+                          countdown: _countdown,
+                          nextPrayer: _nextPrayer!,
+                        ),
                         VGap(responsive.sp(16)),
                       ],
                       if (_isLoading && _prayerTimes == null) ...[
-                        _buildLoadingCard(isDark, responsive),
+                        const PrayerLoadingCard(),
                         VGap(responsive.sp(16)),
                       ],
                       if (_prayerTimes != null) ...[
-                        _buildPrayerTimesList(isDark, responsive),
+                        PrayerList(
+                          animation: _animationController,
+                          prayers: prayers,
+                          nextKey: _nextPrayer?.key,
+                          onEdit: _editPrayerTime,
+                          onReset: _resetPrayerTime,
+                        ),
                         VGap(responsive.sp(24)),
-                        _buildQuoteCard(isDark, responsive),
+                        PrayerQuote(animation: _animationController),
                       ],
                       VGap(responsive.sp(100)),
                     ],
@@ -892,162 +914,6 @@ extension _PrayerTimesHeaderLocation on _PrayerTimesScreenState {
               size: isLandscape ? 16 : responsive.iconSize(18),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SearchLocationDialog extends StatefulWidget {
-  final bool isDark;
-  const _SearchLocationDialog({required this.isDark});
-
-  @override
-  State<_SearchLocationDialog> createState() => _SearchLocationDialogState();
-}
-
-class _SearchLocationDialogState extends State<_SearchLocationDialog> {
-  final TextEditingController _searchController = TextEditingController();
-  List<PlaceResult> _results = [];
-  bool _isLoading = false;
-  String? _error;
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _search() async {
-    if (_isLoading) return;
-    FocusScope.of(context).unfocus();
-    final query = _searchController.text.trim();
-    if (query.isEmpty) return;
-
-    setState(() {
-      _isLoading = true;
-      _error = null;
-    });
-
-    try {
-      final results = await sl<PlaceSearchService>().searchPlace(query);
-      if (mounted) {
-        setState(() {
-          _results = results;
-          if (results.isEmpty) {
-            _error = 'prayer_no_results_found'.tr();
-          }
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _error = 'prayer_search_failed'.tr();
-        });
-      }
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final bgColor = widget.isDark ? const Color(0xFF1E293B) : Colors.white;
-    final textColor = widget.isDark ? Colors.white : Colors.black87;
-    final hintColor = widget.isDark ? Colors.white38 : Colors.black38;
-    final isLandscape =
-        MediaQuery.of(context).orientation == Orientation.landscape;
-
-    return Dialog(
-      backgroundColor: bgColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(isLandscape ? 12 : 4),
-      ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: isLandscape
-              ? MediaQuery.of(context).size.height * 0.8
-              : MediaQuery.of(context).size.height * 0.6,
-          maxWidth: isLandscape
-              ? MediaQuery.of(context).size.width * 0.5
-              : double.infinity,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'prayer_search_location_title'.tr(),
-                  style: TextStyle(
-                    fontSize: isLandscape ? 16 : 18,
-                    fontWeight: FontWeight.bold,
-                    color: textColor,
-                  ),
-                ),
-                SizedBox(height: isLandscape ? 10 : 16),
-                TextField(
-                  controller: _searchController,
-                  style: TextStyle(color: textColor),
-                  decoration: InputDecoration(
-                    hintText: 'prayer_search_city_hint'.tr(),
-                    hintStyle: TextStyle(color: hintColor),
-                    filled: true,
-                    fillColor: widget.isDark
-                        ? Colors.black.withValues(alpha: 0.2)
-                        : Colors.grey.shade100,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        Icons.search,
-                        color: widget.isDark
-                            ? const Color(0xFF10B981)
-                            : const Color(0xFF059669),
-                      ),
-                      onPressed: _search,
-                    ),
-                  ),
-                  onSubmitted: (_) => _search(),
-                ),
-                SizedBox(height: isLandscape ? 8 : 12),
-                if (_isLoading)
-                  const Padding(
-                    padding: EdgeInsets.all(16.0),
-                    child: CircularProgressIndicator(),
-                  ),
-                if (_error != null)
-                  Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: Text(
-                      _error!,
-                      style: const TextStyle(color: Colors.redAccent),
-                    ),
-                  ),
-                for (final (index, place) in _results.indexed) ...[
-                  if (index > 0) const Divider(height: 1),
-                  ListTile(
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    title: Text(
-                      place.displayName,
-                      style: TextStyle(color: textColor, fontSize: 14),
-                    ),
-                    onTap: () => Navigator.of(context).pop(place),
-                  ),
-                ],
-              ],
-            ),
-          ),
         ),
       ),
     );

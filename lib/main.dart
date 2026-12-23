@@ -72,16 +72,28 @@ Future<void> main() async {
             (_) => notificationService.requestPermissions(),
           )
         : notificationService.hasNotificationPermission();
-    permission.then((granted) {
-      log('🔔 Notification permissions granted: $granted');
-      if (granted) {
-        notificationService.scheduleMultiDayPrayerNotifications(
-          isArabic: isArabic,
-        );
-        notificationService.scheduleDailyAzkarReminders(isArabic: isArabic);
-      }
-      notificationService.scheduleKhatmahReminders(isArabic: isArabic);
-    });
+    permission
+        .then((granted) async {
+          log('🔔 Notification permissions granted: $granted');
+          await Future.wait([
+            if (granted) ...[
+              notificationService.scheduleMultiDayPrayerNotifications(
+                isArabic: isArabic,
+              ),
+              notificationService.scheduleDailyAzkarReminders(
+                isArabic: isArabic,
+              ),
+            ],
+            notificationService.scheduleKhatmahReminders(isArabic: isArabic),
+          ]);
+        })
+        .catchError((Object error, StackTrace stack) {
+          log(
+            'Could not refresh notifications at startup',
+            error: error,
+            stackTrace: stack,
+          );
+        });
   } catch (e) {
     log('❌ Notification Service initialization failed: $e');
   }

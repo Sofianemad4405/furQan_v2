@@ -5,18 +5,21 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:furqan/core/entities/prayer_response_entity.dart';
 import 'package:furqan/core/services/location_service.dart';
 import 'package:furqan/features/home_widget/services/home_widget_service.dart';
 import 'package:furqan/core/services/location_permission_handler.dart';
 import 'package:furqan/core/services/notification_service.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
-import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/core/services/prayer_notification_service.dart';
-import 'package:furqan/features/prayer_times/data/models/next_prayer_info.dart';
-import 'package:furqan/features/prayer_times/data/models/prayer_list_item.dart';
+import 'package:furqan/core/services/prayer_schedule_source.dart';
+import 'package:furqan/core/services/unified_prayer_times_repository.dart';
+import '../prayer_day.dart';
+import '../prayer_list_item.dart';
+import '../widgets/prayer_summary.dart';
+import '../widgets/prayer_list.dart';
+import '../widgets/search_location_dialog.dart';
 import 'package:furqan/features/prayer_times/presentation/cubit/prayer_times_cubit.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:geocoding/geocoding.dart';
@@ -31,7 +34,6 @@ import 'package:furqan/core/di/get_it_service.dart';
 
 part 'prayer_times_parts/prayer_times_location_logic.dart';
 part 'prayer_times_parts/prayer_times_header_location.dart';
-part 'prayer_times_parts/prayer_times_cards.dart';
 
 class PrayerTimesScreen extends StatefulWidget {
   const PrayerTimesScreen({super.key});
@@ -50,7 +52,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   bool _manuallySelected = false;
   // String? _error; // Comment out - only used in commented _buildErrorCard method
   PrayerResponseEntity? _prayerTimes;
-  NextPrayerInfo? _nextPrayer;
+  PrayerListItem? _nextPrayer;
+  late UnifiedPrayerTimesRepository _repository;
   final _countdown = ValueNotifier('');
   late LocationService locationService;
   Position? userPosition;
@@ -144,7 +147,3 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     );
   }
 }
-
-// Data Models
-
-enum PrayerStatus { next, passed, upcoming }

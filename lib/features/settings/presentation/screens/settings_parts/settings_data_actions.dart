@@ -34,10 +34,14 @@ extension _SettingsDataActions on _SettingsScreenState {
       _isFajrAlarmEnabled = nextEnabled;
       _fajrAlarmOffsetMinutes = nextOffset;
     });
-    await NotificationService().setFajrAlarmSettings(
-      enabled: nextEnabled,
-      offsetMinutes: nextOffset,
-    );
+    try {
+      await NotificationService().setFajrAlarmSettings(
+        enabled: nextEnabled,
+        offsetMinutes: nextOffset,
+      );
+    } catch (_) {
+      if (mounted) SnackBarHelper.showSnackBarOnce(context, 'prayer_alert_update_failed'.tr());
+    }
   }
 
 

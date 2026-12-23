@@ -1,3 +1,4 @@
+import 'package:furqan/core/services/prayer_schedule_source.dart';
 import 'package:furqan/features/home/presentation/home_prayer_clock.dart';
 import 'package:furqan/core/services/unified_prayer_times_repository.dart';
 import 'dart:developer';
@@ -194,48 +195,18 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
           2, // calculation method
         );
 
-        // Listen to the state to get prayer times and calculate next prayer
-        // ignore: use_build_context_synchronously
+        if (!mounted) return;
         final state = context.read<PrayerTimesCubit>().state;
         if (state is PrayerTimesLoaded) {
-          // Schedule prayer notifications
-          await _schedulePrayerNotifications(state.prayerResponseEntity);
+          await NotificationService().scheduleMultiDayPrayerNotifications(
+            today: state.prayerResponseEntity.timings.schedule,
+            isArabic: context.locale.languageCode == 'ar',
+          );
         }
       }
     } catch (e) {
       // Log the error but don't fallback to default location
       log('⚠️ Error fetching prayer times: $e');
-    }
-  }
-
-  /// Schedule prayer time notifications
-  Future<void> _schedulePrayerNotifications(dynamic prayerResponse) async {
-    try {
-      final timings = prayerResponse.timings;
-      final isArabic = context.locale.languageCode == 'ar';
-
-      final notificationService = NotificationService();
-      // await notificationService.initialize();
-
-      await notificationService.schedulePrayerNotifications(
-        fajr: timings.fajr,
-        dhuhr: timings.dhuhr,
-        asr: timings.asr,
-        maghrib: timings.maghrib,
-        isha: timings.isha,
-        isArabic: isArabic,
-      );
-
-      log('✅ Prayer notifications scheduled from home');
-
-      // 🧪 TEST MODE: Send test notifications every minute for debugging
-      // Remove this block after testing is complete
-      // await notificationService.scheduleTestPrayerNotificationsEveryMinute(
-      //   isArabic: isArabic,
-      // );
-      // log('🧪 TEST: Prayer notifications scheduled every minute for testing');
-    } catch (e) {
-      log('⚠️ Error scheduling prayer notifications: $e');
     }
   }
 

@@ -11,6 +11,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 
 class _Notifications extends AwesomeNotificationsEmpty {
+  final cancelled = <int>[];
+  final operations = <String>[];
+  int? failAt;
+  bool throwOnFailure = false;
+
+  @override
+  Future<void> cancel(int id) async {
+    operations.add('cancel');
+    cancelled.add(id);
+  }
+
   final posts =
       <({NotificationContent content, NotificationCalendar? schedule})>[];
 
@@ -21,6 +32,11 @@ class _Notifications extends AwesomeNotificationsEmpty {
     List<NotificationActionButton>? actionButtons,
     Map<String, NotificationLocalization>? localizations,
   }) async {
+    operations.add('post');
+    if (posts.length == failAt) {
+      if (throwOnFailure) throw StateError('OS refused the request');
+      return false;
+    }
     posts.add((content: content, schedule: schedule as NotificationCalendar?));
     return true;
   }
@@ -136,6 +152,90 @@ void main() {
       await AdhanService().setSelectedReciterId('adhan_abdul_basit');
       await service.scheduleMultiDayPrayerNotifications();
       checkFajr('adhan_abdul_basit');
+    },
+  );
+
+  for (final throws in [false, true]) {
+    test(
+      'refresh reports ${throws ? "exception" : "rejection"} and never clears the old schedule first',
+      () async {
+        final service = NotificationService();
+        notifications.failAt = 2;
+        notifications.throwOnFailure = throws;
+        await expectLater(
+          service.scheduleMultiDayPrayerNotifications(),
+          throwsStateError,
+        );
+        expect(notifications.cancelled, isEmpty);
+        notifications.failAt = null;
+        await service.scheduleMultiDayPrayerNotifications();
+        expect(notifications.cancelled, isNotEmpty);
+      },
+    );
+  }
+
+  test(
+    'overlapping refreshes finish in order and cancel only obsolete IDs',
+    () async {
+      final service = NotificationService();
+      await Future.wait([
+        service.scheduleMultiDayPrayerNotifications(days: 2),
+        service.scheduleMultiDayPrayerNotifications(days: 2),
+      ]);
+      final ids = notifications.posts.map((post) => post.content.id!).toList();
+      expect(ids, isNotEmpty);
+      expect(
+        ids.toSet().intersection(notifications.cancelled.toSet()),
+        isEmpty,
+      );
+      expect(
+        notifications.cancelled,
+        contains(PrayerNotificationPlanner.atTimeIdBase + 40),
+      );
+      final phases = <String>[];
+      for (final operation in notifications.operations) {
+        if (phases.lastOrNull != operation) phases.add(operation);
+      }
+      expect(phases, ['post', 'cancel', 'post', 'cancel']);
+    },
+  );
+
+  test(
+    'invalid plan preserves working alerts and disable still cancels all',
+    () async {
+      final service = NotificationService();
+      await prefs.setString('custom_time_prayer_fajr', 'invalid');
+      await expectLater(
+        service.scheduleMultiDayPrayerNotifications(),
+        throwsFormatException,
+      );
+      expect(notifications.operations, isEmpty);
+      await service.setPrayerNotificationsEnabled(false);
+      expect(
+        notifications.cancelled,
+        containsAll(PrayerNotificationPlanner.allScheduledPrayerIds()),
+      );
+      expect(notifications.posts, isEmpty);
+    },
+  );
+
+  test(
+    'opting out of regular alerts preserves Fajr on a failed refresh',
+    () async {
+      await prefs.setBool('fajr_alarm_enabled', true);
+      notifications.failAt = 0;
+      await expectLater(
+        NotificationService().setPrayerNotificationsEnabled(false),
+        throwsStateError,
+      );
+      expect(
+        notifications.cancelled,
+        contains(PrayerNotificationPlanner.atTimeIdBase),
+      );
+      expect(
+        notifications.cancelled,
+        isNot(contains(PrayerNotificationPlanner.fajrAlarmIdBase)),
+      );
     },
   );
 
