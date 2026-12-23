@@ -11,13 +11,10 @@ import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:furqan/core/services/surah_download_service.dart';
-import 'package:furqan/features/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
-import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source.dart';
-import 'package:furqan/features/reading/data/data_source/local/liked_ayahs_data_source.dart';
 
-import 'package:furqan/features/reading/data/models/surah_meta_model.dart';
 import 'package:furqan/features/reading/domain/repo/reading_repo.dart';
 import 'package:furqan/features/settings/data/models/liked_ayah_display.dart';
+import 'package:furqan/features/settings/data/verse_library.dart';
 import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_cubit.dart';
 import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_state.dart';
 import 'package:furqan/features/settings/presentation/screens/adhan_voice_selection_screen.dart';
@@ -63,7 +60,10 @@ class SettingsScreen extends StatefulWidget {
   final String fontSize;
   final Function(String) onFontSizeChanged;
 
+  final VerseLibrary library;
+
   const SettingsScreen({
+    required this.library,
     super.key,
     required this.toggleTheme,
     required this.fontSize,
@@ -129,9 +129,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           return old is! List || next is! List || !listEquals(old, next);
         });
   }
-
-  final GlobalKey<AnimatedListState> _bookmarkedAyahsListKey =
-      GlobalKey<AnimatedListState>();
 
   // Downloaded Verses Data
   List<LikedAyahDisplay> _downloadedVerses = [];

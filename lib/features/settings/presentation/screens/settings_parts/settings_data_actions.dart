@@ -191,64 +191,7 @@ extension _SettingsDataActions on _SettingsScreenState {
     });
 
     try {
-      final likedAyahsDataSource = sl<LikedAyahsDataSource>();
-      final readingLocalDataSource = sl<ReadingLocalDataSource>();
-
-      // Get the bookmarked ayahs map: {"1": [1, 5, 10], "2": [3, 7]}
-      final likedMap = await likedAyahsDataSource.getLikedAyahs();
-
-      if (superseded()) return;
-      final entries = likedMap.entries.where((entry) => entry.value.isNotEmpty);
-      final allMeta = entries.isEmpty
-          ? const <SurahMetaModel>[]
-          : await readingLocalDataSource.getAllSurahMeta();
-      final List<LikedAyahDisplay> displayList = [];
-
-      // For each surah with bookmarked ayahs
-      for (final entry in entries) {
-        final surahIndex = entry.key;
-        final verseNumbers = entry.value;
-
-        try {
-          if (superseded()) return;
-          final surahMeta = allMeta.firstWhere(
-            (m) => int.parse(m.index) == int.parse(surahIndex),
-          );
-          final surah = await readingLocalDataSource.getSurah(surahIndex);
-          if (superseded()) return;
-
-          // For each bookmarked verse in this surah
-          for (final verseNumber in verseNumbers) {
-            final verse = surah.verses
-                .where((v) => v.verseNumber == verseNumber)
-                .firstOrNull;
-            if (verse == null) continue;
-
-            displayList.add(
-              LikedAyahDisplay(
-                surahIndex: surahIndex,
-                surahName: surahMeta.titleEn,
-                surahNameAr: surahMeta.titleAr,
-                verseNumber: verseNumber,
-                text: verse.text,
-                translation: verse.translation,
-              ),
-            );
-          }
-        } catch (e) {
-          log('Error loading surah $surahIndex: $e');
-        }
-      }
-
-      // Sort by surah index, then by verse number
-      displayList.sort((a, b) {
-        final surahCompare = int.parse(
-          a.surahIndex,
-        ).compareTo(int.parse(b.surahIndex));
-        if (surahCompare != 0) return surahCompare;
-        return a.verseNumber.compareTo(b.verseNumber);
-      });
-
+      final displayList = await widget.library.bookmarks();
       if (superseded()) return;
       _updateState(() {
         _bookmarkedAyahs = displayList;
@@ -274,51 +217,7 @@ extension _SettingsDataActions on _SettingsScreenState {
       // Load downloaded surahs
       await _loadDownloadedSurahs();
 
-      final cacheDataSource = sl<ReadingCacheDataSource>();
-      final readingLocalDataSource = sl<ReadingLocalDataSource>();
-
-      final cachedVerses = await cacheDataSource.listCachedVerses();
-      final List<LikedAyahDisplay> displayList = [];
-
-      for (final item in cachedVerses) {
-        try {
-          final surah = await readingLocalDataSource.getSurah(item.surahIndex);
-          final verse = surah.verses.firstWhere(
-            (v) => v.verseNumber == item.verseNumber,
-            orElse: () => surah.verses.first,
-          );
-
-          final allMeta = await readingLocalDataSource.getAllSurahMeta();
-          final surahMeta = allMeta.firstWhere(
-            (m) => int.parse(m.index) == int.parse(item.surahIndex),
-            orElse: () => allMeta.first,
-          );
-
-          displayList.add(
-            LikedAyahDisplay(
-              surahIndex: item.surahIndex,
-              surahName: surahMeta.titleEn,
-              surahNameAr: surahMeta.titleAr,
-              verseNumber: item.verseNumber,
-              text: verse.text,
-              translation: verse.translation,
-              reciterId: item.reciterId,
-            ),
-          );
-        } catch (e) {
-          log('Error loading cached verse: $e');
-        }
-      }
-
-      // Sort by surah index, then by verse number
-      displayList.sort((a, b) {
-        final surahCompare = int.parse(
-          a.surahIndex,
-        ).compareTo(int.parse(b.surahIndex));
-        if (surahCompare != 0) return surahCompare;
-        return a.verseNumber.compareTo(b.verseNumber);
-      });
-
+      final displayList = await widget.library.downloads();
       _updateState(() {
         _downloadedVerses = displayList;
         _isLoadingDownloaded = false;
@@ -426,34 +325,7 @@ extension _SettingsDataActions on _SettingsScreenState {
 
   Future<void> _unbookmarkAyah(LikedAyahDisplay ayah) async {
     try {
-      final likedAyahsDataSource = sl<LikedAyahsDataSource>();
-      await likedAyahsDataSource.toggleAyahLike(
-        surahIndex: ayah.surahIndex,
-        verseNumber: ayah.verseNumber,
-      );
-
-      // Find the index of the ayah to remove
-      final index = _bookmarkedAyahs.indexWhere(
-        (a) =>
-            a.surahIndex == ayah.surahIndex &&
-            a.verseNumber == ayah.verseNumber,
-      );
-
-      if (index != -1) {
-        // Remove with animation
-        final removedAyah = _bookmarkedAyahs[index];
-        _updateState(() {
-          _bookmarkedAyahs.removeAt(index);
-        });
-
-        _bookmarkedAyahsListKey.currentState?.removeItem(index, (
-          context,
-          animation,
-        ) {
-          return _buildAnimatedAyahCard(removedAyah, animation);
-        }, duration: const Duration(milliseconds: 400));
-      }
-
+      await widget.library.remove([ayah]);
       if (mounted) {
         SnackBarHelper.showSnackBarOnce(
           context,
@@ -640,18 +512,7 @@ extension _SettingsDataActions on _SettingsScreenState {
     if (confirmed != true) return;
 
     try {
-      final likedAyahsDataSource = sl<LikedAyahsDataSource>();
-      for (final ayah in List.from(_bookmarkedAyahs)) {
-        await likedAyahsDataSource.toggleAyahLike(
-          surahIndex: ayah.surahIndex,
-          verseNumber: ayah.verseNumber,
-        );
-      }
-
-      _updateState(() {
-        _bookmarkedAyahs.clear();
-      });
-
+      await widget.library.remove(_bookmarkedAyahs);
       if (mounted) {
         SnackBarHelper.showSnackBarOnce(
           context,

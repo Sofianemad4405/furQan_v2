@@ -2,31 +2,6 @@ part of '../settings.dart';
 
 extension _SettingsLibraryTabs on _SettingsScreenState {
 
-  Widget _buildAnimatedAyahCard(
-    LikedAyahDisplay ayah,
-    Animation<double> animation,
-  ) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return SlideTransition(
-      position: Tween<Offset>(
-        begin: Offset.zero,
-        end: const Offset(-1.0, 0.0),
-      ).animate(CurvedAnimation(parent: animation, curve: Curves.easeInOut)),
-      child: FadeTransition(
-        opacity: animation,
-        child: SizeTransition(
-          sizeFactor: animation,
-          child: IslamicAyahCard(
-            ayah: ayah,
-            isDark: isDark,
-            onToggleExpand: () {},
-            onUnlike: () {},
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildBookmarksContent(
     bool isDark,
     Color textColor,

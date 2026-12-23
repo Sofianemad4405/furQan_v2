@@ -10,7 +10,7 @@ import 'package:furqan/features/reading/data/data_source/local/reading_local_dat
 import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source_impl.dart';
 import 'package:furqan/features/reading/data/data_source/local/recitation_local_data_source.dart';
 import 'package:furqan/features/reading/data/data_source/local/transliteration_local_data_source.dart';
-import 'package:furqan/features/reading/data/data_source/local/liked_ayahs_data_source.dart';
+import 'package:furqan/features/reading/domain/repo/bookmark_repository.dart';
 import 'package:furqan/features/reading/data/data_source/remote/reading_remote_data_source_abstract.dart';
 import 'package:furqan/features/reading/data/data_source/remote/reading_remote_data_sourcec_impl.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
@@ -123,6 +123,8 @@ import 'package:furqan/features/reading/data/data_source/local/quran_db_data_sou
 import 'package:furqan/features/reading/domain/repo/matching_repo.dart';
 import 'package:furqan/features/reading/data/repos/matching_repo_impl.dart';
 
+import 'package:furqan/features/settings/data/verse_library.dart';
+
 final sl = GetIt.instance;
 
 Future<void> init() async {
@@ -217,6 +219,13 @@ Future<void> init() async {
   sl.registerLazySingleton<QuranDbDataSource>(() => QuranDbDataSource());
 
   // Reading Local Data Source (uses QuranDbDataSource)
+  sl.registerFactory(
+    () => VerseLibrary(
+      sl<ReadingLocalDataSource>(),
+      sl<BookmarkRepository>(),
+      sl<ReadingCacheDataSource>(),
+    ),
+  );
   sl.registerLazySingleton<ReadingLocalDataSource>(
     () => ReadingLocalDataSourceImpl(quranDb: sl<QuranDbDataSource>()),
   );
@@ -255,20 +264,6 @@ Future<void> init() async {
 
   sl.registerLazySingleton<GetAllSurahMetaUseCase>(
     () => GetAllSurahMetaUseCase(sl<ReadingRepository>()),
-  );
-
-  // ToggleVerseLikeUseCase relies on LikedAyahsDataSource which is setup in setupUserDependencies
-  // We'll move the initial registration here to satisfy first initialization
-  // but it will be overridden in setupUserDependencies with the correct userId
-  sl.registerLazySingleton<LikedAyahsDataSource>(
-    () => LikedAyahsLocalDataSourceImpl(
-      UserProgressDao(sl<AppDatabase>()),
-      'local_user',
-    ),
-  );
-
-  sl.registerLazySingleton<ToggleVerseLikeUseCase>(
-    () => ToggleVerseLikeUseCase(sl<LikedAyahsDataSource>()),
   );
 
   // Matching Ayah Feature
@@ -373,8 +368,8 @@ Future<void> setupUserDependencies(String userId) async {
   if (sl.isRegistered<StatsCubit>()) {
     sl.unregister<StatsCubit>();
   }
-  if (sl.isRegistered<LikedAyahsDataSource>()) {
-    sl.unregister<LikedAyahsDataSource>();
+  if (sl.isRegistered<BookmarkRepository>()) {
+    sl.unregister<BookmarkRepository>();
   }
   if (sl.isRegistered<ToggleVerseLikeUseCase>()) {
     sl.unregister<ToggleVerseLikeUseCase>();
@@ -431,12 +426,12 @@ Future<void> setupUserDependencies(String userId) async {
   );
 
   // Liked Ayahs Local Data Source
-  sl.registerLazySingleton<LikedAyahsDataSource>(
+  sl.registerLazySingleton<BookmarkRepository>(
     () => LikedAyahsLocalDataSourceImpl(userProgressDao, userId),
   );
 
   sl.registerLazySingleton<ToggleVerseLikeUseCase>(
-    () => ToggleVerseLikeUseCase(sl<LikedAyahsDataSource>()),
+    () => ToggleVerseLikeUseCase(sl<BookmarkRepository>()),
   );
   //register reciter datasource
   // RecitersDataSource

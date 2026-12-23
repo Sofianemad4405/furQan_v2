@@ -47,7 +47,7 @@ import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/core/ui/snackbar_helper.dart';
 
-import 'package:furqan/features/reading/data/data_source/local/liked_ayahs_data_source.dart';
+import 'package:furqan/features/reading/presentation/reader_bookmarks.dart';
 import 'package:furqan/features/reading/data/data_source/local/recitation_local_data_source.dart';
 import 'package:furqan/features/reading/data/repos/mushaf_text_repository.dart';
 import 'package:furqan/features/reading/data/repos/reading_repo.dart';
@@ -93,7 +93,7 @@ class QcfLiteMushafScreen extends StatefulWidget {
 }
 
 class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
-    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver, ReaderBookmarks {
   // ── View mode ──────────────────────────────────────────────────────────
   _ViewMode _viewMode = _ViewMode.mushafPage;
   int _listSurahNumber = 1;
@@ -135,7 +135,6 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
   bool _uiVisible = true;
 
   // ── Bookmarks ──────────────────────────────────────────────────────────
-  Map<String, List<int>> _bookmarkedAyahs = {};
   OverlayEntry? _bookmarkOverlay;
   late AnimationController _bookmarkAnimationController;
   late Animation<double> _bookmarkScaleAnimation;
@@ -254,7 +253,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
     }
 
     _ayahAudioPlayer = AudioPlayer();
-    _loadBookmarkedAyahs();
+    loadBookmarks();
     _loadThemeIndex();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -345,12 +344,6 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
 
   // ─────────────────────── Preferences & Bookmarks ───────────────────────
 
-  Future<void> _loadBookmarkedAyahs() async {
-    final ds = sl<LikedAyahsDataSource>();
-    final bookmarks = await ds.getLikedAyahs();
-    if (mounted) setState(() => _bookmarkedAyahs = bookmarks);
-  }
-
   Future<void> _loadThemeIndex() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = readMushafTheme(prefs);
@@ -370,25 +363,9 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
     await writeMushafTheme(prefs, clamped);
   }
 
-  bool _isAyahBookmarked(int surahNumber, int ayahNumber) {
-    final plainKey = surahNumber.toString();
-    final paddedKey = surahNumber.toString().padLeft(3, '0');
-    return (_bookmarkedAyahs[plainKey]?.contains(ayahNumber) ?? false) ||
-        (_bookmarkedAyahs[paddedKey]?.contains(ayahNumber) ?? false);
-  }
-
   Future<void> _toggleBookmark(int surahNumber, int ayahNumber) async {
-    final ds = sl<LikedAyahsDataSource>();
-    final wasBookmarked = _isAyahBookmarked(surahNumber, ayahNumber);
-    final paddedKey = surahNumber.toString().padLeft(3, '0');
-    final plainKey = surahNumber.toString();
-    final surahKey = _bookmarkedAyahs.containsKey(paddedKey)
-        ? paddedKey
-        : plainKey;
-
-    await ds.toggleAyahLike(surahIndex: surahKey, verseNumber: ayahNumber);
-    await _loadBookmarkedAyahs();
-    if (!wasBookmarked && mounted) _showBookmarkAnimation();
+    final added = await toggleBookmark(surahNumber, ayahNumber);
+    if (mounted && added) _showBookmarkAnimation();
   }
 
   // ─────────────────────── UI Visibility ─────────────────────────────────
@@ -1491,21 +1468,12 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
   }
 
   Widget _buildSinglePage(int pageNumber) {
-    final bookmarkSet = <String>{};
-    for (final entry in _bookmarkedAyahs.entries) {
-      final surahNum = int.tryParse(entry.key);
-      if (surahNum == null) continue;
-      for (final ayahNum in entry.value) {
-        bookmarkSet.add('$surahNum:$ayahNum');
-      }
-    }
-
     return QuranPageView(
       pageNumber: pageNumber,
       themeIndex: _themeIndex,
       highlightSurah: _highlightSurah,
       highlightAyah: _highlightAyah,
-      bookmarkedAyahs: bookmarkSet.isEmpty ? null : bookmarkSet,
+      bookmarkedAyahs: bookmarkedVerseIds,
       onVerseLongPress: _showAyahActionsSheet,
     );
   }

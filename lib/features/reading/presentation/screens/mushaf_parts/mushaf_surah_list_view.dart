@@ -175,7 +175,7 @@ extension _MushafSurahListView on _QcfLiteMushafScreenState {
           final surahName = isArabic
               ? local_quran.getSurahNameArabic(_listSurahNumber)
               : local_quran.getSurahNameEnglish(_listSurahNumber);
-          final isBookmarked = _isAyahBookmarked(_listSurahNumber, verseNumber);
+          final isBookmarked = this.isBookmarked(_listSurahNumber, verseNumber);
 
           return GestureDetector(
             onLongPressStart: (details) =>

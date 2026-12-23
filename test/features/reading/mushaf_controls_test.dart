@@ -9,7 +9,7 @@ import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_state.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/mushaf_page_controls.dart';
-import 'package:furqan/features/reading/data/data_source/local/liked_ayahs_data_source.dart';
+import 'package:furqan/features/reading/domain/repo/bookmark_repository.dart';
 import 'package:furqan/features/reading/presentation/screens/qcf_lite_mushaf_screen.dart';
 import 'package:furqan/features/reading/presentation/widgets/verse_audio_highlight.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -28,7 +28,7 @@ class _Progress extends Fake implements UserProgressCubit {
   Stream<UserProgressState> get stream => const Stream.empty();
 }
 
-class _Likes extends Fake implements LikedAyahsDataSource {
+class _Likes extends Fake implements BookmarkRepository {
   @override
   Future<Map<String, List<int>>> getLikedAyahs() async => {};
 }
@@ -56,7 +56,7 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       sl.registerSingleton(Prefs(prefs));
       sl.registerSingleton(ResumeJourneyService(prefs));
-      sl.registerSingleton<LikedAyahsDataSource>(_Likes());
+      sl.registerSingleton<BookmarkRepository>(_Likes());
       addTearDown(sl.reset);
       await EasyLocalization.ensureInitialized();
       await tester.runAsync(() async {

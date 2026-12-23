@@ -10,6 +10,7 @@ import 'package:furqan/features/home/presentation/screens/home.dart';
 import 'package:furqan/features/prayer_times/presentation/screens/adhan_screen.dart';
 import 'package:furqan/features/reading/presentation/screens/reading_landing.dart';
 import 'package:furqan/features/settings/presentation/screens/settings.dart';
+import 'package:furqan/features/settings/data/verse_library.dart';
 import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_cubit.dart';
 import 'package:furqan/features/stats/presentation/screens/stats.dart';
 import 'package:furqan/features/stats/presentation/cubit/stats_cubit.dart';
@@ -212,6 +213,7 @@ class _RootPageState extends State<RootPage> {
             _buildOffstageNavigator(
               4,
               SettingsScreen(
+                library: sl<VerseLibrary>(),
                 toggleTheme: () {},
                 fontSize: 'MEDIUM',
                 onFontSizeChanged: (String p1) {},

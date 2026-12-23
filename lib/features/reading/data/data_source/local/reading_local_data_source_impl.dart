@@ -3,7 +3,7 @@ import 'dart:developer';
 import 'package:flutter/services.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/features/reading/data/data_source/local/english_translation.dart';
-import 'package:furqan/features/reading/data/data_source/local/liked_ayahs_data_source.dart';
+import 'package:furqan/features/reading/domain/repo/bookmark_repository.dart';
 import 'package:furqan/features/reading/data/data_source/local/quran_db_data_source.dart';
 import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source.dart';
 import 'package:furqan/features/reading/data/models/surah_meta_model.dart';
@@ -75,24 +75,9 @@ class ReadingLocalDataSourceImpl implements ReadingLocalDataSource {
 
   Future<List<int>> _getLikedAyahsForSurah(String surahIndex) async {
     try {
-      final likedAyahsMap = await sl<LikedAyahsDataSource>().getLikedAyahs();
+      final likedAyahsMap = await sl<BookmarkRepository>().getLikedAyahs();
 
-      // Check both padded and plain format since bookmarks may be stored either way
-      // surahIndex could be "001" or "1" - check both
-      final plainKey = int.parse(surahIndex).toString(); // "001" -> "1"
-      final paddedKey = int.parse(
-        surahIndex,
-      ).toString().padLeft(3, '0'); // "1" -> "001"
-
-      // Return whichever has data (prioritize exact match, then try other format)
-      if (likedAyahsMap.containsKey(surahIndex)) {
-        return likedAyahsMap[surahIndex] ?? [];
-      } else if (likedAyahsMap.containsKey(plainKey)) {
-        return likedAyahsMap[plainKey] ?? [];
-      } else if (likedAyahsMap.containsKey(paddedKey)) {
-        return likedAyahsMap[paddedKey] ?? [];
-      }
-      return [];
+      return likedAyahsMap[int.parse(surahIndex).toString()] ?? [];
     } catch (e) {
       log('🔴 Error fetching liked ayahs locally: $e');
       return [];

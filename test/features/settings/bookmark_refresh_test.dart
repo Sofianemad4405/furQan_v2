@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:furqan/features/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,7 +10,7 @@ import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
-import 'package:furqan/features/reading/data/data_source/local/liked_ayahs_data_source.dart';
+import 'package:furqan/features/reading/domain/repo/bookmark_repository.dart';
 import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source.dart';
 import 'package:furqan/features/reading/data/models/surah_meta_model.dart';
 import 'package:furqan/features/reading/data/models/surah_model.dart';
@@ -17,12 +18,13 @@ import 'package:furqan/features/settings/data/repos/preferences_settings_repo.da
 import 'package:furqan/features/settings/data/repos/profile_settings_repo.dart';
 import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_cubit.dart';
 import 'package:furqan/features/settings/presentation/screens/settings.dart';
+import 'package:furqan/features/settings/data/verse_library.dart';
 import 'package:furqan/features/settings/presentation/widgets/islamic_ayah_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../localized_app.dart';
 
 class _Progress extends Fake
-    implements UserProgressRepository, LikedAyahsDataSource {
+    implements UserProgressRepository, BookmarkRepository {
   final changes = StreamController<UserProgress>();
   Map<String, List<int>> bookmarks = {};
   @override
@@ -70,11 +72,42 @@ class _Reading extends Fake implements ReadingLocalDataSource {
   ];
 }
 
+class _Cache extends Fake implements ReadingCacheDataSource {
+  _Cache({this.empty = true});
+  final bool empty;
+  @override
+  Future<List<({String surahIndex, int verseNumber, String? reciterId})>>
+  listCachedVerses() async => empty
+      ? []
+      : [
+          (surahIndex: '4', verseNumber: 2, reciterId: 'a'),
+          (surahIndex: '004', verseNumber: 1, reciterId: 'b'),
+          (surahIndex: '004', verseNumber: 9, reciterId: 'c'),
+        ];
+}
+
 class _Profile extends Fake implements ProfileSettingsRepository {}
 
 class _Preferences extends Fake implements SettingsLocalRepository {}
 
 void main() {
+  test(
+    'downloaded verses share a surah read and retain the correct reciter',
+    () async {
+      final reading = _Reading();
+      final progress = _Progress();
+      final entries = await VerseLibrary(
+        reading,
+        progress,
+        _Cache(empty: false),
+      ).downloads();
+      expect(reading.loads, 1);
+      expect(entries.map((e) => (e.text, e.reciterId)), [
+        ('first', 'b'),
+        ('second', 'a'),
+      ]);
+    },
+  );
   testWidgets(
     'open Bookmarks follows reader edits, including removal during a load',
     (tester) async {
@@ -84,8 +117,6 @@ void main() {
       final progress = _Progress();
       final reading = _Reading();
       sl.registerSingleton(prefs);
-      sl.registerSingleton<LikedAyahsDataSource>(progress);
-      sl.registerSingleton<ReadingLocalDataSource>(reading);
       addTearDown(sl.reset);
       addTearDown(progress.changes.close);
       tester.view.physicalSize = const Size(390, 850);
@@ -102,6 +133,7 @@ void main() {
               ),
             ],
             child: SettingsScreen(
+              library: VerseLibrary(reading, progress, _Cache()),
               toggleTheme: () {},
               fontSize: 'medium',
               onFontSizeChanged: (_) {},

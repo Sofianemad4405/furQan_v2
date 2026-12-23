@@ -39,7 +39,7 @@ import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/features/reading/data/data_source/local/recitation_local_data_source.dart';
 import 'package:furqan/features/reading/presentation/widgets/reciter_selection_sheet.dart';
-import 'package:furqan/features/reading/data/data_source/local/liked_ayahs_data_source.dart';
+import 'package:furqan/features/reading/presentation/reader_bookmarks.dart';
 import 'package:just_audio/just_audio.dart';
 
 /// Mushaf Text View - Continuous text-based Quran reading mode
@@ -62,7 +62,7 @@ class MushafTextViewScreen extends StatefulWidget {
 }
 
 class _MushafTextViewScreenState extends State<MushafTextViewScreen>
-    with ReadingSessionMixin, SingleTickerProviderStateMixin {
+    with ReadingSessionMixin, SingleTickerProviderStateMixin, ReaderBookmarks {
   final ScrollController _scrollController = ScrollController();
   late final PageController _pageController;
   bool _surahCompleted = false;
@@ -81,7 +81,6 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
   bool _hasJumpedToInitialAyah = false;
 
   // Bookmarked ayahs tracking
-  Map<String, List<int>> _bookmarkedAyahs = {};
 
   // Bookmark animation overlay
   OverlayEntry? _bookmarkOverlay;
@@ -156,7 +155,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
         );
 
     // Load bookmarked ayahs
-    _loadBookmarkedAyahs();
+    loadBookmarks();
 
     // Don't add page 0 here - pages are tracked when user navigates
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -214,48 +213,9 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
     super.dispose();
   }
 
-  Future<void> _loadBookmarkedAyahs() async {
-    final likedAyahsDataSource = sl<LikedAyahsDataSource>();
-    final bookmarks = await likedAyahsDataSource.getLikedAyahs();
-    if (mounted) {
-      setState(() {
-        _bookmarkedAyahs = bookmarks;
-      });
-    }
-  }
-
-  bool _isAyahBookmarked(int surahNumber, int ayahNumber) {
-    // Check both plain and padded format since bookmarks may be stored either way
-    final plainKey = surahNumber.toString();
-    final paddedKey = surahNumber.toString().padLeft(3, '0');
-
-    return (_bookmarkedAyahs[plainKey]?.contains(ayahNumber) ?? false) ||
-        (_bookmarkedAyahs[paddedKey]?.contains(ayahNumber) ?? false);
-  }
-
   Future<void> _toggleBookmark(MushafTextAyah ayah) async {
-    final likedAyahsDataSource = sl<LikedAyahsDataSource>();
-    final wasBookmarked = _isAyahBookmarked(ayah.surahNumber, ayah.ayahNumber);
-
-    // Use the same key format as existing bookmarks (check padded first, then plain)
-    final paddedKey = ayah.surahNumber.toString().padLeft(3, '0');
-    final plainKey = ayah.surahNumber.toString();
-    final surahKey = _bookmarkedAyahs.containsKey(paddedKey)
-        ? paddedKey
-        : plainKey;
-
-    await likedAyahsDataSource.toggleAyahLike(
-      surahIndex: surahKey,
-      verseNumber: ayah.ayahNumber,
-    );
-
-    // Reload bookmarks
-    await _loadBookmarkedAyahs();
-
-    // Show animation if bookmarking (not unbookmarking)
-    if (!wasBookmarked && mounted) {
-      _showBookmarkAnimation();
-    }
+    final added = await toggleBookmark(ayah.surahNumber, ayah.ayahNumber);
+    if (mounted && added) _showBookmarkAnimation();
   }
 
   Future<void> _toggleViewMode() async {
@@ -1181,7 +1141,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
                 onAyahSelected: (ayah) {
                   context.read<MushafTextCubit>().selectAyah(ayah);
                 },
-                isAyahBookmarked: _isAyahBookmarked,
+                isAyahBookmarked: isBookmarked,
                 onToggleBookmark: _toggleBookmark,
                 onListenAyah: (ayah) async {
                   final reciter = await getOrSelectReciter(context);
@@ -1503,7 +1463,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
                     context.read<MushafTextCubit>().selectAyah(ayah);
                     // Action sheet will be shown from _PageContent
                   },
-                  isAyahBookmarked: _isAyahBookmarked,
+                  isAyahBookmarked: isBookmarked,
                   onToggleBookmark: _toggleBookmark,
                   onListenAyah: (ayah) async {
                     final reciter = await getOrSelectReciter(context);

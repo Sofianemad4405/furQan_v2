@@ -62,10 +62,10 @@ extension _MushafAyahSheets on _QcfLiteMushafScreenState {
 
                     // Bookmark
                     _buildActionButton(
-                      icon: _isAyahBookmarked(surahNumber, verseNumber)
+                      icon: isBookmarked(surahNumber, verseNumber)
                           ? Icons.bookmark_rounded
                           : Icons.bookmark_border_rounded,
-                      label: _isAyahBookmarked(surahNumber, verseNumber)
+                      label: isBookmarked(surahNumber, verseNumber)
                           ? 'mushaf_bookmarked'.tr()
                           : 'mushaf_bookmark'.tr(),
                       isDark: isDark,

@@ -34,7 +34,7 @@ import 'package:furqan/features/reading/domain/entities/surah.dart';
 import 'package:furqan/features/reading/domain/entities/mushaf_text_ayah.dart';
 import 'package:furqan/features/reading/data/data_source/local/recitation_local_data_source.dart';
 import 'package:furqan/features/reading/presentation/widgets/reciter_selection_sheet.dart';
-import 'package:furqan/features/reading/data/data_source/local/liked_ayahs_data_source.dart';
+import 'package:furqan/features/reading/presentation/reader_bookmarks.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
@@ -65,7 +65,7 @@ class KhatmahPageViewer extends StatefulWidget {
   State<KhatmahPageViewer> createState() => _KhatmahPageViewerState();
 }
 
-class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
+class _KhatmahPageViewerState extends State<KhatmahPageViewer> with ReaderBookmarks {
   late int _currentPage;
   late PageController _pageController;
   final Set<int> _visitedPages = {};
@@ -82,7 +82,6 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
   int? _highlightAyah;
 
   // Bookmarked ayahs tracking
-  Map<String, List<int>> _bookmarkedAyahs = {};
 
   // Mushaf page theme
   int _themeIndex = 0;
@@ -163,7 +162,7 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
 
     // Initialize audio player
     _ayahAudioPlayer = AudioPlayer();
-    _loadBookmarkedAyahs();
+    loadBookmarks();
     _loadThemeIndex();
 
     // Persist journey immediately so the mode is set from the first open
@@ -552,15 +551,6 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
 
   Widget _buildPageView() {
     final bgColor = mushafBackgroundColors[_themeIndex];
-    final bookmarkSet = <String>{};
-    for (final entry in _bookmarkedAyahs.entries) {
-      final surahNum = int.tryParse(entry.key);
-      if (surahNum == null) continue;
-      for (final ayahNum in entry.value) {
-        bookmarkSet.add('$surahNum:$ayahNum');
-      }
-    }
-
     final pageView = PageView.builder(
       dragStartBehavior: DragStartBehavior.down,
       controller: _pageController,
@@ -590,7 +580,7 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
             themeIndex: _themeIndex,
             highlightSurah: _highlightSurah,
             highlightAyah: _highlightAyah,
-            bookmarkedAyahs: bookmarkSet.isEmpty ? null : bookmarkSet,
+            bookmarkedAyahs: bookmarkedVerseIds,
             onVerseLongPress: (s, a) => _onVerseTap(s, a),
           ),
         );
@@ -744,16 +734,6 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
 
   // ============ Ayah Actions & Helpers ============
 
-  Future<void> _loadBookmarkedAyahs() async {
-    final likedAyahsDataSource = sl<LikedAyahsDataSource>();
-    final bookmarks = await likedAyahsDataSource.getLikedAyahs();
-    if (mounted) {
-      setState(() {
-        _bookmarkedAyahs = bookmarks;
-      });
-    }
-  }
-
   Future<void> _loadThemeIndex() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = readMushafTheme(prefs);
@@ -781,28 +761,6 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
       current: _themeIndex,
       onSelected: _setThemeIndex,
     );
-  }
-
-  bool _isAyahBookmarked(int surahNumber, int ayahNumber) {
-    final plainKey = surahNumber.toString();
-    final paddedKey = surahNumber.toString().padLeft(3, '0');
-    return (_bookmarkedAyahs[plainKey]?.contains(ayahNumber) ?? false) ||
-        (_bookmarkedAyahs[paddedKey]?.contains(ayahNumber) ?? false);
-  }
-
-  Future<void> _toggleBookmark(int surahNumber, int ayahNumber) async {
-    final likedAyahsDataSource = sl<LikedAyahsDataSource>();
-    final paddedKey = surahNumber.toString().padLeft(3, '0');
-    final plainKey = surahNumber.toString();
-    final surahKey = _bookmarkedAyahs.containsKey(paddedKey)
-        ? paddedKey
-        : plainKey;
-
-    await likedAyahsDataSource.toggleAyahLike(
-      surahIndex: surahKey,
-      verseNumber: ayahNumber,
-    );
-    await _loadBookmarkedAyahs();
   }
 
   /// handle verse tap
@@ -889,16 +847,16 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
 
                     // Bookmark
                     _buildActionButton(
-                      icon: _isAyahBookmarked(surahNumber, verseNumber)
+                      icon: isBookmarked(surahNumber, verseNumber)
                           ? Icons.bookmark_rounded
                           : Icons.bookmark_border_rounded,
-                      label: _isAyahBookmarked(surahNumber, verseNumber)
+                      label: isBookmarked(surahNumber, verseNumber)
                           ? 'mushaf_bookmarked'.tr()
                           : 'mushaf_bookmark'.tr(),
                       isDark: isDark,
                       onTap: () {
                         Navigator.pop(sheetContext);
-                        _toggleBookmark(surahNumber, verseNumber);
+                        toggleBookmark(surahNumber, verseNumber);
                       },
                     ),
                     const SizedBox(height: 12),

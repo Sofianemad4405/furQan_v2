@@ -29,6 +29,7 @@ class UserProgressDao extends DatabaseAccessor<AppDatabase>
         surahsListened: const Value(<String, List<int>>{}),
         likedAyahs: const <String, dynamic>{},
       ),
+      mode: InsertMode.insertOrIgnore,
     );
     return (await getProgress(userId))!;
   }
