@@ -40,11 +40,10 @@ class ModernAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final responsive = Responsive(context);
-    final topPadding = responsive.isLandscape ? 8.0 : 32.0;
     final appBarHeight = responsive.isLandscape ? 60.0 : 70.0;
 
-    return Padding(
-      padding: EdgeInsets.only(top: topPadding),
+    return SafeArea(
+      bottom: false,
       child: TweenAnimationBuilder<double>(
         duration: const Duration(milliseconds: 500),
         tween: Tween(begin: 0.0, end: 1.0),
