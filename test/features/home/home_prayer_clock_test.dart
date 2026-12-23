@@ -53,6 +53,7 @@ void main() {
               ),
             ),
           ),
+          scale: 1.5,
         ),
       );
       await tester.pumpAndSettle();
@@ -77,7 +78,7 @@ void main() {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pump();
       expect(clock.value!.targetTime.isAfter(DateTime.now()), isTrue);
-      clock.update(context, PrayerTimesError(error: 'unavailable'));
+      clock.update(context, const PrayerTimesError(error: 'unavailable'));
       await tester.pump();
       expect(find.text('Check prayer times'), findsOneWidget);
       expect(clock.value, isNull);

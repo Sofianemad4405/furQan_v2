@@ -361,7 +361,7 @@ class _BottomNavItem extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(vertical: responsive.sp(4)),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             HugeIcon(
               icon: icon,
@@ -369,21 +369,25 @@ class _BottomNavItem extends StatelessWidget {
               color: isActive ? activeColor : inactiveColor,
             ),
             SizedBox(height: responsive.sp(2)),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontFamily: context.locale.languageCode == 'ar'
-                    ? "IBM Plex Sans Arabic"
-                    : "Ubuntu",
-                fontSize: responsive.fontSize(9),
-                fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-                color: isActive
-                    ? activeColor
-                    : isDark
-                    ? Colors.grey[400]
-                    : Colors.grey[600],
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontFamily: context.locale.languageCode == 'ar'
+                        ? "IBM Plex Sans Arabic"
+                        : "Ubuntu",
+                    fontSize: responsive.fontSize(9, allowScaling: false),
+                    fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                    color: isActive
+                        ? activeColor
+                        : isDark
+                        ? Colors.grey[400]
+                        : Colors.grey[600],
+                  ),
+                ),
               ),
             ),
           ],

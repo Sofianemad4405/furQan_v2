@@ -189,7 +189,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
         final ratio = responsive.screenHeight / 393.0;
         return size * ratio.clamp(0.85, 1.1);
       }
-      return responsive.fontSize(size);
+      return responsive.fontSize(size, allowScaling: false);
     }
 
     double scaledRadius(double size) {
@@ -325,44 +325,46 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                 ),
 
                 // Time & Countdown
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      prayerTime,
-                      style: TextStyle(
-                        fontSize: scaledFontSize(14),
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF10B981),
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        prayerTime,
+                        style: TextStyle(
+                          fontSize: scaledFontSize(14),
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF10B981),
+                        ),
                       ),
-                    ),
-                    SizedBox(height: scaledSp(2)),
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: scaledSp(8),
-                        vertical: scaledSp(2),
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF10B981).withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(scaledRadius(4)),
-                      ),
-                      child: ValueListenableBuilder<Duration>(
-                        valueListenable: widget.clock.remaining,
-                        builder: (context, remaining, _) => Text(
-                          '${'prayer_in'.tr()} ${formatPrayerCountdown(remaining, isArabic: isArabic)}',
-                          style: TextStyle(
-                            fontSize: scaledFontSize(10),
-                            fontWeight: FontWeight.w500,
-                            fontFamily: isArabic
-                                ? 'IBM Plex Sans Arabic'
-                                : null,
-                            color: const Color(0xFF059669),
+                      SizedBox(height: scaledSp(2)),
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: scaledSp(8),
+                          vertical: scaledSp(2),
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF10B981).withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(scaledRadius(4)),
+                        ),
+                        child: ValueListenableBuilder<Duration>(
+                          valueListenable: widget.clock.remaining,
+                          builder: (context, remaining, _) => Text(
+                            '${'prayer_in'.tr()} ${formatPrayerCountdown(remaining, isArabic: isArabic)}',
+                            style: TextStyle(
+                              fontSize: scaledFontSize(10),
+                              fontWeight: FontWeight.w500,
+                              fontFamily: isArabic
+                                  ? 'IBM Plex Sans Arabic'
+                                  : null,
+                              color: const Color(0xFF059669),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
 
                 SizedBox(width: scaledSp(8)),

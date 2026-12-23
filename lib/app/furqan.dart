@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:furqan/app/root_page.dart';
@@ -74,6 +75,25 @@ class _FurqanState extends State<Furqan> {
                   themeAnimationDuration: const Duration(milliseconds: 400),
                   themeAnimationCurve: Curves.easeInOut,
                   navigatorKey: appNavigatorKey,
+                  // Custom headers have no AppBar to restore icons after a
+                  // full-screen reader pops. Page-specific regions take priority.
+                  builder: (context, child) {
+                    final dark =
+                        Theme.of(context).brightness == Brightness.dark;
+                    final style = dark
+                        ? SystemUiOverlayStyle.light
+                        : SystemUiOverlayStyle.dark;
+                    return AnnotatedRegion<SystemUiOverlayStyle>(
+                      value: style.copyWith(
+                        statusBarColor: Colors.transparent,
+                        systemNavigationBarColor: Colors.transparent,
+                        systemNavigationBarIconBrightness: dark
+                            ? Brightness.light
+                            : Brightness.dark,
+                      ),
+                      child: child!,
+                    );
+                  },
                   localizationsDelegates: context.localizationDelegates,
                   supportedLocales: context.supportedLocales,
                   locale: localeState,

@@ -129,7 +129,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
           _buildSubtitle(isDark, isArabic, responsive, TextAlign.center),
           SizedBox(height: responsive.sp(32)),
           Center(child: _buildCTAButton(context, isArabic, responsive)),
-          SizedBox(height: responsive.sp(32)),
+          const SizedBox(height: 100),
         ],
       ),
     );
@@ -233,10 +233,8 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
     return Text(
       'reading_journey_title'.tr(),
       textAlign: align,
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
       style: TextStyle(
-        fontSize: responsive.fontSize(24),
+        fontSize: responsive.fontSize(24, allowScaling: false),
         height: 1.2,
         fontWeight: FontWeight.bold,
         fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
@@ -254,10 +252,8 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
     return Text(
       'reading_journey_desc'.tr(),
       textAlign: align,
-      maxLines: 3,
-      overflow: TextOverflow.ellipsis,
       style: TextStyle(
-        fontSize: responsive.fontSize(13),
+        fontSize: responsive.fontSize(13, allowScaling: false),
         height: 1.5,
         fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
         color: isDark ? Colors.blueGrey[400] : Colors.blueGrey[600],
@@ -274,8 +270,8 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
     final savedPage = _resumeService.qcfLastPage;
 
     if (!hasResume) {
-      return SizedBox(
-        height: 48,
+      return ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
         child: ElevatedButton(
           onPressed: () => _showSurahDialog(context, surahs),
           style: ElevatedButton.styleFrom(
@@ -289,8 +285,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
           ),
           child: Text(
             'reading_choose_surah_btn'.tr(),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,
@@ -308,15 +303,14 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
-          height: 48,
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
           child: ElevatedButton.icon(
             onPressed: () => _openLastMushafPage(context),
             icon: const Icon(FlutterIslamicIcons.quran, size: 18),
             label: Text(
               resumeLabel,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
@@ -335,8 +329,8 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        SizedBox(
-          height: 44,
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
           child: OutlinedButton(
             onPressed: () => _showSurahDialog(context, surahs),
             style: OutlinedButton.styleFrom(
@@ -348,8 +342,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
             ),
             child: Text(
               'reading_choose_surah_btn'.tr(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
