@@ -1,18 +1,16 @@
+import '../widgets/verse_share.dart';
+import '../widgets/text_reader_navigation.dart';
+import '../widgets/bookmark_feedback.dart';
 import '../widgets/mushaf_text_content.dart';
 import '../text_pagination.dart';
 import 'dart:async';
 import 'dart:developer' as dev;
-import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
-import 'package:furqan/core/widgets/app_back_button.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:furqan/core/ui/snackbar_helper.dart';
 import 'package:furqan/core/services/resume_journey_service.dart';
 
@@ -27,7 +25,6 @@ import 'package:furqan/features/reading/presentation/widgets/mushaf_surah_header
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/services/reading_session_service.dart';
 import 'package:furqan/core/services/reading_session_mixin.dart';
-import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/features/reading/presentation/reader_bookmarks.dart';
 import 'package:furqan/features/reading/presentation/reader_audio.dart';
@@ -56,6 +53,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
     with
         ReadingSessionMixin,
         SingleTickerProviderStateMixin,
+        BookmarkFeedback,
         ReaderBookmarks,
         ReaderAudio {
   final ScrollController _scrollController = ScrollController();
@@ -74,12 +72,6 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
 
   // Track if we've already jumped to the initial ayah
   bool _hasJumpedToInitialAyah = false;
-
-  // Bookmark animation overlay
-  OverlayEntry? _bookmarkOverlay;
-  late AnimationController _bookmarkAnimationController;
-  late Animation<double> _bookmarkScaleAnimation;
-  late Animation<double> _bookmarkOpacityAnimation;
 
   // Page sharing keys - one per potential page
   final Map<int, GlobalKey> _pageKeys = {};
@@ -110,34 +102,6 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
         );
       });
     });
-
-    // Initialize bookmark animation
-    _bookmarkAnimationController = AnimationController(
-      duration: const Duration(milliseconds: 600),
-      vsync: this,
-    );
-    _bookmarkScaleAnimation =
-        TweenSequence<double>([
-          TweenSequenceItem(tween: Tween(begin: 0.0, end: 1.3), weight: 40),
-          TweenSequenceItem(tween: Tween(begin: 1.3, end: 1.0), weight: 30),
-          TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.0), weight: 30),
-        ]).animate(
-          CurvedAnimation(
-            parent: _bookmarkAnimationController,
-            curve: Curves.easeInOut,
-          ),
-        );
-    _bookmarkOpacityAnimation =
-        TweenSequence<double>([
-          TweenSequenceItem(tween: Tween(begin: 0.0, end: 1.0), weight: 30),
-          TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.0), weight: 40),
-          TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.0), weight: 30),
-        ]).animate(
-          CurvedAnimation(
-            parent: _bookmarkAnimationController,
-            curve: Curves.easeInOut,
-          ),
-        );
 
     // Load bookmarked ayahs
     loadBookmarks();
@@ -185,9 +149,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
     if (_cachedPages != null) {
       _processReadAyahs(_cachedPages!, _lastPageViewIndex, _cachedIsLandscape);
     }
-    _bookmarkAnimationController.dispose();
     _resumeSaveDebounce?.cancel();
-    _bookmarkOverlay?.remove();
     endReadingSession();
     _scrollController.dispose();
     _pageController.dispose();
@@ -196,7 +158,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
 
   Future<void> _toggleBookmark(MushafTextAyah ayah) async {
     final added = await toggleBookmark(ayah.surahNumber, ayah.ayahNumber);
-    if (mounted && added) _showBookmarkAnimation();
+    if (mounted && added) showBookmarkAnimation();
   }
 
   Future<void> _toggleViewMode() async {
@@ -281,48 +243,6 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
     });
   }
 
-  void _showBookmarkAnimation() {
-    _bookmarkOverlay?.remove();
-
-    _bookmarkOverlay = OverlayEntry(
-      builder: (context) => Positioned.fill(
-        child: IgnorePointer(
-          child: Center(
-            child: AnimatedBuilder(
-              animation: _bookmarkAnimationController,
-              builder: (context, child) {
-                return Transform.scale(
-                  scale: _bookmarkScaleAnimation.value,
-                  child: Opacity(
-                    opacity: _bookmarkOpacityAnimation.value,
-                    child: Container(
-                      padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF059669).withValues(alpha: 0.9),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const Icon(
-                        Icons.bookmark_rounded,
-                        color: Colors.white,
-                        size: 64,
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-    );
-
-    Overlay.of(context).insert(_bookmarkOverlay!);
-    _bookmarkAnimationController.forward(from: 0).then((_) {
-      _bookmarkOverlay?.remove();
-      _bookmarkOverlay = null;
-    });
-  }
-
   @override
   void updateAudioHighlight(VerseSelection? verse) {
     final cubit = context.read<MushafTextCubit>();
@@ -333,7 +253,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
     }
   }
 
-  Future<void> _shareCurrentPage(BuildContext context, bool isDark) async {
+  Future<void> _shareCurrentPage(BuildContext context) async {
     try {
       final isArabic = context.locale.languageCode == 'ar';
       final state = context.read<MushafTextCubit>().state;
@@ -345,39 +265,14 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
         return;
       }
 
-      final boundary =
-          pageKey.currentContext!.findRenderObject() as RenderRepaintBoundary?;
-      if (boundary == null) return;
-
-      final image = await boundary.toImage(pixelRatio: 3.0);
-      final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
-      if (byteData == null) return;
-
-      final pngBytes = byteData.buffer.asUint8List();
-      final tempDir = await getTemporaryDirectory();
-      final fileName =
-          'furqan_page_${state.currentSurah?.nameEnglish ?? 'page'}_$currentPageNumber.png';
-      final file = File('${tempDir.path}/$fileName');
-      await file.writeAsBytes(pngBytes);
-
-      await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(file.path)],
-          text: 'page_share_title'.tr(
-            namedArgs: {
-              'surah':
-                  (isArabic
-                      ? state.currentSurah?.nameArabic
-                      : state.currentSurah?.nameEnglish) ??
-                  'quran_reading'.tr(),
-              'page': isArabic
-                  ? toArabicDigits('$currentPageNumber')
-                  : '$currentPageNumber',
-            },
-          ),
-          subject: 'reading_page_subject'.tr(),
-        ),
+      final file = await VerseShareUtils.capture(
+        pageKey,
+        'furqan_page_$currentPageNumber',
       );
+      final title = isArabic
+          ? state.currentSurah?.nameArabic
+          : state.currentSurah?.nameEnglish;
+      await VerseShareUtils.sharePage(file, currentPageNumber, title ?? '');
     } catch (e) {
       dev.log('🔴 Share page error: $e');
       if (context.mounted) {
@@ -549,7 +444,6 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
-    final responsive = Responsive(context);
 
     return Scaffold(
       backgroundColor: isDark
@@ -578,7 +472,14 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
               bottom: false,
               child: Column(
                 children: [
-                  _buildAppBar(context, isDark, state, responsive, isLandscape),
+                  TextReaderToolbar(
+                    state: state,
+                    isDark: isDark,
+                    isLandscape: isLandscape,
+                    continuous: _isContinuousMode,
+                    onShare: () => _shareCurrentPage(context),
+                    onToggle: _toggleViewMode,
+                  ),
                   Expanded(
                     child: BlocListener<MushafTextCubit, MushafTextState>(
                       listenWhen: (prev, curr) =>
@@ -617,74 +518,6 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
           }
           return const SizedBox.expand();
         },
-      ),
-    );
-  }
-
-  // --- APP BAR ---
-  Widget _buildAppBar(
-    BuildContext context,
-    bool isDark,
-    MushafTextState state,
-    Responsive responsive,
-    bool isLandscape,
-  ) {
-    final surah = state.currentSurah;
-    final isArabic = context.locale.languageCode == 'ar';
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
-        children: [
-          AppBackButton(
-            onPressed: () => Navigator.pop(context),
-            color: isDark ? Colors.white : Colors.black,
-          ),
-          Expanded(
-            child: Center(
-              child: surah == null
-                  ? const SizedBox.shrink()
-                  : Text(
-                      isArabic ? surah.nameArabic : surah.nameEnglish,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white : Colors.black,
-                      ),
-                    ),
-            ),
-          ),
-          if (!isLandscape)
-            IconButton(
-              icon: Icon(
-                _isContinuousMode
-                    ? Icons.view_agenda_rounded
-                    : Icons.chrome_reader_mode_rounded,
-                color: isDark ? Colors.white70 : Colors.black54,
-              ),
-              onPressed: _toggleViewMode,
-              onLongPress: () => _shareCurrentPage(context, isDark),
-              tooltip: _isContinuousMode
-                  ? 'mushaf_switch_to_pages'.tr()
-                  : 'mushaf_switch_to_scroll'.tr(),
-            ),
-          IconButton(
-            icon: Icon(
-              Icons.remove_circle_outline_rounded,
-              color: isDark ? Colors.white70 : Colors.black54,
-            ),
-            tooltip: 'reading_decrease_font'.tr(),
-            onPressed: () => context.read<MushafTextCubit>().decreaseFontSize(),
-          ),
-          IconButton(
-            icon: Icon(
-              Icons.add_circle_outline_rounded,
-              color: isDark ? Colors.white70 : Colors.black54,
-            ),
-            tooltip: 'reading_increase_font'.tr(),
-            onPressed: () => context.read<MushafTextCubit>().increaseFontSize(),
-          ),
-        ],
       ),
     );
   }
@@ -1062,63 +895,15 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
           ),
         ),
         // Compact navigation bar with page indicator in center
-        Container(
-          constraints: const BoxConstraints(minHeight: 56),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.1)
-                    : Colors.black.withValues(alpha: 0.1),
-                width: 1,
-              ),
-            ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Previous button
-              IconButton(
-                tooltip: MaterialLocalizations.of(context).previousPageTooltip,
-                onPressed: () => _navigateToPreviousPage(
-                  state,
-                  isLandscape,
-                  allPages.length,
-                ),
-                icon: Icon(
-                  Icons.arrow_back_ios_rounded,
-                  size: 20,
-                  color: isDark ? Colors.white70 : Colors.black54,
-                ),
-                iconSize: 20,
-              ),
-              // Page indicator in center
-              Expanded(
-                child: Center(
-                  child: MushafPageIndicator(
-                    currentPage: state.currentPage,
-                    totalPages: allPages.length,
-                    isDark: isDark,
-                    isLandscape: isLandscape,
-                  ),
-                ),
-              ),
-              // Next button
-              IconButton(
-                tooltip: MaterialLocalizations.of(context).nextPageTooltip,
-                onPressed: () =>
-                    _navigateToNextPage(state, isLandscape, allPages.length),
-                icon: Icon(
-                  Icons.arrow_forward_ios_rounded,
-                  size: 20,
-                  color: isDark ? Colors.white70 : Colors.black54,
-                ),
-                iconSize: 20,
-              ),
-            ],
-          ),
+        TextReaderFooter(
+          current: state.currentPage,
+          total: allPages.length,
+          isDark: isDark,
+          isLandscape: isLandscape,
+          onPrevious: () =>
+              _navigateToPreviousPage(state, isLandscape, allPages.length),
+          onNext: () =>
+              _navigateToNextPage(state, isLandscape, allPages.length),
         ),
       ],
     );

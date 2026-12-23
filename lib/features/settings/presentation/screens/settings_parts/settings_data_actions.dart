@@ -46,7 +46,7 @@ extension _SettingsDataActions on _SettingsScreenState {
 
 
   Future<void> _getUserData() async {
-    final prefs = sl<Prefs>();
+    final prefs = widget.prefs;
     final nameEn = prefs.nameEn;
     final nameAr = prefs.nameAr;
     final photo = prefs.photo;

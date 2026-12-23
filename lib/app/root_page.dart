@@ -1,3 +1,4 @@
+import 'package:furqan/core/services/prefs.dart';
 import 'dart:developer';
 import 'dart:ui';
 
@@ -214,9 +215,7 @@ class _RootPageState extends State<RootPage> {
               4,
               SettingsScreen(
                 library: sl<VerseLibrary>(),
-                toggleTheme: () {},
-                fontSize: 'MEDIUM',
-                onFontSizeChanged: (String p1) {},
+                prefs: sl<Prefs>(),
               ),
             ),
           ],

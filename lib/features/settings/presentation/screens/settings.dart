@@ -1,4 +1,7 @@
 import 'package:flutter/foundation.dart' show listEquals;
+import '../widgets/appearance_preferences.dart';
+import '../widgets/settings_header.dart';
+import '../widgets/settings_panel.dart';
 import 'dart:developer';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -19,7 +22,6 @@ import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_
 import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_state.dart';
 import 'package:furqan/features/settings/presentation/screens/adhan_voice_selection_screen.dart';
 import 'package:furqan/features/settings/presentation/screens/edit_profile_view.dart';
-import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/features/settings/presentation/widgets/dialogs/rate_dialog.dart';
 import 'package:furqan/features/settings/presentation/widgets/downloaded_ayah_card.dart';
 import 'package:furqan/features/settings/presentation/widgets/downloaded_surah_card.dart';
@@ -44,7 +46,6 @@ import 'package:furqan/features/settings/presentation/widgets/dialogs/privacy_di
 import 'package:home_widget/home_widget.dart';
 
 import 'package:furqan/core/services/prefs.dart';
-import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_state.dart';
 import 'package:furqan/features/home_widget/services/home_widget_service.dart';
@@ -56,19 +57,9 @@ part 'settings_parts/settings_general_tab.dart';
 part 'settings_parts/settings_library_tabs.dart';
 
 class SettingsScreen extends StatefulWidget {
-  final VoidCallback toggleTheme;
-  final String fontSize;
-  final Function(String) onFontSizeChanged;
-
   final VerseLibrary library;
-
-  const SettingsScreen({
-    required this.library,
-    super.key,
-    required this.toggleTheme,
-    required this.fontSize,
-    required this.onFontSizeChanged,
-  });
+  final Prefs prefs;
+  const SettingsScreen({super.key, required this.library, required this.prefs});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -76,7 +67,7 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   // Navigation State
-  String _activeTab = 'general'; // 'general', 'bookmarks', or 'downloaded'
+  int _activeTab = 0;
   late PageController _pageController;
 
   @override
@@ -174,18 +165,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
             children: [
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: responsive.sp(24)),
-                child: _buildHeader(isDark, textColor, isArabic, responsive),
+                child: SettingsHeader(
+                  activeIndex: _activeTab,
+                  onSelect: (index) => _pageController.animateToPage(
+                    index,
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeOutCubic,
+                  ),
+                ),
               ),
               Expanded(
                 child: PageView(
                   controller: _pageController,
-                  onPageChanged: (index) {
-                    setState(() {
-                      if (index == 0) _activeTab = 'general';
-                      if (index == 1) _activeTab = 'bookmarks';
-                      if (index == 2) _activeTab = 'downloaded';
-                    });
-                  },
+                  onPageChanged: (index) => setState(() => _activeTab = index),
                   children: [
                     Padding(
                       padding: EdgeInsets.symmetric(

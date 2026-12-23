@@ -134,9 +134,7 @@ void main() {
             ],
             child: SettingsScreen(
               library: VerseLibrary(reading, progress, _Cache()),
-              toggleTheme: () {},
-              fontSize: 'medium',
-              onFontSizeChanged: (_) {},
+              prefs: prefs,
             ),
           ),
         ),

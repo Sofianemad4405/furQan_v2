@@ -1,6 +1,8 @@
+import '../widgets/verse_share.dart';
+import '../widgets/mushaf_navigation.dart';
+import '../widgets/bookmark_feedback.dart';
 import 'package:furqan/features/reading/presentation/widgets/verse_actions.dart';
 import 'dart:async';
-import 'dart:io';
 import 'dart:developer' as dev;
 
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
@@ -10,12 +12,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/features/reading/presentation/reader_audio.dart';
 import 'package:furqan/features/reading/presentation/verse_playback.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:screenshot/screenshot.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:share_plus/share_plus.dart';
-import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 // App's own quran_renderer — used for mushaf page view (QCF2 WOFF fonts)
@@ -82,6 +81,7 @@ class QcfLiteMushafScreen extends StatefulWidget {
 class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
     with
         SingleTickerProviderStateMixin,
+        BookmarkFeedback,
         WidgetsBindingObserver,
         ReaderBookmarks,
         ReaderAudio {
@@ -125,14 +125,6 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
   // ── UI visibility ──────────────────────────────────────────────────────
   bool _uiVisible = true;
 
-  // ── Bookmarks ──────────────────────────────────────────────────────────
-  OverlayEntry? _bookmarkOverlay;
-  late AnimationController _bookmarkAnimationController;
-  late Animation<double> _bookmarkScaleAnimation;
-  late Animation<double> _bookmarkOpacityAnimation;
-
-  // ── Audio player ───────────────────────────────────────────────────────
-
   // ─────────────────────────── Lifecycle ──────────────────────────────────
 
   @override
@@ -166,33 +158,6 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
     ]);
-
-    _bookmarkAnimationController = AnimationController(
-      duration: const Duration(milliseconds: 600),
-      vsync: this,
-    );
-    _bookmarkScaleAnimation =
-        TweenSequence<double>([
-          TweenSequenceItem(tween: Tween(begin: 0.0, end: 1.3), weight: 40),
-          TweenSequenceItem(tween: Tween(begin: 1.3, end: 1.0), weight: 30),
-          TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.0), weight: 30),
-        ]).animate(
-          CurvedAnimation(
-            parent: _bookmarkAnimationController,
-            curve: Curves.easeInOut,
-          ),
-        );
-    _bookmarkOpacityAnimation =
-        TweenSequence<double>([
-          TweenSequenceItem(tween: Tween(begin: 0.0, end: 1.0), weight: 30),
-          TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.0), weight: 40),
-          TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.0), weight: 30),
-        ]).animate(
-          CurvedAnimation(
-            parent: _bookmarkAnimationController,
-            curve: Curves.easeInOut,
-          ),
-        );
 
     // Resolve initial page from explicit page or surah + ayah
     int initialPage;
@@ -305,8 +270,6 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
 
     _clock.dispose();
     _pageCreditTimer?.cancel();
-    _bookmarkAnimationController.dispose();
-    _bookmarkOverlay?.remove();
     _hizbOverlay?.remove();
     _pageController.dispose();
     _currentPageNotifier.dispose();
@@ -318,8 +281,6 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
     ]);
     super.dispose();
   }
-
-  // ─────────────────────── Preferences & Bookmarks ───────────────────────
 
   Future<void> _loadThemeIndex() async {
     final prefs = await SharedPreferences.getInstance();
@@ -342,7 +303,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
 
   Future<void> _toggleBookmark(int surahNumber, int ayahNumber) async {
     final added = await toggleBookmark(surahNumber, ayahNumber);
-    if (mounted && added) _showBookmarkAnimation();
+    if (mounted && added) showBookmarkAnimation();
   }
 
   // ─────────────────────── UI Visibility ─────────────────────────────────
@@ -376,48 +337,6 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
       ),
     );
     overlay.insert(_hizbOverlay!);
-  }
-
-  // ─────────────────────── Bookmark Animation ────────────────────────────
-
-  void _showBookmarkAnimation() {
-    _bookmarkOverlay?.remove();
-    _bookmarkOverlay = OverlayEntry(
-      builder: (context) => Positioned.fill(
-        child: IgnorePointer(
-          child: Center(
-            child: AnimatedBuilder(
-              animation: _bookmarkAnimationController,
-              builder: (context, child) {
-                return Transform.scale(
-                  scale: _bookmarkScaleAnimation.value,
-                  child: Opacity(
-                    opacity: _bookmarkOpacityAnimation.value,
-                    child: Container(
-                      padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF059669).withValues(alpha: 0.9),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const Icon(
-                        Icons.bookmark_rounded,
-                        color: Colors.white,
-                        size: 64,
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-    );
-    Overlay.of(context).insert(_bookmarkOverlay!);
-    _bookmarkAnimationController.forward(from: 0).then((_) {
-      _bookmarkOverlay?.remove();
-      _bookmarkOverlay = null;
-    });
   }
 
   // ─────────────────────── Page Progress Tracking ────────────────────────
@@ -649,26 +568,12 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
     if (_isSharing) return;
     setState(() => _isSharing = true);
     try {
+      final number = _currentPage;
+      final title = _getCurrentPageInfo();
       final image = await _screenshotController.capture();
-      if (image == null) return;
-
-      final tempDir = await getTemporaryDirectory();
-      final file = File('${tempDir.path}/quran_page_$_currentPage.png');
-      await file.writeAsBytes(image);
-
-      final surahName = _getCurrentPageInfo();
-      await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(file.path)],
-          text: 'page_share_title'.tr(
-            namedArgs: {
-              'surah': surahName.isNotEmpty ? surahName : 'Quran',
-              'page': _currentPage.toString(),
-            },
-          ),
-          subject: 'Quran Page - FurQan App',
-        ),
-      );
+      if (image == null || !mounted) return;
+      final file = await VerseShareUtils.pngFile(image, 'quran_page_$number');
+      await VerseShareUtils.sharePage(file, number, title);
     } catch (e) {
       dev.log('Error sharing full page: $e');
     } finally {
@@ -855,7 +760,33 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
                 duration: const Duration(milliseconds: 200),
                 curve: Curves.easeInOut,
                 child: _uiVisible
-                    ? _buildTopBar(bgColor, textColor)
+                    ? MushafToolbar(
+                        bgColor: bgColor,
+                        textColor: textColor,
+                        oneHanded: _oneHandedModeEnabled,
+                        page: _currentPageNotifier,
+                        surah: _listSurahNumber,
+                        pageMode: _viewMode == _ViewMode.mushafPage,
+                        pageTitle: _getCurrentPageInfo,
+                        readingToggle: _buildReadingModeToggle(),
+                        onSelectSurah: _showSurahPickerForListMode,
+                        onSwitch: _viewMode == _ViewMode.mushafPage
+                            ? _switchToSurahList
+                            : _switchToMushafPage,
+                        onTheme: _showThemePicker,
+                        onShare: _isSharing ? null : _shareCurrentPage,
+                        onOneHanded: () async {
+                          setState(
+                            () =>
+                                _oneHandedModeEnabled = !_oneHandedModeEnabled,
+                          );
+                          final prefs = await SharedPreferences.getInstance();
+                          await prefs.setBool(
+                            'mushaf_one_handed',
+                            _oneHandedModeEnabled,
+                          );
+                        },
+                      )
                     : const SizedBox.shrink(),
               ),
               // ── Content ────────────────────────────────────────────────
@@ -874,14 +805,28 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
                   ),
                 ),
               ),
-              // ── Audio player bar ───────────────────────────────────────
               versePlayerBar(bgColor, textColor),
               // ── Collapsible footer ─────────────────────────────────────
               AnimatedSize(
                 duration: const Duration(milliseconds: 200),
                 curve: Curves.easeInOut,
                 child: _uiVisible
-                    ? _buildFooterNav(bgColor, textColor)
+                    ? MushafFooter(
+                        bgColor: bgColor,
+                        textColor: textColor,
+                        oneHanded: _oneHandedModeEnabled,
+                        page: _currentPageNotifier,
+                        listSurah: _viewMode == _ViewMode.surahList
+                            ? _listSurahNumber
+                            : null,
+                        onSurah: (value) =>
+                            setState(() => _listSurahNumber = value),
+                        juz: _getCurrentJuzNumber,
+                        hizb: _getCurrentHizbNumber,
+                        onJuz: _navigateToJuz,
+                        onHizb: _navigateToHizb,
+                        controller: _pageController,
+                      )
                     : const SizedBox.shrink(),
               ),
             ],
@@ -889,338 +834,6 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
         ),
       ),
     );
-  }
-
-  // ─────────────────────── Top Bar ───────────────────────────────────────
-
-  Widget _buildTopBar(Color bgColor, Color textColor) {
-    final isArabic = context.locale.languageCode == 'ar';
-
-    final title = _viewMode == _ViewMode.mushafPage
-        ? ValueListenableBuilder<int>(
-            valueListenable: _currentPageNotifier,
-            builder: (context, pageNum, _) => Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  _getCurrentPageInfo(),
-                  style: TextStyle(
-                    color: textColor,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 16,
-                    fontFamily: 'IBM Plex Sans Arabic',
-                  ),
-                ),
-                Text(
-                  'khatmah_page_label'.tr(
-                    namedArgs: {'current': localizeNumber(pageNum, context)},
-                  ),
-                  style: TextStyle(
-                    color: textColor.withValues(alpha: 0.6),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w400,
-                    fontFamily: 'IBM Plex Sans Arabic',
-                  ),
-                ),
-              ],
-            ),
-          )
-        : GestureDetector(
-            onTap: _showSurahPickerForListMode,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        isArabic
-                            ? local_quran.getSurahNameArabic(_listSurahNumber)
-                            : local_quran.getSurahNameEnglish(_listSurahNumber),
-                        style: TextStyle(
-                          color: textColor,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 16,
-                          fontFamily: 'IBM Plex Sans Arabic',
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      color: textColor.withValues(alpha: 0.6),
-                      size: 20,
-                    ),
-                  ],
-                ),
-                Text(
-                  '${local_quran.getVerseCount(_listSurahNumber)} ${isArabic ? 'آيات' : 'verses'}',
-                  style: TextStyle(
-                    color: textColor.withValues(alpha: 0.6),
-                    fontSize: 12,
-                    fontFamily: 'IBM Plex Sans Arabic',
-                  ),
-                ),
-              ],
-            ),
-          );
-    final actions = <Widget>[
-      _buildReadingModeToggle(),
-      // View mode toggle
-      IconButton(
-        icon: Icon(
-          _viewMode != _ViewMode.mushafPage
-              ? FlutterIslamicIcons.quran2
-              : FlutterIslamicIcons.quran,
-          color: EmeraldColors.emerald600,
-        ),
-        onPressed: () {
-          if (_viewMode == _ViewMode.mushafPage) {
-            _switchToSurahList();
-          } else {
-            _switchToMushafPage();
-          }
-        },
-        tooltip: _viewMode == _ViewMode.mushafPage
-            ? (isArabic ? 'عرض السورة كقائمة' : 'Surah List View')
-            : (isArabic ? 'عرض صفحة المصحف' : 'Mushaf Page View'),
-      ),
-      if (_viewMode == _ViewMode.mushafPage) ...[
-        IconButton(
-          icon: Icon(
-            _oneHandedModeEnabled
-                ? Icons.touch_app_rounded
-                : Icons.touch_app_outlined,
-            color: _oneHandedModeEnabled
-                ? EmeraldColors.emerald600
-                : textColor.withValues(alpha: 0.5),
-          ),
-          onPressed: () async {
-            setState(() => _oneHandedModeEnabled = !_oneHandedModeEnabled);
-            final prefs = await SharedPreferences.getInstance();
-            await prefs.setBool('mushaf_one_handed', _oneHandedModeEnabled);
-          },
-          tooltip: isArabic ? 'التصفح بيد واحدة' : 'One-handed mode',
-        ),
-      ],
-      IconButton(
-        icon: const Icon(
-          Icons.palette_outlined,
-          color: EmeraldColors.emerald600,
-        ),
-        onPressed: _showThemePicker,
-        tooltip: isArabic ? 'لون الصفحة' : 'Page Theme',
-      ),
-      _isSharing
-          ? const Padding(
-              padding: EdgeInsets.all(16.0),
-              child: SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation(EmeraldColors.emerald600),
-                ),
-              ),
-            )
-          : IconButton(
-              icon: const Icon(
-                Icons.share_outlined,
-                color: EmeraldColors.emerald600,
-              ),
-              onPressed: _shareCurrentPage,
-              tooltip: 'common_share'.tr(),
-            ),
-    ];
-    final back = BackButton(color: textColor);
-    return Container(
-      constraints: const BoxConstraints(minHeight: kToolbarHeight),
-      color: bgColor,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final titleSpace =
-              constraints.maxWidth -
-              (actions.length + 1) * kMinInteractiveDimension;
-          if (titleSpace < MediaQuery.textScalerOf(context).scale(16) * 6) {
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    back,
-                    Expanded(child: title),
-                    const SizedBox(width: kMinInteractiveDimension),
-                  ],
-                ),
-                Wrap(alignment: WrapAlignment.center, children: actions),
-              ],
-            );
-          }
-          return Row(
-            children: [
-              back,
-              Expanded(child: title),
-              ...actions,
-            ],
-          );
-        },
-      ),
-    );
-  }
-
-  // ─────────────────────── Footer Nav ────────────────────────────────────
-
-  Widget _buildFooterNav(Color bgColor, Color textColor) {
-    if (_viewMode == _ViewMode.surahList) {
-      // In surah list mode, show surah navigation arrows
-      final isArabic = context.locale.languageCode == 'ar';
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(12, 2, 12, 8),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            TextButton.icon(
-              onPressed: _listSurahNumber > 1
-                  ? () => setState(() => _listSurahNumber--)
-                  : null,
-              icon: Icon(
-                Icons.arrow_back_ios_rounded,
-                size: 14,
-                color: _listSurahNumber > 1
-                    ? EmeraldColors.emerald600
-                    : textColor.withValues(alpha: 0.3),
-              ),
-              label: Text(
-                isArabic ? 'السابقة' : 'Previous',
-                style: TextStyle(
-                  color: _listSurahNumber > 1
-                      ? EmeraldColors.emerald600
-                      : textColor.withValues(alpha: 0.3),
-                  fontSize: 12,
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                ),
-              ),
-            ),
-            Text(
-              '${isArabic ? 'سورة' : 'Surah'} $_listSurahNumber / 114',
-              style: TextStyle(
-                color: textColor.withValues(alpha: 0.6),
-                fontSize: 12,
-                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-              ),
-            ),
-            TextButton.icon(
-              onPressed: _listSurahNumber < 114
-                  ? () => setState(() => _listSurahNumber++)
-                  : null,
-              icon: Text(
-                isArabic ? 'التالية' : 'Next',
-                style: TextStyle(
-                  color: _listSurahNumber < 114
-                      ? EmeraldColors.emerald600
-                      : textColor.withValues(alpha: 0.3),
-                  fontSize: 12,
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                ),
-              ),
-              label: Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 14,
-                color: _listSurahNumber < 114
-                    ? EmeraldColors.emerald600
-                    : textColor.withValues(alpha: 0.3),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    final isArabic = context.locale.languageCode == 'ar';
-    final color = mushafPrimaryColors[_themeIndex];
-
-    Widget menu(
-      int current,
-      int count,
-      String Function(int, bool) label,
-      ValueChanged<int> navigate,
-      Color ink,
-    ) {
-      return PopupMenuButton<int>(
-        initialValue: current,
-        tooltip: label(current, isArabic),
-        color: mushafBackgroundColors[_themeIndex],
-        onSelected: navigate,
-        itemBuilder: (_) => [
-          for (var i = 1; i <= count; i++)
-            PopupMenuItem(
-              value: i,
-              child: Text(label(i, isArabic), style: TextStyle(color: color)),
-            ),
-        ],
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: kMinInteractiveDimension,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: Text(
-                  label(current, isArabic),
-                  style: TextStyle(
-                    color: ink,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : 'Ubuntu',
-                  ),
-                ),
-              ),
-              Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: ink),
-            ],
-          ),
-        ),
-      );
-    }
-
-    final selectors = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: ValueListenableBuilder<int>(
-        valueListenable: _currentPageNotifier,
-        builder: (context, _, child) => Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 8,
-          children: [
-            menu(
-              _getCurrentJuzNumber(),
-              30,
-              juzLabel,
-              _navigateToJuz,
-              EmeraldColors.emerald600,
-            ),
-            menu(
-              _getCurrentHizbNumber(),
-              60,
-              hizbLabel,
-              _navigateToHizb,
-              color,
-            ),
-          ],
-        ),
-      ),
-    );
-    return _oneHandedModeEnabled
-        ? MushafPageControls(
-            controller: _pageController,
-            color: color,
-            child: selectors,
-          )
-        : SizedBox(width: double.infinity, child: selectors);
   }
 
   // ─────────────────────── Mushaf Page View ──────────────────────────────

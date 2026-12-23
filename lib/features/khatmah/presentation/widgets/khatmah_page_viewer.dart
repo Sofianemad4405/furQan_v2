@@ -1,3 +1,4 @@
+import 'package:furqan/features/reading/presentation/widgets/verse_share.dart';
 import 'package:furqan/features/reading/presentation/widgets/verse_actions.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/mushaf_page_controls.dart';
 import 'package:flutter/gestures.dart' show DragStartBehavior;
@@ -21,8 +22,6 @@ import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
 
 import 'package:confetti/confetti.dart';
 import 'dart:developer' as dev;
-import 'dart:io';
-import 'package:path_provider/path_provider.dart';
 import 'dart:async';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/features/reading/presentation/reader_bookmarks.dart';
@@ -323,25 +322,17 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer>
     setState(() => _isSharing = true);
 
     try {
-      // Capture screenshot
+      final number = _currentPage;
+      final label = localizeNumber(number, context);
       final image = await _screenshotController.capture();
-      if (image == null) {
-        dev.log('❌ Failed to capture screenshot');
-        return;
-      }
-
-      // Save to temporary file
-      final tempDir = await getTemporaryDirectory();
-      final file = File('${tempDir.path}/quran_page_$_currentPage.png');
-      await file.writeAsBytes(image);
-
-      // Share the image
-      await Share.shareXFiles(
-        [XFile(file.path)],
-        text:
-            'Page $_currentPage from the Holy Quran\n\n${'shared_from_furqan'.tr()}',
-        subject: 'khatmah_share_subject'.tr(
-          namedArgs: {'page': _currentPage.toString()},
+      if (image == null || !mounted) return;
+      final file = await VerseShareUtils.pngFile(image, 'quran_page_$number');
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [file],
+          text:
+              "${'reading_page_of'.tr(namedArgs: {'page': label})}\n\n${'shared_from_furqan'.tr()}",
+          subject: 'khatmah_share_subject'.tr(namedArgs: {'page': label}),
         ),
       );
     } catch (e) {

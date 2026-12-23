@@ -1,3 +1,4 @@
+import 'reciter_wave.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
@@ -664,7 +665,7 @@ class _LandingPageState extends State<LandingPage> {
                       width: 100,
                       child: CustomPaint(
                         size: const Size(100, 90),
-                        painter: _WavePainter(
+                        painter: ReciterWave(
                           color: Colors.white.withValues(alpha: 0.1),
                         ),
                       ),
@@ -781,7 +782,7 @@ class _LandingPageState extends State<LandingPage> {
                     ),
                     child: CustomPaint(
                       size: const Size(double.infinity, 60),
-                      painter: _WavePainter(
+                      painter: ReciterWave(
                         color: Colors.white.withValues(alpha: 0.1),
                       ),
                     ),
@@ -967,63 +968,4 @@ class _LandingPageState extends State<LandingPage> {
       ),
     );
   }
-}
-
-// Custom painter for wave decoration
-class _WavePainter extends CustomPainter {
-  final Color color;
-
-  _WavePainter({required this.color});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..shader = LinearGradient(
-        colors: [color.withValues(alpha: 0), color],
-      ).createShader(Offset.zero & size);
-
-    final path = Path();
-    path.moveTo(0, size.height * 0.6);
-    path.quadraticBezierTo(
-      size.width * 0.25,
-      size.height * 0.4,
-      size.width * 0.5,
-      size.height * 0.6,
-    );
-    path.quadraticBezierTo(
-      size.width * 0.75,
-      size.height * 0.8,
-      size.width,
-      size.height * 0.5,
-    );
-    path.lineTo(size.width, size.height);
-    path.lineTo(0, size.height);
-    path.close();
-
-    canvas.drawPath(path, paint);
-
-    // Second wave
-    final path2 = Path();
-    path2.moveTo(0, size.height * 0.8);
-    path2.quadraticBezierTo(
-      size.width * 0.3,
-      size.height * 0.6,
-      size.width * 0.6,
-      size.height * 0.8,
-    );
-    path2.quadraticBezierTo(
-      size.width * 0.85,
-      size.height,
-      size.width,
-      size.height * 0.7,
-    );
-    path2.lineTo(size.width, size.height);
-    path2.lineTo(0, size.height);
-    path2.close();
-
-    canvas.drawPath(path2, paint);
-  }
-
-  @override
-  bool shouldRepaint(_WavePainter oldDelegate) => color != oldDelegate.color;
 }
