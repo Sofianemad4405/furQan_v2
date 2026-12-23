@@ -103,10 +103,9 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
   bool _isDefaultReciter = false;
   List<SurahMeta> _surahs = [];
 
-  // Tracking listening time
-  Timer? _trackingTimer;
-  int _secondsListened = 0;
-  int _lastReportedSeconds = 0;
+  // AudioCubit owns listening credit, including background playback.
+  Timer? _resumeTimer;
+  final _subscriptions = <StreamSubscription<dynamic>>[];
 
   // Animation for surahNo
   late AnimationController _surahNoAnimationController;
@@ -116,8 +115,6 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
   late AnimationController _defaultButtonAnimController;
   late Animation<double> _defaultButtonScaleAnimation;
 
-  // Stream subscription to listen for AudioCubit state changes (surah changes from media controls)
-  StreamSubscription<AudioState>? _audioCubitSubscription;
   final prefs = sl<Prefs>();
 
   // Download state
@@ -137,7 +134,6 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     _initializeState();
     _initializeAnimation();
     _fetchSurahs();
-    _startTrackingTimer();
     _checkIfSurahDownloaded();
 
     // Sync download state immediately
@@ -146,13 +142,14 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
 
     log("anansasann ${widget.initialReciter}");
 
-    // Setup player listeners after first frame (when context is available)
-    // Setup player listeners after first frame (when context is available)
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
       // If NOT continuing a session (default), stop everything for a fresh start
       if (!widget.shouldContinueSession) {
         await _audioCubit.stop();
+        if (!mounted) return;
         await _audioCubit.resetState();
+        if (!mounted) return;
         GlobalAudioManager().stopAll();
       }
 
@@ -227,27 +224,6 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     }
   }
 
-  void _startTrackingTimer() {
-    _trackingTimer?.cancel();
-    _trackingTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_isPlayerPlaying) {
-        if (mounted) {
-          setState(() {
-            _secondsListened++;
-          });
-          if (_secondsListened - _lastReportedSeconds >= 1) {
-            _reportListeningActivity();
-          }
-          // Persist position every 10 s so ResumeJourneyScreen always sees a
-          // current timestamp even before the screen is disposed.
-          if (_secondsListened % 10 == 0) {
-            _persistCurrentPosition();
-          }
-        }
-      }
-    });
-  }
-
   void _onSingleStateChanged() {
     if (!mounted) return;
     final state = _downloadService.singleState.value;
@@ -281,26 +257,6 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       reciterId: _selectedReciter?.id,
       moshafId: _selectedMoshaf?.id,
     );
-  }
-
-  void _reportListeningActivity() {
-    final diff = _secondsListened - _lastReportedSeconds;
-    if (diff <= 0) return;
-
-    _lastReportedSeconds = _secondsListened;
-    final minutesToAdd = diff / 60.0;
-
-    if (_selectedReciter != null) {
-      try {
-        sl<UserProgressCubit>().recordListeningTime(
-          minutes: minutesToAdd,
-          surahId: _currentSurahNumber,
-          reciterName: _selectedReciter!.name,
-        );
-      } catch (e) {
-        // Safe fail
-      }
-    }
   }
 
   Future<void> _fetchSurahs() async {
@@ -346,7 +302,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       ),
     );
 
-    _surahNoAnimationController.repeat(reverse: true);
+    Prefs.animationsNotifier.addListener(_syncMotion);
 
     // Default button animation (like button effect)
     _defaultButtonAnimController = AnimationController(
@@ -366,12 +322,37 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         );
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncMotion();
+  }
+
+  void _syncMotion() {
+    if (Prefs.animationsNotifier.value && !MediaQuery.disableAnimationsOf(context)) {
+      if (!_surahNoAnimationController.isAnimating) {
+        _surahNoAnimationController.repeat(reverse: true);
+      }
+    } else {
+      _surahNoAnimationController.value = 0.5;
+    }
+  }
+
   void _setupPlayerListeners() {
     final player = _audioCubit.player;
     if (player == null) return;
 
-    player.playerStateStream.listen((state) {
+    _subscriptions.add(player.playerStateStream.listen((state) {
       if (!mounted) return;
+      if (state.playing && state.processingState == ProcessingState.ready) {
+        _resumeTimer ??= Timer.periodic(
+          const Duration(seconds: 10),
+          (_) => _persistCurrentPosition(),
+        );
+      } else {
+        _resumeTimer?.cancel();
+        _resumeTimer = null;
+      }
       if (state.processingState == ProcessingState.completed) {
         // Mark current surah as completed when audio finishes
         context.read<UserProgressCubit>().finishSurah(
@@ -391,34 +372,30 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         }
       }
       if (mounted) setState(() {});
-    });
+    }));
 
-    player.positionStream.listen((pos) {
-      if (mounted) setState(() => _currentPosition = pos);
-    });
-
-    player.durationStream.listen((dur) {
-      if (mounted) setState(() => _currentSurahDuration = dur);
-    });
-
-    player.playbackEventStream.listen(
+    _subscriptions.add(player.playbackEventStream.listen(
       null,
       onError: (Object e, StackTrace st) {
-        if (mounted) {
-          _showErrorSnackbar('listening_playback_error'.tr());
-        }
+        if (mounted) _showErrorSnackbar('listening_playback_error'.tr());
       },
-    );
+    ));
 
-    // Listen to AudioCubit state changes to sync when surah changes from media controls
-    _audioCubitSubscription = _audioCubit.stream.listen((audioState) {
-      // Check if surah changed from media controls (skip next/previous)
-      if (audioState.currentSurahNumber != 0 &&
-          audioState.currentSurahNumber != _currentSurahNumber &&
-          audioState.hasAudio) {
-        _syncWithAudioCubit(audioState);
+    // The slider and timestamps display whole seconds. AudioCubit already
+    // subscribes to the player's position and duration streams.
+    _subscriptions.add(_audioCubit.stream.listen((state) {
+      if (!mounted || !state.hasAudio || state.audioType != AudioType.quran) return;
+      if (state.currentSurahNumber != 0 &&
+          state.currentSurahNumber != _currentSurahNumber) {
+        _syncWithAudioCubit(state);
+      } else if (state.position.inSeconds != _currentPosition.inSeconds ||
+          state.duration != _currentSurahDuration) {
+        setState(() {
+          _currentPosition = state.position;
+          _currentSurahDuration = state.duration;
+        });
       }
-    });
+    }));
   }
 
   /// Check if current surah is downloaded
@@ -1147,8 +1124,11 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
 
   @override
   void dispose() {
-    _trackingTimer?.cancel();
-    _audioCubitSubscription?.cancel();
+    _resumeTimer?.cancel();
+    for (final subscription in _subscriptions) {
+      subscription.cancel();
+    }
+    Prefs.animationsNotifier.removeListener(_syncMotion);
     _downloadService.singleState.removeListener(_onSingleStateChanged);
 
     // _saveProgress();
@@ -1225,8 +1205,6 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     } catch (e) {
       log('⚠️ Failed to save listening progress: $e');
     }
-
-    _reportListeningActivity();
   }
 
   @override

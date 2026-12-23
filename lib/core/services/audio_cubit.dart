@@ -714,8 +714,8 @@ class AudioCubit extends Cubit<AudioState> {
         ),
       );
 
-      // Manage tracking timer based on playing state
-      if (isNowPlaying) {
+      // just_audio can keep playing=true during buffering and after completion.
+      if (isNowPlaying && playerState.processingState == ProcessingState.ready) {
         _startTracking();
       } else {
         _stopTracking();
