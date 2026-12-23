@@ -1,6 +1,6 @@
 import 'package:furqan/features/reading/domain/repo/matching_repo.dart';
 import 'package:furqan/features/reading/data/data_source/local/matching_ayah_data_source.dart';
-import 'package:furqan/features/reading/data/models/similar_ayah_model.dart';
+import 'package:furqan/features/reading/domain/entities/similar_ayah_model.dart';
 
 class MatchingRepositoryImpl implements MatchingRepository {
   final MatchingAyahLocalDataSource dataSource;

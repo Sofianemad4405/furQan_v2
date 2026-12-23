@@ -1,5 +1,3 @@
-import 'package:furqan/core/models/external_models/date_model.dart';
-
 class DateEntity {
   final String readable;
   final String timestamp;
@@ -29,19 +27,5 @@ class DateEntity {
     if (hijriDay == null || hijriYear == null) return '';
     final month = isArabic ? hijriMonthAr : hijriMonthEn;
     return '$hijriDay $month $hijriYear';
-  }
-
-  DateModel toModel() {
-    return DateModel(
-      readable: readable,
-      timestamp: timestamp,
-      arWeekDay: arWeekDay,
-      enWeekDay: enWeekDay,
-      hijriDate: hijriDate,
-      hijriDay: hijriDay,
-      hijriMonthAr: hijriMonthAr,
-      hijriMonthEn: hijriMonthEn,
-      hijriYear: hijriYear,
-    );
   }
 }

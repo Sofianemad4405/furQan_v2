@@ -10,7 +10,7 @@ import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/features/quran_renderer/data/quran_data_service.dart'
     as local_quran;
 import '../../data/repos/mushaf_text_repository.dart';
-import '../../data/repos/reading_repo.dart';
+import '../../domain/repo/verse_resources.dart';
 import '../../domain/entities/mushaf_text_ayah.dart';
 import '../../domain/entities/surah.dart';
 import '../../domain/entities/verse.dart';
@@ -434,7 +434,7 @@ class VerseActions {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final responsive = Responsive(context);
 
-    final transliterationFuture = sl<ReadingRepo>().getTransliteration(
+    final transliterationFuture = sl<VerseResources>().getTransliteration(
       surahNumber,
       verseNumber,
     );

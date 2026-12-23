@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:furqan/features/home/data/models/daily_challenge_progress.dart';
-import 'package:furqan/features/home/data/models/daily_challenge_view.dart';
+import 'package:furqan/features/home/domain/entities/daily_challenge_progress.dart';
+import 'package:furqan/features/home/domain/entities/daily_challenge_view.dart';
 import 'package:furqan/features/home/data/repo/home_repo_abstract.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_state.dart';
 

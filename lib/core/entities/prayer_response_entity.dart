@@ -1,6 +1,5 @@
 import 'package:furqan/core/entities/date_entity.dart';
 import 'package:furqan/core/entities/timings_entity.dart';
-import 'package:furqan/features/prayer_times/data/models/prayer_response.dart';
 
 class PrayerResponseEntity {
   final TimingsEntity timings;
@@ -12,12 +11,4 @@ class PrayerResponseEntity {
     required this.date,
     required this.timezone,
   });
-
-  PrayerResponse toModel() {
-    return PrayerResponse(
-      timings: timings.toModel(),
-      date: date.toModel(),
-      timezone: timezone,
-    );
-  }
 }

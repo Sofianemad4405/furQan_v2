@@ -1,4 +1,4 @@
-import 'package:furqan/features/settings/data/models/user_preferences.dart';
+import 'package:furqan/features/settings/domain/entities/user_preferences.dart';
 
 abstract class SettingsLocalRepository {
   Future<UserPreferences> getPreferences();

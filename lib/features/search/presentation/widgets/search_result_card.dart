@@ -5,9 +5,9 @@ import 'package:furqan/features/search/data/models/search_response.dart';
 import 'dart:ui' as ui;
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/global_audio_manager.dart';
-import 'package:furqan/features/reading/data/repos/reading_repo.dart';
+import 'package:furqan/features/reading/domain/repo/verse_resources.dart';
 import 'package:furqan/core/entities/tafsir_entity.dart';
-import 'package:furqan/features/tafsir/presentation/entities/tafsir_provider_entity.dart';
+import 'package:furqan/features/tafsir/domain/entities/tafsir_provider_entity.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'dart:developer' as logger;
 import 'package:furqan/core/ui/snackbar_helper.dart';
@@ -64,7 +64,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
   Future<void> _loadTransliteration() async {
     setState(() => _transliterationLoading = true);
     try {
-      final transliteration = await sl<ReadingRepo>().getTransliteration(
+      final transliteration = await sl<VerseResources>().getTransliteration(
         widget.ayah.surah.number,
         widget.ayah.numberInSurah,
       );
@@ -91,7 +91,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
 
   Future<void> _loadTafsirProviders() async {
     try {
-      final repository = sl<ReadingRepo>();
+      final repository = sl<VerseResources>();
       final providers = await repository.getTafsirProviders();
       if (mounted) {
         setState(() {
@@ -122,7 +122,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
         // Stop other audio sources (fire-and-forget)
         GlobalAudioManager().stopAllExcept('search_${widget.ayah.number}');
 
-        final repository = sl<ReadingRepo>();
+        final repository = sl<VerseResources>();
         final surahIndex = widget.ayah.surah.number;
         final verseAudioMap = await repository.getVerseAudio(
           surahIndex,
@@ -175,7 +175,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
     });
 
     try {
-      final repository = sl<ReadingRepo>();
+      final repository = sl<VerseResources>();
       final tafsir = await repository.getVerseTafsir(
         _selectedTafsirId,
         widget.ayah.surah.number,

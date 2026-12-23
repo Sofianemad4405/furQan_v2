@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:furqan/features/reading/data/enums/enums.dart';
+import 'package:furqan/features/reading/domain/reading_status.dart';
 import 'package:furqan/features/reading/data/data_source/local/recitation_local_data_source.dart';
 import 'package:furqan/features/reading/domain/entities/surah.dart';
 import 'package:furqan/features/reading/domain/repo/use_cases/get_surah_use_case.dart';

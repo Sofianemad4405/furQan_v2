@@ -1,9 +1,9 @@
 import 'dart:developer';
 import 'package:furqan/core/utils/arabic_normalizer.dart';
 import 'package:furqan/features/hadith/data/database/hadith_database.dart';
-import 'package:furqan/features/hadith/data/models/book_model.dart';
-import 'package:furqan/features/hadith/data/models/chapter_model.dart';
-import 'package:furqan/features/hadith/data/models/hadith_model.dart';
+import 'package:furqan/features/hadith/domain/entities/book_model.dart';
+import 'package:furqan/features/hadith/domain/entities/chapter_model.dart';
+import 'package:furqan/features/hadith/domain/entities/hadith_model.dart';
 import 'package:sqflite/sqflite.dart';
 
 /// Data Access Object for Hadith database queries

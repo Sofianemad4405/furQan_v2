@@ -11,7 +11,7 @@ import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/features/listening/data/datasources/reciters_data_source.dart';
 import 'package:furqan/features/listening/presentation/screens/recitation_selection.dart';
 import 'package:furqan/features/listening/presentation/screens/reciter_selection.dart';
-import 'package:furqan/features/reading/data/enums/enums.dart';
+import 'package:furqan/features/reading/domain/reading_status.dart';
 import 'package:furqan/features/reading/domain/entities/surah_meta.dart';
 import 'package:furqan/features/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
 import 'package:furqan/features/reading/presentation/cubit/mushaf_text_cubit.dart';

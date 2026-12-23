@@ -1,4 +1,4 @@
-import 'package:furqan/features/stats/data/enums/stats_enums.dart';
+import 'package:furqan/features/stats/domain/stats_enums.dart';
 
 class WeeklyStatPoint {
   final DateTime weekStart;

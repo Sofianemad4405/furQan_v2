@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:furqan/core/entities/tafsir_entity.dart';
-import 'package:furqan/features/tafsir/presentation/entities/tafsir_provider_entity.dart';
+import 'package:furqan/features/tafsir/domain/entities/tafsir_provider_entity.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart' as p;

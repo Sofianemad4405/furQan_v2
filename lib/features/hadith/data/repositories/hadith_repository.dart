@@ -1,7 +1,7 @@
 import 'package:furqan/features/hadith/data/database/hadith_dao.dart';
-import 'package:furqan/features/hadith/data/models/book_model.dart';
-import 'package:furqan/features/hadith/data/models/chapter_model.dart';
-import 'package:furqan/features/hadith/data/models/hadith_model.dart';
+import 'package:furqan/features/hadith/domain/entities/book_model.dart';
+import 'package:furqan/features/hadith/domain/entities/chapter_model.dart';
+import 'package:furqan/features/hadith/domain/entities/hadith_model.dart';
 
 /// Repository for accessing hadith data
 class HadithRepository {

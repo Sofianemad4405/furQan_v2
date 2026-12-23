@@ -11,7 +11,7 @@ import 'package:gap/gap.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_state.dart';
-import 'package:furqan/features/home/data/models/daily_challenge_view.dart';
+import 'package:furqan/features/home/domain/entities/daily_challenge_view.dart';
 import 'package:furqan/features/home/presentation/views/today_challenge_list_view.dart';
 import 'package:furqan/features/home/presentation/widgets/greeting_user.dart';
 import 'package:furqan/features/home/presentation/widgets/quick_access_grid.dart';

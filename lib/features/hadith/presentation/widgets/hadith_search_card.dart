@@ -4,8 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'dart:ui' as ui;
-import 'package:furqan/features/hadith/data/models/hadith_model.dart';
-import 'package:furqan/features/hadith/data/models/book_model.dart';
+import 'package:furqan/features/hadith/domain/entities/hadith_model.dart';
+import 'package:furqan/features/hadith/domain/entities/book_model.dart';
 
 /// Card widget for displaying Hadith search results inside the Hadith feature
 class HadithSearchCard extends StatefulWidget {

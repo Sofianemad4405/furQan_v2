@@ -1,6 +1,6 @@
 import 'dart:developer';
 
-import 'package:furqan/features/reading/data/models/similar_ayah_model.dart';
+import 'package:furqan/features/reading/domain/entities/similar_ayah_model.dart';
 
 import 'bundled_database.dart';
 

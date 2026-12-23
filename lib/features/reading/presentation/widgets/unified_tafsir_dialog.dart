@@ -4,8 +4,8 @@ import 'dart:ui' as ui;
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/features/reading/data/data_source/data/local_tafsir_data_source.dart';
-import 'package:furqan/features/reading/data/repos/reading_repo.dart';
-import 'package:furqan/features/tafsir/presentation/entities/tafsir_provider_entity.dart';
+import 'package:furqan/features/reading/domain/repo/verse_resources.dart';
+import 'package:furqan/features/tafsir/domain/entities/tafsir_provider_entity.dart';
 import 'package:furqan/core/entities/tafsir_entity.dart';
 
 /// Unified Tafsir Dialog Widget
@@ -42,7 +42,7 @@ class _UnifiedTafsirDialogState extends State<UnifiedTafsirDialog> {
 
   // Download state
   late LocalTafsirDataSource _localTafsirDataSource;
-  late ReadingRepo _readingRepo;
+  late VerseResources _readingRepo;
   Map<int, bool> _downloadedStatus = {}; // index → is downloaded
   bool _isNotDownloaded = false;
   bool _isDownloading = false;
@@ -62,7 +62,7 @@ class _UnifiedTafsirDialogState extends State<UnifiedTafsirDialog> {
   @override
   void initState() {
     super.initState();
-    _readingRepo = sl<ReadingRepo>();
+    _readingRepo = sl<VerseResources>();
     _localTafsirDataSource = sl<LocalTafsirDataSource>();
     _initializeTafsir();
   }

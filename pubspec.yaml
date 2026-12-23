@@ -8,17 +8,15 @@ environment:
 
 dependencies:
   adhan: ^2.0.0+1
+  audio_session: ^0.2.2
   audio_service: ^0.18.18
   audio_video_progress_bar: ^2.0.3
   bloc: ^8.1.2
   confetti: ^0.8.0
-  cupertino_icons: ^1.0.2
-  dartz: ^0.10.1
   dio: ^5.9.2
   drift: ^2.21.0
   easy_localization: ^3.0.8
   equatable: ^2.0.7
-  extended_text: ^15.0.2
   flutter:
     sdk: flutter
   flutter_animate: ^4.5.2
@@ -34,7 +32,6 @@ dependencies:
   image_picker: ^1.2.1
   json_annotation: ^4.9.0
   just_audio: ^0.10.5
-  lottie: ^3.3.2
   package_info_plus: ^9.0.0
   path: ^1.9.1
   path_provider: ^2.1.5
@@ -48,9 +45,7 @@ dependencies:
   timezone: ^0.10.1
   flutter_timezone: ^3.0.1
   url_launcher: ^6.2.1
-  uuid: ^4.5.1
   vibration: ^2.0.0
-  hadith: ^1.0.1
   flutter_islamic_icons: ^1.0.2
   home_widget: ^0.7.0
   in_app_update: ^4.2.5

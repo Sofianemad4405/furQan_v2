@@ -5,28 +5,15 @@ import 'package:furqan/core/entities/surah_entity.dart';
 import 'package:furqan/core/entities/tafsir_entity.dart';
 import 'package:furqan/features/reading/data/data_source/data/reading_data_source.dart';
 import 'package:furqan/features/reading/domain/entities/surah_base_entity.dart';
-import 'package:furqan/features/tafsir/presentation/entities/tafsir_provider_entity.dart';
+import 'package:furqan/features/tafsir/domain/entities/tafsir_provider_entity.dart';
 
-abstract class ReadingRepo {
-  Future<List<SurahBaseEntity>> getSurahs();
-  Future<SurahEntity> getSurahWithAudioAndTranslation(int surahNo);
-  Future<Map<String, AudioEntity>> getVerseAudio(int surahNo, int ayahNo);
-  Future<VerseTafsirEntity> getVerseTafsir(
-    int tafseerId,
-    int surahNo,
-    int ayahNo,
-  );
-  Future<List<TafsirProviderEntity>> getTafsirProviders();
-  Future<Map<String, String>> getAvailableReciters();
-  Future<String?> getTransliteration(int surahNo, int ayahNo);
-  Future<bool> getTransliterationAvailable();
-}
+import '../../domain/repo/verse_resources.dart';
 
-class ReadingRepoImpl implements ReadingRepo {
+class LocalVerseResources implements VerseResources {
   final ReadingDataSource _dataSource;
   List<SurahBaseEntity>? _surahsCache;
 
-  ReadingRepoImpl(this._dataSource);
+  LocalVerseResources(this._dataSource);
 
   @override
   Future<List<SurahBaseEntity>> getSurahs() async {
@@ -70,15 +57,15 @@ class ReadingRepoImpl implements ReadingRepo {
   @override
   Future<List<TafsirProviderEntity>> getTafsirProviders() async {
     try {
-      log("🔄 ReadingRepo: Calling data source to get tafsir providers...");
+      log("🔄 VerseResources: Calling data source to get tafsir providers...");
       final tafsirProviders = await _dataSource.getTafsirProviders();
       log(
-        "✅ ReadingRepo: Data source returned ${tafsirProviders.length} tafsir providers",
+        "✅ VerseResources: Data source returned ${tafsirProviders.length} tafsir providers",
       );
       return tafsirProviders;
     } catch (e) {
-      log("❌ ReadingRepo: Error in getTafsirProviders: ${e.toString()}");
-      log("❌ ReadingRepo: Error type: ${e.runtimeType}");
+      log("❌ VerseResources: Error in getTafsirProviders: ${e.toString()}");
+      log("❌ VerseResources: Error type: ${e.runtimeType}");
       return [];
     }
   }

@@ -1,4 +1,4 @@
-import 'package:furqan/features/settings/data/models/user_profile.dart';
+import 'package:furqan/features/settings/domain/entities/user_profile.dart';
 
 abstract class ProfileSettingsRepository {
   Future<UserProfile> getProfile();

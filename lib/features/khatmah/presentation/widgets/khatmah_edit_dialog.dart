@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
-import 'package:furqan/features/khatmah/data/models/khatmah_plan.dart';
+import 'package:furqan/features/khatmah/domain/khatmah_plan.dart';
 import 'package:furqan/features/khatmah/presentation/cubit/khatmah_cubit.dart';
 
 /// Dialog for editing the Khatmah plan (change days, pages per day, or by Juz).

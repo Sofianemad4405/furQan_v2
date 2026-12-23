@@ -3,15 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
-import 'package:furqan/features/reading/data/repos/reading_repo.dart';
+import 'package:furqan/features/reading/domain/repo/verse_resources.dart';
 import 'package:furqan/features/search/data/models/search_response.dart';
 import 'package:furqan/features/search/presentation/widgets/search_result_card.dart';
-import 'package:furqan/features/tafsir/presentation/entities/tafsir_provider_entity.dart';
+import 'package:furqan/features/tafsir/domain/entities/tafsir_provider_entity.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../localized_app.dart';
 
-class _Reading extends Fake implements ReadingRepo {
+class _Reading extends Fake implements VerseResources {
   @override
   Future<List<TafsirProviderEntity>> getTafsirProviders() async => [];
   @override
@@ -27,7 +27,7 @@ void main() {
       SharedPreferences.setMockInitialValues({'show_transliteration': false});
       await EasyLocalization.ensureInitialized();
       sl.registerSingleton(Prefs(await SharedPreferences.getInstance()));
-      sl.registerSingleton<ReadingRepo>(_Reading());
+      sl.registerSingleton<VerseResources>(_Reading());
       addTearDown(sl.reset);
       final surah = SearchSurah(
         number: 24,

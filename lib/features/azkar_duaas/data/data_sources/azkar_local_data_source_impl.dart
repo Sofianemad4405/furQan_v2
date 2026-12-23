@@ -64,7 +64,7 @@ class AzkarLocalDataSourceImpl implements AzkarLocalDataSource {
         title: locale == 'ar' ? 'أذكار الصباح' : 'Morning Azkar',
         audioUrl: original.audioUrl,
         textUrl: original.textUrl,
-        azkar: List.unmodifiable(split.morning),
+        azkar: List.unmodifiable(split.morning.map(ZikrItemModel.fromEntity)),
         itemCount: split.morning.length,
       );
 
@@ -73,7 +73,7 @@ class AzkarLocalDataSourceImpl implements AzkarLocalDataSource {
         title: locale == 'ar' ? 'أذكار المساء' : 'Evening Azkar',
         audioUrl: original.audioUrl,
         textUrl: original.textUrl,
-        azkar: List.unmodifiable(split.evening),
+        azkar: List.unmodifiable(split.evening.map(ZikrItemModel.fromEntity)),
         itemCount: split.evening.length,
       );
 

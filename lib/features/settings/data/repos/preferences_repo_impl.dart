@@ -1,6 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:furqan/features/settings/data/models/user_preferences.dart';
-import 'package:furqan/features/settings/data/repos/preferences_settings_repo.dart';
+import 'package:furqan/features/settings/domain/entities/user_preferences.dart';
+import 'package:furqan/features/settings/domain/preferences_settings_repo.dart';
 
 class SettingsLocalRepositoryImpl implements SettingsLocalRepository {
   final SharedPreferences _prefs;

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
-import 'package:furqan/features/hadith/data/models/book_model.dart';
+import 'package:furqan/features/hadith/domain/entities/book_model.dart';
 import 'package:furqan/features/hadith/presentation/cubit/ahadith_cubit.dart';
 import 'package:furqan/features/hadith/presentation/cubit/ahadith_state.dart';
 import 'package:furqan/features/hadith/presentation/widgets/ahadith_theme.dart';

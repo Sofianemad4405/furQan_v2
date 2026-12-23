@@ -1,7 +1,7 @@
+import 'package:furqan/features/reading/domain/repo/verse_resources.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:furqan/features/reading/presentation/verse_playback.dart';
-import 'package:furqan/core/quran/surah_catalog.dart'
-    show getVerseCount;
+import 'package:furqan/core/quran/surah_catalog.dart' show getVerseCount;
 import 'dart:io';
 
 import 'package:furqan/features/home/data/data_sources/daily_challenges_cache.dart';
@@ -33,21 +33,16 @@ import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart'
     as new_reading;
 import 'package:furqan/core/network/adhkar_client.dart';
 import 'package:furqan/core/network/dio_factory.dart';
-import 'package:furqan/core/network/prayer_times_client.dart';
 import 'package:furqan/core/network/retrofit_client.dart';
 import 'package:furqan/core/network/tafsir_client.dart';
 import 'package:furqan/core/services/location_service.dart';
 import 'package:furqan/core/services/place_search_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
-import 'package:furqan/features/prayer_times/data/prayer_times_abstract.dart';
-import 'package:furqan/features/prayer_times/data/prayer_times_impl.dart';
-import 'package:furqan/features/prayer_times/domain/prayer_times_repo_abstract.dart';
-import 'package:furqan/features/prayer_times/domain/prayer_times_repo_impl.dart';
 import 'package:furqan/features/prayer_times/presentation/cubit/prayer_times_cubit.dart';
 import 'package:furqan/features/settings/data/repos/preferences_repo_impl.dart';
-import 'package:furqan/features/settings/data/repos/preferences_settings_repo.dart';
-import 'package:furqan/features/settings/data/repos/profile_settings_repo.dart';
+import 'package:furqan/features/settings/domain/preferences_settings_repo.dart';
+import 'package:furqan/features/settings/domain/profile_settings_repo.dart';
 import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_cubit.dart';
 import 'package:furqan/features/settings/data/repos/local_profile_settings_repo_impl.dart';
 import 'package:furqan/features/stats/domain/repo/stats_repo.dart';
@@ -56,7 +51,7 @@ import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 
 import 'package:furqan/features/reading/data/data_source/data/reading_data_source.dart';
-import 'package:furqan/features/reading/data/repos/reading_repo.dart';
+import 'package:furqan/features/reading/data/repos/local_verse_resources.dart';
 import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:get_it/get_it.dart';
@@ -179,9 +174,6 @@ Future<void> init() async {
   sl.registerLazySingleton<AdhkarClient>(
     () => AdhkarClient(sl<DioFactory>().getDio()),
   );
-  sl.registerLazySingleton<PrayerTimesClient>(
-    () => PrayerTimesClient(sl<DioFactory>().getDio()),
-  );
 
   // Normalized Search Data Source (offline Quran search backed by Quraan.db)
   sl.registerLazySingleton<NormalizedSearchDataSource>(
@@ -212,16 +204,10 @@ Future<void> init() async {
       sl<ReadingLocalDataSource>(),
     ),
   );
-  sl.registerLazySingleton<PrayerTimesDataAbstract>(
-    () => PrayerTimesImpl(sl<PrayerTimesClient>()),
-  );
 
   // Repositories (non-user-specific)
-  sl.registerLazySingleton<ReadingRepo>(
-    () => ReadingRepoImpl(sl<ReadingDataSource>()),
-  );
-  sl.registerLazySingleton<PrayerTimesRepoAbstract>(
-    () => PrayerTimesRepoImpl(sl<PrayerTimesDataAbstract>()),
+  sl.registerLazySingleton<VerseResources>(
+    () => LocalVerseResources(sl<ReadingDataSource>()),
   );
 
   sl.registerLazySingleton<SearchRepository>(

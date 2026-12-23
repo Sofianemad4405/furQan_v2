@@ -14,8 +14,8 @@ import 'package:furqan/core/entities/tafsir_entity.dart';
 import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart';
 import 'package:furqan/features/reading/presentation/cubit/reading_state.dart';
 import 'package:furqan/core/services/prefs.dart';
-import 'package:furqan/features/tafsir/presentation/entities/tafsir_provider_entity.dart';
-import 'package:furqan/features/reading/data/repos/reading_repo.dart';
+import 'package:furqan/features/tafsir/domain/entities/tafsir_provider_entity.dart';
+import 'package:furqan/features/reading/domain/repo/verse_resources.dart';
 import 'package:furqan/features/reading/domain/entities/surah_meta.dart';
 import 'package:furqan/features/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
 import 'package:furqan/features/reading/presentation/widgets/reciter_selection_sheet.dart';
@@ -84,7 +84,7 @@ class _AyahCardState extends State<AyahCard> {
 
   Future<void> _fetchTransliteration() async {
     try {
-      final repo = sl<ReadingRepo>();
+      final repo = sl<VerseResources>();
       final transliteration = await repo.getTransliteration(
         widget.surahIndex,
         widget.verseNumber,

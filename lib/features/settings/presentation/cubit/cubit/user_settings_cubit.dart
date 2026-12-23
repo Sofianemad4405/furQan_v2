@@ -1,7 +1,7 @@
 import 'dart:developer';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:furqan/features/settings/data/repos/preferences_settings_repo.dart';
-import 'package:furqan/features/settings/data/repos/profile_settings_repo.dart';
+import 'package:furqan/features/settings/domain/preferences_settings_repo.dart';
+import 'package:furqan/features/settings/domain/profile_settings_repo.dart';
 import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_state.dart';
 import 'package:furqan/core/services/notification_service.dart';
 

@@ -2,7 +2,7 @@ import 'dart:developer';
 import 'dart:math' as math;
 import 'package:drift/drift.dart';
 import 'package:furqan/core/constants/challenges.dart';
-import 'package:furqan/features/home/data/models/daily_challenge_view.dart';
+import 'package:furqan/features/home/domain/entities/daily_challenge_view.dart';
 import 'package:furqan/features/home/data/models/user_daily_progress.dart';
 import 'package:furqan/features/home/data/repo/home_repo_abstract.dart';
 import '../databases/app_data_base.dart';

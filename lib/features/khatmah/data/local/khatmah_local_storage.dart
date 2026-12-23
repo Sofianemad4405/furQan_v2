@@ -1,5 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:furqan/features/khatmah/data/models/khatmah_plan.dart';
+import 'package:furqan/features/khatmah/domain/khatmah_plan.dart';
 
 /// Local storage for Khatmah plan using SharedPreferences.
 /// Completely independent from the app reading progress system.

@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:furqan/features/khatmah/data/models/khatmah_plan.dart';
+import 'package:furqan/features/khatmah/domain/khatmah_plan.dart';
 import 'package:furqan/features/khatmah/data/local/khatmah_local_storage.dart';
 import 'package:furqan/core/services/notification_service.dart';
 

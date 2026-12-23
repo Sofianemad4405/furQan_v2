@@ -221,37 +221,9 @@ class Prefs {
     await _prefs.setString(_keyNameEn, name);
   }
 
-  // Prayer times caching
-  static const _keyPrayerTimesCache = 'prayer_times_cache';
-  static const _keyPrayerTimesCacheDate = 'prayer_times_cache_date';
   static const _keyUserAddress = 'user_address';
   static const _keyUserLatitude = 'user_latitude';
   static const _keyUserLongitude = 'user_longitude';
-
-  /// Save prayer times as JSON string
-  Future<void> savePrayerTimesCache(String prayerTimesJson) async {
-    await _prefs.setString(_keyPrayerTimesCache, prayerTimesJson);
-    await _prefs.setString(
-      _keyPrayerTimesCacheDate,
-      DateTime.now().toIso8601String(),
-    );
-  }
-
-  String? get prayerTimesCache => _prefs.getString(_keyPrayerTimesCache);
-  String? get prayerTimesCacheDate =>
-      _prefs.getString(_keyPrayerTimesCacheDate);
-
-  /// Check if cached prayer times are from today
-  bool get isPrayerTimesCacheValid {
-    final cacheDate = prayerTimesCacheDate;
-    if (cacheDate == null) return false;
-    final cached = DateTime.tryParse(cacheDate);
-    if (cached == null) return false;
-    final now = DateTime.now();
-    return cached.year == now.year &&
-        cached.month == now.month &&
-        cached.day == now.day;
-  }
 
   /// Save user address (street, locality, country)
   Future<void> saveUserAddress(List<String?> address) async {
