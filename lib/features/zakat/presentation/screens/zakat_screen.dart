@@ -35,8 +35,19 @@ class _ZakatScreenState extends State<ZakatScreen> {
     _loadSavedValues();
   }
 
+  @override
+  void dispose() {
+    _cashController.dispose();
+    _goldController.dispose();
+    _businessController.dispose();
+    _liabilitiesController.dispose();
+    _goldPriceController.dispose();
+    super.dispose();
+  }
+
   Future<void> _loadSavedValues() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
       _cashController.text = prefs.getString('zakat_cash') ?? '';
       _goldController.text = prefs.getString('zakat_gold') ?? '';
@@ -394,31 +405,31 @@ class _ZakatScreenState extends State<ZakatScreen> {
                     color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
                   ),
                 ),
-                TextField(
-                  controller: controller, // Use the controller
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  style: TextStyle(
-                    fontSize: responsive.fontSize(16),
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : Colors.black87,
-                  ),
-                  decoration: InputDecoration(
-                    filled: false,
-                    focusedBorder: InputBorder.none,
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 8),
-                    border: InputBorder.none,
-                    hintText: '0.00',
-                    hintStyle: TextStyle(
-                      color: isDark ? Colors.white24 : Colors.black12,
+                Semantics(
+                  label: title,
+                  child: TextField(
+                    controller: controller,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
                     ),
-                    suffixText: suffix,
+                    style: TextStyle(
+                      fontSize: responsive.fontSize(16),
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? Colors.white : Colors.black87,
+                    ),
+                    decoration: InputDecoration(
+                      filled: false,
+                      focusedBorder: InputBorder.none,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                      border: InputBorder.none,
+                      hintText: '0.00',
+                      hintStyle: TextStyle(
+                        color: isDark ? Colors.white24 : Colors.black12,
+                      ),
+                      suffixText: suffix,
+                    ),
                   ),
-                  onChanged: (_) {
-                    // Optional: auto calculate on change
-                  },
                 ),
               ],
             ),

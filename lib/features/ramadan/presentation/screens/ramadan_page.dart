@@ -18,12 +18,22 @@ import 'package:furqan/features/ramadan/presentation/screens/section_reader_scre
 class RamadanPage extends StatelessWidget {
   const RamadanPage({super.key});
 
-  static const List<IconData> _categoryIcons = [
-    FlutterIslamicIcons.prayer, // Duas
-    FlutterIslamicIcons.quran, // Rulings
-    FlutterIslamicIcons.iftar, // Health
-    FlutterIslamicIcons.quran2, // Quran completion
-    FlutterIslamicIcons.crescentMoon, // Tips
+  static void open(BuildContext context) {
+    Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(
+        builder: (_) => BlocProvider(
+          create: (context) =>
+              context.read<RamadanCubit Function()>()()..loadCategories(),
+          child: const RamadanPage(),
+        ),
+      ),
+    );
+  }
+
+  static const _categoryIcons = [
+    FlutterIslamicIcons.quran,
+    FlutterIslamicIcons.prayer,
+    Icons.task_alt_rounded,
   ];
 
   @override
@@ -258,9 +268,7 @@ class _CategoryCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
-                          color: isDark
-                              ? Colors.white
-                              : FurqanColors.night,
+                          color: isDark ? Colors.white : FurqanColors.night,
                           fontFamily: FurqanType.arabicFamily,
                           height: 1.4,
                         ),

@@ -595,11 +595,6 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                   ),
                   SizedBox(height: responsive.sp(12)),
 
-                  // --- Ramadan Card ---
-                  // RamadanHomeCard(isDark: isDark),
-                  // AdmonitionHomeCard(isDark: isDark),
-                  // SizedBox(height: responsive.sp(12)),
-
                   // --- Next Prayer Card ---
                   NextPrayerCard(isDark: isDark, clock: _clock),
                   SizedBox(height: responsive.sp(16)),

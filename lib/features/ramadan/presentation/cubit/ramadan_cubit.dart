@@ -8,11 +8,14 @@ class RamadanCubit extends Cubit<RamadanState> {
   RamadanCubit(this._loadAllCategories) : super(RamadanInitial());
 
   Future<void> loadCategories() async {
+    if (isClosed) return;
     emit(RamadanLoading());
     try {
       final categories = await _loadAllCategories();
+      if (isClosed) return;
       emit(RamadanLoaded(categories: categories));
     } catch (e) {
+      if (isClosed) return;
       emit(RamadanError(message: e.toString()));
     }
   }

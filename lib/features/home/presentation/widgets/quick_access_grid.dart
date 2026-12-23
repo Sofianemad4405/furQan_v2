@@ -1,3 +1,5 @@
+import 'package:furqan/features/ramadan/presentation/screens/ramadan_page.dart';
+import 'package:furqan/features/zakat/presentation/screens/zakat_screen.dart';
 import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:furqan/features/home/presentation/home_prayer_clock.dart';
 import 'package:furqan/features/prayer_times/presentation/prayer_countdown.dart';
@@ -143,7 +145,8 @@ class QuickAccessGrid extends StatelessWidget {
           Navigator.of(context, rootNavigator: true).push(
             MaterialPageRoute(
               builder: (context) => BlocProvider(
-                create: (context) => context.read<AhadithCubit Function()>()()..init(),
+                create: (context) =>
+                    context.read<AhadithCubit Function()>()()..init(),
                 child: Scaffold(
                   backgroundColor: Colors.transparent,
                   extendBody: true,
@@ -180,6 +183,23 @@ class QuickAccessGrid extends StatelessWidget {
         },
       ),
 
+      _GridItem(
+        label: 'home_quick_ramadan'.tr(),
+        subtitle: Text('home_quick_ramadan_subtitle'.tr()),
+        icon: FlutterIslamicIcons.crescentMoon,
+        color: FurqanColors.goldInk,
+        onTap: () => RamadanPage.open(context),
+      ),
+      _GridItem(
+        label: 'zakat_title'.tr(),
+        subtitle: Text('zakat_subtitle'.tr()),
+        icon: Icons.calculate_outlined,
+        color: FurqanColors.emerald,
+        onTap: () => Navigator.of(
+          context,
+          rootNavigator: true,
+        ).push(MaterialPageRoute<void>(builder: (_) => const ZakatScreen())),
+      ),
     ];
 
     final isLandscape =
@@ -252,48 +272,52 @@ class _QuickAccessCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: item.onTap,
-      child: Container(
-        constraints: BoxConstraints(
-          minHeight: width / (isLandscape ? 1.2 : 1.1),
-        ),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: isDark
-                ? [FurqanColors.nightRaised, FurqanColors.night]
-                : [Colors.white, Colors.grey.shade50],
+    return Semantics(
+      button: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: item.onTap,
+        child: Container(
+          constraints: BoxConstraints(
+            minHeight: width / (isLandscape ? 1.2 : 1.1),
           ),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isDark
-                ? item.color.withValues(alpha: 0.2)
-                : item.color.withValues(alpha: 0.15),
-            width: 1.5,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: isDark
+                  ? [FurqanColors.nightRaised, FurqanColors.night]
+                  : [Colors.white, Colors.grey.shade50],
+            ),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: isDark
+                  ? item.color.withValues(alpha: 0.2)
+                  : item.color.withValues(alpha: 0.15),
+              width: 1.5,
+            ),
           ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            PositionedDirectional(
-              start: -15,
-              bottom: -15,
-              child: Icon(
-                item.icon,
-                size: width * 0.55,
-                color: item.color.withValues(alpha: 0.12),
+          clipBehavior: Clip.antiAlias,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              PositionedDirectional(
+                start: -15,
+                bottom: -15,
+                child: Icon(
+                  item.icon,
+                  size: width * 0.55,
+                  color: item.color.withValues(alpha: 0.12),
+                ),
               ),
-            ),
-            Padding(
-              padding: EdgeInsets.all(isLandscape ? 10 : 14),
-              child: isLandscape
-                  ? _buildLandscapeContent()
-                  : _buildPortraitContent(),
-            ),
-          ],
+              Padding(
+                padding: EdgeInsets.all(isLandscape ? 10 : 14),
+                child: isLandscape
+                    ? _buildLandscapeContent()
+                    : _buildPortraitContent(),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -9,12 +9,15 @@ class AdmonitionCubit extends Cubit<AdmonitionState> {
 
   /// Load all admonitions and set current day
   Future<void> loadAdmonitions({int initialDay = 1}) async {
+    if (isClosed) return;
     emit(AdmonitionLoading());
     try {
       final admonitions = await _loadAllAdmonitions();
+      if (isClosed) return;
       final clampedDay = initialDay.clamp(1, 30);
       emit(AdmonitionLoaded(admonitions: admonitions, currentDay: clampedDay));
     } catch (e) {
+      if (isClosed) return;
       emit(AdmonitionError(message: e.toString()));
     }
   }

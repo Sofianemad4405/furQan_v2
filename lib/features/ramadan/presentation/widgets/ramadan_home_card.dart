@@ -1,10 +1,8 @@
 import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 
-import 'package:furqan/features/ramadan/presentation/cubit/ramadan_cubit.dart';
 import 'package:furqan/features/ramadan/presentation/screens/ramadan_page.dart';
 
 /// A spiritual Ramadan card for the Home screen.
@@ -23,7 +21,7 @@ class RamadanHomeCard extends StatelessWidget {
     final isArabic = context.locale.languageCode == 'ar';
 
     return GestureDetector(
-      onTap: () => _navigateToRamadan(context),
+      onTap: () => RamadanPage.open(context),
       child: Container(
         width: double.infinity,
         decoration: BoxDecoration(
@@ -173,17 +171,6 @@ class RamadanHomeCard extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  void _navigateToRamadan(BuildContext context) {
-    Navigator.of(context, rootNavigator: true).push(
-      MaterialPageRoute(
-        builder: (_) => BlocProvider(
-          create: (context) => context.read<RamadanCubit Function()>()()..loadCategories(),
-          child: const RamadanPage(),
         ),
       ),
     );
