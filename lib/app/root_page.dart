@@ -36,30 +36,40 @@ class _RootPageState extends State<RootPage> {
 
   final _navKeys = List.generate(5, (_) => GlobalKey<NavigatorState>());
 
-  void _refresh() => setState(() {});
+  final _visited = <int>{0};
+
+  void _selectTab(int index) {
+    setState(() {
+      _visited.add(index);
+      _currentIndex = index;
+    });
+  }
 
   Widget _buildOffstageNavigator(int index, Widget child) {
-    return Navigator(
-      key: _navKeys[index],
-      observers: [_RouteObserver(() => _refresh())],
-      onGenerateRoute: (settings) {
-        // Use PageRouteBuilder with opaque: false to allow the animated background
-        // to show through on all child pages
-        return PageRouteBuilder(
-          opaque: false,
-          pageBuilder: (context, animation, secondaryAnimation) => child,
-          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-            return child;
-          },
-        );
-      },
+    if (!_visited.contains(index)) return const SizedBox.shrink();
+    return TickerMode(
+      enabled: index == _currentIndex,
+      child: Navigator(
+        key: _navKeys[index],
+        onGenerateRoute: (settings) {
+          // Use PageRouteBuilder with opaque: false to allow the animated background
+          // to show through on all child pages
+          return PageRouteBuilder(
+            opaque: false,
+            pageBuilder: (context, animation, secondaryAnimation) => child,
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  return child;
+                },
+          );
+        },
+      ),
     );
   }
 
   @override
   void initState() {
     super.initState();
-    _loadUserProgress();
     _handleNotificationPayload();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -145,9 +155,7 @@ class _RootPageState extends State<RootPage> {
           );
         } else {
           // Fallback: Navigate to reading tab (khatmah landing)
-          setState(() {
-            _currentIndex = 1; // Reading tab
-          });
+          _selectTab(1);
         }
       } else if (payload.startsWith('prayer_at_')) {
         // Extract prayer name from payload (e.g., "prayer_at_Fajr")
@@ -164,12 +172,6 @@ class _RootPageState extends State<RootPage> {
         );
       }
     }
-  }
-
-  Future<void> _loadUserProgress() async {
-    final homeCubit = sl<HomeCubit>();
-
-    await homeCubit.loadHome();
   }
 
   @override
@@ -252,7 +254,7 @@ class _RootPageState extends State<RootPage> {
                 body: AdaptiveNavigation(
                   currentIndex: _currentIndex,
                   onTabChanged: (index) {
-                    if (index == 3) {
+                    if (index == 3 && _visited.contains(index)) {
                       sl<StatsCubit>().loadStats();
                     }
                     if (_currentIndex == index) {
@@ -260,9 +262,7 @@ class _RootPageState extends State<RootPage> {
                         (route) => route.isFirst,
                       );
                     } else {
-                      setState(() {
-                        _currentIndex = index;
-                      });
+                      _selectTab(index);
                     }
                   },
                   content: pageContent,
@@ -276,29 +276,6 @@ class _RootPageState extends State<RootPage> {
         );
       },
     );
-  }
-}
-
-class _RouteObserver extends NavigatorObserver {
-  final VoidCallback onChange;
-  _RouteObserver(this.onChange);
-
-  void _safeNotify() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      onChange();
-    });
-  }
-
-  @override
-  void didPop(Route route, Route? previousRoute) {
-    _safeNotify();
-    super.didPop(route, previousRoute);
-  }
-
-  @override
-  void didPush(Route route, Route? previousRoute) {
-    _safeNotify();
-    super.didPush(route, previousRoute);
   }
 }
 

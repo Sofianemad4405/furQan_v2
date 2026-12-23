@@ -468,7 +468,8 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
   }
 
   void _startNextPrayerTimer() {
-    _timer?.cancel(); // Cancel any existing timer
+    if (!mounted) return;
+    _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (mounted) {
         _updateNextPrayer();
@@ -481,7 +482,7 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
 
 
   void _updateNextPrayer() async {
-    if (_prayerTimes == null) return;
+    if (!mounted || _prayerTimes == null) return;
 
     final now = DateTime.now();
     final locale = Localizations.localeOf(context);
@@ -583,9 +584,16 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
       );
     }
 
-    _updateState(() {
-      _nextPrayer = nextPrayerInfo;
-    });
+    _countdown.value = nextPrayerInfo.remaining;
+    // The date and the status of other prayers can change at minute boundaries.
+    if (now.minute != _lastSavedMinute ||
+        _nextPrayer?.key != nextPrayerInfo.key ||
+        _nextPrayer?.name != nextPrayerInfo.name ||
+        _nextPrayer?.time != nextPrayerInfo.time) {
+      _updateState(() {
+        _nextPrayer = nextPrayerInfo;
+      });
+    }
 
     // Save to SharedPreferences only if minute changed to avoid disk spam
     if (now.minute != _lastSavedMinute) {

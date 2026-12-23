@@ -246,17 +246,20 @@ extension _PrayerTimesCards on _PrayerTimesScreenState {
                             ),
                             SizedBox(width: responsive.sp(6)),
                             Flexible(
-                              child: Text(
-                                '${'prayer_in'.tr()} ${nextPrayer.remaining}',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: isLandscape
-                                      ? 10
-                                      : responsive.fontSize(12),
-                                  fontWeight: FontWeight.w600,
+                              child: ValueListenableBuilder<String>(
+                                valueListenable: _countdown,
+                                builder: (context, remaining, _) => Text(
+                                  '${'prayer_in'.tr()} $remaining',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: isLandscape
+                                        ? 10
+                                        : responsive.fontSize(12),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                           ],

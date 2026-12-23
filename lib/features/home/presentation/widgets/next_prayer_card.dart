@@ -13,7 +13,7 @@ import 'package:furqan/core/entities/prayer_status_entity.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Compact Next Prayer Card that displays the upcoming prayer time
-/// Syncs with PrayerTimesCubit and auto-updates countdown every minute
+/// Syncs with PrayerTimesCubit and updates the visible countdown every second
 /// Shows location permission prompt if not granted
 class NextPrayerCard extends StatefulWidget {
   final bool isDark;
@@ -28,7 +28,10 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
   Timer? _countdownTimer;
   String? _nextPrayerKey;
   String? _nextPrayerTime;
-  Duration _remainingDuration = Duration.zero;
+  final _remaining = ValueNotifier(Duration.zero);
+  late final _repository = UnifiedPrayerTimesRepository(
+    sl<SharedPreferences>(),
+  );
   bool _hasLocationPermission = false;
   bool _isCheckingPermission = true;
 
@@ -41,6 +44,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
   @override
   void dispose() {
     _countdownTimer?.cancel();
+    _remaining.dispose();
     super.dispose();
   }
 
@@ -55,57 +59,62 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
         _isCheckingPermission = false;
       });
 
-      if (granted) {
-        _startCountdownTimer();
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          _calculateNextPrayer();
-        });
-      }
+      _syncCountdown();
     }
   }
 
-  void _startCountdownTimer() {
-    _countdownTimer?.cancel();
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncCountdown();
+  }
+
+  void _syncCountdown() {
+    if (!TickerMode.of(context) || !_hasLocationPermission) {
+      _countdownTimer?.cancel();
+      _countdownTimer = null;
+      return;
+    }
+    if (_countdownTimer != null) return;
+    _calculateNextPrayer();
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) {
-        _calculateNextPrayer();
-      }
+      _calculateNextPrayer();
     });
   }
 
   void _calculateNextPrayer() {
     final state = context.read<PrayerTimesCubit>().state;
     if (state is PrayerTimesLoaded) {
-      final repo = UnifiedPrayerTimesRepository(sl<SharedPreferences>());
-      final status = repo.determinePrayerStatus(
+      final status = _repository.determinePrayerStatus(
         state.prayerResponseEntity.timings,
         DateTime.now(),
       );
 
+      _remaining.value = status.remaining;
+      final key = status.type == PrayerStatusType.iqama
+          ? status.nextPrayerNameKey
+          : status.prayerNameKey;
+      if (_status?.type == status.type &&
+          _status?.targetTime == status.targetTime &&
+          _nextPrayerKey == key) {
+        return;
+      }
+
       setState(() {
         _status = status;
-        _remainingDuration = status.remaining;
-
-        if (status.type == PrayerStatusType.iqama) {
-          _nextPrayerKey = status.nextPrayerNameKey;
-          // Format based on targetTime
-          _nextPrayerTime =
-              '${status.targetTime.hour.toString().padLeft(2, '0')}:${status.targetTime.minute.toString().padLeft(2, '0')}';
-        } else {
-          _nextPrayerKey = status.prayerNameKey;
-          _nextPrayerTime =
-              '${status.targetTime.hour.toString().padLeft(2, '0')}:${status.targetTime.minute.toString().padLeft(2, '0')}';
-        }
+        _nextPrayerKey = key;
+        _nextPrayerTime =
+            '${status.targetTime.hour.toString().padLeft(2, '0')}:${status.targetTime.minute.toString().padLeft(2, '0')}';
       });
     }
   }
 
   PrayerStatusEntity? _status;
 
-  String _formatCountdown() {
-    final h = _remainingDuration.inHours;
-    final m = _remainingDuration.inMinutes % 60;
-    final s = _remainingDuration.inSeconds % 60;
+  String _formatCountdown(Duration remaining) {
+    final h = remaining.inHours;
+    final m = remaining.inMinutes % 60;
+    final s = remaining.inSeconds % 60;
     final isArabic = context.locale.languageCode == 'ar';
 
     final hLabel = isArabic ? 'س' : 'h';
@@ -436,15 +445,18 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                           color: const Color(0xFF10B981).withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(scaledRadius(4)),
                         ),
-                        child: Text(
-                          '${'prayer_in'.tr()} ${_formatCountdown()}',
-                          style: TextStyle(
-                            fontSize: scaledFontSize(10),
-                            fontWeight: FontWeight.w500,
-                            fontFamily: isArabic
-                                ? 'IBM Plex Sans Arabic'
-                                : null,
-                            color: const Color(0xFF059669),
+                        child: ValueListenableBuilder<Duration>(
+                          valueListenable: _remaining,
+                          builder: (context, remaining, _) => Text(
+                            '${'prayer_in'.tr()} ${_formatCountdown(remaining)}',
+                            style: TextStyle(
+                              fontSize: scaledFontSize(10),
+                              fontWeight: FontWeight.w500,
+                              fontFamily: isArabic
+                                  ? 'IBM Plex Sans Arabic'
+                                  : null,
+                              color: const Color(0xFF059669),
+                            ),
                           ),
                         ),
                       ),

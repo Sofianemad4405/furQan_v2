@@ -36,14 +36,10 @@ Future<void> main() async {
   await init();
   await setupLocator();
 
-  // Initialize Quran Database and warm the synchronous verse cache so
-  // getVerse() is ready before UI renders.
-  try {
-    await sl<QuranDbDataSource>().init();
-    log('✅ Quran Database initialized successfully');
-  } catch (e) {
-    log('❌ Quran Database initialization failed: $e');
-  }
+  // Overlap independent asset reads and plugin setup. Synchronous verse
+  // lookups still need the full cache before the first widget builds.
+  final quranReady = _warmQuranCache();
+  final widgetReady = _initializeHomeWidget();
 
   // Initialize Hadith Database (check version and import if needed)
   // This ensures upgrades happen even for existing users who skip onboarding
@@ -99,40 +95,7 @@ Future<void> main() async {
     log('❌ Prayer Notification Service initialization failed: $e');
   }
 
-  // Initialize Home Screen Widget (prayer times)
-  try {
-    await HomeWidgetService.initialize();
-
-    // RED FLAG: registerBackgroundCallback must be a top-level function or static method.
-    // Register both Prayer and Azkar widget background callbacks
-    // ignore: deprecated_member_use
-    await HomeWidget.registerBackgroundCallback(
-      HomeWidgetService.backgroundCallback,
-    );
-    // await HomeWidget.registerBackgroundCallback(
-    //   AzkarWidgetService.backgroundCallback,
-    // );
-
-    // Fire-and-forget first render
-    HomeWidgetService.updateHomeScreenWidget()
-        .then((_) {
-          log('✅ Home screen prayer widget rendered');
-        })
-        .catchError((e) {
-          log('❌ Home screen widget render failed: $e');
-          return null;
-        });
-
-    // AzkarWidgetService.updateWidget()
-    //     .then((_) {
-    //       log('✅ Azkar widget rendered');
-    //     })
-    //     .catchError((e) {
-    //       log('❌ Azkar widget render failed: $e');
-    //     });
-  } catch (e) {
-    log('❌ Home Widget Service initialization failed: $e');
-  }
+  await Future.wait([quranReady, widgetReady]);
 
   // Initialize audio cubit (Singleton) - NON-BLOCKING to prevent ANR
   // Audio will initialize in background and be ready when needed
@@ -210,4 +173,35 @@ Future<void> main() async {
       ),
     ),
   );
+}
+
+Future<void> _warmQuranCache() async {
+  try {
+    await sl<QuranDbDataSource>().init();
+    log('✅ Quran Database initialized successfully');
+  } catch (e) {
+    log('❌ Quran Database initialization failed: $e');
+  }
+}
+
+Future<void> _initializeHomeWidget() async {
+  try {
+    await HomeWidgetService.initialize();
+
+    // ignore: deprecated_member_use
+    await HomeWidget.registerBackgroundCallback(
+      HomeWidgetService.backgroundCallback,
+    );
+    // Fire-and-forget first render
+    HomeWidgetService.updateHomeScreenWidget()
+        .then((_) {
+          log('✅ Home screen prayer widget rendered');
+        })
+        .catchError((e) {
+          log('❌ Home screen widget render failed: $e');
+          return null;
+        });
+  } catch (e) {
+    log('❌ Home Widget Service initialization failed: $e');
+  }
 }

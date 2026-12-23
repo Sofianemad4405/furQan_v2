@@ -49,6 +49,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   // String? _error; // Comment out - only used in commented _buildErrorCard method
   PrayerResponseEntity? _prayerTimes;
   NextPrayerInfo? _nextPrayer;
+  final _countdown = ValueNotifier('');
   late LocationService locationService;
   Position? userPosition;
   Placemark? userPlaceMark;
@@ -100,6 +101,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     _animationController.dispose();
     _locationSpinController.dispose();
     _timer?.cancel();
+    _countdown.dispose();
     super.dispose();
   }
 

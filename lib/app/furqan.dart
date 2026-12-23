@@ -31,7 +31,6 @@ class _FurqanState extends State<Furqan> {
   void initState() {
     super.initState();
     _checkScreenFlow();
-    context.read<ThemeCubit>().init();
 
     // Initialize DeepLinkService after UI is built so navigation context is available
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -65,40 +64,35 @@ class _FurqanState extends State<Furqan> {
               designSize: const Size(392.72727272727275, 800.7272727272727),
               minTextAdapt: true,
               builder: (context, child) {
-                return AnimatedTheme(
-                  data: themeState == ThemeMode.dark
-                      ? QuranAppTheme.darkTheme(lang)
-                      : QuranAppTheme.lightTheme(lang),
-                  duration: const Duration(milliseconds: 400),
-                  curve: Curves.easeInOut,
-                  child: MaterialApp(
-                    navigatorKey: appNavigatorKey,
-                    localizationsDelegates: context.localizationDelegates,
-                    supportedLocales: context.supportedLocales,
-                    locale: localeState,
-                    debugShowCheckedModeBanner: false,
-                    theme: QuranAppTheme.lightTheme(lang),
-                    darkTheme: QuranAppTheme.darkTheme(lang),
-                    themeMode: themeState,
-                    home: _showLanding
-                        ? LandingPage(
-                            onNext: _handleLandingComplete,
-                            onThemeChanged: (isDark) {
-                              context.read<ThemeCubit>().changeTheme(
-                                isDark ? "dark" : "light",
-                              );
-                            },
-                          )
-                        : _showSplash
-                        ? SplashScreen(
-                            onComplete: () {
-                              setState(() {
-                                _showSplash = false;
-                              });
-                            },
-                          )
-                        : const RootPage(),
-                  ),
+                return MaterialApp(
+                  themeAnimationDuration: const Duration(milliseconds: 400),
+                  themeAnimationCurve: Curves.easeInOut,
+                  navigatorKey: appNavigatorKey,
+                  localizationsDelegates: context.localizationDelegates,
+                  supportedLocales: context.supportedLocales,
+                  locale: localeState,
+                  debugShowCheckedModeBanner: false,
+                  theme: QuranAppTheme.lightTheme(lang),
+                  darkTheme: QuranAppTheme.darkTheme(lang),
+                  themeMode: themeState,
+                  home: _showLanding
+                      ? LandingPage(
+                          onNext: _handleLandingComplete,
+                          onThemeChanged: (isDark) {
+                            context.read<ThemeCubit>().changeTheme(
+                              isDark ? "dark" : "light",
+                            );
+                          },
+                        )
+                      : _showSplash
+                      ? SplashScreen(
+                          onComplete: () {
+                            setState(() {
+                              _showSplash = false;
+                            });
+                          },
+                        )
+                      : const RootPage(),
                 );
               },
             );
