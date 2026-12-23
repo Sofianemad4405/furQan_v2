@@ -55,14 +55,20 @@ import 'package:furqan/features/reading/domain/repo/reading_cache_data_source.da
 import 'package:furqan/features/reading/data/data_source/local/tajweed_local_data_source.dart';
 import 'package:furqan/features/azkar_duaas/domain/repositories/azkar_interaction_repository.dart';
 
-/// Expose the app's existing singleton instances to routes. Providers resolve
-/// lazily, and a subtree can supply a different instance for a widget test.
+/// Rebuild the provider tree and its routes when the reader changes.
+/// The app-wide services resolved by the new providers retain their identity.
 class AppRepositories extends StatelessWidget {
   const AppRepositories({super.key, required this.child});
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => MultiRepositoryProvider(
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+    valueListenable: userSession,
+    builder: (_, generation, _) => _providers(generation),
+  );
+
+  Widget _providers(int generation) => MultiRepositoryProvider(
+    key: ValueKey(generation),
     providers: [
       RepositoryProvider<SavedVerses>(create: (_) => sl<VerseLibrary>()),
       RepositoryProvider(create: (_) => sl<SharedPreferences>()),

@@ -1,3 +1,4 @@
+import 'package:furqan/app/app_repositories.dart';
 import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
@@ -49,7 +50,7 @@ void main() {
                 BlocProvider(create: (_) => ThemeCubit(prefs)..init()),
                 BlocProvider(create: (_) => LocaleCubit(prefs)),
               ],
-              child: const Furqan(),
+              child: const AppRepositories(child: Furqan()),
             ),
           ),
         );

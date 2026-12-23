@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:furqan/features/reading/presentation/cubit/matching_ayah_cubit.dart';
 import 'package:furqan/features/tafsir_books/domain/repositories/tafsir_repository.dart'
     as books;
@@ -204,20 +205,7 @@ Future<void> init() async {
     () => DiscoverLocalDataSource(),
   );
 
-  // Data Sources
-  sl.registerLazySingleton<ReadingDataSource>(
-    () => ReadingDataSourceImpl(
-      sl<ApiService>(),
-      sl<LocalTafsirDataSource>(),
-      sl<TransliterationLocalDataSource>(),
-      sl<ReadingLocalDataSource>(),
-    ),
-  );
-
-  // Repositories (non-user-specific)
-  sl.registerLazySingleton<VerseResources>(
-    () => LocalVerseResources(sl<ReadingDataSource>()),
-  );
+  // App-wide repositories
 
   sl.registerLazySingleton<SearchRepository>(
     () => SearchRepository(sl<NormalizedSearchDataSource>()),
@@ -231,18 +219,12 @@ Future<void> init() async {
   // Quran Database Data Source (main Quran text from SQLite)
   sl.registerLazySingleton<QuranDbDataSource>(() => QuranDbDataSource());
 
-  // Reading Local Data Source (uses QuranDbDataSource)
+  // Resolve the library against the current session on each request.
   sl.registerFactory(
     () => VerseLibrary(
       sl<ReadingLocalDataSource>(),
       sl<BookmarkRepository>(),
       sl<ReadingCacheDataSource>(),
-    ),
-  );
-  sl.registerLazySingleton<ReadingLocalDataSource>(
-    () => ReadingLocalDataSourceImpl(
-      sl<QuranDbDataSource>(),
-      sl<BookmarkRepository>(),
     ),
   );
 
@@ -259,27 +241,6 @@ Future<void> init() async {
   );
   sl.registerLazySingleton<ReadingCacheDataSource>(
     () => ReadingCacheDataSourceImpl(sl<Directory>()),
-  );
-
-  sl.registerLazySingleton<ReadingRepository>(
-    () => ReadingRepositoryImpl(
-      localDataSource: sl<ReadingLocalDataSource>(),
-      remoteDataSource: sl<ReadingRemoteDataSource>(),
-      cacheDataSource: sl<ReadingCacheDataSource>(),
-    ),
-  );
-
-  // Reading Use Cases
-  sl.registerLazySingleton<GetSurahUseCase>(
-    () => GetSurahUseCase(sl<ReadingRepository>()),
-  );
-
-  sl.registerLazySingleton<GetVerseAudioUseCase>(
-    () => GetVerseAudioUseCase(sl<ReadingRepository>()),
-  );
-
-  sl.registerLazySingleton<GetAllSurahMetaUseCase>(
-    () => GetAllSurahMetaUseCase(sl<ReadingRepository>()),
   );
 
   // Matching Ayah Feature
@@ -316,7 +277,9 @@ Future<void> init() async {
   sl.registerLazySingleton<MosqueRepository>(
     () => MosqueRepository(sl<MosqueRemoteDataSource>()),
   );
-  sl.registerFactory<MosqueCubit>(() => MosqueCubit(sl<MosqueRepository>().getNearestMosques));
+  sl.registerFactory<MosqueCubit>(
+    () => MosqueCubit(sl<MosqueRepository>().getNearestMosques),
+  );
 
   // Settings profile repository (LOCAL for fully local app)
   sl.registerLazySingleton<ProfileSettingsRepository>(
@@ -363,113 +326,10 @@ Future<void> init() async {
   sl.registerLazySingleton<TafsirLocalDataSource>(
     () => TafsirLocalDataSourceImpl(),
   );
-  sl.registerLazySingleton<TafsirRepository>(
-    () => TafsirRepositoryImpl(
-      localDataSource: sl<TafsirLocalDataSource>(),
-      readingLocalDataSource: sl<ReadingLocalDataSource>(),
-    ),
-  );
+
   sl.registerFactory<TafsirCubit>(
     () => TafsirCubit(repository: sl<TafsirRepository>()),
   );
-}
-
-/// Reset user dependencies for logout - clears all user-specific services
-/// and re-initializes with 'local_user' for a fresh start
-Future<void> resetUserDependencies() async {
-  await setupUserDependencies('local_user');
-}
-
-/// Setup user-specific dependencies after login
-/// This should be called after the user logs in to set up user-specific repositories
-Future<void> setupUserDependencies(String userId) async {
-  // Unregister previous user-specific dependencies if they exist
-  if (sl.isRegistered<UserProgressRepository>()) {
-    sl.unregister<UserProgressRepository>();
-  }
-  if (sl.isRegistered<HomeRepository>()) {
-    sl.unregister<HomeRepository>();
-  }
-  if (sl.isRegistered<StatsRepository>()) {
-    sl.unregister<StatsRepository>();
-  }
-  if (sl.isRegistered<UserProgressCubit>()) {
-    sl.unregister<UserProgressCubit>();
-  }
-  if (sl.isRegistered<HomeCubit>()) {
-    sl.unregister<HomeCubit>();
-  }
-  if (sl.isRegistered<StatsCubit>()) {
-    sl.unregister<StatsCubit>();
-  }
-  if (sl.isRegistered<BookmarkRepository>()) {
-    sl.unregister<BookmarkRepository>();
-  }
-  if (sl.isRegistered<ToggleVerseLikeUseCase>()) {
-    sl.unregister<ToggleVerseLikeUseCase>();
-  }
-  if (sl.isRegistered<RecitersDataSource>()) {
-    sl.unregister<RecitersDataSource>();
-  }
-
-  // ========================================
-  // LOCAL REPOSITORIES (using SQLite)
-  // ========================================
-  final db = sl<AppDatabase>();
-
-  // Register DAOs (or just pass them)
-  final userProgressDao = UserProgressDao(db);
-  final dailyProgressDao = UserDailyProgressDao(db);
-  final challengesDao = UserDailyChallengesDao(db);
-
-  // User Progress Repository (LOCAL)
-  sl.registerLazySingleton<UserProgressRepository>(
-    () => LocalUserProgressRepository(
-      userProgressDao,
-      dailyProgressDao,
-      challengesDao,
-      sl<AchievementEngine>(),
-      userId,
-    ),
-  );
-
-  // Home Repository (LOCAL)
-  sl.registerLazySingleton<HomeRepository>(
-    () => LocalHomeRepository(
-      userProgressDao,
-      dailyProgressDao,
-      challengesDao,
-      userId,
-    ),
-  );
-
-  // Stats Repository (LOCAL)
-  sl.registerLazySingleton<StatsRepository>(
-    () => LocalStatsRepository(userProgressDao, dailyProgressDao, userId),
-  );
-
-  // User-specific Cubits
-  sl.registerFactory<UserProgressCubit>(
-    () => UserProgressCubit(sl<UserProgressRepository>()),
-  );
-
-  sl.registerFactory<HomeCubit>(() => HomeCubit(sl<HomeRepository>()));
-
-  sl.registerLazySingleton<StatsCubit>(
-    () => StatsCubit(sl<StatsRepository>(), sl<AchievementEngine>()),
-  );
-
-  // Liked Ayahs Local Data Source
-  sl.registerLazySingleton<BookmarkRepository>(
-    () => LikedAyahsLocalDataSourceImpl(userProgressDao, userId),
-  );
-
-  sl.registerLazySingleton<ToggleVerseLikeUseCase>(
-    () => ToggleVerseLikeUseCase(sl<BookmarkRepository>()),
-  );
-  //register reciter datasource
-  // RecitersDataSource
-  sl.registerLazySingleton<RecitersDataSource>(() => RecitersDataSource());
 }
 
 Future<void> setupLocator() async {
@@ -504,7 +364,7 @@ Future<void> setupLocator() async {
   );
 
   // Settings cubit (depends on ProfileSettingsRepository, SettingsLocalRepository)
-  sl.registerLazySingleton<SettingsCubit>(
+  sl.registerFactory<SettingsCubit>(
     () => SettingsCubit(
       sl<ProfileSettingsRepository>(),
       sl<SettingsLocalRepository>(),
@@ -556,10 +416,130 @@ Future<void> setupLocator() async {
   sl.registerLazySingleton<KhatmahLocalStorage>(
     () => KhatmahLocalStorage(sl<SharedPreferences>()),
   );
-  sl.registerLazySingleton<KhatmahCubit>(
+  sl.registerFactory<KhatmahCubit>(
     () => KhatmahCubit(sl<KhatmahLocalStorage>(), sl<NotificationService>()),
   );
 
+  sl.registerLazySingleton<RecitersDataSource>(() => RecitersDataSource());
+
   // Setup user dependencies for fully local mode
   await setupUserDependencies('local_user');
+}
+
+// A fresh identity also invalidates mounted routes after a same-user reset.
+final _session = ValueNotifier<int>(0);
+ValueListenable<int> get userSession => _session;
+
+Future<void> resetUserDependencies() => setupUserDependencies('local_user');
+
+/// Install the complete new graph synchronously before releasing the old one.
+/// Shared databases, audio and the reciter catalog stay in the base scope.
+Future<void> setupUserDependencies(String userId) async {
+  final previous = 'reader-${_session.value}';
+  final next = _session.value + 1;
+  sl.pushNewScope(
+    scopeName: 'reader-$next',
+    init: (locator) => _registerReader(locator, userId),
+  );
+  _session.value = next;
+  if (sl.hasScope(previous)) await sl.dropScope(previous);
+}
+
+void _registerReader(GetIt sl, String userId) {
+  // ========================================
+  // LOCAL REPOSITORIES (using SQLite)
+  // ========================================
+  final db = sl<AppDatabase>();
+
+  // Register DAOs (or just pass them)
+  final userProgressDao = UserProgressDao(db);
+  final dailyProgressDao = UserDailyProgressDao(db);
+  final challengesDao = UserDailyChallengesDao(db);
+
+  // User Progress Repository (LOCAL)
+  sl.registerLazySingleton<UserProgressRepository>(
+    () => LocalUserProgressRepository(
+      userProgressDao,
+      dailyProgressDao,
+      challengesDao,
+      sl<AchievementEngine>(),
+      userId,
+    ),
+  );
+
+  // Home Repository (LOCAL)
+  sl.registerLazySingleton<HomeRepository>(
+    () => LocalHomeRepository(
+      userProgressDao,
+      dailyProgressDao,
+      challengesDao,
+      userId,
+    ),
+  );
+
+  // Stats Repository (LOCAL)
+  sl.registerLazySingleton<StatsRepository>(
+    () => LocalStatsRepository(userProgressDao, dailyProgressDao, userId),
+  );
+
+  // User-specific Cubits
+  sl.registerFactory<UserProgressCubit>(
+    () => UserProgressCubit(sl<UserProgressRepository>()),
+  );
+
+  sl.registerFactory<HomeCubit>(() => HomeCubit(sl<HomeRepository>()));
+
+  sl.registerFactory<StatsCubit>(
+    () => StatsCubit(sl<StatsRepository>(), sl<AchievementEngine>()),
+  );
+
+  // Liked Ayahs Local Data Source
+  sl.registerLazySingleton<BookmarkRepository>(
+    () => LikedAyahsLocalDataSourceImpl(userProgressDao, userId),
+  );
+
+  sl.registerLazySingleton<ToggleVerseLikeUseCase>(
+    () => ToggleVerseLikeUseCase(sl<BookmarkRepository>()),
+  );
+
+  // The reading and tafsir graph also captures the bookmark repository.
+  sl.registerLazySingleton<ReadingLocalDataSource>(
+    () => ReadingLocalDataSourceImpl(
+      sl<QuranDbDataSource>(),
+      sl<BookmarkRepository>(),
+    ),
+  );
+  sl.registerLazySingleton<ReadingDataSource>(
+    () => ReadingDataSourceImpl(
+      sl<ApiService>(),
+      sl<LocalTafsirDataSource>(),
+      sl<TransliterationLocalDataSource>(),
+      sl<ReadingLocalDataSource>(),
+    ),
+  );
+  sl.registerLazySingleton<VerseResources>(
+    () => LocalVerseResources(sl<ReadingDataSource>()),
+  );
+  sl.registerLazySingleton<ReadingRepository>(
+    () => ReadingRepositoryImpl(
+      localDataSource: sl<ReadingLocalDataSource>(),
+      remoteDataSource: sl<ReadingRemoteDataSource>(),
+      cacheDataSource: sl<ReadingCacheDataSource>(),
+    ),
+  );
+  sl.registerLazySingleton<GetSurahUseCase>(
+    () => GetSurahUseCase(sl<ReadingRepository>()),
+  );
+  sl.registerLazySingleton<GetVerseAudioUseCase>(
+    () => GetVerseAudioUseCase(sl<ReadingRepository>()),
+  );
+  sl.registerLazySingleton<GetAllSurahMetaUseCase>(
+    () => GetAllSurahMetaUseCase(sl<ReadingRepository>()),
+  );
+  sl.registerLazySingleton<TafsirRepository>(
+    () => TafsirRepositoryImpl(
+      localDataSource: sl<TafsirLocalDataSource>(),
+      readingLocalDataSource: sl<ReadingLocalDataSource>(),
+    ),
+  );
 }

@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:furqan/app/root_page.dart';
-import 'app_repositories.dart';
 import 'package:furqan/features/landing/presentation/landing.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
@@ -16,9 +15,13 @@ import 'package:furqan/core/services/prefs.dart';
 
 import '../features/splash/presentation/splash.dart';
 
-import 'package:furqan/core/services/deep_link_service.dart';
+// Never reparent the previous user's navigation stack into the new scope.
+GlobalKey<NavigatorState> get appNavigatorKey =>
+    _SessionNavigatorKey(userSession.value);
 
-final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
+class _SessionNavigatorKey extends GlobalObjectKey<NavigatorState> {
+  const _SessionNavigatorKey(super.value);
+}
 
 class Furqan extends StatefulWidget {
   const Furqan({super.key});
@@ -35,11 +38,6 @@ class _FurqanState extends State<Furqan> {
   void initState() {
     super.initState();
     _checkScreenFlow();
-
-    // Initialize DeepLinkService after UI is built so navigation context is available
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      DeepLinkService().init();
-    });
   }
 
   @override
@@ -96,7 +94,7 @@ class _FurqanState extends State<Furqan> {
                       ),
                       child: ResumeJourneyScope(
                         service: sl<ResumeJourneyService>(),
-                        child: AppRepositories(child: child!),
+                        child: child!,
                       ),
                     );
                   },
