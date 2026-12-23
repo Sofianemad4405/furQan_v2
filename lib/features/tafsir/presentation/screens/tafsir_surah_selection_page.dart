@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'dart:ui' as ui;
 
 import 'package:easy_localization/easy_localization.dart';
@@ -67,14 +68,14 @@ class _TafsirSurahSelectionPageState extends State<TafsirSurahSelectionPage> {
 
     return Scaffold(
       backgroundColor: isDark
-          ? const Color(0xFF0F172A)
+          ? FurqanColors.night
           : const Color(0xFFF8FAFC),
       appBar: AppBar(
         leading: const AppBackButton(),
         title: Text(
           'tafsir_browse_surahs'.tr(),
           style: TextStyle(
-            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+            fontFamily: isArabic ? FurqanType.arabicFamily : null,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -93,7 +94,7 @@ class _TafsirSurahSelectionPageState extends State<TafsirSurahSelectionPage> {
                 ? 'tafsir_list_view'.tr()
                 : 'tafsir_grid_view'.tr(),
           ),
-          const Gap(8),
+          const Gap(FurqanSpace.sm),
         ],
       ),
       body: CustomScrollView(
@@ -126,18 +127,18 @@ class _TafsirSurahSelectionPageState extends State<TafsirSurahSelectionPage> {
                             },
                           ),
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: FurqanType.label,
                       fontWeight: FontWeight.w500,
-                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                      fontFamily: isArabic ? FurqanType.arabicFamily : null,
                       color: isDark ? Colors.white38 : Colors.black45,
                     ),
                   ),
                   Text(
                     'tafsir_source'.tr(),
                     style: TextStyle(
-                      fontSize: 12,
-                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                      color: const Color(0xFF059669),
+                      fontSize: FurqanType.caption,
+                      fontFamily: isArabic ? FurqanType.arabicFamily : null,
+                      color: FurqanColors.emerald,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -146,7 +147,7 @@ class _TafsirSurahSelectionPageState extends State<TafsirSurahSelectionPage> {
             ),
           ),
 
-          const SliverToBoxAdapter(child: Gap(12)),
+          const SliverToBoxAdapter(child: Gap(FurqanSpace.md)),
 
           // Content
           if (_filteredSurahs.isEmpty)
@@ -174,7 +175,7 @@ class _TafsirSurahSelectionPageState extends State<TafsirSurahSelectionPage> {
           hintStyle: TextStyle(
             color: isDark ? Colors.white38 : Colors.black38,
             fontSize: 14,
-            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+            fontFamily: isArabic ? FurqanType.arabicFamily : null,
           ),
           prefixIcon: Icon(
             Icons.search_rounded,
@@ -208,7 +209,7 @@ class _TafsirSurahSelectionPageState extends State<TafsirSurahSelectionPage> {
           color: isDark ? Colors.white : Colors.black87,
           fontSize: 14,
           fontWeight: FontWeight.w500,
-          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+          fontFamily: isArabic ? FurqanType.arabicFamily : null,
         ),
       ),
     );
@@ -224,13 +225,13 @@ class _TafsirSurahSelectionPageState extends State<TafsirSurahSelectionPage> {
             size: 64,
             color: isDark ? Colors.white10 : Colors.black12,
           ),
-          const Gap(16),
+          const Gap(FurqanSpace.lg),
           Text(
             'search_no_results'.tr(),
             style: TextStyle(
-              fontSize: 15,
+              fontSize: FurqanType.body,
               fontWeight: FontWeight.w500,
-              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+              fontFamily: isArabic ? FurqanType.arabicFamily : null,
               color: isDark ? Colors.white38 : Colors.black38,
             ),
           ),
@@ -288,14 +289,14 @@ class _TafsirSurahSelectionPageState extends State<TafsirSurahSelectionPage> {
     return GestureDetector(
       onTap: () => _navigateToAudioList(context, item),
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(FurqanSpace.lg),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1E293B) : Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          color: isDark ? FurqanColors.nightRaised : Colors.white,
+          borderRadius: BorderRadius.circular(FurqanRadius.lg),
           border: Border.all(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.05)
-                : const Color(0xFFE2E8F0),
+                : FurqanColors.hairline,
           ),
           boxShadow: isDark
               ? []
@@ -323,13 +324,13 @@ class _TafsirSurahSelectionPageState extends State<TafsirSurahSelectionPage> {
               child: Text(
                 item.suraId.toString(),
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: FurqanType.body,
                   fontWeight: FontWeight.bold,
-                  color: isDark ? Colors.white70 : const Color(0xFF64748B),
+                  color: isDark ? Colors.white70 : FurqanColors.inkSubtle,
                 ),
               ),
             ),
-            const Gap(16),
+            const Gap(FurqanSpace.lg),
 
             // Name Section
             Expanded(
@@ -341,27 +342,27 @@ class _TafsirSurahSelectionPageState extends State<TafsirSurahSelectionPage> {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: isDark ? Colors.white : const Color(0xFF0F172A),
+                      color: isDark ? Colors.white : FurqanColors.night,
                     ),
                   ),
-                  const Gap(4),
+                  const Gap(FurqanSpace.xs),
                   Row(
                     children: [
                       Icon(
                         Icons.audiotrack_rounded,
                         size: 13,
                         color: isDark
-                            ? const Color(0xFF10B981)
-                            : const Color(0xFF059669),
+                            ? FurqanColors.emeraldBright
+                            : FurqanColors.emerald,
                       ),
                       const Gap(6),
                       Text(
                         'tafsir_audios_count'.tr(args: [item.count.toString()]),
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: FurqanType.caption,
                           color: isDark
                               ? Colors.white54
-                              : const Color(0xFF64748B),
+                              : FurqanColors.inkSubtle,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -379,10 +380,10 @@ class _TafsirSurahSelectionPageState extends State<TafsirSurahSelectionPage> {
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
                 height: 1.2,
-                color: Color(0xFF10B981),
+                color: FurqanColors.emeraldBright,
               ),
             ),
-            const Gap(8),
+            const Gap(FurqanSpace.sm),
           ],
         ),
       ),
@@ -400,12 +401,12 @@ class _TafsirSurahSelectionPageState extends State<TafsirSurahSelectionPage> {
       child: Container(
         padding: EdgeInsets.all(isLandscape ? 10 : 16),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1E293B) : Colors.white,
+          color: isDark ? FurqanColors.nightRaised : Colors.white,
           borderRadius: BorderRadius.circular(isLandscape ? 12 : 16),
           border: Border.all(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.05)
-                : const Color(0xFFE2E8F0),
+                : FurqanColors.hairline,
           ),
           boxShadow: isDark
               ? []
@@ -430,7 +431,7 @@ class _TafsirSurahSelectionPageState extends State<TafsirSurahSelectionPage> {
                   fontSize: isLandscape ? 20 : 28,
                   fontWeight: FontWeight.bold,
                   height: 1.2,
-                  color: const Color(0xFF10B981),
+                  color: FurqanColors.emeraldBright,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -444,7 +445,7 @@ class _TafsirSurahSelectionPageState extends State<TafsirSurahSelectionPage> {
                 style: TextStyle(
                   fontSize: isLandscape ? 11 : 14,
                   fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white : const Color(0xFF0F172A),
+                  color: isDark ? Colors.white : FurqanColors.night,
                 ),
                 textAlign: TextAlign.center,
                 maxLines: 1,
@@ -459,8 +460,8 @@ class _TafsirSurahSelectionPageState extends State<TafsirSurahSelectionPage> {
                 vertical: isLandscape ? 2 : 4,
               ),
               decoration: BoxDecoration(
-                color: const Color(0xFF059669).withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
+                color: FurqanColors.emerald.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(FurqanRadius.sm),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -468,7 +469,7 @@ class _TafsirSurahSelectionPageState extends State<TafsirSurahSelectionPage> {
                   Icon(
                     Icons.audiotrack_rounded,
                     size: isLandscape ? 10 : 12,
-                    color: const Color(0xFF059669),
+                    color: FurqanColors.emerald,
                   ),
                   Gap(isLandscape ? 2 : 4),
                   Text(
@@ -476,7 +477,7 @@ class _TafsirSurahSelectionPageState extends State<TafsirSurahSelectionPage> {
                     style: TextStyle(
                       fontSize: isLandscape ? 9 : 11,
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFF059669),
+                      color: FurqanColors.emerald,
                     ),
                   ),
                 ],

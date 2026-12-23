@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'dart:async';
 import 'dart:developer' as dev;
 import 'dart:ui' as ui;
@@ -86,12 +87,12 @@ class MushafSinglePageCompletionButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFF059669), Color(0xFF10B981)],
+              colors: [FurqanColors.emerald, FurqanColors.emeraldBright],
             ),
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(FurqanRadius.xl),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF059669).withValues(alpha: 0.3),
+                color: FurqanColors.emerald.withValues(alpha: 0.3),
                 blurRadius: 8,
                 offset: const Offset(0, 4),
               ),
@@ -105,14 +106,14 @@ class MushafSinglePageCompletionButton extends StatelessWidget {
                 color: Colors.white,
                 size: 20,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: FurqanSpace.sm),
               Text(
                 'reading_completed'.tr(),
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                  fontFamily: isArabic ? FurqanType.arabicFamily : null,
                 ),
               ),
             ],
@@ -178,7 +179,7 @@ class MushafPageContentState extends State<MushafPageContent> {
         borderRadius: BorderRadius.circular(6),
         border: Border.all(
           color: widget.isDark
-              ? const Color(0xFF1E293B)
+              ? FurqanColors.nightRaised
               : const Color(0xFFE8E4DB),
           width: 0.5,
         ),
@@ -201,7 +202,7 @@ class MushafPageContentState extends State<MushafPageContent> {
                         isDark: widget.isDark,
                         fontSize: widget.fontSize,
                       ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: FurqanSpace.md),
                   ],
                   MushafAyahSelectableText(
                     surah: widget.surah,
@@ -216,12 +217,12 @@ class MushafPageContentState extends State<MushafPageContent> {
                     scrollController: _scrollController,
                   ),
                   if (widget.isLastPage) ...[
-                    const SizedBox(height: 32),
+                    const SizedBox(height: FurqanSpace.xxl),
                     MushafSinglePageCompletionButton(
                       isDark: widget.isDark,
                       onComplete: widget.onCompleteSurah,
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: FurqanSpace.lg),
                   ],
                 ],
               ),
@@ -424,9 +425,9 @@ class MushafAyahSelectableTextState extends State<MushafAyahSelectableText> {
             height: 2.0,
             color: widget.isDark ? Colors.white : Colors.black87,
             backgroundColor: widget.selectedAyah?.ayahNumber == ayah.ayahNumber
-                ? const Color(0xFF059669).withValues(alpha: 0.2)
+                ? FurqanColors.emerald.withValues(alpha: 0.2)
                 : (_temporaryHighlightAyah == ayah.ayahNumber
-                      ? const Color(0xFF10B981).withValues(alpha: 0.4)
+                      ? FurqanColors.emeraldBright.withValues(alpha: 0.4)
                       : null),
           ),
           recognizer: tap,
@@ -440,8 +441,8 @@ class MushafAyahSelectableTextState extends State<MushafAyahSelectableText> {
             fontFamily: 'Amiri',
             fontSize: widget.fontSize * 0.85,
             color: widget.isDark
-                ? const Color(0xFFD4AF37)
-                : const Color(0xFF059669),
+                ? FurqanColors.gold
+                : FurqanColors.emerald,
             fontWeight: FontWeight.w600,
           ),
           recognizer: tap,

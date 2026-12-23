@@ -1,8 +1,9 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:furqan/features/search/data/models/search_response.dart';
+import 'package:furqan/features/search/domain/search_response.dart';
 import 'dart:ui' as ui;
 import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:furqan/features/reading/domain/repo/verse_resources.dart';
@@ -165,7 +166,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
         TextSpan(
           text: text.substring(index, index + query.length),
           style: baseStyle.copyWith(
-            backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.3),
+            backgroundColor: FurqanColors.emeraldBright.withValues(alpha: 0.3),
             color: widget.isDark ? Colors.white : Colors.black,
             fontWeight: FontWeight.bold,
           ),
@@ -200,12 +201,12 @@ class _SearchResultCardState extends State<SearchResultCard> {
       child: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: widget.isDark ? const Color(0xFF1E293B) : Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          color: widget.isDark ? FurqanColors.nightRaised : Colors.white,
+          borderRadius: BorderRadius.circular(FurqanRadius.md),
           border: Border.all(
             color: widget.isDark
                 ? Colors.white.withValues(alpha: 0.05)
-                : const Color(0xFF10B981).withValues(alpha: 0.1),
+                : FurqanColors.emeraldBright.withValues(alpha: 0.1),
           ),
         ),
         child: Row(
@@ -215,7 +216,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
               height: 36,
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Color(0xFF10B981), Color(0xFF059669)],
+                  colors: [FurqanColors.emeraldBright, FurqanColors.emerald],
                 ),
                 shape: BoxShape.circle,
               ),
@@ -225,7 +226,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
-                    fontSize: 12,
+                    fontSize: FurqanType.caption,
                   ),
                 ),
               ),
@@ -242,14 +243,14 @@ class _SearchResultCardState extends State<SearchResultCard> {
                         ? widget.ayah.surah.name
                         : widget.ayah.surah.englishName,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: FurqanType.label,
                       fontWeight: FontWeight.bold,
                       color: widget.isDark ? Colors.white : Colors.black87,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: FurqanSpace.xxs),
                   Text(
                     'search_ayah_number'.tr(
                       namedArgs: {
@@ -275,16 +276,16 @@ class _SearchResultCardState extends State<SearchResultCard> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: widget.isDark ? const Color(0xFF1E293B) : Colors.white,
+        color: widget.isDark ? FurqanColors.nightRaised : Colors.white,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: widget.isDark
               ? Colors.white.withValues(alpha: 0.05)
-              : const Color(0xFF10B981).withValues(alpha: 0.1),
+              : FurqanColors.emeraldBright.withValues(alpha: 0.1),
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF10B981).withValues(alpha: 0.05),
+            color: FurqanColors.emeraldBright.withValues(alpha: 0.05),
             blurRadius: 15,
             offset: const Offset(0, 8),
           ),
@@ -299,7 +300,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
               visible: _showMore,
               maintainState: true,
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(FurqanSpace.md),
                 child: TafsirContent(
                   surahNumber: widget.ayah.surah.number,
                   ayahNumber: widget.ayah.numberInSurah,
@@ -316,7 +317,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
 
   Widget _buildCardHeader(bool isArabic) {
     return Padding(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(FurqanSpace.md),
       child: Row(
         children: [
           Container(
@@ -324,7 +325,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
             height: 44,
             decoration: const BoxDecoration(
               gradient: LinearGradient(
-                colors: [Color(0xFF10B981), Color(0xFF059669)],
+                colors: [FurqanColors.emeraldBright, FurqanColors.emerald],
               ),
               shape: BoxShape.circle,
             ),
@@ -339,7 +340,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: FurqanSpace.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -359,7 +360,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
                     namedArgs: {'number': widget.ayah.numberInSurah.toString()},
                   ),
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: FurqanType.caption,
                     color: widget.isDark ? Colors.white60 : Colors.black54,
                   ),
                 ),
@@ -381,7 +382,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
         decoration: BoxDecoration(
           color: _isPlaying
               ? const Color(0xFFEF4444)
-              : const Color(0xFF10B981).withValues(alpha: 0.1),
+              : FurqanColors.emeraldBright.withValues(alpha: 0.1),
           shape: BoxShape.circle,
         ),
         child: Center(
@@ -391,12 +392,12 @@ class _SearchResultCardState extends State<SearchResultCard> {
                   height: 16,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Color(0xFF10B981),
+                    color: FurqanColors.emeraldBright,
                   ),
                 )
               : Icon(
                   _isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                  color: _isPlaying ? Colors.white : const Color(0xFF10B981),
+                  color: _isPlaying ? Colors.white : FurqanColors.emeraldBright,
                   size: 24,
                 ),
         ),
@@ -410,12 +411,12 @@ class _SearchResultCardState extends State<SearchResultCard> {
       child: Container(
         width: double.infinity,
         margin: const EdgeInsets.symmetric(horizontal: 12),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(FurqanSpace.lg),
         decoration: BoxDecoration(
           color: widget.isDark
               ? Colors.white.withValues(alpha: 0.03)
               : const Color(0xFFF1F5F9),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(FurqanRadius.lg),
         ),
         child: Column(
           children: [
@@ -456,13 +457,13 @@ class _SearchResultCardState extends State<SearchResultCard> {
             ),
             label: Text(
               _showMore ? 'search_show_less'.tr() : 'search_show_tafsir'.tr(),
-              style: const TextStyle(fontFamily: "IBM Plex Sans Arabic"),
+              style: const TextStyle(fontFamily: FurqanType.arabicFamily),
             ),
             style: TextButton.styleFrom(
-              foregroundColor: const Color(0xFF10B981),
+              foregroundColor: FurqanColors.emeraldBright,
               textStyle: const TextStyle(
                 fontWeight: FontWeight.bold,
-                fontSize: 13,
+                fontSize: FurqanType.label,
               ),
             ),
           ),
@@ -477,13 +478,13 @@ class _SearchResultCardState extends State<SearchResultCard> {
               visible
                   ? 'search_hide_transliteration'.tr()
                   : 'search_show_transliteration'.tr(),
-              style: const TextStyle(fontFamily: "IBM Plex Sans Arabic"),
+              style: const TextStyle(fontFamily: FurqanType.arabicFamily),
             ),
             style: TextButton.styleFrom(
-              foregroundColor: const Color(0xFF10B981),
+              foregroundColor: FurqanColors.emeraldBright,
               textStyle: const TextStyle(
                 fontWeight: FontWeight.bold,
-                fontSize: 13,
+                fontSize: FurqanType.label,
               ),
             ),
           ),
@@ -502,7 +503,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
             height: 16,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: Color(0xFF10B981),
+              color: FurqanColors.emeraldBright,
             ),
           ),
         ),
@@ -517,7 +518,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Divider(height: 1, color: Colors.black12),
-          const SizedBox(height: 12),
+          const SizedBox(height: FurqanSpace.md),
           Text(
             _transliteration!,
             textAlign: TextAlign.center,

@@ -3,9 +3,9 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:furqan/core/di/get_it_service.dart';
-import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
+import 'package:furqan/core/quran/quran_data_service.dart';
 import 'package:furqan/features/reading/data/data_source/local/quran_db_data_source.dart';
-import 'package:furqan/features/search/data/models/search_response.dart';
+import 'package:furqan/features/search/domain/search_response.dart';
 import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart' as sqflite;
 

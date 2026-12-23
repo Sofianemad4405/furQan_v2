@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -37,15 +38,15 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
       decoration: BoxDecoration(
         color: widget.isCompleted
             ? (widget.isDark
-                  ? const Color(0xFF064E3B).withValues(alpha: 0.3)
+                  ? FurqanColors.emeraldDeep.withValues(alpha: 0.3)
                   : const Color(0xFFECFDF5))
             : (widget.isDark
                   ? Colors.white.withValues(alpha: 0.05)
                   : Colors.white),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(FurqanRadius.xl),
         border: Border.all(
           color: widget.isCompleted
-              ? const Color(0xFF10B981)
+              ? FurqanColors.emeraldBright
               : (widget.isDark ? Colors.white10 : Colors.grey.shade200),
         ),
       ),
@@ -59,7 +60,7 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
                 height: 48,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(colors: widget.gradientColors),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(FurqanRadius.lg),
                   boxShadow: [
                     BoxShadow(
                       color: widget.gradientColors[0].withValues(alpha: 0.3),
@@ -75,7 +76,7 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
                   ),
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: FurqanSpace.lg),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -83,7 +84,7 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
                     Text(
                       widget.challenge.meta.localizedTitle(isArabic),
                       style: TextStyle(
-                        fontFamily: "IBM Plex Sans Arabic",
+                        fontFamily: FurqanType.arabicFamily,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: widget.isDark ? Colors.white : Colors.black,
@@ -95,8 +96,8 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
                     Text(
                       widget.challenge.meta.localizedDescription(isArabic),
                       style: TextStyle(
-                        fontFamily: "IBM Plex Sans Arabic",
-                        fontSize: 12,
+                        fontFamily: FurqanType.arabicFamily,
+                        fontSize: FurqanType.caption,
                         color: widget.isDark ? Colors.grey : Colors.grey[600],
                       ),
                     ),
@@ -114,8 +115,8 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
               Text(
                 'home_challenge_progress'.tr(),
                 style: TextStyle(
-                  fontFamily: "IBM Plex Sans Arabic",
-                  fontSize: 12,
+                  fontFamily: FurqanType.arabicFamily,
+                  fontSize: FurqanType.caption,
                   fontWeight: FontWeight.bold,
                   color: widget.isDark ? Colors.grey : Colors.grey[600],
                 ),
@@ -134,15 +135,15 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
                   },
                 ),
                 style: TextStyle(
-                  fontFamily: "IBM Plex Sans Arabic",
-                  fontSize: 12,
+                  fontFamily: FurqanType.arabicFamily,
+                  fontSize: FurqanType.caption,
                   fontWeight: FontWeight.bold,
                   color: widget.isDark ? Colors.white : Colors.black,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: FurqanSpace.sm),
           TweenAnimationBuilder<double>(
             duration: const Duration(milliseconds: 600),
             curve: Curves.easeOutCubic,
@@ -157,7 +158,7 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
             ),
             builder: (context, value, _) {
               return ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(FurqanRadius.sm),
                 child: LinearProgressIndicator(
                   value: value,
                   minHeight: 8,
@@ -182,7 +183,7 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
                     label: Text(
                       'home_challenge_add_one'.tr(),
                       style: const TextStyle(
-                        fontFamily: "IBM Plex Sans Arabic",
+                        fontFamily: FurqanType.arabicFamily,
                       ),
                     ),
                     style: ElevatedButton.styleFrom(
@@ -194,39 +195,39 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
                           : Colors.black,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(FurqanRadius.md),
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: FurqanSpace.md),
                 ElevatedButton(
                   onPressed: widget.onComplete,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(
                       0xFF10B981,
                     ).withValues(alpha: 0.2),
-                    foregroundColor: const Color(0xFF10B981),
+                    foregroundColor: FurqanColors.emeraldBright,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(FurqanRadius.md),
                     ),
                   ),
                   child: Text(
                     'home_challenge_complete'.tr(),
-                    style: const TextStyle(fontFamily: "IBM Plex Sans Arabic"),
+                    style: const TextStyle(fontFamily: FurqanType.arabicFamily),
                   ),
                 ),
               ],
             ),
           ] else ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: FurqanSpace.lg),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 8),
               decoration: BoxDecoration(
-                color: const Color(0xFF10B981).withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
+                color: FurqanColors.emeraldBright.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(FurqanRadius.md),
               ),
               alignment: Alignment.center,
               child: Row(
@@ -235,16 +236,16 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
                   const Icon(
                     Icons.check_circle,
                     size: 16,
-                    color: Color(0xFF10B981),
+                    color: FurqanColors.emeraldBright,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: FurqanSpace.sm),
                   Text(
                     'home_challenge_completed'.tr(),
                     style: const TextStyle(
-                      fontFamily: "IBM Plex Sans Arabic",
+                      fontFamily: FurqanType.arabicFamily,
                       fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                      color: Color(0xFF10B981),
+                      fontSize: FurqanType.caption,
+                      color: FurqanColors.emeraldBright,
                     ),
                   ),
                 ],

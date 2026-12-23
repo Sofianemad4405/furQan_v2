@@ -1,3 +1,4 @@
+import 'package:furqan/features/reading/domain/tajweed_words.dart';
 import 'package:sqflite/sqflite.dart';
 
 import 'bundled_database.dart';
@@ -14,7 +15,7 @@ import 'bundled_database.dart';
 ///   word INTEGER,
 ///   text TEXT          -- The actual word text with Tajweed markers (e.g., <rule class=madda_normal>ـٰ</rule>)
 /// );
-class TajweedLocalDataSource {
+class TajweedLocalDataSource implements TajweedWords {
   final _database = BundledDatabase(
     'assets/quran/db/qpc-hafs-tajweed.db',
     version: 1,
@@ -28,6 +29,7 @@ class TajweedLocalDataSource {
   /// {
   ///   1: ["بِسۡمِ", "<rule class=ham_wasl>ٱ</rule>للَّهِ", ...]
   /// }
+  @override
   Future<Map<int, List<String>>> getAyahsBySurah(
     int surahNumber, {
     int? start,

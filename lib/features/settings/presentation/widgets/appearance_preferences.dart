@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -77,7 +78,7 @@ class _AppearancePreferencesState extends State<AppearancePreferences> {
                   SwitchRow(
                     label: 'settings_background_decorations'.tr(),
                     icon: Icons.auto_awesome_rounded,
-                    iconColor: const Color(0xFF10B981),
+                    iconColor: FurqanColors.emeraldBright,
                     value: widget.prefs.decorationsEnabled,
                     onChanged: (v) {
                       widget.prefs.saveDecorationsEnabled(v);
@@ -121,7 +122,7 @@ class _AppearancePreferencesState extends State<AppearancePreferences> {
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(FurqanSpace.sm),
                     decoration: BoxDecoration(
                       color:
                           (isDark
@@ -142,27 +143,27 @@ class _AppearancePreferencesState extends State<AppearancePreferences> {
                       size: 20,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: FurqanSpace.md),
                   Expanded(
                     child: Text(
                       isArabic ? 'المظهر' : 'Appearance',
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: FurqanType.body,
                         fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white : const Color(0xFF0F172A),
+                        color: isDark ? Colors.white : FurqanColors.night,
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: FurqanSpace.md),
               Container(
-                padding: const EdgeInsets.all(4),
+                padding: const EdgeInsets.all(FurqanSpace.xs),
                 decoration: BoxDecoration(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.06)
                       : Colors.black.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(FurqanRadius.md),
                 ),
                 child: Row(
                   children: options.map((opt) {
@@ -178,8 +179,8 @@ class _AppearancePreferencesState extends State<AppearancePreferences> {
                           decoration: BoxDecoration(
                             color: selected
                                 ? (isDark
-                                      ? const Color(0xFF059669)
-                                      : const Color(0xFF047857))
+                                      ? FurqanColors.emerald
+                                      : FurqanColors.emeraldInk)
                                 : Colors.transparent,
                             borderRadius: BorderRadius.circular(9),
                           ),
@@ -195,12 +196,12 @@ class _AppearancePreferencesState extends State<AppearancePreferences> {
                                     ? Colors.white
                                     : (isDark
                                           ? Colors.white70
-                                          : const Color(0xFF475569)),
+                                          : FurqanColors.inkMuted),
                               ),
                               Text(
                                 label,
                                 style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: FurqanType.label,
                                   fontWeight: selected
                                       ? FontWeight.w700
                                       : FontWeight.w500,
@@ -208,7 +209,7 @@ class _AppearancePreferencesState extends State<AppearancePreferences> {
                                       ? Colors.white
                                       : (isDark
                                             ? Colors.white70
-                                            : const Color(0xFF475569)),
+                                            : FurqanColors.inkMuted),
                                 ),
                               ),
                             ],
@@ -249,8 +250,8 @@ class _AppearancePreferencesState extends State<AppearancePreferences> {
           'settings_language'.tr(),
           style: TextStyle(
             fontWeight: FontWeight.w600,
-            fontSize: 15,
-            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+            fontSize: FurqanType.body,
+            fontFamily: isArabic ? FurqanType.arabicFamily : null,
             color: isDark ? Colors.blueGrey[100] : Colors.blueGrey[800],
           ),
         ),
@@ -260,7 +261,7 @@ class _AppearancePreferencesState extends State<AppearancePreferences> {
   }
 
   Widget _buildTwoStateLanguageSwitch(bool isDark, bool isArabic) {
-    const activeColor = Color(0xFF10B981);
+    const activeColor = FurqanColors.emeraldBright;
 
     return GestureDetector(
       onTap: () {
@@ -292,10 +293,10 @@ class _AppearancePreferencesState extends State<AppearancePreferences> {
               child: Container(
                 width: 70, // Half of 140
                 height: double.infinity,
-                margin: const EdgeInsets.all(2),
+                margin: const EdgeInsets.all(FurqanSpace.xxs),
                 decoration: BoxDecoration(
                   color: activeColor,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(FurqanRadius.md),
                   boxShadow: [
                     BoxShadow(
                       color: activeColor.withValues(alpha: 0.3),
@@ -316,7 +317,7 @@ class _AppearancePreferencesState extends State<AppearancePreferences> {
                     child: AnimatedDefaultTextStyle(
                       duration: const Duration(milliseconds: 200),
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: FurqanType.label,
                         fontWeight: FontWeight.w600,
                         color: !isArabic
                             ? Colors.white
@@ -331,9 +332,9 @@ class _AppearancePreferencesState extends State<AppearancePreferences> {
                     child: AnimatedDefaultTextStyle(
                       duration: const Duration(milliseconds: 200),
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: FurqanType.label,
                         fontWeight: FontWeight.w600,
-                        fontFamily: 'IBM Plex Sans Arabic',
+                        fontFamily: FurqanType.arabicFamily,
                         color: isArabic
                             ? Colors.white
                             : (isDark ? Colors.grey[400] : Colors.grey[600]),

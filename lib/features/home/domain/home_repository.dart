@@ -1,5 +1,5 @@
 import 'package:furqan/features/home/domain/entities/daily_challenge_view.dart';
-import 'package:furqan/features/home/data/models/user_daily_progress.dart';
+import 'package:furqan/features/home/domain/user_daily_progress.dart';
 
 abstract class HomeRepository {
   Future<UserDailyProgress> getTodayDailyProgress();

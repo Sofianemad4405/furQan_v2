@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import '../../domain/entities/moshaf.dart';
@@ -152,7 +153,7 @@ class _ListeningToolbarState extends State<ListeningToolbar> {
   void _showSuccessSnackbar(String message) => SnackBarHelper.showSnackBarOnce(
     context,
     message,
-    backgroundColor: const Color(0xFF059669),
+    backgroundColor: FurqanColors.emerald,
   );
 
   @override
@@ -187,7 +188,7 @@ class _ListeningToolbarState extends State<ListeningToolbar> {
                   Text(
                     isArabic ? "استمع للسورة كاملة" : "Complete Surah",
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: FurqanType.minimum,
                       color: isDark ? Colors.white54 : Colors.black54,
                     ),
                   ),
@@ -312,7 +313,7 @@ class _ListeningToolbarState extends State<ListeningToolbar> {
 
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
+      backgroundColor: isDark ? FurqanColors.night : Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -331,11 +332,11 @@ class _ListeningToolbarState extends State<ListeningToolbar> {
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: FurqanSpace.lg),
                 ListTile(
                   leading: const Icon(
                     Icons.audio_file_rounded,
-                    color: Color(0xFF10B981),
+                    color: FurqanColors.emeraldBright,
                   ),
                   title: Text(
                     isArabic

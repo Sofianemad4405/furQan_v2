@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:furqan/core/widgets/resume_journey_scope.dart';
 import '../widgets/verse_share.dart';
 import '../widgets/mushaf_navigation.dart';
@@ -19,9 +20,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 // App's own quran_renderer — used for mushaf page view (QCF2 WOFF fonts)
-import 'package:furqan/features/quran_renderer/data/quran_data_service.dart'
+import 'package:furqan/core/quran/quran_data_service.dart'
     as local_quran;
-import 'package:furqan/features/quran_renderer/data/mushaf_page_themes.dart';
+import 'package:furqan/features/quran_renderer/rendering/mushaf_page_themes.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/cached_quran_page.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/mushaf_page_controls.dart';
 import 'package:furqan/features/reading/presentation/widgets/mushaf/mushaf_tile.dart';
@@ -36,7 +37,7 @@ import 'package:furqan/features/quran_renderer/presentation/widgets/verse_frame_
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
-import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
+import 'package:furqan/core/user_progress/domain/user_progress_repo.dart';
 import 'package:furqan/core/widgets/visible_timer.dart';
 import 'package:furqan/features/reading/presentation/reading_clock.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
@@ -49,6 +50,8 @@ import 'package:furqan/features/reading/domain/mushaf_reading_credit.dart';
 
 /// Reading view mode: full 604-page Mushaf or per-surah scrollable list.
 part 'mushaf_parts/mushaf_surah_list_view.dart';
+
+part 'mushaf_page_credit.dart';
 
 enum _ViewMode { mushafPage, surahList }
 
@@ -343,113 +346,6 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
   /// Starts the dwell countdown for [pageNumber]. Its ayahs are credited
   /// only if the reader is still on that page, actively reading, when the
   /// countdown ends; turning the page cancels it.
-  void _trackPageProgress(int pageNumber) {
-    _pageCreditTimer?.cancel();
-    if (!_isActivelyReading) return;
-    if (_creditedPages.contains(pageNumber)) return;
-
-    final List<ReadAyahPayload> payloads;
-    try {
-      payloads = _pagePayloads(pageNumber);
-    } catch (e) {
-      dev.log('Error preparing page $pageNumber progress: $e');
-      return;
-    }
-    if (payloads.isEmpty) return;
-
-    final letters = payloads.fold<int>(0, (sum, p) => sum + p.lettersCount);
-    _pageCreditTimer = Timer(MushafReadingCredit.pageDwell(letters), () {
-      if (!mounted || _currentPage != pageNumber) return;
-      if (!_isActivelyReading) return;
-      _creditPage(pageNumber, payloads);
-    });
-  }
-
-  List<ReadAyahPayload> _pagePayloads(int pageNumber) {
-    final payloads = <ReadAyahPayload>[];
-    for (final range in local_quran.getPageData(pageNumber)) {
-      final r = range as Map;
-      final surah = int.tryParse(r['surah'].toString());
-      final start = int.tryParse(r['start'].toString());
-      final end = int.tryParse(r['end'].toString());
-      if (surah == null || start == null || end == null) continue;
-      for (int verse = start; verse <= end; verse++) {
-        payloads.add(
-          ReadAyahPayload(
-            surahId: surah,
-            ayahId: verse,
-            lettersCount: _ayahLetters(surah, verse),
-          ),
-        );
-      }
-    }
-    return payloads;
-  }
-
-  int _ayahLetters(int surah, int ayah) {
-    try {
-      final letters = countArabicLetters(local_quran.getVerse(surah, ayah));
-      if (letters > 0) return letters;
-    } catch (_) {}
-    return MushafReadingCredit.fallbackLettersPerAyah;
-  }
-
-  void _creditPage(int pageNumber, List<ReadAyahPayload> payloads) {
-    if (!_creditedPages.add(pageNumber)) return;
-    final progress = context.read<UserProgressCubit>();
-    progress.readAyahs(payloads);
-
-    for (final surah in payloads.map((p) => p.surahId).toSet()) {
-      try {
-        final finished = MushafReadingCredit.isSurahFinished(
-          creditedPages: _creditedPages,
-          firstPage: local_quran.getPageNumber(surah, 1),
-          lastPage: local_quran.getPageNumber(
-            surah,
-            local_quran.getVerseCount(surah),
-          ),
-        );
-        if (finished) progress.finishSurah(surahId: surah);
-      } catch (_) {}
-    }
-  }
-
-  // ─────────────────────── Navigation Helpers ────────────────────────────
-
-  String _getCurrentPageInfo() {
-    try {
-      final pageRanges = local_quran.getPageData(_currentPage);
-      if (pageRanges.isNotEmpty) {
-        final first = pageRanges.first as Map;
-        final firstSurah = int.tryParse(first['surah'].toString());
-        if (firstSurah != null) {
-          final isArabic = context.locale.languageCode == 'ar';
-          return isArabic
-              ? local_quran.getSurahNameArabic(firstSurah)
-              : local_quran.getSurahNameEnglish(firstSurah);
-        }
-      }
-    } catch (_) {}
-    return '';
-  }
-
-  int _getCurrentJuzNumber() {
-    try {
-      final pageRanges = local_quran.getPageData(_currentPage);
-      if (pageRanges.isNotEmpty) {
-        final first = pageRanges.first as Map;
-        final surah = int.tryParse(first['surah'].toString());
-        final ayah = int.tryParse(first['start'].toString());
-        if (surah != null && ayah != null) {
-          return local_quran.getJuzNumber(surah, ayah);
-        }
-      }
-    } catch (_) {}
-    if (_currentPage == 1) return 1;
-    if (_currentPage < 22) return 1;
-    return ((_currentPage - 2) ~/ 20) + 1;
-  }
-
   int _getCurrentHizbNumber() {
     final juz = _getCurrentJuzNumber();
     int hizb = (juz - 1) * 2 + 1;
@@ -671,7 +567,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
         margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 10),
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.all(FurqanSpace.sm),
         decoration: BoxDecoration(
           color: _readingModeEnabled
               ? EmeraldColors.emerald600

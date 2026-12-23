@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 
@@ -118,7 +119,7 @@ class _VerseAudioHighlightState extends State<VerseAudioHighlight> {
 
             final highlightColor = widget.isDark
                 ? const Color(0xff00D4AA) // Brighter green for dark mode
-                : const Color(0xff059669); // Darker green for light mode
+                : FurqanColors.emerald; // Darker green for light mode
 
             final normalColor = widget.isDark ? Colors.white : Colors.black;
 
@@ -127,12 +128,12 @@ class _VerseAudioHighlightState extends State<VerseAudioHighlight> {
                 : Colors.black.withValues(alpha: 0.4);
 
             return Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(FurqanSpace.lg),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(FurqanRadius.md),
                 color: showHighlight
                     ? (widget.isDark
-                          ? const Color(0xFF0F172A).withValues(alpha: 0.5)
+                          ? FurqanColors.night.withValues(alpha: 0.5)
                           : Colors.white.withValues(alpha: 0.5))
                     : Colors.transparent,
               ),

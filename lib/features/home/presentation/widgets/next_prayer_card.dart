@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:furqan/features/home/presentation/home_prayer_clock.dart';
 import 'package:furqan/features/prayer_times/presentation/prayer_countdown.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -72,7 +73,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
         ),
         decoration: BoxDecoration(
           color: widget.isDark
-              ? const Color(0xFF1E293B).withValues(alpha: 0.5)
+              ? FurqanColors.nightRaised.withValues(alpha: 0.5)
               : Colors.grey.shade100,
           borderRadius: BorderRadius.circular(scaledRadius(8)),
           border: Border.all(
@@ -116,7 +117,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                         : 'home_next_prayer'.tr(),
                     style: TextStyle(
                       fontSize: scaledFontSize(11),
-                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                      fontFamily: isArabic ? FurqanType.arabicFamily : null,
                       color: !_hasLocationPermission
                           ? const Color(0xFFD97706)
                           : (widget.isDark
@@ -133,7 +134,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                               : 'prayer_tap_to_enable'.tr()),
                     style: TextStyle(
                       fontSize: scaledFontSize(13),
-                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                      fontFamily: isArabic ? FurqanType.arabicFamily : null,
                       color: !_hasLocationPermission
                           ? const Color(0xFFD97706)
                           : (widget.isDark
@@ -238,19 +239,19 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                 colors: widget.isDark
                     ? [
                         const Color(0xFF1E3A5F).withValues(alpha: 0.6),
-                        const Color(0xFF0F172A).withValues(alpha: 0.8),
+                        FurqanColors.night.withValues(alpha: 0.8),
                       ]
                     : [const Color(0xFFF0FDF4), const Color(0xFFECFDF5)],
               ),
               borderRadius: BorderRadius.circular(scaledRadius(8)),
               border: Border.all(
                 color: widget.isDark
-                    ? const Color(0xFF10B981).withValues(alpha: 0.2)
-                    : const Color(0xFF10B981).withValues(alpha: 0.15),
+                    ? FurqanColors.emeraldBright.withValues(alpha: 0.2)
+                    : FurqanColors.emeraldBright.withValues(alpha: 0.15),
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.08),
+                  color: FurqanColors.emeraldBright.withValues(alpha: 0.08),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -264,7 +265,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                   height: scaledSp(36),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF059669), Color(0xFF10B981)],
+                      colors: [FurqanColors.emerald, FurqanColors.emeraldBright],
                     ),
                     borderRadius: BorderRadius.circular(scaledRadius(8)),
                   ),
@@ -288,7 +289,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                             : 'home_next_prayer'.tr(),
                         style: TextStyle(
                           fontSize: scaledFontSize(11),
-                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                          fontFamily: isArabic ? FurqanType.arabicFamily : null,
                           color: widget.isDark
                               ? Colors.white60
                               : Colors.grey.shade600,
@@ -300,10 +301,10 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                         style: TextStyle(
                           fontSize: scaledFontSize(15),
                           fontWeight: FontWeight.bold,
-                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                          fontFamily: isArabic ? FurqanType.arabicFamily : null,
                           color: widget.isDark
                               ? Colors.white
-                              : const Color(0xFF0F172A),
+                              : FurqanColors.night,
                         ),
                       ),
 
@@ -312,7 +313,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                         style: TextStyle(
                           fontSize: scaledFontSize(10),
                           fontStyle: FontStyle.italic,
-                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                          fontFamily: isArabic ? FurqanType.arabicFamily : null,
                           color: widget.isDark
                               ? Colors.white38
                               : Colors.grey.shade500,
@@ -335,7 +336,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                         style: TextStyle(
                           fontSize: scaledFontSize(14),
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF10B981),
+                          color: FurqanColors.emeraldBright,
                         ),
                       ),
                       SizedBox(height: scaledSp(2)),
@@ -345,7 +346,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                           vertical: scaledSp(2),
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF10B981).withValues(alpha: 0.1),
+                          color: FurqanColors.emeraldBright.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(scaledRadius(4)),
                         ),
                         child: ValueListenableBuilder<Duration>(
@@ -356,9 +357,9 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
                               fontSize: scaledFontSize(10),
                               fontWeight: FontWeight.w500,
                               fontFamily: isArabic
-                                  ? 'IBM Plex Sans Arabic'
+                                  ? FurqanType.arabicFamily
                                   : null,
-                              color: const Color(0xFF059669),
+                              color: FurqanColors.emerald,
                             ),
                           ),
                         ),

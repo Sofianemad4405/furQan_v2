@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
@@ -76,7 +77,7 @@ class _WeekRowState extends State<WeekRow> {
                   color: widget.isDark
                       ? Colors.white.withValues(alpha: 0.05)
                       : Colors.grey.shade200,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(FurqanRadius.md),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -88,7 +89,7 @@ class _WeekRowState extends State<WeekRow> {
                       size: 14,
                       color: widget.textColor,
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: FurqanSpace.xs),
                     Text(
                       _showHijri
                           ? 'common_hijri'.tr()
@@ -103,7 +104,7 @@ class _WeekRowState extends State<WeekRow> {
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: FurqanSpace.sm),
             Flexible(
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 8),
@@ -111,10 +112,10 @@ class _WeekRowState extends State<WeekRow> {
                   _getDualDateHeader(context),
                   textAlign: TextAlign.end,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: FurqanType.caption,
                     fontWeight: FontWeight.bold,
                     fontFamily: context.locale.languageCode == 'ar'
-                        ? 'IBM Plex Sans Arabic'
+                        ? FurqanType.arabicFamily
                         : null,
                     color: widget.textColor,
                   ),
@@ -158,7 +159,7 @@ class _WeekRowState extends State<WeekRow> {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: isToday
-                          ? const Color(0xFF10B981)
+                          ? FurqanColors.emeraldBright
                           : (widget.isDark
                                 ? Colors.white.withValues(alpha: 0.05)
                                 : Colors.grey.shade200),
@@ -166,7 +167,7 @@ class _WeekRowState extends State<WeekRow> {
                       boxShadow: isToday
                           ? [
                               const BoxShadow(
-                                color: Color(0xFF10B981),
+                                color: FurqanColors.emeraldBright,
                                 blurRadius: 10,
                                 spreadRadius: 1,
                               ),
@@ -186,7 +187,7 @@ class _WeekRowState extends State<WeekRow> {
                               )
                             : localizeNumber(date.day, context),
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: FurqanType.caption,
                           fontWeight: FontWeight.bold,
                           color: isToday
                               ? Colors.white

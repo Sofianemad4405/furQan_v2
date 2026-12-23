@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:flutter/material.dart';
 
 class SectionHeader extends StatelessWidget {
@@ -17,7 +18,7 @@ class SectionHeader extends StatelessWidget {
     return Row(
       children: [
         Icon(icon, color: color[400], size: 20),
-        const SizedBox(width: 8),
+        const SizedBox(width: FurqanSpace.sm),
         Text(
           title.toUpperCase(),
           style: TextStyle(

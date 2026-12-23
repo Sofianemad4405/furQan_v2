@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
@@ -97,7 +98,7 @@ class PrayerList extends StatelessWidget {
                 end: Alignment.bottomRight,
                 colors: isDark
                     ? [
-                        const Color(0xFF064E3B).withValues(alpha: 0.6),
+                        FurqanColors.emeraldDeep.withValues(alpha: 0.6),
                         const Color(0xFF065F46).withValues(alpha: 0.4),
                       ]
                     : [const Color(0xFFD1FAE5), const Color(0xFFECFDF5)],
@@ -116,8 +117,8 @@ class PrayerList extends StatelessWidget {
         border: Border.all(
           color: isNext
               ? (isDark
-                    ? const Color(0xFFD4AF37).withValues(alpha: 0.5)
-                    : const Color(0xFF10B981))
+                    ? FurqanColors.gold.withValues(alpha: 0.5)
+                    : FurqanColors.emeraldBright)
               : isPassed
               ? (isDark
                     ? Colors.white.withValues(alpha: 0.05)
@@ -141,7 +142,7 @@ class PrayerList extends StatelessWidget {
                       ? const LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [Color(0xFF059669), Color(0xFF10B981)],
+                          colors: [FurqanColors.emerald, FurqanColors.emeraldBright],
                         )
                       : isPassed
                       ? LinearGradient(
@@ -160,7 +161,7 @@ class PrayerList extends StatelessWidget {
                   borderRadius: BorderRadius.circular(responsive.radius(14)),
                   border: Border.all(
                     color: isNext
-                        ? const Color(0xFFD4AF37).withValues(alpha: 0.5)
+                        ? FurqanColors.gold.withValues(alpha: 0.5)
                         : Colors.transparent,
                     width: 1.5,
                   ),
@@ -187,7 +188,7 @@ class PrayerList extends StatelessWidget {
                           : Colors.grey.shade400,
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+                        color: isDark ? FurqanColors.nightRaised : Colors.white,
                         width: 2,
                       ),
                     ),
@@ -206,10 +207,10 @@ class PrayerList extends StatelessWidget {
                     width: isLandscape ? 10 : responsive.sp(14),
                     height: isLandscape ? 10 : responsive.sp(14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFD4AF37),
+                      color: FurqanColors.gold,
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: isDark ? const Color(0xFF064E3B) : Colors.white,
+                        color: isDark ? FurqanColors.emeraldDeep : Colors.white,
                         width: 2,
                       ),
                     ),
@@ -232,7 +233,7 @@ class PrayerList extends StatelessWidget {
                     fontSize: isNext
                         ? (isLandscape ? 16 : responsive.fontSize(18))
                         : (isLandscape ? 14 : responsive.fontSize(16)),
-                    fontFamily: 'IBM Plex Sans Arabic',
+                    fontFamily: FurqanType.arabicFamily,
                     color: isNext
                         ? (isDark
                               ? const Color(0xFF6EE7B7)
@@ -271,15 +272,15 @@ class PrayerList extends StatelessWidget {
                     ? BoxDecoration(
                         gradient: LinearGradient(
                           colors: [
-                            const Color(0xFFD4AF37).withValues(alpha: 0.2),
-                            const Color(0xFFD4AF37).withValues(alpha: 0.05),
+                            FurqanColors.gold.withValues(alpha: 0.2),
+                            FurqanColors.gold.withValues(alpha: 0.05),
                           ],
                         ),
                         borderRadius: BorderRadius.circular(
                           responsive.radius(12),
                         ),
                         border: Border.all(
-                          color: const Color(0xFFD4AF37).withValues(alpha: 0.3),
+                          color: FurqanColors.gold.withValues(alpha: 0.3),
                         ),
                       )
                     : null,
@@ -294,8 +295,8 @@ class PrayerList extends StatelessWidget {
                     fontFamily: 'monospace',
                     color: isNext
                         ? (isDark
-                              ? const Color(0xFFD4AF37)
-                              : const Color(0xFF047857))
+                              ? FurqanColors.gold
+                              : FurqanColors.emeraldInk)
                         : isPassed
                         ? (isDark ? Colors.grey.shade600 : Colors.grey.shade500)
                         : (isDark ? Colors.white70 : Colors.black87),
@@ -314,7 +315,7 @@ class PrayerList extends StatelessWidget {
                 decoration: BoxDecoration(
                   gradient: isNext
                       ? const LinearGradient(
-                          colors: [Color(0xFF059669), Color(0xFF10B981)],
+                          colors: [FurqanColors.emerald, FurqanColors.emeraldBright],
                         )
                       : null,
                   color: isNext
@@ -329,7 +330,7 @@ class PrayerList extends StatelessWidget {
                   borderRadius: BorderRadius.circular(responsive.radius(20)),
                   border: isNext
                       ? Border.all(
-                          color: const Color(0xFFD4AF37).withValues(alpha: 0.5),
+                          color: FurqanColors.gold.withValues(alpha: 0.5),
                         )
                       : null,
                 ),
@@ -426,8 +427,8 @@ class PrayerList extends StatelessWidget {
     // Skip if it's sunrise (not technically a prayer in this context)
     if (prayer.key == 'prayer_sunrise') return;
 
-    const goldAccent = Color(0xFFD4AF37);
-    const primaryGreen = Color(0xFF10B981);
+    const goldAccent = FurqanColors.gold;
+    const primaryGreen = FurqanColors.emeraldBright;
 
     String stateMessage = '';
     switch (status) {
@@ -459,7 +460,7 @@ class PrayerList extends StatelessWidget {
             ),
             padding: EdgeInsets.all(isDialogLandscape ? 16 : responsive.sp(24)),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF0F172A) : Colors.white,
+              color: isDark ? FurqanColors.night : Colors.white,
               borderRadius: BorderRadius.circular(responsive.radius(24)),
               border: Border.all(
                 color: isDark
@@ -562,7 +563,7 @@ class PrayerList extends StatelessWidget {
                             color: goldAccent,
                             size: isDialogLandscape ? 16 : 20,
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: FurqanSpace.sm),
                           Text(
                             'prayer_hadith'.tr(),
                             style: TextStyle(
@@ -575,7 +576,7 @@ class PrayerList extends StatelessWidget {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: FurqanSpace.sm),
                       Text(
                         // Show Friday hadith if it's Friday and prayer is Dhuhr/Jumuah
                         (DateTime.now().weekday == DateTime.friday &&
@@ -592,7 +593,7 @@ class PrayerList extends StatelessWidget {
                           height: 1.5,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: FurqanSpace.sm),
                       Text(
                         // Show Friday hadith source if it's Friday and prayer is Dhuhr/Jumuah
                         (DateTime.now().weekday == DateTime.friday &&

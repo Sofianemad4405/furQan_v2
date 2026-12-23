@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -38,7 +39,7 @@ class _ActiveCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final textColor = isDark ? Colors.white : FurqanColors.night;
     final isArabic = context.locale.languageCode == 'ar';
     final isLandscape =
         MediaQuery.of(context).size.width > MediaQuery.of(context).size.height;
@@ -51,12 +52,12 @@ class _ActiveCard extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: isDark
-                ? [const Color(0xFF064E3B), const Color(0xFF0F172A)]
+                ? [FurqanColors.emeraldDeep, FurqanColors.night]
                 : [EmeraldColors.emerald500, EmeraldColors.emerald700],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(FurqanRadius.lg),
           boxShadow: [
             BoxShadow(
               color: EmeraldColors.emerald700.withValues(alpha: 0.3),
@@ -88,7 +89,7 @@ class _ActiveCard extends StatelessWidget {
               color: Colors.white70,
               size: 20,
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: FurqanSpace.sm),
             Expanded(
               child: Text(
                 'khatmah_journey_title'.tr(),
@@ -96,20 +97,20 @@ class _ActiveCard extends StatelessWidget {
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                  fontFamily: isArabic ? FurqanType.arabicFamily : null,
                 ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: FurqanSpace.lg),
 
         // Middle: progress ring + info
         Row(
           children: [
             // Circular progress
             _buildMiniProgressRing(context),
-            const SizedBox(width: 16),
+            const SizedBox(width: FurqanSpace.lg),
             // Text info
             Expanded(
               child: Column(
@@ -128,8 +129,8 @@ class _ActiveCard extends StatelessWidget {
                       color: Colors.white,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: FurqanSpace.xs),
+                  const SizedBox(height: FurqanSpace.xs),
                   Text(
                     plan.isJuzBased
                         ? isArabic
@@ -144,11 +145,11 @@ class _ActiveCard extends StatelessWidget {
                             },
                           ),
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: FurqanType.label,
                       color: Colors.white.withValues(alpha: 0.7),
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: FurqanSpace.xs),
                   Text(
                     plan.isJuzBased
                         ? (KhatmahPlan.getJuzFromPage(plan.todayStartPage) ==
@@ -169,7 +170,7 @@ class _ActiveCard extends StatelessWidget {
                             },
                           ),
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: FurqanType.caption,
                       color: Colors.white.withValues(alpha: 0.6),
                     ),
                   ),
@@ -178,7 +179,7 @@ class _ActiveCard extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: FurqanSpace.lg),
 
         // Continue button
         SizedBox(
@@ -190,7 +191,7 @@ class _ActiveCard extends StatelessWidget {
               backgroundColor: Colors.white,
               foregroundColor: EmeraldColors.emerald700,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(FurqanRadius.md),
               ),
               elevation: 0,
             ),
@@ -199,7 +200,7 @@ class _ActiveCard extends StatelessWidget {
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 14,
-                fontFamily: "IBM Plex Sans Arabic",
+                fontFamily: FurqanType.arabicFamily,
               ),
             ),
           ),
@@ -216,7 +217,7 @@ class _ActiveCard extends StatelessWidget {
     return Row(
       children: [
         _buildMiniProgressRing(context),
-        const SizedBox(width: 16),
+        const SizedBox(width: FurqanSpace.lg),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -228,10 +229,10 @@ class _ActiveCard extends StatelessWidget {
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                  fontFamily: isArabic ? FurqanType.arabicFamily : null,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: FurqanSpace.xs),
               Text(
                 'khatmah_day_of'.tr(
                   namedArgs: {
@@ -240,7 +241,7 @@ class _ActiveCard extends StatelessWidget {
                   },
                 ),
                 style: const TextStyle(
-                  fontSize: 15,
+                  fontSize: FurqanType.body,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
                 ),
@@ -256,14 +257,14 @@ class _ActiveCard extends StatelessWidget {
                         },
                       ),
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: FurqanType.caption,
                   color: Colors.white.withValues(alpha: 0.7),
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: FurqanSpace.sm),
         ElevatedButton(
           onPressed: () => _navigateToKhatmah(context),
           style: ElevatedButton.styleFrom(
@@ -279,8 +280,8 @@ class _ActiveCard extends StatelessWidget {
             'khatmah_continue_reading'.tr(),
             style: const TextStyle(
               fontWeight: FontWeight.bold,
-              fontSize: 12,
-              fontFamily: "IBM Plex Sans Arabic",
+              fontSize: FurqanType.caption,
+              fontFamily: FurqanType.arabicFamily,
             ),
           ),
         ),
@@ -316,7 +317,7 @@ class _ActiveCard extends StatelessWidget {
           Text(
             '${localizeNumber((plan.progress * 100).toInt(), context)}%',
             style: const TextStyle(
-              fontSize: 13,
+              fontSize: FurqanType.label,
               fontWeight: FontWeight.bold,
               color: Colors.white,
             ),
@@ -354,12 +355,12 @@ class _InviteCard extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: isDark
-                ? [const Color(0xFF1E293B), const Color(0xFF0F172A)]
+                ? [FurqanColors.nightRaised, FurqanColors.night]
                 : [const Color(0xFFECFDF5), Colors.white],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(FurqanRadius.lg),
           border: Border.all(
             color: EmeraldColors.emerald500.withValues(
               alpha: isDark ? 0.3 : 0.2,
@@ -389,17 +390,17 @@ class _InviteCard extends StatelessWidget {
                   Text(
                     'khatmah_journey_title'.tr(),
                     style: TextStyle(
-                      fontSize: 15,
+                      fontSize: FurqanType.body,
                       fontWeight: FontWeight.bold,
-                      color: isDark ? Colors.white : const Color(0xFF0F172A),
-                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                      color: isDark ? Colors.white : FurqanColors.night,
+                      fontFamily: isArabic ? FurqanType.arabicFamily : null,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: FurqanSpace.xxs),
                   Text(
                     'khatmah_invite_subtitle'.tr(),
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: FurqanType.caption,
                       color: isDark
                           ? Colors.blueGrey[300]
                           : Colors.blueGrey[600],

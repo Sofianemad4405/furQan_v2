@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -88,12 +89,12 @@ class _RecitationSelectionPageState extends State<RecitationSelectionPage> {
     final result = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: widget.isDark ? const Color(0xFF0F172A) : Colors.white,
+        backgroundColor: widget.isDark ? FurqanColors.night : Colors.white,
         title: Text(
           isArabic ? "حذف التلاوة" : "Delete Recitation",
           style: TextStyle(
             color: widget.isDark ? Colors.white : Colors.black,
-            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+            fontFamily: isArabic ? FurqanType.arabicFamily : null,
           ),
         ),
         content: Text(
@@ -102,7 +103,7 @@ class _RecitationSelectionPageState extends State<RecitationSelectionPage> {
               : "Are you sure you want to delete all downloaded surahs for this recitation?",
           style: TextStyle(
             color: widget.isDark ? Colors.grey[400] : Colors.grey[600],
-            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+            fontFamily: isArabic ? FurqanType.arabicFamily : null,
           ),
         ),
         actions: [
@@ -237,10 +238,10 @@ class _RecitationSelectionPageState extends State<RecitationSelectionPage> {
     final cardColor = widget.isDark
         ? Colors.white.withValues(alpha: 0.05)
         : Colors.white;
-    final textColor = widget.isDark ? Colors.white : const Color(0xFF0F172A);
+    final textColor = widget.isDark ? Colors.white : FurqanColors.night;
     final subTextColor = widget.isDark
-        ? const Color(0xFF94A3B8)
-        : const Color(0xFF64748B);
+        ? FurqanColors.mist
+        : FurqanColors.inkSubtle;
     final borderColor = widget.isDark ? Colors.white10 : Colors.grey.shade200;
 
     final displayName = widget.reciter.getLocalizedName(
@@ -258,7 +259,7 @@ class _RecitationSelectionPageState extends State<RecitationSelectionPage> {
           style: TextStyle(
             color: textColor,
             fontWeight: FontWeight.bold,
-            fontFamily: "IBM Plex Sans Arabic",
+            fontFamily: FurqanType.arabicFamily,
           ),
         ),
         centerTitle: true,
@@ -270,12 +271,12 @@ class _RecitationSelectionPageState extends State<RecitationSelectionPage> {
           children: [
             // Selected Reciter Header
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(FurqanSpace.lg),
               decoration: BoxDecoration(
-                color: const Color(0xFF10B981).withValues(alpha: 0.1),
+                color: FurqanColors.emeraldBright.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.2),
+                  color: FurqanColors.emeraldBright.withValues(alpha: 0.2),
                 ),
               ),
               child: Row(
@@ -285,19 +286,19 @@ class _RecitationSelectionPageState extends State<RecitationSelectionPage> {
                     height: 48,
                     alignment: Alignment.center,
                     decoration: const BoxDecoration(
-                      color: Color(0xFF10B981),
+                      color: FurqanColors.emeraldBright,
                       shape: BoxShape.circle,
                     ),
                     child: Text(
                       widget.reciter.letter,
                       style: const TextStyle(
-                        fontSize: 20,
+                        fontSize: FurqanType.stat,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 16),
+                  const SizedBox(width: FurqanSpace.lg),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -329,9 +330,9 @@ class _RecitationSelectionPageState extends State<RecitationSelectionPage> {
                           child: Text(
                             "listening_change_reciter".tr(),
                             style: const TextStyle(
-                              fontSize: 12,
+                              fontSize: FurqanType.caption,
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFF10B981),
+                              color: FurqanColors.emeraldBright,
                             ),
                           ),
                         ),
@@ -342,19 +343,19 @@ class _RecitationSelectionPageState extends State<RecitationSelectionPage> {
               ),
             ),
 
-            const SizedBox(height: 32),
+            const SizedBox(height: FurqanSpace.xxl),
             if (_isBulkDownloading) ...[
               Text(
                 context.locale.languageCode == 'ar'
                     ? "جاري التحميل... ($_bulkDownloadCurrent/$_bulkDownloadTotal)"
                     : "Downloading... ($_bulkDownloadCurrent/$_bulkDownloadTotal)",
                 style: const TextStyle(
-                  fontSize: 12,
+                  fontSize: FurqanType.caption,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF059669),
+                  color: FurqanColors.emerald,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: FurqanSpace.md),
             ] else ...[
               Text(
                 "listening_available_recitations".tr().toUpperCase(),
@@ -365,14 +366,14 @@ class _RecitationSelectionPageState extends State<RecitationSelectionPage> {
                   color: subTextColor,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: FurqanSpace.md),
             ],
 
             // Recitations List
             Expanded(
               child: ListView.separated(
                 itemCount: widget.reciter.moshafList.length,
-                separatorBuilder: (ctx, i) => const SizedBox(height: 12),
+                separatorBuilder: (ctx, i) => const SizedBox(height: FurqanSpace.md),
                 itemBuilder: (context, index) {
                   final moshaf = widget.reciter.moshafList[index];
                   final isAvailable = moshaf.isSurahAvailable(
@@ -406,7 +407,7 @@ class _RecitationSelectionPageState extends State<RecitationSelectionPage> {
                               );
                             }
                           : null,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(FurqanRadius.lg),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
                         padding: const EdgeInsets.all(20),
@@ -416,7 +417,7 @@ class _RecitationSelectionPageState extends State<RecitationSelectionPage> {
                               : (widget.isDark
                                     ? Colors.white.withValues(alpha: 0.02)
                                     : Colors.grey.shade100),
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(FurqanRadius.lg),
                           border: Border.all(
                             color: isAvailable
                                 ? borderColor
@@ -443,7 +444,7 @@ class _RecitationSelectionPageState extends State<RecitationSelectionPage> {
                                           : subTextColor.withValues(alpha: 0.5),
                                     ),
                                   ),
-                                  const SizedBox(height: 4),
+                                  const SizedBox(height: FurqanSpace.xs),
                                   Text(
                                     isAvailable
                                         ? "listening_surahs_available".tr(
@@ -475,7 +476,7 @@ class _RecitationSelectionPageState extends State<RecitationSelectionPage> {
                                 onPressed: isFullyDownloaded
                                     ? () => _confirmDeleteAllSurahs(moshaf)
                                     : () => _downloadAllSurahs(moshaf.id),
-                                color: isFullyDownloaded ? Colors.redAccent : const Color(0xFF059669),
+                                color: isFullyDownloaded ? Colors.redAccent : FurqanColors.emerald,
                               ),
                             if (isThisDownloading && _isBulkDownloading)
                               Padding(
@@ -489,7 +490,7 @@ class _RecitationSelectionPageState extends State<RecitationSelectionPage> {
                                     height: 20,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      color: Color(0xFF059669),
+                                      color: FurqanColors.emerald,
                                     ),
                                   ),
                                 ),
@@ -500,7 +501,7 @@ class _RecitationSelectionPageState extends State<RecitationSelectionPage> {
                                   : Icons.block_rounded,
                               size: 16,
                               color: isAvailable
-                                  ? const Color(0xFF10B981)
+                                  ? FurqanColors.emeraldBright
                                   : subTextColor.withValues(alpha: 0.3),
                             ),
                           ],

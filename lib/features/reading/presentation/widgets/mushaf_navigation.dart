@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
@@ -54,7 +55,7 @@ class MushafToolbar extends StatelessWidget {
                     color: textColor,
                     fontWeight: FontWeight.w600,
                     fontSize: 16,
-                    fontFamily: 'IBM Plex Sans Arabic',
+                    fontFamily: FurqanType.arabicFamily,
                   ),
                 ),
                 Text(
@@ -63,9 +64,9 @@ class MushafToolbar extends StatelessWidget {
                   ),
                   style: TextStyle(
                     color: textColor.withValues(alpha: 0.6),
-                    fontSize: 12,
+                    fontSize: FurqanType.caption,
                     fontWeight: FontWeight.w400,
-                    fontFamily: 'IBM Plex Sans Arabic',
+                    fontFamily: FurqanType.arabicFamily,
                   ),
                 ),
               ],
@@ -90,11 +91,11 @@ class MushafToolbar extends StatelessWidget {
                           color: textColor,
                           fontWeight: FontWeight.w600,
                           fontSize: 16,
-                          fontFamily: 'IBM Plex Sans Arabic',
+                          fontFamily: FurqanType.arabicFamily,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: FurqanSpace.xs),
                     Icon(
                       Icons.keyboard_arrow_down_rounded,
                       color: textColor.withValues(alpha: 0.6),
@@ -106,8 +107,8 @@ class MushafToolbar extends StatelessWidget {
                   '${local_quran.getVerseCount(surah)} ${isArabic ? 'آيات' : 'verses'}',
                   style: TextStyle(
                     color: textColor.withValues(alpha: 0.6),
-                    fontSize: 12,
-                    fontFamily: 'IBM Plex Sans Arabic',
+                    fontSize: FurqanType.caption,
+                    fontFamily: FurqanType.arabicFamily,
                   ),
                 ),
               ],
@@ -256,8 +257,8 @@ class MushafFooter extends StatelessWidget {
                   color: surah > 1
                       ? EmeraldColors.emerald600
                       : textColor.withValues(alpha: 0.3),
-                  fontSize: 12,
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                  fontSize: FurqanType.caption,
+                  fontFamily: isArabic ? FurqanType.arabicFamily : null,
                 ),
               ),
             ),
@@ -265,8 +266,8 @@ class MushafFooter extends StatelessWidget {
               '${isArabic ? 'سورة' : 'Surah'} $surah / 114',
               style: TextStyle(
                 color: textColor.withValues(alpha: 0.6),
-                fontSize: 12,
-                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                fontSize: FurqanType.caption,
+                fontFamily: isArabic ? FurqanType.arabicFamily : null,
               ),
             ),
             TextButton.icon(
@@ -277,8 +278,8 @@ class MushafFooter extends StatelessWidget {
                   color: surah < 114
                       ? EmeraldColors.emerald600
                       : textColor.withValues(alpha: 0.3),
-                  fontSize: 12,
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                  fontSize: FurqanType.caption,
+                  fontFamily: isArabic ? FurqanType.arabicFamily : null,
                 ),
               ),
               label: Icon(
@@ -328,9 +329,9 @@ class MushafFooter extends StatelessWidget {
                   label(current, isArabic),
                   style: TextStyle(
                     color: ink,
-                    fontSize: 12,
+                    fontSize: FurqanType.caption,
                     fontWeight: FontWeight.w600,
-                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : 'Ubuntu',
+                    fontFamily: isArabic ? FurqanType.arabicFamily : 'Ubuntu',
                   ),
                 ),
               ),

@@ -6,12 +6,12 @@ import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_
 import 'package:furqan/core/services/notification_service.dart';
 
 class SettingsCubit extends Cubit<SettingsState> {
-  SettingsCubit(this._profileRepo, this._localRepo)
+  SettingsCubit(this._profileRepo, this._localRepo, this._notificationService)
     : super(SettingsState.initial());
 
   final ProfileSettingsRepository _profileRepo;
   final SettingsLocalRepository _localRepo;
-  final NotificationService _notificationService = NotificationService();
+  final NotificationService _notificationService;
 
   Future<void> loadSettings() async {
     emit(state.copyWith(isLoading: true, error: null));

@@ -1,20 +1,22 @@
+import 'package:furqan/features/settings/domain/saved_verses.dart';
 import 'dart:developer';
 
-import 'package:furqan/features/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
+import 'package:furqan/features/reading/domain/repo/reading_cache_data_source.dart';
 import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source.dart';
 import 'package:furqan/features/reading/domain/repo/bookmark_repository.dart';
-import 'models/liked_ayah_display.dart';
+import '../domain/liked_ayah_display.dart';
 
 typedef _Entry = ({String surahIndex, int verseNumber, String? reciterId});
 
 /// Resolves both lists using one metadata read and one read per distinct surah.
-class VerseLibrary {
+class VerseLibrary implements SavedVerses {
   VerseLibrary(this._reading, this._bookmarks, this._cache);
 
   final ReadingLocalDataSource _reading;
   final BookmarkRepository _bookmarks;
   final ReadingCacheDataSource _cache;
 
+  @override
   Future<List<LikedAyahDisplay>> bookmarks() async {
     final saved = await _bookmarks.getLikedAyahs();
     return _resolve([
@@ -24,9 +26,11 @@ class VerseLibrary {
     ]);
   }
 
+  @override
   Future<List<LikedAyahDisplay>> downloads() async =>
       _resolve(await _cache.listCachedVerses());
 
+  @override
   Future<void> remove(Iterable<LikedAyahDisplay> items) => _bookmarks
       .removeBookmarks(items.map((a) => (a.surahIndex, a.verseNumber)));
 

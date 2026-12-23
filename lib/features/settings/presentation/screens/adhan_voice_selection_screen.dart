@@ -1,3 +1,5 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'dart:developer';
 
 import 'package:audio_session/audio_session.dart';
@@ -18,7 +20,7 @@ class AdhanVoiceSelectionScreen extends StatefulWidget {
 }
 
 class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
-  final AdhanService _adhanService = AdhanService();
+  late final _adhanService = context.read<AdhanService>();
   List<AdhanReciter> _reciters = [];
   String _selectedReciterId = 'adhan_adhan_mecca';
   final AudioPlayer _audioPlayer = AudioPlayer();
@@ -61,6 +63,7 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
   }
 
   Future<void> _selectReciter(String reciterId) async {
+    final alerts = context.read<NotificationService>();
     await _adhanService.setSelectedReciterId(reciterId);
     // Reschedule prayer notifications immediately with the new Adhan voice.
 
@@ -70,7 +73,7 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
       });
     }
     try {
-      await NotificationService().scheduleMultiDayPrayerNotifications();
+      await alerts.scheduleMultiDayPrayerNotifications();
     } catch (_) {
       if (mounted) SnackBarHelper.showSnackBarOnce(context, 'prayer_alert_update_failed'.tr());
     }
@@ -80,7 +83,7 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
     if (_isSendingTest) return;
     setState(() => _isSendingTest = true);
     try {
-      await NotificationService().triggerInstantAdhan();
+      await context.read<NotificationService>().triggerInstantAdhan();
       if (!mounted) return;
       final isArabic = context.locale.languageCode == 'ar';
       SnackBarHelper.showSnackBarOnce(
@@ -88,7 +91,7 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
         isArabic
             ? 'سيصلك إشعار الأذان خلال 5 ثوانٍ'
             : 'Adhan notification will arrive in 5 seconds',
-        backgroundColor: const Color(0xFF059669),
+        backgroundColor: FurqanColors.emerald,
       );
     } catch (e) {
       log('❌ Failed to trigger test adhan: $e');
@@ -174,7 +177,7 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
           appBar: AppBar(
             title: Text(
               'settings_adhan_voice_title'.tr(),
-              style: const TextStyle(fontFamily: 'IBM Plex Sans Arabic'),
+              style: const TextStyle(fontFamily: FurqanType.arabicFamily),
             ),
             backgroundColor: Colors.transparent,
             elevation: 0,
@@ -202,7 +205,7 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
                           child: Ink(
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                colors: [Color(0xFF047857), Color(0xFF10B981)],
+                                colors: [FurqanColors.emeraldInk, FurqanColors.emeraldBright],
                               ),
                               borderRadius: BorderRadius.circular(14),
                             ),
@@ -236,11 +239,11 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
                                         : 'Test Adhan Notification',
                                     style: TextStyle(
                                       fontFamily: isArabic
-                                          ? 'IBM Plex Sans Arabic'
+                                          ? FurqanType.arabicFamily
                                           : 'Ubuntu',
                                       color: Colors.white,
                                       fontWeight: FontWeight.w600,
-                                      fontSize: 15,
+                                      fontSize: FurqanType.body,
                                     ),
                                   ),
                                 ],
@@ -262,14 +265,14 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontFamily: isArabic
-                              ? 'IBM Plex Sans Arabic'
+                              ? FurqanType.arabicFamily
                               : 'Ubuntu',
-                          fontSize: 12,
+                          fontSize: FurqanType.caption,
                           color: isDark ? Colors.white54 : Colors.black45,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: FurqanSpace.sm),
                     // ── Reciter list ─────────────────────────────────────
                     Expanded(
                       child: ListView.builder(
@@ -290,10 +293,10 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
                                         0xFF1E293B,
                                       ).withValues(alpha: 0.8)
                                     : Colors.white.withValues(alpha: 0.9),
-                                borderRadius: BorderRadius.circular(16),
+                                borderRadius: BorderRadius.circular(FurqanRadius.lg),
                                 border: Border.all(
                                   color: isSelected
-                                      ? const Color(0xFF10B981)
+                                      ? FurqanColors.emeraldBright
                                       : (isDark
                                             ? Colors.white10
                                             : Colors.grey.shade200),
@@ -308,7 +311,7 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
                                 ],
                               ),
                               child: Padding(
-                                padding: const EdgeInsets.all(16),
+                                padding: const EdgeInsets.all(FurqanSpace.lg),
                                 child: Column(
                                   children: [
                                     Row(
@@ -319,7 +322,7 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
                                             padding: const EdgeInsets.all(10),
                                             decoration: BoxDecoration(
                                               color: isPlaying
-                                                  ? const Color(0xFF10B981)
+                                                  ? FurqanColors.emeraldBright
                                                   : (isDark
                                                         ? Colors.white
                                                               .withValues(
@@ -341,7 +344,7 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
                                             ),
                                           ),
                                         ),
-                                        const SizedBox(width: 16),
+                                        const SizedBox(width: FurqanSpace.lg),
                                         Expanded(
                                           child: Column(
                                             crossAxisAlignment:
@@ -358,12 +361,12 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
                                                 ),
                                               ),
                                               if (isSelected) ...[
-                                                const SizedBox(height: 4),
+                                                const SizedBox(height: FurqanSpace.xs),
                                                 Text(
                                                   'common_selected'.tr(),
                                                   style: const TextStyle(
-                                                    fontSize: 12,
-                                                    color: Color(0xFF10B981),
+                                                    fontSize: FurqanType.caption,
+                                                    color: FurqanColors.emeraldBright,
                                                     fontWeight: FontWeight.w500,
                                                   ),
                                                 ),
@@ -374,7 +377,7 @@ class _AdhanVoiceSelectionScreenState extends State<AdhanVoiceSelectionScreen> {
                                         if (isSelected)
                                           const Icon(
                                             Icons.check_circle_rounded,
-                                            color: Color(0xFF10B981),
+                                            color: FurqanColors.emeraldBright,
                                           )
                                         else
                                           Icon(

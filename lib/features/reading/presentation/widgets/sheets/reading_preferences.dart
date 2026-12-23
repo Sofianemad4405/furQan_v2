@@ -1,4 +1,5 @@
 
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -30,7 +31,7 @@ void showReadingPreferences(
 
   showModalBottomSheet(
     context: context,
-    backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
+    backgroundColor: isDark ? FurqanColors.nightRaised : Colors.white,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -71,7 +72,7 @@ void showReadingPreferences(
                       color: isDark
                           ? Colors.white.withValues(alpha: 0.05)
                           : Colors.grey.shade100,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(FurqanRadius.md),
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.05)
@@ -91,7 +92,7 @@ void showReadingPreferences(
                           ),
                           child: Icon(
                             Icons.headphones_outlined,
-                            color: const Color(0xFF059669),
+                            color: FurqanColors.emerald,
                             size: iconSize,
                           ),
                         ),
@@ -109,7 +110,7 @@ void showReadingPreferences(
                                   fontSize: fontSizeMain,
                                 ),
                               ),
-                              const SizedBox(height: 2),
+                              const SizedBox(height: FurqanSpace.xxs),
                               Text(
                                 isArabic
                                     ? (currentReciter?.nameAr ?? 'Unknown')
@@ -211,7 +212,7 @@ void showReadingPreferences(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(child: reciterWidget),
-                            const SizedBox(width: 16),
+                            const SizedBox(width: FurqanSpace.lg),
                             Expanded(child: Column(children: switchesList)),
                           ],
                         )
@@ -262,7 +263,7 @@ Widget _buildPreferenceSwitch({
       children: [
         Icon(
           icon,
-          color: const Color(0xFF059669),
+          color: FurqanColors.emerald,
           size: isLandscape ? 24 : responsive.iconSize(24),
         ),
         SizedBox(width: isLandscape ? 16 : responsive.sp(16)),
@@ -279,7 +280,7 @@ Widget _buildPreferenceSwitch({
         Switch(
           value: value,
           onChanged: onChanged,
-          activeThumbColor: const Color(0xFF059669),
+          activeThumbColor: FurqanColors.emerald,
         ),
       ],
     ),

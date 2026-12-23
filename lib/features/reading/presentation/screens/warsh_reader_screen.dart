@@ -1,8 +1,9 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
-import 'package:furqan/features/quran_renderer/data/quran_data_service.dart'
+import 'package:furqan/core/quran/quran_data_service.dart'
     as local_quran;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/entities/warsh_ayah.dart';
@@ -66,7 +67,7 @@ class _WarshReaderScreenState extends State<WarshReaderScreen> {
                     contained: true,
                     onPressed: () => Navigator.pop(context),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: FurqanSpace.md),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -78,7 +79,7 @@ class _WarshReaderScreenState extends State<WarshReaderScreen> {
                             fontWeight: FontWeight.bold,
                             color: isDark
                                 ? Colors.white
-                                : const Color(0xFF0F172A),
+                                : FurqanColors.night,
                           ),
                         ),
                         Text(
@@ -86,9 +87,9 @@ class _WarshReaderScreenState extends State<WarshReaderScreen> {
                               ? 'رواية ورش عن نافع'
                               : 'Riwayat Warsh \'an Nafi\'',
                           style: const TextStyle(
-                            fontSize: 12,
+                            fontSize: FurqanType.caption,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF059669),
+                            color: FurqanColors.emerald,
                           ),
                         ),
                       ],
@@ -118,7 +119,7 @@ class _WarshReaderScreenState extends State<WarshReaderScreen> {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Center(
                       child: CircularProgressIndicator(
-                        color: Color(0xFF059669),
+                        color: FurqanColors.emerald,
                       ),
                     );
                   }
@@ -127,7 +128,7 @@ class _WarshReaderScreenState extends State<WarshReaderScreen> {
                       snapshot.data!.isEmpty) {
                     return Center(
                       child: Padding(
-                        padding: const EdgeInsets.all(24),
+                        padding: const EdgeInsets.all(FurqanSpace.xl),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -136,7 +137,7 @@ class _WarshReaderScreenState extends State<WarshReaderScreen> {
                               size: 48,
                               color: Colors.grey,
                             ),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: FurqanSpace.md),
                             Text(
                               isArabic
                                   ? 'تعذّر تحميل نص سورة $surahName برواية ورش. تحقق من الاتصال بالإنترنت ثم أعد المحاولة.'
@@ -146,7 +147,7 @@ class _WarshReaderScreenState extends State<WarshReaderScreen> {
                                 color: isDark ? Colors.white70 : Colors.black54,
                               ),
                             ),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: FurqanSpace.lg),
                             ElevatedButton(
                               onPressed: _load,
                               child: Text(isArabic ? 'إعادة المحاولة' : 'Retry'),
@@ -180,7 +181,7 @@ class _WarshReaderScreenState extends State<WarshReaderScreen> {
                             height: 2.0,
                             color: isDark
                                 ? Colors.white
-                                : const Color(0xFF1E293B),
+                                : FurqanColors.nightRaised,
                           ),
                         ),
                       );

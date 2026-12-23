@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
@@ -35,7 +36,7 @@ class UnifiedTafsirDialog extends StatelessWidget {
           maxWidth: 700,
         ),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF0F172A) : Colors.white,
+          color: isDark ? FurqanColors.night : Colors.white,
           borderRadius: BorderRadius.circular(responsive.radius(24)),
           boxShadow: [
             BoxShadow(
@@ -57,7 +58,7 @@ class UnifiedTafsirDialog extends StatelessWidget {
                 gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Color(0xFF10B981), Color(0xFF059669)],
+                  colors: [FurqanColors.emeraldBright, FurqanColors.emerald],
                 ),
                 borderRadius: BorderRadius.vertical(
                   top: Radius.circular(responsive.radius(24)),
@@ -75,7 +76,7 @@ class UnifiedTafsirDialog extends StatelessWidget {
                             fontSize: responsive.fontSize(20),
                             fontWeight: FontWeight.bold,
                             color: Colors.white,
-                            fontFamily: 'IBM Plex Sans Arabic',
+                            fontFamily: FurqanType.arabicFamily,
                           ),
                         ),
                         SizedBox(height: responsive.sp(4)),
@@ -84,7 +85,7 @@ class UnifiedTafsirDialog extends StatelessWidget {
                           style: TextStyle(
                             fontSize: responsive.fontSize(14),
                             color: Colors.white.withValues(alpha: 0.9),
-                            fontFamily: 'IBM Plex Sans Arabic',
+                            fontFamily: FurqanType.arabicFamily,
                           ),
                         ),
                       ],
@@ -97,7 +98,7 @@ class UnifiedTafsirDialog extends StatelessWidget {
                     style: IconButton.styleFrom(
                       backgroundColor: Colors.white.withValues(alpha: 0.2),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(FurqanRadius.md),
                       ),
                     ),
                   ),

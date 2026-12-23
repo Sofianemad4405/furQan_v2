@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import '../widgets/appearance_preferences.dart';
 import '../widgets/settings_header.dart';
@@ -15,8 +16,8 @@ import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:furqan/core/services/surah_download_service.dart';
 
 import 'package:furqan/features/reading/domain/repo/reading_repo.dart';
-import 'package:furqan/features/settings/data/models/liked_ayah_display.dart';
-import 'package:furqan/features/settings/data/verse_library.dart';
+import 'package:furqan/features/settings/domain/liked_ayah_display.dart';
+import 'package:furqan/features/settings/domain/saved_verses.dart';
 import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_cubit.dart';
 import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_state.dart';
 import 'package:furqan/features/settings/presentation/screens/adhan_voice_selection_screen.dart';
@@ -52,7 +53,7 @@ part 'settings_parts/settings_general_tab.dart';
 part 'settings_parts/settings_library_tabs.dart';
 
 class SettingsScreen extends StatefulWidget {
-  final VerseLibrary library;
+  final SavedVerses library;
   final Prefs prefs;
   const SettingsScreen({super.key, required this.library, required this.prefs});
 
@@ -136,12 +137,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final responsive = Responsive(context);
     // Determine colors based on theme passed from parent
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final textColor = isDark ? Colors.white : FurqanColors.night;
     final subTextColor =
         (isDark ? Colors.blueGrey[400] : Colors.blueGrey[500]) ??
         Colors.blueGrey;
     final cardColor = isDark
-        ? const Color(0xFF0F172A).withValues(alpha: 0.5)
+        ? FurqanColors.night.withValues(alpha: 0.5)
         : Colors.white;
     final borderColor = isDark
         ? Colors.white.withValues(alpha: 0.05)

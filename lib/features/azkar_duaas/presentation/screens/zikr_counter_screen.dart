@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'dart:async';
 import 'dart:math';
 import 'dart:ui' as ui;
@@ -266,13 +267,13 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
         Expanded(
           flex: 3,
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(FurqanSpace.md),
             child: Column(
               children: [
                 _buildCompactHeader(isDark, responsive),
-                const SizedBox(height: 8),
+                const SizedBox(height: FurqanSpace.sm),
                 Expanded(child: _buildArabicCard(isDark, responsive, true)),
-                const SizedBox(height: 12),
+                const SizedBox(height: FurqanSpace.md),
                 _buildCompactAudioControls(isDark, responsive),
               ],
             ),
@@ -282,7 +283,7 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
         Expanded(
           flex: 2,
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(FurqanSpace.md),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -293,7 +294,7 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
                   responsive,
                   true,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: FurqanSpace.sm),
                 Text(
                   'azkar_tap_to_count'.tr(),
                   style: AzkarTheme.mainFont.copyWith(
@@ -303,7 +304,7 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
                     color: AzkarTheme.textSec,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: FurqanSpace.md),
                 if (count > 0) _buildResetButton(isDark, responsive, true),
               ],
             ),
@@ -323,7 +324,7 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
           containerSize: 32,
           containerBorderRadius: 8,
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: FurqanSpace.md),
         Expanded(
           child: Text(
             widget.category.title,
@@ -387,7 +388,7 @@ class _ZikrCounterScreenState extends State<ZikrCounterScreen>
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: FurqanSpace.sm),
             // Play button
             GestureDetector(
               onTap: _togglePlay,

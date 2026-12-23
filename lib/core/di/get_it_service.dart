@@ -14,10 +14,10 @@ import 'package:furqan/core/quran/surah_catalog.dart' show getVerseCount;
 import 'dart:io';
 
 import 'package:furqan/features/home/data/data_sources/daily_challenges_cache.dart';
-import 'package:furqan/features/home/data/repo/home_repo_abstract.dart';
+import 'package:furqan/features/home/domain/home_repository.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/features/listening/data/datasources/reciters_data_source.dart';
-import 'package:furqan/features/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
+import 'package:furqan/features/reading/domain/repo/reading_cache_data_source.dart';
 import 'package:furqan/features/reading/data/data_source/cashing/reading_cashe_data_source_impl.dart';
 import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source.dart';
 import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source_impl.dart';
@@ -61,7 +61,7 @@ import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 
 import 'package:furqan/features/reading/data/data_source/data/reading_data_source.dart';
 import 'package:furqan/features/reading/data/repos/local_verse_resources.dart';
-import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
+import 'package:furqan/core/user_progress/domain/user_progress_repo.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -306,7 +306,7 @@ Future<void> init() async {
     () => TajweedRepository(sl<TajweedLocalDataSource>()),
   );
   sl.registerFactory<TajweedCubit>(
-    () => TajweedCubit(repository: sl<TajweedRepository>()),
+    () => TajweedCubit(load: sl<TajweedRepository>().loadSurah),
   );
 
   // Mosque Finder
@@ -316,7 +316,7 @@ Future<void> init() async {
   sl.registerLazySingleton<MosqueRepository>(
     () => MosqueRepository(sl<MosqueRemoteDataSource>()),
   );
-  sl.registerFactory<MosqueCubit>(() => MosqueCubit(sl<MosqueRepository>()));
+  sl.registerFactory<MosqueCubit>(() => MosqueCubit(sl<MosqueRepository>().getNearestMosques));
 
   // Settings profile repository (LOCAL for fully local app)
   sl.registerLazySingleton<ProfileSettingsRepository>(
@@ -508,6 +508,7 @@ Future<void> setupLocator() async {
     () => SettingsCubit(
       sl<ProfileSettingsRepository>(),
       sl<SettingsLocalRepository>(),
+      sl<NotificationService>(),
     ),
   );
 
@@ -556,7 +557,7 @@ Future<void> setupLocator() async {
     () => KhatmahLocalStorage(sl<SharedPreferences>()),
   );
   sl.registerLazySingleton<KhatmahCubit>(
-    () => KhatmahCubit(sl<KhatmahLocalStorage>()),
+    () => KhatmahCubit(sl<KhatmahLocalStorage>(), sl<NotificationService>()),
   );
 
   // Setup user dependencies for fully local mode

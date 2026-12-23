@@ -1,7 +1,9 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
-import 'package:furqan/features/home/data/daily_worship_store.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:furqan/features/home/domain/daily_worship.dart';
 
 class DailyWorshipScreen extends StatefulWidget {
   const DailyWorshipScreen({super.key});
@@ -11,6 +13,7 @@ class DailyWorshipScreen extends StatefulWidget {
 }
 
 class _DailyWorshipScreenState extends State<DailyWorshipScreen> {
+  late final store = context.read<WorshipTasks>();
   List<DailyWorshipTask> _tasks = [];
   bool _loading = true;
   String _filter = 'pinned'; // 'pinned', 'all', or WorshipSlot.name
@@ -22,7 +25,7 @@ class _DailyWorshipScreenState extends State<DailyWorshipScreen> {
   }
 
   Future<void> _load() async {
-    final loaded = await DailyWorshipStore.load();
+    final loaded = await store.load();
     if (mounted) {
       setState(() {
         _tasks = loaded;
@@ -33,7 +36,7 @@ class _DailyWorshipScreenState extends State<DailyWorshipScreen> {
 
   Future<void> _commit(List<DailyWorshipTask> updated) async {
     setState(() => _tasks = updated);
-    await DailyWorshipStore.save(updated);
+    await store.save(updated);
   }
 
   List<DailyWorshipTask> get _filteredTasks {
@@ -60,7 +63,7 @@ class _DailyWorshipScreenState extends State<DailyWorshipScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
+              backgroundColor: isDark ? FurqanColors.night : Colors.white,
               title: Text(
                 isArabic ? 'إضافة عبادة أو مهمة' : 'Add Worship Task',
               ),
@@ -77,7 +80,7 @@ class _DailyWorshipScreenState extends State<DailyWorshipScreen> {
                       border: const OutlineInputBorder(),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: FurqanSpace.md),
                   DropdownButtonFormField<WorshipSlot>(
                     initialValue: selectedSlot,
                     decoration: InputDecoration(
@@ -96,7 +99,7 @@ class _DailyWorshipScreenState extends State<DailyWorshipScreen> {
                       if (v != null) setDialogState(() => selectedSlot = v);
                     },
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: FurqanSpace.sm),
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
                     value: pinned,
@@ -119,7 +122,7 @@ class _DailyWorshipScreenState extends State<DailyWorshipScreen> {
                     final text = controller.text.trim();
                     if (text.isNotEmpty) {
                       _commit(
-                        DailyWorshipStore.addCustom(
+                        DailyWorship.addCustom(
                           _tasks,
                           title: text,
                           slot: selectedSlot,
@@ -158,7 +161,7 @@ class _DailyWorshipScreenState extends State<DailyWorshipScreen> {
     return Scaffold(
       backgroundColor: isDark ? const Color(0xFF0B1220) : const Color(0xFFF8FAFC),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: const Color(0xFF059669),
+        backgroundColor: FurqanColors.emerald,
         foregroundColor: Colors.white,
         onPressed: () => _showAddTaskDialog(isDark, isArabic),
         icon: const Icon(Icons.add_rounded),
@@ -175,7 +178,7 @@ class _DailyWorshipScreenState extends State<DailyWorshipScreen> {
                     contained: true,
                     onPressed: () => Navigator.pop(context),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: FurqanSpace.md),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -183,9 +186,9 @@ class _DailyWorshipScreenState extends State<DailyWorshipScreen> {
                         Text(
                           isArabic ? 'عباداتي اليومية' : 'Daily Worship',
                           style: TextStyle(
-                            fontSize: 20,
+                            fontSize: FurqanType.stat,
                             fontWeight: FontWeight.bold,
-                            color: isDark ? Colors.white : const Color(0xFF0F172A),
+                            color: isDark ? Colors.white : FurqanColors.night,
                           ),
                         ),
                         Text(
@@ -193,7 +196,7 @@ class _DailyWorshipScreenState extends State<DailyWorshipScreen> {
                               ? 'مهام لكل صلاة وعبادات يومية مثبّتة ($completedToday/$total)'
                               : 'Per-prayer & pinned daily tasks ($completedToday/$total)',
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: FurqanType.caption,
                             color: isDark ? Colors.white60 : Colors.black54,
                           ),
                         ),
@@ -207,7 +210,7 @@ class _DailyWorshipScreenState extends State<DailyWorshipScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(FurqanRadius.sm),
                 child: LinearProgressIndicator(
                   value: ratio,
                   minHeight: 8,
@@ -215,7 +218,7 @@ class _DailyWorshipScreenState extends State<DailyWorshipScreen> {
                       ? Colors.white.withValues(alpha: 0.08)
                       : Colors.black.withValues(alpha: 0.08),
                   valueColor: const AlwaysStoppedAnimation<Color>(
-                    Color(0xFF10B981),
+                    FurqanColors.emeraldBright,
                   ),
                 ),
               ),
@@ -227,16 +230,16 @@ class _DailyWorshipScreenState extends State<DailyWorshipScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 scrollDirection: Axis.horizontal,
                 itemCount: filters.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                separatorBuilder: (_, __) => const SizedBox(width: FurqanSpace.sm),
                 itemBuilder: (context, index) {
                   final (key, label) = filters[index];
                   final selected = _filter == key;
                   return ChoiceChip(
                     label: Text(label),
                     selected: selected,
-                    selectedColor: const Color(0xFF059669),
+                    selectedColor: FurqanColors.emerald,
                     labelStyle: TextStyle(
-                      fontSize: 12,
+                      fontSize: FurqanType.caption,
                       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                       color: selected
                           ? Colors.white
@@ -248,7 +251,7 @@ class _DailyWorshipScreenState extends State<DailyWorshipScreen> {
               ),
             ),
 
-            const SizedBox(height: 8),
+            const SizedBox(height: FurqanSpace.sm),
 
             Expanded(
               child: _loading
@@ -279,7 +282,7 @@ class _DailyWorshipScreenState extends State<DailyWorshipScreen> {
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
                               color: done
-                                  ? const Color(0xFF10B981).withValues(alpha: 0.5)
+                                  ? FurqanColors.emeraldBright.withValues(alpha: 0.5)
                                   : (isDark
                                         ? Colors.white.withValues(alpha: 0.06)
                                         : Colors.black.withValues(alpha: 0.06)),
@@ -287,7 +290,7 @@ class _DailyWorshipScreenState extends State<DailyWorshipScreen> {
                           ),
                           child: ListTile(
                             onTap: () => _commit(
-                              DailyWorshipStore.toggleCompletion(
+                              DailyWorship.toggleCompletion(
                                 _tasks,
                                 task.id,
                                 now,
@@ -298,7 +301,7 @@ class _DailyWorshipScreenState extends State<DailyWorshipScreen> {
                                   ? Icons.check_circle_rounded
                                   : Icons.radio_button_unchecked_rounded,
                               color: done
-                                  ? const Color(0xFF10B981)
+                                  ? FurqanColors.emeraldBright
                                   : (isDark ? Colors.white54 : Colors.black38),
                             ),
                             title: Text(
@@ -312,13 +315,13 @@ class _DailyWorshipScreenState extends State<DailyWorshipScreen> {
                                     ? (isDark ? Colors.white54 : Colors.black45)
                                     : (isDark
                                           ? Colors.white
-                                          : const Color(0xFF0F172A)),
+                                          : FurqanColors.night),
                               ),
                             ),
                             subtitle: Text(
                               task.slot.label(isArabic),
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize: FurqanType.caption,
                                 color: isDark ? Colors.white54 : Colors.black54,
                               ),
                             ),
@@ -339,7 +342,7 @@ class _DailyWorshipScreenState extends State<DailyWorshipScreen> {
                                               : Colors.black45),
                                   ),
                                   onPressed: () => _commit(
-                                    DailyWorshipStore.togglePin(
+                                    DailyWorship.togglePin(
                                       _tasks,
                                       task.id,
                                     ),
@@ -355,7 +358,7 @@ class _DailyWorshipScreenState extends State<DailyWorshipScreen> {
                                         : Colors.black38,
                                   ),
                                   onPressed: () => _commit(
-                                    DailyWorshipStore.remove(_tasks, task.id),
+                                    DailyWorship.remove(_tasks, task.id),
                                   ),
                                 ),
                               ],

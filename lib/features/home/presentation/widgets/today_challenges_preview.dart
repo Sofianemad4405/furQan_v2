@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
@@ -28,9 +29,9 @@ class TodayChallengesPreview extends StatelessWidget {
           child: Text(
             'home_view_all'.tr(),
             style: const TextStyle(
-              fontSize: 12,
+              fontSize: FurqanType.caption,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF10B981),
+              color: FurqanColors.emeraldBright,
             ),
           ),
         ),

@@ -1,10 +1,11 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:furqan/core/widgets/resume_journey_scope.dart';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:furqan/core/services/resume_journey_service.dart';
-import 'package:furqan/features/khatmah/data/local/khatmah_local_storage.dart';
+import 'package:furqan/features/khatmah/domain/khatmah_plans.dart';
 import 'package:furqan/features/khatmah/presentation/widgets/khatmah_page_viewer.dart';
 import 'package:furqan/features/reading/domain/entities/surah_meta.dart';
 import 'package:furqan/features/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
@@ -114,7 +115,7 @@ class _ResumeJourneyCardState extends State<ResumeJourneyCard> {
         return isAr ? 'آخر ما استمعت كان سورة $name' : 'Last listened: $name';
       case ActiveMode.khatmah:
         final count =
-            context.read<KhatmahLocalStorage>().getCompletedKhatmahCount() + 1;
+            context.read<KhatmahPlans>().getCompletedKhatmahCount() + 1;
         final countStr = isAr ? _toArabicNumerals('$count') : '$count';
         final page = _resumeService.khatmahCurrentPage;
         final start = _resumeService.khatmahStartPage;
@@ -229,9 +230,9 @@ class _ResumeJourneyCardState extends State<ResumeJourneyCard> {
     if (sentence.isEmpty) return const SizedBox.shrink();
 
     // ── Colours ───────────────────────────────────────────────────────────────
-    const emerald = Color(0xFF059669);
-    const emeraldDim = Color(0xFF047857);
-    const gold = Color(0xFFD4AF37);
+    const emerald = FurqanColors.emerald;
+    const emeraldDim = FurqanColors.emeraldInk;
+    const gold = FurqanColors.gold;
     const nightBlue = Color(0xFF1E3A5F);
 
     final cardBg = isDark
@@ -265,7 +266,7 @@ class _ResumeJourneyCardState extends State<ResumeJourneyCard> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           color: cardBg,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(FurqanRadius.sm),
           border: Border.all(color: borderColor, width: 0.8),
           boxShadow: [
             BoxShadow(
@@ -290,7 +291,7 @@ class _ResumeJourneyCardState extends State<ResumeJourneyCard> {
               child: Icon(_modeIcon(lastMode), color: iconColor, size: 20),
             ),
 
-            const SizedBox(width: 12),
+            const SizedBox(width: FurqanSpace.md),
 
             // Text
             Expanded(
@@ -301,21 +302,21 @@ class _ResumeJourneyCardState extends State<ResumeJourneyCard> {
                   Text(
                     sentence,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: FurqanType.label,
                       fontWeight: FontWeight.w600,
-                      fontFamily: isAr ? 'IBM Plex Sans Arabic' : null,
+                      fontFamily: isAr ? FurqanType.arabicFamily : null,
                       color: titleColor,
                       height: 1.3,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: FurqanSpace.xxs),
                   Text(
                     tapText,
                     style: TextStyle(
-                      fontSize: 11,
-                      fontFamily: isAr ? 'IBM Plex Sans Arabic' : null,
+                      fontSize: FurqanType.minimum,
+                      fontFamily: isAr ? FurqanType.arabicFamily : null,
                       color: subtitleColor,
                     ),
                   ),
@@ -323,7 +324,7 @@ class _ResumeJourneyCardState extends State<ResumeJourneyCard> {
               ),
             ),
 
-            const SizedBox(width: 8),
+            const SizedBox(width: FurqanSpace.sm),
 
             // Arrow
             Icon(Icons.arrow_forward_ios_rounded, color: ctaColor, size: 14),

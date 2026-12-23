@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
@@ -24,7 +25,7 @@ class SpiritualVerseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const goldColor = Color(0xFFD4AF37);
+    const goldColor = FurqanColors.gold;
     final goldLight = goldColor.withValues(alpha: 0.15);
     final goldSubtle = goldColor.withValues(alpha: 0.08);
 
@@ -137,7 +138,7 @@ class SpiritualVerseCard extends StatelessWidget {
                       width: 30,
                       color: goldColor.withValues(alpha: 0.2),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: FurqanSpace.sm),
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
@@ -156,7 +157,7 @@ class SpiritualVerseCard extends StatelessWidget {
                         color: goldColor,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: FurqanSpace.sm),
                     Container(
                       height: 1,
                       width: 30,
@@ -195,7 +196,7 @@ class SpiritualVerseCard extends StatelessWidget {
                       fontSize: 22,
                       height: 2.0,
                       fontWeight: FontWeight.bold,
-                      color: isDark ? Colors.white : const Color(0xFF0F172A),
+                      color: isDark ? Colors.white : FurqanColors.night,
                       letterSpacing: 0.3,
                     ),
                   ),
@@ -210,8 +211,8 @@ class SpiritualVerseCard extends StatelessWidget {
                       verseTranslation!,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontFamily: 'IBM Plex Sans Arabic',
-                        fontSize: 13,
+                        fontFamily: FurqanType.arabicFamily,
+                        fontSize: FurqanType.label,
                         height: 1.5,
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.6)
@@ -246,13 +247,13 @@ class SpiritualVerseCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: FurqanSpace.xs),
                     Icon(
                       FlutterIslamicIcons.crescentMoon,
                       size: 10,
                       color: goldColor.withValues(alpha: 0.5),
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: FurqanSpace.xs),
                     Container(
                       height: 1.5,
                       width: 40,
@@ -286,7 +287,7 @@ class SpiritualVerseCard extends StatelessWidget {
                     color: isDark
                         ? goldColor.withValues(alpha: 0.12)
                         : goldColor.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(FurqanRadius.md),
                     border: Border.all(
                       color: goldColor.withValues(alpha: 0.2),
                       width: 0.5,
@@ -304,8 +305,8 @@ class SpiritualVerseCard extends StatelessWidget {
                       Text(
                         isArabic ? verseReferenceAr : verseReferenceEn,
                         style: const TextStyle(
-                          fontFamily: 'IBM Plex Sans Arabic',
-                          fontSize: 11,
+                          fontFamily: FurqanType.arabicFamily,
+                          fontSize: FurqanType.minimum,
                           fontWeight: FontWeight.w600,
                           color: goldColor,
                           letterSpacing: 0.2,

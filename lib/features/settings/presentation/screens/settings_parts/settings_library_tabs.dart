@@ -25,8 +25,8 @@ extension _SettingsLibraryTabs on _SettingsScreenState {
                     CircularProgressIndicator(
                       valueColor: AlwaysStoppedAnimation<Color>(
                         isDark
-                            ? const Color(0xFF10B981)
-                            : const Color(0xFF047857),
+                            ? FurqanColors.emeraldBright
+                            : FurqanColors.emeraldInk,
                       ),
                     ),
                     SizedBox(height: responsive.sp(16)),
@@ -87,8 +87,8 @@ extension _SettingsLibraryTabs on _SettingsScreenState {
                           Icons.bookmark_border_rounded,
                           size: responsive.iconSize(64),
                           color: isDark
-                              ? const Color(0xFF10B981)
-                              : const Color(0xFF059669),
+                              ? FurqanColors.emeraldBright
+                              : FurqanColors.emerald,
                         ),
                       ),
                       SizedBox(height: responsive.sp(24)),
@@ -97,7 +97,7 @@ extension _SettingsLibraryTabs on _SettingsScreenState {
                         style: TextStyle(
                           fontSize: responsive.fontSize(20),
                           fontWeight: FontWeight.bold,
-                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                          fontFamily: isArabic ? FurqanType.arabicFamily : null,
                           color: textColor,
                         ),
                       ),
@@ -106,7 +106,7 @@ extension _SettingsLibraryTabs on _SettingsScreenState {
                         'settings_bookmarks_empty_message'.tr(),
                         style: TextStyle(
                           fontSize: responsive.fontSize(14),
-                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                          fontFamily: isArabic ? FurqanType.arabicFamily : null,
                           color: subTextColor,
                         ),
                       ),
@@ -115,7 +115,7 @@ extension _SettingsLibraryTabs on _SettingsScreenState {
                         'settings_bookmarks_hint'.tr(),
                         style: TextStyle(
                           fontSize: responsive.fontSize(12),
-                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                          fontFamily: isArabic ? FurqanType.arabicFamily : null,
                           color: subTextColor.withValues(alpha: 0.7),
                         ),
                       ),
@@ -158,7 +158,7 @@ extension _SettingsLibraryTabs on _SettingsScreenState {
                     style: TextStyle(
                       color: Colors.red[400],
                       fontSize: responsive.fontSize(13),
-                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                      fontFamily: isArabic ? FurqanType.arabicFamily : null,
                     ),
                   ),
                 ),
@@ -227,8 +227,8 @@ extension _SettingsLibraryTabs on _SettingsScreenState {
                     CircularProgressIndicator(
                       valueColor: AlwaysStoppedAnimation<Color>(
                         isDark
-                            ? const Color(0xFF10B981)
-                            : const Color(0xFF047857),
+                            ? FurqanColors.emeraldBright
+                            : FurqanColors.emeraldInk,
                       ),
                     ),
                     SizedBox(height: responsive.sp(16)),
@@ -265,7 +265,7 @@ extension _SettingsLibraryTabs on _SettingsScreenState {
                         padding: EdgeInsets.all(responsive.sp(24)),
                         decoration: BoxDecoration(
                           color: isDark
-                              ? const Color(0xFF10B981).withValues(alpha: 0.1)
+                              ? FurqanColors.emeraldBright.withValues(alpha: 0.1)
                               : const Color(0xFFF0FDF4),
                           shape: BoxShape.circle,
                         ),
@@ -273,8 +273,8 @@ extension _SettingsLibraryTabs on _SettingsScreenState {
                           Icons.download_for_offline_rounded,
                           size: responsive.iconSize(64),
                           color: isDark
-                              ? const Color(0xFF10B981)
-                              : const Color(0xFF059669),
+                              ? FurqanColors.emeraldBright
+                              : FurqanColors.emerald,
                         ),
                       ),
                       SizedBox(height: responsive.sp(24)),
@@ -283,7 +283,7 @@ extension _SettingsLibraryTabs on _SettingsScreenState {
                         style: TextStyle(
                           fontSize: responsive.fontSize(20),
                           fontWeight: FontWeight.bold,
-                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                          fontFamily: isArabic ? FurqanType.arabicFamily : null,
                           color: textColor,
                         ),
                       ),
@@ -292,7 +292,7 @@ extension _SettingsLibraryTabs on _SettingsScreenState {
                         'settings_downloaded_empty_message'.tr(),
                         style: TextStyle(
                           fontSize: responsive.fontSize(14),
-                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                          fontFamily: isArabic ? FurqanType.arabicFamily : null,
                           color: subTextColor,
                         ),
                       ),
@@ -331,7 +331,7 @@ extension _SettingsLibraryTabs on _SettingsScreenState {
                         children: [
                           Icon(
                             Icons.music_note_rounded,
-                            color: const Color(0xFF10B981),
+                            color: FurqanColors.emeraldBright,
                             size: responsive.iconSize(20),
                           ),
                           SizedBox(width: responsive.sp(8)),
@@ -342,7 +342,7 @@ extension _SettingsLibraryTabs on _SettingsScreenState {
                                 fontSize: responsive.fontSize(16),
                                 fontWeight: FontWeight.bold,
                                 fontFamily: isArabic
-                                    ? 'IBM Plex Sans Arabic'
+                                    ? FurqanType.arabicFamily
                                     : null,
                                 color: textColor,
                               ),
@@ -366,7 +366,7 @@ extension _SettingsLibraryTabs on _SettingsScreenState {
                               style: TextStyle(
                                 fontSize: responsive.fontSize(12),
                                 fontWeight: FontWeight.bold,
-                                color: const Color(0xFF10B981),
+                                color: FurqanColors.emeraldBright,
                               ),
                             ),
                           ),
@@ -385,7 +385,7 @@ extension _SettingsLibraryTabs on _SettingsScreenState {
                         style: TextStyle(
                           color: Colors.red[400],
                           fontSize: responsive.fontSize(12),
-                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                          fontFamily: isArabic ? FurqanType.arabicFamily : null,
                         ),
                       ),
                     ),
@@ -419,7 +419,7 @@ extension _SettingsLibraryTabs on _SettingsScreenState {
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.04)
                               : Colors.white,
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(FurqanRadius.lg),
                           border: Border.all(
                             color: isDark
                                 ? Colors.white10
@@ -438,7 +438,7 @@ extension _SettingsLibraryTabs on _SettingsScreenState {
                               vertical: 4,
                             ),
                             leading: CircleAvatar(
-                              backgroundColor: const Color(0xFF10B981),
+                              backgroundColor: FurqanColors.emeraldBright,
                               radius: 18,
                               child: Text(
                                 reciterName.isNotEmpty
@@ -476,9 +476,9 @@ extension _SettingsLibraryTabs on _SettingsScreenState {
                                   child: Text(
                                     '${allReciterSurahs.length}',
                                     style: const TextStyle(
-                                      fontSize: 12,
+                                      fontSize: FurqanType.caption,
                                       fontWeight: FontWeight.bold,
-                                      color: Color(0xFF10B981),
+                                      color: FurqanColors.emeraldBright,
                                     ),
                                   ),
                                 ),
@@ -492,7 +492,7 @@ extension _SettingsLibraryTabs on _SettingsScreenState {
                                     color: Colors.red[400],
                                   ),
                                 ),
-                                const SizedBox(width: 4),
+                                const SizedBox(width: FurqanSpace.xs),
                               ],
                             ),
                             children: moshafs.entries.map((moshafEntry) {
@@ -518,7 +518,7 @@ extension _SettingsLibraryTabs on _SettingsScreenState {
                                     color: isDark
                                         ? Colors.white.withValues(alpha: 0.03)
                                         : Colors.grey.shade50,
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(FurqanRadius.md),
                                     border: Border.all(
                                       color: isDark
                                           ? Colors.white.withValues(alpha: 0.06)
@@ -556,7 +556,7 @@ extension _SettingsLibraryTabs on _SettingsScreenState {
                                                 ),
                                                 fontWeight: FontWeight.w600,
                                                 fontFamily: isArabic
-                                                    ? 'IBM Plex Sans Arabic'
+                                                    ? FurqanType.arabicFamily
                                                     : null,
                                               ),
                                             ),
@@ -571,14 +571,14 @@ extension _SettingsLibraryTabs on _SettingsScreenState {
                                                 0xFF10B981,
                                               ).withValues(alpha: 0.1),
                                               borderRadius:
-                                                  BorderRadius.circular(8),
+                                                  BorderRadius.circular(FurqanRadius.sm),
                                             ),
                                             child: Text(
                                               '${moshafSurahs.length}',
                                               style: const TextStyle(
-                                                fontSize: 11,
+                                                fontSize: FurqanType.minimum,
                                                 fontWeight: FontWeight.bold,
-                                                color: Color(0xFF10B981),
+                                                color: FurqanColors.emeraldBright,
                                               ),
                                             ),
                                           ),
@@ -593,7 +593,7 @@ extension _SettingsLibraryTabs on _SettingsScreenState {
                                               color: Colors.red[400],
                                             ),
                                           ),
-                                          const SizedBox(width: 4),
+                                          const SizedBox(width: FurqanSpace.xs),
                                         ],
                                       ),
                                       children: moshafSurahs
@@ -642,7 +642,7 @@ extension _SettingsLibraryTabs on _SettingsScreenState {
           //             children: [
           //               Icon(
           //                 Icons.format_quote_rounded,
-          //                 color: const Color(0xFF10B981),
+          //                 color: FurqanColors.emeraldBright,
           //                 size: responsive.iconSize(20),
           //               ),
           //               SizedBox(width: responsive.sp(8)),
@@ -652,7 +652,7 @@ extension _SettingsLibraryTabs on _SettingsScreenState {
           //                   fontSize: responsive.fontSize(16),
           //                   fontWeight: FontWeight.bold,
           //                   fontFamily: isArabic
-          //                       ? 'IBM Plex Sans Arabic'
+          //                       ? FurqanType.arabicFamily
           //                       : null,
           //                   color: textColor,
           //                 ),
@@ -674,7 +674,7 @@ extension _SettingsLibraryTabs on _SettingsScreenState {
           //                   style: TextStyle(
           //                     fontSize: responsive.fontSize(12),
           //                     fontWeight: FontWeight.bold,
-          //                     color: const Color(0xFF10B981),
+          //                     color: FurqanColors.emeraldBright,
           //                   ),
           //                 ),
           //               ),
@@ -692,7 +692,7 @@ extension _SettingsLibraryTabs on _SettingsScreenState {
           //               style: TextStyle(
           //                 color: Colors.red[400],
           //                 fontSize: responsive.fontSize(12),
-          //                 fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+          //                 fontFamily: isArabic ? FurqanType.arabicFamily : null,
           //               ),
           //             ),
           //           ),

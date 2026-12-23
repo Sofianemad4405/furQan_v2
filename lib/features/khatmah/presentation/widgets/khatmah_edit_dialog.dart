@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -71,7 +72,7 @@ class _KhatmahEditDialogState extends State<KhatmahEditDialog> {
                   colorScheme: const ColorScheme.dark(
                     primary: EmeraldColors.emerald500,
                     onPrimary: Colors.white,
-                    surface: Color(0xFF1E293B),
+                    surface: FurqanColors.nightRaised,
                     onSurface: Colors.white,
                   ),
                   textButtonTheme: TextButtonThemeData(
@@ -85,7 +86,7 @@ class _KhatmahEditDialogState extends State<KhatmahEditDialog> {
                     primary: EmeraldColors.emerald600,
                     onPrimary: Colors.white,
                     surface: Colors.white,
-                    onSurface: Color(0xFF0F172A),
+                    onSurface: FurqanColors.night,
                   ),
                   textButtonTheme: TextButtonThemeData(
                     style: TextButton.styleFrom(
@@ -186,11 +187,11 @@ class _KhatmahEditDialogState extends State<KhatmahEditDialog> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final textColor = isDark ? Colors.white : FurqanColors.night;
     final isArabic = context.locale.languageCode == 'ar';
 
     return AlertDialog(
-      backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
+      backgroundColor: isDark ? FurqanColors.nightRaised : Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       title: Text(
         'khatmah_edit_plan'.tr(),
@@ -205,9 +206,9 @@ class _KhatmahEditDialogState extends State<KhatmahEditDialog> {
             Container(
               decoration: BoxDecoration(
                 color: isDark
-                    ? const Color(0xFF0F172A)
+                    ? FurqanColors.night
                     : const Color(0xFFF1F5F9),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(FurqanRadius.md),
               ),
               padding: const EdgeInsets.all(3),
               child: Row(
@@ -236,7 +237,7 @@ class _KhatmahEditDialogState extends State<KhatmahEditDialog> {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: FurqanSpace.lg),
             TextField(
               controller: _controller,
               keyboardType: TextInputType.number,
@@ -250,10 +251,10 @@ class _KhatmahEditDialogState extends State<KhatmahEditDialog> {
               decoration: InputDecoration(
                 filled: true,
                 fillColor: isDark
-                    ? const Color(0xFF0F172A)
+                    ? FurqanColors.night
                     : const Color(0xFFF1F5F9),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(FurqanRadius.md),
                   borderSide: BorderSide.none,
                 ),
                 hintText: _mode == 0
@@ -267,15 +268,15 @@ class _KhatmahEditDialogState extends State<KhatmahEditDialog> {
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: FurqanSpace.sm),
             Text(
               'khatmah_edit_hint'.tr(),
               style: TextStyle(
-                fontSize: 12,
+                fontSize: FurqanType.caption,
                 color: isDark ? Colors.blueGrey[400] : Colors.blueGrey[500],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: FurqanSpace.lg),
             // Reminder Time Picker
             GestureDetector(
               onTap: _pickTime,
@@ -286,9 +287,9 @@ class _KhatmahEditDialogState extends State<KhatmahEditDialog> {
                 ),
                 decoration: BoxDecoration(
                   color: isDark
-                      ? const Color(0xFF0F172A)
+                      ? FurqanColors.night
                       : const Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(FurqanRadius.md),
                   border: Border.all(
                     color: _reminderTime != null
                         ? EmeraldColors.emerald500
@@ -303,12 +304,12 @@ class _KhatmahEditDialogState extends State<KhatmahEditDialog> {
                       color: EmeraldColors.emerald500,
                       size: 18,
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: FurqanSpace.sm),
                     Expanded(
                       child: Text(
                         'khatmah_daily_reminder'.tr(),
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: FurqanType.label,
                           fontWeight: FontWeight.w600,
                           color: textColor,
                         ),
@@ -319,7 +320,7 @@ class _KhatmahEditDialogState extends State<KhatmahEditDialog> {
                           ? _reminderTime!.format(context)
                           : 'khatmah_set_reminder'.tr(),
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: FurqanType.label,
                         color: _reminderTime != null
                             ? EmeraldColors.emerald600
                             : Colors.grey,
@@ -349,7 +350,7 @@ class _KhatmahEditDialogState extends State<KhatmahEditDialog> {
             'khatmah_reset_plan'.tr(),
             style: const TextStyle(
               color: Colors.redAccent,
-              fontFamily: "IBM Plex Sans Arabic",
+              fontFamily: FurqanType.arabicFamily,
             ),
           ),
         ),
@@ -365,7 +366,7 @@ class _KhatmahEditDialogState extends State<KhatmahEditDialog> {
           ),
           child: Text(
             'common_save'.tr(),
-            style: const TextStyle(fontFamily: "IBM Plex Sans Arabic"),
+            style: const TextStyle(fontFamily: FurqanType.arabicFamily),
           ),
         ),
       ],
@@ -399,7 +400,7 @@ class _MiniToggle extends StatelessWidget {
           label,
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 12,
+            fontSize: FurqanType.caption,
             fontWeight: FontWeight.w600,
             color: selected ? Colors.white : Colors.grey,
           ),

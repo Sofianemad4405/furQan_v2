@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:furqan/core/quran/surah_catalog.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -11,7 +12,7 @@ import 'package:furqan/features/reading/presentation/screens/mode_selection.dart
 import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/features/search/presentation/widgets/search_result_card.dart';
-import 'package:furqan/features/search/data/models/search_response.dart';
+import 'package:furqan/features/search/domain/search_response.dart';
 
 class TopicDetailsScreen extends StatefulWidget {
   final TopicEntity topic;
@@ -87,9 +88,9 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
               topicName,
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                fontFamily: isArabic ? FurqanType.arabicFamily : null,
                 fontSize: responsive.fontSize(20),
-                color: isDark ? Colors.white : const Color(0xFF0F172A),
+                color: isDark ? Colors.white : FurqanColors.night,
               ),
             ),
             centerTitle: false,
@@ -97,7 +98,7 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
           ),
           body: _isLoading
               ? const Center(
-                  child: CircularProgressIndicator(color: Color(0xFF10B981)),
+                  child: CircularProgressIndicator(color: FurqanColors.emeraldBright),
                 )
               : _error != null
               ? Center(child: Text(_error!))
@@ -130,7 +131,7 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
                                       ? Colors.white70
                                       : Colors.black87,
                                   fontFamily: isArabic
-                                      ? 'IBM Plex Sans Arabic'
+                                      ? FurqanType.arabicFamily
                                       : null,
                                 ),
                                 textDirection: ui.TextDirection.ltr,

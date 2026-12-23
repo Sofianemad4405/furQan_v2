@@ -340,8 +340,8 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: Theme.of(context).brightness == Brightness.dark
-                ? const ColorScheme.dark(primary: Color(0xFF10B981))
-                : const ColorScheme.light(primary: Color(0xFF059669)),
+                ? const ColorScheme.dark(primary: FurqanColors.emeraldBright)
+                : const ColorScheme.light(primary: FurqanColors.emerald),
           ),
           child: child!,
         );
@@ -616,10 +616,10 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
               'common_location_saved'.tr(),
               style: const TextStyle(color: Colors.white),
             ),
-            backgroundColor: const Color(0xFF10B981),
+            backgroundColor: FurqanColors.emeraldBright,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(FurqanRadius.md),
             ),
             duration: const Duration(seconds: 2),
           ),
@@ -637,7 +637,7 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
             backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(FurqanRadius.md),
             ),
           ),
         );
@@ -649,8 +649,9 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
     PrayerResponseEntity response,
     bool isArabic,
   ) async {
+    final banner = context.read<PrayerNotificationService>();
     try {
-      await NotificationService().scheduleMultiDayPrayerNotifications(
+      await context.read<NotificationService>().scheduleMultiDayPrayerNotifications(
         today: response.timings.schedule,
         isArabic: isArabic,
       );
@@ -665,7 +666,7 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
     try {
       await Future.wait([
         HomeWidgetService.updateHomeScreenWidget(),
-        PrayerNotificationService().refresh(),
+        banner.refresh(),
       ]);
     } catch (error) {
       log('Could not refresh prayer widget or banner', error: error);

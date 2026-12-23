@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 
@@ -60,7 +61,7 @@ class GlassIconButton extends StatelessWidget {
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
           child: Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(FurqanSpace.md),
             decoration: BoxDecoration(
               color: isDark
                   ? Colors.white.withValues(alpha: 0.1)
@@ -95,12 +96,12 @@ class GlassIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.all(FurqanSpace.sm),
       decoration: BoxDecoration(
         color: isDark
             ? Colors.white.withValues(alpha: 0.2)
             : Colors.black.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(FurqanRadius.md),
       ),
       child: Icon(icon, color: Colors.white, size: size),
     );
@@ -126,7 +127,7 @@ class GlassTag extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(FurqanRadius.sm),
         border: Border.all(color: color.withValues(alpha: 0.2)),
       ),
       child: Row(
@@ -134,7 +135,7 @@ class GlassTag extends StatelessWidget {
         children: [
           if (icon != null) ...[
             Icon(icon, size: 12, color: color),
-            const SizedBox(width: 4),
+            const SizedBox(width: FurqanSpace.xs),
           ],
           Text(
             text,

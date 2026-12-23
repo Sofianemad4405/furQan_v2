@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:flutter/material.dart';
 
 mixin BookmarkFeedback<T extends StatefulWidget> on State<T>, TickerProvider {
@@ -58,9 +59,9 @@ mixin BookmarkFeedback<T extends StatefulWidget> on State<T>, TickerProvider {
                   child: Opacity(
                     opacity: _bookmarkOpacityAnimation.value,
                     child: Container(
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(FurqanSpace.xl),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF059669).withValues(alpha: 0.9),
+                        color: FurqanColors.emerald.withValues(alpha: 0.9),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: const Icon(

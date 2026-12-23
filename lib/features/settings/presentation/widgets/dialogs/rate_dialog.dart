@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -10,10 +11,10 @@ void showRateDialog(BuildContext context, bool isDark) {
     context: context,
     barrierDismissible: true,
     builder: (ctx) => Dialog(
-      backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      backgroundColor: isDark ? FurqanColors.night : Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(FurqanRadius.xl)),
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(FurqanSpace.xl),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -24,9 +25,9 @@ void showRateDialog(BuildContext context, bool isDark) {
                 height: 64,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF10B981), Color(0xFF059669)],
+                    colors: [FurqanColors.emeraldBright, FurqanColors.emerald],
                   ),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(FurqanRadius.lg),
                 ),
                 child: const Icon(
                   Icons.star_rounded,
@@ -34,20 +35,20 @@ void showRateDialog(BuildContext context, bool isDark) {
                   size: 36,
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: FurqanSpace.lg),
               // Title
               Text(
                 "settings_rate_title".tr(),
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: FurqanType.stat,
                   fontWeight: FontWeight.bold,
                   fontFamily: context.locale.languageCode == 'ar'
-                      ? 'IBM Plex Sans Arabic'
+                      ? FurqanType.arabicFamily
                       : null,
                   color: isDark ? Colors.white : Colors.black87,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: FurqanSpace.sm),
               // Subtitle
               Text(
                 "settings_rate_subtitle".tr(),
@@ -55,12 +56,12 @@ void showRateDialog(BuildContext context, bool isDark) {
                 style: TextStyle(
                   fontSize: 14,
                   fontFamily: context.locale.languageCode == 'ar'
-                      ? 'IBM Plex Sans Arabic'
+                      ? FurqanType.arabicFamily
                       : null,
                   color: isDark ? Colors.white60 : Colors.black54,
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: FurqanSpace.xl),
               // Stars (decorative)
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -76,7 +77,7 @@ void showRateDialog(BuildContext context, bool isDark) {
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: FurqanSpace.xl),
               // Rate on Google Play Button
               SizedBox(
                 width: double.infinity,
@@ -97,21 +98,21 @@ void showRateDialog(BuildContext context, bool isDark) {
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontFamily: context.locale.languageCode == 'ar'
-                          ? 'IBM Plex Sans Arabic'
+                          ? FurqanType.arabicFamily
                           : null,
                     ),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF10B981),
+                    backgroundColor: FurqanColors.emeraldBright,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(FurqanRadius.md),
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: FurqanSpace.md),
               // Maybe Later Button
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
@@ -119,7 +120,7 @@ void showRateDialog(BuildContext context, bool isDark) {
                   "common_cancel".tr(),
                   style: TextStyle(
                     fontFamily: context.locale.languageCode == 'ar'
-                        ? 'IBM Plex Sans Arabic'
+                        ? FurqanType.arabicFamily
                         : null,
                     color: isDark ? Colors.white54 : Colors.black45,
                   ),

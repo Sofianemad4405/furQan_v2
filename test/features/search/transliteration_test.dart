@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/features/reading/domain/repo/verse_resources.dart';
-import 'package:furqan/features/search/data/models/search_response.dart';
+import 'package:furqan/features/search/domain/search_response.dart';
 import 'package:furqan/features/search/presentation/widgets/search_result_card.dart';
 import 'package:furqan/features/tafsir/domain/entities/tafsir_provider_entity.dart';
 import 'package:shared_preferences/shared_preferences.dart';

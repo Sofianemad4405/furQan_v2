@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:furqan/features/search/presentation/cubit/search_cubit.dart';
 import 'package:furqan/features/search/data/repositories/search_repository.dart';
-import 'package:furqan/features/search/data/models/search_response.dart';
+import 'package:furqan/features/search/domain/search_response.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class Delayed extends Fake implements SearchRepository {

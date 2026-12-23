@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/features/khatmah/domain/khatmah_plan.dart';
-import 'package:furqan/features/khatmah/data/local/khatmah_local_storage.dart';
+import 'package:furqan/features/khatmah/domain/khatmah_plans.dart';
 import 'package:furqan/core/services/notification_service.dart';
 
 /// States for the Khatmah cubit.
@@ -29,9 +29,11 @@ class KhatmahCompleted extends KhatmahState {
 /// Cubit managing Khatmah plan state.
 /// Completely independent from the app reading/progress system.
 class KhatmahCubit extends Cubit<KhatmahState> {
-  final KhatmahLocalStorage _storage;
+  final KhatmahPlans _storage;
 
-  KhatmahCubit(this._storage) : super(const KhatmahInitial());
+  final NotificationService _notifications;
+
+  KhatmahCubit(this._storage, this._notifications) : super(const KhatmahInitial());
 
   int get completedKhatmahCount => _storage.getCompletedKhatmahCount();
 
@@ -64,7 +66,7 @@ class KhatmahCubit extends Cubit<KhatmahState> {
     await _storage.savePlan(plan);
 
     if (reminderHour != null && reminderMinute != null) {
-      await NotificationService().scheduleKhatmahReminder(
+      await _notifications.scheduleKhatmahReminder(
         reminderHour,
         reminderMinute,
       );
@@ -91,7 +93,7 @@ class KhatmahCubit extends Cubit<KhatmahState> {
     await _storage.savePlan(plan);
 
     if (reminderHour != null && reminderMinute != null) {
-      await NotificationService().scheduleKhatmahReminder(
+      await _notifications.scheduleKhatmahReminder(
         reminderHour,
         reminderMinute,
       );
@@ -189,7 +191,7 @@ class KhatmahCubit extends Cubit<KhatmahState> {
   /// Delete plan and return to no-plan state.
   Future<void> deletePlan() async {
     await _storage.deletePlan();
-    await NotificationService().cancelKhatmahReminder();
+    await _notifications.cancelKhatmahReminder();
     emit(const KhatmahNoPlan());
   }
 
@@ -216,7 +218,7 @@ class KhatmahCubit extends Cubit<KhatmahState> {
       await _storage.savePlan(updated);
 
       if (reminderHour != null && reminderMinute != null) {
-        await NotificationService().scheduleKhatmahReminder(
+        await _notifications.scheduleKhatmahReminder(
           reminderHour,
           reminderMinute,
         );
@@ -260,7 +262,7 @@ class KhatmahCubit extends Cubit<KhatmahState> {
       await _storage.savePlan(updated);
 
       if (reminderHour != null && reminderMinute != null) {
-        await NotificationService().scheduleKhatmahReminder(
+        await _notifications.scheduleKhatmahReminder(
           reminderHour,
           reminderMinute,
         );
@@ -286,7 +288,7 @@ class KhatmahCubit extends Cubit<KhatmahState> {
     await _storage.savePlan(plan);
 
     if (reminderHour != null && reminderMinute != null) {
-      await NotificationService().scheduleKhatmahReminder(
+      await _notifications.scheduleKhatmahReminder(
         reminderHour,
         reminderMinute,
       );
@@ -311,7 +313,7 @@ class KhatmahCubit extends Cubit<KhatmahState> {
     await _storage.savePlan(plan);
 
     if (reminderHour != null && reminderMinute != null) {
-      await NotificationService().scheduleKhatmahReminder(
+      await _notifications.scheduleKhatmahReminder(
         reminderHour,
         reminderMinute,
       );

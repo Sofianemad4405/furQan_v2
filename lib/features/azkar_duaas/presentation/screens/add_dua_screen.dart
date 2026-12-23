@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
@@ -68,7 +69,7 @@ class _AddDuaScreenState extends State<AddDuaScreen> {
     final responsive = Responsive(context);
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.grey[50],
+      backgroundColor: isDark ? FurqanColors.night : Colors.grey[50],
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -235,7 +236,7 @@ class _AddDuaScreenState extends State<AddDuaScreen> {
         color: isDark ? Colors.white : Colors.black87,
         fontFamily: textDirection == ui.TextDirection.rtl
             ? 'Uthmanic'
-            : 'IBM Plex Sans Arabic',
+            : FurqanType.arabicFamily,
       ),
       decoration: InputDecoration(
         hintText: hintText,

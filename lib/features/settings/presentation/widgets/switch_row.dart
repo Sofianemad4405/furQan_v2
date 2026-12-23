@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
@@ -24,7 +25,7 @@ class SwitchRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isArabic = context.locale.languageCode == 'ar';
-    const activeColor = Color(0xFF10B981);
+    const activeColor = FurqanColors.emeraldBright;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
@@ -45,8 +46,8 @@ class SwitchRow extends StatelessWidget {
           label,
           style: TextStyle(
             fontWeight: FontWeight.w600,
-            fontSize: 15,
-            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+            fontSize: FurqanType.body,
+            fontFamily: isArabic ? FurqanType.arabicFamily : null,
             color: isDark ? Colors.blueGrey[100] : Colors.blueGrey[800],
           ),
         ),
@@ -54,8 +55,8 @@ class SwitchRow extends StatelessWidget {
             ? Text(
                 subtitle!,
                 style: TextStyle(
-                  fontSize: 12,
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                  fontSize: FurqanType.caption,
+                  fontFamily: isArabic ? FurqanType.arabicFamily : null,
                   color: isDark ? Colors.blueGrey[400] : Colors.blueGrey[500],
                 ),
               )

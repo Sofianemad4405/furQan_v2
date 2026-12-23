@@ -112,7 +112,7 @@ class StatsCardsRow extends StatelessWidget {
               maxHeight: isLandscape ? size.height * 0.65 : 420,
             ),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1E293B) : Colors.white,
+              color: isDark ? FurqanColors.nightRaised : Colors.white,
               borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(16),
                 bottomRight: Radius.circular(16),
@@ -130,7 +130,7 @@ class StatsCardsRow extends StatelessWidget {
               ],
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(FurqanRadius.xl),
               child: isLandscape
                   ? _buildLandscapeDialogContent(
                       dialogContext,
@@ -180,7 +180,7 @@ class StatsCardsRow extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(FurqanSpace.lg),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
@@ -198,13 +198,13 @@ class StatsCardsRow extends StatelessWidget {
                     ),
                     child: Icon(icon, size: 28, color: Colors.white),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: FurqanSpace.md),
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
                       title,
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: FurqanType.label,
                         fontWeight: FontWeight.w600,
                         color: isDark ? Colors.white70 : Colors.grey[600],
                         letterSpacing: 0.5,
@@ -212,7 +212,7 @@ class StatsCardsRow extends StatelessWidget {
                       textAlign: TextAlign.center,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: FurqanSpace.sm),
                   _buildAnimatedOrStaticValue(
                     context,
                     value,
@@ -271,7 +271,7 @@ class StatsCardsRow extends StatelessWidget {
                         Text(
                           'home_today_progress'.tr(),
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: FurqanType.minimum,
                             fontWeight: FontWeight.w600,
                             color: color,
                           ),
@@ -279,12 +279,12 @@ class StatsCardsRow extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: FurqanSpace.md),
                   // Description
                   Text(
                     description,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: FurqanType.label,
                       color: isDark ? Colors.white70 : Colors.grey[700],
                       height: 1.4,
                     ),
@@ -311,7 +311,7 @@ class StatsCardsRow extends StatelessWidget {
   ) {
     return SingleChildScrollView(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(FurqanSpace.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -338,13 +338,13 @@ class StatsCardsRow extends StatelessWidget {
             Text(
               title,
               style: TextStyle(
-                fontSize: 15,
+                fontSize: FurqanType.body,
                 fontWeight: FontWeight.w600,
                 color: isDark ? Colors.white70 : Colors.grey[600],
                 letterSpacing: 1,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: FurqanSpace.md),
             _buildAnimatedOrStaticValue(context, value, isDark, fontSize: 52),
             const SizedBox(height: 20),
             Container(
@@ -357,11 +357,11 @@ class StatsCardsRow extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.calendar_today_rounded, size: 14, color: color),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: FurqanSpace.sm),
                   Text(
                     'home_today_progress'.tr(),
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: FurqanType.caption,
                       fontWeight: FontWeight.w600,
                       color: color,
                     ),
@@ -369,7 +369,7 @@ class StatsCardsRow extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: FurqanSpace.lg),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Text(
@@ -423,7 +423,7 @@ List<Widget> statsCards(
       ),
     ),
   ),
-  const SizedBox(width: 12),
+  const SizedBox(width: FurqanSpace.md),
   Expanded(
     child: StatCard(
       label: 'home_stat_surahs'.tr(),
@@ -441,7 +441,7 @@ List<Widget> statsCards(
       ),
     ),
   ),
-  const SizedBox(width: 12),
+  const SizedBox(width: FurqanSpace.md),
   Expanded(
     child: StatCard(
       label: 'home_stat_minutes'.tr(),
@@ -453,7 +453,7 @@ List<Widget> statsCards(
         'home_stat_minutes_title'.tr(),
         values[2],
         Icons.access_time_filled_rounded,
-        const Color(0xFF10B981),
+        FurqanColors.emeraldBright,
         _getStatDescription('minutes', values[2]),
         isDark,
       ),

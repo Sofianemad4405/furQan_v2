@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,7 +9,7 @@ import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/features/islamic_content/presentation/cubit/islamic_content_cubit.dart';
 import 'package:furqan/features/islamic_content/presentation/cubit/islamic_content_state.dart';
 import 'package:furqan/features/islamic_content/presentation/widgets/spiritual_verse_card.dart';
-import 'package:furqan/features/ramadan/data/models/ramadan_section.dart';
+import 'package:furqan/features/ramadan/domain/ramadan_section.dart';
 import 'package:furqan/features/ramadan/presentation/screens/section_reader_screen.dart';
 
 /// A reusable Islamic content page that displays categories with a spiritual
@@ -39,7 +40,7 @@ class IslamicContentPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isArabic = context.locale.languageCode == 'ar';
-    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final textColor = isDark ? Colors.white : FurqanColors.night;
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
 
@@ -56,8 +57,8 @@ class IslamicContentPage extends StatelessWidget {
               isArabic ? titleAr : titleEn,
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                fontFamily: 'IBM Plex Sans Arabic',
-                fontSize: 20,
+                fontFamily: FurqanType.arabicFamily,
+                fontSize: FurqanType.stat,
                 color: textColor,
               ),
             ),
@@ -83,12 +84,12 @@ class IslamicContentPage extends StatelessWidget {
                         size: 48,
                         color: Colors.red.withValues(alpha: 0.6),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: FurqanSpace.md),
                       Text(
                         state.message,
                         style: TextStyle(
                           color: isDark ? Colors.white70 : Colors.black54,
-                          fontFamily: 'IBM Plex Sans Arabic',
+                          fontFamily: FurqanType.arabicFamily,
                         ),
                       ),
                     ],
@@ -113,7 +114,7 @@ class IslamicContentPage extends StatelessWidget {
                       Expanded(
                         flex: 2,
                         child: Padding(
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.all(FurqanSpace.lg),
                           child: SpiritualVerseCard(
                             isDark: isDark,
                             isArabic: isArabic,
@@ -145,7 +146,7 @@ class IslamicContentPage extends StatelessWidget {
                       ),
                     ),
                     if (hasVerse) ...[
-                      const SizedBox(height: 24),
+                      const SizedBox(height: FurqanSpace.xl),
                       SpiritualVerseCard(
                         isDark: isDark,
                         isArabic: isArabic,
@@ -174,7 +175,7 @@ class IslamicContentPage extends StatelessWidget {
   ) {
     return ListView.builder(
       //physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(FurqanSpace.lg),
       itemCount: categories.length,
       itemBuilder: (context, index) {
         return _ContentCategoryCard(
@@ -239,7 +240,7 @@ class _ContentCategoryCard extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(FurqanRadius.lg),
           onTap: () {
             Navigator.of(context, rootNavigator: true).push(
               MaterialPageRoute(
@@ -251,10 +252,10 @@ class _ContentCategoryCard extends StatelessWidget {
             );
           },
           child: Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(FurqanSpace.lg),
             decoration: BoxDecoration(
               color: cardColor,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(FurqanRadius.lg),
               border: Border.all(color: borderColor, width: 0.5),
               boxShadow: isDark
                   ? []
@@ -273,7 +274,7 @@ class _ContentCategoryCard extends StatelessWidget {
                   height: 48,
                   decoration: BoxDecoration(
                     color: iconBgColor,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(FurqanRadius.md),
                   ),
                   child: Icon(icon, size: 22, color: iconColor),
                 ),
@@ -289,8 +290,8 @@ class _ContentCategoryCard extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                           color: isDark
                               ? Colors.white
-                              : const Color(0xFF0F172A),
-                          fontFamily: 'IBM Plex Sans Arabic',
+                              : FurqanColors.night,
+                          fontFamily: FurqanType.arabicFamily,
                           height: 1.4,
                         ),
                       ),
@@ -300,9 +301,9 @@ class _ContentCategoryCard extends StatelessWidget {
                             ? '${category.sections.length} موضوع'
                             : '${category.sections.length} topics',
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: FurqanType.caption,
                           color: isDark ? Colors.white38 : Colors.grey.shade500,
-                          fontFamily: 'IBM Plex Sans Arabic',
+                          fontFamily: FurqanType.arabicFamily,
                         ),
                       ),
                     ],

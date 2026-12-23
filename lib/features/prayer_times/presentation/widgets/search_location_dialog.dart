@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/services/place_search_service.dart';
@@ -65,7 +66,7 @@ class _SearchLocationDialogState extends State<SearchLocationDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = widget.isDark ? const Color(0xFF1E293B) : Colors.white;
+    final bgColor = widget.isDark ? FurqanColors.nightRaised : Colors.white;
     final textColor = widget.isDark ? Colors.white : Colors.black87;
     final hintColor = widget.isDark ? Colors.white38 : Colors.black38;
     final isLandscape =
@@ -111,15 +112,15 @@ class _SearchLocationDialogState extends State<SearchLocationDialog> {
                         ? Colors.black.withValues(alpha: 0.2)
                         : Colors.grey.shade100,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(FurqanRadius.md),
                       borderSide: BorderSide.none,
                     ),
                     suffixIcon: IconButton(
                       icon: Icon(
                         Icons.search,
                         color: widget.isDark
-                            ? const Color(0xFF10B981)
-                            : const Color(0xFF059669),
+                            ? FurqanColors.emeraldBright
+                            : FurqanColors.emerald,
                       ),
                       onPressed: _search,
                     ),

@@ -36,10 +36,10 @@ extension _MushafSurahListView on _QcfLiteMushafScreenState {
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: textColor,
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                  fontFamily: isArabic ? FurqanType.arabicFamily : null,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: FurqanSpace.md),
               Expanded(
                 child: ListView.builder(
                   itemCount: 114,
@@ -65,7 +65,7 @@ extension _MushafSurahListView on _QcfLiteMushafScreenState {
                           '$surahNum',
                           style: TextStyle(
                             color: isSelected ? Colors.white : textColor,
-                            fontSize: 13,
+                            fontSize: FurqanType.label,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -79,14 +79,14 @@ extension _MushafSurahListView on _QcfLiteMushafScreenState {
                           fontWeight: isSelected
                               ? FontWeight.bold
                               : FontWeight.w500,
-                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                          fontFamily: isArabic ? FurqanType.arabicFamily : null,
                         ),
                       ),
                       subtitle: Text(
                         '${local_quran.getVerseCount(surahNum)} ${isArabic ? 'آيات' : 'verses'}',
                         style: TextStyle(
                           color: textColor.withValues(alpha: 0.6),
-                          fontSize: 12,
+                          fontSize: FurqanType.caption,
                         ),
                       ),
                       trailing: isSelected
@@ -235,11 +235,11 @@ extension _MushafSurahListView on _QcfLiteMushafScreenState {
                                 ? 'الآية ${localizeNumber(verseNumber, context)}'
                                 : 'Ayah ${localizeNumber(verseNumber, context)}',
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: FurqanType.caption,
                               fontWeight: FontWeight.w700,
                               color: EmeraldColors.emerald600,
                               fontFamily: isArabic
-                                  ? 'IBM Plex Sans Arabic'
+                                  ? FurqanType.arabicFamily
                                   : null,
                             ),
                           ),
@@ -275,7 +275,7 @@ extension _MushafSurahListView on _QcfLiteMushafScreenState {
                                 color: isBookmarked
                                     ? const Color(0xFFB45309)
                                     : textColor,
-                                fontSize: 20,
+                                fontSize: FurqanType.stat,
                               ),
                             ),
                           ),

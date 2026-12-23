@@ -1,8 +1,8 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/features/search/presentation/cubit/search_cubit.dart';
 import 'package:furqan/features/search/presentation/screens/search_screen.dart';
@@ -104,7 +104,7 @@ class SearchLandingScreen extends StatelessWidget {
                 child: _buildHeroIcon(isDark, iconContainerSize, iconSize),
               ),
             ),
-            const SizedBox(width: 32),
+            const SizedBox(width: FurqanSpace.xxl),
             // Right side: Text and button
             Expanded(
               flex: 5,
@@ -114,14 +114,14 @@ class SearchLandingScreen extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   _buildTitle(isDark, isArabic, responsive, TextAlign.center),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: FurqanSpace.md),
                   _buildSubtitle(
                     isDark,
                     isArabic,
                     responsive,
                     TextAlign.center,
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: FurqanSpace.xl),
                   Center(
                     child: _buildActionButtons(context, isArabic, responsive),
                   ),
@@ -145,22 +145,22 @@ class SearchLandingScreen extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: isDark
               ? [
-                  const Color(0xFF059669).withValues(alpha: 0.2),
+                  FurqanColors.emerald.withValues(alpha: 0.2),
                   Colors.transparent,
                 ]
               : [
-                  const Color(0xFF10B981).withValues(alpha: 0.2),
+                  FurqanColors.emeraldBright.withValues(alpha: 0.2),
                   Colors.transparent,
                 ],
         ),
         border: Border.all(
           color: isDark
               ? Colors.white.withValues(alpha: 0.1)
-              : const Color(0xFF10B981).withValues(alpha: 0.3),
+              : FurqanColors.emeraldBright.withValues(alpha: 0.3),
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF10B981).withValues(alpha: 0.2),
+            color: FurqanColors.emeraldBright.withValues(alpha: 0.2),
             blurRadius: containerSize * 0.3,
             spreadRadius: containerSize * 0.05,
           ),
@@ -169,7 +169,7 @@ class SearchLandingScreen extends StatelessWidget {
       child: Icon(
         Icons.search_rounded,
         size: iconSize,
-        color: isDark ? const Color(0xFF34D399) : const Color(0xFF059669),
+        color: isDark ? const Color(0xFF34D399) : FurqanColors.emerald,
       ),
     );
   }
@@ -189,8 +189,8 @@ class SearchLandingScreen extends StatelessWidget {
         fontSize: responsive.fontSize(24),
         height: 1.2,
         fontWeight: FontWeight.bold,
-        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-        color: isDark ? Colors.white : const Color(0xFF1E293B),
+        fontFamily: isArabic ? FurqanType.arabicFamily : null,
+        color: isDark ? Colors.white : FurqanColors.nightRaised,
       ),
     );
   }
@@ -209,7 +209,7 @@ class SearchLandingScreen extends StatelessWidget {
       style: TextStyle(
         fontSize: responsive.fontSize(13),
         // height: 1.5,
-        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+        fontFamily: isArabic ? FurqanType.arabicFamily : null,
         color: isDark ? Colors.blueGrey[400] : Colors.blueGrey[600],
       ),
     );
@@ -227,20 +227,20 @@ class SearchLandingScreen extends StatelessWidget {
           context: context,
           label: 'search_mode_title'.tr(),
           icon: FlutterIslamicIcons.quran,
-          gradientColors: const [Color(0xFF059669), Color(0xFF10B981)],
+          gradientColors: const [FurqanColors.emerald, FurqanColors.emeraldBright],
           isArabic: isArabic,
           onPressed: () {
             Navigator.of(context, rootNavigator: true).push(
               MaterialPageRoute(
                 builder: (context) => BlocProvider(
-                  create: (_) => sl<SearchCubit>(),
+                  create: (context) => context.read<SearchCubit Function()>()(),
                   child: const SearchScreen(),
                 ),
               ),
             );
           },
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: FurqanSpace.lg),
         _buildModernButton(
           context: context,
           label: 'topics_mode_title'.tr(),
@@ -275,7 +275,7 @@ class SearchLandingScreen extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(FurqanRadius.lg),
         boxShadow: [
           BoxShadow(
             color: gradientColors.first.withValues(alpha: 0.3),
@@ -288,21 +288,21 @@ class SearchLandingScreen extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onPressed,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(FurqanRadius.lg),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(icon, color: Colors.white, size: 22),
-                const SizedBox(width: 12),
+                const SizedBox(width: FurqanSpace.md),
                 Text(
                   label,
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                    fontFamily: isArabic ? FurqanType.arabicFamily : null,
                   ),
                 ),
               ],

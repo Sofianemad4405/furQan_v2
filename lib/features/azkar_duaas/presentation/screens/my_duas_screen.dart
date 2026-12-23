@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -189,7 +190,7 @@ class _MyDuasScreenState extends State<MyDuasScreen> {
                 child: Icon(
                   Icons.close_rounded,
                   size: iconSize,
-                  color: isDark ? Colors.white : const Color(0xFF0F172A),
+                  color: isDark ? Colors.white : FurqanColors.night,
                 ),
               ),
             ),
@@ -348,7 +349,7 @@ class _MyDuasScreenState extends State<MyDuasScreen> {
                   vertical: responsive.sp(12),
                 ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(FurqanRadius.lg),
                 ),
               ),
             ),
@@ -426,7 +427,7 @@ class _MyDuasScreenState extends State<MyDuasScreen> {
             ),
           ),
         ],
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(FurqanRadius.lg)),
       ),
     );
 

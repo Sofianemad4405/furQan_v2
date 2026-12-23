@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'islamic_pattern_painter.dart';
 import 'dart:ui' as ui;
 
@@ -31,7 +32,7 @@ class ShareableVerseCard extends StatelessWidget {
   });
 
   // Islamic color palette
-  static const Color _goldAccent = Color(0xFFD4AF37);
+  static const Color _goldAccent = FurqanColors.gold;
   static const Color _lightGold = Color(0xFFE8D5B7);
 
   // Light mode colors
@@ -57,11 +58,11 @@ class ShareableVerseCard extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFFD4AF37),
+            FurqanColors.gold,
             Color(0xFFB8962D),
-            Color(0xFFD4AF37),
+            FurqanColors.gold,
             Color(0xFFB8962D),
-            Color(0xFFD4AF37),
+            FurqanColors.gold,
           ],
           stops: [0.0, 0.25, 0.5, 0.75, 1.0],
         ),
@@ -127,7 +128,7 @@ class ShareableVerseCard extends StatelessWidget {
                         Colors.white.withValues(alpha: 0.05),
                       ],
                     ),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(FurqanRadius.lg),
                     border: Border.all(
                       color: _goldAccent.withValues(alpha: 0.35),
                       width: 0.8,
@@ -150,7 +151,7 @@ class ShareableVerseCard extends StatelessWidget {
                         textDirection: ui.TextDirection.rtl,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 20,
+                          fontSize: FurqanType.stat,
                           fontFamily: 'UthmanicHafs1',
                           height: 1.7,
                           fontWeight: FontWeight.w500,
@@ -173,7 +174,7 @@ class ShareableVerseCard extends StatelessWidget {
                                 Colors.black.withValues(alpha: 0.2),
                               ],
                             ),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(FurqanRadius.md),
                             border: Border.all(
                               color: _goldAccent.withValues(alpha: 0.15),
                             ),
@@ -184,10 +185,10 @@ class ShareableVerseCard extends StatelessWidget {
                             textDirection: ui.TextDirection.ltr,
                             style: TextStyle(
                               color: Colors.white.withValues(alpha: 0.82),
-                              fontSize: 12,
+                              fontSize: FurqanType.caption,
                               height: 1.5,
                               fontFamily: isArabic
-                                  ? 'IBM Plex Sans Arabic'
+                                  ? FurqanType.arabicFamily
                                   : 'Georgia',
                               fontStyle: isArabic
                                   ? FontStyle.normal
@@ -287,7 +288,7 @@ class ShareableVerseCard extends StatelessWidget {
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.75),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(FurqanRadius.lg),
                     border: Border.all(
                       color: _goldAccent.withValues(alpha: 0.3),
                       width: 0.8,
@@ -317,7 +318,7 @@ class ShareableVerseCard extends StatelessWidget {
                         textDirection: ui.TextDirection.rtl,
                         style: const TextStyle(
                           color: _lightTextPrimary,
-                          fontSize: 20,
+                          fontSize: FurqanType.stat,
                           fontFamily: 'UthmanicHafs1',
                           height: 1.7,
                           fontWeight: FontWeight.w500,
@@ -340,7 +341,7 @@ class ShareableVerseCard extends StatelessWidget {
                                 _lightBg3.withValues(alpha: 0.25),
                               ],
                             ),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(FurqanRadius.md),
                             border: Border.all(
                               color: _goldAccent.withValues(alpha: 0.2),
                             ),
@@ -353,10 +354,10 @@ class ShareableVerseCard extends StatelessWidget {
                                 : ui.TextDirection.ltr,
                             style: TextStyle(
                               color: _lightTextSecondary,
-                              fontSize: 12,
+                              fontSize: FurqanType.caption,
                               height: 1.5,
                               fontFamily: isArabic
-                                  ? 'IBM Plex Sans Arabic'
+                                  ? FurqanType.arabicFamily
                                   : 'Georgia',
                               fontStyle: isArabic
                                   ? FontStyle.normal
@@ -446,7 +447,7 @@ class ShareableVerseCard extends StatelessWidget {
           color: _goldAccent.withValues(alpha: 0.5),
           size: 10,
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: FurqanSpace.xs),
         Expanded(
           child: Container(
             height: 1,
@@ -498,7 +499,7 @@ class ShareableVerseCard extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: FurqanSpace.xs),
         Icon(
           FlutterIslamicIcons.lantern,
           color: _goldAccent.withValues(alpha: 0.5),
@@ -573,7 +574,7 @@ class ShareableVerseCard extends StatelessWidget {
           color: accentColor.withValues(alpha: 0.4),
           size: 10,
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: FurqanSpace.xs),
         Expanded(
           child: Container(
             height: 1,
@@ -625,7 +626,7 @@ class ShareableVerseCard extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: FurqanSpace.xs),
         Icon(
           FlutterIslamicIcons.lantern,
           color: accentColor.withValues(alpha: 0.4),
@@ -656,7 +657,7 @@ class ShareableVerseCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(FurqanRadius.xl),
         border: Border.all(color: borderColor),
       ),
       child: Row(
@@ -667,19 +668,19 @@ class ShareableVerseCard extends StatelessWidget {
             color: textColor.withValues(alpha: 0.8),
             size: 10,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: FurqanSpace.sm),
           Flexible(
             child: Text(
               text,
               style: TextStyle(
                 color: textColor,
-                fontSize: 12,
+                fontSize: FurqanType.caption,
                 fontWeight: FontWeight.w600,
                 fontFamily: 'UthmanicHafs1',
               ),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: FurqanSpace.sm),
           Icon(
             FlutterIslamicIcons.quran2,
             color: textColor.withValues(alpha: 0.8),
@@ -763,7 +764,7 @@ class ShareableVerseCard extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(FlutterIslamicIcons.mosque, color: color, size: 8),
-        const SizedBox(width: 4),
+        const SizedBox(width: FurqanSpace.xs),
         Text(
           'FurQan',
           style: TextStyle(
@@ -773,7 +774,7 @@ class ShareableVerseCard extends StatelessWidget {
             letterSpacing: 1.5,
           ),
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: FurqanSpace.xs),
         Icon(FlutterIslamicIcons.mosque, color: color, size: 8),
       ],
     );

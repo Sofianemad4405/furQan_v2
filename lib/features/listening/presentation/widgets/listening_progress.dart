@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
@@ -35,7 +36,7 @@ class _ListeningProgressState extends State<ListeningProgress> {
               ),
               style: const TextStyle(
                 fontFamily: 'monospace',
-                fontSize: 12,
+                fontSize: FurqanType.caption,
                 color: Colors.grey,
               ),
             ),
@@ -43,21 +44,21 @@ class _ListeningProgressState extends State<ListeningProgress> {
               formatListeningTime(context, Duration(seconds: duration)),
               style: const TextStyle(
                 fontFamily: 'monospace',
-                fontSize: 12,
+                fontSize: FurqanType.caption,
                 color: Colors.grey,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: FurqanSpace.sm),
         SliderTheme(
           data: SliderThemeData(
             trackHeight: 4,
             thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-            activeTrackColor: const Color(0xFF059669),
+            activeTrackColor: FurqanColors.emerald,
             inactiveTrackColor: isDark ? Colors.white10 : Colors.black12,
-            thumbColor: const Color(0xFF059669),
-            overlayColor: const Color(0xFF059669).withValues(alpha: 0.2),
+            thumbColor: FurqanColors.emerald,
+            overlayColor: FurqanColors.emerald.withValues(alpha: 0.2),
           ),
           child: Slider(
             value: (_drag ?? seconds.toDouble()).clamp(0.0, limit),

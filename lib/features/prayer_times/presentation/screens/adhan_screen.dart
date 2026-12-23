@@ -1,3 +1,5 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -18,7 +20,7 @@ class AdhanScreen extends StatefulWidget {
 
 class _AdhanScreenState extends State<AdhanScreen> {
   final AudioPlayer _audioPlayer = AudioPlayer();
-  final AdhanService _adhanService = AdhanService();
+  late final _adhanService = context.read<AdhanService>();
   bool _isPlaying = false;
   bool _isLoading = true;
   String? _error;
@@ -152,16 +154,16 @@ class _AdhanScreenState extends State<AdhanScreen> {
                             size: 64,
                             color: Colors.white.withValues(alpha: 0.8),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: FurqanSpace.lg),
                           Text(
                             'common_error'.tr(),
                             style: TextStyle(
-                              fontSize: 20,
+                              fontSize: FurqanType.stat,
                               color: Colors.white.withValues(alpha: 0.9),
-                              fontFamily: 'IBM Plex Sans Arabic',
+                              fontFamily: FurqanType.arabicFamily,
                             ),
                           ),
-                          const SizedBox(height: 32),
+                          const SizedBox(height: FurqanSpace.xxl),
                           ElevatedButton(
                             onPressed: () => Navigator.of(context).pop(),
                             style: ElevatedButton.styleFrom(
@@ -194,10 +196,10 @@ class _AdhanScreenState extends State<AdhanScreen> {
                                 fontSize: 48,
                                 fontWeight: FontWeight.bold,
                                 color: Colors.white.withValues(alpha: 0.9),
-                                fontFamily: 'IBM Plex Sans Arabic',
+                                fontFamily: FurqanType.arabicFamily,
                               ),
                             ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: FurqanSpace.lg),
 
                           // Prayer name
                           Text(
@@ -206,7 +208,7 @@ class _AdhanScreenState extends State<AdhanScreen> {
                               fontSize: 32,
                               fontWeight: FontWeight.w600,
                               color: Colors.white.withValues(alpha: 0.85),
-                              fontFamily: 'IBM Plex Sans Arabic',
+                              fontFamily: FurqanType.arabicFamily,
                             ),
                           ),
 
@@ -226,7 +228,7 @@ class _AdhanScreenState extends State<AdhanScreen> {
                               style: TextStyle(
                                 fontSize: 18,
                                 color: Colors.white.withValues(alpha: 0.8),
-                                fontFamily: 'IBM Plex Sans Arabic',
+                                fontFamily: FurqanType.arabicFamily,
                               ),
                             ),
 
@@ -243,7 +245,7 @@ class _AdhanScreenState extends State<AdhanScreen> {
                                 vertical: 20,
                               ),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
+                                borderRadius: BorderRadius.circular(FurqanRadius.lg),
                               ),
                               elevation: 8,
                             ),
@@ -251,13 +253,13 @@ class _AdhanScreenState extends State<AdhanScreen> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 const Icon(Icons.stop_circle, size: 32),
-                                const SizedBox(width: 12),
+                                const SizedBox(width: FurqanSpace.md),
                                 Text(
                                   isArabic ? 'إيقاف' : 'STOP',
                                   style: const TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.bold,
-                                    fontFamily: 'IBM Plex Sans Arabic',
+                                    fontFamily: FurqanType.arabicFamily,
                                   ),
                                 ),
                               ],

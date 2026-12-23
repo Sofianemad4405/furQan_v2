@@ -1,10 +1,11 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
+import 'package:furqan/core/quran/quran_data_service.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/basmala_widget.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/surah_header_widget.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/verse_frame_widget.dart';
-import 'package:furqan/features/reading/data/data_source/local/tajweed_local_data_source.dart';
+import 'package:furqan/features/reading/domain/tajweed_words.dart';
 import 'package:furqan/features/reading/presentation/widgets/tajweed_text.dart';
 
 /// A Quran page widget that renders text with Tajweed coloring.
@@ -17,7 +18,7 @@ class QcfTajweedPage extends StatefulWidget {
   final double h;
   final void Function(int surahNumber, int verseNumber)? onTap;
   final Color? Function(int surahNumber, int verseNumber)? verseBackgroundColor;
-  final TajweedLocalDataSource dataSource;
+  final TajweedWords dataSource;
   final bool isDark;
 
   const QcfTajweedPage({
@@ -114,7 +115,7 @@ class _QcfTajweedPageState extends State<QcfTajweedPage> {
 
     final isDark = widget.isDark;
     final bgColor = isDark ? const Color(0xFF1A1A2E) : const Color(0xFFFEF8E2);
-    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final textColor = isDark ? Colors.white : FurqanColors.night;
     final ranges = getPageData(widget.pageNumber);
 
     final textScaler = MediaQuery.textScalerOf(context);
@@ -161,7 +162,7 @@ class _QcfTajweedPageState extends State<QcfTajweedPage> {
           }
 
           final markerColor =
-              isDark ? const Color(0xFF10B981) : const Color(0xFF065F46);
+              isDark ? FurqanColors.emeraldBright : const Color(0xFF065F46);
 
           List<InlineSpan> spansFor(
             List<_AyahRef> block,

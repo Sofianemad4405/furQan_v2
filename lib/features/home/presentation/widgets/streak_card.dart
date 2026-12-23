@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
@@ -49,7 +50,7 @@ class _StreakCardState extends State<StreakCard> {
               maxWidth: isLandscape ? 700 : 400,
             ),
             decoration: BoxDecoration(
-              color: widget.isDark ? const Color(0xFF0F172A) : Colors.white,
+              color: widget.isDark ? FurqanColors.night : Colors.white,
               borderRadius: BorderRadius.circular(isLandscape ? 16 : 24),
             ),
             child: isLandscape
@@ -63,7 +64,7 @@ class _StreakCardState extends State<StreakCard> {
 
   Widget _buildLandscapeDialogContent(BuildContext ctx) {
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(FurqanSpace.lg),
       child: Row(
         children: [
           // Left side - Icon and Stats
@@ -83,7 +84,7 @@ class _StreakCardState extends State<StreakCard> {
                     size: 36,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: FurqanSpace.md),
                 Text(
                   'home_streak_journey'.tr(),
                   style: TextStyle(
@@ -91,11 +92,11 @@ class _StreakCardState extends State<StreakCard> {
                     fontWeight: FontWeight.bold,
                     color: widget.isDark ? Colors.white : Colors.black87,
                     fontFamily: context.locale.languageCode == 'ar'
-                        ? 'IBM Plex Sans Arabic'
+                        ? FurqanType.arabicFamily
                         : null,
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: FurqanSpace.lg),
                 Row(
                   children: [
                     Expanded(
@@ -105,12 +106,12 @@ class _StreakCardState extends State<StreakCard> {
                         Colors.orange,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: FurqanSpace.sm),
                     Expanded(
                       child: _buildCompactStatCard(
                         'home_best_streak'.tr(),
                         localizeNumber(widget.maxStreak, context),
-                        const Color(0xFF10B981),
+                        FurqanColors.emeraldBright,
                       ),
                     ),
                   ],
@@ -118,7 +119,7 @@ class _StreakCardState extends State<StreakCard> {
               ],
             ),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: FurqanSpace.lg),
           // Right side - Explanation and Button
           Expanded(
             child: Column(
@@ -126,12 +127,12 @@ class _StreakCardState extends State<StreakCard> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(FurqanSpace.md),
                   decoration: BoxDecoration(
                     color: widget.isDark
                         ? Colors.white.withValues(alpha: 0.05)
                         : Colors.grey.shade50,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(FurqanRadius.md),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -143,11 +144,11 @@ class _StreakCardState extends State<StreakCard> {
                             size: 14,
                             color: Colors.blue[400],
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: FurqanSpace.sm),
                           Text(
                             'home_how_streaks_work'.tr(),
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: FurqanType.caption,
                               fontWeight: FontWeight.bold,
                               color: widget.isDark
                                   ? Colors.white
@@ -156,7 +157,7 @@ class _StreakCardState extends State<StreakCard> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: FurqanSpace.sm),
                       _buildCompactExplanationItem(
                         '📖',
                         'home_streak_read_ayah'.tr(),
@@ -176,7 +177,7 @@ class _StreakCardState extends State<StreakCard> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: FurqanSpace.md),
                 ElevatedButton(
                   onPressed: () => Navigator.pop(ctx),
                   style: ElevatedButton.styleFrom(
@@ -192,9 +193,9 @@ class _StreakCardState extends State<StreakCard> {
                     'home_keep_fire_burning'.tr(),
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      fontSize: 12,
+                      fontSize: FurqanType.caption,
                       fontFamily: context.locale.languageCode == 'ar'
-                          ? 'IBM Plex Sans Arabic'
+                          ? FurqanType.arabicFamily
                           : null,
                     ),
                   ),
@@ -227,7 +228,7 @@ class _StreakCardState extends State<StreakCard> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: FurqanSpace.xs),
           Text(
             value,
             style: TextStyle(
@@ -246,7 +247,7 @@ class _StreakCardState extends State<StreakCard> {
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 12)),
+          Text(emoji, style: const TextStyle(fontSize: FurqanType.caption)),
           const SizedBox(width: 6),
           Expanded(
             child: Text(
@@ -275,7 +276,7 @@ class _StreakCardState extends State<StreakCard> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const SizedBox(height: 32),
+                const SizedBox(height: FurqanSpace.xxl),
                 // Fire icon with glow effect
                 Container(
                   padding: const EdgeInsets.all(20),
@@ -304,7 +305,7 @@ class _StreakCardState extends State<StreakCard> {
                     fontWeight: FontWeight.bold,
                     color: widget.isDark ? Colors.white : Colors.black87,
                     fontFamily: context.locale.languageCode == 'ar'
-                        ? 'IBM Plex Sans Arabic'
+                        ? FurqanType.arabicFamily
                         : null,
                   ),
                 ),
@@ -323,7 +324,7 @@ class _StreakCardState extends State<StreakCard> {
                         Colors.orange,
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: FurqanSpace.md),
                     Expanded(
                       child: _buildStatCard(
                         'home_best_streak'.tr(),
@@ -332,12 +333,12 @@ class _StreakCardState extends State<StreakCard> {
                                 ? 'streak_day_singular'
                                 : 'streak_day_plural')
                             .tr(),
-                        const Color(0xFF10B981),
+                        FurqanColors.emeraldBright,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: FurqanSpace.xl),
                 // Explanation card
                 Container(
                   padding: const EdgeInsets.all(20),
@@ -358,7 +359,7 @@ class _StreakCardState extends State<StreakCard> {
                       Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.all(8),
+                            padding: const EdgeInsets.all(FurqanSpace.sm),
                             decoration: BoxDecoration(
                               color: Colors.blue.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(10),
@@ -369,23 +370,23 @@ class _StreakCardState extends State<StreakCard> {
                               color: Colors.blue[400],
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: FurqanSpace.md),
                           Text(
                             'home_how_streaks_work'.tr(),
                             style: TextStyle(
-                              fontSize: 15,
+                              fontSize: FurqanType.body,
                               fontWeight: FontWeight.bold,
                               color: widget.isDark
                                   ? Colors.white
                                   : Colors.black87,
                               fontFamily: context.locale.languageCode == 'ar'
-                                  ? 'IBM Plex Sans Arabic'
+                                  ? FurqanType.arabicFamily
                                   : null,
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: FurqanSpace.lg),
                       _buildExplanationItem('📖', 'home_streak_read_ayah'.tr()),
                       _buildExplanationItem(
                         '🎧',
@@ -399,12 +400,12 @@ class _StreakCardState extends State<StreakCard> {
                         '🤲',
                         'home_streak_recite_adhkar'.tr(),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: FurqanSpace.md),
                       Container(
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.all(FurqanSpace.md),
                         decoration: BoxDecoration(
                           color: Colors.orange.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(FurqanRadius.md),
                         ),
                         child: Row(
                           children: [
@@ -418,14 +419,14 @@ class _StreakCardState extends State<StreakCard> {
                               child: Text(
                                 'home_streak_explanation'.tr(),
                                 style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: FurqanType.caption,
                                   height: 1.5,
                                   color: widget.isDark
                                       ? Colors.white70
                                       : Colors.black54,
                                   fontFamily:
                                       context.locale.languageCode == 'ar'
-                                      ? 'IBM Plex Sans Arabic'
+                                      ? FurqanType.arabicFamily
                                       : null,
                                 ),
                               ),
@@ -461,9 +462,9 @@ class _StreakCardState extends State<StreakCard> {
                 'home_keep_fire_burning'.tr(),
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
-                  fontSize: 15,
+                  fontSize: FurqanType.body,
                   fontFamily: context.locale.languageCode == 'ar'
-                      ? 'IBM Plex Sans Arabic'
+                      ? FurqanType.arabicFamily
                       : null,
                 ),
               ),
@@ -476,7 +477,7 @@ class _StreakCardState extends State<StreakCard> {
 
   Widget _buildStatCard(String label, String value, String unit, Color color) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(FurqanSpace.lg),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
@@ -486,7 +487,7 @@ class _StreakCardState extends State<StreakCard> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(FurqanRadius.lg),
         border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Column(
@@ -494,15 +495,15 @@ class _StreakCardState extends State<StreakCard> {
           Text(
             label,
             style: TextStyle(
-              fontSize: 11,
+              fontSize: FurqanType.minimum,
               fontWeight: FontWeight.w500,
               color: widget.isDark ? Colors.white60 : Colors.black54,
               fontFamily: context.locale.languageCode == 'ar'
-                  ? 'IBM Plex Sans Arabic'
+                  ? FurqanType.arabicFamily
                   : null,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: FurqanSpace.sm),
           Text(
             value,
             style: TextStyle(
@@ -514,11 +515,11 @@ class _StreakCardState extends State<StreakCard> {
           Text(
             unit,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: FurqanType.caption,
               fontWeight: FontWeight.w500,
               color: color.withValues(alpha: 0.8),
               fontFamily: context.locale.languageCode == 'ar'
-                  ? 'IBM Plex Sans Arabic'
+                  ? FurqanType.arabicFamily
                   : null,
             ),
           ),
@@ -533,15 +534,15 @@ class _StreakCardState extends State<StreakCard> {
       child: Row(
         children: [
           Text(emoji, style: const TextStyle(fontSize: 16)),
-          const SizedBox(width: 8),
+          const SizedBox(width: FurqanSpace.sm),
           Expanded(
             child: Text(
               text,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: FurqanType.label,
                 color: widget.isDark ? Colors.white70 : Colors.black54,
                 fontFamily: context.locale.languageCode == 'ar'
-                    ? 'IBM Plex Sans Arabic'
+                    ? FurqanType.arabicFamily
                     : null,
               ),
             ),
@@ -566,7 +567,7 @@ class _StreakCardState extends State<StreakCard> {
     String? statusIndicator;
 
     if (_wasActiveToday) {
-      statusColor = const Color(0xFF10B981); // Green
+      statusColor = FurqanColors.emeraldBright; // Green
       statusIndicator = '✓';
     } else if (_isAtRisk && widget.streak > 0) {
       statusColor = const Color(0xFFEF4444); // Red
@@ -576,7 +577,7 @@ class _StreakCardState extends State<StreakCard> {
     return GestureDetector(
       onTap: _showStreakInfoDialog,
       child: Container(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(FurqanSpace.xl),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: widget.isDark
@@ -586,7 +587,7 @@ class _StreakCardState extends State<StreakCard> {
                   ]
                 : [const Color(0xFFFFF7ED), const Color(0xFFFFEDD5)],
           ),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(FurqanRadius.xl),
           border: Border.all(color: Colors.orange.withValues(alpha: 0.3)),
         ),
         child: Stack(
@@ -618,7 +619,7 @@ class _StreakCardState extends State<StreakCard> {
                             color: statusColor,
                             size: 20,
                           ),
-                          const SizedBox(width: 4),
+                          const SizedBox(width: FurqanSpace.xs),
                           Text(
                             'home_your_streak'.tr(),
                             style: TextStyle(
@@ -626,11 +627,11 @@ class _StreakCardState extends State<StreakCard> {
                               fontWeight: FontWeight.bold,
                               color: statusColor,
                               fontFamily: isArabic
-                                  ? 'IBM Plex Sans Arabic'
+                                  ? FurqanType.arabicFamily
                                   : null,
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: FurqanSpace.sm),
                           // Status indicator
                           if (statusIndicator != null)
                             Container(
@@ -640,7 +641,7 @@ class _StreakCardState extends State<StreakCard> {
                               ),
                               decoration: BoxDecoration(
                                 color: statusColor.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(FurqanRadius.sm),
                               ),
                               child: Text(
                                 statusIndicator,
@@ -659,7 +660,7 @@ class _StreakCardState extends State<StreakCard> {
                             ),
                         ],
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: FurqanSpace.xs),
                       Text(
                         (widget.streak == 1 ? 'home_day' : 'home_days').tr(
                           namedArgs: {
@@ -674,16 +675,16 @@ class _StreakCardState extends State<StreakCard> {
                               : const Color(0xFF431407),
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: FurqanSpace.xs),
                       // Context-aware message from StreakMessaging
                       Text(
                         streakMessage,
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: FurqanType.caption,
                           color: widget.isDark
                               ? Colors.orange[100]
                               : Colors.orange[800],
-                          fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                          fontFamily: isArabic ? FurqanType.arabicFamily : null,
                         ),
                       ),
                     ],

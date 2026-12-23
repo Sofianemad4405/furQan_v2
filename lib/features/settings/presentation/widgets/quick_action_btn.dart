@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
@@ -33,7 +34,7 @@ class QuickActionBtn extends StatelessWidget {
           gradient: isDestructive
               ? const LinearGradient(colors: [Colors.black54, Colors.black87])
               : null,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(FurqanRadius.lg),
           border: Border.all(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.1)
@@ -64,14 +65,14 @@ class QuickActionBtn extends StatelessWidget {
                       ),
                     ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: FurqanSpace.md),
             Expanded(
               child: Text(
                 label,
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: FurqanType.minimum,
                   fontWeight: FontWeight.bold,
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                  fontFamily: isArabic ? FurqanType.arabicFamily : null,
                   color: isDestructive
                       ? Colors.redAccent
                       : (isDark ? Colors.white : Colors.black87),

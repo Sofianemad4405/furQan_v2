@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'dart:ui';
 
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
@@ -95,8 +96,8 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      const Color(0xFF1E293B).withValues(alpha: 0.95),
-                      const Color(0xFF0F172A).withValues(alpha: 0.98),
+                      FurqanColors.nightRaised.withValues(alpha: 0.95),
+                      FurqanColors.night.withValues(alpha: 0.98),
                     ],
                   )
                 : LinearGradient(
@@ -130,11 +131,11 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                     end: Alignment.bottomRight,
                     colors: isDark
                         ? [
-                            const Color(0xFF10B981).withValues(alpha: 0.08),
-                            const Color(0xFF059669).withValues(alpha: 0.03),
+                            FurqanColors.emeraldBright.withValues(alpha: 0.08),
+                            FurqanColors.emerald.withValues(alpha: 0.03),
                           ]
                         : [
-                            const Color(0xFF10B981).withValues(alpha: 0.05),
+                            FurqanColors.emeraldBright.withValues(alpha: 0.05),
                             Colors.white.withValues(alpha: 0.9),
                           ],
                   ),
@@ -156,7 +157,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                         gradient: const LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [Color(0xFF059669), Color(0xFF10B981)],
+                          colors: [FurqanColors.emerald, FurqanColors.emeraldBright],
                         ),
                         borderRadius: BorderRadius.circular(14),
                         boxShadow: [
@@ -186,15 +187,15 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
                               fontFamily: context.locale.languageCode == 'ar'
-                                  ? 'IBM Plex Sans Arabic'
+                                  ? FurqanType.arabicFamily
                                   : null,
                               color: isDark
                                   ? Colors.white
-                                  : const Color(0xFF0F172A),
+                                  : FurqanColors.night,
                               height: 1.2,
                             ),
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: FurqanSpace.xxs),
                           Row(
                             children: [
                               Icon(
@@ -211,7 +212,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                                         ? ' سورة'
                                         : ' Surahs'),
                                 style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: FurqanType.label,
                                   color: isDark
                                       ? Colors.grey.shade400
                                       : Colors.grey.shade600,
@@ -226,7 +227,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                     Material(
                       color: Colors.transparent,
                       child: InkWell(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(FurqanRadius.md),
                         onTap: () => Navigator.pop(context),
                         child: Container(
                           padding: const EdgeInsets.all(10),
@@ -234,7 +235,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                             color: isDark
                                 ? Colors.white.withValues(alpha: 0.08)
                                 : Colors.grey.shade100,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(FurqanRadius.md),
                             border: Border.all(
                               color: isDark
                                   ? Colors.white.withValues(alpha: 0.1)
@@ -260,7 +261,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                 padding: const EdgeInsets.fromLTRB(24, 18, 24, 16),
                 child: Builder(
                   builder: (context) {
-                    final searchRadius = BorderRadius.circular(16);
+                    final searchRadius = BorderRadius.circular(FurqanRadius.lg);
                     return Container(
                       decoration: BoxDecoration(
                         borderRadius: searchRadius,
@@ -294,8 +295,8 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                             style: TextStyle(
                               color: isDark
                                   ? Colors.white
-                                  : const Color(0xFF0F172A),
-                              fontSize: 15,
+                                  : FurqanColors.night,
+                              fontSize: FurqanType.body,
                             ),
                             decoration: InputDecoration(
                               border: OutlineInputBorder(
@@ -319,11 +320,11 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                                 fontSize: 14,
                               ),
                               prefixIcon: Container(
-                                padding: const EdgeInsets.all(12),
+                                padding: const EdgeInsets.all(FurqanSpace.md),
                                 child: Icon(
                                   FlutterIslamicIcons.quran,
                                   color: _searchQuery.isNotEmpty
-                                      ? const Color(0xFF10B981)
+                                      ? FurqanColors.emeraldBright
                                       : isDark
                                       ? Colors.grey.shade500
                                       : Colors.grey.shade600,
@@ -340,7 +341,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                                           setState(() => _searchQuery = '');
                                         },
                                         child: Container(
-                                          margin: const EdgeInsets.all(8),
+                                          margin: const EdgeInsets.all(FurqanSpace.sm),
                                           padding: const EdgeInsets.all(6),
                                           decoration: BoxDecoration(
                                             color: isDark
@@ -421,7 +422,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                                 ).withValues(alpha: 0.5),
                               ),
                             ),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: FurqanSpace.lg),
                             Text(
                               'reading_surah_selection_no_results'.tr(),
                               style: TextStyle(
@@ -437,9 +438,9 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                       )
                     : !isLandscape
                     ? ListView.separated(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(FurqanSpace.lg),
                         itemCount: _filteredSurahs.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 8),
+                        separatorBuilder: (_, __) => const SizedBox(height: FurqanSpace.sm),
                         itemBuilder: (ctx, index) {
                           final surah = _filteredSurahs[index];
                           final surahNumber = widget.surahs.indexOf(surah) + 1;
@@ -456,7 +457,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                         },
                       )
                     : GridView.builder(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(FurqanSpace.lg),
                         gridDelegate:
                             const SliverGridDelegateWithFixedCrossAxisCount(
                               crossAxisCount: 3,
@@ -500,7 +501,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(FurqanRadius.lg),
         onTap: () => Navigator.pop(context, surahNumber),
         child: Container(
           padding: isLandscape
@@ -512,8 +513,8 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      const Color(0xFF059669).withValues(alpha: 0.15),
-                      const Color(0xFF10B981).withValues(alpha: 0.08),
+                      FurqanColors.emerald.withValues(alpha: 0.15),
+                      FurqanColors.emeraldBright.withValues(alpha: 0.08),
                     ],
                   )
                 : null,
@@ -522,10 +523,10 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                 : isDark
                 ? Colors.white.withValues(alpha: 0.03)
                 : Colors.white,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(FurqanRadius.lg),
             border: Border.all(
               color: isCurrentSurah
-                  ? const Color(0xFF10B981)
+                  ? FurqanColors.emeraldBright
                   : isDark
                   ? Colors.white.withValues(alpha: 0.06)
                   : Colors.grey.shade200,
@@ -551,18 +552,18 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: isCurrentSurah
-                        ? [const Color(0xFF059669), const Color(0xFF10B981)]
+                        ? [FurqanColors.emerald, FurqanColors.emeraldBright]
                         : isDark
                         ? [
-                            const Color(0xFF10B981).withValues(alpha: 0.2),
-                            const Color(0xFF059669).withValues(alpha: 0.15),
+                            FurqanColors.emeraldBright.withValues(alpha: 0.2),
+                            FurqanColors.emerald.withValues(alpha: 0.15),
                           ]
                         : [
-                            const Color(0xFF10B981).withValues(alpha: 0.12),
-                            const Color(0xFF059669).withValues(alpha: 0.08),
+                            FurqanColors.emeraldBright.withValues(alpha: 0.12),
+                            FurqanColors.emerald.withValues(alpha: 0.08),
                           ],
                   ),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(FurqanRadius.md),
                   boxShadow: isCurrentSurah
                       ? [
                           BoxShadow(
@@ -585,7 +586,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                           ? Colors.white
                           : isDark
                           ? const Color(0xFF6EE7B7)
-                          : const Color(0xFF047857),
+                          : FurqanColors.emeraldInk,
                       height: 1,
                     ),
                   ),
@@ -612,7 +613,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                               fontSize: isLandscape ? 12 : 16,
                               color: isDark
                                   ? Colors.white
-                                  : const Color(0xFF0F172A),
+                                  : FurqanColors.night,
                               height: isLandscape ? 1.05 : 1.2,
                             ),
                           ),
@@ -626,9 +627,9 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                             ),
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                colors: [Color(0xFF059669), Color(0xFF10B981)],
+                                colors: [FurqanColors.emerald, FurqanColors.emeraldBright],
                               ),
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(FurqanRadius.sm),
                               boxShadow: [
                                 BoxShadow(
                                   color: const Color(
@@ -664,7 +665,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                         ],
                       ],
                     ),
-                    if (!isLandscape) const SizedBox(height: 4),
+                    if (!isLandscape) const SizedBox(height: FurqanSpace.xs),
                     Row(
                       children: [
                         Flexible(
@@ -716,7 +717,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                 ),
               ),
               if (!isLandscape || MediaQuery.of(context).size.width > 800) ...[
-                const SizedBox(width: 8),
+                const SizedBox(width: FurqanSpace.sm),
                 // Arabic Name with decorative container
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -728,13 +729,13 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        const Color(0xFF10B981).withValues(alpha: 0.08),
-                        const Color(0xFF059669).withValues(alpha: 0.05),
+                        FurqanColors.emeraldBright.withValues(alpha: 0.08),
+                        FurqanColors.emerald.withValues(alpha: 0.05),
                       ],
                     ),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                      color: FurqanColors.emeraldBright.withValues(alpha: 0.15),
                     ),
                   ),
                   child: Text(
@@ -744,8 +745,8 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
                       color: isCurrentSurah
-                          ? const Color(0xFF059669)
-                          : const Color(0xFF10B981),
+                          ? FurqanColors.emerald
+                          : FurqanColors.emeraldBright,
                       height: 1,
                     ),
                   ),

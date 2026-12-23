@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:furqan/core/widgets/resume_journey_scope.dart';
 import 'package:furqan/features/reading/presentation/widgets/verse_share.dart';
 import 'package:furqan/features/reading/presentation/widgets/verse_actions.dart';
@@ -7,9 +8,9 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
+import 'package:furqan/core/quran/quran_data_service.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/cached_quran_page.dart';
-import 'package:furqan/features/quran_renderer/data/mushaf_page_themes.dart';
+import 'package:furqan/features/quran_renderer/rendering/mushaf_page_themes.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/mushaf_theme_picker.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/quran_page_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -19,7 +20,7 @@ import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/features/reading/presentation/reading_clock.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
-import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
+import 'package:furqan/core/user_progress/domain/user_progress_repo.dart';
 
 import 'package:confetti/confetti.dart';
 import 'dart:developer' as dev;
@@ -290,7 +291,7 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer>
     //   //             color: Colors.white,
     //   //             fontSize: 14,
     //   //             fontWeight: FontWeight.bold,
-    //   //             fontFamily: 'IBM Plex Sans Arabic',
+    //   //             fontFamily: FurqanType.arabicFamily,
     //   //           ),
     //   //         ),
     //   //       ),
@@ -298,8 +299,8 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer>
     //   //   ),
     //   //   backgroundColor: EmeraldColors.emerald600,
     //   //   behavior: SnackBarBehavior.floating,
-    //   //   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-    //   //   margin: const EdgeInsets.all(16),
+    //   //   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(FurqanRadius.md)),
+    //   //   margin: const EdgeInsets.all(FurqanSpace.lg),
     //   //   duration: const Duration(seconds: 3),
     //   //   dismissDirection: DismissDirection.horizontal,
     //   // );
@@ -448,16 +449,16 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer>
                     color: textColor,
                     fontWeight: FontWeight.w600,
                     fontSize: 16,
-                    fontFamily: 'IBM Plex Sans Arabic',
+                    fontFamily: FurqanType.arabicFamily,
                   ),
                 ),
                 Text(
                   '${localizeNumber(_totalPages, context)} ${'khatmah_pages_selected'.tr()}',
                   style: TextStyle(
                     color: textColor.withValues(alpha: 0.6),
-                    fontSize: 12,
+                    fontSize: FurqanType.caption,
                     fontWeight: FontWeight.w400,
-                    fontFamily: 'IBM Plex Sans Arabic',
+                    fontFamily: FurqanType.arabicFamily,
                   ),
                 ),
               ],
@@ -605,10 +606,10 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer>
                         color: EmeraldColors.emerald700,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: FurqanSpace.sm),
                     Expanded(
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(FurqanRadius.sm),
                         child: LinearProgressIndicator(
                           value: progress.clamp(0.0, 1.0),
                           minHeight: 6,
@@ -622,7 +623,7 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer>
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: FurqanSpace.md),
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
@@ -630,12 +631,12 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer>
                 ),
                 decoration: BoxDecoration(
                   color: EmeraldColors.emerald600,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(FurqanRadius.md),
                 ),
                 child: Text(
                   '${localizeNumber(percentInt, context)}%',
                   style: const TextStyle(
-                    fontSize: 12,
+                    fontSize: FurqanType.caption,
                     fontWeight: FontWeight.w700,
                     color: Colors.white,
                   ),
@@ -677,9 +678,9 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer>
                 label: Text(
                   isArabic ? 'أكملت الورد ✓' : 'Wird Completed ✓',
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: FurqanType.body,
                     fontWeight: FontWeight.bold,
-                    fontFamily: 'IBM Plex Sans Arabic',
+                    fontFamily: FurqanType.arabicFamily,
                     letterSpacing: 0.3,
                   ),
                 ),

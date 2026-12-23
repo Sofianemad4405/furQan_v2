@@ -1,9 +1,10 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'dart:ui' as ui;
 import 'package:furqan/core/utils/responsive_ui.dart';
-import 'package:furqan/features/reading/data/data_source/data/local_tafsir_data_source.dart';
+import 'package:furqan/features/reading/domain/tafsir_downloads.dart';
 import 'package:furqan/features/reading/domain/repo/verse_resources.dart';
 import 'package:furqan/features/tafsir/domain/entities/tafsir_provider_entity.dart';
 import 'package:furqan/core/entities/tafsir_entity.dart';
@@ -38,7 +39,7 @@ class _TafsirContentState extends State<TafsirContent> {
   String? _errorMessage;
 
   // Download state
-  late LocalTafsirDataSource _localTafsirDataSource;
+  late TafsirDownloads _localTafsirDataSource;
   late VerseResources _readingRepo;
   Map<int, bool> _downloadedStatus = {}; // index → is downloaded
   bool _isNotDownloaded = false;
@@ -58,7 +59,7 @@ class _TafsirContentState extends State<TafsirContent> {
   void initState() {
     super.initState();
     _readingRepo = context.read<VerseResources>();
-    _localTafsirDataSource = context.read<LocalTafsirDataSource>();
+    _localTafsirDataSource = context.read<TafsirDownloads>();
     _initializeTafsir();
   }
 
@@ -224,7 +225,7 @@ class _TafsirContentState extends State<TafsirContent> {
                   : Colors.black.withValues(alpha: 0.03),
               borderRadius: BorderRadius.circular(responsive.radius(12)),
               border: Border.all(
-                color: const Color(0xFF059669).withValues(alpha: 0.3),
+                color: FurqanColors.emerald.withValues(alpha: 0.3),
                 width: 1,
               ),
             ),
@@ -234,7 +235,7 @@ class _TafsirContentState extends State<TafsirContent> {
                 isExpanded: true,
                 icon: const Icon(
                   Icons.arrow_drop_down_rounded,
-                  color: Color(0xFF059669),
+                  color: FurqanColors.emerald,
                 ),
                 dropdownColor: widget.isDark
                     ? const Color(0xFF1A1A2E)
@@ -243,7 +244,7 @@ class _TafsirContentState extends State<TafsirContent> {
                   fontSize: responsive.fontSize(15),
                   fontWeight: FontWeight.w600,
                   color: widget.isDark ? Colors.white : Colors.black,
-                  fontFamily: 'IBM Plex Sans Arabic',
+                  fontFamily: FurqanType.arabicFamily,
                 ),
                 items: List.generate(_availableTafsirs.length, (index) {
                   final provider = _availableTafsirs[index];
@@ -310,7 +311,7 @@ class _TafsirContentState extends State<TafsirContent> {
             child: Padding(
               padding: EdgeInsets.all(responsive.sp(32)),
               child: const CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF10B981)),
+                valueColor: AlwaysStoppedAnimation<Color>(FurqanColors.emeraldBright),
               ),
             ),
           )
@@ -383,7 +384,7 @@ class _TafsirContentState extends State<TafsirContent> {
               fontSize: responsive.fontSize(16),
               fontWeight: FontWeight.bold,
               color: widget.isDark ? Colors.white : Colors.black87,
-              fontFamily: 'IBM Plex Sans Arabic',
+              fontFamily: FurqanType.arabicFamily,
             ),
           ),
           SizedBox(height: responsive.sp(6)),
@@ -395,7 +396,7 @@ class _TafsirContentState extends State<TafsirContent> {
               color: widget.isDark
                   ? Colors.white.withValues(alpha: 0.6)
                   : Colors.black54,
-              fontFamily: 'IBM Plex Sans Arabic',
+              fontFamily: FurqanType.arabicFamily,
             ),
           ),
           SizedBox(height: responsive.sp(20)),
@@ -409,7 +410,7 @@ class _TafsirContentState extends State<TafsirContent> {
                 style: TextStyle(
                   fontSize: responsive.fontSize(15),
                   fontWeight: FontWeight.w600,
-                  fontFamily: 'IBM Plex Sans Arabic',
+                  fontFamily: FurqanType.arabicFamily,
                 ),
               ),
               style: ElevatedButton.styleFrom(
@@ -454,7 +455,7 @@ class _TafsirContentState extends State<TafsirContent> {
               fontSize: responsive.fontSize(15),
               fontWeight: FontWeight.w600,
               color: widget.isDark ? Colors.white : Colors.black87,
-              fontFamily: 'IBM Plex Sans Arabic',
+              fontFamily: FurqanType.arabicFamily,
             ),
           ),
           SizedBox(height: responsive.sp(16)),
@@ -512,7 +513,7 @@ class _TafsirContentState extends State<TafsirContent> {
               color: widget.isDark
                   ? Colors.white.withValues(alpha: 0.85)
                   : Colors.black87,
-              fontFamily: 'IBM Plex Sans Arabic',
+              fontFamily: FurqanType.arabicFamily,
             ),
           ),
         ],
@@ -551,7 +552,7 @@ class _TafsirContentState extends State<TafsirContent> {
               color: widget.isDark
                   ? Colors.white.withValues(alpha: 0.7)
                   : Colors.black54,
-              fontFamily: 'IBM Plex Sans Arabic',
+              fontFamily: FurqanType.arabicFamily,
             ),
           ),
           if (providerName.isNotEmpty) ...[
@@ -562,7 +563,7 @@ class _TafsirContentState extends State<TafsirContent> {
               style: TextStyle(
                 fontSize: responsive.fontSize(13),
                 color: widget.isDark ? Colors.white38 : Colors.black38,
-                fontFamily: 'IBM Plex Sans Arabic',
+                fontFamily: FurqanType.arabicFamily,
               ),
             ),
           ],

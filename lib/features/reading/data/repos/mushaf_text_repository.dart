@@ -1,3 +1,4 @@
+import 'package:furqan/features/reading/domain/mushaf_text.dart';
 import 'dart:convert';
 import 'dart:developer';
 import 'package:flutter/services.dart';
@@ -9,7 +10,7 @@ import 'package:furqan/features/reading/domain/entities/mushaf_text_surah.dart';
 
 /// Repository for loading Quran data for Mushaf Text View
 /// Uses SQLite database (Quraan.db) for ayah text and JSON for metadata
-class MushafTextRepository {
+class MushafTextRepository implements MushafText {
   List<MushafTextSurah>? _cachedSurahs;
   Map<int, MushafTextAyah>? _ayahByGlobalIndex;
 
@@ -19,6 +20,7 @@ class MushafTextRepository {
     : _quranDb = quranDb ?? sl<QuranDbDataSource>();
 
   /// Loads all surahs with their metadata
+  @override
   Future<List<MushafTextSurah>> loadAllSurahs() async {
     if (_cachedSurahs != null) {
       return _cachedSurahs!;
@@ -89,6 +91,7 @@ class MushafTextRepository {
   }
 
   /// Gets a specific surah by number (1-114)
+  @override
   Future<MushafTextSurah?> getSurah(int surahNumber) async {
     final surahs = await loadAllSurahs();
     if (surahNumber < 1 || surahNumber > surahs.length) return null;

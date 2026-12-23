@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'verse_share.dart';
 import 'dart:developer';
 import 'dart:ui';
@@ -139,7 +140,7 @@ class _AyahCardState extends State<AyahCard> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const SizedBox(height: 16),
+                const SizedBox(height: FurqanSpace.lg),
                 // Handle bar
                 Container(
                   width: 40,
@@ -154,7 +155,7 @@ class _AyahCardState extends State<AyahCard> {
                 Text(
                   'reading_share_verse'.tr(),
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: FurqanType.stat,
                     fontWeight: FontWeight.bold,
                     color: isDark ? Colors.white : Colors.black87,
                   ),
@@ -174,7 +175,7 @@ class _AyahCardState extends State<AyahCard> {
                     surahNameArabic: _surahMeta?.titleAr,
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: FurqanSpace.xl),
                 // Share buttons
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -205,15 +206,15 @@ class _AyahCardState extends State<AyahCard> {
                           label: Text(
                             'reading_share_as_image'.tr(),
                             style: const TextStyle(
-                              fontFamily: "IBM Plex Sans Arabic",
+                              fontFamily: FurqanType.arabicFamily,
                             ),
                           ),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF059669),
+                            backgroundColor: FurqanColors.emerald,
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 16),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(FurqanRadius.md),
                             ),
                           ),
                         ),
@@ -222,7 +223,7 @@ class _AyahCardState extends State<AyahCard> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: FurqanSpace.xxl),
               ],
             ),
           ),
@@ -330,15 +331,15 @@ class _AyahCardState extends State<AyahCard> {
                             : const Color(0xff1D6E58),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: FurqanSpace.sm),
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF059669),
-                        borderRadius: BorderRadius.circular(8),
+                        color: FurqanColors.emerald,
+                        borderRadius: BorderRadius.circular(FurqanRadius.sm),
                       ),
                       child: Text(
                         "${widget.surahIndex}",
@@ -396,14 +397,14 @@ class _AyahCardState extends State<AyahCard> {
                     height: 42,
                     decoration: BoxDecoration(
                       color: _showTranslation
-                          ? const Color(0xFF059669).withValues(alpha: 0.2)
+                          ? FurqanColors.emerald.withValues(alpha: 0.2)
                           : (isDark
                                 ? Colors.white.withValues(alpha: 0.1)
                                 : Colors.grey.shade200),
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: _showTranslation
-                            ? const Color(0xFF059669)
+                            ? FurqanColors.emerald
                             : Colors.transparent,
                         width: 1.5,
                       ),
@@ -413,7 +414,7 @@ class _AyahCardState extends State<AyahCard> {
                           ? Icons.translate_rounded
                           : Icons.translate_rounded,
                       color: _showTranslation
-                          ? const Color(0xFF059669)
+                          ? FurqanColors.emerald
                           : (isDark ? Colors.white54 : Colors.black45),
                       size: 22,
                     ),
@@ -422,7 +423,7 @@ class _AyahCardState extends State<AyahCard> {
               else
                 const SizedBox(width: 42), // Placeholder for Basmala
 
-              if (!isLandscape) const SizedBox(width: 16),
+              if (!isLandscape) const SizedBox(width: FurqanSpace.lg),
 
               // Play/Pause button (CENTER)
               GestureDetector(
@@ -484,7 +485,7 @@ class _AyahCardState extends State<AyahCard> {
                       width: 56,
                       height: 56,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF059669),
+                        color: FurqanColors.emerald,
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
@@ -507,7 +508,7 @@ class _AyahCardState extends State<AyahCard> {
                 ),
               ),
 
-              if (!isLandscape) const SizedBox(width: 16),
+              if (!isLandscape) const SizedBox(width: FurqanSpace.lg),
 
               // Tafsir button (RIGHT of play)
               GestureDetector(
@@ -557,10 +558,10 @@ class _AyahCardState extends State<AyahCard> {
             _transliteration!,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: FurqanType.label,
               fontStyle: FontStyle.italic,
               color: isDark
-                  ? const Color(0xFF10B981).withValues(alpha: 0.7)
+                  ? FurqanColors.emeraldBright.withValues(alpha: 0.7)
                   : const Color(0xFF0D9488),
               fontFamily: 'Outfit',
             ),
@@ -574,7 +575,7 @@ class _AyahCardState extends State<AyahCard> {
           ),
           decoration: BoxDecoration(
             color: isDark
-                ? const Color(0xFF0F172A).withValues(alpha: 0.6)
+                ? FurqanColors.night.withValues(alpha: 0.6)
                 : Colors.white.withValues(alpha: 0.8),
             borderRadius: BorderRadius.circular(32),
             border: Border.all(
@@ -595,7 +596,7 @@ class _AyahCardState extends State<AyahCard> {
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(FurqanSpace.lg),
                 child: isLandscape
                     ? Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
@@ -626,19 +627,19 @@ class _AyahCardState extends State<AyahCard> {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   buildHeader(),
-                                  const Gap(16),
+                                  const Gap(FurqanSpace.lg),
                                   Divider(
                                     color: isDark
                                         ? Colors.white10
                                         : Colors.black12,
                                   ),
-                                  const Gap(16),
+                                  const Gap(FurqanSpace.lg),
                                   buildTransliteration(),
                                   if (context.read<Prefs>().showTransliteration &&
                                       _transliteration != null)
-                                    const Gap(8),
+                                    const Gap(FurqanSpace.sm),
                                   buildTranslation(),
-                                  const Gap(24),
+                                  const Gap(FurqanSpace.xl),
                                   buildControls(),
                                 ],
                               ),
@@ -653,15 +654,15 @@ class _AyahCardState extends State<AyahCard> {
                           buildVerseText(),
                           const Gap(20),
                           buildControls(),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: FurqanSpace.lg),
                           Divider(
                             color: isDark ? Colors.white10 : Colors.black12,
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: FurqanSpace.lg),
                           buildTransliteration(),
                           if (context.read<Prefs>().showTransliteration &&
                               _transliteration != null)
-                            const SizedBox(height: 8),
+                            const SizedBox(height: FurqanSpace.sm),
                           buildTranslation(),
                         ],
                       ),
@@ -739,7 +740,7 @@ class _AnimatedBookmarkButtonState extends State<_AnimatedBookmarkButton>
               ? Icons.bookmark_rounded
               : Icons.bookmark_border_rounded,
           color: widget.isBookmarked
-              ? const Color(0xFF059669)
+              ? FurqanColors.emerald
               : (widget.isDark ? Colors.white54 : Colors.black45),
           size: 24,
         ),

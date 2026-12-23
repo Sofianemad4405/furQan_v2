@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -30,7 +31,7 @@ class _TafsirSurahListScreenState extends State<TafsirSurahListScreen> {
 
     return Scaffold(
       backgroundColor: isDark
-          ? const Color(0xFF0F172A)
+          ? FurqanColors.night
           : const Color(0xFFF8FAFC),
       appBar: AppBar(
         title: Text(
@@ -39,7 +40,7 @@ class _TafsirSurahListScreenState extends State<TafsirSurahListScreen> {
               : widget.book.title,
           style: const TextStyle(
             fontWeight: FontWeight.w600,
-            fontFamily: "IBM Plex Sans Arabic",
+            fontFamily: FurqanType.arabicFamily,
           ),
         ),
         backgroundColor: Colors.transparent,
@@ -82,9 +83,9 @@ class _TafsirSurahListScreenState extends State<TafsirSurahListScreen> {
                       ? surah.titleAr
                       : surah.title,
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: FurqanType.stat,
                     fontWeight: FontWeight.bold,
-                    fontFamily: 'IBM Plex Sans Arabic',
+                    fontFamily: FurqanType.arabicFamily,
                     color: isDark ? Colors.white : Colors.black87,
                   ),
                 ),

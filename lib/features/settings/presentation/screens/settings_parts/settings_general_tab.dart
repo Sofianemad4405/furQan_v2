@@ -133,11 +133,11 @@ extension _SettingsGeneralTab on _SettingsScreenState {
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                      color: const Color(0xFF10B981),
+                                      color: FurqanColors.emeraldBright,
                                       width: responsive.sp(2),
                                     ),
                                     color: (photo == null || photo.isEmpty)
-                                        ? const Color(0xFF10B981)
+                                        ? FurqanColors.emeraldBright
                                         : null,
                                     image: (photo != null && photo.isNotEmpty)
                                         ? DecorationImage(
@@ -170,7 +170,7 @@ extension _SettingsGeneralTab on _SettingsScreenState {
                                               fontSize: responsive.fontSize(24),
                                               fontWeight: FontWeight.bold,
                                               fontFamily: isArabic
-                                                  ? 'IBM Plex Sans Arabic'
+                                                  ? FurqanType.arabicFamily
                                                   : null,
                                               color: Colors.white,
                                             ),
@@ -190,7 +190,7 @@ extension _SettingsGeneralTab on _SettingsScreenState {
                                           fontSize: responsive.fontSize(18),
                                           fontWeight: FontWeight.bold,
                                           fontFamily: isArabic
-                                              ? 'IBM Plex Sans Arabic'
+                                              ? FurqanType.arabicFamily
                                               : null,
                                           color: textColor,
                                         ),
@@ -200,7 +200,7 @@ extension _SettingsGeneralTab on _SettingsScreenState {
                                         style: TextStyle(
                                           fontSize: responsive.fontSize(12),
                                           fontFamily: isArabic
-                                              ? 'IBM Plex Sans Arabic'
+                                              ? FurqanType.arabicFamily
                                               : null,
                                           color: subTextColor,
                                         ),
@@ -365,7 +365,7 @@ extension _SettingsGeneralTab on _SettingsScreenState {
                 QuickActionBtn(
                   label: 'settings_quick_actions_bookmarked_ayahs'.tr(),
                   icon: Icons.bookmark_rounded,
-                  gradient: const [Color(0xFF059669), Color(0xFF10B981)],
+                  gradient: const [FurqanColors.emerald, FurqanColors.emeraldBright],
                   onTap: () {
                     _pageController.animateToPage(
                       1,
@@ -427,7 +427,7 @@ extension _SettingsGeneralTab on _SettingsScreenState {
                 'settings_app_version'.tr(),
                 style: TextStyle(
                   fontSize: responsive.fontSize(12),
-                  fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                  fontFamily: isArabic ? FurqanType.arabicFamily : null,
                   color: subTextColor.withValues(alpha: 0.6),
                 ),
               ),
@@ -557,7 +557,7 @@ extension _SettingsGeneralTab on _SettingsScreenState {
             ),
             leading: Icon(
               Icons.volume_up,
-              color: const Color(0xFF059669),
+              color: FurqanColors.emerald,
               size: isCompact ? 20 : responsive.iconSize(24),
             ),
             title: Text(
@@ -606,7 +606,7 @@ extension _SettingsGeneralTab on _SettingsScreenState {
               ? 'تنبيه بصوت الأذان للاستيقاظ لصلاة الفجر'
               : 'Adhan wake-up alert scheduled before or at Fajr',
           icon: Icons.alarm_rounded,
-          iconColor: const Color(0xFF10B981),
+          iconColor: FurqanColors.emeraldBright,
           value: _isFajrAlarmEnabled,
           onChanged: (v) => _updateFajrAlarm(enabled: v),
           isDark: isDark,
@@ -625,9 +625,9 @@ extension _SettingsGeneralTab on _SettingsScreenState {
                 return ChoiceChip(
                   label: Text(label),
                   selected: selected,
-                  selectedColor: const Color(0xFF059669),
+                  selectedColor: FurqanColors.emerald,
                   labelStyle: TextStyle(
-                    fontSize: 12,
+                    fontSize: FurqanType.caption,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                     color: selected
                         ? Colors.white
@@ -710,7 +710,7 @@ extension _SettingsGeneralTab on _SettingsScreenState {
               height: isCompact ? 34 : 42,
               decoration: BoxDecoration(
                 color: accentColor.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(FurqanRadius.md),
               ),
               child: Icon(icon, color: accentColor, size: iconSize),
             ),
@@ -751,7 +751,7 @@ extension _SettingsGeneralTab on _SettingsScreenState {
               ),
               decoration: BoxDecoration(
                 color: accentColor.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(FurqanRadius.md),
               ),
               child: Text(
                 'common_add'.tr(),

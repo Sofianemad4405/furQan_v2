@@ -1,11 +1,11 @@
 import 'dart:developer' as dev;
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:furqan/features/reading/data/repos/mushaf_text_repository.dart';
+import 'package:furqan/features/reading/domain/mushaf_text.dart';
 import 'package:furqan/features/reading/domain/entities/mushaf_text_ayah.dart';
 import 'package:furqan/features/reading/presentation/cubit/mushaf_text_state.dart';
 
 class MushafTextCubit extends Cubit<MushafTextState> {
-  final MushafTextRepository repository;
+  final MushafText repository;
 
   MushafTextCubit({required this.repository}) : super(const MushafTextState());
 

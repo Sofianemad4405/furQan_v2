@@ -1,3 +1,12 @@
+import 'package:furqan/features/search/presentation/cubit/search_cubit.dart';
+import 'package:furqan/features/khatmah/domain/khatmah_plans.dart';
+import 'package:furqan/features/reading/domain/mushaf_text.dart';
+import 'package:furqan/features/reading/domain/tajweed_words.dart';
+import 'package:furqan/features/reading/domain/tafsir_downloads.dart';
+import 'package:furqan/features/reading/domain/reciter_downloads.dart';
+import 'package:furqan/features/listening/domain/reciter_catalog.dart';
+import 'package:furqan/features/qibla/domain/qibla_direction.dart';
+import 'package:furqan/features/home/domain/daily_worship.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -74,6 +83,21 @@ void main() {
           ),
         ),
       );
+      final route = tester.element(find.byType(Column).first);
+      expect(route.read<WorshipTasks>(), isA<WorshipTasks>());
+      expect(route.read<QiblaDirection>(), isA<QiblaDirection>());
+      expect(route.read<ReciterCatalog>(), same(route.read<ReciterCatalog>()));
+      expect(route.read<ReciterDownloads>(), isA<ReciterDownloads>());
+      expect(route.read<TafsirDownloads>(), isA<TafsirDownloads>());
+      expect(route.read<MushafText>(), isA<MushafText>());
+      expect(route.read<TajweedWords>(), isA<TajweedWords>());
+      expect(route.read<KhatmahPlans>(), isA<KhatmahPlans>());
+      final newSearch = route.read<SearchCubit Function()>();
+      final first = newSearch();
+      final second = newSearch();
+      await first.close();
+      expect(second.isClosed, isFalse);
+      await second.close();
       await resume.saveQcfProgress(4, 1, pageNumber: 77);
       await tester.pump();
       expect(find.text('77'), findsOneWidget);

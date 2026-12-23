@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -154,7 +155,7 @@ class _AchievementsGridState extends State<AchievementsGrid> {
                   color: unlocked
                       ? null
                       : widget.isDark
-                      ? const Color(0xFF1E293B).withValues(alpha: 0.2)
+                      ? FurqanColors.nightRaised.withValues(alpha: 0.2)
                       : Colors.grey.shade100.withValues(alpha: 0.4),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
@@ -212,7 +213,7 @@ class _AchievementsGridState extends State<AchievementsGrid> {
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.bold,
                             fontSize: isLandscape ? 10 : 13,
-                            fontFamily: 'IBM Plex Sans Arabic',
+                            fontFamily: FurqanType.arabicFamily,
                           ),
                         ),
                       ),
@@ -232,7 +233,7 @@ class _AchievementsGridState extends State<AchievementsGrid> {
                                 .onSurfaceVariant
                                 .withValues(alpha: 0.8),
                             fontSize: isLandscape ? 8 : 10,
-                            fontFamily: 'IBM Plex Sans Arabic',
+                            fontFamily: FurqanType.arabicFamily,
                           ),
                         ),
                       ),

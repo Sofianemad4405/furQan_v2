@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
@@ -16,7 +17,7 @@ class SettingsHeader extends StatelessWidget {
     final responsive = Responsive(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isArabic = context.locale.languageCode == 'ar';
-    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final textColor = isDark ? Colors.white : FurqanColors.night;
     final isLandscape = responsive.isLandscape;
     final titleSize = isLandscape ? 20.0 : responsive.fontSize(28);
     final topPadding = isLandscape ? 12.0 : responsive.sp(24);
@@ -31,7 +32,7 @@ class SettingsHeader extends StatelessWidget {
           style: TextStyle(
             fontSize: titleSize,
             fontWeight: FontWeight.w900,
-            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+            fontFamily: isArabic ? FurqanType.arabicFamily : null,
             color: textColor,
             letterSpacing: isArabic ? 0 : 0.5,
           ),
@@ -49,7 +50,7 @@ class SettingsHeader extends StatelessWidget {
 
               decoration: BoxDecoration(
                 color: isDark
-                    ? const Color(0xFF0F172A).withValues(alpha: 0.6)
+                    ? FurqanColors.night.withValues(alpha: 0.6)
                     : Colors.white.withValues(alpha: 0.8),
                 borderRadius: BorderRadius.all(
                   Radius.circular(isLandscape ? 20 : 27),
@@ -81,8 +82,8 @@ class SettingsHeader extends StatelessWidget {
                     bottom: 0,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: const Color(0xFF10B981),
-                        borderRadius: BorderRadius.circular(12),
+                        color: FurqanColors.emeraldBright,
+                        borderRadius: BorderRadius.circular(FurqanRadius.md),
                         boxShadow: [
                           BoxShadow(
                             color: const Color(
@@ -154,7 +155,7 @@ class SettingsHeader extends StatelessWidget {
             style: TextStyle(
               fontSize: isLandscape ? 12.0 : 14.0,
               fontWeight: isActive ? FontWeight.w800 : FontWeight.w600,
-              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+              fontFamily: isArabic ? FurqanType.arabicFamily : null,
               color: isActive
                   ? Colors.white
                   : (isDark ? Colors.blueGrey[300] : Colors.blueGrey[600]),

@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -49,7 +50,7 @@ class _KhatmahCompletionScreenState extends State<KhatmahCompletionScreen>
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final textColor = isDark ? Colors.white : FurqanColors.night;
     final subColor = isDark ? Colors.blueGrey[300]! : Colors.blueGrey[600]!;
     final isArabic = context.locale.languageCode == 'ar';
 
@@ -61,7 +62,7 @@ class _KhatmahCompletionScreenState extends State<KhatmahCompletionScreen>
           body: SafeArea(
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(32),
+                padding: const EdgeInsets.all(FurqanSpace.xxl),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -95,7 +96,7 @@ class _KhatmahCompletionScreenState extends State<KhatmahCompletionScreen>
                         ),
                       ),
                     ),
-                    const SizedBox(height: 32),
+                    const SizedBox(height: FurqanSpace.xxl),
 
                     // Congratulation text
                     FadeTransition(
@@ -110,11 +111,11 @@ class _KhatmahCompletionScreenState extends State<KhatmahCompletionScreen>
                               fontWeight: FontWeight.bold,
                               color: textColor,
                               fontFamily: isArabic
-                                  ? 'IBM Plex Sans Arabic'
+                                  ? FurqanType.arabicFamily
                                   : null,
                             ),
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: FurqanSpace.md),
                           Text(
                             'khatmah_congrats_subtitle'.tr(),
                             textAlign: TextAlign.center,
@@ -124,7 +125,7 @@ class _KhatmahCompletionScreenState extends State<KhatmahCompletionScreen>
                               height: 1.5,
                             ),
                           ),
-                          const SizedBox(height: 24),
+                          const SizedBox(height: FurqanSpace.xl),
 
                           // Quranic verse
                           Container(
@@ -134,7 +135,7 @@ class _KhatmahCompletionScreenState extends State<KhatmahCompletionScreen>
                               color: isDark
                                   ? Colors.amber.withValues(alpha: 0.08)
                                   : const Color(0xFFFFFBEB),
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(FurqanRadius.lg),
                               border: Border.all(
                                 color: Colors.amber.withValues(alpha: 0.2),
                               ),
@@ -146,7 +147,7 @@ class _KhatmahCompletionScreenState extends State<KhatmahCompletionScreen>
                                   color: Colors.amber,
                                   size: 28,
                                 ),
-                                const SizedBox(height: 8),
+                                const SizedBox(height: FurqanSpace.sm),
                                 Text(
                                   'وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍ',
                                   textAlign: TextAlign.center,
@@ -161,11 +162,11 @@ class _KhatmahCompletionScreenState extends State<KhatmahCompletionScreen>
                                     height: 1.8,
                                   ),
                                 ),
-                                const SizedBox(height: 8),
+                                const SizedBox(height: FurqanSpace.sm),
                                 Text(
                                   'khatmah_congrats_verse_ref'.tr(),
                                   style: TextStyle(
-                                    fontSize: 13,
+                                    fontSize: FurqanType.label,
                                     color: subColor,
                                     fontStyle: FontStyle.italic,
                                   ),
@@ -173,7 +174,7 @@ class _KhatmahCompletionScreenState extends State<KhatmahCompletionScreen>
                               ],
                             ),
                           ),
-                          const SizedBox(height: 32),
+                          const SizedBox(height: FurqanSpace.xxl),
 
                           // Star new khatmah button
                           SizedBox(
@@ -194,20 +195,20 @@ class _KhatmahCompletionScreenState extends State<KhatmahCompletionScreen>
                                 style: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
-                                  fontFamily: "IBM Plex Sans Arabic",
+                                  fontFamily: FurqanType.arabicFamily,
                                 ),
                               ),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: EmeraldColors.emerald600,
                                 foregroundColor: Colors.white,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
+                                  borderRadius: BorderRadius.circular(FurqanRadius.lg),
                                 ),
                                 elevation: 0,
                               ),
                             ),
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: FurqanSpace.md),
 
                           // Back to home
                           TextButton(

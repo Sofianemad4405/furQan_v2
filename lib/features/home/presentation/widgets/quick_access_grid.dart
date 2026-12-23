@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:furqan/features/home/presentation/home_prayer_clock.dart';
 import 'package:furqan/features/prayer_times/presentation/prayer_countdown.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -5,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:furqan/core/bgs/bgs.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/features/azkar_duaas/presentation/cubit/azkar_cubit.dart';
 import 'package:furqan/features/azkar_duaas/presentation/screens/azkar_navigator.dart';
 import 'package:furqan/features/hadith/presentation/cubit/ahadith_cubit.dart';
@@ -34,7 +34,7 @@ class QuickAccessGrid extends StatelessWidget {
           Navigator.of(context, rootNavigator: true).push(
             MaterialPageRoute(
               builder: (context) => BlocProvider(
-                create: (_) => sl<TafsirCubit>(),
+                create: (context) => context.read<TafsirCubit Function()>()(),
                 child: const Scaffold(
                   backgroundColor: Colors.transparent,
                   extendBody: true,
@@ -81,7 +81,7 @@ class QuickAccessGrid extends StatelessWidget {
           Navigator.of(context, rootNavigator: true).push(
             MaterialPageRoute(
               builder: (context) => BlocProvider(
-                create: (_) => sl<AzkarCubit>(),
+                create: (context) => context.read<AzkarCubit Function()>()(),
                 child: Scaffold(
                   backgroundColor: Colors.transparent,
                   extendBody: true,
@@ -143,7 +143,7 @@ class QuickAccessGrid extends StatelessWidget {
           Navigator.of(context, rootNavigator: true).push(
             MaterialPageRoute(
               builder: (context) => BlocProvider(
-                create: (_) => AhadithCubit()..init(),
+                create: (context) => context.read<AhadithCubit Function()>()()..init(),
                 child: Scaffold(
                   backgroundColor: Colors.transparent,
                   extendBody: true,
@@ -171,7 +171,7 @@ class QuickAccessGrid extends StatelessWidget {
               : 'Per-prayer & pinned worship',
         ),
         icon: Icons.task_alt_rounded,
-        color: const Color(0xFF10B981),
+        color: FurqanColors.emeraldBright,
         onTap: () {
           Navigator.of(
             context,
@@ -263,7 +263,7 @@ class _QuickAccessCard extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: isDark
-                ? [const Color(0xFF1E293B), const Color(0xFF0F172A)]
+                ? [FurqanColors.nightRaised, FurqanColors.night]
                 : [Colors.white, Colors.grey.shade50],
           ),
           borderRadius: BorderRadius.circular(20),
@@ -325,7 +325,7 @@ class _QuickAccessCard extends StatelessWidget {
           ),
           child: Icon(item.icon, size: iconSize, color: item.color),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: FurqanSpace.sm),
         // Text content - FittedBox to auto-scale title
         Flexible(
           child: Column(
@@ -340,7 +340,7 @@ class _QuickAccessCard extends StatelessWidget {
                 child: Text(
                   item.label,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: FurqanType.label,
                     fontWeight: FontWeight.w700,
                     color: isDark ? Colors.white : Colors.black87,
                     letterSpacing: -0.3,
@@ -348,7 +348,7 @@ class _QuickAccessCard extends StatelessWidget {
                   maxLines: 1,
                 ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: FurqanSpace.xxs),
               _subtitle(9),
             ],
           ),
@@ -375,7 +375,7 @@ class _QuickAccessCard extends StatelessWidget {
       children: [
         // Icon container
         Container(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(FurqanSpace.sm),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
@@ -385,7 +385,7 @@ class _QuickAccessCard extends StatelessWidget {
                 item.color.withValues(alpha: 0.1),
               ],
             ),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(FurqanRadius.md),
             border: Border.all(
               color: item.color.withValues(alpha: 0.3),
               width: 1,
@@ -393,7 +393,7 @@ class _QuickAccessCard extends StatelessWidget {
           ),
           child: Icon(item.icon, size: iconSize, color: item.color),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: FurqanSpace.sm),
         const Spacer(),
         // Title
         Text(

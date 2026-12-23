@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:furqan/features/reading/presentation/reader_audio.dart';
 import 'package:furqan/features/reading/presentation/verse_playback.dart';
 import 'package:furqan/features/reading/presentation/widgets/verse_actions.dart';
@@ -69,7 +70,7 @@ class _SurahLyricsViewState extends State<SurahLyricsView> with ReaderAudio {
 
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF0F172A) : Colors.white,
+        color: isDark ? FurqanColors.night : Colors.white,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
@@ -100,7 +101,7 @@ class _SurahLyricsViewState extends State<SurahLyricsView> with ReaderAudio {
                       widget.surahNameArabic,
                       style: TextStyle(
                         fontFamily: 'Amiri',
-                        fontSize: 20,
+                        fontSize: FurqanType.stat,
                         fontWeight: FontWeight.bold,
                         color: isDark ? Colors.white : Colors.black,
                       ),
@@ -166,7 +167,7 @@ class _SurahLyricsViewState extends State<SurahLyricsView> with ReaderAudio {
                         controller: widget.scrollController,
                         padding: const EdgeInsets.all(20),
                         itemCount: surah.ayahs.length + 1, // +1 for Footer
-                        separatorBuilder: (_, __) => const SizedBox(height: 16),
+                        separatorBuilder: (_, __) => const SizedBox(height: FurqanSpace.lg),
                         itemBuilder: (context, index) {
                           if (index == surah.ayahs.length) {
                             return const SizedBox(height: 80); // Bottom padding
@@ -220,17 +221,17 @@ class _SurahLyricsViewState extends State<SurahLyricsView> with ReaderAudio {
       onTap: () => _showAyahActionsSheet(ayah),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(FurqanSpace.lg),
         decoration: BoxDecoration(
           color: isPlaying
-              ? const Color(0xFF059669).withValues(alpha: 0.1)
+              ? FurqanColors.emerald.withValues(alpha: 0.1)
               : (isDark
                     ? Colors.white.withValues(alpha: 0.05)
                     : Colors.black.withValues(alpha: 0.03)),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(FurqanRadius.lg),
           border: Border.all(
             color: isPlaying
-                ? const Color(0xFF059669).withValues(alpha: 0.3)
+                ? FurqanColors.emerald.withValues(alpha: 0.3)
                 : Colors.transparent,
             width: 1.5,
           ),
@@ -249,9 +250,9 @@ class _SurahLyricsViewState extends State<SurahLyricsView> with ReaderAudio {
                   ),
                   decoration: BoxDecoration(
                     color: isPlaying
-                        ? const Color(0xFF059669)
+                        ? FurqanColors.emerald
                         : (isDark ? Colors.white10 : Colors.black12),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(FurqanRadius.md),
                   ),
                   child: Text(
                     '${ayah.ayahNumber}',
@@ -260,7 +261,7 @@ class _SurahLyricsViewState extends State<SurahLyricsView> with ReaderAudio {
                           ? Colors.white
                           : (isDark ? Colors.white70 : Colors.black54),
                       fontWeight: FontWeight.bold,
-                      fontSize: 12,
+                      fontSize: FurqanType.caption,
                     ),
                   ),
                 ),
@@ -270,7 +271,7 @@ class _SurahLyricsViewState extends State<SurahLyricsView> with ReaderAudio {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: FurqanSpace.md),
             // Arabic Text
             Text(
               ayah.arabicText,
@@ -283,7 +284,7 @@ class _SurahLyricsViewState extends State<SurahLyricsView> with ReaderAudio {
                 color: isDark ? Colors.white : Colors.black87,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: FurqanSpace.md),
             // Translation
             Text(
               ayah.translationText,

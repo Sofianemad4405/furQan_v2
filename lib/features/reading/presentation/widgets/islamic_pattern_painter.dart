@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:flutter/material.dart';
 
 /// Draws the border and corner ornaments for a shared verse.
@@ -6,7 +7,7 @@ class IslamicPatternPainter extends CustomPainter {
   final double opacity;
 
   IslamicPatternPainter({
-    this.primaryColor = const Color(0xFFD4AF37),
+    this.primaryColor = FurqanColors.gold,
     this.opacity = 0.1,
   });
 

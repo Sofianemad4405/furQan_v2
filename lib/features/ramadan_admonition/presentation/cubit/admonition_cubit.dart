@@ -1,17 +1,17 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:furqan/features/ramadan_admonition/data/datasources/admonition_local_data_source.dart';
+import 'package:furqan/features/ramadan_admonition/domain/ramadan_admonition_model.dart';
 import 'package:furqan/features/ramadan_admonition/presentation/cubit/admonition_state.dart';
 
 class AdmonitionCubit extends Cubit<AdmonitionState> {
-  final AdmonitionLocalDataSource _dataSource;
+  final Future<List<RamadanAdmonition>> Function() _loadAllAdmonitions;
 
-  AdmonitionCubit(this._dataSource) : super(AdmonitionInitial());
+  AdmonitionCubit(this._loadAllAdmonitions) : super(AdmonitionInitial());
 
   /// Load all admonitions and set current day
   Future<void> loadAdmonitions({int initialDay = 1}) async {
     emit(AdmonitionLoading());
     try {
-      final admonitions = await _dataSource.loadAllAdmonitions();
+      final admonitions = await _loadAllAdmonitions();
       final clampedDay = initialDay.clamp(1, 30);
       emit(AdmonitionLoaded(admonitions: admonitions, currentDay: clampedDay));
     } catch (e) {

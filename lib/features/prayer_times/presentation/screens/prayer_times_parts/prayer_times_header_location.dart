@@ -23,7 +23,7 @@ extension _PrayerTimesHeaderLocation on _PrayerTimesScreenState {
                 padding: EdgeInsets.all(responsive.sp(32)),
                 decoration: BoxDecoration(
                   color: isDark
-                      ? const Color(0xFF1E293B).withValues(alpha: 0.8)
+                      ? FurqanColors.nightRaised.withValues(alpha: 0.8)
                       : Colors.white.withValues(alpha: 0.9),
                   borderRadius: BorderRadius.circular(responsive.radius(24)),
                   border: Border.all(
@@ -63,7 +63,7 @@ extension _PrayerTimesHeaderLocation on _PrayerTimesScreenState {
                       style: TextStyle(
                         fontSize: responsive.fontSize(20),
                         fontWeight: FontWeight.bold,
-                        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                        fontFamily: isArabic ? FurqanType.arabicFamily : null,
                         color: isDark ? Colors.white : Colors.black87,
                       ),
                       textAlign: TextAlign.center,
@@ -74,7 +74,7 @@ extension _PrayerTimesHeaderLocation on _PrayerTimesScreenState {
                       'prayer_location_required_desc'.tr(),
                       style: TextStyle(
                         fontSize: responsive.fontSize(14),
-                        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                        fontFamily: isArabic ? FurqanType.arabicFamily : null,
                         color: isDark ? Colors.white60 : Colors.black54,
                         height: 1.5,
                       ),
@@ -94,14 +94,14 @@ extension _PrayerTimesHeaderLocation on _PrayerTimesScreenState {
                           'prayer_enable_location'.tr(),
                           style: TextStyle(
                             fontFamily: isArabic
-                                ? 'IBM Plex Sans Arabic'
+                                ? FurqanType.arabicFamily
                                 : null,
                             fontSize: responsive.fontSize(16),
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF059669),
+                          backgroundColor: FurqanColors.emerald,
                           foregroundColor: Colors.white,
                           padding: EdgeInsets.symmetric(
                             horizontal: responsive.sp(24),
@@ -193,12 +193,12 @@ extension _PrayerTimesHeaderLocation on _PrayerTimesScreenState {
                     label: Text(
                       'common_retry'.tr(),
                       style: TextStyle(
-                        fontFamily: "IBM Plex Sans Arabic",
+                        fontFamily: FurqanType.arabicFamily,
                         fontSize: responsive.fontSize(14),
                       ),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF059669),
+                      backgroundColor: FurqanColors.emerald,
                       foregroundColor: Colors.white,
                       padding: EdgeInsets.symmetric(
                         horizontal: responsive.sp(32),
@@ -258,7 +258,7 @@ extension _PrayerTimesHeaderLocation on _PrayerTimesScreenState {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           _buildHeader(isDark, responsive),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: FurqanSpace.md),
                           if (_prayerTimes != null) ...[
                             _buildLocationCard(
                               isDark,
@@ -270,7 +270,7 @@ extension _PrayerTimesHeaderLocation on _PrayerTimesScreenState {
                             const SizedBox(height: 10),
                             //  _buildMosqueFinderButton(isDark, responsive),
                           ],
-                          const SizedBox(height: 12),
+                          const SizedBox(height: FurqanSpace.md),
                           if (_nextPrayer != null)
                             PrayerSummary(
                               animation: _animationController,
@@ -299,11 +299,11 @@ extension _PrayerTimesHeaderLocation on _PrayerTimesScreenState {
                                       onEdit: _editPrayerTime,
                                       onReset: _resetPrayerTime,
                                     ),
-                                    const SizedBox(height: 12),
+                                    const SizedBox(height: FurqanSpace.md),
                                     PrayerQuote(
                                       animation: _animationController,
                                     ),
-                                    const SizedBox(height: 12),
+                                    const SizedBox(height: FurqanSpace.md),
                                   ],
                                 ),
                               ),
@@ -389,7 +389,7 @@ extension _PrayerTimesHeaderLocation on _PrayerTimesScreenState {
     final back = AppBackButton(
       onPressed: () => Navigator.of(context).pop(),
       size: isLandscape ? 20 : responsive.iconSize(22),
-      color: isDark ? const Color(0xFF6EE7B7) : const Color(0xFF047857),
+      color: isDark ? const Color(0xFF6EE7B7) : FurqanColors.emeraldInk,
     );
     final title = FittedBox(
       fit: BoxFit.scaleDown,
@@ -415,8 +415,8 @@ extension _PrayerTimesHeaderLocation on _PrayerTimesScreenState {
             color: _isLoading
                 ? (isDark
                       ? const Color(0xFF6EE7B7).withValues(alpha: 0.5)
-                      : const Color(0xFF047857).withValues(alpha: 0.5))
-                : (isDark ? const Color(0xFF6EE7B7) : const Color(0xFF047857)),
+                      : FurqanColors.emeraldInk.withValues(alpha: 0.5))
+                : (isDark ? const Color(0xFF6EE7B7) : FurqanColors.emeraldInk),
           ),
         ),
         tooltip: 'prayer_tooltip_use_current_location'.tr(),
@@ -426,7 +426,7 @@ extension _PrayerTimesHeaderLocation on _PrayerTimesScreenState {
         icon: Icon(
           Icons.search_rounded,
           size: isLandscape ? 22 : responsive.iconSize(24),
-          color: isDark ? const Color(0xFF6EE7B7) : const Color(0xFF047857),
+          color: isDark ? const Color(0xFF6EE7B7) : FurqanColors.emeraldInk,
         ),
         tooltip: 'prayer_tooltip_search_location'.tr(),
       ),
@@ -437,7 +437,7 @@ extension _PrayerTimesHeaderLocation on _PrayerTimesScreenState {
         icon: Icon(
           Icons.push_pin,
           size: isLandscape ? 22 : responsive.iconSize(24),
-          color: isDark ? const Color(0xFF6EE7B7) : const Color(0xFF047857),
+          color: isDark ? const Color(0xFF6EE7B7) : FurqanColors.emeraldInk,
         ),
         tooltip: 'prayer_tooltip_set_default_location'.tr(),
       ),
@@ -467,7 +467,7 @@ extension _PrayerTimesHeaderLocation on _PrayerTimesScreenState {
                   fontSize: isLandscape ? 12 : responsive.fontSize(14),
                   color: isDark
                       ? const Color(0xFF34D399)
-                      : const Color(0xFF059669),
+                      : FurqanColors.emerald,
                 ),
               ),
               if (hijriDateStr.isNotEmpty)
@@ -479,7 +479,7 @@ extension _PrayerTimesHeaderLocation on _PrayerTimesScreenState {
                         // ignore: deprecated_member_use
                         ? const Color(0xFF34D399).withOpacity(0.8)
                         // ignore: deprecated_member_use
-                        : const Color(0xFF059669).withOpacity(0.8),
+                        : FurqanColors.emerald.withOpacity(0.8),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -492,430 +492,4 @@ extension _PrayerTimesHeaderLocation on _PrayerTimesScreenState {
     );
   }
 
-  Widget _buildLocationCard(
-    bool isDark,
-    String timezone,
-    Responsive responsive,
-  ) {
-    final isLandscape = responsive.isLandscape;
-    final bool hasLocation =
-        _userAddress != null &&
-        _userAddress!.isNotEmpty &&
-        _userAddress!.first != null &&
-        _userAddress!.first!.trim().isNotEmpty;
-
-    return SlideTransition(
-      position: Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero)
-          .animate(
-            CurvedAnimation(
-              parent: _animationController,
-              curve: const Interval(0, 1.0, curve: Curves.easeOut),
-            ),
-          ),
-      child: Container(
-        // Compact padding in landscape
-        padding: EdgeInsets.symmetric(
-          horizontal: isLandscape ? 12 : responsive.sp(20),
-          vertical: isLandscape ? 8 : responsive.sp(16),
-        ),
-        decoration: BoxDecoration(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.05)
-              : Colors.white.withValues(alpha: 0.9),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: hasLocation
-                ? (isDark
-                      ? const Color(0xFF10B981).withValues(alpha: 0.3)
-                      : const Color(0xFF10B981).withValues(alpha: 0.2))
-                : (isDark
-                      ? const Color(0xFFF59E0B).withValues(alpha: 0.3)
-                      : const Color(0xFFF59E0B).withValues(alpha: 0.2)),
-            width: 1.5,
-          ),
-        ),
-        child: hasLocation
-            ? Row(
-                children: [
-                  Container(
-                    padding: EdgeInsets.all(
-                      isLandscape ? 8 : responsive.sp(12),
-                    ),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [Color(0xFF10B981), Color(0xFF059669)],
-                      ),
-                      borderRadius: BorderRadius.circular(
-                        responsive.radius(14),
-                      ),
-                    ),
-                    child: Icon(
-                      FlutterIslamicIcons.mosque,
-                      color: Colors.white,
-                      // Smaller icon in landscape
-                      size: isLandscape ? 18 : responsive.iconSize(24),
-                    ),
-                  ),
-                  SizedBox(width: isLandscape ? 12 : responsive.sp(16)),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _userAddress!
-                              .whereType<String>()
-                              .where((value) => value.isNotEmpty)
-                              .take(2)
-                              .join('common_comma'.tr()),
-                          style: TextStyle(
-                            color: isDark ? Colors.white : Colors.black87,
-                            fontWeight: FontWeight.bold,
-                            // Smaller font in landscape
-                            fontSize: isLandscape
-                                ? 15
-                                : responsive.fontSize(18),
-                          ),
-                        ),
-                        SizedBox(height: responsive.sp(4)),
-                        Row(
-                          children: [
-                            Icon(
-                              FlutterIslamicIcons.ramadan,
-                              size: isLandscape ? 12 : responsive.iconSize(14),
-                              color: isDark
-                                  ? const Color(0xFF6EE7B7)
-                                  : const Color(0xFF059669),
-                            ),
-                            SizedBox(width: responsive.sp(4)),
-                            Flexible(
-                              child: Text(
-                                timezone,
-                                style: TextStyle(
-                                  color: isDark
-                                      ? Colors.white60
-                                      : Colors.black54,
-                                  fontSize: isLandscape
-                                      ? 11
-                                      : responsive.fontSize(13),
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            if ((_userAddress?.length ?? 0) > 2) ...[
-                              Container(
-                                margin: EdgeInsets.symmetric(
-                                  horizontal: responsive.sp(8),
-                                ),
-                                width: 4,
-                                height: 4,
-                                decoration: BoxDecoration(
-                                  color: isDark
-                                      ? Colors.white30
-                                      : Colors.black26,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              Flexible(
-                                child: Text(
-                                  _userAddress![2] ?? '',
-                                  style: TextStyle(
-                                    color: isDark
-                                        ? Colors.white60
-                                        : Colors.black54,
-                                    fontSize: isLandscape
-                                        ? 11
-                                        : responsive.fontSize(13),
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding: EdgeInsets.all(isLandscape ? 4 : responsive.sp(8)),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF10B981).withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      FlutterIslamicIcons.mosque,
-                      color: const Color(0xFF10B981),
-                      size: isLandscape ? 16 : responsive.iconSize(20),
-                    ),
-                  ),
-                ],
-              )
-            : Row(
-                children: [
-                  Container(
-                    padding: EdgeInsets.all(
-                      isLandscape ? 8 : responsive.sp(12),
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF59E0B).withValues(alpha: 0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      FlutterIslamicIcons.locationMosque,
-                      color: const Color(0xFFF59E0B),
-                      size: isLandscape ? 18 : responsive.iconSize(24),
-                    ),
-                  ),
-                  SizedBox(width: isLandscape ? 12 : responsive.sp(16)),
-                  Expanded(
-                    child: Text(
-                      'prayer_location_unavailable'.tr(),
-                      style: TextStyle(
-                        color: isDark ? Colors.white70 : Colors.black87,
-                        fontSize: isLandscape ? 14 : responsive.fontSize(16),
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () async {
-                      await _loadCoordinates();
-                      await _loadAddress();
-                      _loadPrayerTimes();
-                    },
-                    child: Text(
-                      'common_retry'.tr(),
-                      style: TextStyle(
-                        color: const Color(0xFFF59E0B),
-                        fontWeight: FontWeight.bold,
-                        fontSize: isLandscape ? 12 : responsive.fontSize(14),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-      ),
-    );
-  }
-
-  /// Build big informative card when location is unavailable
-  Widget _buildLocationUnavailableCard(bool isDark, Responsive responsive) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(responsive.sp(32)),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isDark
-              ? [
-                  const Color(0xFF92400E).withValues(alpha: 0.2),
-                  const Color(0xFFF59E0B).withValues(alpha: 0.1),
-                ]
-              : [const Color(0xFFFEF3C7), const Color(0xFFFDE68A)],
-        ),
-        borderRadius: BorderRadius.circular(responsive.radius(24)),
-        border: Border.all(
-          color: const Color(0xFFF59E0B).withValues(alpha: 0.3),
-          width: 2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFFF59E0B).withValues(alpha: 0.2),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Icon
-          Container(
-            padding: EdgeInsets.all(responsive.sp(20)),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              FlutterIslamicIcons.locationMosque,
-              size: responsive.iconSize(64),
-              color: const Color(0xFFF59E0B),
-            ),
-          ),
-          VGap(responsive.sp(24)),
-          // Title
-          Text(
-            'prayer_location_unavailable'.tr(),
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: responsive.fontSize(24),
-              fontWeight: FontWeight.bold,
-              color: isDark ? Colors.white : const Color(0xFF92400E),
-            ),
-          ),
-          VGap(responsive.sp(12)),
-          // Description
-          Text(
-            'prayer_turn_on_location'.tr(),
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: responsive.fontSize(16),
-              color: isDark ? Colors.white70 : const Color(0xFF78350F),
-              height: 1.5,
-            ),
-          ),
-          VGap(responsive.sp(32)),
-          // Action buttons
-          Row(
-            children: [
-              Expanded(
-                child: ElevatedButton.icon(
-                  onPressed: () async {
-                    await _loadCoordinates();
-                    await _loadAddress();
-                    _loadPrayerTimes();
-                  },
-                  icon: Icon(Icons.refresh, size: responsive.iconSize(20)),
-                  label: Text(
-                    'common_retry'.tr(),
-                    style: TextStyle(
-                      fontFamily: "IBM Plex Sans Arabic",
-                      fontSize: responsive.fontSize(16),
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFF59E0B),
-                    foregroundColor: Colors.white,
-                    padding: EdgeInsets.symmetric(vertical: responsive.sp(16)),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(
-                        responsive.radius(16),
-                      ),
-                    ),
-                    elevation: 0,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          VGap(responsive.sp(16)),
-          // Info text
-          Container(
-            padding: EdgeInsets.all(responsive.sp(16)),
-            decoration: BoxDecoration(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.05)
-                  : Colors.white.withValues(alpha: 0.5),
-              borderRadius: BorderRadius.circular(responsive.radius(12)),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  FlutterIslamicIcons.mosque,
-                  size: responsive.iconSize(20),
-                  color: const Color(0xFFF59E0B),
-                ),
-                SizedBox(width: responsive.sp(12)),
-                Expanded(
-                  child: Text(
-                    'prayer_location_help'.tr(),
-                    style: TextStyle(
-                      fontSize: responsive.fontSize(14),
-                      color: isDark ? Colors.white60 : const Color(0xFF78350F),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildQiblaButton(bool isDark, Responsive responsive) {
-    final isLandscape = responsive.isLandscape;
-    final isArabic = context.locale.languageCode == 'ar';
-
-    return GestureDetector(
-      onTap: () {
-        Navigator.of(
-          context,
-        ).push(MaterialPageRoute(builder: (context) => const QiblaScreen()));
-      },
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: isLandscape ? 16 : responsive.sp(20),
-          vertical: isLandscape ? 14 : responsive.sp(16),
-        ),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: isDark
-                ? [const Color(0xFF064E3B), const Color(0xFF065F46)]
-                : [const Color(0xFF059669), const Color(0xFF10B981)],
-          ),
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF10B981).withValues(alpha: 0.3),
-              blurRadius: 12,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: EdgeInsets.all(isLandscape ? 10 : responsive.sp(12)),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(responsive.radius(12)),
-              ),
-              child: Icon(
-                FlutterIslamicIcons.qibla,
-                color: Colors.white,
-                size: isLandscape ? 22 : responsive.iconSize(26),
-              ),
-            ),
-            SizedBox(width: isLandscape ? 14 : responsive.sp(16)),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'qibla_title'.tr(),
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                      fontSize: isLandscape ? 15 : responsive.fontSize(17),
-                    ),
-                  ),
-                  SizedBox(height: responsive.sp(2)),
-                  Text(
-                    'qibla_subtitle'.tr(),
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.8),
-                      fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-                      fontSize: isLandscape ? 12 : responsive.fontSize(13),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Icon(
-              FlutterIslamicIcons.crescentMoon,
-              color: Colors.white.withValues(alpha: 0.8),
-              size: isLandscape ? 16 : responsive.iconSize(18),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

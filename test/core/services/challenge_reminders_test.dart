@@ -1,3 +1,4 @@
+import 'package:furqan/core/services/notification_service.dart';
 import 'package:furqan/features/settings/data/repos/preferences_repo_impl.dart';
 import 'package:furqan/features/settings/domain/profile_settings_repo.dart';
 import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_cubit.dart';
@@ -116,7 +117,7 @@ void main() {
       final settings = SettingsLocalRepositoryImpl(
         await SharedPreferences.getInstance(),
       );
-      final c = SettingsCubit(_Profile(), settings);
+      final c = SettingsCubit(_Profile(), settings, NotificationService());
       addTearDown(c.close);
       expect(
         (await settings.getPreferences()).dailyChallengesNotifications,
@@ -152,7 +153,7 @@ void main() {
     final settings = SettingsLocalRepositoryImpl(
       await SharedPreferences.getInstance(),
     );
-    final c = SettingsCubit(_Profile(), settings);
+    final c = SettingsCubit(_Profile(), settings, NotificationService());
     addTearDown(c.close);
     await c.updatePreferences(dailyChallengesNotifications: true);
     expect(c.state.error, 'challenge_alert_update_failed');

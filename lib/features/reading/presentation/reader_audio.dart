@@ -1,7 +1,7 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/design/furqan_tokens.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/ui/snackbar_helper.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/core/quran/surah_catalog.dart';
@@ -24,7 +24,7 @@ mixin ReaderAudio<T extends StatefulWidget> on State<T> {
 
   Future<void> playVerse(int surah, int verse, LocalReciterInfo reciter) async {
     if (!mounted) return;
-    final playback = _playback ??= sl<VersePlayback>()
+    final playback = _playback ??= context.read<VersePlayback Function()>()()
       ..addListener(_changed)
       ..onFailure = () {
         if (mounted) {

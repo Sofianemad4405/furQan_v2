@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:furqan/features/quran_renderer/data/qcf_font_loader.dart';
+import 'package:furqan/features/quran_renderer/rendering/qcf_font_loader.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/cached_quran_page.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/quran_page_view.dart';
 

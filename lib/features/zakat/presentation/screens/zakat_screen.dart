@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
@@ -107,8 +108,8 @@ class _ZakatScreenState extends State<ZakatScreen> {
     final responsive = Responsive(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final primaryColor = isDark
-        ? const Color(0xFF10B981)
-        : const Color(0xFF059669);
+        ? FurqanColors.emeraldBright
+        : FurqanColors.emerald;
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
 
@@ -272,13 +273,13 @@ class _ZakatScreenState extends State<ZakatScreen> {
               backgroundColor: primaryColor,
               padding: EdgeInsets.symmetric(vertical: responsive.sp(16)),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(FurqanRadius.lg),
               ),
             ),
             child: Text(
               'zakat_calculate'.tr(),
               style: TextStyle(
-                fontFamily: "IBM Plex Sans Arabic",
+                fontFamily: FurqanType.arabicFamily,
                 fontSize: responsive.fontSize(16),
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
@@ -306,7 +307,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
         AppBackButton(
           onPressed: () => Navigator.of(context).pop(),
           size: responsive.iconSize(22),
-          color: isDark ? const Color(0xFF6EE7B7) : const Color(0xFF047857),
+          color: isDark ? const Color(0xFF6EE7B7) : FurqanColors.emeraldInk,
         ),
         Expanded(
           child: Column(
@@ -328,7 +329,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
                   fontSize: responsive.fontSize(14),
                   color: isDark
                       ? const Color(0xFF34D399)
-                      : const Color(0xFF059669),
+                      : FurqanColors.emerald,
                 ),
               ),
             ],
@@ -354,7 +355,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
       ),
       decoration: BoxDecoration(
         color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(FurqanRadius.lg),
         border: Border.all(
           color: isDark ? Colors.white10 : Colors.grey.shade200,
         ),
@@ -367,8 +368,8 @@ class _ZakatScreenState extends State<ZakatScreen> {
               color: isDeduction
                   ? Colors.red.withValues(alpha: 0.1)
                   : (isDark
-                        ? const Color(0xFF10B981).withValues(alpha: 0.1)
-                        : const Color(0xFF059669).withValues(alpha: 0.1)),
+                        ? FurqanColors.emeraldBright.withValues(alpha: 0.1)
+                        : FurqanColors.emerald.withValues(alpha: 0.1)),
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -376,8 +377,8 @@ class _ZakatScreenState extends State<ZakatScreen> {
               color: isDeduction
                   ? Colors.redAccent
                   : (isDark
-                        ? const Color(0xFF10B981)
-                        : const Color(0xFF059669)),
+                        ? FurqanColors.emeraldBright
+                        : FurqanColors.emerald),
               size: responsive.iconSize(20),
             ),
           ),
@@ -436,17 +437,17 @@ class _ZakatScreenState extends State<ZakatScreen> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: isDark
-              ? [const Color(0xFF064E3B), const Color(0xFF065F46)]
+              ? [FurqanColors.emeraldDeep, const Color(0xFF065F46)]
               : [const Color(0xFFD1FAE5), const Color(0xFFA7F3D0)],
         ),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(FurqanRadius.xl),
         border: Border.all(
-          color: isDark ? const Color(0xFF10B981) : const Color(0xFF059669),
+          color: isDark ? FurqanColors.emeraldBright : FurqanColors.emerald,
           width: 1.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF10B981).withValues(alpha: 0.2),
+            color: FurqanColors.emeraldBright.withValues(alpha: 0.2),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -459,7 +460,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
             style: TextStyle(
               fontSize: responsive.fontSize(18),
               fontWeight: FontWeight.bold,
-              color: isDark ? Colors.white : const Color(0xFF064E3B),
+              color: isDark ? Colors.white : FurqanColors.emeraldDeep,
             ),
           ),
           SizedBox(height: responsive.sp(16)),
@@ -468,7 +469,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
             style: TextStyle(
               fontSize: responsive.fontSize(36),
               fontWeight: FontWeight.w900,
-              color: isDark ? const Color(0xFF34D399) : const Color(0xFF047857),
+              color: isDark ? const Color(0xFF34D399) : FurqanColors.emeraldInk,
             ),
           ),
           Text(
@@ -524,7 +525,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
           style: TextStyle(
             fontSize: responsive.fontSize(16),
             fontWeight: FontWeight.bold,
-            color: isDark ? Colors.white : const Color(0xFF064E3B),
+            color: isDark ? Colors.white : FurqanColors.emeraldDeep,
           ),
         ),
       ],

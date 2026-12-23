@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
@@ -97,7 +98,7 @@ class _HizbIndicatorState extends State<HizbIndicator>
                     widget.isArabic ? 'الحزب' : 'Hizb',
                     style: TextStyle(
                       fontFamily: widget.isArabic ? 'Amiri' : null,
-                      fontSize: 13,
+                      fontSize: FurqanType.label,
                       fontWeight: FontWeight.w600,
                       color: const Color(0xFF1B5E20),
                       height: 1.1,

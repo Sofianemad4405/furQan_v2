@@ -1,8 +1,8 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/features/discover/domain/entities/topic_entity.dart';
@@ -27,10 +27,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     final responsive = Responsive(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isArabic = context.locale.languageCode == 'ar';
-    final fontFamily = isArabic ? 'IBM Plex Sans Arabic' : null;
+    final fontFamily = isArabic ? FurqanType.arabicFamily : null;
 
     return BlocProvider(
-      create: (context) => sl<DiscoverCubit>()..loadTopics(),
+      create: (context) => context.read<DiscoverCubit Function()>()()..loadTopics(),
       child: Stack(
         children: [
           const AnimatedBackground(),
@@ -43,7 +43,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               title: Text(
                 'discover_topics_title'.tr(),
                 style: TextStyle(
-                  color: isDark ? Colors.white : const Color(0xFF0F172A),
+                  color: isDark ? Colors.white : FurqanColors.night,
                   fontSize: responsive.isLandscape
                       ? 18
                       : responsive.fontSize(20),
@@ -60,7 +60,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       Expanded(
                         flex: 1,
                         child: SingleChildScrollView(
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.all(FurqanSpace.lg),
                           child: Column(
                             children: [
                               _buildSearchBar(isDark, responsive, fontFamily),
@@ -175,7 +175,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       child: Container(
         decoration: BoxDecoration(
           color: isDark
-              ? const Color(0xFF1E293B).withValues(alpha: 0.8)
+              ? FurqanColors.nightRaised.withValues(alpha: 0.8)
               : Colors.white.withValues(alpha: 0.9),
           borderRadius: BorderRadius.circular(responsive.radius(12)),
           border: Border.all(
@@ -205,7 +205,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             ),
             prefixIcon: const Icon(
               Icons.search_rounded,
-              color: Color(0xFF10B981),
+              color: FurqanColors.emeraldBright,
             ),
             border: InputBorder.none,
             contentPadding: EdgeInsets.symmetric(
@@ -279,9 +279,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       label: Text(localizedLabel),
       selected: isSelected,
       onSelected: (selected) => setState(() => _selectedCategory = category),
-      selectedColor: const Color(0xFF10B981),
+      selectedColor: FurqanColors.emeraldBright,
       backgroundColor: isDark
-          ? const Color(0xFF1E293B).withValues(alpha: 0.8)
+          ? FurqanColors.nightRaised.withValues(alpha: 0.8)
           : Colors.white.withValues(alpha: 0.9),
       labelStyle: TextStyle(
         color: isSelected
@@ -363,7 +363,7 @@ class _TopicGridCard extends StatelessWidget {
     if (isDark) {
       switch (index) {
         case 0: // Emerald
-          return [const Color(0xFF059669), const Color(0xFF047857)];
+          return [FurqanColors.emerald, FurqanColors.emeraldInk];
         case 1: // Blue
           return [const Color(0xFF2563EB), const Color(0xFF1D4ED8)];
         case 2: // Purple
@@ -373,12 +373,12 @@ class _TopicGridCard extends StatelessWidget {
         case 4: // Amber
           return [const Color(0xFFD97706), const Color(0xFFB45309)];
         default:
-          return [const Color(0xFF1E293B), const Color(0xFF0F172A)];
+          return [FurqanColors.nightRaised, FurqanColors.night];
       }
     } else {
       switch (index) {
         case 0: // Emerald
-          return [const Color(0xFF10B981), const Color(0xFF059669)];
+          return [FurqanColors.emeraldBright, FurqanColors.emerald];
         case 1: // Blue
           return [const Color(0xFF3B82F6), const Color(0xFF2563EB)];
         case 2: // Purple
@@ -395,7 +395,7 @@ class _TopicGridCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fontFamily = isArabic ? 'IBM Plex Sans Arabic' : null;
+    final fontFamily = isArabic ? FurqanType.arabicFamily : null;
     final topicName =
         (isArabic && topic.arabicName != null && topic.arabicName!.isNotEmpty)
         ? topic.arabicName!
@@ -464,7 +464,7 @@ class _TopicGridCard extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(FurqanRadius.md),
                       ),
                       child: Text(
                         '${topic.ayahCount} ${isArabic ? 'آية' : 'Ayahs'}',
@@ -505,7 +505,7 @@ class _TopicGridCard extends StatelessWidget {
                           ),
                         ),
 
-                        const SizedBox(height: 4),
+                        const SizedBox(height: FurqanSpace.xs),
 
                         // Category Name
                         Text(
@@ -513,7 +513,7 @@ class _TopicGridCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: FurqanType.minimum,
                             color: Colors.white.withValues(alpha: 0.8),
                             fontWeight: FontWeight.w500,
                             fontFamily: fontFamily,
@@ -531,7 +531,7 @@ class _TopicGridCard extends StatelessWidget {
                         child: Text(
                           'mushaf_show_in_quran'.tr(),
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: FurqanType.minimum,
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
                             fontFamily: fontFamily,
@@ -539,7 +539,7 @@ class _TopicGridCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const SizedBox(width: 4),
+                      const SizedBox(width: FurqanSpace.xs),
                       Icon(
                         isArabic
                             ? Icons.arrow_back_rounded

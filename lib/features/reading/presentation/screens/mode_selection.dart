@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'dart:developer';
 
 import 'package:easy_localization/easy_localization.dart';
@@ -7,8 +8,7 @@ import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
-import 'package:furqan/core/di/get_it_service.dart';
-import 'package:furqan/features/listening/data/datasources/reciters_data_source.dart';
+import 'package:furqan/features/listening/domain/reciter_catalog.dart';
 import 'package:furqan/features/listening/presentation/screens/recitation_selection.dart';
 import 'package:furqan/features/listening/presentation/screens/reciter_selection.dart';
 import 'package:furqan/features/reading/domain/reading_status.dart';
@@ -88,7 +88,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
     // Use the correct key that matches what landing page saves
     final defaultReciterId = prefs.listeningModeDefaultReciter;
 
-    final dataSource = context.read<RecitersDataSource>();
+    final dataSource = context.read<ReciterCatalog>();
     final reciter = await dataSource.getReciterById(defaultReciterId);
 
     if (!context.mounted) return;
@@ -146,7 +146,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
               builder: (context, state) {
                 if (state.status == ReadingStatus.loading) {
                   return const Center(
-                    child: CircularProgressIndicator(color: Color(0xFF059669)),
+                    child: CircularProgressIndicator(color: FurqanColors.emerald),
                   );
                 }
 
@@ -341,7 +341,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
         Expanded(
           flex: 1,
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(FurqanSpace.lg),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -356,7 +356,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: FurqanSpace.sm),
                 Text(
                   _surahMeta != null
                       ? (context.locale.languageCode == 'ar'
@@ -395,7 +395,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                   responsive: responsive,
                   isLandscape: true,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: FurqanSpace.sm),
                 _buildModeCard(
                   context: context,
                   mode: ModeType.mushafText,
@@ -407,7 +407,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                   responsive: responsive,
                   isLandscape: true,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: FurqanSpace.sm),
                 _buildModeCard(
                   context: context,
                   mode: ModeType.tajweed,
@@ -423,7 +423,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                   responsive: responsive,
                   isLandscape: true,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: FurqanSpace.sm),
                 _buildModeCard(
                   context: context,
                   mode: ModeType.warsh,
@@ -439,7 +439,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                   responsive: responsive,
                   isLandscape: true,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: FurqanSpace.sm),
                 _buildModeCard(
                   context: context,
                   mode: ModeType.listening,
@@ -451,7 +451,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                   responsive: responsive,
                   isLandscape: true,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: FurqanSpace.sm),
                 _buildModeCard(
                   context: context,
                   mode: ModeType.reading,
@@ -517,7 +517,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
             context,
             MaterialPageRoute(
               builder: (_) => BlocProvider<MushafTextCubit>(
-                create: (_) => sl<MushafTextCubit>(),
+                create: (context) => context.read<MushafTextCubit Function()>()(),
                 child: MushafTextViewScreen(
                   initialSurahNumber: widget.surahNumber,
                   // initialAyahNumber is passed as 1-indexed ayah number
@@ -532,7 +532,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
             context,
             MaterialPageRoute(
               builder: (_) => BlocProvider<MushafTextCubit>(
-                create: (_) => sl<MushafTextCubit>(),
+                create: (context) => context.read<MushafTextCubit Function()>()(),
                 child: MushafTextViewScreen(
                   initialSurahNumber: widget.surahNumber,
                   initialAyahNumber: widget.initialAyahNumber,
@@ -557,7 +557,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
             context,
             MaterialPageRoute(
               builder: (_) => BlocProvider<TajweedCubit>(
-                create: (_) => sl<TajweedCubit>()
+                create: (context) => context.read<TajweedCubit Function()>()()
                   ..loadSurah(
                     surahNumber: widget.surahNumber,
                     initialAyahNumber: widget.initialAyahNumber,
@@ -585,15 +585,15 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
         decoration: BoxDecoration(
           color: isDark
               ? (highlight
-                    ? const Color(0xFF059669).withValues(alpha: 0.1)
+                    ? FurqanColors.emerald.withValues(alpha: 0.1)
                     : Colors.white.withValues(alpha: 0.05))
               : (highlight
-                    ? const Color(0xFF059669).withValues(alpha: 0.05)
+                    ? FurqanColors.emerald.withValues(alpha: 0.05)
                     : Colors.white),
           borderRadius: BorderRadius.circular(borderRadius),
           border: Border.all(
             color: highlight
-                ? const Color(0xFF059669)
+                ? FurqanColors.emerald
                 : (isDark
                       ? Colors.white.withValues(alpha: 0.1)
                       : Colors.grey.withValues(alpha: 0.2)),
@@ -606,7 +606,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
               padding: EdgeInsets.all(iconPadding),
               decoration: BoxDecoration(
                 color: isDark
-                    ? const Color(0xFF1E293B)
+                    ? FurqanColors.nightRaised
                     : const Color(0xFFF1F5F9),
                 borderRadius: BorderRadius.circular(iconBorderRadius),
               ),
@@ -614,7 +614,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                 icon,
                 size: iconSize,
                 color: highlight
-                    ? const Color(0xFF059669)
+                    ? FurqanColors.emerald
                     : (isDark ? Colors.white54 : Colors.black54),
               ),
             ),
@@ -644,7 +644,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
               ),
             ),
             if (highlight)
-              const Icon(Icons.check_circle_rounded, color: Color(0xFF059669)),
+              const Icon(Icons.check_circle_rounded, color: FurqanColors.emerald),
           ],
         ),
       ),

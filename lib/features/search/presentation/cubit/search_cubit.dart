@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:furqan/features/search/data/models/search_response.dart';
-import 'package:furqan/features/search/data/repositories/search_repository.dart';
+import 'package:furqan/features/search/domain/search_response.dart';
+import 'package:furqan/features/search/domain/verse_search.dart';
 
 // States
 abstract class SearchState extends Equatable {
@@ -83,7 +83,7 @@ class SearchError extends SearchState {
 
 // Cubit
 class SearchCubit extends Cubit<SearchState> {
-  final SearchRepository repository;
+  final VerseSearch repository;
 
   static const _limit = 20;
   int _revision = 0;

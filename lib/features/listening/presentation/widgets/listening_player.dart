@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
@@ -64,7 +65,7 @@ class ListeningPlayer extends StatelessWidget {
                 const Gap(20),
                 // Main Player Card
                 _buildPlayerCard(context, isDark, isArabic, reciterName),
-                const Gap(24),
+                const Gap(FurqanSpace.xl),
                 // Metadata Chips
                 _buildMetadataChips(context, isDark),
               ],
@@ -111,10 +112,10 @@ class ListeningPlayer extends StatelessWidget {
                 Expanded(
                   flex: 4,
                   child: Container(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(FurqanSpace.lg),
                     decoration: BoxDecoration(
                       color: isDark
-                          ? const Color(0xFF0F172A).withValues(alpha: 0.6)
+                          ? FurqanColors.night.withValues(alpha: 0.6)
                           : Colors.white.withValues(alpha: 0.9),
                       borderRadius: BorderRadius.circular(32),
                       border: Border.all(
@@ -128,7 +129,7 @@ class ListeningPlayer extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           _reciterAvatar(context, 100),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: FurqanSpace.lg),
 
                           // Surah Info Badge
                           Container(
@@ -140,7 +141,7 @@ class ListeningPlayer extends StatelessWidget {
                               border: Border.all(
                                 color: isDark ? Colors.white24 : Colors.black12,
                               ),
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(FurqanRadius.lg),
                               color: isDark
                                   ? Colors.white.withValues(alpha: 0.05)
                                   : Colors.grey.withValues(alpha: 0.05),
@@ -155,14 +156,14 @@ class ListeningPlayer extends StatelessWidget {
                                     style: const TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.bold,
-                                      color: Color(0xFF059669),
+                                      color: FurqanColors.emerald,
                                     ),
                                   ),
                                 );
                               },
                             ),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: FurqanSpace.sm),
                           // Primary surah name
                           Text(
                             isArabic ? arabicName : name,
@@ -176,7 +177,7 @@ class ListeningPlayer extends StatelessWidget {
                               color: isDark ? Colors.white : Colors.black,
                             ),
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: FurqanSpace.xxs),
                           // Secondary surah name
                           Text(
                             isArabic ? name : arabicName,
@@ -187,10 +188,10 @@ class ListeningPlayer extends StatelessWidget {
                             style: TextStyle(
                               fontFamily: isArabic ? null : 'Amiri',
                               fontSize: 14,
-                              color: const Color(0xFF059669),
+                              color: FurqanColors.emerald,
                             ),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: FurqanSpace.sm),
 
                           // Reciter Name
                           Row(
@@ -204,7 +205,7 @@ class ListeningPlayer extends StatelessWidget {
                                   overflow: TextOverflow.ellipsis,
                                   text: TextSpan(
                                     style: TextStyle(
-                                      fontSize: 13,
+                                      fontSize: FurqanType.label,
                                       color: isDark
                                           ? Colors.blueGrey[200]
                                           : Colors.blueGrey[600],
@@ -214,14 +215,14 @@ class ListeningPlayer extends StatelessWidget {
                                         text:
                                             "${isArabic ? 'بصوت' : 'Recited by'} ",
                                         style: const TextStyle(
-                                          fontFamily: "IBM Plex Sans Arabic",
+                                          fontFamily: FurqanType.arabicFamily,
                                         ),
                                       ),
                                       TextSpan(
                                         text: reciterName,
                                         style: TextStyle(
                                           fontWeight: FontWeight.bold,
-                                          fontFamily: 'IBM Plex Sans Arabic',
+                                          fontFamily: FurqanType.arabicFamily,
                                           fontSize: 14,
                                           color: isDark
                                               ? Colors.white
@@ -232,7 +233,7 @@ class ListeningPlayer extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 4),
+                              const SizedBox(width: FurqanSpace.xs),
                               GestureDetector(
                                 onTap: onSelect,
                                 child: const Icon(
@@ -244,14 +245,14 @@ class ListeningPlayer extends StatelessWidget {
                             ],
                           ),
                           if (moshaf != null) ...[
-                            const SizedBox(height: 4),
+                            const SizedBox(height: FurqanSpace.xs),
                             Text(
                               moshaf!.getLocalizedName(
                                 context.locale.languageCode,
                               ),
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                fontSize: 11,
+                                fontSize: FurqanType.minimum,
                                 color: isDark
                                     ? Colors.grey[400]
                                     : Colors.grey[600],
@@ -263,15 +264,15 @@ class ListeningPlayer extends StatelessWidget {
                     ),
                   ),
                 ),
-                const Gap(16),
+                const Gap(FurqanSpace.lg),
                 // Right Side: Controls (Progress, Slider, Controls, Metadata)
                 Expanded(
                   flex: 5,
                   child: Container(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(FurqanSpace.lg),
                     decoration: BoxDecoration(
                       color: isDark
-                          ? const Color(0xFF0F172A).withValues(alpha: 0.6)
+                          ? FurqanColors.night.withValues(alpha: 0.6)
                           : Colors.white.withValues(alpha: 0.9),
                       borderRadius: BorderRadius.circular(32),
                       border: Border.all(
@@ -294,11 +295,11 @@ class ListeningPlayer extends StatelessWidget {
                               ),
                               decoration: BoxDecoration(
                                 color: isDefault
-                                    ? const Color(0xFF059669)
+                                    ? FurqanColors.emerald
                                     : const Color(
                                         0xFF059669,
                                       ).withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(16),
+                                borderRadius: BorderRadius.circular(FurqanRadius.lg),
                                 border: Border.all(
                                   color: const Color(
                                     0xFF059669,
@@ -315,9 +316,9 @@ class ListeningPlayer extends StatelessWidget {
                                     size: 14,
                                     color: isDefault
                                         ? Colors.white
-                                        : const Color(0xFF059669),
+                                        : FurqanColors.emerald,
                                   ),
-                                  const SizedBox(width: 4),
+                                  const SizedBox(width: FurqanSpace.xs),
                                   Text(
                                     isDefault
                                         ? (isArabic ? 'الافتراضي' : 'Default')
@@ -325,25 +326,25 @@ class ListeningPlayer extends StatelessWidget {
                                               ? 'حفظ كافتراضي'
                                               : 'Set as Default'),
                                     style: TextStyle(
-                                      fontSize: 11,
+                                      fontSize: FurqanType.minimum,
                                       fontWeight: FontWeight.w600,
                                       color: isDefault
                                           ? Colors.white
-                                          : const Color(0xFF059669),
+                                          : FurqanColors.emerald,
                                     ),
                                   ),
                                 ],
                               ),
                             ),
                           ),
-                          const SizedBox(height: 24),
+                          const SizedBox(height: FurqanSpace.xl),
 
                           const ListeningProgress(),
-                          const SizedBox(height: 24),
+                          const SizedBox(height: FurqanSpace.xl),
                           // Controls
                           controls,
 
-                          const SizedBox(height: 24),
+                          const SizedBox(height: FurqanSpace.xl),
                           // Metadata (Revelation place etc)
                           Row(
                             children: [
@@ -353,7 +354,7 @@ class ListeningPlayer extends StatelessWidget {
                                 _getLocalizedRevelationPlace(place, isArabic),
                                 isDark,
                               ),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: FurqanSpace.md),
                               _metaChip(
                                 Icons.format_list_numbered_rounded,
                                 isArabic ? "الآيات" : "Ayahs",
@@ -393,9 +394,9 @@ class ListeningPlayer extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFF059669).withValues(alpha: 0.2),
+                color: FurqanColors.emerald.withValues(alpha: 0.2),
                 border: Border.all(
-                  color: const Color(0xFF059669).withValues(alpha: 0.3),
+                  color: FurqanColors.emerald.withValues(alpha: 0.3),
                   width: 3,
                 ),
               ),
@@ -407,7 +408,7 @@ class ListeningPlayer extends StatelessWidget {
                   fontWeight: FontWeight.bold,
                   color: Theme.of(context).brightness == Brightness.dark
                       ? const Color(0xFF6EE7B7)
-                      : const Color(0xFF047857),
+                      : FurqanColors.emeraldInk,
                 ),
               ),
             ),
@@ -416,7 +417,7 @@ class ListeningPlayer extends StatelessWidget {
               bottom: 0,
               child: CircleAvatar(
                 radius: 16,
-                backgroundColor: Color(0xFF047857),
+                backgroundColor: FurqanColors.emeraldInk,
                 child: Icon(Icons.edit, size: 17, color: Colors.white),
               ),
             ),
@@ -437,7 +438,7 @@ class ListeningPlayer extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
       decoration: BoxDecoration(
         color: isDark
-            ? const Color(0xFF0F172A).withValues(alpha: 0.6)
+            ? FurqanColors.night.withValues(alpha: 0.6)
             : Colors.white.withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(40),
         border: Border.all(
@@ -454,7 +455,7 @@ class ListeningPlayer extends StatelessWidget {
       child: Column(
         children: [
           _reciterAvatar(context, 140),
-          const SizedBox(height: 32),
+          const SizedBox(height: FurqanSpace.xxl),
 
           // Surah Info
           Container(
@@ -478,14 +479,14 @@ class ListeningPlayer extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF059669),
+                      color: FurqanColors.emerald,
                     ),
                   ),
                 );
               },
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: FurqanSpace.md),
           // Primary surah name (Arabic when ar, English when en)
           Text(
             isArabic ? arabicName : name,
@@ -497,7 +498,7 @@ class ListeningPlayer extends StatelessWidget {
               color: isDark ? Colors.white : Colors.black,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: FurqanSpace.xs),
           // Secondary surah name (English when ar, Arabic when en)
           Text(
             isArabic ? name : arabicName,
@@ -506,10 +507,10 @@ class ListeningPlayer extends StatelessWidget {
             style: TextStyle(
               fontFamily: isArabic ? null : 'Amiri',
               fontSize: 18,
-              color: const Color(0xFF059669),
+              color: FurqanColors.emerald,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: FurqanSpace.sm),
 
           // Reciter Name
           GestureDetector(
@@ -525,7 +526,7 @@ class ListeningPlayer extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     text: TextSpan(
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: FurqanType.body,
                         color: isDark
                             ? Colors.blueGrey[200]
                             : Colors.blueGrey[600],
@@ -534,14 +535,14 @@ class ListeningPlayer extends StatelessWidget {
                         TextSpan(
                           text: "${isArabic ? 'بصوت' : 'Recited by'} ",
                           style: const TextStyle(
-                            fontFamily: "IBM Plex Sans Arabic",
+                            fontFamily: FurqanType.arabicFamily,
                           ),
                         ),
                         TextSpan(
                           text: reciterName,
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            fontFamily: 'IBM Plex Sans Arabic',
+                            fontFamily: FurqanType.arabicFamily,
                             fontSize: 17,
                             color: isDark ? Colors.white : Colors.black87,
                           ),
@@ -560,17 +561,17 @@ class ListeningPlayer extends StatelessWidget {
           ),
           // Recitation (Moshaf) Name
           if (moshaf != null) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: FurqanSpace.xs),
             Text(
               moshaf!.getLocalizedName(context.locale.languageCode),
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: FurqanType.caption,
                 color: isDark ? Colors.grey[400] : Colors.grey[600],
               ),
             ),
           ],
-          const SizedBox(height: 8),
+          const SizedBox(height: FurqanSpace.sm),
 
           // Set as Default Button
           GestureDetector(
@@ -588,11 +589,11 @@ class ListeningPlayer extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: isDefault
-                      ? const Color(0xFF059669)
-                      : const Color(0xFF059669).withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(16),
+                      ? FurqanColors.emerald
+                      : FurqanColors.emerald.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(FurqanRadius.lg),
                   border: Border.all(
-                    color: const Color(0xFF059669).withValues(alpha: 0.3),
+                    color: FurqanColors.emerald.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Row(
@@ -611,20 +612,20 @@ class ListeningPlayer extends StatelessWidget {
                         size: 14,
                         color: isDefault
                             ? Colors.white
-                            : const Color(0xFF059669),
+                            : FurqanColors.emerald,
                       ),
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: FurqanSpace.xs),
                     Text(
                       isDefault
                           ? (isArabic ? 'الافتراضي' : 'Default')
                           : (isArabic ? 'حفظ كافتراضي' : 'Set as Default'),
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: FurqanType.minimum,
                         fontWeight: FontWeight.w600,
                         color: isDefault
                             ? Colors.white
-                            : const Color(0xFF059669),
+                            : FurqanColors.emerald,
                       ),
                     ),
                   ],
@@ -632,10 +633,10 @@ class ListeningPlayer extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: FurqanSpace.xl),
 
           const ListeningProgress(),
-          const SizedBox(height: 24),
+          const SizedBox(height: FurqanSpace.xl),
           // Controls
           controls,
         ],
@@ -655,14 +656,14 @@ class ListeningPlayer extends StatelessWidget {
             formatListeningTime(context, duration ?? Duration.zero),
             isDark,
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: FurqanSpace.md),
           _metaChip(
             Icons.place_outlined,
             isArabic ? "النوع" : "Type",
             _getLocalizedRevelationPlace(place, isArabic),
             isDark,
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: FurqanSpace.md),
           _metaChip(
             Icons.format_list_numbered_rounded,
             isArabic ? "الآيات" : "Ayahs",
@@ -680,9 +681,9 @@ class ListeningPlayer extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
           color: isDark
-              ? const Color(0xFF0F172A).withValues(alpha: 0.5)
+              ? FurqanColors.night.withValues(alpha: 0.5)
               : Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(FurqanRadius.lg),
           border: Border.all(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.05)
@@ -691,8 +692,8 @@ class ListeningPlayer extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Icon(icon, size: 16, color: const Color(0xFF059669)),
-            const SizedBox(height: 4),
+            Icon(icon, size: 16, color: FurqanColors.emerald),
+            const SizedBox(height: FurqanSpace.xs),
             Text(
               label.toUpperCase(),
               style: const TextStyle(
@@ -706,7 +707,7 @@ class ListeningPlayer extends StatelessWidget {
               value,
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                fontSize: 12,
+                fontSize: FurqanType.caption,
                 color: isDark ? Colors.white : Colors.black,
               ),
             ),

@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/painting.dart';
-import 'package:furqan/features/quran_renderer/data/mushaf_layout.dart';
+import 'package:furqan/features/quran_renderer/rendering/mushaf_layout.dart';
 
 /// Sizes of one Mushaf page on a given screen.
 ///

@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
@@ -227,7 +228,7 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
         return Container(
           margin: const EdgeInsets.only(bottom: 16),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(FurqanRadius.xl),
             child: BackdropFilter(
               filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
               child: Container(
@@ -238,7 +239,7 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
                           end: Alignment.bottomRight,
                           colors: [
                             const Color(0xFF6366F1).withValues(alpha: 0.15),
-                            const Color(0xFF0F172A).withValues(alpha: 0.6),
+                            FurqanColors.night.withValues(alpha: 0.6),
                           ],
                         )
                       : LinearGradient(
@@ -249,7 +250,7 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
                             Colors.white.withValues(alpha: 0.6),
                           ],
                         ),
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(FurqanRadius.xl),
                   border: Border.all(
                     color: widget.isDark
                         ? Colors.white.withValues(alpha: 0.15)
@@ -270,7 +271,7 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(FurqanSpace.lg),
                       child: Row(
                         children: [
                           _buildSurahNumberBadge(context),
@@ -288,7 +289,7 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
                                     fontWeight: FontWeight.w600,
                                     color: widget.isDark
                                         ? Colors.white
-                                        : const Color(0xFF1E293B),
+                                        : FurqanColors.nightRaised,
                                     height: 1.3,
                                   ),
                                 ),
@@ -296,7 +297,7 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
                                 Row(
                                   children: [
                                     Container(
-                                      padding: const EdgeInsets.all(4),
+                                      padding: const EdgeInsets.all(FurqanSpace.xs),
                                       decoration: BoxDecoration(
                                         color: const Color(
                                           0xFF10B981,
@@ -306,7 +307,7 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
                                       child: const Icon(
                                         Icons.mic_rounded,
                                         size: 12,
-                                        color: Color(0xFF10B981),
+                                        color: FurqanColors.emeraldBright,
                                       ),
                                     ),
                                     const SizedBox(width: 6),
@@ -316,7 +317,7 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                          fontSize: 12,
+                                          fontSize: FurqanType.caption,
                                           fontWeight: FontWeight.w500,
                                           color: widget.isDark
                                               ? Colors.white70
@@ -326,7 +327,7 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 8),
+                                const SizedBox(height: FurqanSpace.sm),
                                 Wrap(
                                   spacing: 8,
                                   runSpacing: 4,
@@ -334,7 +335,7 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
                                     _buildStatusBadge(
                                       icon: Icons.cloud_done_rounded,
                                       label: isArabic ? 'محمّل' : 'Offline',
-                                      color: const Color(0xFF10B981),
+                                      color: FurqanColors.emeraldBright,
                                     ),
                                     if (fileSize.isNotEmpty)
                                       _buildStatusBadge(
@@ -349,12 +350,12 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
                               ],
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: FurqanSpace.md),
                           Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               _buildPlayButton(isPlaying, isLoading),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: FurqanSpace.sm),
                               _buildDeleteButton(),
                             ],
                           ),
@@ -375,11 +376,11 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
                                 overlayShape: const RoundSliderOverlayShape(
                                   overlayRadius: 12,
                                 ),
-                                activeTrackColor: const Color(0xFF10B981),
+                                activeTrackColor: FurqanColors.emeraldBright,
                                 inactiveTrackColor: widget.isDark
                                     ? Colors.white.withValues(alpha: 0.1)
                                     : Colors.black.withValues(alpha: 0.08),
-                                thumbColor: const Color(0xFF10B981),
+                                thumbColor: FurqanColors.emeraldBright,
                                 overlayColor: const Color(
                                   0xFF10B981,
                                 ).withValues(alpha: 0.2),
@@ -402,7 +403,7 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
                                 Text(
                                   _formatDuration(position),
                                   style: TextStyle(
-                                    fontSize: 11,
+                                    fontSize: FurqanType.minimum,
                                     fontWeight: FontWeight.w500,
                                     color: widget.isDark
                                         ? Colors.white54
@@ -415,7 +416,7 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
                                 Text(
                                   _formatDuration(duration),
                                   style: TextStyle(
-                                    fontSize: 11,
+                                    fontSize: FurqanType.minimum,
                                     fontWeight: FontWeight.w500,
                                     color: widget.isDark
                                         ? Colors.white54
@@ -448,12 +449,12 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF10B981), Color(0xFF059669)],
+          colors: [FurqanColors.emeraldBright, FurqanColors.emerald],
         ),
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF10B981).withValues(alpha: 0.35),
+            color: FurqanColors.emeraldBright.withValues(alpha: 0.35),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -481,14 +482,14 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(FurqanRadius.sm),
         border: Border.all(color: color.withValues(alpha: 0.2), width: 0.5),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 11, color: color),
-          const SizedBox(width: 4),
+          const SizedBox(width: FurqanSpace.xs),
           Text(
             label,
             style: TextStyle(
@@ -510,12 +511,12 @@ class _DownloadedSurahCardState extends State<DownloadedSurahCard> {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF10B981), Color(0xFF059669)],
+          colors: [FurqanColors.emeraldBright, FurqanColors.emerald],
         ),
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF10B981).withValues(alpha: 0.4),
+            color: FurqanColors.emeraldBright.withValues(alpha: 0.4),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),

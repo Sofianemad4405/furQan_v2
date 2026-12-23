@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:furqan/features/quran_renderer/data/mushaf_page_themes.dart';
-import 'package:furqan/features/quran_renderer/data/qcf_ornaments.dart';
+import 'package:furqan/features/quran_renderer/rendering/mushaf_page_themes.dart';
+import 'package:furqan/features/quran_renderer/rendering/qcf_ornaments.dart';
 
 /// The basmala line that opens a surah, in the Mushaf's own calligraphy.
 class BasmalaWidget extends StatelessWidget {

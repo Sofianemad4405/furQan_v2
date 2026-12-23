@@ -1,7 +1,7 @@
 import 'dart:developer';
 import 'package:drift/drift.dart';
 import 'package:furqan/core/models/main_models/user_progress.dart';
-import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
+import 'package:furqan/core/user_progress/domain/user_progress_repo.dart';
 import 'package:furqan/core/services/achievement_engine.dart';
 import 'package:furqan/core/services/streak_service.dart';
 import '../databases/app_data_base.dart';

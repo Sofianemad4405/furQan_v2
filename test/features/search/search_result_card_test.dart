@@ -8,7 +8,7 @@ import 'package:furqan/core/entities/tafsir_entity.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/features/reading/data/data_source/data/local_tafsir_data_source.dart';
 import 'package:furqan/features/reading/domain/repo/verse_resources.dart';
-import 'package:furqan/features/search/data/models/search_response.dart';
+import 'package:furqan/features/search/domain/search_response.dart';
 import 'package:furqan/features/search/presentation/widgets/search_result_card.dart';
 import 'package:furqan/features/tafsir/domain/entities/tafsir_provider_entity.dart';
 import 'package:shared_preferences/shared_preferences.dart';

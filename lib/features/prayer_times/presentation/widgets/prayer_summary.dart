@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
@@ -38,26 +39,26 @@ class PrayerSummary extends StatelessWidget {
             end: Alignment.bottomRight,
             colors: isDark
                 ? [
-                    const Color(0xFF064E3B),
+                    FurqanColors.emeraldDeep,
                     const Color(0xFF065F46),
-                    const Color(0xFF047857),
+                    FurqanColors.emeraldInk,
                   ]
                 : [
-                    const Color(0xFF059669),
-                    const Color(0xFF10B981),
+                    FurqanColors.emerald,
+                    FurqanColors.emeraldBright,
                     const Color(0xFF34D399),
                   ],
           ),
           borderRadius: BorderRadius.circular(responsive.radius(24)),
           border: Border.all(
             color: isDark
-                ? const Color(0xFFD4AF37).withValues(alpha: 0.3)
-                : const Color(0xFFD4AF37).withValues(alpha: 0.5),
+                ? FurqanColors.gold.withValues(alpha: 0.3)
+                : FurqanColors.gold.withValues(alpha: 0.5),
             width: 2,
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF10B981).withValues(alpha: 0.4),
+              color: FurqanColors.emeraldBright.withValues(alpha: 0.4),
               blurRadius: 20,
               offset: const Offset(0, 8),
             ),
@@ -104,7 +105,7 @@ class PrayerSummary extends StatelessWidget {
                 left: 20,
                 child: Icon(
                   FlutterIslamicIcons.crescentMoon,
-                  color: const Color(0xFFD4AF37).withValues(alpha: 0.6),
+                  color: FurqanColors.gold.withValues(alpha: 0.6),
                   size: isLandscape ? 12 : responsive.iconSize(16),
                 ),
               ),
@@ -182,7 +183,7 @@ class PrayerSummary extends StatelessWidget {
                           // Drastically reduced font size for landscape
                           fontSize: isLandscape ? 20 : responsive.fontSize(28),
                           fontWeight: FontWeight.bold,
-                          fontFamily: 'IBM Plex Sans Arabic',
+                          fontFamily: FurqanType.arabicFamily,
                         ),
                       ),
                       SizedBox(height: isLandscape ? 4 : responsive.sp(8)),
@@ -230,8 +231,8 @@ class PrayerSummary extends StatelessWidget {
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              const Color(0xFFD4AF37).withValues(alpha: 0.3),
-                              const Color(0xFFD4AF37).withValues(alpha: 0.1),
+                              FurqanColors.gold.withValues(alpha: 0.3),
+                              FurqanColors.gold.withValues(alpha: 0.1),
                             ],
                           ),
                           borderRadius: BorderRadius.circular(
@@ -248,7 +249,7 @@ class PrayerSummary extends StatelessWidget {
                           children: [
                             Icon(
                               FlutterIslamicIcons.ramadan,
-                              color: const Color(0xFFD4AF37),
+                              color: FurqanColors.gold,
                               size: isLandscape ? 12 : responsive.iconSize(16),
                             ),
                             SizedBox(width: responsive.sp(6)),
@@ -352,7 +353,7 @@ class PrayerLoadingCard extends StatelessWidget {
       child: Column(
         children: [
           const CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF10B981)),
+            valueColor: AlwaysStoppedAnimation<Color>(FurqanColors.emeraldBright),
           ),
           SizedBox(height: responsive.sp(16)),
           Text(
@@ -377,9 +378,9 @@ class PrayerQuote extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isLandscape = responsive.isLandscape;
     final primaryGreen = isDark
-        ? const Color(0xFF10B981)
-        : const Color(0xFF047857);
-    const goldAccent = Color(0xFFD4AF37);
+        ? FurqanColors.emeraldBright
+        : FurqanColors.emeraldInk;
+    const goldAccent = FurqanColors.gold;
 
     return SlideTransition(
       position: Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero)

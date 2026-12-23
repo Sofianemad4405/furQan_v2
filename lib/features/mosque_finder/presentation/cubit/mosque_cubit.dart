@@ -1,14 +1,13 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:furqan/features/mosque_finder/data/repositories/mosque_repository.dart';
 import 'package:furqan/features/mosque_finder/domain/entities/mosque.dart';
 
 part 'mosque_state.dart';
 
 class MosqueCubit extends Cubit<MosqueState> {
-  final MosqueRepository repository;
+  final Future<List<Mosque>> Function(double, double) getNearestMosques;
 
-  MosqueCubit(this.repository) : super(MosqueInitial());
+  MosqueCubit(this.getNearestMosques) : super(MosqueInitial());
 
   Future<void> findMosques() async {
     emit(MosqueLoading());
@@ -54,7 +53,7 @@ class MosqueCubit extends Cubit<MosqueState> {
       );
 
       // 4. Fetch Mosques
-      final mosques = await repository.getNearestMosques(
+      final mosques = await getNearestMosques(
         position.latitude,
         position.longitude,
       );

@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:furqan/features/prayer_times/presentation/prayer_countdown.dart';
 import 'dart:developer';
 import 'package:easy_localization/easy_localization.dart';
@@ -33,6 +34,7 @@ import 'package:furqan/core/services/place_search_service.dart';
 
 part 'prayer_times_parts/prayer_times_location_logic.dart';
 part 'prayer_times_parts/prayer_times_header_location.dart';
+part 'prayer_times_parts/prayer_location_cards.dart';
 
 class PrayerTimesScreen extends StatefulWidget {
   const PrayerTimesScreen({super.key});

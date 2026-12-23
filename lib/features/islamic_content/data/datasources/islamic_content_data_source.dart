@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/services.dart';
-import 'package:furqan/features/ramadan/data/models/ramadan_section.dart';
+import 'package:furqan/features/ramadan/domain/ramadan_section.dart';
 
 /// Generic data source for loading Islamic JSON content from a given asset folder.
 /// Reuses the RamadanSection / RamadanCategory models since all JSON files

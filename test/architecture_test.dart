@@ -43,9 +43,12 @@ void main() {
             dep.endsWith('_database_helper.dart') ||
             dep.endsWith('_impl.dart') ||
             RegExp(r'^package:(dio|drift|sqflite|retrofit)/').hasMatch(dep);
+        final isView =
+            path.contains('/presentation/') || path == 'app/root_page.dart';
         if ((path.contains('/domain/') && (data || ui || directIO)) ||
             (path.contains('/data/') && ui) ||
-            (path.contains('/presentation/') && directIO)) {
+            (isView &&
+                (data || directIO || dep.endsWith('/get_it_service.dart')))) {
           failures.add('$path imports $dep');
         }
       }
@@ -61,25 +64,37 @@ void main() {
     )) {
       for (final hit in lookup.allMatches(entry.value)) {
         final type = hit[1]!;
-        // Route-local factories are created and disposed by their UI owner.
-        if (!type.endsWith('Cubit') && type != 'VersePlayback') {
-          failures.add('${entry.key} requests $type directly');
-        }
+        failures.add('${entry.key} requests $type directly');
       }
     }
     expect(failures, isEmpty);
   });
 
-  test('handwritten app files stay within 1000 lines', () {
+  test('feature UI uses shared brand tokens', () {
+    final violations = <String>[];
+    final rawBrand = RegExp(
+      r'Color\(0xff(059669|10b981|047857|064e3b|d4af37)\)',
+      caseSensitive: false,
+    );
+    for (final entry in sources.entries) {
+      if (!entry.key.contains('/presentation/')) continue;
+      if (rawBrand.hasMatch(entry.value)) {
+        violations.add(entry.key);
+      }
+    }
+    expect(violations, isEmpty);
+  });
+
+  test('handwritten app files stay within 800 lines', () {
     const tables = {
       'core/quran/surah_data.dart',
-      'features/quran_renderer/data/quran_data/page_data.dart',
+      'core/quran/quran_data/page_data.dart',
     };
     final oversized = <String, int>{};
     for (final entry in sources.entries) {
       if (tables.contains(entry.key)) continue;
       final count = entry.value.trimRight().split('\n').length;
-      if (count > 1000) oversized[entry.key] = count;
+      if (count > 800) oversized[entry.key] = count;
     }
     expect(
       oversized,

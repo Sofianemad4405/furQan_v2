@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -101,7 +102,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
                     contained: true,
                     onPressed: () => Navigator.pop(context),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: FurqanSpace.md),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -109,9 +110,9 @@ class _TasbihScreenState extends State<TasbihScreen> {
                         Text(
                           isArabic ? 'ركن التسبيح' : 'Tasbih Corner',
                           style: AzkarTheme.mainFont.copyWith(
-                            fontSize: 20,
+                            fontSize: FurqanType.stat,
                             fontWeight: FontWeight.bold,
-                            color: isDark ? Colors.white : const Color(0xFF0F172A),
+                            color: isDark ? Colors.white : FurqanColors.night,
                           ),
                         ),
                         Text(
@@ -119,7 +120,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
                               ? 'الإجمالي: $_totalCount تسبيحة'
                               : 'Total: $_totalCount',
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: FurqanType.caption,
                             color: isDark ? Colors.white60 : Colors.black54,
                           ),
                         ),
@@ -145,7 +146,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 scrollDirection: Axis.horizontal,
                 itemCount: _items.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                separatorBuilder: (_, __) => const SizedBox(width: FurqanSpace.sm),
                 itemBuilder: (context, index) {
                   final preset = _items[index];
                   final selected = index == _selectedIndex;
@@ -160,7 +161,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
                     selected: selected,
                     selectedColor: AzkarTheme.emerald,
                     labelStyle: TextStyle(
-                      fontSize: 13,
+                      fontSize: FurqanType.label,
                       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                       color: selected
                           ? Colors.white
@@ -175,7 +176,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
               ),
             ),
 
-            const SizedBox(height: 16),
+            const SizedBox(height: FurqanSpace.lg),
 
             // Target selector chips
             Wrap(
@@ -187,7 +188,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
                   selected: selected,
                   selectedColor: AzkarTheme.emerald.withValues(alpha: 0.2),
                   labelStyle: TextStyle(
-                    fontSize: 12,
+                    fontSize: FurqanType.caption,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                     color: selected
                         ? AzkarTheme.emerald
@@ -227,11 +228,11 @@ class _TasbihScreenState extends State<TasbihScreen> {
                       style: AzkarTheme.arabicFont.copyWith(
                         fontSize: 28,
                         height: 1.6,
-                        color: isDark ? Colors.white : const Color(0xFF0F172A),
+                        color: isDark ? Colors.white : FurqanColors.night,
                       ),
                     ),
                     if (!isArabic && item.translatedText.isNotEmpty) ...[
-                      const SizedBox(height: 8),
+                      const SizedBox(height: FurqanSpace.sm),
                       Text(
                         item.translatedText,
                         textAlign: TextAlign.center,
@@ -279,7 +280,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
                         gradient: LinearGradient(
                           colors: isDone
                               ? [const Color(0xFFD97706), const Color(0xFFF59E0B)]
-                              : [const Color(0xFF047857), AzkarTheme.emerald],
+                              : [FurqanColors.emeraldInk, AzkarTheme.emerald],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
@@ -318,7 +319,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
               ),
             ),
 
-            const SizedBox(height: 16),
+            const SizedBox(height: FurqanSpace.lg),
             Text(
               isDone
                   ? (isArabic ? 'أتممت الهدف! بارك الله فيك' : 'Target completed!')

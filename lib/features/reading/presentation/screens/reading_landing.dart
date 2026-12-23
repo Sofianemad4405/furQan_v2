@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:furqan/core/widgets/resume_journey_scope.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -139,7 +140,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
                 child: _buildHeroIcon(isDark, iconContainerSize, iconSize),
               ),
             ),
-            const SizedBox(width: 32),
+            const SizedBox(width: FurqanSpace.xxl),
             // Right side: Text and button
             Expanded(
               flex: 5,
@@ -149,14 +150,14 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   _buildTitle(isDark, isArabic, responsive, TextAlign.center),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: FurqanSpace.md),
                   _buildSubtitle(
                     isDark,
                     isArabic,
                     responsive,
                     TextAlign.center,
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: FurqanSpace.xl),
                   Center(child: _buildCTAButton(context, isArabic, responsive)),
                 ],
               ),
@@ -178,22 +179,22 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
           end: Alignment.bottomRight,
           colors: isDark
               ? [
-                  const Color(0xFF059669).withValues(alpha: 0.2),
+                  FurqanColors.emerald.withValues(alpha: 0.2),
                   Colors.transparent,
                 ]
               : [
-                  const Color(0xFF10B981).withValues(alpha: 0.2),
+                  FurqanColors.emeraldBright.withValues(alpha: 0.2),
                   Colors.transparent,
                 ],
         ),
         border: Border.all(
           color: isDark
               ? Colors.white.withValues(alpha: 0.1)
-              : const Color(0xFF10B981).withValues(alpha: 0.3),
+              : FurqanColors.emeraldBright.withValues(alpha: 0.3),
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF10B981).withValues(alpha: 0.2),
+            color: FurqanColors.emeraldBright.withValues(alpha: 0.2),
             blurRadius: containerSize * 0.3,
             spreadRadius: containerSize * 0.05,
           ),
@@ -202,7 +203,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
       child: Icon(
         FlutterIslamicIcons.quran,
         size: iconSize,
-        color: isDark ? const Color(0xFF34D399) : const Color(0xFF059669),
+        color: isDark ? const Color(0xFF34D399) : FurqanColors.emerald,
       ),
     );
   }
@@ -220,8 +221,8 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
         fontSize: responsive.fontSize(24, allowScaling: false),
         height: 1.2,
         fontWeight: FontWeight.bold,
-        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
-        color: isDark ? Colors.white : const Color(0xFF1E293B),
+        fontFamily: isArabic ? FurqanType.arabicFamily : null,
+        color: isDark ? Colors.white : FurqanColors.nightRaised,
       ),
     );
   }
@@ -238,7 +239,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
       style: TextStyle(
         fontSize: responsive.fontSize(13, allowScaling: false),
         height: 1.5,
-        fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+        fontFamily: isArabic ? FurqanType.arabicFamily : null,
         color: isDark ? Colors.blueGrey[400] : Colors.blueGrey[600],
       ),
     );
@@ -258,12 +259,12 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
         child: ElevatedButton(
           onPressed: _showSurahDialog,
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF059669),
+            backgroundColor: FurqanColors.emerald,
             foregroundColor: Colors.white,
             elevation: 6,
-            shadowColor: const Color(0xFF059669).withValues(alpha: 0.4),
+            shadowColor: FurqanColors.emerald.withValues(alpha: 0.4),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(FurqanRadius.md),
             ),
           ),
           child: Text(
@@ -272,7 +273,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,
-              fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+              fontFamily: isArabic ? FurqanType.arabicFamily : null,
             ),
           ),
         ),
@@ -297,30 +298,30 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
-                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                fontFamily: isArabic ? FurqanType.arabicFamily : null,
               ),
             ),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF059669),
+              backgroundColor: FurqanColors.emerald,
               foregroundColor: Colors.white,
               elevation: 6,
-              shadowColor: const Color(0xFF059669).withValues(alpha: 0.4),
+              shadowColor: FurqanColors.emerald.withValues(alpha: 0.4),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(FurqanRadius.md),
               ),
             ),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: FurqanSpace.md),
         ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
           child: OutlinedButton(
             onPressed: _showSurahDialog,
             style: OutlinedButton.styleFrom(
-              foregroundColor: const Color(0xFF059669),
-              side: const BorderSide(color: Color(0xFF059669)),
+              foregroundColor: FurqanColors.emerald,
+              side: const BorderSide(color: FurqanColors.emerald),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(FurqanRadius.md),
               ),
             ),
             child: Text(
@@ -329,7 +330,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                fontFamily: isArabic ? FurqanType.arabicFamily : null,
               ),
             ),
           ),

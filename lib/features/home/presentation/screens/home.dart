@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:furqan/core/services/prayer_schedule_source.dart';
 import 'package:furqan/features/home/presentation/home_prayer_clock.dart';
 import 'package:furqan/core/services/unified_prayer_times_repository.dart';
@@ -196,7 +197,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
         if (!mounted) return;
         final state = context.read<PrayerTimesCubit>().state;
         if (state is PrayerTimesLoaded) {
-          await NotificationService().scheduleMultiDayPrayerNotifications(
+          await context.read<NotificationService>().scheduleMultiDayPrayerNotifications(
             today: state.prayerResponseEntity.timings.schedule,
             isArabic: context.locale.languageCode == 'ar',
           );
@@ -251,7 +252,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
     final responsive = Responsive(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isArabic = context.locale.languageCode == 'ar';
-    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final textColor = isDark ? Colors.white : FurqanColors.night;
     final subTextColor = isDark ? Colors.blueGrey[400] : Colors.blueGrey[600];
 
     return BlocListener<PrayerTimesCubit, PrayerTimesState>(
@@ -332,7 +333,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                           icon: const Icon(Icons.refresh_rounded),
                           label: Text('common_retry'.tr()),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF059669),
+                            backgroundColor: FurqanColors.emerald,
                             foregroundColor: Colors.white,
                             padding: EdgeInsets.symmetric(
                               horizontal: responsive.sp(32),
@@ -487,7 +488,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                     icon: const Icon(Icons.refresh_rounded),
                     label: Text('common_retry'.tr()),
                     style: TextButton.styleFrom(
-                      foregroundColor: const Color(0xFF059669),
+                      foregroundColor: FurqanColors.emerald,
                     ),
                   ),
                 ],
@@ -666,7 +667,7 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                             icon: const Icon(Icons.refresh_rounded, size: 16),
                             label: Text('common_retry'.tr()),
                             style: TextButton.styleFrom(
-                              foregroundColor: const Color(0xFF059669),
+                              foregroundColor: FurqanColors.emerald,
                             ),
                           ),
                         ],

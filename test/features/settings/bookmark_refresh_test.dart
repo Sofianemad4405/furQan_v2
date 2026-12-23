@@ -1,5 +1,6 @@
+import 'package:furqan/core/services/notification_service.dart';
 import 'dart:async';
-import 'package:furqan/features/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
+import 'package:furqan/features/reading/domain/repo/reading_cache_data_source.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,7 +9,7 @@ import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/models/main_models/user_progress.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
-import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
+import 'package:furqan/core/user_progress/domain/user_progress_repo.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/features/reading/domain/repo/bookmark_repository.dart';
 import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source.dart';
@@ -117,6 +118,7 @@ void main() {
       final progress = _Progress();
       final reading = _Reading();
       sl.registerSingleton(prefs);
+      sl.registerSingleton(NotificationService());
       addTearDown(sl.reset);
       addTearDown(progress.changes.close);
       tester.view.physicalSize = const Size(390, 850);
@@ -129,7 +131,7 @@ void main() {
               BlocProvider(create: (_) => UserProgressCubit(progress)),
               BlocProvider(create: (_) => ThemeCubit(prefs)),
               BlocProvider(
-                create: (_) => SettingsCubit(_Profile(), _Preferences()),
+                create: (_) => SettingsCubit(_Profile(), _Preferences(), NotificationService()),
               ),
             ],
             child: SettingsScreen(

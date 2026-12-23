@@ -1,6 +1,6 @@
 import 'dart:developer';
 
-import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
+import 'package:furqan/core/quran/quran_data_service.dart';
 import 'package:sqflite/sqflite.dart';
 
 import 'bundled_database.dart';

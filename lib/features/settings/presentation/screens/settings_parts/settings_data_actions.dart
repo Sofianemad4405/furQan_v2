@@ -2,7 +2,7 @@ part of '../settings.dart';
 
 extension _SettingsDataActions on _SettingsScreenState {
   Future<void> _loadPersistentPrayerSettings() async {
-    final enabled = await PrayerNotificationService().isEnabled();
+    final enabled = await context.read<PrayerNotificationService>().isEnabled();
     if (mounted) {
       _updateState(() {
         _isPersistentPrayerEnabled = enabled;
@@ -14,11 +14,11 @@ extension _SettingsDataActions on _SettingsScreenState {
     _updateState(() {
       _isPersistentPrayerEnabled = value;
     });
-    await PrayerNotificationService().setEnabled(value);
+    await context.read<PrayerNotificationService>().setEnabled(value);
   }
 
   Future<void> _loadFajrAlarmSettings() async {
-    final service = NotificationService();
+    final service = context.read<NotificationService>();
     final enabled = await service.isFajrAlarmEnabled();
     final offset = await service.getFajrAlarmOffsetMinutes();
     _updateState(() {
@@ -35,7 +35,7 @@ extension _SettingsDataActions on _SettingsScreenState {
       _fajrAlarmOffsetMinutes = nextOffset;
     });
     try {
-      await NotificationService().setFajrAlarmSettings(
+      await context.read<NotificationService>().setFajrAlarmSettings(
         enabled: nextEnabled,
         offsetMinutes: nextOffset,
       );
@@ -106,10 +106,10 @@ extension _SettingsDataActions on _SettingsScreenState {
               'widget_pin_not_supported'.tr(),
               style: const TextStyle(color: Colors.white),
             ),
-            backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.black87,
+            backgroundColor: isDark ? FurqanColors.nightRaised : Colors.black87,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(FurqanRadius.md),
             ),
           );
         }
@@ -127,7 +127,7 @@ extension _SettingsDataActions on _SettingsScreenState {
           backgroundColor: Colors.red.shade700,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(FurqanRadius.md),
           ),
         );
       }
@@ -230,9 +230,9 @@ extension _SettingsDataActions on _SettingsScreenState {
               : 'Downloaded surah deleted',
           style: const TextStyle(color: Colors.white),
         ),
-        backgroundColor: const Color(0xFF10B981),
+        backgroundColor: FurqanColors.emeraldBright,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(FurqanRadius.md)),
       );
     }
   }
@@ -268,9 +268,9 @@ extension _SettingsDataActions on _SettingsScreenState {
         isArabic
             ? 'تم حذف ${surahs.length} سورة'
             : '${surahs.length} surahs deleted',
-        backgroundColor: const Color(0xFF10B981),
+        backgroundColor: FurqanColors.emeraldBright,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(FurqanRadius.md)),
       );
     }
   }
@@ -318,7 +318,7 @@ extension _SettingsDataActions on _SettingsScreenState {
           'settings_ayah_removed_download'.tr(),
           content: Text('settings_ayah_removed_download'.tr()),
           behavior: SnackBarBehavior.floating,
-          backgroundColor: const Color(0xFF10B981),
+          backgroundColor: FurqanColors.emeraldBright,
         );
       }
     } catch (e) {
@@ -334,14 +334,14 @@ extension _SettingsDataActions on _SettingsScreenState {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
+        backgroundColor: isDark ? FurqanColors.night : Colors.white,
         title: Text(
           isArabic
               ? 'حذف جميع السور المحملة؟'
               : 'Remove all downloaded surahs?',
           style: TextStyle(
             color: isDark ? Colors.white : Colors.black,
-            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+            fontFamily: isArabic ? FurqanType.arabicFamily : null,
           ),
         ),
         content: Text(
@@ -350,7 +350,7 @@ extension _SettingsDataActions on _SettingsScreenState {
               : 'This will remove ${_downloadedSurahs.length} downloaded surahs. This action cannot be undone.',
           style: TextStyle(
             color: isDark ? Colors.blueGrey[200] : Colors.black87,
-            fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+            fontFamily: isArabic ? FurqanType.arabicFamily : null,
           ),
         ),
         actions: [
@@ -359,7 +359,7 @@ extension _SettingsDataActions on _SettingsScreenState {
             child: Text(
               'common_cancel'.tr(),
               style: TextStyle(
-                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                fontFamily: isArabic ? FurqanType.arabicFamily : null,
               ),
             ),
           ),
@@ -369,7 +369,7 @@ extension _SettingsDataActions on _SettingsScreenState {
               isArabic ? 'حذف الكل' : 'Remove All',
               style: TextStyle(
                 color: Colors.red,
-                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                fontFamily: isArabic ? FurqanType.arabicFamily : null,
               ),
             ),
           ),
@@ -399,7 +399,7 @@ extension _SettingsDataActions on _SettingsScreenState {
             style: const TextStyle(color: Colors.white),
           ),
           behavior: SnackBarBehavior.floating,
-          backgroundColor: const Color(0xFF10B981),
+          backgroundColor: FurqanColors.emeraldBright,
         );
       }
     } catch (e) {
@@ -414,13 +414,13 @@ extension _SettingsDataActions on _SettingsScreenState {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
+        backgroundColor: isDark ? FurqanColors.night : Colors.white,
         title: Text(
           'settings_remove_all_bookmarks_title'.tr(),
           style: TextStyle(
             color: isDark ? Colors.white : Colors.black,
             fontFamily: context.locale.languageCode == 'ar'
-                ? 'IBM Plex Sans Arabic'
+                ? FurqanType.arabicFamily
                 : null,
           ),
         ),
@@ -429,7 +429,7 @@ extension _SettingsDataActions on _SettingsScreenState {
           style: TextStyle(
             color: isDark ? Colors.blueGrey[200] : Colors.black87,
             fontFamily: context.locale.languageCode == 'ar'
-                ? 'IBM Plex Sans Arabic'
+                ? FurqanType.arabicFamily
                 : null,
           ),
         ),
@@ -440,7 +440,7 @@ extension _SettingsDataActions on _SettingsScreenState {
               'common_cancel'.tr(),
               style: TextStyle(
                 fontFamily: context.locale.languageCode == 'ar'
-                    ? 'IBM Plex Sans Arabic'
+                    ? FurqanType.arabicFamily
                     : null,
               ),
             ),
@@ -452,7 +452,7 @@ extension _SettingsDataActions on _SettingsScreenState {
               style: TextStyle(
                 color: Colors.red,
                 fontFamily: context.locale.languageCode == 'ar'
-                    ? 'IBM Plex Sans Arabic'
+                    ? FurqanType.arabicFamily
                     : null,
               ),
             ),

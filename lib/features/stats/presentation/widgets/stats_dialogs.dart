@@ -1,3 +1,4 @@
+import 'package:furqan/core/design/furqan_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
@@ -39,7 +40,7 @@ class StatsDialogs {
                   (isLandscape ? 0.85 : 0.7),
             ),
             child: Material(
-              color: isDark ? const Color(0xFF0F172A) : Colors.white,
+              color: isDark ? FurqanColors.night : Colors.white,
               borderRadius: BorderRadius.circular(responsive.radius(16)),
               elevation: 24,
               child: Padding(
@@ -65,7 +66,7 @@ class StatsDialogs {
                           ),
                           child: Icon(
                             Icons.menu_book_rounded,
-                            color: const Color(0xFF059669),
+                            color: FurqanColors.emerald,
                             size: responsive.iconSize(isLandscape ? 18 : 22),
                           ),
                         ),
@@ -82,7 +83,7 @@ class StatsDialogs {
                               ),
                               color: isDark ? Colors.white : Colors.black,
                               fontFamily: isArabic
-                                  ? 'IBM Plex Sans Arabic'
+                                  ? FurqanType.arabicFamily
                                   : null,
                             ),
                             maxLines: 1,
@@ -146,7 +147,7 @@ class StatsDialogs {
                                   fontSize: responsive.fontSize(14),
                                   fontWeight: FontWeight.w500,
                                   fontFamily: isArabic
-                                      ? 'IBM Plex Sans Arabic'
+                                      ? FurqanType.arabicFamily
                                       : null,
                                 ),
                               ),
@@ -181,7 +182,7 @@ class StatsDialogs {
                                 Text(
                                   localizeNumber(id, context),
                                   style: TextStyle(
-                                    color: const Color(0xFF059669),
+                                    color: FurqanColors.emerald,
                                     fontWeight: FontWeight.bold,
                                     fontSize: responsive.fontSize(14),
                                   ),
@@ -199,7 +200,7 @@ class StatsDialogs {
                                       fontWeight: FontWeight.w600,
                                       fontSize: responsive.fontSize(14),
                                       fontFamily: isArabic
-                                          ? 'IBM Plex Sans Arabic'
+                                          ? FurqanType.arabicFamily
                                           : null,
                                     ),
                                     maxLines: 1,
@@ -279,7 +280,7 @@ class StatsDialogs {
                     (isLandscape ? 0.85 : 0.7),
               ),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF0F172A) : Colors.white,
+                color: isDark ? FurqanColors.night : Colors.white,
                 borderRadius: BorderRadius.circular(responsive.radius(24)),
               ),
               child: Column(
@@ -339,7 +340,7 @@ class StatsDialogs {
                                   ),
                                   color: isDark ? Colors.white : Colors.black87,
                                   fontFamily: isArabic
-                                      ? 'IBM Plex Sans Arabic'
+                                      ? FurqanType.arabicFamily
                                       : null,
                                 ),
                               ),
@@ -355,7 +356,7 @@ class StatsDialogs {
                                       ? Colors.white60
                                       : Colors.black54,
                                   fontFamily: isArabic
-                                      ? 'IBM Plex Sans Arabic'
+                                      ? FurqanType.arabicFamily
                                       : null,
                                 ),
                               ),
@@ -451,7 +452,7 @@ class StatsDialogs {
                                       isLandscape ? 10 : 14,
                                     ),
                                     fontFamily: isArabic
-                                        ? 'IBM Plex Sans Arabic'
+                                        ? FurqanType.arabicFamily
                                         : null,
                                   ),
                                 ),
@@ -467,7 +468,7 @@ class StatsDialogs {
                                 ),
                                 child: Icon(
                                   Icons.check_rounded,
-                                  color: const Color(0xFF10B981),
+                                  color: FurqanColors.emeraldBright,
                                   size: responsive.iconSize(12),
                                 ),
                               ),
@@ -509,7 +510,7 @@ class StatsDialogs {
                             fontWeight: FontWeight.bold,
                             fontSize: responsive.fontSize(12),
                             fontFamily: isArabic
-                                ? 'IBM Plex Sans Arabic'
+                                ? FurqanType.arabicFamily
                                 : null,
                           ),
                         ),
