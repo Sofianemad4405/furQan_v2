@@ -51,3 +51,73 @@ mounted count stays at three or fewer. The engine can still retain loaded fonts.
   mode. Abrupt termination without a lifecycle callback can lose the pending
   part of a minute. Check cold launch, notification taps, prayer rollover and
   sustained scrolling on physical hardware before claiming device gains.
+
+## Battery and memory follow-up
+
+The next pass used `3a3a03f` as its starting point. The main risk was in
+listening sessions. The screen requested a fresh progress cubit every second.
+Each cubit subscribed to a database stream. The global audio player was already
+recording the same time. The screen also left four listeners on the shared
+player after closing.
+
+| Scenario | Before | After |
+| --- | ---: | ---: |
+| Extra progress cubit requests in one simulated minute of playback | 60 | 0 |
+| Player streams with a screen listener left after closing | 4 | 0 |
+| Reading time saves per full minute in verse mode | 60 | 1 |
+| Page fonts requested on opening page 300 in the reader | 9 | 3 |
+| Page fonts requested on opening page 300 in Khatmah | 17 | 3 |
+
+The listening test uses a fake player and counts requests to the progress
+factory. It checks that the correct resume position survives. Playback credit
+now comes only from the global player while it is playing and ready. The screen
+still checkpoints position during playback. Prior listening totals are unchanged.
+
+The visible timer tests simulate route changes, disabled tabs and lifecycle
+transitions. The clock flushes completed samples on interruptions. Both readers
+already use a PageView that builds the adjacent pages, so those pages
+remain ready without a second preloading window. The three font files
+around page 300 total 267,448 bytes. The former nine total 828,860 bytes, and
+the former seventeen total 1,646,336 bytes. The effect on the native heap requires
+separate measurement. A long reading session can still accumulate registered fonts.
+
+### Phone verification before rollout
+
+Compare the same release configuration on the same phone with fixed brightness,
+network and audio volume. Use at least three runs per scenario after the first
+database installation. Record Android process PSS, CPU time, wake locks and
+battery discharge in each run. Separate a static page from continuous paging
+to distinguish display power from rendering work.
+
+1. Leave Home open, then background the app for 30 minutes without playback.
+   Check for countdown work and unexpected wake locks.
+2. Read for 30 minutes. Turn 100 pages and jump between distant surahs.
+   Check memory after returning to Home. Verify that pages remain readable
+   offline and foreground reading time matches the session.
+3. Play downloaded audio for 30 minutes with the screen off. Reopen and close
+   the player repeatedly. Verify that listening time is credited once, that
+   position resumes correctly and that memory does not keep growing.
+4. Cross a prayer boundary with the app closed. Verify the notification and
+   widget independently before changing background scheduling.
+
+### Emulator observations
+
+The Android 35 x86_64 emulator ran an isolated release-mode build with a
+temporary package suffix and debug signing. The existing installation and its
+widget stayed intact. The test package was removed after the run.
+
+- The APK occupied 99.2 MiB. Offline page and ornament fonts accounted for
+  51.1 MiB in the archive. An ARM phone download or installed footprint can differ.
+- In three consecutive samples per screen, the median process PSS was 133.0 MiB
+  on Home and 155.4 MiB immediately after opening An-Nisa page 77. A later set
+  on the same page settled at 153.3 MiB. The earlier build measured 130.2 and
+  157.5 MiB on those screens. Variation is too large to claim a general RAM win.
+- With notifications denied, no location, no playback and the default animation
+  setting, the process used 0 and 12 CPU ticks in two 15-second static reader
+  samples at 100 ticks per second. Android showed a screen wake lock while
+  reading. Four seconds after Home, the screen hold was gone. The next 15 seconds
+  added zero process CPU ticks. This short check cannot rule out periodic work,
+  notification alarms or battery drain on hardware.
+- Two swipe attempts stayed on page 77. The automated retention test covers
+  30 page visits. Long physical-device sessions still need the checks above.
+  Android frame diagnostics returned too few frames to support an FPS claim.
