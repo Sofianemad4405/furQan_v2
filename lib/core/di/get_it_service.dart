@@ -1,3 +1,7 @@
+import 'package:just_audio/just_audio.dart';
+import 'package:furqan/features/reading/presentation/verse_playback.dart';
+import 'package:furqan/core/quran/surah_catalog.dart'
+    show getVerseCount;
 import 'dart:io';
 
 import 'package:furqan/features/home/data/data_sources/daily_challenges_cache.dart';
@@ -134,6 +138,20 @@ Future<void> init() async {
 
   // Singleton Audio Controller (Global)
   sl.registerLazySingleton<AudioCubit>(() => AudioCubit());
+
+  sl.registerFactory(() {
+    final recitations = sl<RecitationLocalDataSource>();
+    return VersePlayback(
+      player: AudioPlayer(),
+      stopBackgroundAudio: sl<AudioCubit>().stop,
+      verseCount: getVerseCount,
+      resolve: (verse) async => (await recitations.getVerseAudioInfo(
+        reciterId: verse.reciter.id,
+        surahNumber: verse.surah,
+        ayahNumber: verse.ayah,
+      ))?.audioUrl,
+    );
+  });
 
   // Update Service
   sl.registerLazySingleton<UpdateService>(() => UpdateService());

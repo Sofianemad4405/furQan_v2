@@ -319,35 +319,28 @@ extension _MushafSurahListView on _QcfLiteMushafScreenState {
                           icon: Icons.headphones_outlined,
                           color: textColor.withValues(alpha: 0.6),
                           tooltip: 'mushaf_listen'.tr(),
-                          onTap: () async {
-                            final reciter = await getOrSelectReciter(context);
-                            if (reciter != null && mounted) {
-                              _playAyahWithReciter(
-                                _listSurahNumber,
-                                verseNumber,
-                                reciter,
-                              );
-                            }
-                          },
+                          onTap: () =>
+                              listenToVerse(_listSurahNumber, verseNumber),
                         ),
                         // Translate
                         MushafTileIconButton(
                           icon: Icons.translate_rounded,
                           color: textColor.withValues(alpha: 0.6),
                           tooltip: 'mushaf_translation'.tr(),
-                          onTap: () => _showTranslationSheet(
-                            _listSurahNumber,
-                            verseNumber,
-                            arabicText,
-                            surahName,
-                          ),
+                          onTap: () =>
+                              VerseActions(context).showTranslationSheet(
+                                _listSurahNumber,
+                                verseNumber,
+                                arabicText,
+                                surahName,
+                              ),
                         ),
                         // Tafsir
                         MushafTileIconButton(
                           icon: Icons.auto_stories_rounded,
                           color: textColor.withValues(alpha: 0.6),
                           tooltip: 'reading_tafsir'.tr(),
-                          onTap: () => _showTafsirSheet(
+                          onTap: () => VerseActions(context).showTafsirSheet(
                             _listSurahNumber,
                             verseNumber,
                             surahName,
@@ -358,7 +351,7 @@ extension _MushafSurahListView on _QcfLiteMushafScreenState {
                           icon: Icons.share_rounded,
                           color: textColor.withValues(alpha: 0.6),
                           tooltip: 'mushaf_share'.tr(),
-                          onTap: () => _showShareSheet(
+                          onTap: () => VerseActions(context).showShareSheet(
                             _listSurahNumber,
                             verseNumber,
                             arabicText,
@@ -388,22 +381,24 @@ extension _MushafSurahListView on _QcfLiteMushafScreenState {
                           icon: Icons.manage_search_rounded,
                           color: textColor.withValues(alpha: 0.6),
                           tooltip: 'mushaf_find_similarities'.tr(),
-                          onTap: () => _showSimilaritiesSheet(
-                            _listSurahNumber,
-                            verseNumber,
-                          ),
+                          onTap: () =>
+                              VerseActions(context).showSimilaritiesSheet(
+                                _listSurahNumber,
+                                verseNumber,
+                              ),
                         ),
                         // Transliteration
                         MushafTileIconButton(
                           icon: Icons.abc_rounded,
                           color: textColor.withValues(alpha: 0.6),
                           tooltip: 'reading_transliteration'.tr(),
-                          onTap: () => _showTransliterationSheet(
-                            _listSurahNumber,
-                            verseNumber,
-                            arabicText,
-                            surahName,
-                          ),
+                          onTap: () =>
+                              VerseActions(context).showTransliterationSheet(
+                                _listSurahNumber,
+                                verseNumber,
+                                arabicText,
+                                surahName,
+                              ),
                         ),
                       ],
                     ),
@@ -413,99 +408,6 @@ extension _MushafSurahListView on _QcfLiteMushafScreenState {
             ),
           );
         },
-      ),
-    );
-  }
-
-  // ─────────────────────── Audio Player Bar ──────────────────────────────
-
-  Widget _buildAudioPlayerBar(Color bgColor, Color textColor) {
-    final isArabic = context.locale.languageCode == 'ar';
-    final reciter = _currentReciter;
-    final surah = _currentAudioSurah;
-    final ayah = _currentAudioAyah;
-    if (reciter == null || surah == null || ayah == null) {
-      return const SizedBox.shrink();
-    }
-
-    final reciterName = isArabic ? reciter.nameAr : reciter.nameEn;
-    final surahName = isArabic
-        ? local_quran.getSurahNameArabic(surah)
-        : local_quran.getSurahNameEnglish(surah);
-
-    return Container(
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 4),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: textColor.withValues(alpha: 0.15)),
-      ),
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: _playPrevAyah,
-            icon: Icon(Icons.skip_previous_rounded, color: textColor),
-          ),
-          IconButton(
-            onPressed: _togglePlayPause,
-            icon: Icon(
-              _isAudioPlaying
-                  ? Icons.pause_circle_filled
-                  : Icons.play_circle_fill,
-              color: const Color(0xFF059669),
-              size: 30,
-            ),
-          ),
-          IconButton(
-            onPressed: _playNextAyah,
-            icon: Icon(Icons.skip_next_rounded, color: textColor),
-          ),
-          IconButton(
-            onPressed: _replayCurrentAyah,
-            icon: Icon(Icons.replay_rounded, color: textColor),
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  '$surahName - ${isArabic ? 'آية' : 'Ayah'} $ayah',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: textColor,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                    fontFamily: 'IBM Plex Sans Arabic',
-                  ),
-                ),
-                Text(
-                  reciterName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: textColor.withValues(alpha: 0.7),
-                    fontSize: 12,
-                    fontFamily: 'IBM Plex Sans Arabic',
-                  ),
-                ),
-              ],
-            ),
-          ),
-          TextButton(
-            onPressed: _changeReciter,
-            child: Text(isArabic ? 'تغيير' : 'Change'),
-          ),
-          IconButton(
-            onPressed: _dismissAudioPlayer,
-            icon: Icon(
-              Icons.close_rounded,
-              color: textColor.withValues(alpha: 0.8),
-            ),
-          ),
-        ],
       ),
     );
   }

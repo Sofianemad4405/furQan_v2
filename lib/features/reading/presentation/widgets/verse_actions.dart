@@ -1,13 +1,57 @@
-part of '../qcf_lite_mushaf_screen.dart';
+import 'dart:developer' as dev;
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/ui/snackbar_helper.dart';
+import 'package:furqan/core/utils/localization_utils.dart';
+import 'package:furqan/core/utils/responsive_ui.dart';
+import 'package:furqan/features/quran_renderer/data/quran_data_service.dart'
+    as local_quran;
+import '../../data/repos/mushaf_text_repository.dart';
+import '../../data/repos/reading_repo.dart';
+import '../../domain/entities/mushaf_text_ayah.dart';
+import '../../domain/entities/surah.dart';
+import '../../domain/entities/verse.dart';
+import 'similarity_match_sheet.dart';
+import 'shareable_verse_card.dart';
+import 'unified_tafsir_dialog.dart';
 
-extension _MushafAyahSheets on _QcfLiteMushafScreenState {
-  void _showAyahActionsSheet(int surahNumber, int verseNumber) {
+/// Shared verse actions for the printed pages, text reader and Khatmah.
+class VerseActions {
+  const VerseActions(this.context, {this.ayah});
+
+  final BuildContext context;
+  final MushafTextAyah? ayah;
+
+  Future<MushafTextAyah?> _getMushafTextAyah(
+    int surahNumber,
+    int verseNumber,
+  ) async {
+    if (ayah != null) return ayah;
+    try {
+      final surah = await sl<MushafTextRepository>().getSurah(surahNumber);
+      return surah?.ayahs.where((a) => a.ayahNumber == verseNumber).firstOrNull;
+    } catch (error) {
+      dev.log('Could not read ayah', error: error);
+      return null;
+    }
+  }
+
+  Future<void> show(
+    int surahNumber,
+    int verseNumber, {
+    bool bookmarked = false,
+    VoidCallback? onBookmark,
+    required VoidCallback onListen,
+  }) async {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isArabic = context.locale.languageCode == 'ar';
 
     String arabicText;
     try {
-      arabicText = local_quran.getVerse(surahNumber, verseNumber);
+      arabicText =
+          ayah?.arabicText ?? local_quran.getVerse(surahNumber, verseNumber);
     } catch (_) {
       arabicText = '';
     }
@@ -15,19 +59,14 @@ extension _MushafAyahSheets on _QcfLiteMushafScreenState {
     String surahName;
     try {
       surahName = isArabic
-          ? local_quran.getSurahNameArabic(surahNumber)
-          : local_quran.getSurahNameEnglish(surahNumber);
+          ? ayah?.surahNameArabic ?? local_quran.getSurahNameArabic(surahNumber)
+          : ayah?.surahNameEnglish ??
+                local_quran.getSurahNameEnglish(surahNumber);
     } catch (_) {
       surahName = '';
     }
 
-    // Temporarily highlight the selected verse
-    _updateState(() {
-      _highlightSurah = surahNumber;
-      _highlightAyah = verseNumber;
-    });
-
-    showModalBottomSheet(
+    await showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (sheetContext) {
@@ -49,7 +88,7 @@ extension _MushafAyahSheets on _QcfLiteMushafScreenState {
                   children: [
                     // Header
                     Text(
-                      '$surahName - ${isArabic ? 'آية' : 'Verse'} $verseNumber',
+                      '$surahName - ${'reading_ayah'.tr()} ${localizeNumber(verseNumber, context)}',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -60,37 +99,30 @@ extension _MushafAyahSheets on _QcfLiteMushafScreenState {
                     ),
                     const SizedBox(height: 20),
 
-                    // Bookmark
-                    _buildActionButton(
-                      icon: isBookmarked(surahNumber, verseNumber)
-                          ? Icons.bookmark_rounded
-                          : Icons.bookmark_border_rounded,
-                      label: isBookmarked(surahNumber, verseNumber)
-                          ? 'mushaf_bookmarked'.tr()
-                          : 'mushaf_bookmark'.tr(),
-                      isDark: isDark,
-                      onTap: () {
-                        Navigator.pop(sheetContext);
-                        _toggleBookmark(surahNumber, verseNumber);
-                      },
-                    ),
-                    const SizedBox(height: 12),
-
+                    if (onBookmark != null) ...[
+                      _buildActionButton(
+                        icon: bookmarked
+                            ? Icons.bookmark_rounded
+                            : Icons.bookmark_border_rounded,
+                        label: bookmarked
+                            ? 'mushaf_bookmarked'.tr()
+                            : 'mushaf_bookmark'.tr(),
+                        isDark: isDark,
+                        onTap: () {
+                          Navigator.pop(sheetContext);
+                          onBookmark();
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     // Listen
                     _buildActionButton(
                       icon: Icons.headphones_outlined,
                       label: 'mushaf_listen'.tr(),
                       isDark: isDark,
-                      onTap: () async {
+                      onTap: () {
                         Navigator.pop(sheetContext);
-                        final reciter = await getOrSelectReciter(context);
-                        if (reciter != null && mounted) {
-                          _playAyahWithReciter(
-                            surahNumber,
-                            verseNumber,
-                            reciter,
-                          );
-                        }
+                        onListen();
                       },
                     ),
                     const SizedBox(height: 12),
@@ -102,7 +134,7 @@ extension _MushafAyahSheets on _QcfLiteMushafScreenState {
                       isDark: isDark,
                       onTap: () {
                         Navigator.pop(sheetContext);
-                        _showTranslationSheet(
+                        showTranslationSheet(
                           surahNumber,
                           verseNumber,
                           arabicText,
@@ -119,7 +151,7 @@ extension _MushafAyahSheets on _QcfLiteMushafScreenState {
                       isDark: isDark,
                       onTap: () {
                         Navigator.pop(sheetContext);
-                        _showTafsirSheet(surahNumber, verseNumber, surahName);
+                        showTafsirSheet(surahNumber, verseNumber, surahName);
                       },
                     ),
                     const SizedBox(height: 12),
@@ -131,7 +163,7 @@ extension _MushafAyahSheets on _QcfLiteMushafScreenState {
                       isDark: isDark,
                       onTap: () {
                         Navigator.pop(sheetContext);
-                        _showShareSheet(
+                        showShareSheet(
                           surahNumber,
                           verseNumber,
                           arabicText,
@@ -169,7 +201,7 @@ extension _MushafAyahSheets on _QcfLiteMushafScreenState {
                       isDark: isDark,
                       onTap: () {
                         Navigator.pop(sheetContext);
-                        _showSimilaritiesSheet(surahNumber, verseNumber);
+                        showSimilaritiesSheet(surahNumber, verseNumber);
                       },
                     ),
                     const SizedBox(height: 12),
@@ -181,7 +213,7 @@ extension _MushafAyahSheets on _QcfLiteMushafScreenState {
                       isDark: isDark,
                       onTap: () {
                         Navigator.pop(sheetContext);
-                        _showTransliterationSheet(
+                        showTransliterationSheet(
                           surahNumber,
                           verseNumber,
                           arabicText,
@@ -196,14 +228,7 @@ extension _MushafAyahSheets on _QcfLiteMushafScreenState {
           ),
         );
       },
-    ).whenComplete(() {
-      if (_audioHighlightSurah == null) {
-        _updateState(() {
-          _highlightSurah = null;
-          _highlightAyah = null;
-        });
-      }
-    });
+    );
   }
 
   Widget _buildActionButton({
@@ -249,14 +274,13 @@ extension _MushafAyahSheets on _QcfLiteMushafScreenState {
 
   // ─────────────────────── Translation Sheet ─────────────────────────────
 
-  void _showTranslationSheet(
+  void showTranslationSheet(
     int surahNumber,
     int verseNumber,
     String arabicText,
     String surahName,
   ) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isArabic = context.locale.languageCode == 'ar';
     final responsive = Responsive(context);
 
     final translationFuture = _getMushafTextAyah(surahNumber, verseNumber);
@@ -313,7 +337,7 @@ extension _MushafAyahSheets on _QcfLiteMushafScreenState {
                       ),
                       SizedBox(height: responsive.sp(8)),
                       Text(
-                        '$surahName - ${isArabic ? 'آية' : 'Verse'} $verseNumber',
+                        '$surahName - ${'reading_ayah'.tr()} ${localizeNumber(verseNumber, context)}',
                         style: TextStyle(
                           fontSize: responsive.fontSize(14),
                           color: const Color(0xFF059669),
@@ -400,14 +424,13 @@ extension _MushafAyahSheets on _QcfLiteMushafScreenState {
 
   // ─────────────────────── Transliteration Sheet ─────────────────────────
 
-  void _showTransliterationSheet(
+  void showTransliterationSheet(
     int surahNumber,
     int verseNumber,
     String arabicText,
     String surahName,
   ) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isArabic = context.locale.languageCode == 'ar';
     final responsive = Responsive(context);
 
     final transliterationFuture = sl<ReadingRepo>().getTransliteration(
@@ -474,7 +497,7 @@ extension _MushafAyahSheets on _QcfLiteMushafScreenState {
                             ),
                             SizedBox(height: responsive.isLandscape ? 4 : 8),
                             Text(
-                              '$surahName - ${isArabic ? 'آية' : 'Verse'} $verseNumber',
+                              '$surahName - ${'reading_ayah'.tr()} ${localizeNumber(verseNumber, context)}',
                               style: TextStyle(
                                 fontSize: responsive.isLandscape ? 12 : 14,
                                 color: const Color(0xFF059669),
@@ -556,12 +579,13 @@ extension _MushafAyahSheets on _QcfLiteMushafScreenState {
 
   // ─────────────────────── Tafsir ────────────────────────────────────────
 
-  void _showTafsirSheet(int surahNumber, int verseNumber, String surahName) {
+  void showTafsirSheet(int surahNumber, int verseNumber, String surahName) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     String arabicText;
     try {
-      arabicText = local_quran.getVerse(surahNumber, verseNumber);
+      arabicText =
+          ayah?.arabicText ?? local_quran.getVerse(surahNumber, verseNumber);
     } catch (_) {
       arabicText = '';
     }
@@ -591,7 +615,7 @@ extension _MushafAyahSheets on _QcfLiteMushafScreenState {
 
   // ─────────────────────── Share Ayah ────────────────────────────────────
 
-  void _showShareSheet(
+  void showShareSheet(
     int surahNumber,
     int verseNumber,
     String arabicText,
@@ -612,7 +636,7 @@ extension _MushafAyahSheets on _QcfLiteMushafScreenState {
       surahNameArabic = surahName;
     }
 
-    if (!mounted) return;
+    if (!context.mounted) return;
 
     showModalBottomSheet(
       context: context,
@@ -707,12 +731,27 @@ extension _MushafAyahSheets on _QcfLiteMushafScreenState {
                           width: double.infinity,
                           child: ElevatedButton.icon(
                             onPressed: () async {
-                              await _shareAyahAsCard(
-                                repaintBoundaryKey: repaintBoundaryKey,
-                                surahNumber: surahNumber,
-                                verseNumber: verseNumber,
-                                surahName: surahName,
-                              );
+                              try {
+                                await VerseShareUtils.shareVerse(
+                                  repaintBoundaryKey: repaintBoundaryKey,
+                                  surah: Surah(
+                                    index: surahNumber.toString(),
+                                    name: surahName,
+                                    verses: [],
+                                    count: 0,
+                                  ),
+                                  verseNumber: verseNumber,
+                                  isBasmala: verseNumber == 0,
+                                );
+                              } catch (error) {
+                                if (sheetContext.mounted) {
+                                  SnackBarHelper.showSnackBarOnce(
+                                    sheetContext,
+                                    'reading_share_failed'.tr(),
+                                  );
+                                }
+                                return;
+                              }
                               if (sheetContext.mounted) {
                                 Navigator.pop(sheetContext);
                               }
@@ -742,49 +781,10 @@ extension _MushafAyahSheets on _QcfLiteMushafScreenState {
     );
   }
 
-  Future<void> _shareAyahAsCard({
-    required GlobalKey repaintBoundaryKey,
-    required int surahNumber,
-    required int verseNumber,
-    required String surahName,
-  }) async {
-    try {
-      final boundary =
-          repaintBoundaryKey.currentContext?.findRenderObject()
-              as RenderRepaintBoundary?;
-      if (boundary == null) return;
-
-      final ui.Image image = await boundary.toImage(pixelRatio: 3.0);
-      final ByteData? byteData = await image.toByteData(
-        format: ui.ImageByteFormat.png,
-      );
-      if (byteData == null) return;
-
-      final Uint8List pngBytes = byteData.buffer.asUint8List();
-      final tempDir = await getTemporaryDirectory();
-      final fileName =
-          'verse_${surahNumber}_${verseNumber}_${DateTime.now().millisecondsSinceEpoch}.png';
-      final file = File('${tempDir.path}/$fileName');
-      await file.writeAsBytes(pngBytes);
-
-      await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(file.path)],
-          text: 'Ayah $verseNumber from Surah $surahName',
-          subject: 'Quran Verse - FurQan App',
-        ),
-      );
-    } catch (e) {
-      dev.log('Share error: $e');
-    }
-  }
-
-  // ─────────────────────── Similarities Sheet ────────────────────────────
-
-  void _showSimilaritiesSheet(int surahNumber, int verseNumber) async {
+  void showSimilaritiesSheet(int surahNumber, int verseNumber) async {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final ayah = await _getMushafTextAyah(surahNumber, verseNumber);
-    if (ayah == null || !mounted) return;
+    if (ayah == null || !context.mounted) return;
 
     showModalBottomSheet(
       context: context,
@@ -796,5 +796,4 @@ extension _MushafAyahSheets on _QcfLiteMushafScreenState {
       ),
     );
   }
-
 }

@@ -1,15 +1,15 @@
+import 'package:furqan/features/reading/presentation/widgets/verse_actions.dart';
 import 'dart:async';
 import 'dart:io';
-import 'dart:ui' as ui;
 import 'dart:developer' as dev;
 
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart' show DragStartBehavior;
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:just_audio/just_audio.dart';
+import 'package:furqan/features/reading/presentation/reader_audio.dart';
+import 'package:furqan/features/reading/presentation/verse_playback.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:screenshot/screenshot.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
@@ -34,7 +34,6 @@ import 'package:furqan/features/quran_renderer/presentation/widgets/surah_header
 import 'package:furqan/features/quran_renderer/presentation/widgets/verse_frame_widget.dart';
 
 import 'package:furqan/core/di/get_it_service.dart';
-import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
@@ -44,24 +43,12 @@ import 'package:furqan/features/reading/presentation/reading_clock.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';
 import 'package:furqan/core/utils/arabic_letter_counter.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
-import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/core/ui/snackbar_helper.dart';
 
 import 'package:furqan/features/reading/presentation/reader_bookmarks.dart';
-import 'package:furqan/features/reading/data/data_source/local/recitation_local_data_source.dart';
-import 'package:furqan/features/reading/data/repos/mushaf_text_repository.dart';
-import 'package:furqan/features/reading/data/repos/reading_repo.dart';
-import 'package:furqan/features/reading/domain/entities/mushaf_text_ayah.dart';
-import 'package:furqan/features/reading/domain/entities/surah.dart';
-import 'package:furqan/features/reading/domain/entities/verse.dart';
 import 'package:furqan/features/reading/domain/mushaf_reading_credit.dart';
-import 'package:furqan/features/reading/presentation/widgets/reciter_selection_sheet.dart';
-import 'package:furqan/features/reading/presentation/widgets/shareable_verse_card.dart';
-import 'package:furqan/features/reading/presentation/widgets/similarity_match_sheet.dart';
-import 'package:furqan/features/reading/presentation/widgets/unified_tafsir_dialog.dart';
 
 /// Reading view mode: full 604-page Mushaf or per-surah scrollable list.
-part 'mushaf_parts/mushaf_ayah_sheets.dart';
 part 'mushaf_parts/mushaf_surah_list_view.dart';
 
 enum _ViewMode { mushafPage, surahList }
@@ -93,7 +80,11 @@ class QcfLiteMushafScreen extends StatefulWidget {
 }
 
 class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
-    with SingleTickerProviderStateMixin, WidgetsBindingObserver, ReaderBookmarks {
+    with
+        SingleTickerProviderStateMixin,
+        WidgetsBindingObserver,
+        ReaderBookmarks,
+        ReaderAudio {
   // ── View mode ──────────────────────────────────────────────────────────
   _ViewMode _viewMode = _ViewMode.mushafPage;
   int _listSurahNumber = 1;
@@ -141,15 +132,6 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
   late Animation<double> _bookmarkOpacityAnimation;
 
   // ── Audio player ───────────────────────────────────────────────────────
-  AudioPlayer? _ayahAudioPlayer;
-  StreamSubscription? _playerStateSubscription;
-  StreamSubscription<bool>? _playingStreamSubscription;
-  int? _audioHighlightSurah;
-  int? _audioHighlightAyah;
-  LocalReciterInfo? _currentReciter;
-  int? _currentAudioSurah;
-  int? _currentAudioAyah;
-  bool _isAudioPlaying = false;
 
   // ─────────────────────────── Lifecycle ──────────────────────────────────
 
@@ -252,7 +234,6 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
       });
     }
 
-    _ayahAudioPlayer = AudioPlayer();
     loadBookmarks();
     _loadThemeIndex();
 
@@ -324,10 +305,6 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
 
     _clock.dispose();
     _pageCreditTimer?.cancel();
-    _playerStateSubscription?.cancel();
-    _playingStreamSubscription?.cancel();
-    _ayahAudioPlayer?.stop();
-    _ayahAudioPlayer?.dispose();
     _bookmarkAnimationController.dispose();
     _bookmarkOverlay?.remove();
     _hizbOverlay?.remove();
@@ -633,20 +610,20 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
     }
 
     // Audio playback highlight
-    if (_audioHighlightSurah != null && _audioHighlightAyah != null) {
+    if (audioHighlight != null) {
       int page;
       try {
         page = local_quran.getPageNumber(
-          _audioHighlightSurah!,
-          _audioHighlightAyah!,
+          audioHighlight!.surah,
+          audioHighlight!.ayah,
         );
       } catch (_) {
         page = _currentPage;
       }
       highlights.add(
         MushafHighlightVerse(
-          surah: _audioHighlightSurah!,
-          verseNumber: _audioHighlightAyah!,
+          surah: audioHighlight!.surah,
+          verseNumber: audioHighlight!.ayah,
           page: page,
           color: color.withValues(alpha: 0.5),
         ),
@@ -709,217 +686,26 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
     _showAyahActionsSheet(surahNumber, verseNumber);
   }
 
-  Future<MushafTextAyah?> _getMushafTextAyah(
-    int surahNumber,
-    int ayahNumber,
-  ) async {
-    try {
-      final repo = sl<MushafTextRepository>();
-      final surah = await repo.getSurah(surahNumber);
-      if (surah != null) {
-        return surah.ayahs.firstWhere((a) => a.ayahNumber == ayahNumber);
-      }
-    } catch (e) {
-      dev.log('Error getting MushafTextAyah: $e');
-    }
-    return null;
-  }
-
-  // ─────────────────────── Audio Playback ────────────────────────────────
-
-  Future<void> _playAyahWithReciter(
-    int surahNumber,
-    int verseNumber,
-    LocalReciterInfo reciter,
-  ) async {
-    try {
-      await context.read<AudioCubit>().stop();
-      await _ayahAudioPlayer?.stop();
-
-      final ds = sl<RecitationLocalDataSource>();
-      final audioInfo = await ds.getVerseAudioInfo(
-        reciterId: reciter.id,
-        surahNumber: surahNumber,
-        ayahNumber: verseNumber,
-      );
-
-      if (audioInfo == null || audioInfo.audioUrl.isEmpty) {
-        if (mounted) {
-          SnackBarHelper.showSnackBarOnce(
-            context,
-            context.locale.languageCode == 'ar'
-                ? 'لم يتم العثور على الصوت'
-                : 'Audio not found',
-          );
-        }
-        return;
-      }
-
-      setState(() {
-        _highlightSurah = surahNumber;
-        _highlightAyah = verseNumber;
-        _audioHighlightSurah = surahNumber;
-        _audioHighlightAyah = verseNumber;
-        _currentReciter = reciter;
-        _currentAudioSurah = surahNumber;
-        _currentAudioAyah = verseNumber;
-        _isAudioPlaying = true;
-      });
-
-      await _ayahAudioPlayer?.setUrl(audioInfo.audioUrl);
-      await _ayahAudioPlayer?.play();
-
-      _playerStateSubscription?.cancel();
-      _playerStateSubscription = _ayahAudioPlayer?.playerStateStream.listen((
-        state,
-      ) {
-        if (state.processingState == ProcessingState.completed) {
-          if (mounted) {
-            setState(() {
-              _highlightSurah = null;
-              _highlightAyah = null;
-              _audioHighlightSurah = null;
-              _audioHighlightAyah = null;
-              _isAudioPlaying = false;
-            });
-          }
-        }
-      });
-
-      _playingStreamSubscription?.cancel();
-      _playingStreamSubscription = _ayahAudioPlayer?.playingStream.listen((
-        isPlaying,
-      ) {
-        if (mounted) setState(() => _isAudioPlaying = isPlaying);
-      });
-    } catch (e) {
-      dev.log('Error playing ayah: $e');
-      setState(() {
-        _highlightSurah = null;
-        _highlightAyah = null;
-        _audioHighlightSurah = null;
-        _audioHighlightAyah = null;
-        _isAudioPlaying = false;
-      });
-      if (mounted) {
-        SnackBarHelper.showSnackBarOnce(
-          context,
-          context.locale.languageCode == 'ar'
-              ? 'حدث خطأ أثناء تشغيل الصوت'
-              : 'Error playing audio',
-        );
-      }
-    }
-  }
-
-  Future<void> _togglePlayPause() async {
-    if (_currentAudioSurah == null ||
-        _currentAudioAyah == null ||
-        _currentReciter == null) {
-      return;
-    }
-
-    final player = _ayahAudioPlayer;
-    if (player == null) return;
-
-    if (player.playing) {
-      await player.pause();
-      return;
-    }
-
-    if (player.audioSource == null ||
-        player.processingState == ProcessingState.idle) {
-      await _playAyahWithReciter(
-        _currentAudioSurah!,
-        _currentAudioAyah!,
-        _currentReciter!,
-      );
-      return;
-    }
-
-    if (player.processingState == ProcessingState.completed) {
-      await player.seek(Duration.zero);
-    }
-    await player.play();
-  }
-
-  Future<void> _replayCurrentAyah() async {
-    if (_currentAudioSurah == null ||
-        _currentAudioAyah == null ||
-        _currentReciter == null) {
-      return;
-    }
-    await _playAyahWithReciter(
-      _currentAudioSurah!,
-      _currentAudioAyah!,
-      _currentReciter!,
-    );
-  }
-
-  Future<void> _playNextAyah() async {
-    if (_currentAudioSurah == null ||
-        _currentAudioAyah == null ||
-        _currentReciter == null) {
-      return;
-    }
-    int surah = _currentAudioSurah!;
-    int ayah = _currentAudioAyah!;
-    final verseCount = local_quran.getVerseCount(surah);
-    if (ayah < verseCount) {
-      ayah += 1;
-    } else if (surah < 114) {
-      surah += 1;
-      ayah = 1;
-    }
-    await _playAyahWithReciter(surah, ayah, _currentReciter!);
-  }
-
-  Future<void> _playPrevAyah() async {
-    if (_currentAudioSurah == null ||
-        _currentAudioAyah == null ||
-        _currentReciter == null) {
-      return;
-    }
-    int surah = _currentAudioSurah!;
-    int ayah = _currentAudioAyah!;
-    if (ayah > 1) {
-      ayah -= 1;
-    } else if (surah > 1) {
-      surah -= 1;
-      ayah = local_quran.getVerseCount(surah);
-    }
-    await _playAyahWithReciter(surah, ayah, _currentReciter!);
-  }
-
-  Future<void> _changeReciter() async {
-    final reciter = await showReciterSelectionSheet(context);
-    if (reciter == null || !mounted) return;
-    setState(() => _currentReciter = reciter);
-    if (_currentAudioSurah != null && _currentAudioAyah != null) {
-      await _playAyahWithReciter(
-        _currentAudioSurah!,
-        _currentAudioAyah!,
-        reciter,
-      );
-    }
-  }
-
-  Future<void> _dismissAudioPlayer() async {
-    await _ayahAudioPlayer?.stop();
-    if (!mounted) return;
+  Future<void> _showAyahActionsSheet(int surah, int verse) async {
     setState(() {
-      _currentReciter = null;
-      _currentAudioSurah = null;
-      _currentAudioAyah = null;
-      _isAudioPlaying = false;
-      _highlightSurah = null;
-      _highlightAyah = null;
-      _audioHighlightSurah = null;
-      _audioHighlightAyah = null;
+      _highlightSurah = surah;
+      _highlightAyah = verse;
     });
+    await VerseActions(context).show(
+      surah,
+      verse,
+      bookmarked: isBookmarked(surah, verse),
+      onBookmark: () => _toggleBookmark(surah, verse),
+      onListen: () => listenToVerse(surah, verse),
+    );
+    if (mounted) setState(() => updateAudioHighlight(audioHighlight));
   }
 
-  // ─────────────────────── Reading Mode Toggle ───────────────────────────
+  @override
+  void updateAudioHighlight(VerseSelection? verse) {
+    _highlightSurah = verse?.surah;
+    _highlightAyah = verse?.ayah;
+  }
 
   Widget _buildReadingModeToggle() {
     final isArabic = context.locale.languageCode == 'ar';
@@ -1089,8 +875,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
                 ),
               ),
               // ── Audio player bar ───────────────────────────────────────
-              if (_currentAudioSurah != null && _currentReciter != null)
-                _buildAudioPlayerBar(bgColor, textColor),
+              versePlayerBar(bgColor, textColor),
               // ── Collapsible footer ─────────────────────────────────────
               AnimatedSize(
                 duration: const Duration(milliseconds: 200),

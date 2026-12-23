@@ -8,7 +8,7 @@
 library;
 
 import 'quran_data/page_data.dart';
-import 'quran_data/surah_data.dart';
+export 'package:furqan/core/quran/surah_catalog.dart';
 import 'quran_data/juz_data.dart';
 import 'quran_data/sajdah_verses.dart';
 
@@ -18,9 +18,6 @@ import 'quran_data/sajdah_verses.dart';
 
 /// Total number of pages in the Madani Mushaf.
 const int totalMushafPages = 604;
-
-/// Total number of surahs.
-const int totalSurahs = 114;
 
 /// Total number of juz.
 const int totalJuzCount = 30;
@@ -102,36 +99,6 @@ String getVerse(int surahNumber, int ayahNumber) {
     throw ArgumentError('Verse $surahNumber:$ayahNumber not found');
   }
   return text;
-}
-
-/// Arabic name of a surah (1-indexed).
-String getSurahNameArabic(int surahNumber) {
-  if (surahNumber < 1 || surahNumber > totalSurahs) return '';
-  return (surah[surahNumber - 1] as Map)['arabic'] as String? ?? '';
-}
-
-/// Transliterated English name of a surah (1-indexed).
-String getSurahNameEnglish(int surahNumber) {
-  if (surahNumber < 1 || surahNumber > totalSurahs) return '';
-  return (surah[surahNumber - 1] as Map)['name'] as String? ?? '';
-}
-
-/// English meaning/translation of a surah name (1-indexed).
-String getSurahMeaning(int surahNumber) {
-  if (surahNumber < 1 || surahNumber > totalSurahs) return '';
-  return (surah[surahNumber - 1] as Map)['english'] as String? ?? '';
-}
-
-/// Number of ayahs in a surah (1-indexed).
-int getVerseCount(int surahNumber) {
-  if (surahNumber < 1 || surahNumber > totalSurahs) return 0;
-  return (surah[surahNumber - 1] as Map)['aya'] as int? ?? 0;
-}
-
-/// Revelation place — `"Makkah"` or `"Madinah"`.
-String getPlace(int surahNumber) {
-  if (surahNumber < 1 || surahNumber > totalSurahs) return '';
-  return (surah[surahNumber - 1] as Map)['place'] as String? ?? '';
 }
 
 /// Returns the 1-based juz number that contains surah [s] ayah [a].
