@@ -104,6 +104,8 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
   final Set<int> _creditedPages = {};
   bool _readingModeEnabled = true;
   Timer? _readingTimer;
+  UserProgressCubit? _progress;
+  int _pendingReadingSeconds = 0;
   Timer? _pageCreditTimer;
   bool _appInForeground = true;
   Timer? _resumeSaveDebounce;
@@ -233,6 +235,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
     _loadThemeIndex();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       _persistResumeProgress();
       if (_readingModeEnabled) {
         _trackPageProgress(_currentPage);
@@ -304,7 +307,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
     _resumeSaveDebounce?.cancel();
     _persistResumeProgress();
 
-    _readingTimer?.cancel();
+    _stopReadingTimer();
     _pageCreditTimer?.cancel();
     _uiHideTimer?.cancel();
     _playerStateSubscription?.cancel();
@@ -938,9 +941,12 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
 
   void _startReadingTimer() {
     _readingTimer?.cancel();
+    _progress = context.read<UserProgressCubit>();
+    // Keep the existing visibility checks, but combine six samples per write.
     _readingTimer = Timer.periodic(const Duration(seconds: 10), (_) {
       if (_isActivelyReading) {
-        context.read<UserProgressCubit>().recordReadingTime(minutes: 10 / 60.0);
+        _pendingReadingSeconds += 10;
+        if (_pendingReadingSeconds >= 60) _flushReadingTime();
       }
     });
   }
@@ -948,6 +954,13 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
   void _stopReadingTimer() {
     _readingTimer?.cancel();
     _readingTimer = null;
+    _flushReadingTime();
+  }
+
+  void _flushReadingTime() {
+    if (_pendingReadingSeconds == 0) return;
+    _progress!.recordReadingTime(minutes: _pendingReadingSeconds / 60);
+    _pendingReadingSeconds = 0;
   }
 
   Widget _buildReadingModeToggle() {
