@@ -2,7 +2,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/services/achievement_engine.dart';
-import 'package:furqan/data/local/databases/app_data_base.dart';
 
 class AchievementsGrid extends StatefulWidget {
   final bool isDark;
@@ -26,12 +25,14 @@ class AchievementsGrid extends StatefulWidget {
 }
 
 class _AchievementsGridState extends State<AchievementsGrid> {
-  late AchievementEngine _achievementEngine;
+  late final Stream<List<AchievementSummary>> _achievements;
 
   @override
   void initState() {
     super.initState();
-    _achievementEngine = context.read<AchievementEngine>();
+    _achievements = context
+        .read<AchievementEngine>()
+        .watchCurrentMonthAchievements();
   }
 
   Color _getColorForDifficulty(int difficulty) {
@@ -59,8 +60,8 @@ class _AchievementsGridState extends State<AchievementsGrid> {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<List<Map<String, dynamic>>>(
-      stream: _achievementEngine.watchCurrentMonthAchievements(),
+    return StreamBuilder<List<AchievementSummary>>(
+      stream: _achievements,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(
@@ -71,6 +72,8 @@ class _AchievementsGridState extends State<AchievementsGrid> {
           );
         }
 
+        if (snapshot.hasError)
+          return Center(child: Text('errors_general'.tr()));
         final achievements = snapshot.data ?? [];
 
         if (achievements.isEmpty) {
@@ -102,10 +105,8 @@ class _AchievementsGridState extends State<AchievementsGrid> {
           ),
           itemCount: achievements.length,
           itemBuilder: (context, index) {
-            final item = achievements[index];
-            final AchievementEntry achievement =
-                item['achievement'] as AchievementEntry;
-            final bool unlocked = item['unlocked'] as bool;
+            final achievement = achievements[index];
+            final unlocked = achievement.unlocked;
             final Color color = _getColorForDifficulty(
               achievement.difficultyRank,
             );

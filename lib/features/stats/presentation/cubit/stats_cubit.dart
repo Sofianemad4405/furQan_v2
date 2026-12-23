@@ -23,15 +23,14 @@ class StatsCubit extends Cubit<StatsState> {
       final last7Days = await _repo.getLast7DaysStats();
 
       // Check for newly unlocked achievements to celebrate
-      final newAchievements = await _achievementEngine
-          .getNewlyUnlockedAchievements();
+      final hasNewAchievements = await _achievementEngine.hasNewAchievements();
 
       emit(
         state.copyWith(
           isLoading: false,
           monthlyStats: monthly,
           last7Days: last7Days,
-          newAchievements: newAchievements,
+          hasNewAchievements: hasNewAchievements,
         ),
       );
     } catch (e) {
@@ -47,7 +46,7 @@ class StatsCubit extends Cubit<StatsState> {
 
   Future<void> acknowledgeCelebrations() async {
     await _achievementEngine.acknowledgeCelebrations();
-    emit(state.copyWith(newAchievements: []));
+    emit(state.copyWith(hasNewAchievements: false));
   }
 
   Future<void> changePeriod(StatsPeriod period) async {

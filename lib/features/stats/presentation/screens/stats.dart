@@ -63,7 +63,7 @@ class _StatsPageState extends State<StatsPage> {
     return BlocListener<StatsCubit, StatsState>(
       listener: (context, state) {
         // Auto-acknowledge newly unlocked achievements without showing snackbars
-        if (state.newAchievements.isNotEmpty) {
+        if (state.hasNewAchievements) {
           context.read<StatsCubit>().acknowledgeCelebrations();
         }
       },
