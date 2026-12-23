@@ -1,6 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 
+final _annotationOnly = RegExp(
+  r'^[\u06D6-\u06ED\u0600-\u0605\u0610-\u061A\u064B-\u065F\u0670\u06D4\u06D5٭﴾﴿]+$',
+);
+
+/// Keep pause signs with their word through wrapping and audio highlighting.
+/// The original text is preserved for copying and sharing.
+List<String> verseDisplayWords(String verse) {
+  final words = <String>[];
+  for (final part in verse.split(RegExp(r'\s+'))) {
+    if (part.isEmpty) continue;
+    if (words.isNotEmpty && _annotationOnly.hasMatch(part)) {
+      words.last += '\u202f$part';
+    } else {
+      words.add(part);
+    }
+  }
+  return words;
+}
+
 class VerseAudioHighlight extends StatefulWidget {
   final AudioPlayer player;
   final String verseText;
@@ -24,19 +43,6 @@ class VerseAudioHighlight extends StatefulWidget {
 class _VerseAudioHighlightState extends State<VerseAudioHighlight> {
   double _smoothedProgress = 0.0;
 
-  // Quranic annotation marks that have no voice/audio
-  // These are decorative symbols like pause marks, sajda marks, etc.
-  static final RegExp _quranicMarksRegex = RegExp(
-    r'[\u06D6-\u06ED\u0600-\u0605\u0610-\u061A\u064B-\u065F\u0670\u06D4\u06D5۝۩٭﴾﴿]',
-  );
-
-  // Check if a word contains only Quranic marks (no real letters)
-  bool _isOnlyQuranicMarks(String word) {
-    // Remove all Quranic marks and see if anything remains
-    final withoutMarks = word.replaceAll(_quranicMarksRegex, '').trim();
-    return withoutMarks.isEmpty;
-  }
-
   double _smooth(double current, double target) {
     // Smaller = smoother and slower animation
     const smoothingFactor = 0.12;
@@ -54,29 +60,8 @@ class _VerseAudioHighlightState extends State<VerseAudioHighlight> {
 
   @override
   Widget build(BuildContext context) {
-    // Split verse into words
-    final allWords = widget.verseText.split(RegExp(r'\s+'));
-
-    // Create list of words with their indices and whether they're "real" words
-    final wordData = <Map<String, dynamic>>[];
-    int realWordCount = 0;
-
-    for (int i = 0; i < allWords.length; i++) {
-      final word = allWords[i];
-      final isRealWord = !_isOnlyQuranicMarks(word);
-
-      wordData.add({
-        'word': word,
-        'isRealWord': isRealWord,
-        'realWordIndex': isRealWord ? realWordCount : -1,
-      });
-
-      if (isRealWord) {
-        realWordCount++;
-      }
-    }
-
-    final totalRealWords = realWordCount;
+    final words = verseDisplayWords(widget.verseText);
+    final totalRealWords = words.length;
 
     return StreamBuilder<PlayerState>(
       stream: widget.player.playerStateStream,
@@ -157,46 +142,12 @@ class _VerseAudioHighlightState extends State<VerseAudioHighlight> {
                   alignment: WrapAlignment.center,
                   spacing: 8, // Space between words
                   runSpacing: 12, // Space between lines
-                  children: List.generate(wordData.length, (index) {
-                    final data = wordData[index];
-                    final word = data['word'] as String;
-                    final isRealWord = data['isRealWord'] as bool;
-                    final realWordIndex = data['realWordIndex'] as int;
-
-                    // For Quranic marks (non-real words), inherit the state of the previous real word
-                    bool isHighlighted = false;
-                    bool isCurrentWord = false;
-
-                    if (isRealWord) {
-                      isHighlighted =
-                          showHighlight && realWordIndex < currentRealWordIndex;
-                      isCurrentWord =
-                          showHighlight &&
-                          realWordIndex == currentRealWordIndex;
-                    } else {
-                      // For marks, check if the next real word has been reached
-                      // Find the next real word's index
-                      int nextRealWordIndex = -1;
-                      for (int i = index + 1; i < wordData.length; i++) {
-                        if (wordData[i]['isRealWord'] as bool) {
-                          nextRealWordIndex =
-                              wordData[i]['realWordIndex'] as int;
-                          break;
-                        }
-                      }
-
-                      if (nextRealWordIndex != -1) {
-                        // Mark is highlighted if the next real word has been passed
-                        isHighlighted =
-                            showHighlight &&
-                            nextRealWordIndex <= currentRealWordIndex;
-                      } else {
-                        // No next real word, check if we're past the last real word
-                        isHighlighted =
-                            showHighlight &&
-                            currentRealWordIndex >= totalRealWords;
-                      }
-                    }
+                  children: List.generate(words.length, (index) {
+                    final word = words[index];
+                    final isHighlighted =
+                        showHighlight && index < currentRealWordIndex;
+                    final isCurrentWord =
+                        showHighlight && index == currentRealWordIndex;
 
                     return AnimatedContainer(
                       duration: const Duration(milliseconds: 150),

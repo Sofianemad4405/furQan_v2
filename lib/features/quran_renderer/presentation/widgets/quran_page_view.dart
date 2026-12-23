@@ -262,8 +262,12 @@ class _MushafPage extends StatelessWidget {
         child: FittedBox(
           // A few printed lines run slightly wider than the rest.
           fit: BoxFit.scaleDown,
-          child: SizedBox(
-            width: geometry.justify[index] ? geometry.lineWidth(index) : null,
+          // A glyph can round slightly wider at the final font size. Let the
+          // row take its natural width and let FittedBox scale the whole line.
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: geometry.justify[index] ? geometry.lineWidth(index) : 0,
+            ),
             child: MushafTextLine(
               line: line,
               fontFamily: fontFamily,

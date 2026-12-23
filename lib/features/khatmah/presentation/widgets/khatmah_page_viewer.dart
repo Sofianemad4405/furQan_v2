@@ -1,3 +1,5 @@
+import 'package:furqan/features/quran_renderer/presentation/widgets/mushaf_page_controls.dart';
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -384,67 +386,81 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
     final textColor = mushafPrimaryColors[_themeIndex];
     final isArabic = context.locale.languageCode == 'ar';
 
-    return Scaffold(
-      backgroundColor: bgColor,
-      body: Stack(
-        children: [
-          // ── Main layout ──────────────────────────────────────────────
-          SafeArea(
-            child: Column(
-              children: [
-                // Collapsible top bar
-                AnimatedSize(
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeInOut,
-                  child: _uiVisible
-                      ? _buildTopBar(bgColor, textColor, isArabic)
-                      : const SizedBox.shrink(),
-                ),
-                // Page content — gets ALL remaining height
-                Expanded(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: _toggleUI,
-                    child: _buildPageView(),
+    return MushafSystemBars(
+      background: bgColor,
+      child: Scaffold(
+        backgroundColor: bgColor,
+        body: Stack(
+          children: [
+            // ── Main layout ──────────────────────────────────────────────
+            SafeArea(
+              child: Column(
+                children: [
+                  // Collapsible top bar
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 200),
+                    curve: Curves.easeInOut,
+                    child: _uiVisible
+                        ? _buildTopBar(bgColor, textColor, isArabic)
+                        : const SizedBox.shrink(),
                   ),
-                ),
-                if (_currentAudioSurah != null && _currentReciter != null)
-                  _buildAudioPlayerBar(bgColor, textColor, isArabic),
-                // Collapsible wird progress footer
-                AnimatedSize(
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeInOut,
-                  child: _uiVisible
-                      ? _buildWirdProgressFooter()
-                      : const SizedBox.shrink(),
-                ),
-              ],
+                  Expanded(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: _toggleUI,
+                      child: _buildPageView(),
+                    ),
+                  ),
+                  if (_currentAudioSurah != null && _currentReciter != null)
+                    _buildAudioPlayerBar(bgColor, textColor, isArabic),
+                  // Collapsible wird progress footer
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 200),
+                    curve: Curves.easeInOut,
+                    child: _uiVisible
+                        ? _oneHandedModeEnabled
+                              ? Directionality(
+                                  textDirection: TextDirection.rtl,
+                                  child: MushafPageControls(
+                                    controller: _pageController,
+                                    color: textColor,
+                                    child: Directionality(
+                                      textDirection: Directionality.of(context),
+                                      child: _buildWirdProgressFooter(),
+                                    ),
+                                  ),
+                                )
+                              : _buildWirdProgressFooter()
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ),
             ),
-          ),
-          // ── Confetti floats above everything ────────────────────────
-          Align(
-            alignment: Alignment.topCenter,
-            child: ConfettiWidget(
-              confettiController: _confettiController,
-              blastDirectionality: BlastDirectionality.explosive,
-              shouldLoop: false,
-              colors: const [
-                EmeraldColors.emerald500,
-                EmeraldColors.emerald600,
-                Colors.amber,
-                Colors.blue,
-                Colors.pink,
-              ],
+            // ── Confetti floats above everything ────────────────────────
+            Align(
+              alignment: Alignment.topCenter,
+              child: ConfettiWidget(
+                confettiController: _confettiController,
+                blastDirectionality: BlastDirectionality.explosive,
+                shouldLoop: false,
+                colors: const [
+                  EmeraldColors.emerald500,
+                  EmeraldColors.emerald600,
+                  Colors.amber,
+                  Colors.blue,
+                  Colors.pink,
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildTopBar(Color bgColor, Color textColor, bool isArabic) {
     return Container(
-      height: kToolbarHeight,
+      constraints: const BoxConstraints(minHeight: kToolbarHeight),
       color: bgColor,
       child: Row(
         children: [
@@ -459,7 +475,7 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
                 Text(
                   'khatmah_page_label'.tr(
                     namedArgs: {
-                      'current': localizeNumber(_currentPage, context)
+                      'current': localizeNumber(_currentPage, context),
                     },
                   ),
                   style: TextStyle(
@@ -502,7 +518,9 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
               setState(() => _oneHandedModeEnabled = !_oneHandedModeEnabled);
               final prefs = await SharedPreferences.getInstance();
               await prefs.setBool(
-                  'mushaf_one_handed_khatmah', _oneHandedModeEnabled);
+                'mushaf_one_handed_khatmah',
+                _oneHandedModeEnabled,
+              );
             },
             tooltip: isArabic ? 'التصفح بيد واحدة' : 'One-handed mode',
           ),
@@ -514,8 +532,7 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
                 height: 20,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  valueColor:
-                      AlwaysStoppedAnimation(EmeraldColors.emerald600),
+                  valueColor: AlwaysStoppedAnimation(EmeraldColors.emerald600),
                 ),
               ),
             )
@@ -545,7 +562,7 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
     }
 
     final pageView = PageView.builder(
-      // reverse: true,
+      dragStartBehavior: DragStartBehavior.down,
       controller: _pageController,
       // ClampingScrollPhysics gives crisp, immediate page snaps without the
       // rubber-band overshoot that BouncingScrollPhysics adds.
@@ -586,18 +603,7 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
         color: bgColor,
         child: Directionality(
           textDirection: TextDirection.rtl,
-          child: Stack(
-            children: [
-              pageView,
-              if (_oneHandedModeEnabled)
-                Positioned.fill(
-                  child: _OneHandedNavigationOverlay(
-                    controller: _pageController,
-                    onPageTapped: _toggleUI,
-                  ),
-                ),
-            ],
-          ),
+          child: pageView,
         ),
       ),
     );
@@ -906,7 +912,11 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
                         Navigator.pop(sheetContext);
                         final reciter = await getOrSelectReciter(context);
                         if (reciter != null && mounted) {
-                          _playAyahWithReciter(surahNumber, verseNumber, reciter);
+                          _playAyahWithReciter(
+                            surahNumber,
+                            verseNumber,
+                            reciter,
+                          );
                         }
                       },
                     ),
@@ -1515,7 +1525,8 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
       return;
     }
 
-    if (player.audioSource == null || player.processingState == ProcessingState.idle) {
+    if (player.audioSource == null ||
+        player.processingState == ProcessingState.idle) {
       await _playAyahWithReciter(
         _currentAudioSurah!,
         _currentAudioAyah!,
@@ -1594,7 +1605,11 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
     });
 
     if (_currentAudioSurah != null && _currentAudioAyah != null) {
-      await _playAyahWithReciter(_currentAudioSurah!, _currentAudioAyah!, reciter);
+      await _playAyahWithReciter(
+        _currentAudioSurah!,
+        _currentAudioAyah!,
+        reciter,
+      );
     }
   }
 
@@ -1621,7 +1636,9 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
     }
 
     final reciterName = isArabic ? reciter.nameAr : reciter.nameEn;
-    final surahName = isArabic ? getSurahNameArabic(surah) : getSurahNameEnglish(surah);
+    final surahName = isArabic
+        ? getSurahNameArabic(surah)
+        : getSurahNameEnglish(surah);
 
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 4),
@@ -1640,7 +1657,9 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
           IconButton(
             onPressed: _togglePlayPause,
             icon: Icon(
-              _isAudioPlaying ? Icons.pause_circle_filled : Icons.play_circle_fill,
+              _isAudioPlaying
+                  ? Icons.pause_circle_filled
+                  : Icons.play_circle_fill,
               color: const Color(0xFF059669),
               size: 30,
             ),
@@ -1688,155 +1707,12 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer> {
           ),
           IconButton(
             onPressed: _dismissAudioPlayer,
-            icon: Icon(Icons.close_rounded, color: textColor.withValues(alpha: 0.8)),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ============ One-Handed UX Components ============
-
-class _OneHandedNavigationOverlay extends StatefulWidget {
-  final PageController controller;
-  final VoidCallback? onPageTapped;
-
-  const _OneHandedNavigationOverlay({
-    required this.controller,
-    this.onPageTapped,
-  });
-
-  @override
-  State<_OneHandedNavigationOverlay> createState() =>
-      _OneHandedNavigationOverlayState();
-}
-
-class _OneHandedNavigationOverlayState
-    extends State<_OneHandedNavigationOverlay> {
-  bool _showButtons = true;
-  Timer? _hideTimer;
-
-  @override
-  void initState() {
-    super.initState();
-    _startHideTimer();
-  }
-
-  @override
-  void dispose() {
-    _hideTimer?.cancel();
-    super.dispose();
-  }
-
-  void _startHideTimer() {
-    _hideTimer?.cancel();
-    if (!_showButtons && mounted) {
-      setState(() => _showButtons = true);
-    }
-    _hideTimer = Timer(const Duration(seconds: 4), () {
-      if (mounted && _showButtons) {
-        setState(() => _showButtons = false);
-      }
-    });
-  }
-
-  void _nextPage() {
-    widget.controller.nextPage(
-      duration: const Duration(milliseconds: 350),
-      curve: Curves.easeOutCubic,
-    );
-  }
-
-  void _prevPage() {
-    widget.controller.previousPage(
-      duration: const Duration(milliseconds: 350),
-      curve: Curves.easeOutCubic,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    // Pure overlay: GestureDetector covers full area (translucent) to reset
-    // the hide timer on any tap/pan, while floating nav buttons sit at bottom.
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onTapUp: (_) {
-        _startHideTimer();
-        widget.onPageTapped?.call();
-      },
-      onPanDown: (_) => _startHideTimer(),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.end,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Bottom floating buttons for thumb-friendly navigation
-          IgnorePointer(
-            ignoring: !_showButtons,
-            child: AnimatedOpacity(
-              duration: const Duration(milliseconds: 300),
-              opacity: _showButtons ? 1.0 : 0.0,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _FloatingNavBtn(
-                      icon: Icons.arrow_back_ios_new_rounded,
-                      onTap: () {
-                        _startHideTimer();
-                        _prevPage();
-                      },
-                    ),
-                    _FloatingNavBtn(
-                      icon: Icons.arrow_forward_ios_rounded,
-                      onTap: () {
-                        _startHideTimer();
-                        _nextPage();
-                      },
-                    ),
-                  ],
-                ),
-              ),
+            icon: Icon(
+              Icons.close_rounded,
+              color: textColor.withValues(alpha: 0.8),
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _FloatingNavBtn extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback onTap;
-
-  const _FloatingNavBtn({required this.icon, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(30),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: isDark
-                ? Colors.black.withValues(alpha: 0.3)
-                : Colors.white.withValues(alpha: 0.4),
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Icon(icon, color: const Color(0xFF059669), size: 24),
-        ),
       ),
     );
   }
