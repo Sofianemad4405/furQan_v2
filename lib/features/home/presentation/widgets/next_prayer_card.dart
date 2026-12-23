@@ -74,7 +74,10 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
   }
 
   void _syncCountdown() {
-    _countdownTimer.update(context, enabled: _hasLocationPermission);
+    _countdownTimer.update(
+      context,
+      enabled: context.read<PrayerTimesCubit>().state is PrayerTimesLoaded,
+    );
   }
 
   void _calculateNextPrayer() {
@@ -234,9 +237,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
               )
             else
               Icon(
-                isArabic
-                    ? Icons.arrow_back_ios_rounded
-                    : Icons.arrow_forward_ios_rounded,
+                Icons.arrow_forward_ios_rounded,
                 size: scaledSp(14),
                 color: !_hasLocationPermission
                     ? const Color(0xFFD97706)
@@ -282,9 +283,7 @@ class _NextPrayerCardState extends State<NextPrayerCard> {
 
     return BlocListener<PrayerTimesCubit, PrayerTimesState>(
       listener: (context, state) {
-        if (state is PrayerTimesLoaded) {
-          _calculateNextPrayer();
-        }
+        _syncCountdown();
       },
       child: BlocBuilder<PrayerTimesCubit, PrayerTimesState>(
         // Only rebuild when state type changes (loading -> loaded)

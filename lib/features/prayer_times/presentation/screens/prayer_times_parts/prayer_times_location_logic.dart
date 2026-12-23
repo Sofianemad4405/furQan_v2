@@ -130,7 +130,7 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
   Future<void> _refreshAddressInBackground() async {
     try {
       final address = await locationService.getUserAddress(context);
-      if (mounted && address != null && address.length >= 2) {
+      if (mounted && !_manuallySelected && address != null && address.length >= 2) {
         // Save to cache for next time
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('cached_user_city', address[1] ?? '');
@@ -141,9 +141,9 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
           await prefs.setString('cached_user_timezone', address[0] ?? '');
         }
 
-        _updateState(() {
-          _userAddress = address;
-        });
+        if (!_manuallySelected) {
+          _updateState(() => _userAddress = address);
+        }
       } else if (mounted && _userAddress == null) {
         // Keep it null - don't set to translated string
         // The UI will handle null properly
@@ -376,8 +376,14 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
         ),
       ];
 
+      if (!mounted) return;
       final isArabic = context.locale.languageCode == 'ar';
+      _timer.update(context, enabled: prayers.isNotEmpty);
+      _updateNextPrayer();
+      _updateState(() => _isLoading = false);
 
+      // A city preview must not replace alerts for the pinned location.
+      if (_manuallySelected) return;
       await NotificationService().schedulePrayerNotifications(
         fajr: fajrTime,
         dhuhr: dhuhrTime,
@@ -386,14 +392,6 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
         isha: ishaTime,
         isArabic: isArabic,
       );
-
-      if (!mounted) return;
-      _timer.update(context, enabled: prayers.isNotEmpty);
-      _updateNextPrayer();
-      _updateState(() {
-        _isLoading = false;
-      });
-      _updateState(() {});
 
       // Update home widget whenever prayer times are loaded
       try {
@@ -602,51 +600,34 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
 
 
   void _showSearchDialog() {
-    showDialog(
+    showDialog<PlaceResult>(
       context: context,
       builder: (context) => _SearchLocationDialog(
         isDark: Theme.of(context).brightness == Brightness.dark,
-        onPlaceSelected: (place) async {
-          _updateState(() {
-            _isLoading = true;
-          });
-
-          // Update user position
-          final newPosition = Position(
-            longitude: place.lon,
-            latitude: place.lat,
-            timestamp: DateTime.now(),
-            accuracy: 0,
-            altitude: 0,
-            heading: 0,
-            speed: 0,
-            speedAccuracy: 0,
-            altitudeAccuracy: 0,
-            headingAccuracy: 0,
-          );
-
-          userPosition = newPosition;
-
-          // Parse address components
-          final parts = place.displayName.split(',');
-          final city = parts.isNotEmpty
-              ? parts.first.trim()
-              : place.displayName;
-          final country = parts.length > 1 ? parts.last.trim() : '';
-
-          _userAddress = [city, country];
-
-          // Load prayer times for new location
-          await _loadPrayerTimes(position: newPosition);
-
-          if (mounted) {
-            _updateState(() {
-              _isLoading = false;
-            });
-          }
-        },
       ),
-    );
+    ).then((place) {
+      if (!mounted || place == null) return;
+      final parts = place.displayName.split(',').map((s) => s.trim()).toList();
+      final position = Position(
+        longitude: place.lon,
+        latitude: place.lat,
+        timestamp: DateTime.now(),
+        accuracy: 0,
+        altitude: 0,
+        altitudeAccuracy: 0,
+        heading: 0,
+        headingAccuracy: 0,
+        speed: 0,
+        speedAccuracy: 0,
+      );
+      // A search selects a city for this visit. Only the pin action persists it.
+      _updateState(() {
+        _manuallySelected = true;
+        userPosition = position;
+        _userAddress = [parts.first, parts.length > 1 ? parts.last : ''];
+      });
+      _loadPrayerTimes(position: position);
+    });
   }
 
   Future<void> _backToCurrentLocation() async {
@@ -713,7 +694,10 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
       ).timeout(const Duration(seconds: 15));
 
       if (mounted) {
-        _updateState(() => userPosition = position);
+        _updateState(() {
+          _manuallySelected = false;
+          userPosition = position;
+        });
       }
       await locationService.saveCachedPosition(position);
 
@@ -805,6 +789,7 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
       if (mounted) {
         _updateState(() {
           _useDefaultLocation = true;
+          _manuallySelected = false;
         });
       } else {
         _useDefaultLocation = true;

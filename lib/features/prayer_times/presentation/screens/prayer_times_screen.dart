@@ -47,6 +47,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   bool _isLoading = false;
   bool _hasLocationPermission = true; // Track permission state
   bool _useDefaultLocation = false;
+  bool _manuallySelected = false;
   // String? _error; // Comment out - only used in commented _buildErrorCard method
   PrayerResponseEntity? _prayerTimes;
   NextPrayerInfo? _nextPrayer;
@@ -97,7 +98,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     Future.microtask(() async {
       await _initLocationService();
       await _checkLocationPermission();
-      if (_hasLocationPermission) {
+      if (mounted && _hasLocationPermission) {
         // Load coordinates first, then use the position for prayer times
         final position = await _loadCoordinates();
         await _loadPrayerTimes(position: position);
@@ -136,7 +137,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         Scaffold(
           backgroundColor: Colors.transparent,
           body: SafeArea(
-            child: _hasLocationPermission
+            child: _hasLocationPermission || _manuallySelected
                 ? _buildMainContent(isDark, responsive, hasLocation, isArabic)
                 : _buildNoPermissionState(isDark, responsive, isArabic),
           ),

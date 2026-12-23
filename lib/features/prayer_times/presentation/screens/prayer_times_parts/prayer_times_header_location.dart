@@ -17,7 +17,7 @@ extension _PrayerTimesHeaderLocation on _PrayerTimesScreenState {
         // Centered empty state card
         Expanded(
           child: Center(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: EdgeInsets.symmetric(horizontal: responsive.sp(32)),
               child: Container(
                 padding: EdgeInsets.all(responsive.sp(32)),
@@ -364,100 +364,108 @@ extension _PrayerTimesHeaderLocation on _PrayerTimesScreenState {
       );
     }
 
+    final back = AppBackButton(
+      onPressed: () => Navigator.of(context).pop(),
+      size: isLandscape ? 20 : responsive.iconSize(22),
+      color: isDark ? const Color(0xFF6EE7B7) : const Color(0xFF047857),
+    );
+    final title = FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Text(
+        'navigation_prayer_times'.tr(),
+        style: TextStyle(
+          // Landscape: Fixed small size
+          fontSize: isLandscape ? 18 : responsive.fontSize(24),
+          fontWeight: FontWeight.bold,
+          color: isDark ? const Color(0xFF6EE7B7) : const Color(0xFF065F46),
+        ),
+      ),
+    );
+    final actions = <Widget>[
+      IconButton(
+        onPressed: _isLoading ? null : _backToCurrentLocation,
+        icon: RotationTransition(
+          turns: _locationSpinController,
+          child: Icon(
+            Icons.my_location_rounded,
+            size: isLandscape ? 22 : responsive.iconSize(24),
+            color: _isLoading
+                ? (isDark
+                      ? const Color(0xFF6EE7B7).withValues(alpha: 0.5)
+                      : const Color(0xFF047857).withValues(alpha: 0.5))
+                : (isDark ? const Color(0xFF6EE7B7) : const Color(0xFF047857)),
+          ),
+        ),
+        tooltip: 'prayer_tooltip_use_current_location'.tr(),
+      ),
+      IconButton(
+        onPressed: _isLoading ? null : _showSearchDialog,
+        icon: Icon(
+          Icons.search_rounded,
+          size: isLandscape ? 22 : responsive.iconSize(24),
+          color: isDark ? const Color(0xFF6EE7B7) : const Color(0xFF047857),
+        ),
+        tooltip: 'prayer_tooltip_search_location'.tr(),
+      ),
+      IconButton(
+        onPressed: userPosition == null || _isLoading
+            ? null
+            : _setCurrentLocationAsDefault,
+        icon: Icon(
+          Icons.push_pin,
+          size: isLandscape ? 22 : responsive.iconSize(24),
+          color: isDark ? const Color(0xFF6EE7B7) : const Color(0xFF047857),
+        ),
+        tooltip: 'prayer_tooltip_set_default_location'.tr(),
+      ),
+    ];
     return FadeTransition(
       opacity: _animationController,
-      child: Row(
-        children: [
-          AppBackButton(
-            onPressed: () => Navigator.of(context).pop(),
-            size: isLandscape ? 20 : responsive.iconSize(22),
-            color: isDark ? const Color(0xFF6EE7B7) : const Color(0xFF047857),
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    'navigation_prayer_times'.tr(),
-                    style: TextStyle(
-                      // Landscape: Fixed small size
-                      fontSize: isLandscape ? 18 : responsive.fontSize(24),
-                      fontWeight: FontWeight.bold,
-                      color: isDark
-                          ? const Color(0xFF6EE7B7)
-                          : const Color(0xFF065F46),
-                    ),
-                  ),
-                ),
-                Text(
-                  '${'common_today'.tr()} • ${DateFormat('EEEE, MMMM d', context.locale.toString()).format(DateTime.now())}',
-                  style: TextStyle(
-                    fontSize: isLandscape ? 12 : responsive.fontSize(14),
-                    color: isDark
-                        ? const Color(0xFF34D399)
-                        : const Color(0xFF059669),
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                if (hijriDateStr.isNotEmpty)
-                  Text(
-                    hijriDateStr,
-                    style: TextStyle(
-                      fontSize: isLandscape ? 11 : responsive.fontSize(13),
-                      color: isDark
-                          // ignore: deprecated_member_use
-                          ? const Color(0xFF34D399).withOpacity(0.8)
-                          // ignore: deprecated_member_use
-                          : const Color(0xFF059669).withOpacity(0.8),
-                      fontWeight: FontWeight.w500,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-              ],
-            ),
-          ),
-          IconButton(
-            onPressed: _isLoading ? null : _backToCurrentLocation,
-            icon: RotationTransition(
-              turns: _locationSpinController,
-              child: Icon(
-                Icons.my_location_rounded,
-                size: isLandscape ? 22 : responsive.iconSize(24),
-                color: _isLoading
-                    ? (isDark
-                          ? const Color(0xFF6EE7B7).withValues(alpha: 0.5)
-                          : const Color(0xFF047857).withValues(alpha: 0.5))
-                    : (isDark
-                          ? const Color(0xFF6EE7B7)
-                          : const Color(0xFF047857)),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final compact =
+              constraints.maxWidth <
+              4 * kMinInteractiveDimension +
+                  MediaQuery.textScalerOf(context).scale(110);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  back,
+                  Expanded(child: title),
+                  if (!compact) ...actions,
+                ],
               ),
-            ),
-            tooltip: 'prayer_tooltip_use_current_location'.tr(),
-          ),
-          IconButton(
-            onPressed: _showSearchDialog,
-            icon: Icon(
-              Icons.search_rounded,
-              size: isLandscape ? 22 : responsive.iconSize(24),
-              color: isDark ? const Color(0xFF6EE7B7) : const Color(0xFF047857),
-            ),
-            tooltip: 'prayer_tooltip_search_location'.tr(),
-          ),
-          IconButton(
-            onPressed: _setCurrentLocationAsDefault,
-            icon: Icon(
-              Icons.push_pin,
-              size: isLandscape ? 22 : responsive.iconSize(24),
-              color: isDark ? const Color(0xFF6EE7B7) : const Color(0xFF047857),
-            ),
-            tooltip: 'prayer_tooltip_set_default_location'.tr(),
-          ),
-        ],
+              Text(
+                '${'common_today'.tr()} • ${DateFormat('EEEE, MMMM d', context.locale.toString()).format(DateTime.now())}',
+                style: TextStyle(
+                  fontSize: isLandscape ? 12 : responsive.fontSize(14),
+                  color: isDark
+                      ? const Color(0xFF34D399)
+                      : const Color(0xFF059669),
+                ),
+              ),
+              if (hijriDateStr.isNotEmpty)
+                Text(
+                  hijriDateStr,
+                  style: TextStyle(
+                    fontSize: isLandscape ? 11 : responsive.fontSize(13),
+                    color: isDark
+                        // ignore: deprecated_member_use
+                        ? const Color(0xFF34D399).withOpacity(0.8)
+                        // ignore: deprecated_member_use
+                        : const Color(0xFF059669).withOpacity(0.8),
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+
+              if (compact) Wrap(children: actions),
+            ],
+          );
+        },
       ),
     );
   }
@@ -534,7 +542,11 @@ extension _PrayerTimesHeaderLocation on _PrayerTimesScreenState {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "${_userAddress![0]!}${'common_comma'.tr()}${_userAddress![1]!}",
+                          _userAddress!
+                              .whereType<String>()
+                              .where((value) => value.isNotEmpty)
+                              .take(2)
+                              .join('common_comma'.tr()),
                           style: TextStyle(
                             color: isDark ? Colors.white : Colors.black87,
                             fontWeight: FontWeight.bold,
@@ -884,17 +896,11 @@ extension _PrayerTimesHeaderLocation on _PrayerTimesScreenState {
       ),
     );
   }
-
 }
 
 class _SearchLocationDialog extends StatefulWidget {
   final bool isDark;
-  final Function(PlaceResult) onPlaceSelected;
-
-  const _SearchLocationDialog({
-    required this.isDark,
-    required this.onPlaceSelected,
-  });
+  const _SearchLocationDialog({required this.isDark});
 
   @override
   State<_SearchLocationDialog> createState() => _SearchLocationDialogState();
@@ -906,7 +912,15 @@ class _SearchLocationDialogState extends State<_SearchLocationDialog> {
   bool _isLoading = false;
   String? _error;
 
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   Future<void> _search() async {
+    if (_isLoading) return;
+    FocusScope.of(context).unfocus();
     final query = _searchController.text.trim();
     if (query.isEmpty) return;
 
@@ -964,101 +978,75 @@ class _SearchLocationDialogState extends State<_SearchLocationDialog> {
         ),
         child: Padding(
           padding: const EdgeInsets.all(16.0),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final resultsHeight =
-                  (constraints.maxHeight * (isLandscape ? 0.42 : 0.5)).clamp(
-                    120.0,
-                    300.0,
-                  );
-
-              return SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'prayer_search_location_title'.tr(),
-                      style: TextStyle(
-                        fontSize: isLandscape ? 16 : 18,
-                        fontWeight: FontWeight.bold,
-                        color: textColor,
-                      ),
-                    ),
-                    SizedBox(height: isLandscape ? 10 : 16),
-                    TextField(
-                      controller: _searchController,
-                      style: TextStyle(color: textColor),
-                      decoration: InputDecoration(
-                        hintText: 'prayer_search_city_hint'.tr(),
-                        hintStyle: TextStyle(color: hintColor),
-                        filled: true,
-                        fillColor: widget.isDark
-                            ? Colors.black.withValues(alpha: 0.2)
-                            : Colors.grey.shade100,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide.none,
-                        ),
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            Icons.search,
-                            color: widget.isDark
-                                ? const Color(0xFF10B981)
-                                : const Color(0xFF059669),
-                          ),
-                          onPressed: _search,
-                        ),
-                      ),
-                      onSubmitted: (_) => _search(),
-                    ),
-                    SizedBox(height: isLandscape ? 8 : 12),
-                    if (_isLoading)
-                      const Padding(
-                        padding: EdgeInsets.all(16.0),
-                        child: CircularProgressIndicator(),
-                      ),
-                    if (_error != null)
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Text(
-                          _error!,
-                          style: const TextStyle(color: Colors.redAccent),
-                        ),
-                      ),
-                    if (_results.isNotEmpty)
-                      SizedBox(
-                        height: resultsHeight,
-                        child: ListView.separated(
-                          itemCount: _results.length,
-                          separatorBuilder: (context, index) => Divider(
-                            color: widget.isDark
-                                ? Colors.white10
-                                : Colors.grey.shade200,
-                          ),
-                          itemBuilder: (context, index) {
-                            final place = _results[index];
-                            return ListTile(
-                              title: Text(
-                                place.displayName,
-                                style: TextStyle(
-                                  color: textColor,
-                                  fontSize: 14,
-                                ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              onTap: () {
-                                widget.onPlaceSelected(place);
-                                Navigator.of(context).pop();
-                              },
-                            );
-                          },
-                        ),
-                      ),
-                  ],
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'prayer_search_location_title'.tr(),
+                  style: TextStyle(
+                    fontSize: isLandscape ? 16 : 18,
+                    fontWeight: FontWeight.bold,
+                    color: textColor,
+                  ),
                 ),
-              );
-            },
+                SizedBox(height: isLandscape ? 10 : 16),
+                TextField(
+                  controller: _searchController,
+                  style: TextStyle(color: textColor),
+                  decoration: InputDecoration(
+                    hintText: 'prayer_search_city_hint'.tr(),
+                    hintStyle: TextStyle(color: hintColor),
+                    filled: true,
+                    fillColor: widget.isDark
+                        ? Colors.black.withValues(alpha: 0.2)
+                        : Colors.grey.shade100,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        Icons.search,
+                        color: widget.isDark
+                            ? const Color(0xFF10B981)
+                            : const Color(0xFF059669),
+                      ),
+                      onPressed: _search,
+                    ),
+                  ),
+                  onSubmitted: (_) => _search(),
+                ),
+                SizedBox(height: isLandscape ? 8 : 12),
+                if (_isLoading)
+                  const Padding(
+                    padding: EdgeInsets.all(16.0),
+                    child: CircularProgressIndicator(),
+                  ),
+                if (_error != null)
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Text(
+                      _error!,
+                      style: const TextStyle(color: Colors.redAccent),
+                    ),
+                  ),
+                for (final (index, place) in _results.indexed) ...[
+                  if (index > 0) const Divider(height: 1),
+                  ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    title: Text(
+                      place.displayName,
+                      style: TextStyle(color: textColor, fontSize: 14),
+                    ),
+                    onTap: () => Navigator.of(context).pop(place),
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
       ),
