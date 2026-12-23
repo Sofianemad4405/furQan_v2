@@ -1,10 +1,11 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:furqan/core/ui/snackbar_helper.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
-import 'package:furqan/features/azkar_duaas/data/data_sources/my_duas_database_helper.dart';
+import 'package:furqan/features/azkar_duaas/domain/repositories/azkar_interaction_repository.dart';
 import 'package:furqan/features/azkar_duaas/presentation/widgets/azkar_theme.dart';
 
 class AddDuaScreen extends StatefulWidget {
@@ -39,7 +40,7 @@ class _AddDuaScreenState extends State<AddDuaScreen> {
     final repeatCount = int.tryParse(_repeatController.text) ?? 1;
 
     try {
-      await MyDuasDatabaseHelper.instance.addDua(
+      await context.read<AzkarInteractionRepository>().addDua(
         arabicText,
         translation,
         repeatCount,

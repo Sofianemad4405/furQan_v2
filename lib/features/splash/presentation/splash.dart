@@ -1,7 +1,7 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/update_service.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -46,7 +46,7 @@ class _SplashScreenState extends State<SplashScreen>
 
     // Check for app updates
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      sl<UpdateService>().checkForUpdate(context);
+      context.read<UpdateService>().checkForUpdate(context);
     });
   }
 

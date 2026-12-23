@@ -8,7 +8,6 @@ import 'dart:developer';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/features/reading/domain/entities/surah_meta.dart';
 import 'package:furqan/features/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/features/stats/presentation/widgets/section_header.dart';
 import 'package:furqan/features/stats/presentation/widgets/stat_card.dart';
 import 'package:furqan/features/stats/presentation/widgets/completion_item.dart';
@@ -37,7 +36,7 @@ class _StatsPageState extends State<StatsPage> {
 
   Future<void> _loadSurahs() async {
     try {
-      final getAllSurahMetaUseCase = sl<GetAllSurahMetaUseCase>();
+      final getAllSurahMetaUseCase = context.read<GetAllSurahMetaUseCase>();
       final surahs = await getAllSurahMetaUseCase();
       if (mounted) {
         setState(() {

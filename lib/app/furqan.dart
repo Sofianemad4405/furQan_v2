@@ -1,9 +1,12 @@
+import 'package:furqan/core/widgets/resume_journey_scope.dart';
+import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:furqan/app/root_page.dart';
+import 'app_repositories.dart';
 import 'package:furqan/features/landing/presentation/landing.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
@@ -91,7 +94,10 @@ class _FurqanState extends State<Furqan> {
                             ? Brightness.light
                             : Brightness.dark,
                       ),
-                      child: child!,
+                      child: ResumeJourneyScope(
+                        service: sl<ResumeJourneyService>(),
+                        child: AppRepositories(child: child!),
+                      ),
                     );
                   },
                   localizationsDelegates: context.localizationDelegates,

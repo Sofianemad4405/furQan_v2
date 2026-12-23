@@ -5,7 +5,7 @@ import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/ui/snackbar_helper.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
-import 'package:furqan/features/azkar_duaas/data/data_sources/my_duas_database_helper.dart';
+import 'package:furqan/features/azkar_duaas/domain/repositories/azkar_interaction_repository.dart';
 import 'package:furqan/features/azkar_duaas/domain/entities/zikr_item_entity.dart';
 import 'package:furqan/features/azkar_duaas/presentation/cubit/azkar_interaction_cubit.dart';
 import 'package:furqan/features/azkar_duaas/presentation/cubit/azkar_interaction_state.dart';
@@ -48,22 +48,28 @@ class _MyDuasScreenState extends State<MyDuasScreen> {
 
   Future<void> _loadDuas() async {
     setState(() => _isLoading = true);
-    final duas = await MyDuasDatabaseHelper.instance.getMyDuas();
-    if (mounted) {
-      setState(() {
-        _allDuas = duas;
-        _isLoading = false;
-      });
+    try {
+      final duas = await context.read<AzkarInteractionRepository>().getMyDuas();
+      if (!mounted) return;
+      _allDuas = duas;
       _filterDuas();
+    } catch (_) {
+      if (mounted) SnackBarHelper.showSnackBarOnce(context,'errors_general'.tr());
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   Future<void> _deleteDua(int id) async {
-    await MyDuasDatabaseHelper.instance.deleteDua(id);
-    await _loadDuas();
-    if (mounted) {
-      SnackBarHelper.showSnackBarOnce(context, 'azkar_dua_deleted'.tr());
+    try {
+      await context.read<AzkarInteractionRepository>().deleteDua(id);
+    } catch (_) {
+      if (mounted) SnackBarHelper.showSnackBarOnce(context,'errors_general'.tr());
+      return;
     }
+    if (!mounted) return;
+    await _loadDuas();
+    if (mounted) SnackBarHelper.showSnackBarOnce(context,'azkar_dua_deleted'.tr());
   }
 
   void _filterDuas() {

@@ -1,9 +1,9 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'verse_share.dart';
 import 'dart:developer' as dev;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/ui/snackbar_helper.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
@@ -31,7 +31,7 @@ class VerseActions {
   ) async {
     if (ayah != null) return ayah;
     try {
-      final surah = await sl<MushafTextRepository>().getSurah(surahNumber);
+      final surah = await context.read<MushafTextRepository>().getSurah(surahNumber);
       return surah?.ayahs.where((a) => a.ayahNumber == verseNumber).firstOrNull;
     } catch (error) {
       dev.log('Could not read ayah', error: error);
@@ -434,7 +434,7 @@ class VerseActions {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final responsive = Responsive(context);
 
-    final transliterationFuture = sl<VerseResources>().getTransliteration(
+    final transliterationFuture = context.read<VerseResources>().getTransliteration(
       surahNumber,
       verseNumber,
     );

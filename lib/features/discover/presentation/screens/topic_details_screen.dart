@@ -1,11 +1,12 @@
+import 'package:furqan/core/quran/surah_catalog.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
 import 'dart:ui' as ui;
 import 'package:furqan/features/discover/domain/entities/topic_entity.dart';
-import 'package:furqan/features/reading/data/data_source/local/quran_db_data_source.dart';
+import 'package:furqan/features/reading/domain/repo/reading_repo.dart';
 import 'package:furqan/features/reading/presentation/screens/mode_selection.dart';
 import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:furqan/core/bgs/bgs.dart';
@@ -21,8 +22,8 @@ class TopicDetailsScreen extends StatefulWidget {
 }
 
 class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
-  // Cache ayah data from QuranDbDataSource keyed by "surah:ayah"
-  final Map<String, QuranAyahRow> _ayahCache = {};
+  // Cache ayah data from ReadingRepository keyed by "surah:ayah"
+  final Map<String, VerseText> _ayahCache = {};
   bool _isLoading = true;
   String? _error;
 
@@ -34,15 +35,15 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
 
   Future<void> _loadAllAyahs() async {
     try {
-      final quranDb = sl<QuranDbDataSource>();
+      final reading = context.read<ReadingRepository>();
 
-      // Load each ayah directly from QuranDbDataSource
+      // Load each ayah directly from ReadingRepository
       for (final ayahRef in widget.topic.ayahs) {
         final parts = ayahRef.split(':');
         final surahNo = int.parse(parts[0]);
         final ayahNo = int.parse(parts[1]);
 
-        final ayah = await quranDb.getAyah(surahNo, ayahNo);
+        final ayah = await reading.getAyah(surahNo, ayahNo);
         if (ayah != null) {
           _ayahCache[ayahRef] = ayah;
         }
@@ -155,11 +156,11 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
 
                         if (ayahData == null) return const SizedBox.shrink();
 
-                        // Build SearchSurah from QuranAyahRow data
+                        // Build SearchSurah from VerseText data
                         final searchSurah = SearchSurah(
-                          number: ayahData.surahNumber,
+                          number: surahNo,
                           name: ayahData.surahNameArabic,
-                          englishName: _getSurahEnglishName(surahNo),
+                          englishName: getSurahNameEnglish(surahNo),
                           englishNameTranslation: '',
                           revelationType: '',
                           numberOfAyahs: 0,
@@ -195,7 +196,7 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
                                     surahName:
                                         context.locale.languageCode == 'ar'
                                         ? ayahData.surahNameArabic
-                                        : _getSurahEnglishName(surahNo),
+                                        : getSurahNameEnglish(surahNo),
                                     // initialAyahNumber is now 1-indexed
                                     initialAyahNumber: ayahNo,
                                   ),
@@ -212,129 +213,5 @@ class _TopicDetailsScreenState extends State<TopicDetailsScreen> {
         ),
       ],
     );
-  }
-
-  /// Get English surah name by number
-  String _getSurahEnglishName(int surahNumber) {
-    const names = [
-      'Al-Fatiha',
-      'Al-Baqarah',
-      'Aal-E-Imran',
-      'An-Nisa',
-      'Al-Maidah',
-      'Al-Anam',
-      'Al-Araf',
-      'Al-Anfal',
-      'At-Tawbah',
-      'Yunus',
-      'Hud',
-      'Yusuf',
-      'Ar-Rad',
-      'Ibrahim',
-      'Al-Hijr',
-      'An-Nahl',
-      'Al-Isra',
-      'Al-Kahf',
-      'Maryam',
-      'Taha',
-      'Al-Anbiya',
-      'Al-Hajj',
-      'Al-Muminun',
-      'An-Nur',
-      'Al-Furqan',
-      'Ash-Shuara',
-      'An-Naml',
-      'Al-Qasas',
-      'Al-Ankabut',
-      'Ar-Rum',
-      'Luqman',
-      'As-Sajdah',
-      'Al-Ahzab',
-      'Saba',
-      'Fatir',
-      'Ya-Sin',
-      'As-Saffat',
-      'Sad',
-      'Az-Zumar',
-      'Ghafir',
-      'Fussilat',
-      'Ash-Shura',
-      'Az-Zukhruf',
-      'Ad-Dukhan',
-      'Al-Jathiyah',
-      'Al-Ahqaf',
-      'Muhammad',
-      'Al-Fath',
-      'Al-Hujurat',
-      'Qaf',
-      'Adh-Dhariyat',
-      'At-Tur',
-      'An-Najm',
-      'Al-Qamar',
-      'Ar-Rahman',
-      'Al-Waqiah',
-      'Al-Hadid',
-      'Al-Mujadila',
-      'Al-Hashr',
-      'Al-Mumtahanah',
-      'As-Saf',
-      'Al-Jumuah',
-      'Al-Munafiqun',
-      'At-Taghabun',
-      'At-Talaq',
-      'At-Tahrim',
-      'Al-Mulk',
-      'Al-Qalam',
-      'Al-Haqqah',
-      'Al-Maarij',
-      'Nuh',
-      'Al-Jinn',
-      'Al-Muzzammil',
-      'Al-Muddaththir',
-      'Al-Qiyamah',
-      'Al-Insan',
-      'Al-Mursalat',
-      'An-Naba',
-      'An-Naziat',
-      'Abasa',
-      'At-Takwir',
-      'Al-Infitar',
-      'Al-Mutaffifin',
-      'Al-Inshiqaq',
-      'Al-Buruj',
-      'At-Tariq',
-      'Al-Ala',
-      'Al-Ghashiyah',
-      'Al-Fajr',
-      'Al-Balad',
-      'Ash-Shams',
-      'Al-Layl',
-      'Ad-Duhaa',
-      'Ash-Sharh',
-      'At-Tin',
-      'Al-Alaq',
-      'Al-Qadr',
-      'Al-Bayyinah',
-      'Az-Zalzalah',
-      'Al-Adiyat',
-      'Al-Qariah',
-      'At-Takathur',
-      'Al-Asr',
-      'Al-Humazah',
-      'Al-Fil',
-      'Quraysh',
-      'Al-Maun',
-      'Al-Kawthar',
-      'Al-Kafirun',
-      'An-Nasr',
-      'Al-Masad',
-      'Al-Ikhlas',
-      'Al-Falaq',
-      'An-Nas',
-    ];
-    if (surahNumber >= 1 && surahNumber <= 114) {
-      return names[surahNumber - 1];
-    }
-    return '';
   }
 }

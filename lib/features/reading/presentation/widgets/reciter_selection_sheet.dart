@@ -1,7 +1,7 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/features/reading/data/data_source/local/recitation_local_data_source.dart';
 
 /// Shows a bottom sheet for reciter selection with download status indicators.
@@ -9,7 +9,7 @@ import 'package:furqan/features/reading/data/data_source/local/recitation_local_
 Future<LocalReciterInfo?> showReciterSelectionSheet(
   BuildContext context,
 ) async {
-  final recitationDataSource = sl<RecitationLocalDataSource>();
+  late final recitationDataSource = context.read<RecitationLocalDataSource>();
   final isArabic = context.locale.languageCode == 'ar';
   final isDark = Theme.of(context).brightness == Brightness.dark;
   final savedId = await recitationDataSource.getSavedReciterId();
@@ -37,7 +37,7 @@ Future<LocalReciterInfo?> showReciterSelectionSheet(
 /// - Otherwise shows the selection sheet.
 /// Returns null if user dismisses without selecting.
 Future<LocalReciterInfo?> getOrSelectReciter(BuildContext context) async {
-  final recitationDataSource = sl<RecitationLocalDataSource>();
+  late final recitationDataSource = context.read<RecitationLocalDataSource>();
   final savedId = await recitationDataSource.getSavedReciterId();
 
   if (savedId != null) {

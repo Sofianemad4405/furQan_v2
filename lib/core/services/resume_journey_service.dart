@@ -107,8 +107,9 @@ class ResumeJourneyService extends ChangeNotifier {
       // Also persist legacy seconds key so older builds can still read it
       await _prefs.setInt(_keyListeningPosition, ms ~/ 1000);
     }
-    if (reciterId != null)
+    if (reciterId != null) {
       await _prefs.setInt(_keyListeningReciterId, reciterId);
+    }
     if (moshafId != null) await _prefs.setInt(_keyListeningMoshafId, moshafId);
     await _prefs.setString(_keyLastActiveMode, ActiveMode.listening.name);
     notifyListeners();

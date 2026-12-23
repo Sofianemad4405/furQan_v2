@@ -1,8 +1,8 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import '../../domain/entities/tafsir_book.dart';
 import 'tafsir_detail_screen.dart';
-import '../../../../core/di/get_it_service.dart';
 import '../../../reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
 import '../../../reading/domain/entities/surah_meta.dart';
 
@@ -21,7 +21,7 @@ class _TafsirSurahListScreenState extends State<TafsirSurahListScreen> {
   @override
   void initState() {
     super.initState();
-    _surahsFuture = sl<GetAllSurahMetaUseCase>()();
+    _surahsFuture = context.read<GetAllSurahMetaUseCase>()();
   }
 
   @override

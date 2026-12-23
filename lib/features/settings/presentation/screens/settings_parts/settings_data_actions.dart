@@ -349,7 +349,7 @@ extension _SettingsDataActions on _SettingsScreenState {
 
   Future<void> _removeDownloadedVerse(LikedAyahDisplay ayah) async {
     try {
-      await sl<ReadingRepository>().removeVerseAudio(
+      await context.read<ReadingRepository>().removeVerseAudio(
         ayah.surahIndex,
         ayah.verseNumber,
         reciterId: ayah.reciterId,

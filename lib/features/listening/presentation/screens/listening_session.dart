@@ -1,3 +1,4 @@
+import 'package:furqan/core/widgets/resume_journey_scope.dart';
 import 'dart:async';
 import 'dart:developer';
 
@@ -83,7 +84,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
 
   /// Check if player is available and playing
   bool get _isPlayerPlaying => _audioCubit.player?.playing ?? false;
-  final _dataSource = sl<RecitersDataSource>();
+  late final _dataSource = context.read<RecitersDataSource>();
 
   // Current state
   int _loadRevision = 0;
@@ -115,11 +116,14 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
   late AnimationController _defaultButtonAnimController;
   late Animation<double> _defaultButtonScaleAnimation;
 
-  final prefs = sl<Prefs>();
+  late final prefs = context.read<Prefs>();
+
+  late final ResumeJourneyService _resumeService;
 
   @override
   void initState() {
     super.initState();
+    _resumeService = ResumeJourneyScope.read(context);
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
@@ -207,7 +211,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         _audioCubit.player?.position.inMilliseconds ??
         _audioCubit.state.position.inMilliseconds;
     if (posMs <= 0) return;
-    sl<ResumeJourneyService>().saveListeningProgress(
+    _resumeService.saveListeningProgress(
       surah: _currentSurahNumber,
       ayah: 1,
       positionMs: posMs,
@@ -217,7 +221,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
   }
 
   Future<void> _fetchSurahs() async {
-    final surahs = await sl<GetAllSurahMetaUseCase>()();
+    final surahs = await context.read<GetAllSurahMetaUseCase>()();
     if (mounted) setState(() => _surahs = surahs);
   }
 
@@ -403,10 +407,10 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       int? targetMoshafId;
 
       if (widget.fromResume) {
-        final savedReciterId = sl<ResumeJourneyService>().listeningReciterId;
+        final savedReciterId = _resumeService.listeningReciterId;
         if (savedReciterId != null) {
           targetReciterId = savedReciterId;
-          targetMoshafId = sl<ResumeJourneyService>().listeningMoshafId;
+          targetMoshafId = _resumeService.listeningMoshafId;
         }
       }
 
@@ -454,7 +458,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     final reciter = _selectedReciter;
     final revision = ++_loadRevision;
     final audio = _audioCubit;
-    final offset = sl<ResumeJourneyService>().listeningStart(
+    final offset = _resumeService.listeningStart(
       number,
       fromResume: widget.fromResume && number == widget.surahNumber,
     );
@@ -612,8 +616,9 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     if (!mounted || revision != _loadRevision) return;
     _selectedMoshaf = moshaf;
     _updateSurahMetadata(number);
-    if (await _loadAudio(surahNumber: number) && mounted)
+    if (await _loadAudio(surahNumber: number) && mounted) {
       await _audioCubit.play();
+    }
   }
 
   Future<void> _openSurahSelection() async {
@@ -626,8 +631,9 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
         number == null ||
         number == _currentSurahNumber ||
         number < 1 ||
-        number > _surahs.length)
+        number > _surahs.length) {
       return;
+    }
     final reciter = _selectedReciter;
     if (reciter == null) {
       _updateSurahMetadata(number);

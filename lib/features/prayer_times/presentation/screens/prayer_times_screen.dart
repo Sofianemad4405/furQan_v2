@@ -30,7 +30,6 @@ import 'dart:async';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:furqan/features/qibla/presentation/screens/qibla_screen.dart';
 import 'package:furqan/core/services/place_search_service.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 
 part 'prayer_times_parts/prayer_times_location_logic.dart';
 part 'prayer_times_parts/prayer_times_header_location.dart';

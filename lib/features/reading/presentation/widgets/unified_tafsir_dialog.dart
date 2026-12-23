@@ -1,8 +1,8 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'dart:ui' as ui;
 import 'package:furqan/core/utils/responsive_ui.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/features/reading/data/data_source/data/local_tafsir_data_source.dart';
 import 'package:furqan/features/reading/domain/repo/verse_resources.dart';
 import 'package:furqan/features/tafsir/domain/entities/tafsir_provider_entity.dart';
@@ -62,8 +62,8 @@ class _UnifiedTafsirDialogState extends State<UnifiedTafsirDialog> {
   @override
   void initState() {
     super.initState();
-    _readingRepo = sl<VerseResources>();
-    _localTafsirDataSource = sl<LocalTafsirDataSource>();
+    _readingRepo = context.read<VerseResources>();
+    _localTafsirDataSource = context.read<LocalTafsirDataSource>();
     _initializeTafsir();
   }
 

@@ -18,6 +18,10 @@ class ReadingRepositoryImpl implements ReadingRepository {
   });
 
   @override
+  Future<VerseText?> getAyah(int surahNumber, int ayahNumber) =>
+      localDataSource.getAyah(surahNumber, ayahNumber);
+
+  @override
   Future<Surah> getSurah(String surahIndex) async {
     final model = await localDataSource.getSurah(surahIndex);
 

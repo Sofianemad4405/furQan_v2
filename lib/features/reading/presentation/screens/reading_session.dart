@@ -1,3 +1,4 @@
+import 'package:furqan/core/widgets/resume_journey_scope.dart';
 import '../widgets/sheets/reading_preferences.dart';
 import 'dart:async';
 
@@ -5,7 +6,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/bgs/bgs.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/audio_cubit.dart';
 import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
@@ -61,9 +61,12 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     _clock.update(context);
   }
 
+  late final ResumeJourneyService _resumeService;
+
   @override
   void initState() {
     super.initState();
+    _resumeService = ResumeJourneyScope.read(context);
     final progress = context.read<UserProgressCubit>();
     _clock = ReadingClock(
       saveMinutes: (minutes) => progress.recordReadingTime(minutes: minutes),
@@ -71,7 +74,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     );
 
     // Stop any playing audio from AudioCubit (listening/tafsir) before starting reading session
-    final audioCubit = sl<AudioCubit>();
+    final audioCubit = context.read<AudioCubit>();
     audioCubit.stop();
 
     _player = AudioPlayer();
@@ -103,7 +106,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
   Future<void> _handleAudioCompleted() async {
     if (!mounted) return;
 
-    final prefs = sl<Prefs>();
+    final prefs = context.read<Prefs>();
     if (!prefs.autoPlay) return;
 
     final readingCubit = context.read<ReadingCubit>();
@@ -150,7 +153,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
 
   Future<void> _loadSurahs() async {
     try {
-      final getAllSurahMetaUseCase = sl<GetAllSurahMetaUseCase>();
+      final getAllSurahMetaUseCase = context.read<GetAllSurahMetaUseCase>();
       final surahs = await getAllSurahMetaUseCase();
       if (mounted) {
         setState(() {
@@ -271,7 +274,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
     // We deliberately avoid context.read<ReadingCubit>() here because the cubit
     // tree may already be detaching and accessing it throws.
     try {
-      sl<ResumeJourneyService>().saveReadingProgress(
+      _resumeService.saveReadingProgress(
         _currentSurahIndex,
         _lastKnownVerseIndex + 1, // ayah is 1-indexed
       );
@@ -481,7 +484,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                               () => showReadingPreferences(
                                 context,
                                 isDark,
-                                prefs: sl<Prefs>(),
+                                prefs: context.read<Prefs>(),
                                 onReciterChanged: () {
                                   if (!mounted) return;
                                   _player.stop();

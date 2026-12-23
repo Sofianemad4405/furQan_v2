@@ -1,13 +1,10 @@
+import '../../domain/repositories/tafsir_repository.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../../domain/entities/tafsir_book.dart';
 import '../cubit/tafsir_books_cubit.dart';
 import '../cubit/tafsir_books_state.dart';
-import '../../data/data_sources/tafsir_remote_data_source.dart';
-import '../../data/data_sources/tafsir_local_data_source.dart';
-import '../../data/repositories/tafsir_repository_impl.dart';
 import 'tafsir_surah_list_screen.dart';
 
 class TafsirBooksScreen extends StatelessWidget {
@@ -20,27 +17,10 @@ class TafsirBooksScreen extends StatelessWidget {
     // callback never needs to call context.locale itself.
     final userLocale = context.locale.languageCode;
 
-    return FutureBuilder<SharedPreferences>(
-      future: SharedPreferences.getInstance(),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
-        }
-
-        // Assemble dependency tree manually to keep it isolated/clean
-        final localDataSource = TafsirLocalDataSource(snapshot.data!);
-        final remoteDataSource = TafsirRemoteDataSource();
-        final repository = TafsirRepositoryImpl(
-          remoteDataSource,
-          localDataSource,
-        );
-
-        return BlocProvider(
-          create: (_) =>
-              TafsirBooksCubit(repository)..loadBooks(userLocale: userLocale),
-          child: const _TafsirBooksView(),
-        );
-      },
+    return BlocProvider(
+      create: (context) => TafsirBooksCubit(context.read<TafsirRepository>())
+        ..loadBooks(userLocale: userLocale),
+      child: const _TafsirBooksView(),
     );
   }
 }

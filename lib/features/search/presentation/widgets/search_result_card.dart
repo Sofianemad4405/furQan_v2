@@ -1,9 +1,9 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:furqan/features/search/data/models/search_response.dart';
 import 'dart:ui' as ui;
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:furqan/features/reading/domain/repo/verse_resources.dart';
 import 'package:furqan/core/entities/tafsir_entity.dart';
@@ -64,7 +64,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
   Future<void> _loadTransliteration() async {
     setState(() => _transliterationLoading = true);
     try {
-      final transliteration = await sl<VerseResources>().getTransliteration(
+      final transliteration = await context.read<VerseResources>().getTransliteration(
         widget.ayah.surah.number,
         widget.ayah.numberInSurah,
       );
@@ -91,7 +91,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
 
   Future<void> _loadTafsirProviders() async {
     try {
-      final repository = sl<VerseResources>();
+      final repository = context.read<VerseResources>();
       final providers = await repository.getTafsirProviders();
       if (mounted) {
         setState(() {
@@ -122,7 +122,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
         // Stop other audio sources (fire-and-forget)
         GlobalAudioManager().stopAllExcept('search_${widget.ayah.number}');
 
-        final repository = sl<VerseResources>();
+        final repository = context.read<VerseResources>();
         final surahIndex = widget.ayah.surah.number;
         final verseAudioMap = await repository.getVerseAudio(
           surahIndex,
@@ -175,7 +175,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
     });
 
     try {
-      final repository = sl<VerseResources>();
+      final repository = context.read<VerseResources>();
       final tafsir = await repository.getVerseTafsir(
         _selectedTafsirId,
         widget.ayah.surah.number,
@@ -646,20 +646,20 @@ class _SearchResultCardState extends State<SearchResultCard> {
           ),
           TextButton.icon(
             onPressed: () async {
-              final newShow = !sl<Prefs>().showTransliteration;
-              await sl<Prefs>().saveShowTransliteration(newShow);
+              final newShow = !context.read<Prefs>().showTransliteration;
+              await context.read<Prefs>().saveShowTransliteration(newShow);
               if (mounted) {
                 setState(() {});
               }
             },
             icon: Icon(
-              sl<Prefs>().showTransliteration
+              context.read<Prefs>().showTransliteration
                   ? Icons.subtitles_off_rounded
                   : Icons.subtitles_rounded,
               size: 20,
             ),
             label: Text(
-              sl<Prefs>().showTransliteration
+              context.read<Prefs>().showTransliteration
                   ? 'search_hide_transliteration'.tr()
                   : 'search_show_transliteration'.tr(),
               style: const TextStyle(fontFamily: "IBM Plex Sans Arabic"),
@@ -678,7 +678,7 @@ class _SearchResultCardState extends State<SearchResultCard> {
   }
 
   Widget _buildTransliterationText() {
-    if (!sl<Prefs>().showTransliteration) return const SizedBox.shrink();
+    if (!context.read<Prefs>().showTransliteration) return const SizedBox.shrink();
 
     if (_transliterationLoading) {
       return const Padding(

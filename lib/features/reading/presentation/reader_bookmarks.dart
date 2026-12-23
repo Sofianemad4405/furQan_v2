@@ -1,10 +1,10 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/widgets.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/features/reading/domain/repo/bookmark_repository.dart';
 
 /// A reader only needs the verse identifiers for highlighting and actions.
 mixin ReaderBookmarks<T extends StatefulWidget> on State<T> {
-  late final _repository = sl<BookmarkRepository>();
+  late final _repository = context.read<BookmarkRepository>();
   Set<String> _ids = const {};
   Set<String>? get bookmarkedVerseIds => _ids.isEmpty ? null : _ids;
 

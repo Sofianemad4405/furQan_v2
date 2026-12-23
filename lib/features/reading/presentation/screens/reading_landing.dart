@@ -1,9 +1,10 @@
+import 'package:furqan/core/widgets/resume_journey_scope.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'dart:developer';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/features/reading/domain/entities/surah_meta.dart';
@@ -26,23 +27,12 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
   @override
   void initState() {
     super.initState();
-    _resumeService = sl<ResumeJourneyService>();
-    _resumeService.addListener(_onResumeChanged);
+    _resumeService = ResumeJourneyScope.read(context);
     _getSurahs();
   }
 
-  @override
-  void dispose() {
-    _resumeService.removeListener(_onResumeChanged);
-    super.dispose();
-  }
-
-  void _onResumeChanged() {
-    if (mounted) setState(() {});
-  }
-
   void _getSurahs() async {
-    final getAllSurahMetaUseCase = sl<GetAllSurahMetaUseCase>();
+    final getAllSurahMetaUseCase = context.read<GetAllSurahMetaUseCase>();
     surahs = await getAllSurahMetaUseCase();
     if (mounted) setState(() {});
   }
@@ -266,7 +256,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
     bool isArabic,
     Responsive responsive,
   ) {
-    final hasResume = _resumeService.hasQcfProgress;
+    final hasResume = ResumeJourneyScope.watch(context).hasQcfProgress;
     final savedPage = _resumeService.qcfLastPage;
 
     if (!hasResume) {
@@ -359,7 +349,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
     log("kiki");
     // If surahs are not loaded yet, load them first
     if (surahs.isEmpty) {
-      final getAllSurahMetaUseCase = sl<GetAllSurahMetaUseCase>();
+      final getAllSurahMetaUseCase = context.read<GetAllSurahMetaUseCase>();
       final loadedSurahs = await getAllSurahMetaUseCase();
       if (loadedSurahs.isNotEmpty) {
         setState(() {

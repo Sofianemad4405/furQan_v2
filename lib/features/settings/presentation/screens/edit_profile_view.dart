@@ -1,9 +1,9 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'dart:developer';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
 
 import 'package:furqan/features/settings/presentation/widgets/text_field.dart';
@@ -69,7 +69,7 @@ class _EditProfileViewState extends State<EditProfileView>
     super.initState();
 
     // Get both names from SharedPreferences
-    final prefs = sl<Prefs>();
+    final prefs = context.read<Prefs>();
     final nameEn = prefs.nameEn ?? '';
     final nameAr = prefs.nameAr ?? '';
 
@@ -123,7 +123,7 @@ class _EditProfileViewState extends State<EditProfileView>
 
     try {
       // Save avatar path locally instead of uploading to Supabase
-      final prefs = sl<Prefs>();
+      final prefs = context.read<Prefs>();
       await prefs.savePhoto(_profileImagePath!);
 
       if (mounted) {
@@ -171,7 +171,7 @@ class _EditProfileViewState extends State<EditProfileView>
 
       try {
         // Save both names to SharedPreferences
-        final prefs = sl<Prefs>();
+        final prefs = context.read<Prefs>();
         await prefs.saveUserNameEn(_nameEnController.text);
         await prefs.saveUserNameAr(_nameArController.text);
 

@@ -3,8 +3,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/di/get_it_service.dart';
-import 'package:furqan/features/reading/data/data_source/local/quran_db_data_source.dart';
-import 'package:furqan/features/reading/domain/repo/matching_repo.dart';
 import 'package:furqan/features/reading/presentation/cubit/matching_ayah_cubit.dart';
 import 'package:furqan/features/reading/presentation/cubit/matching_ayah_state.dart';
 import 'package:furqan/features/reading/domain/entities/mushaf_text_ayah.dart';
@@ -22,10 +20,7 @@ class SimilarityMatchSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => MatchingAyahCubit(
-        matchingRepo: sl<MatchingRepository>(),
-        quranDb: sl<QuranDbDataSource>(),
-      )..loadSimilarAyahs(ayah.surahNumber, ayah.ayahNumber),
+      create: (context) => sl<MatchingAyahCubit>()..loadSimilarAyahs(ayah.surahNumber, ayah.ayahNumber),
       child: Container(
         decoration: BoxDecoration(
           color: isDark ? const Color(0xFF1E293B) : Colors.white,

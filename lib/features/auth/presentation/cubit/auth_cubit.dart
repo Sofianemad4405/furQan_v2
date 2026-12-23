@@ -1,16 +1,16 @@
 import 'dart:developer';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
-import 'package:furqan/data/local/databases/app_data_base.dart';
 
 part 'auth_state.dart';
 
 class AuthCubit extends Cubit<AuthState> {
-  AuthCubit() : super(AuthInitial());
+  AuthCubit({required this.prefs, required this.clearData, required this.resetDependencies}) : super(AuthInitial());
 
-  final prefs = sl<Prefs>();
+  final Prefs prefs;
+  final Future<void> Function() clearData;
+  final Future<void> Function() resetDependencies;
 
   /// Deletes the local account data and clears all user-related information.
   /// This essentially 'signs out' the user in this local-only version.
@@ -23,10 +23,10 @@ class AuthCubit extends Cubit<AuthState> {
       await prefs.clear();
 
       // Clear all local database user data (streaks, progress, etc.)
-      await sl<AppDatabase>().clearAllUserData();
+      await clearData();
 
       // Reset user dependencies to 'local_user' for fresh start
-      await resetUserDependencies();
+      await resetDependencies();
 
       log('✅ Account data deleted successfully');
       emit(DeleteAccountSuccess());

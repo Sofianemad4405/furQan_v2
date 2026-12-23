@@ -8,7 +8,6 @@ import 'package:furqan/core/utils/responsive_ui.dart' hide Gap;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_state.dart';
 import 'package:furqan/features/home/domain/entities/daily_challenge_view.dart';
@@ -47,12 +46,12 @@ class HomeLandingScreen extends StatefulWidget {
 
 class _HomeLandingScreenState extends State<HomeLandingScreen>
     with SingleTickerProviderStateMixin {
-  final prefs = sl<Prefs>();
+  late final prefs = context.read<Prefs>();
   String? userName;
   String? userPhoto;
   String? userEmail;
   late final _clock = HomePrayerClock(
-    UnifiedPrayerTimesRepository(sl<SharedPreferences>()),
+    UnifiedPrayerTimesRepository(context.read<SharedPreferences>()),
   );
 
   // Track location to detect changes
@@ -60,7 +59,6 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
   double? _lastLongitude;
 
   void _updateUserName() {
-    final prefs = sl<Prefs>();
     final nameEn = prefs.nameEn;
     final nameAr = prefs.nameAr;
     final photo = prefs.photo;
@@ -522,19 +520,6 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
           KhatmahHomeCard(isDark: isDark),
           SizedBox(height: responsive.sp(32)),
 
-          // --- Quick Access Section ---
-          //Padding(
-          //  padding: EdgeInsets.only(bottom: responsive.sp(12)),
-          //  child: Text(
-          //    'home_quick_access'.tr().toUpperCase(),
-          //    style: TextStyle(
-          //      fontSize: responsive.fontSize(11),
-          //      fontWeight: FontWeight.w600,
-          //      color: subTextColor,
-          //      letterSpacing: 0.5,
-          //    ),
-          //  ),
-          //),
           QuickAccessGrid(isDark: isDark, clock: _clock),
           // SizedBox(height: responsive.sp(32)),
 
@@ -643,23 +628,6 @@ class _HomeLandingScreenState extends State<HomeLandingScreen>
                   KhatmahHomeCard(isDark: isDark),
                   SizedBox(height: responsive.sp(12)),
 
-                  // --- Quick Access Section ---
-                  // Padding(
-                  //   padding: EdgeInsets.only(bottom: responsive.sp(12)),
-                  //   child: Text(
-                  //     'home_quick_access'.tr().toUpperCase(),
-                  //     style: TextStyle(
-                  //       fontSize: responsive.fontSize(11),
-                  //       fontWeight: FontWeight.w600,
-                  //       color: subTextColor,
-                  //       letterSpacing: 0.5,
-                  //     ),
-                  //   ),
-                  // ),
-                  // QuickAccessGrid(
-                  //   isDark: isDark,
-                  //   clock: _clock,
-                  // ),
                 ],
               ),
             ),

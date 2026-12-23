@@ -1,9 +1,8 @@
-import 'dart:developer' as dev;
+import 'package:furqan/core/widgets/resume_journey_scope.dart';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:furqan/features/khatmah/data/local/khatmah_local_storage.dart';
 import 'package:furqan/features/khatmah/presentation/widgets/khatmah_page_viewer.dart';
@@ -25,38 +24,19 @@ class ResumeJourneyCard extends StatefulWidget {
 
 class _ResumeJourneyCardState extends State<ResumeJourneyCard> {
   late final ResumeJourneyService _resumeService;
-  ActiveMode? _lastMode;
+
   List<SurahMeta> _surahs = [];
 
   @override
   void initState() {
     super.initState();
-    _resumeService = sl<ResumeJourneyService>();
-    _resumeService.addListener(_onServiceUpdate);
+    _resumeService = ResumeJourneyScope.read(context);
     _loadSurahs();
-    _refreshMode();
-  }
-
-  @override
-  void dispose() {
-    _resumeService.removeListener(_onServiceUpdate);
-    super.dispose();
-  }
-
-  void _onServiceUpdate() {
-    if (mounted) _refreshMode();
-  }
-
-  void _refreshMode() {
-    if (mounted) {
-      setState(() => _lastMode = _resumeService.lastActiveMode);
-      dev.log('🏗️ ResumeJourneyCard mode: $_lastMode');
-    }
   }
 
   Future<void> _loadSurahs() async {
     try {
-      final list = await sl<GetAllSurahMetaUseCase>()();
+      final list = await context.read<GetAllSurahMetaUseCase>()();
       if (mounted) setState(() => _surahs = list);
     } catch (_) {}
   }
@@ -133,7 +113,7 @@ class _ResumeJourneyCardState extends State<ResumeJourneyCard> {
         }
         return isAr ? 'آخر ما استمعت كان سورة $name' : 'Last listened: $name';
       case ActiveMode.khatmah:
-        final count = sl<KhatmahLocalStorage>().getCompletedKhatmahCount() + 1;
+        final count = context.read<KhatmahLocalStorage>().getCompletedKhatmahCount() + 1;
         final countStr = isAr ? _toArabicNumerals('$count') : '$count';
         final page = _resumeService.khatmahCurrentPage;
         final start = _resumeService.khatmahStartPage;
@@ -174,7 +154,7 @@ class _ResumeJourneyCardState extends State<ResumeJourneyCard> {
   }
 
   void _navigate() {
-    final mode = _lastMode;
+    final mode = _resumeService.lastActiveMode;
     if (mode == ActiveMode.qcf && _resumeService.hasQcfProgress) {
       final savedPage = _resumeService.qcfLastPage;
       final savedSurah = _resumeService.qcfLastSurah ?? 1;
@@ -215,7 +195,7 @@ class _ResumeJourneyCardState extends State<ResumeJourneyCard> {
                   future.then((_) {
                     final newState = cubit.state;
                     if (newState is KhatmahActive) {
-                      sl<ResumeJourneyService>().saveKhatmahProgress(
+                      _resumeService.saveKhatmahProgress(
                         currentPage: newState.plan.todayStartPage,
                         startPage: newState.plan.todayStartPage,
                         endPage: newState.plan.todayEndPage,
@@ -239,11 +219,12 @@ class _ResumeJourneyCardState extends State<ResumeJourneyCard> {
 
   @override
   Widget build(BuildContext context) {
-    if (_lastMode == null) return const SizedBox.shrink();
+    final lastMode = ResumeJourneyScope.watch(context).lastActiveMode;
+    if (lastMode == null) return const SizedBox.shrink();
 
     final isDark = widget.isDark;
     final isAr = context.locale.languageCode == 'ar';
-    final sentence = _buildSentence(_lastMode!);
+    final sentence = _buildSentence(lastMode);
     if (sentence.isEmpty) return const SizedBox.shrink();
 
     // ── Colours ───────────────────────────────────────────────────────────────
@@ -305,7 +286,7 @@ class _ResumeJourneyCardState extends State<ResumeJourneyCard> {
                 color: iconBg,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(_modeIcon(_lastMode!), color: iconColor, size: 20),
+              child: Icon(_modeIcon(lastMode), color: iconColor, size: 20),
             ),
 
             const SizedBox(width: 12),

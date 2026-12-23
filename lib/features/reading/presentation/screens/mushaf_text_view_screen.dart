@@ -1,3 +1,4 @@
+import 'package:furqan/core/widgets/resume_journey_scope.dart';
 import '../widgets/verse_share.dart';
 import '../widgets/text_reader_navigation.dart';
 import '../widgets/bookmark_feedback.dart';
@@ -14,7 +15,6 @@ import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
 import 'package:furqan/core/ui/snackbar_helper.dart';
 import 'package:furqan/core/services/resume_journey_service.dart';
 
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/features/home/presentation/cubit/cubit/home_cubit.dart';
 import 'package:furqan/features/reading/domain/entities/mushaf_text_ayah.dart';
@@ -79,11 +79,16 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
   bool _restoredContinuousScroll = false;
   Timer? _resumeSaveDebounce;
 
+  late final ResumeJourneyService _resumeService;
+  late final MushafTextCubit _textCubit;
+
   @override
   void initState() {
     super.initState();
+    _resumeService = ResumeJourneyScope.read(context);
+    _textCubit = context.read<MushafTextCubit>();
     _userProgressCubit = context.read<UserProgressCubit>();
-    _isContinuousMode = sl<Prefs>().mushafTextContinuousMode;
+    _isContinuousMode = context.read<Prefs>().mushafTextContinuousMode;
     _lastPageViewIndex = widget.initialPageIndex ?? 0;
     _pageController = PageController(initialPage: _lastPageViewIndex);
 
@@ -92,7 +97,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
       _resumeSaveDebounce?.cancel();
       _resumeSaveDebounce = Timer(const Duration(milliseconds: 800), () {
         if (!mounted) return;
-        final state = context.read<MushafTextCubit>().state;
+        final state = _textCubit.state;
         if (state.currentSurah == null) return;
         _saveMushafProgressSnapshot(
           surah: state.currentSurah!,
@@ -122,7 +127,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
   void dispose() {
     // Save Mushaf Text Mode Progress
     try {
-      final state = context.read<MushafTextCubit>().state;
+      final state = _textCubit.state;
       final currentSurahNumber = state.currentSurah?.surahNumber;
       int currentAyahNumber = 1;
       if (_cachedPages != null && _cachedPages!.length > _lastPageViewIndex) {
@@ -132,7 +137,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
         }
       }
       if (currentSurahNumber != null) {
-        sl<ResumeJourneyService>().saveMushafProgress(
+        _resumeService.saveMushafProgress(
           currentSurahNumber,
           currentAyahNumber,
           pageIndex: _lastPageViewIndex,
@@ -165,7 +170,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
     final nextMode = !_isContinuousMode;
 
     // Save a snapshot before switching modes so resume remains accurate.
-    final state = context.read<MushafTextCubit>().state;
+    final state = _textCubit.state;
     if (state.currentSurah != null) {
       _saveMushafProgressSnapshot(
         surah: state.currentSurah!,
@@ -177,7 +182,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
       );
     }
 
-    await sl<Prefs>().saveMushafTextContinuousMode(nextMode);
+    await context.read<Prefs>().saveMushafTextContinuousMode(nextMode);
     if (mounted) {
       setState(() {
         _isContinuousMode = nextMode;
@@ -196,7 +201,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
         ? _estimateCurrentAyahFromScroll(surah, fontSize)
         : _estimateCurrentAyahFromPageIndex(surah);
 
-    sl<ResumeJourneyService>().saveMushafProgress(
+    _resumeService.saveMushafProgress(
       surah.surahNumber,
       ayahNumber,
       pageIndex: pageIndex,
@@ -256,7 +261,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
   Future<void> _shareCurrentPage(BuildContext context) async {
     try {
       final isArabic = context.locale.languageCode == 'ar';
-      final state = context.read<MushafTextCubit>().state;
+      final state = _textCubit.state;
       final currentPageNumber = state.currentPage + 1;
       final pageKey = _pageKeys[currentPageNumber];
 

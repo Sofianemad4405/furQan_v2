@@ -1,3 +1,4 @@
+import 'package:furqan/core/widgets/resume_journey_scope.dart';
 import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -7,7 +8,6 @@ import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:furqan/features/khatmah/domain/khatmah_plan.dart';
 import 'package:furqan/features/khatmah/presentation/cubit/khatmah_cubit.dart';
@@ -98,7 +98,7 @@ class _KhatmahReadingBodyState extends State<_KhatmahReadingBody> {
   @override
   void initState() {
     super.initState();
-    _resumeService = sl<ResumeJourneyService>();
+    _resumeService = ResumeJourneyScope.read(context);
     _resumeService.addListener(_onResumeUpdate);
   }
 

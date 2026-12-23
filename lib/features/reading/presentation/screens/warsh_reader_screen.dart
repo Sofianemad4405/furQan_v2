@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/features/quran_renderer/data/quran_data_service.dart'
     as local_quran;
-import 'package:furqan/features/reading/data/data_source/remote/warsh_edition_service.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../domain/entities/warsh_ayah.dart';
+import '../../domain/repo/verse_resources.dart';
 
-/// Mushaf reader for Riwayat Warsh 'an Nafi' backed by [WarshEditionService]
+/// Mushaf reader for Riwayat Warsh 'an Nafi' backed by [VerseResources]
 /// with local per-surah caching for offline re-reads.
 class WarshReaderScreen extends StatefulWidget {
   final int initialSurahNumber;
@@ -18,7 +20,6 @@ class WarshReaderScreen extends StatefulWidget {
 }
 
 class _WarshReaderScreenState extends State<WarshReaderScreen> {
-  final WarshEditionService _service = WarshEditionService();
   late int _surahNumber;
   double _fontSize = 26.0;
   Future<List<WarshAyah>>? _future;
@@ -32,7 +33,7 @@ class _WarshReaderScreenState extends State<WarshReaderScreen> {
 
   void _load() {
     setState(() {
-      _future = _service.loadSurah(_surahNumber);
+      _future = context.read<VerseResources>().loadWarshSurah(_surahNumber);
     });
   }
 

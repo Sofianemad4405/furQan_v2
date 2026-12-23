@@ -1,3 +1,7 @@
+import 'package:furqan/core/widgets/resume_journey_scope.dart';
+import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/core/services/resume_journey_service.dart';
+import 'package:furqan/app/app_repositories.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -27,7 +31,14 @@ Widget localizedApp(Widget home, {String language = 'en', double scale = 1}) {
           data: MediaQuery.of(
             context,
           ).copyWith(textScaler: TextScaler.linear(scale)),
-          child: child!,
+          child: AppRepositories(
+            child: sl.isRegistered<ResumeJourneyService>()
+                ? ResumeJourneyScope(
+                    service: sl<ResumeJourneyService>(),
+                    child: child!,
+                  )
+                : child!,
+          ),
         ),
         home: home,
       ),

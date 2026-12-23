@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:developer';
 import 'package:flutter/services.dart';
-import 'package:furqan/core/di/get_it_service.dart';
+import '../../../domain/repo/reading_repo.dart' show VerseText;
 import 'package:furqan/features/reading/data/data_source/local/english_translation.dart';
 import 'package:furqan/features/reading/domain/repo/bookmark_repository.dart';
 import 'package:furqan/features/reading/data/data_source/local/quran_db_data_source.dart';
@@ -17,8 +17,16 @@ import 'package:furqan/features/reading/data/models/verse_model.dart';
 class ReadingLocalDataSourceImpl implements ReadingLocalDataSource {
   final QuranDbDataSource _quranDb;
 
-  ReadingLocalDataSourceImpl({QuranDbDataSource? quranDb})
-    : _quranDb = quranDb ?? sl<QuranDbDataSource>();
+  final BookmarkRepository _bookmarks;
+  ReadingLocalDataSourceImpl(this._quranDb, this._bookmarks);
+
+  @override
+  Future<VerseText?> getAyah(int surahNumber, int ayahNumber) async {
+    final row = await _quranDb.getAyah(surahNumber, ayahNumber);
+    return row == null
+        ? null
+        : (surahNameArabic: row.surahNameArabic, ayahText: row.ayahText);
+  }
 
   @override
   Future<SurahModel> getSurah(String surahIndex) async {
@@ -75,7 +83,7 @@ class ReadingLocalDataSourceImpl implements ReadingLocalDataSource {
 
   Future<List<int>> _getLikedAyahsForSurah(String surahIndex) async {
     try {
-      final likedAyahsMap = await sl<BookmarkRepository>().getLikedAyahs();
+      final likedAyahsMap = await _bookmarks.getLikedAyahs();
 
       return likedAyahsMap[int.parse(surahIndex).toString()] ?? [];
     } catch (e) {

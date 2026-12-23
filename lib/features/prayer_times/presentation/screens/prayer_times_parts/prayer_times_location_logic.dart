@@ -391,7 +391,7 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
     showDialog<PlaceResult>(
       context: context,
       builder: (context) => SearchLocationDialog(
-        search: sl<PlaceSearchService>(),
+        search: context.read<PlaceSearchService>(),
         isDark: Theme.of(context).brightness == Brightness.dark,
       ),
     ).then((place) {

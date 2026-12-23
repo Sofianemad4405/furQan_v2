@@ -1,3 +1,4 @@
+import 'package:furqan/core/widgets/resume_journey_scope.dart';
 import '../widgets/verse_share.dart';
 import '../widgets/mushaf_navigation.dart';
 import '../widgets/bookmark_feedback.dart';
@@ -32,7 +33,6 @@ import 'package:furqan/features/quran_renderer/presentation/widgets/surah_header
     as app_widgets;
 import 'package:furqan/features/quran_renderer/presentation/widgets/verse_frame_widget.dart';
 
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
@@ -142,9 +142,12 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
     }
   }
 
+  late final ResumeJourneyService _resumeService;
+
   @override
   void initState() {
     super.initState();
+    _resumeService = ResumeJourneyScope.read(context);
     final progress = context.read<UserProgressCubit>();
     _clock = ReadingClock(
       saveMinutes: (minutes) => progress.recordReadingTime(minutes: minutes),
@@ -152,7 +155,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
     _appInForeground =
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
     WidgetsBinding.instance.addObserver(this);
-    _readingModeEnabled = sl<Prefs>().mushafReadingModeEnabled;
+    _readingModeEnabled = context.read<Prefs>().mushafReadingModeEnabled;
 
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
@@ -252,7 +255,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
         surah = int.tryParse(first['surah'].toString()) ?? surah;
         ayah = int.tryParse(first['start'].toString()) ?? ayah;
       }
-      sl<ResumeJourneyService>().saveQcfProgress(
+      _resumeService.saveQcfProgress(
         surah,
         ayah,
         pageNumber: _currentPage,
@@ -620,7 +623,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
         final enabled = !_readingModeEnabled;
         setState(() => _readingModeEnabled = enabled);
         _clock.update(context, enabled: enabled);
-        sl<Prefs>().saveMushafReadingModeEnabled(enabled);
+        context.read<Prefs>().saveMushafReadingModeEnabled(enabled);
         if (enabled) {
           _trackPageProgress(_currentPage);
           ScaffoldMessenger.of(context).showSnackBar(

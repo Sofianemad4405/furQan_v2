@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:furqan/core/services/notification_service.dart';
 import 'package:furqan/core/services/prayer_schedule_source.dart';
@@ -48,7 +47,7 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
   void _resolveActiveSlot() {
     try {
       final today = PrayerScheduleSource(
-        sl<SharedPreferences>(),
+        context.read<SharedPreferences>(),
       ).day(DateTime.now());
       _activeSlot = AzkarContextPlanner.activeSlot(
         now: DateTime.now(),
@@ -318,7 +317,7 @@ class _AzkarCategoriesScreenState extends State<AzkarCategoriesScreen> {
   }
 
   Future<void> _showAzkarRemindersSheet() async {
-    final notificationService = sl<NotificationService>();
+    final notificationService = context.read<NotificationService>();
     final isArabic = context.locale.languageCode == 'ar';
     var enabled = await notificationService.areAzkarRemindersEnabled();
     final schedule = await notificationService.getDailyAzkarReminderSchedule();

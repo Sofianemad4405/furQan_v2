@@ -1,3 +1,5 @@
+import '../../domain/entities/warsh_ayah.dart';
+import '../data_source/remote/warsh_edition_service.dart';
 import 'dart:developer';
 
 import 'package:furqan/core/entities/audio_entity.dart';
@@ -14,6 +16,11 @@ class LocalVerseResources implements VerseResources {
   List<SurahBaseEntity>? _surahsCache;
 
   LocalVerseResources(this._dataSource);
+  late final _warsh = WarshEditionService();
+
+  @override
+  Future<List<WarshAyah>> loadWarshSurah(int surahNumber) =>
+      _warsh.loadSurah(surahNumber);
 
   @override
   Future<List<SurahBaseEntity>> getSurahs() async {

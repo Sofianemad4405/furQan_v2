@@ -1,14 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:furqan/features/reading/data/data_source/local/quran_db_data_source.dart';
+import 'package:furqan/features/reading/domain/repo/reading_repo.dart';
 import 'package:furqan/features/reading/domain/repo/matching_repo.dart';
 import 'package:furqan/features/reading/presentation/cubit/matching_ayah_state.dart';
 
 class MatchingAyahCubit extends Cubit<MatchingAyahState> {
   final MatchingRepository matchingRepo;
-  final QuranDbDataSource quranDb;
+  final ReadingRepository reading;
 
-  MatchingAyahCubit({required this.matchingRepo, required this.quranDb})
+  MatchingAyahCubit({required this.matchingRepo, required this.reading})
     : super(MatchingAyahInitial());
 
   Future<void> loadSimilarAyahs(int surahNo, int ayahNo) async {
@@ -21,7 +21,7 @@ class MatchingAyahCubit extends Cubit<MatchingAyahState> {
         return;
       }
 
-      // Fetch text for each match using QuranDbDataSource
+      // Fetch text for each match using ReadingRepository
       final List<SimilarAyahDisplayModel> displayModels = [];
 
       for (final match in matches) {
@@ -30,7 +30,7 @@ class MatchingAyahCubit extends Cubit<MatchingAyahState> {
         final matchAyahNo = int.parse(parts[1]);
 
         // Fetch ayah directly from Quran database
-        final ayahData = await quranDb.getAyah(matchSurahNo, matchAyahNo);
+        final ayahData = await reading.getAyah(matchSurahNo, matchAyahNo);
 
         if (ayahData != null) {
           displayModels.add(

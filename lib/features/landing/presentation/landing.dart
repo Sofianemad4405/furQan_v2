@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import 'package:flutter_animate/flutter_animate.dart';
 
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/features/listening/data/datasources/reciters_data_source.dart';
@@ -39,7 +38,7 @@ class _LandingPageState extends State<LandingPage> {
   final TextEditingController _nameEnController = TextEditingController();
   final TextEditingController _nameArController = TextEditingController();
 
-  final RecitersDataSource _dataSource = RecitersDataSource();
+  late final _dataSource = context.read<RecitersDataSource>();
   List<Reciter> _reciters = [];
   List<Reciter> _filteredReciters = [];
   int _selectedReciterId = 1; // Default
@@ -56,11 +55,11 @@ class _LandingPageState extends State<LandingPage> {
   void initState() {
     super.initState();
     _loadReciters();
-    _isDark = sl<Prefs>().themeMode == "dark";
+    _isDark = context.read<Prefs>().themeMode == "dark";
 
     // Initialize _selectedLang from saved prefs immediately so the first
     // build renders the correct toggle state before didChangeDependencies runs.
-    final savedLocale = sl<Prefs>().locale;
+    final savedLocale = context.read<Prefs>().locale;
     _selectedLang = savedLocale ?? 'en';
   }
 
@@ -161,7 +160,7 @@ class _LandingPageState extends State<LandingPage> {
         curve: Curves.easeInOutCubic,
       );
     } else {
-      final prefs = sl<Prefs>();
+      final prefs = context.read<Prefs>();
 
       // Clear all previous data for integrity
       await prefs.clear(); // This will clear all SharedPreferences data

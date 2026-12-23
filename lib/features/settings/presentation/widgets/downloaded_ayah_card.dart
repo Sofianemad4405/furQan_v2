@@ -1,3 +1,4 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'dart:async';
 import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
@@ -5,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:furqan/core/services/global_audio_manager.dart';
 import 'package:furqan/features/settings/data/models/liked_ayah_display.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/features/reading/data/data_source/cashing/reading_cashe_data_source_abstract.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 
@@ -114,7 +114,7 @@ class _DownloadedAyahCardState extends State<DownloadedAyahCard> {
         // Stop all other audio sources first (fire-and-forget)
         GlobalAudioManager().stopAllExcept('settings_player');
 
-        final cacheDataSource = sl<ReadingCacheDataSource>();
+        final cacheDataSource = context.read<ReadingCacheDataSource>();
         // Construct the cache key with reciterId if available
         final cacheReciterId = widget.ayah.reciterId ?? 'default';
         final cacheKey = '${cacheReciterId}_${widget.ayah.surahIndex}';

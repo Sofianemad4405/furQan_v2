@@ -1,3 +1,4 @@
+import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:furqan/app/furqan.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
+import 'package:furqan/features/listening/data/datasources/reciters_data_source.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/features/landing/presentation/landing.dart';
@@ -22,6 +24,10 @@ void main() {
         SharedPreferences.setMockInitialValues({});
         final prefs = Prefs(await SharedPreferences.getInstance());
         sl.registerSingleton(prefs);
+        sl.registerSingleton(
+          ResumeJourneyService(await SharedPreferences.getInstance()),
+        );
+        sl.registerSingleton(RecitersDataSource());
         addTearDown(sl.reset);
         await EasyLocalization.ensureInitialized();
         tester.view.physicalSize = const Size(1080, 2400);

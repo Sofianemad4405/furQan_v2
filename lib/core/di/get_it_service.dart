@@ -1,3 +1,12 @@
+import 'package:furqan/features/reading/presentation/cubit/matching_ayah_cubit.dart';
+import 'package:furqan/features/tafsir_books/domain/repositories/tafsir_repository.dart'
+    as books;
+import 'package:furqan/features/tafsir_books/data/data_sources/tafsir_local_data_source.dart'
+    as books;
+import 'package:furqan/features/tafsir_books/data/data_sources/tafsir_remote_data_source.dart'
+    as books;
+import 'package:furqan/features/tafsir_books/data/repositories/tafsir_repository_impl.dart'
+    as books;
 import 'package:furqan/features/reading/domain/repo/verse_resources.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:furqan/features/reading/presentation/verse_playback.dart';
@@ -231,7 +240,10 @@ Future<void> init() async {
     ),
   );
   sl.registerLazySingleton<ReadingLocalDataSource>(
-    () => ReadingLocalDataSourceImpl(quranDb: sl<QuranDbDataSource>()),
+    () => ReadingLocalDataSourceImpl(
+      sl<QuranDbDataSource>(),
+      sl<BookmarkRepository>(),
+    ),
   );
 
   // Recitation Local Data Source (offline verse audio URLs from SQLite)
@@ -321,7 +333,25 @@ Future<void> init() async {
       toggleVerseLikeUseCase: sl<ToggleVerseLikeUseCase>(),
     ),
   );
-  sl.registerLazySingleton<AuthCubit>(() => AuthCubit());
+  sl.registerFactory<AuthCubit>(
+    () => AuthCubit(
+      prefs: sl<Prefs>(),
+      clearData: sl<AppDatabase>().clearAllUserData,
+      resetDependencies: resetUserDependencies,
+    ),
+  );
+  sl.registerFactory(
+    () => MatchingAyahCubit(
+      matchingRepo: sl<MatchingRepository>(),
+      reading: sl<ReadingRepository>(),
+    ),
+  );
+  sl.registerLazySingleton<books.TafsirRepository>(
+    () => books.TafsirRepositoryImpl(
+      books.TafsirRemoteDataSource(),
+      books.TafsirLocalDataSource(sl<SharedPreferences>()),
+    ),
+  );
 
   sl.registerLazySingleton<PrayerTimesCubit>(() => PrayerTimesCubit());
   sl.registerFactory<SearchCubit>(() => SearchCubit(sl<SearchRepository>()));

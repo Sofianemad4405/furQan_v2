@@ -7,7 +7,6 @@ import 'package:furqan/core/ui/snackbar_helper.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/features/reading/presentation/widgets/shareable_verse_card.dart';
 import 'package:furqan/features/reading/presentation/widgets/verse_audio_highlight.dart';
 import 'package:furqan/core/entities/tafsir_entity.dart';
@@ -63,7 +62,7 @@ class _AyahCardState extends State<AyahCard> {
   void initState() {
     super.initState();
     // Initialize translation visibility from prefs
-    _showTranslation = sl<Prefs>().showTranslation;
+    _showTranslation = context.read<Prefs>().showTranslation;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _fetchTransliteration();
       _loadSurahMeta();
@@ -84,7 +83,7 @@ class _AyahCardState extends State<AyahCard> {
 
   Future<void> _fetchTransliteration() async {
     try {
-      final repo = sl<VerseResources>();
+      final repo = context.read<VerseResources>();
       final transliteration = await repo.getTransliteration(
         widget.surahIndex,
         widget.verseNumber,
@@ -101,7 +100,7 @@ class _AyahCardState extends State<AyahCard> {
 
   Future<void> _loadSurahMeta() async {
     try {
-      final getAllSurahMetaUseCase = sl<GetAllSurahMetaUseCase>();
+      final getAllSurahMetaUseCase = context.read<GetAllSurahMetaUseCase>();
       final surahs = await getAllSurahMetaUseCase();
       if (mounted &&
           widget.surahIndex > 0 &&
@@ -220,43 +219,6 @@ class _AyahCardState extends State<AyahCard> {
                         ),
                       ),
 
-                      // const SizedBox(height: 12),
-                      // SizedBox(
-                      //   width: double.infinity,
-                      //   child: OutlinedButton.icon(
-                      //     onPressed: () async {
-                      //       try {
-                      //         await VerseShareUtils.shareVerseLink(
-                      //           surah: surah,
-                      //           verseNumber: displayVerseNumber,
-                      //         );
-                      //       } catch (e) {
-                      //         if (context.mounted) {
-                      //           SnackBarHelper.showSnackBarOnce(
-                      //             context,
-                      //             'Error sharing link: $e',
-                      //             backgroundColor: Colors.red,
-                      //           );
-                      //         }
-                      //       }
-                      //     },
-                      //     icon: const Icon(Icons.link_rounded),
-                      //     label: Text(
-                      //       'reading_share_link'.tr(),
-                      //       style: const TextStyle(
-                      //         fontFamily: "IBM Plex Sans Arabic",
-                      //       ),
-                      //     ),
-                      //     style: OutlinedButton.styleFrom(
-                      //       foregroundColor: const Color(0xFF059669),
-                      //       side: const BorderSide(color: Color(0xFF059669)),
-                      //       padding: const EdgeInsets.symmetric(vertical: 16),
-                      //       shape: RoundedRectangleBorder(
-                      //         borderRadius: BorderRadius.circular(12),
-                      //       ),
-                      //     ),
-                      //   ),
-                      // ),
                     ],
                   ),
                 ),
@@ -426,7 +388,7 @@ class _AyahCardState extends State<AyahCard> {
                       _showTranslation = !_showTranslation;
                     });
                     // Also save to prefs for persistence
-                    sl<Prefs>().saveShowTranslation(_showTranslation);
+                    context.read<Prefs>().saveShowTranslation(_showTranslation);
                   },
                   child: Container(
                     width: 42,
@@ -585,7 +547,7 @@ class _AyahCardState extends State<AyahCard> {
 
         // 5. Transliteration - read directly from prefs (no state dependency)
         Widget buildTransliteration() {
-          final showTransliteration = sl<Prefs>().showTransliteration;
+          final showTransliteration = context.read<Prefs>().showTransliteration;
           if (!showTransliteration || _transliteration == null) {
             return const SizedBox.shrink();
           }
@@ -671,7 +633,7 @@ class _AyahCardState extends State<AyahCard> {
                                   ),
                                   const Gap(16),
                                   buildTransliteration(),
-                                  if (sl<Prefs>().showTransliteration &&
+                                  if (context.read<Prefs>().showTransliteration &&
                                       _transliteration != null)
                                     const Gap(8),
                                   buildTranslation(),
@@ -696,7 +658,7 @@ class _AyahCardState extends State<AyahCard> {
                           ),
                           const SizedBox(height: 16),
                           buildTransliteration(),
-                          if (sl<Prefs>().showTransliteration &&
+                          if (context.read<Prefs>().showTransliteration &&
                               _transliteration != null)
                             const SizedBox(height: 8),
                           buildTranslation(),

@@ -18,16 +18,7 @@ import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
 
 /// Audio command types for the command queue
-enum _AudioCommandType {
-  init,
-  loadSurah,
-  loadTafsir,
-  loadAdhkar,
-  play,
-  pause,
-  stop,
-  seek,
-}
+enum _AudioCommandType { init, loadSurah, loadTafsir, loadAdhkar }
 
 /// Command object for the audio queue
 class _AudioCommand {
@@ -127,18 +118,6 @@ class AudioCubit extends Cubit<AudioState> {
         return await _doLoadTafsir(command.params);
       case _AudioCommandType.loadAdhkar:
         return await _doLoadAdhkar(command.params);
-      case _AudioCommandType.play:
-        await _doPlay();
-        return true;
-      case _AudioCommandType.pause:
-        await _doPause();
-        return true;
-      case _AudioCommandType.stop:
-        await _doStop();
-        return true;
-      case _AudioCommandType.seek:
-        await _doSeek(command.params['position'] as Duration);
-        return true;
     }
   }
 
@@ -679,7 +658,8 @@ class AudioCubit extends Cubit<AudioState> {
   Future<void> _skip(int delta) async {
     final number = state.currentSurahNumber + delta;
     final server = state.moshafServer;
-    if (number < 1 || number > totalSurahs || server == null || server.isEmpty) return;
+    if (number < 1 || number > totalSurahs || server == null || server.isEmpty)
+      return;
     await loadSurah(
       audioUrl: surahAudioUrl(server, number),
       surahNumber: number,
@@ -712,19 +692,6 @@ class AudioCubit extends Cubit<AudioState> {
     }
   }
 
-  /// Internal play - called from command queue (kept for compatibility)
-  Future<void> _doPlay() async {
-    if (_handler == null) {
-      debugPrint('⚠️ _doPlay() called but handler is null');
-      return;
-    }
-    try {
-      await _handler!.play();
-    } catch (e) {
-      debugPrint('❌ Error in _doPlay(): $e');
-    }
-  }
-
   /// Pause audio - IMMEDIATE (bypasses command queue)
   Future<void> pause() async {
     debugPrint('⏸️ AudioCubit.pause() called');
@@ -738,19 +705,6 @@ class AudioCubit extends Cubit<AudioState> {
       debugPrint('✅ pause() completed');
     } catch (e) {
       debugPrint('❌ Error in pause(): $e');
-    }
-  }
-
-  /// Internal pause - called from command queue (kept for compatibility)
-  Future<void> _doPause() async {
-    if (_handler == null) {
-      debugPrint('⚠️ _doPause() called but handler is null');
-      return;
-    }
-    try {
-      await _handler!.pause();
-    } catch (e) {
-      debugPrint('❌ Error in _doPause(): $e');
     }
   }
 
@@ -852,23 +806,6 @@ class AudioCubit extends Cubit<AudioState> {
     }
   }
 
-  /// Internal stop - called from command queue
-  Future<void> _doStop() async {
-    try {
-      if (_handler != null) {
-        // First stop the player directly
-        final player = _handler!.player;
-        if (player.playing) {
-          await player.stop();
-        }
-        // Then call handler stop which clears notification
-        await _handler!.stop();
-      }
-    } catch (e) {
-      debugPrint('❌ Error in stop(): $e');
-    }
-  }
-
   /// Seek to position - DIRECT CALL for immediate response
   /// Returns early if audio is not loaded or duration is not available
   Future<void> seek(Duration position) async {
@@ -894,19 +831,6 @@ class AudioCubit extends Cubit<AudioState> {
       emit(state.copyWith(position: clampedPosition));
       // Call handler directly for immediate seek
       await _handler!.seek(clampedPosition);
-    } catch (e) {
-      debugPrint('❌ Error in seek(): $e');
-    }
-  }
-
-  /// Internal seek - called from command queue
-  Future<void> _doSeek(Duration position) async {
-    if (_handler == null) {
-      debugPrint('⚠️ seek() called but handler is null');
-      return;
-    }
-    try {
-      await _handler!.seek(position);
     } catch (e) {
       debugPrint('❌ Error in seek(): $e');
     }

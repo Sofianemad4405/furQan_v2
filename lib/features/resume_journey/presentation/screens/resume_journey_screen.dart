@@ -1,10 +1,10 @@
+import 'package:furqan/core/widgets/resume_journey_scope.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/di/get_it_service.dart';
-import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:furqan/core/utils/responsive_ui.dart' hide Gap;
 import 'package:furqan/core/widgets/app_back_button.dart';
 
@@ -25,7 +25,7 @@ class ResumeJourneyScreen extends StatefulWidget {
 }
 
 class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
-  final resumeService = sl<ResumeJourneyService>();
+  late final resumeService = ResumeJourneyScope.read(context);
   List<SurahMeta> _surahs = [];
   bool _isLoading = true;
 
@@ -37,7 +37,7 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
 
   Future<void> _loadSurahs() async {
     try {
-      final getAllSurahMetaUseCase = sl<GetAllSurahMetaUseCase>();
+      final getAllSurahMetaUseCase = context.read<GetAllSurahMetaUseCase>();
       final surahs = await getAllSurahMetaUseCase();
       if (mounted) {
         setState(() {

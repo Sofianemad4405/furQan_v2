@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/cached_quran_page.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/reading_session_mixin.dart';
 import 'package:furqan/core/services/reading_session_service.dart';
 import 'package:furqan/features/reading/data/data_source/local/tajweed_local_data_source.dart';
@@ -49,7 +48,7 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
   PageController? _pageController;
   Orientation? _controllerOrientation;
   final Set<int> _trackedPages = {};
-  final TajweedLocalDataSource _dataSource = sl<TajweedLocalDataSource>();
+  late final TajweedLocalDataSource _dataSource = context.read<TajweedLocalDataSource>();
 
   // Highlight state
   int? _highlightSurah;

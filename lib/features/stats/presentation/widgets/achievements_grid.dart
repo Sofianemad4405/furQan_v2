@@ -1,6 +1,6 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/achievement_engine.dart';
 import 'package:furqan/data/local/databases/app_data_base.dart';
 
@@ -31,7 +31,7 @@ class _AchievementsGridState extends State<AchievementsGrid> {
   @override
   void initState() {
     super.initState();
-    _achievementEngine = sl<AchievementEngine>();
+    _achievementEngine = context.read<AchievementEngine>();
   }
 
   Color _getColorForDifficulty(int difficulty) {

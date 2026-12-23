@@ -1,3 +1,4 @@
+import 'package:furqan/core/widgets/resume_journey_scope.dart';
 import 'package:furqan/features/reading/presentation/widgets/verse_share.dart';
 import 'package:furqan/features/reading/presentation/widgets/verse_actions.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/mushaf_page_controls.dart';
@@ -23,7 +24,6 @@ import 'package:furqan/core/user_progress/data/user_progress_repo.dart';
 import 'package:confetti/confetti.dart';
 import 'dart:developer' as dev;
 import 'dart:async';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/features/reading/presentation/reader_bookmarks.dart';
 import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:furqan/features/reading/presentation/reader_audio.dart';
@@ -93,9 +93,12 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer>
     _clock.update(context);
   }
 
+  late final ResumeJourneyService _resumeService;
+
   @override
   void initState() {
     super.initState();
+    _resumeService = ResumeJourneyScope.read(context);
     final progress = context.read<UserProgressCubit>();
     _clock = ReadingClock(
       saveMinutes: (minutes) => progress.recordReadingTime(minutes: minutes),
@@ -106,7 +109,7 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer>
     ]);
 
     // Restore last-saved page for this wird range, falling back to startPage
-    final resumeService = sl<ResumeJourneyService>();
+    final resumeService = _resumeService;
     final savedPage = resumeService.khatmahCurrentPage;
     final savedStart = resumeService.khatmahStartPage;
     final savedEnd = resumeService.khatmahEndPage;
@@ -144,7 +147,7 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer>
 
     // Persist journey immediately so the mode is set from the first open
     // (async fire-and-forget – no need to await)
-    sl<ResumeJourneyService>().saveKhatmahProgress(
+    _resumeService.saveKhatmahProgress(
       currentPage: _currentPage,
       startPage: widget.startPage,
       endPage: widget.endPage,
@@ -154,7 +157,7 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer>
   @override
   void dispose() {
     // Persist page so user resumes from same spot on reopen
-    sl<ResumeJourneyService>().saveKhatmahProgress(
+    _resumeService.saveKhatmahProgress(
       currentPage: _currentPage,
       startPage: widget.startPage,
       endPage: widget.endPage,
@@ -530,7 +533,7 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer>
         });
         _trackPageProgress(pageNumber);
         // Persist so user resumes here if they leave mid-session
-        sl<ResumeJourneyService>().saveKhatmahProgress(
+        _resumeService.saveKhatmahProgress(
           currentPage: pageNumber,
           startPage: widget.startPage,
           endPage: widget.endPage,
@@ -659,7 +662,7 @@ class _KhatmahPageViewerState extends State<KhatmahPageViewer>
                   // Notify parent to advance the plan
                   widget.onCompleted?.call();
                   // Clear saved khatmah progress so reopening shows new wird
-                  sl<ResumeJourneyService>().saveKhatmahProgress(
+                  _resumeService.saveKhatmahProgress(
                     currentPage: widget.startPage,
                     startPage: 0, // sentinel — range won't match next wird
                     endPage: 0,
