@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -246,38 +245,67 @@ class _GlassSideRail extends StatelessWidget {
         margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(14),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-            child: Container(
-              decoration: BoxDecoration(
+          child: Container(
+            decoration: BoxDecoration(
+              color: isDark
+                  ? Colors.black.withValues(alpha: 0.3)
+                  : Colors.white.withValues(alpha: 0.7),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
                 color: isDark
-                    ? Colors.black.withValues(alpha: 0.3)
-                    : Colors.white.withValues(alpha: 0.7),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.1)
-                      : Colors.black.withValues(alpha: 0.05),
-                  width: 0.5,
-                ),
+                    ? Colors.white.withValues(alpha: 0.1)
+                    : Colors.black.withValues(alpha: 0.05),
+                width: 0.5,
               ),
-              child: SingleChildScrollView(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight:
-                        MediaQuery.of(context).size.height -
-                        MediaQuery.of(context).padding.top -
-                        MediaQuery.of(context).padding.bottom -
-                        16,
-                  ),
-                  child: IntrinsicHeight(
-                    child: Column(
-                      children: [
-                        // TOP: App Logo (static, non-clickable) - compact
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 2),
-                          child: _buildLogo(),
+            ),
+            child: SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight:
+                      MediaQuery.of(context).size.height -
+                      MediaQuery.of(context).padding.top -
+                      MediaQuery.of(context).padding.bottom -
+                      16,
+                ),
+                child: IntrinsicHeight(
+                  child: Column(
+                    children: [
+                      // TOP: App Logo (static, non-clickable) - compact
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 2),
+                        child: _buildLogo(),
+                      ),
+                      Divider(
+                        height: 1,
+                        indent: 6,
+                        endIndent: 6,
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.1)
+                            : Colors.black.withValues(alpha: 0.05),
+                      ),
+
+                      // MIDDLE: Navigation Items (Expanded with spaceEvenly)
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          mainAxisSize: MainAxisSize.max,
+                          children: navTabs.asMap().entries.map((entry) {
+                            final index = entry.key;
+                            final tab = entry.value;
+                            final isActive = currentIndex == index;
+
+                            return _SideRailNavItem(
+                              icon: tab.icon,
+                              isActive: isActive,
+                              isDark: isDark,
+                              onTap: () => onTabChanged(index),
+                            );
+                          }).toList(),
                         ),
+                      ),
+
+                      // BOTTOM: Mini Player (only if audio is playing)
+                      if (hasAudio) ...[
                         Divider(
                           height: 1,
                           indent: 6,
@@ -286,44 +314,12 @@ class _GlassSideRail extends StatelessWidget {
                               ? Colors.white.withValues(alpha: 0.1)
                               : Colors.black.withValues(alpha: 0.05),
                         ),
-
-                        // MIDDLE: Navigation Items (Expanded with spaceEvenly)
-                        Expanded(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            mainAxisSize: MainAxisSize.max,
-                            children: navTabs.asMap().entries.map((entry) {
-                              final index = entry.key;
-                              final tab = entry.value;
-                              final isActive = currentIndex == index;
-
-                              return _SideRailNavItem(
-                                icon: tab.icon,
-                                isActive: isActive,
-                                isDark: isDark,
-                                onTap: () => onTabChanged(index),
-                              );
-                            }).toList(),
-                          ),
+                        _SideRailMiniPlayer(
+                          audioState: audioState,
+                          isDark: isDark,
                         ),
-
-                        // BOTTOM: Mini Player (only if audio is playing)
-                        if (hasAudio) ...[
-                          Divider(
-                            height: 1,
-                            indent: 6,
-                            endIndent: 6,
-                            color: isDark
-                                ? Colors.white.withValues(alpha: 0.1)
-                                : Colors.black.withValues(alpha: 0.05),
-                          ),
-                          _SideRailMiniPlayer(
-                            audioState: audioState,
-                            isDark: isDark,
-                          ),
-                        ],
                       ],
-                    ),
+                    ],
                   ),
                 ),
               ),
