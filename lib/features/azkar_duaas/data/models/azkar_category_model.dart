@@ -26,7 +26,7 @@ class AzkarCategoryModel extends AzkarCategoryEntity {
       title: json['TITLE'] as String,
       audioUrl: json['AUDIO_URL'] as String,
       textUrl: json['TEXT'] as String,
-      azkar: azkarList,
+      azkar: azkarList == null ? null : List.unmodifiable(azkarList),
       itemCount: azkarList?.length ?? 0,
     );
   }
