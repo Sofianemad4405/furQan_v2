@@ -1,3 +1,4 @@
+import 'package:furqan/features/settings/data/repos/preferences_repo_impl.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,6 +21,18 @@ class _Reading extends Fake implements VerseResources {
 }
 
 void main() {
+  test(
+    'an unrelated settings update preserves the search preference',
+    () async {
+      SharedPreferences.setMockInitialValues({'show_transliteration': true});
+      final store = await SharedPreferences.getInstance();
+      final settings = SettingsLocalRepositoryImpl(store);
+      final original = await settings.getPreferences();
+      await Prefs(store).saveShowTransliteration(false);
+      await settings.savePreferences(original.copyWith(autoPlay: true));
+      expect(Prefs(store).showTransliteration, isFalse);
+    },
+  );
   for (final language in ['en', 'ar']) {
     testWidgets('transliteration label follows visibility in $language', (
       tester,

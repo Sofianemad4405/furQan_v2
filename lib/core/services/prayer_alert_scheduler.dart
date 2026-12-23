@@ -172,6 +172,7 @@ class PrayerAlertScheduler {
       fajrAlarmOffsetMinutes: fajrAlarmOffsetMinutes,
     );
 
+    final verification = ScheduleVerification();
     for (final alert in alerts) {
       final prayerName = PrayerNotificationPlanner.localizedPrayerName(
         alert.prayerKey,
@@ -182,6 +183,7 @@ class PrayerAlertScheduler {
           final msg = _getPrayerBeforeMessage(alert.prayerKey, isArabic);
           await scheduleNotification(
             id: alert.id,
+            verification: verification,
             title: msg['title']!,
             body: msg['body']!,
             scheduledDate: alert.scheduledAt,
@@ -195,6 +197,7 @@ class PrayerAlertScheduler {
           final msg = _getPrayerAtTimeMessage(alert.prayerKey, isArabic);
           await scheduleNotification(
             id: alert.id,
+            verification: verification,
             title: msg['title']!,
             body: msg['body']!,
             scheduledDate: alert.scheduledAt,
@@ -208,6 +211,7 @@ class PrayerAlertScheduler {
         case PrayerAlertKind.afterTenMinAdhkar:
           await scheduleNotification(
             id: alert.id,
+            verification: verification,
             title: isArabic
                 ? 'تذكير بأذكار ما بعد الصلاة'
                 : 'Post-Prayer Adhkar Reminder',
@@ -228,6 +232,7 @@ class PrayerAlertScheduler {
                     : '$fajrAlarmOffsetMinutes minutes until Fajr');
           await scheduleNotification(
             id: alert.id,
+            verification: verification,
             title: isArabic ? 'منبّه صلاة الفجر' : 'Fajr Wake-Up Alarm',
             body: isArabic
                 ? '$offsetLabel - الصلاة خير من النوم'
@@ -243,6 +248,7 @@ class PrayerAlertScheduler {
       }
     }
 
+    await verification.verify();
     // Posting with the same ID replaces an existing schedule. Never clear
     // working alarms before the platform has accepted the whole plan.
     await _cancelExcept(alerts.map((alert) => alert.id).toSet());

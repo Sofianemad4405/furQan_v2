@@ -98,26 +98,7 @@ class ReadingDataSourceImpl implements ReadingDataSource {
     int tafseerId,
     int surahNo,
     int ayahNumber,
-  ) async {
-    log(
-      "🔄 ReadingDataSource: Getting local tafsir for $surahNo:$ayahNumber (tafsir ID: $tafseerId)",
-    );
-
-    try {
-      final response = await _localTafsirDataSource.getVerseTafsir(
-        tafseerId,
-        surahNo,
-        ayahNumber,
-      );
-
-      log("✅ Response received from local tafsir");
-      return response;
-    } catch (e, stack) {
-      log("❌ Local Tafsir Error: ${e.toString()}");
-      log("📋 Stack trace: $stack");
-      throw Exception("Failed to fetch tafsir: ${e.toString()}");
-    }
-  }
+  ) => _localTafsirDataSource.getVerseTafsir(tafseerId, surahNo, ayahNumber);
 
   @override
   Future<List<TafsirProviderEntity>> getTafsirProviders() async {

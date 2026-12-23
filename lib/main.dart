@@ -80,6 +80,10 @@ Future<void> main() async {
               notificationService.scheduleMultiDayPrayerNotifications(
                 isArabic: isArabic,
               ),
+              if (prefs.notificationsChallenges)
+                notificationService.scheduleDailyChallengeReminders(
+                  isArabic: isArabic,
+                ),
               notificationService.scheduleDailyAzkarReminders(
                 isArabic: isArabic,
               ),

@@ -91,8 +91,7 @@ const List<LocalTafsirProviderInfo> availableTafsirs = [
   LocalTafsirProviderInfo(
     id: 'abu-bakr-jabir-al-jazairi',
     fileName: 'abu-bakr-jabir-al-jazairi.db',
-    cdnUrl:
-        'https://tafasir.alfurrqan.me/tafasir/abu-bakr-jabir-al-jazairi.db',
+    cdnUrl: 'https://tafasir.alfurrqan.me/tafasir/abu-bakr-jabir-al-jazairi.db',
     name: 'أيسر التفاسير',
     nameEn: 'Aysar Al-Tafasir (Abu Bakr Al-Jazairi)',
     author: 'أبو بكر جابر الجزائري',
@@ -120,8 +119,7 @@ const List<LocalTafsirProviderInfo> availableTafsirs = [
   LocalTafsirProviderInfo(
     id: 'al-muyassar-fi-al-gharib',
     fileName: 'al-muyassar-fi-al-gharib.db',
-    cdnUrl:
-        'https://tafasir.alfurrqan.me/tafasir/al-muyassar-fi-al-gharib.db',
+    cdnUrl: 'https://tafasir.alfurrqan.me/tafasir/al-muyassar-fi-al-gharib.db',
     name: 'الميسر في غريب القرآن الكريم',
     nameEn: 'Al-Muyassar fi Al-Gharib',
     author: 'مجمع الملك فهد لطباعة المصحف الشريف',
@@ -148,9 +146,23 @@ class LocalTafsirDataSource {
     return _databasesPath!;
   }
 
+  // Search cards can request the same book concurrently. Only one writer
+  // may own its temporary file, even if the initiating card is disposed.
+  final _downloads = <String, Future<void>>{};
+
+  Future<void> downloadTafsir(
+    String tafsirId, {
+    void Function(double)? onProgress,
+  }) => _downloads.putIfAbsent(
+    tafsirId,
+    () => _download(tafsirId, onProgress: onProgress).whenComplete(() {
+      _downloads.remove(tafsirId);
+    }),
+  );
+
   /// Download tafsir database from CDN with progress reporting.
   /// [onProgress] receives values from 0.0 to 1.0 during download.
-  Future<void> downloadTafsir(
+  Future<void> _download(
     String tafsirId, {
     void Function(double)? onProgress,
   }) async {
@@ -206,13 +218,13 @@ class LocalTafsirDataSource {
     final targetPath = p.join(dbPath, fileName);
 
     if (!await File(targetPath).exists()) {
-      throw Exception('Tafsir database not downloaded: $fileName');
+      throw const TafsirNotDownloaded();
     }
 
     return targetPath;
   }
 
-  /// Open a tafsir database (downloads from CDN if needed)
+  /// Open a tafsir database
   Future<Database> _openDatabase(String fileName, String cdnUrl) async {
     if (_openDatabases.containsKey(fileName)) {
       return _openDatabases[fileName]!;
@@ -236,8 +248,10 @@ class LocalTafsirDataSource {
     final dir = Directory(dbPath);
     if (!await dir.exists()) return [];
 
-    final files =
-        await dir.list().where((e) => e.path.endsWith('.db')).toList();
+    final files = await dir
+        .list()
+        .where((e) => e.path.endsWith('.db'))
+        .toList();
     return files.map((f) => p.basename(f.path)).toList();
   }
 
@@ -319,7 +333,7 @@ class LocalTafsirDataSource {
     return availableTafsirs[id - 1];
   }
 
-  /// Get verse tafsir from local database (downloads from CDN if needed)
+  /// Get verse tafsir from local database
   Future<VerseTafsirEntity> getVerseTafsir(
     int tafseerId,
     int surahNo,

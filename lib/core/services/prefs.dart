@@ -81,6 +81,7 @@ class Prefs {
 
   Future<void> clear() async {
     await _prefs.clear();
+    _transliteration.value = showTransliteration;
   }
 
   Future<void> saveReadingModeDefaultReciter(int reciterId) async {
@@ -117,8 +118,12 @@ class Prefs {
 
   bool get showTranslation => _prefs.getBool('show_translation') ?? true;
 
+  late final _transliteration = ValueNotifier(showTransliteration);
+  ValueListenable<bool> get transliteration => _transliteration;
+
   Future<void> saveShowTransliteration(bool value) async {
     await _prefs.setBool('show_transliteration', value);
+    _transliteration.value = showTransliteration;
   }
 
   bool get showTransliteration =>
@@ -148,8 +153,19 @@ class Prefs {
     await _prefs.setBool('notifications_challenges', value);
   }
 
-  bool get notificationsChallenges =>
-      _prefs.getBool('notifications_challenges') ?? false;
+  // Earlier versions wrote true on settings load even with the switch
+  // hidden. Preserve a legacy opt-out, but never treat that default as consent.
+  bool? get challengeReminderChoice {
+    final choice = _prefs.getBool('notifications_challenges');
+    if (choice != null) return choice;
+    if (_prefs.getBool('challenge_reminders_enabled') == false ||
+        _prefs.getBool('daily_challenges_notifications') == false) {
+      return false;
+    }
+    return null;
+  }
+
+  bool get notificationsChallenges => challengeReminderChoice ?? false;
 
   Future<void> saveLanguage(String value) async {
     await _prefs.setString('language', value);

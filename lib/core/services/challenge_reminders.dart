@@ -1,152 +1,90 @@
 import 'dart:developer';
-import 'dart:math' as math;
+
 import 'package:awesome_notifications/awesome_notifications.dart';
-import 'package:furqan/core/constants/challenges.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'notification_delivery.dart';
+import 'prefs.dart';
 
 class ChallengeReminders {
-  static const String channelId = 'challenge_reminders';
-  static const int _challenge9amId = 101;
-  static const int _challenge6pmId = 102;
-  static const int _challenge9pmId = 103;
-  static const String _challengeRemindersEnabledKey =
-      'challenge_reminders_enabled';
-  // ============================================
-  // DAILY CHALLENGE REMINDERS
-  // ============================================
+  static const channelId = 'challenge_reminders';
+  static const _slots = [
+    (id: 101, hour: 9, en: 'Morning', ar: 'الصباح'),
+    (id: 102, hour: 18, en: 'Evening', ar: 'المساء'),
+    (id: 103, hour: 21, en: 'Night', ar: 'الليل'),
+  ];
 
-  /// Schedule daily challenge reminder notifications at 9am, 6pm, and 9pm
+  // A startup refresh and a user opt-out must not interleave native writes.
+  Future<void> _pending = Future.value();
 
-  Future<void> scheduleDailyChallengeReminders({bool isArabic = false}) async {
-    final prefs = await SharedPreferences.getInstance();
-    final enabled = prefs.getBool(_challengeRemindersEnabledKey) ?? true;
-
-    if (!enabled) {
-      log('🔔  Challenge reminders disabled by user');
-      return;
-    }
-
-    // Cancel existing challenge reminders
-    await cancelChallengeReminders();
-
-    // Get random challenges for variety
-    final challenges = _getRandomChallenges(3);
-
-    // Schedule at 9:00 AM - Morning motivation
-    await _scheduleDailyChallengeReminder(
-      id: _challenge9amId,
-      hour: 9,
-      minute: 0,
-      challenge: challenges[0],
-      isArabic: isArabic,
-      timeOfDay: isArabic ? 'الصباح' : 'Morning',
-    );
-
-    // Schedule at 6:00 PM - Evening check-in
-    await _scheduleDailyChallengeReminder(
-      id: _challenge6pmId,
-      hour: 18,
-      minute: 0,
-      challenge: challenges[1],
-      isArabic: isArabic,
-      timeOfDay: isArabic ? 'المساء' : 'Evening',
-    );
-
-    // Schedule at 9:00 PM - Night reminder
-    await _scheduleDailyChallengeReminder(
-      id: _challenge9pmId,
-      hour: 21,
-      minute: 0,
-      challenge: challenges[2],
-      isArabic: isArabic,
-      timeOfDay: isArabic ? 'الليل' : 'Night',
-    );
-
-    log('✅ Daily challenge reminders scheduled (9am, 6pm, 9pm)');
+  Future<void> _serialize(Future<void> Function() action) {
+    final result = _pending.then((_) => action());
+    _pending = result.catchError((Object error, StackTrace stack) {
+      log('Challenge reminder update failed', error: error, stackTrace: stack);
+    });
+    return result;
   }
 
-  /// Schedule a single daily challenge reminder
-  Future<void> _scheduleDailyChallengeReminder({
-    required int id,
-    required int hour,
-    required int minute,
-    required Map<String, dynamic> challenge,
-    required bool isArabic,
-    required String timeOfDay,
-  }) async {
-    try {
-      final now = DateTime.now();
-      var scheduledDate = DateTime(now.year, now.month, now.day, hour, minute);
+  Future<void> scheduleDailyChallengeReminders({bool isArabic = false}) =>
+      _serialize(() async {
+        final store = await SharedPreferences.getInstance();
+        if (Prefs(store).challengeReminderChoice == false) return;
+        await _schedule(isArabic);
+      });
 
-      // If time has passed today, schedule for tomorrow
-      if (scheduledDate.isBefore(now)) {
-        scheduledDate = scheduledDate.add(const Duration(days: 1));
-      }
-
-      final challengeTitle = isArabic
-          ? (challenge['title_ar'] ?? challenge['title'])
-          : challenge['title'];
-      final title = isArabic
-          ? 'تذكير تحدي $timeOfDay'
-          : '$timeOfDay Challenge Reminder';
-
-      final body = isArabic
-          ? 'لا تنسَ: $challengeTitle - افتح التطبيق لإكمال تحدياتك اليومية!'
-          : 'Don\'t forget: $challengeTitle - Open the app to complete your daily challenges!';
-
-      await scheduleNotification(
+  Future<void> _schedule(bool isArabic) async {
+    // Stable IDs replace existing schedules. Today's assigned challenges can
+    // change while the app is closed, so link to the live list.
+    final verification = ScheduleVerification();
+    for (final slot in _slots) {
+      await scheduleDailyRepeatingNotification(
+        id: slot.id,
+        verification: verification,
         channelId: channelId,
-        id: id,
-        title: title,
-        body: body,
-        scheduledDate: scheduledDate,
-        payload: 'challenge_${challenge['id']}',
+        hour: slot.hour,
+        minute: 0,
+        title: isArabic
+            ? 'تذكير تحدي ${slot.ar}'
+            : '${slot.en} Challenge Reminder',
+        body: isArabic
+            ? 'افتح التطبيق لمتابعة تحديات اليوم.'
+            : "Open the app to check today's challenges.",
+        payload: 'challenges',
       );
-
-      log(
-        '📅 Scheduled challenge reminder for $hour:${minute.toString().padLeft(2, '0')}',
-      );
-    } catch (e) {
-      log('❌ Error scheduling challenge reminder: $e');
     }
+    await verification.verify();
   }
 
-  /// Get random challenges for notifications
-  List<Map<String, dynamic>> _getRandomChallenges(int count) {
-    final random = math.Random();
-    final shuffled = List<Map<String, dynamic>>.from(kDailyChallengesTemplates)
-      ..shuffle(random);
-    return shuffled.take(count).toList();
-  }
+  Future<void> _cancel() => Future.wait([
+    for (final slot in _slots) AwesomeNotifications().cancel(slot.id),
+  ]);
 
-  /// Cancel all challenge reminder notifications
-  /// Set [logAsCancelled] to true only when user explicitly disables notifications
+  Future<void> cancelChallengeReminders({bool logAsCancelled = false}) =>
+      _serialize(() async {
+        await _cancel();
+        if (logAsCancelled) log('Challenge reminders disabled');
+      });
 
-  Future<void> cancelChallengeReminders({bool logAsCancelled = false}) async {
-    await AwesomeNotifications().cancel(_challenge9amId);
-    await AwesomeNotifications().cancel(_challenge6pmId);
-    await AwesomeNotifications().cancel(_challenge9pmId);
-    if (logAsCancelled) {
-      log('🔕 Challenge reminders cancelled (disabled by user)');
-    }
-  }
+  Future<void> setChallengeRemindersEnabled(bool enabled) =>
+      _serialize(() async {
+        final prefs = Prefs(await SharedPreferences.getInstance());
+        if (!enabled) {
+          await _cancel();
+          await prefs.saveNotificationsChallenges(false);
+          return;
+        }
 
-  /// Enable/disable challenge reminders
+        final alreadyEnabled = prefs.notificationsChallenges;
+        try {
+          await _schedule(prefs.locale == 'ar');
+          await prefs.saveNotificationsChallenges(true);
+        } catch (_) {
+          // Remove a partial first opt-in. Preserve existing alerts on refresh.
+          if (!alreadyEnabled) await _cancel();
+          rethrow;
+        }
+      });
 
-  Future<void> setChallengeRemindersEnabled(bool enabled) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_challengeRemindersEnabledKey, enabled);
-
-    if (!enabled) {
-      await cancelChallengeReminders(logAsCancelled: true);
-    }
-  }
-
-  /// Check if challenge reminders are enabled
-
-  Future<bool> areChallengeRemindersEnabled() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(_challengeRemindersEnabledKey) ?? true;
-  }
+  Future<bool> areChallengeRemindersEnabled() async =>
+      Prefs(await SharedPreferences.getInstance()).notificationsChallenges;
 }

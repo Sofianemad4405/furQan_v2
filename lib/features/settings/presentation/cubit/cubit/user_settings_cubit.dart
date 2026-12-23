@@ -24,9 +24,6 @@ class SettingsCubit extends Cubit<SettingsState> {
       await _notificationService.setPrayerNotificationsEnabled(
         prefs.prayerNotifications,
       );
-      await _notificationService.setChallengeRemindersEnabled(
-        prefs.dailyChallengesNotifications,
-      );
       await _notificationService.setKhatmahRemindersEnabled(
         prefs.readingNotifications,
       );
@@ -85,7 +82,6 @@ class SettingsCubit extends Cubit<SettingsState> {
     bool? prayerNotifications,
     bool? readingNotifications,
     bool? showTranslation,
-    bool? showTransliteration,
     bool? autoPlay,
     String? language,
     String? themeMode,
@@ -101,35 +97,45 @@ class SettingsCubit extends Cubit<SettingsState> {
       language: language,
       themeMode: themeMode,
       showTranslation: showTranslation,
-      showTransliteration: showTransliteration,
       fontSize: fontSize,
       defaultReciterId: defaultReciterId,
       dailyChallengesNotifications: dailyChallengesNotifications,
     );
+
+    if (dailyChallengesNotifications != null) {
+      try {
+        if (dailyChallengesNotifications &&
+            !await _notificationService.requestPermissions()) {
+          throw StateError('Notifications are disabled');
+        }
+        await _notificationService.setChallengeRemindersEnabled(
+          dailyChallengesNotifications,
+        );
+      } catch (_) {
+        if (!isClosed) {
+          emit(state.copyWith(error: 'challenge_alert_update_failed'));
+        }
+        return;
+      }
+    }
 
     await _localRepo.savePreferences(updated);
 
     // Sync with NotificationService when notification preferences change
     if (prayerNotifications != null) {
       try {
-        await _notificationService.setPrayerNotificationsEnabled(prayerNotifications);
+        await _notificationService.setPrayerNotificationsEnabled(
+          prayerNotifications,
+        );
       } catch (_) {
-        emit(state.copyWith(preferences: updated, error: 'prayer_alert_update_failed'));
+        emit(
+          state.copyWith(
+            preferences: updated,
+            error: 'prayer_alert_update_failed',
+          ),
+        );
         return;
       }
-    }
-
-    if (dailyChallengesNotifications != null) {
-      await _notificationService.setChallengeRemindersEnabled(
-        dailyChallengesNotifications,
-      );
-      if (dailyChallengesNotifications) {
-        // Re-schedule challenge reminders when enabled
-        await _notificationService.scheduleDailyChallengeReminders();
-      }
-      log(
-        '🔔 Challenge reminders ${dailyChallengesNotifications ? "enabled" : "disabled"}',
-      );
     }
 
     if (readingNotifications != null) {
@@ -146,6 +152,6 @@ class SettingsCubit extends Cubit<SettingsState> {
       );
     }
 
-    emit(state.copyWith(preferences: updated));
+    if (!isClosed) emit(state.copyWith(preferences: updated));
   }
 }

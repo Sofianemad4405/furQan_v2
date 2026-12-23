@@ -89,29 +89,24 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   void _onSearchChanged(String query) {
-    if (_debounce?.isActive ?? false) _debounce!.cancel();
-
-    // Check for English characters
-    final hasEnglish = RegExp(r'[a-zA-Z]').hasMatch(query);
-    if (hasEnglish && query.trim().isNotEmpty) {
-      // Emit SearchNotSupported state instead of showing SnackBar
-      context.read<SearchCubit>().showNotSupported();
+    _debounce?.cancel();
+    final cubit = context.read<SearchCubit>();
+    final keyword = query.trim();
+    setState(() {});
+    if (RegExp(r'[a-zA-Z]').hasMatch(keyword)) {
+      cubit.showNotSupported();
       return;
     }
 
+    // Stop the previous request immediately, including during the debounce.
+    cubit.clearSearch();
+    if (keyword.isEmpty && _searchFocusNode.hasFocus) {
+      _loadSearchHistory();
+    }
+    if (keyword.length < 2) return;
     _debounce = Timer(const Duration(milliseconds: 500), () {
-      final cubit = context.read<SearchCubit>();
-      if (query.trim().isEmpty) {
-        cubit.clearSearch();
-        if (_searchFocusNode.hasFocus) {
-          _loadSearchHistory();
-        }
-      } else if (query.trim().length >= 2) {
-        cubit.search(query.trim(), exactSearch: _exactSearch);
-      }
+      cubit.search(keyword, exactSearch: _exactSearch);
     });
-
-    setState(() {});
   }
 
   @override
@@ -346,6 +341,7 @@ class _SearchScreenState extends State<SearchScreen> {
           if (_searchController.text.isNotEmpty)
             IconButton(
               onPressed: () {
+                _debounce?.cancel();
                 _searchController.clear();
                 context.read<SearchCubit>().clearSearch();
                 if (_searchFocusNode.hasFocus) {
@@ -373,7 +369,8 @@ class _SearchScreenState extends State<SearchScreen> {
         onTap: () {
           setState(() => _exactSearch = !_exactSearch);
           final query = _searchController.text.trim();
-          if (query.isNotEmpty && query.length >= 2) {
+          if (query.length >= 2 && !RegExp(r'[a-zA-Z]').hasMatch(query)) {
+            _debounce?.cancel();
             context.read<SearchCubit>().search(
               query,
               exactSearch: _exactSearch,
@@ -562,6 +559,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
         final ayah = results[index];
         return SearchResultCard(
+          key: ValueKey(ayah.number),
           ayah: ayah,
           isDark: isDark,
           searchQuery: _searchController.text.trim(),
@@ -660,6 +658,7 @@ class _SearchScreenState extends State<SearchScreen> {
         return InkWell(
           borderRadius: BorderRadius.circular(10),
           onTap: () {
+            _debounce?.cancel();
             _searchController.text = query;
             _searchController.selection = TextSelection.fromPosition(
               TextPosition(offset: query.length),
@@ -878,7 +877,10 @@ class _SearchScreenState extends State<SearchScreen> {
             onPressed: () {
               final query = _searchController.text.trim();
               if (query.isNotEmpty) {
-                context.read<SearchCubit>().search(query);
+                context.read<SearchCubit>().search(
+                  query,
+                  exactSearch: _exactSearch,
+                );
               }
             },
             style: ElevatedButton.styleFrom(

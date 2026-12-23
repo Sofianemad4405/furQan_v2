@@ -14,6 +14,24 @@ class _Notifications extends AwesomeNotificationsEmpty {
   final cancelled = <int>[];
   final operations = <String>[];
   int? failAt;
+  bool returnsFalseAfterSaving = false;
+  bool stale = false;
+  int checks = 0;
+
+  @override
+  Future<List<NotificationModel>> listScheduledNotifications() async {
+    checks++;
+    return [
+      for (final post in posts)
+        NotificationModel(
+          content: post.content,
+          schedule: stale
+              ? NotificationCalendar(hour: 0, repeats: true)
+              : post.schedule,
+        ),
+    ];
+  }
+
   bool throwOnFailure = false;
 
   @override
@@ -38,7 +56,7 @@ class _Notifications extends AwesomeNotificationsEmpty {
       return false;
     }
     posts.add((content: content, schedule: schedule as NotificationCalendar?));
-    return true;
+    return !returnsFalseAfterSaving;
   }
 }
 
@@ -173,6 +191,25 @@ void main() {
       },
     );
   }
+
+  test(
+    'verify an ambiguous Android result once for the entire prayer plan',
+    () async {
+      notifications.returnsFalseAfterSaving = true;
+      final service = NotificationService();
+      await service.scheduleMultiDayPrayerNotifications(days: 2);
+      expect(notifications.posts.length, greaterThan(1));
+      expect(notifications.checks, 1);
+      expect(notifications.cancelled, isNotEmpty);
+      notifications.cancelled.clear();
+      notifications.stale = true;
+      await expectLater(
+        service.scheduleMultiDayPrayerNotifications(days: 2),
+        throwsStateError,
+      );
+      expect(notifications.cancelled, isEmpty);
+    },
+  );
 
   test(
     'overlapping refreshes finish in order and cancel only obsolete IDs',

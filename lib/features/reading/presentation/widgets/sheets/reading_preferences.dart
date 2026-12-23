@@ -150,9 +150,6 @@ void showReadingPreferences(
                 onChanged: (val) {
                   prefs.saveShowTransliteration(val);
                   setSheetState(() {});
-                  context.read<SettingsCubit>().updatePreferences(
-                    showTransliteration: val,
-                  );
                   onPreferencesChanged();
                 },
               ),

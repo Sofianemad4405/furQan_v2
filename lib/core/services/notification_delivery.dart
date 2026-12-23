@@ -5,6 +5,47 @@ import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:flutter/material.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+/// AndroidAwnCore 0.11.0 reports false even after storing a calendar.
+/// Read back ambiguous results once per plan before removing old alerts.
+class ScheduleVerification {
+  final _pending =
+      <int, ({String channel, String? route, NotificationCalendar calendar})>{};
+
+  Future<void> verify() async {
+    if (_pending.isEmpty) return;
+    final stored = {
+      for (final item
+          in await AwesomeNotifications().listScheduledNotifications())
+        item.content?.id: item,
+    };
+    for (final entry in _pending.entries) {
+      final expected = entry.value;
+      final item = stored[entry.key];
+      final calendar = item?.schedule;
+      if (calendar is! NotificationCalendar ||
+          item?.content?.channelKey != expected.channel ||
+          item?.content?.payload?['route'] != expected.route ||
+          _trigger(calendar) != _trigger(expected.calendar)) {
+        throw StateError(
+          'Notification ${entry.key} was not scheduled as requested',
+        );
+      }
+    }
+  }
+
+  static Object _trigger(NotificationCalendar value) => (
+    value.year,
+    value.month,
+    value.day,
+    value.weekday,
+    value.hour,
+    value.minute,
+    value.second,
+    value.repeats,
+    value.timeZone,
+  );
+}
+
 /// Schedule a notification once at [scheduledDate], or every day at its
 /// time of day when [repeatsDaily] is true.
 Future<void> scheduleNotification({
@@ -19,10 +60,11 @@ Future<void> scheduleNotification({
   bool isArabic = false,
   String? adhanReciterId,
   bool repeatsDaily = false,
+  ScheduleVerification? verification,
 }) async {
   // A calendar with only hour/minute and `repeats: true` fires every day at
   // that time; `fromDate` fires once.
-  final NotificationSchedule schedule = repeatsDaily
+  final NotificationCalendar schedule = repeatsDaily
       ? NotificationCalendar(
           hour: scheduledDate.hour,
           minute: scheduledDate.minute,
@@ -129,7 +171,13 @@ Future<void> scheduleNotification({
   }
 
   if (!accepted) {
-    throw StateError('Notification $id was rejected by the platform');
+    final checks = verification ?? ScheduleVerification();
+    checks._pending[id] = (
+      channel: channelId,
+      route: payload,
+      calendar: schedule,
+    );
+    if (verification == null) await checks.verify();
   }
 }
 
@@ -148,6 +196,7 @@ Future<void> scheduleDailyRepeatingNotification({
   required int minute,
   required String channelId,
   String? payload,
+  ScheduleVerification? verification,
 }) async {
   // Calculate next occurrence
   final now = DateTime.now();
@@ -166,5 +215,6 @@ Future<void> scheduleDailyRepeatingNotification({
     payload: payload,
     prayerName: 'Daily Reminder',
     repeatsDaily: true,
+    verification: verification,
   );
 }

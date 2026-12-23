@@ -447,7 +447,9 @@ extension _SettingsGeneralTab on _SettingsScreenState {
     Color subTextColor,
   ) {
     return BlocConsumer<SettingsCubit, SettingsState>(
-      listenWhen: (_, state) => state.error == 'prayer_alert_update_failed',
+      listenWhen: (_, state) =>
+          state.error == 'prayer_alert_update_failed' ||
+          state.error == 'challenge_alert_update_failed',
       listener: (context, state) =>
           SnackBarHelper.showSnackBarOnce(context, state.error!.tr()),
       // Only rebuild when notification preferences change
@@ -502,6 +504,19 @@ extension _SettingsGeneralTab on _SettingsScreenState {
                     onChanged: (v) => context
                         .read<SettingsCubit>()
                         .updatePreferences(readingNotifications: v),
+                    isDark: isDark,
+                  ),
+                  SettingsDivider(isDark: isDark),
+                  SwitchRow(
+                    label: 'settings_notifications_challenge_updates'.tr(),
+                    subtitle: 'settings_challenge_reminder_times'.tr(),
+                    icon: Icons.emoji_events_rounded,
+                    iconColor: const Color(0xFF8B5CF6),
+                    value:
+                        settingsState.preferences.dailyChallengesNotifications,
+                    onChanged: (v) => context
+                        .read<SettingsCubit>()
+                        .updatePreferences(dailyChallengesNotifications: v),
                     isDark: isDark,
                   ),
                 ],
