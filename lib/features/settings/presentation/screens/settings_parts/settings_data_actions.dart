@@ -183,7 +183,8 @@ extension _SettingsDataActions on _SettingsScreenState {
   }
 
   Future<void> _loadBookmarkedAyahs() async {
-    if (_isLoadingBookmarks) return;
+    final revision = ++_bookmarkRevision;
+    bool superseded() => !mounted || revision != _bookmarkRevision;
 
     _updateState(() {
       _isLoadingBookmarks = true;
@@ -196,33 +197,32 @@ extension _SettingsDataActions on _SettingsScreenState {
       // Get the bookmarked ayahs map: {"1": [1, 5, 10], "2": [3, 7]}
       final likedMap = await likedAyahsDataSource.getLikedAyahs();
 
+      if (superseded()) return;
+      final entries = likedMap.entries.where((entry) => entry.value.isNotEmpty);
+      final allMeta = entries.isEmpty
+          ? const <SurahMetaModel>[]
+          : await readingLocalDataSource.getAllSurahMeta();
       final List<LikedAyahDisplay> displayList = [];
 
       // For each surah with bookmarked ayahs
-      for (final entry in likedMap.entries) {
+      for (final entry in entries) {
         final surahIndex = entry.key;
         final verseNumbers = entry.value;
 
-        if (verseNumbers.isEmpty) continue;
-
         try {
-          // Get the surah data
+          if (superseded()) return;
+          final surahMeta = allMeta.firstWhere(
+            (m) => int.parse(m.index) == int.parse(surahIndex),
+          );
           final surah = await readingLocalDataSource.getSurah(surahIndex);
+          if (superseded()) return;
 
           // For each bookmarked verse in this surah
           for (final verseNumber in verseNumbers) {
-            // Find the verse in the surah
-            final verse = surah.verses.firstWhere(
-              (v) => v.verseNumber == verseNumber,
-              orElse: () => surah.verses.first,
-            );
-
-            // Get surah meta forname
-            final allMeta = await readingLocalDataSource.getAllSurahMeta();
-            final surahMeta = allMeta.firstWhere(
-              (m) => int.parse(m.index) == int.parse(surahIndex),
-              orElse: () => allMeta.first,
-            );
+            final verse = surah.verses
+                .where((v) => v.verseNumber == verseNumber)
+                .firstOrNull;
+            if (verse == null) continue;
 
             displayList.add(
               LikedAyahDisplay(
@@ -249,11 +249,13 @@ extension _SettingsDataActions on _SettingsScreenState {
         return a.verseNumber.compareTo(b.verseNumber);
       });
 
+      if (superseded()) return;
       _updateState(() {
         _bookmarkedAyahs = displayList;
         _isLoadingBookmarks = false;
       });
     } catch (e) {
+      if (superseded()) return;
       log('Error loading bookmarked ayahs: $e');
       _updateState(() {
         _isLoadingBookmarks = false;

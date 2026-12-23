@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'dart:developer';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -14,6 +15,7 @@ import 'package:furqan/features/reading/data/data_source/cashing/reading_cashe_d
 import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source.dart';
 import 'package:furqan/features/reading/data/data_source/local/liked_ayahs_data_source.dart';
 
+import 'package:furqan/features/reading/data/models/surah_meta_model.dart';
 import 'package:furqan/features/reading/domain/repo/reading_repo.dart';
 import 'package:furqan/features/settings/data/models/liked_ayah_display.dart';
 import 'package:furqan/features/settings/presentation/cubit/cubit/user_settings_cubit.dart';
@@ -51,7 +53,6 @@ import 'package:furqan/core/user_progress/presentation/cubit/user_progress_state
 import 'package:furqan/features/home_widget/services/home_widget_service.dart';
 import 'package:furqan/core/services/prayer_notification_service.dart';
 import 'package:furqan/core/services/notification_service.dart';
-
 
 part 'settings_parts/settings_data_actions.dart';
 part 'settings_parts/settings_general_tab.dart';
@@ -94,7 +95,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _isFajrAlarmEnabled = false;
   int _fajrAlarmOffsetMinutes = 15;
 
-
   @override
   void dispose() {
     _pageController.dispose();
@@ -113,6 +113,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
   // Bookmarked Ayahs Data
   List<LikedAyahDisplay> _bookmarkedAyahs = [];
   bool _isLoadingBookmarks = false;
+  int _bookmarkRevision = 0;
+
+  // Drift also emits for reading time and other unrelated progress updates.
+  bool _bookmarksChanged(
+    UserProgressState previous,
+    UserProgressState current,
+  ) {
+    final before = previous.progress?.likedAyahs ?? const {};
+    final after = current.progress?.likedAyahs ?? const {};
+    return before.length != after.length ||
+        after.entries.any((entry) {
+          final old = before[entry.key];
+          final next = entry.value;
+          return old is! List || next is! List || !listEquals(old, next);
+        });
+  }
+
   final GlobalKey<AnimatedListState> _bookmarkedAyahsListKey =
       GlobalKey<AnimatedListState>();
 
@@ -124,7 +141,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   List<DownloadedSurah> _downloadedSurahs = [];
   final SurahDownloadService _surahDownloadService =
       SurahDownloadService.instance;
-
 
   void _updateState(VoidCallback fn) {
     if (mounted) {
@@ -150,70 +166,74 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     final isArabic = context.locale.languageCode == 'ar';
 
-    return Scaffold(
-      extendBody: true,
-      backgroundColor: Colors.transparent,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: responsive.sp(24)),
-              child: _buildHeader(isDark, textColor, isArabic, responsive),
-            ),
-            Expanded(
-              child: PageView(
-                controller: _pageController,
-                onPageChanged: (index) {
-                  setState(() {
-                    if (index == 0) _activeTab = 'general';
-                    if (index == 1) _activeTab = 'bookmarks';
-                    if (index == 2) _activeTab = 'downloaded';
-                  });
-                },
-                children: [
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: responsive.sp(24),
-                    ),
-                    child: _buildGeneralContent(
-                      isDark,
-                      textColor,
-                      subTextColor,
-                      cardColor,
-                      borderColor,
-                      isArabic,
-                    ),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: responsive.sp(24),
-                    ),
-                    child: _buildBookmarksContent(
-                      isDark,
-                      textColor,
-                      subTextColor,
-                      cardColor,
-                      borderColor,
-                      isArabic,
-                    ),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: responsive.sp(24),
-                    ),
-                    child: _buildDownloadedContent(
-                      isDark,
-                      textColor,
-                      subTextColor,
-                      cardColor,
-                      borderColor,
-                      isArabic,
-                    ),
-                  ),
-                ],
+    return BlocListener<UserProgressCubit, UserProgressState>(
+      listenWhen: _bookmarksChanged,
+      listener: (context, state) => _loadBookmarkedAyahs(),
+      child: Scaffold(
+        extendBody: true,
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: responsive.sp(24)),
+                child: _buildHeader(isDark, textColor, isArabic, responsive),
               ),
-            ),
-          ],
+              Expanded(
+                child: PageView(
+                  controller: _pageController,
+                  onPageChanged: (index) {
+                    setState(() {
+                      if (index == 0) _activeTab = 'general';
+                      if (index == 1) _activeTab = 'bookmarks';
+                      if (index == 2) _activeTab = 'downloaded';
+                    });
+                  },
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: responsive.sp(24),
+                      ),
+                      child: _buildGeneralContent(
+                        isDark,
+                        textColor,
+                        subTextColor,
+                        cardColor,
+                        borderColor,
+                        isArabic,
+                      ),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: responsive.sp(24),
+                      ),
+                      child: _buildBookmarksContent(
+                        isDark,
+                        textColor,
+                        subTextColor,
+                        cardColor,
+                        borderColor,
+                        isArabic,
+                      ),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: responsive.sp(24),
+                      ),
+                      child: _buildDownloadedContent(
+                        isDark,
+                        textColor,
+                        subTextColor,
+                        cardColor,
+                        borderColor,
+                        isArabic,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

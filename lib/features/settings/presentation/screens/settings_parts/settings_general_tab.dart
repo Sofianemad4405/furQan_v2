@@ -1013,8 +1013,10 @@ extension _SettingsGeneralTab on _SettingsScreenState {
                                 : Colors.transparent,
                             borderRadius: BorderRadius.circular(9),
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                          child: Wrap(
+                            alignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 6,
                             children: [
                               Icon(
                                 icon,
@@ -1025,7 +1027,6 @@ extension _SettingsGeneralTab on _SettingsScreenState {
                                           ? Colors.white70
                                           : const Color(0xFF475569)),
                               ),
-                              const SizedBox(width: 6),
                               Text(
                                 label,
                                 style: TextStyle(
