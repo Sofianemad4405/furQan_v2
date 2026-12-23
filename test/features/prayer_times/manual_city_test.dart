@@ -91,6 +91,13 @@ void main() {
       expect(times.selected?.longitude, 31.24);
       expect(find.text('Location Required'), findsNothing);
       expect(find.textContaining('Cairo'), findsOneWidget);
+      final countdown = find.textContaining(RegExp(r'^In [0-9]'));
+      expect(tester.widget<Text>(countdown).maxLines, isNull);
+      expect(tester.widget<Text>(countdown).data, endsWith(' s'));
+      expect(
+        find.text('The best time for Tahajjud and Dua.', skipOffstage: false),
+        findsOneWidget,
+      );
       expect(
         (await SharedPreferences.getInstance()).getBool('use_default_location'),
         isNot(true),

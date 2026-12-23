@@ -213,9 +213,6 @@ extension _PrayerTimesCards on _PrayerTimesScreenState {
 
                       // Countdown badge
                       Container(
-                        constraints: BoxConstraints(
-                          maxWidth: responsive.sp(200),
-                        ),
                         padding: EdgeInsets.symmetric(
                           horizontal: isLandscape ? 12 : responsive.sp(16),
                           vertical: isLandscape ? 4 : responsive.sp(8),
@@ -257,8 +254,7 @@ extension _PrayerTimesCards on _PrayerTimesScreenState {
                                         : responsive.fontSize(12),
                                     fontWeight: FontWeight.w600,
                                   ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
                                 ),
                               ),
                             ),

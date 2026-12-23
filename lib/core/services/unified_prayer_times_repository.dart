@@ -331,7 +331,7 @@ class UnifiedPrayerTimesRepository {
         _prefs.getString('custom_time_$key') ?? def;
 
     final fajrTime = getCustom('prayer_fajr', timings.fajr);
-    final dhuhrKey = DateTime.now().weekday == DateTime.friday
+    final dhuhrKey = now.weekday == DateTime.friday
         ? 'prayer_jumuah'
         : 'prayer_dhuhr';
     final dhuhrTime = getCustom(dhuhrKey, timings.dhuhr);

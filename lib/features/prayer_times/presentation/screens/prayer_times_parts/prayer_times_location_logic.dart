@@ -58,7 +58,8 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
   Future<void> _initLocationService() async {
     final prefs = await SharedPreferences.getInstance();
     locationService = LocationService(prefs);
-    _useDefaultLocation = prefs.getBool(_PrayerTimesScreenState._keyUseDefaultLocation) ?? false;
+    _useDefaultLocation =
+        prefs.getBool(_PrayerTimesScreenState._keyUseDefaultLocation) ?? false;
 
     if (_useDefaultLocation) {
       await _loadDefaultLocationData(prefs);
@@ -80,7 +81,10 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
 
     if (defaultLat == null || defaultLon == null) {
       _useDefaultLocation = false;
-      await prefs.setBool(_PrayerTimesScreenState._keyUseDefaultLocation, false);
+      await prefs.setBool(
+        _PrayerTimesScreenState._keyUseDefaultLocation,
+        false,
+      );
       await _loadCachedAddress(prefs);
       _refreshAddressInBackground();
       return;
@@ -130,7 +134,10 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
   Future<void> _refreshAddressInBackground() async {
     try {
       final address = await locationService.getUserAddress(context);
-      if (mounted && !_manuallySelected && address != null && address.length >= 2) {
+      if (mounted &&
+          !_manuallySelected &&
+          address != null &&
+          address.length >= 2) {
         // Save to cache for next time
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('cached_user_city', address[1] ?? '');
@@ -153,7 +160,6 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
       // Don't show error if we have cached data - keep null
     }
   }
-
 
   /// Manual refresh triggered by user action (e.g., retry button)
   /// This DOES show loading state since user explicitly requested refresh
@@ -226,7 +232,10 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
       }
 
       _useDefaultLocation = false;
-      await prefs.setBool(_PrayerTimesScreenState._keyUseDefaultLocation, false);
+      await prefs.setBool(
+        _PrayerTimesScreenState._keyUseDefaultLocation,
+        false,
+      );
     }
 
     try {
@@ -370,7 +379,7 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
           'prayer_last_third',
           'prayer_last_third'.tr(),
           lastThirdTime,
-          '${'prayer_last_third_benefit'.tr()} — أفضل وقت للدعاء',
+          'prayer_last_third_benefit'.tr(),
           FlutterIslamicIcons.lantern,
           isCustomized: false, // last third is calculated
         ),
@@ -466,7 +475,7 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
     await _loadPrayerTimes();
   }
 
-  void _updateNextPrayer() async {
+  void _updateNextPrayer() {
     if (!mounted || _prayerTimes == null) return;
 
     final now = DateTime.now();
@@ -489,33 +498,13 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
       );
 
       if (prayerTime.isAfter(now)) {
-        final difference = prayerTime.difference(now);
-        final hours = difference.inHours;
-        final minutes = difference.inMinutes % 60;
-        final seconds = difference.inSeconds % 60;
-
-        // Localize the numbers
-        final hoursStr = isArabic
-            ? toArabicDigits(hours.toString())
-            : hours.toString();
-        final minutesStr = isArabic
-            ? toArabicDigits(minutes.toString())
-            : minutes.toString();
-        final secondsStr = isArabic
-            ? toArabicDigits(seconds.toString())
-            : seconds.toString();
-
-        String remaining = '';
-        if (hours > 0) remaining += '$hoursStr${'prayer_hours'.tr()} ';
-        if (minutes > 0 || hours > 0) {
-          remaining += '$minutesStr${'prayer_minutes'.tr()} ';
-        }
-        remaining += '$secondsStr${'prayer_seconds'.tr()}';
-
         nextPrayerInfo = NextPrayerInfo(
           name: prayer.name,
           time: prayer.time,
-          remaining: remaining,
+          remaining: formatPrayerCountdown(
+            prayerTime.difference(now),
+            isArabic: isArabic,
+          ),
           key: prayer.key,
         );
         break;
@@ -539,39 +528,20 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
         int.parse(fajrParts[1]),
       );
 
-      final difference = tomorrowFajr.difference(now);
-      final hours = difference.inHours;
-      final minutes = difference.inMinutes % 60;
-      final seconds = difference.inSeconds % 60;
-
-      final hoursStr = isArabic
-          ? toArabicDigits(hours.toString())
-          : hours.toString();
-      final minutesStr = isArabic
-          ? toArabicDigits(minutes.toString())
-          : minutes.toString();
-      final secondsStr = isArabic
-          ? toArabicDigits(seconds.toString())
-          : seconds.toString();
-
-      String remaining = '';
-      if (hours > 0) remaining += '$hoursStr${'prayer_hours'.tr()} ';
-      if (minutes > 0 || hours > 0) {
-        remaining += '$minutesStr${'prayer_minutes'.tr()} ';
-      }
-      remaining += '$secondsStr${'prayer_seconds'.tr()}';
-
       nextPrayerInfo = NextPrayerInfo(
         name: 'prayer_fajr'.tr(),
         time: fajrTime,
-        remaining: remaining,
+        remaining: formatPrayerCountdown(
+          tomorrowFajr.difference(now),
+          isArabic: isArabic,
+        ),
         key: 'prayer_fajr',
       );
     }
 
     _countdown.value = nextPrayerInfo.remaining;
     // The date and the status of other prayers can change at minute boundaries.
-    if (now.minute != _lastSavedMinute ||
+    if (now.minute != _lastDisplayedMinute ||
         _nextPrayer?.key != nextPrayerInfo.key ||
         _nextPrayer?.name != nextPrayerInfo.name ||
         _nextPrayer?.time != nextPrayerInfo.time) {
@@ -580,24 +550,8 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
       });
     }
 
-    // Save to SharedPreferences only if minute changed to avoid disk spam
-    if (now.minute != _lastSavedMinute) {
-      _lastSavedMinute = now.minute;
-      final prefs = await SharedPreferences.getInstance();
-
-      // For home screen, we might want to keep it simple without seconds or with 00 seconds
-      // But keeping it consistent is fine if usage allows.
-      // However, if home screen doesn't update every second, the seconds will be static "45s".
-      // Better to save without seconds for Home Screen if it's static?
-      // Or just save it.
-      await prefs.setString(
-        'next_prayer',
-        '${nextPrayerInfo.name} ${'prayer_in'.tr()} ${nextPrayerInfo.remaining}',
-      );
-    }
+    _lastDisplayedMinute = now.minute;
   }
-
-
 
   void _showSearchDialog() {
     showDialog<PlaceResult>(
@@ -636,7 +590,10 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(_PrayerTimesScreenState._keyUseDefaultLocation, false);
+      await prefs.setBool(
+        _PrayerTimesScreenState._keyUseDefaultLocation,
+        false,
+      );
 
       if (mounted) {
         _updateState(() {
@@ -868,8 +825,6 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
     }
   }
 
-
-
   PrayerStatus _getPrayerStatus(String prayerName, String prayerTime) {
     if (_nextPrayer?.name == prayerName) {
       return PrayerStatus.next;
@@ -886,7 +841,8 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
     // as "passed" simply because midnight has passed.
     // Find the prayer that triggered this call
     final matchingPrayer = prayers.where((p) => p.name == prayerName);
-    if (matchingPrayer.isNotEmpty && matchingPrayer.first.key == 'prayer_last_third') {
+    if (matchingPrayer.isNotEmpty &&
+        matchingPrayer.first.key == 'prayer_last_third') {
       return _getLastThirdStatus();
     }
 
@@ -907,15 +863,20 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
       // Get Isha and Fajr times
       final ishaPrayer = prayers.firstWhere((p) => p.key == 'prayer_isha');
       final fajrPrayer = prayers.firstWhere((p) => p.key == 'prayer_fajr');
-      final lastThirdPrayer = prayers.firstWhere((p) => p.key == 'prayer_last_third');
+      final lastThirdPrayer = prayers.firstWhere(
+        (p) => p.key == 'prayer_last_third',
+      );
 
       final ishaParts = ishaPrayer.time.split(':');
       final fajrParts = fajrPrayer.time.split(':');
       final lastThirdParts = lastThirdPrayer.time.split(':');
 
-      final ishaMinutes = int.parse(ishaParts[0]) * 60 + int.parse(ishaParts[1]);
-      final fajrMinutes = int.parse(fajrParts[0]) * 60 + int.parse(fajrParts[1]);
-      final lastThirdMinutes = int.parse(lastThirdParts[0]) * 60 + int.parse(lastThirdParts[1]);
+      final ishaMinutes =
+          int.parse(ishaParts[0]) * 60 + int.parse(ishaParts[1]);
+      final fajrMinutes =
+          int.parse(fajrParts[0]) * 60 + int.parse(fajrParts[1]);
+      final lastThirdMinutes =
+          int.parse(lastThirdParts[0]) * 60 + int.parse(lastThirdParts[1]);
       final currentMinutes = now.hour * 60 + now.minute;
 
       // Normalize everything relative to Isha as "start of night".
@@ -939,12 +900,14 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
       }
 
       // Now we are in the night period (after Isha or before Fajr).
-      if (normalizeCurrent >= ishaMinutes && normalizeCurrent < normalizeLastThird) {
+      if (normalizeCurrent >= ishaMinutes &&
+          normalizeCurrent < normalizeLastThird) {
         // Between Isha and last third start → upcoming
         return PrayerStatus.upcoming;
       }
 
-      if (normalizeCurrent >= normalizeLastThird && normalizeCurrent < normalizeFajr) {
+      if (normalizeCurrent >= normalizeLastThird &&
+          normalizeCurrent < normalizeFajr) {
         // Inside last third → next/active
         return PrayerStatus.next;
       }

@@ -1,3 +1,5 @@
+import 'package:furqan/features/home/presentation/home_prayer_clock.dart';
+import 'package:furqan/features/prayer_times/presentation/prayer_countdown.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,20 +18,16 @@ import 'package:furqan/features/tafsir/presentation/screens/tafsir_main_page.dar
 
 class QuickAccessGrid extends StatelessWidget {
   final bool isDark;
-  final String? nextPrayer;
+  final HomePrayerClock clock;
 
-  const QuickAccessGrid({super.key, required this.isDark, this.nextPrayer});
+  const QuickAccessGrid({super.key, required this.isDark, required this.clock});
 
   @override
   Widget build(BuildContext context) {
-    final prayerSubtitle = (nextPrayer != null && nextPrayer!.isNotEmpty)
-        ? nextPrayer!
-        : 'home_quick_prayer_times_subtitle'.tr();
-
     final items = [
       _GridItem(
         label: 'home_quick_tafsir'.tr(),
-        subtitle: 'home_quick_tafsir_subtitle'.tr(),
+        subtitle: Text('home_quick_tafsir_subtitle'.tr()),
         icon: FlutterIslamicIcons.quran,
         color: Colors.teal,
         onTap: () {
@@ -54,7 +52,7 @@ class QuickAccessGrid extends StatelessWidget {
       ),
       _GridItem(
         label: 'tafsir_lib_title'.tr(),
-        subtitle: 'tafsir_lib_subtitle'.tr(),
+        subtitle: Text('tafsir_lib_subtitle'.tr()),
         icon: FlutterIslamicIcons.quran2,
         color: Colors.brown,
         onTap: () {
@@ -76,7 +74,7 @@ class QuickAccessGrid extends StatelessWidget {
       ),
       _GridItem(
         label: 'home_quick_adhkar_and_duaas'.tr(),
-        subtitle: 'home_quick_adhkar_and_duaas_subtitle'.tr(),
+        subtitle: Text('home_quick_adhkar_and_duaas_subtitle'.tr()),
         icon: FlutterIslamicIcons.tasbih,
         color: Colors.amber,
         onTap: () {
@@ -101,7 +99,22 @@ class QuickAccessGrid extends StatelessWidget {
       ),
       _GridItem(
         label: 'home_quick_prayer_times'.tr(),
-        subtitle: prayerSubtitle,
+        subtitle: ListenableBuilder(
+          listenable: Listenable.merge([clock, clock.remaining]),
+          builder: (context, _) {
+            final status = clock.value;
+            if (status == null) {
+              return Text('home_quick_prayer_times_subtitle'.tr());
+            }
+            final remaining = formatPrayerCountdown(
+              clock.remaining.value,
+              isArabic: context.locale.languageCode == 'ar',
+            );
+            return Text(
+              "${status.prayerNameKey.tr()} ${'prayer_in'.tr()} $remaining",
+            );
+          },
+        ),
         icon: FlutterIslamicIcons.prayer,
         color: Colors.indigo,
         onTap: () {
@@ -123,7 +136,7 @@ class QuickAccessGrid extends StatelessWidget {
       ),
       _GridItem(
         label: 'home_quick_ahadith'.tr(),
-        subtitle: 'home_quick_ahadith_subtitle'.tr(),
+        subtitle: Text('home_quick_ahadith_subtitle'.tr()),
         icon: FlutterIslamicIcons.quran,
         color: const Color(0xFF6366F1),
         onTap: () {
@@ -152,9 +165,11 @@ class QuickAccessGrid extends StatelessWidget {
         label: context.locale.languageCode == 'ar'
             ? 'عباداتي اليومية'
             : 'Daily Worship',
-        subtitle: context.locale.languageCode == 'ar'
-            ? 'مهام لكل صلاة وعبادات مثبّتة'
-            : 'Per-prayer & pinned worship',
+        subtitle: Text(
+          context.locale.languageCode == 'ar'
+              ? 'مهام لكل صلاة وعبادات مثبّتة'
+              : 'Per-prayer & pinned worship',
+        ),
         icon: Icons.task_alt_rounded,
         color: const Color(0xFF10B981),
         onTap: () {
@@ -316,7 +331,7 @@ class QuickAccessGrid extends StatelessWidget {
 
 class _GridItem {
   final String label;
-  final String subtitle;
+  final Widget subtitle;
   final IconData icon;
   final Color color;
   final VoidCallback onTap;
@@ -442,19 +457,21 @@ class _QuickAccessCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 2),
-              Text(
-                item.subtitle,
-                style: TextStyle(
-                  fontSize: 9,
-                  fontWeight: FontWeight.w500,
-                  color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
-                ),
-              ),
+              _subtitle(9),
             ],
           ),
         ),
       ],
     );
+  }
+
+  Widget _subtitle(double fontSize) {
+    final style = TextStyle(
+      fontSize: fontSize,
+      fontWeight: FontWeight.w500,
+      color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+    );
+    return DefaultTextStyle.merge(style: style, child: item.subtitle);
   }
 
   /// Portrait: Vertical layout - icon on top, text below
@@ -498,14 +515,7 @@ class _QuickAccessCard extends StatelessWidget {
         ),
         const SizedBox(height: 3),
         // Subtitle
-        Text(
-          item.subtitle,
-          style: TextStyle(
-            fontSize: 10,
-            fontWeight: FontWeight.w500,
-            color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
-          ),
-        ),
+        _subtitle(10),
       ],
     );
   }

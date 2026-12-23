@@ -1,3 +1,4 @@
+import 'package:furqan/features/prayer_times/presentation/prayer_countdown.dart';
 import 'dart:developer';
 import 'package:easy_localization/easy_localization.dart';
 
@@ -27,7 +28,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:furqan/features/qibla/presentation/screens/qibla_screen.dart';
 import 'package:furqan/core/services/place_search_service.dart';
 import 'package:furqan/core/di/get_it_service.dart';
-
 
 part 'prayer_times_parts/prayer_times_location_logic.dart';
 part 'prayer_times_parts/prayer_times_header_location.dart';
@@ -64,7 +64,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
 
   List<String?>? _userAddress;
   late AnimationController _locationSpinController;
-  int _lastSavedMinute = -1;
+  int _lastDisplayedMinute = -1;
 
   void _updateState(VoidCallback fn) {
     if (mounted) {
@@ -106,7 +106,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     });
   }
 
-
   @override
   void dispose() {
     _animationController.dispose();
@@ -115,7 +114,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     _countdown.dispose();
     super.dispose();
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -145,7 +143,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
       ],
     );
   }
-
 }
 
 // Data Models

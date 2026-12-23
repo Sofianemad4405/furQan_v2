@@ -1,3 +1,5 @@
+import 'package:furqan/features/home/presentation/home_prayer_clock.dart';
+import 'package:furqan/core/services/unified_prayer_times_repository.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,13 +18,17 @@ void main() {
       tester.view.physicalSize = const Size(360, 740);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
+      final clock = HomePrayerClock(
+        UnifiedPrayerTimesRepository(await SharedPreferences.getInstance()),
+      );
+      addTearDown(clock.dispose);
       await tester.pumpWidget(
         localizedApp(
-          const Scaffold(
+          Scaffold(
             body: SingleChildScrollView(
               child: Padding(
-                padding: EdgeInsets.all(24),
-                child: QuickAccessGrid(isDark: true),
+                padding: const EdgeInsets.all(24),
+                child: QuickAccessGrid(isDark: true, clock: clock),
               ),
             ),
           ),

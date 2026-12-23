@@ -12,10 +12,6 @@ class Prefs {
   static const _keyPhoto = 'user_photo';
   static const _keyIsLoggedIn = 'is_logged_in';
   static const _keyUserId = 'user_id';
-  static const _keyNextPrayer = 'next_prayer';
-  static const _keyNextPrayerKey = 'next_prayer_key';
-  static const _keyNextPrayerHours = 'next_prayer_hours';
-  static const _keyNextPrayerMinutes = 'next_prayer_minutes';
   static const _keyThemeMode = 'theme_mode';
   static const _keyLocale = 'locale';
   static const _keyReadingModeDefaultReciter = 'reading_mode_default_reciter';
@@ -60,34 +56,16 @@ class Prefs {
     await _prefs.setString(_keyLocale, locale);
   }
 
-  Future<void> saveNextPrayer(String nextPrayer) async {
-    await _prefs.setString(_keyNextPrayer, nextPrayer);
-  }
-
-  /// Save raw prayer data for locale-aware display
-  Future<void> saveNextPrayerData({
-    required String prayerKey,
-    required int hours,
-    required int minutes,
-  }) async {
-    await _prefs.setString(_keyNextPrayerKey, prayerKey);
-    await _prefs.setInt(_keyNextPrayerHours, hours);
-    await _prefs.setInt(_keyNextPrayerMinutes, minutes);
-  }
-
   String? get name => _prefs.getString(_keyName);
   String? get email => _prefs.getString(_keyEmail);
   String? get bio => _prefs.getString(_keyBio);
   String? get photo => _prefs.getString(_keyPhoto);
   String get themeMode => _prefs.getString(_keyThemeMode) ?? "dark";
   String? get locale => _prefs.getString(_keyLocale);
-  String get nextPrayer => _prefs.getString(_keyNextPrayer) ?? "";
-  String? get nextPrayerKey => _prefs.getString(_keyNextPrayerKey);
-  int? get nextPrayerHours => _prefs.getInt(_keyNextPrayerHours);
-  int? get nextPrayerMinutes => _prefs.getInt(_keyNextPrayerMinutes);
   // Repeating a denied request can open Android settings on every launch.
   bool get shouldPromptForNotifications =>
-      !isLandingShown && !(_prefs.getBool('notification_prompt_shown') ?? false);
+      !isLandingShown &&
+      !(_prefs.getBool('notification_prompt_shown') ?? false);
 
   Future<void> markNotificationPromptShown() async {
     await _prefs.setBool('notification_prompt_shown', true);
