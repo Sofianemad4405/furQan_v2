@@ -22,6 +22,7 @@ class Prefs {
   static const _keyListeningModeDefaultReciter =
       'listening_mode_default_reciter';
   static const _keyMushafTextContinuousMode = 'mushaf_text_continuous_mode';
+  static const _keyMushafReadingModeEnabled = 'mushaf_reading_mode_enabled';
   static const _keyIsLandingShown = 'is_landing_shown';
   static const _keyNameAr = 'user_name_ar';
   static const _keyNameEn = 'user_name_en';
@@ -84,6 +85,14 @@ class Prefs {
   String? get nextPrayerKey => _prefs.getString(_keyNextPrayerKey);
   int? get nextPrayerHours => _prefs.getInt(_keyNextPrayerHours);
   int? get nextPrayerMinutes => _prefs.getInt(_keyNextPrayerMinutes);
+  // Repeating a denied request can open Android settings on every launch.
+  bool get shouldPromptForNotifications =>
+      !isLandingShown && !(_prefs.getBool('notification_prompt_shown') ?? false);
+
+  Future<void> markNotificationPromptShown() async {
+    await _prefs.setBool('notification_prompt_shown', true);
+  }
+
   bool get isLandingShown => _prefs.getBool(_keyIsLandingShown) ?? false;
   String? get nameAr => _prefs.getString(_keyNameAr);
   String? get nameEn => _prefs.getString(_keyNameEn);
@@ -113,6 +122,13 @@ class Prefs {
 
   Future<void> saveMushafTextContinuousMode(bool value) async {
     await _prefs.setBool(_keyMushafTextContinuousMode, value);
+  }
+
+  bool get mushafReadingModeEnabled =>
+      _prefs.getBool(_keyMushafReadingModeEnabled) ?? true;
+
+  Future<void> saveMushafReadingModeEnabled(bool value) async {
+    await _prefs.setBool(_keyMushafReadingModeEnabled, value);
   }
 
   String? get userId => _prefs.getString(_keyUserId);

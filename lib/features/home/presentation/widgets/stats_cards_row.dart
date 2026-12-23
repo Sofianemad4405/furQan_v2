@@ -1,6 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:furqan/core/utils/responsive.dart';
 import 'package:furqan/features/home/presentation/widgets/stat_card.dart';
 import 'package:furqan/core/utils/localization_utils.dart';
 

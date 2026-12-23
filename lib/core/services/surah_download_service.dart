@@ -71,7 +71,7 @@ class SurahDownloadService {
         }
       } catch (_) {}
     }
-    _activeDownloads.clear();
+    // Each owner releases its slot after cleaning up its temporary file.
     bulkState.value = const BulkDownloadState();
   }
 
@@ -87,7 +87,6 @@ class SurahDownloadService {
         if (!_activeDownloads[key]!.isCancelled) {
           _activeDownloads[key]!.cancel();
         }
-        _activeDownloads.remove(key);
         log('🛑 Download cancelled: $key');
       } catch (e) {
         log('Error cancelling download: $e');
@@ -156,6 +155,12 @@ class SurahDownloadService {
     String moshafNameAr = 'تلاوة',
     Function(double progress)? onProgress,
   }) async {
+    // Claim the file before any await. A duplicate must never run the
+    // owner's cleanup, even if cancellation is already in progress.
+    final downloadKey = '${surahNumber}_${reciterId}_$moshafId';
+    if (_activeDownloads.containsKey(downloadKey)) return null;
+    final cancelToken = dio_pkg.CancelToken();
+    _activeDownloads[downloadKey] = cancelToken;
     try {
       log('📥 Starting download: $audioUrl');
 
@@ -163,7 +168,7 @@ class SurahDownloadService {
       final fileName = _getFileName(surahNumber, reciterId, moshafId);
       final filePath = path.join(downloadDir.path, fileName);
 
-      final downloadKey = '${surahNumber}_${reciterId}_$moshafId';
+      if (cancelToken.isCancelled) return null;
 
       // Always update SingleDownloadState at start
       singleState.value = SingleDownloadState(
@@ -177,28 +182,28 @@ class SurahDownloadService {
       // Determine local language once
       final isArabic = sl<Prefs>().locale == 'ar';
 
-      // Allow only one download of same file at a time
-      if (_activeDownloads.containsKey(downloadKey)) {
-        log('⚠️ Download already in progress for $downloadKey');
-        return null;
-      }
-
-      final cancelToken = dio_pkg.CancelToken();
-      _activeDownloads[downloadKey] = cancelToken;
-
-      final dio = dio_pkg.Dio();
+      final dio = dio_pkg.Dio(
+        dio_pkg.BaseOptions(
+          connectTimeout: const Duration(seconds: 20),
+          receiveTimeout: const Duration(minutes: 10),
+          followRedirects: true,
+          maxRedirects: 5,
+        ),
+      );
 
       final secureAudioUrl = audioUrl.replaceFirst('http://', 'https://');
-
-      final file = File(filePath);
-      if (await file.exists()) {
-        await file.delete();
+      final tempFilePath = '$filePath.tmp';
+      final tempFile = File(tempFilePath);
+      if (await tempFile.exists()) {
+        await tempFile.delete();
       }
 
       int downloaded = 0;
       int? totalBytes;
       int retries = 0;
       const maxRetries = 5;
+      var streamCompleted = false;
+      DateTime lastProgressEmit = DateTime.fromMillisecondsSinceEpoch(0);
 
       // Try fetching headers first to get file length if possible
       try {
@@ -217,10 +222,11 @@ class SurahDownloadService {
       while (retries < maxRetries && !cancelToken.isCancelled) {
         RandomAccessFile? raf;
         try {
+          final isResumeAttempt = downloaded > 0;
           final options = dio_pkg.Options(
             responseType: dio_pkg.ResponseType.stream,
             receiveTimeout: const Duration(minutes: 10),
-            headers: downloaded > 0 ? {'Range': 'bytes=$downloaded-'} : null,
+            headers: isResumeAttempt ? {'Range': 'bytes=$downloaded-'} : null,
           );
 
           final response = await dio.get(
@@ -229,7 +235,33 @@ class SurahDownloadService {
             cancelToken: cancelToken,
           );
 
-          raf = await file.open(mode: FileMode.append);
+          final statusCode = response.statusCode ?? 200;
+          final isPartialContent = statusCode == HttpStatus.partialContent;
+
+          // If server ignored Range and sent full 200 response, restart cleanly
+          // instead of appending duplicate bytes onto the temp file.
+          if (isResumeAttempt && !isPartialContent) {
+            downloaded = 0;
+          }
+
+          // Fall back to GET Content-Length when HEAD was unavailable or omitted it.
+          final getLength = int.tryParse(
+            response.headers.value(HttpHeaders.contentLengthHeader) ?? '',
+          );
+          if (isPartialContent) {
+            totalBytes = resumedFileSize(
+              response.headers.value(HttpHeaders.contentRangeHeader),
+              downloaded,
+            );
+          } else if (getLength != null && getLength > 0) {
+            totalBytes = getLength;
+          }
+
+          raf = await tempFile.open(
+            mode: isPartialContent && downloaded > 0
+                ? FileMode.append
+                : FileMode.write,
+          );
 
           await for (final chunk in response.data.stream) {
             if (cancelToken.isCancelled) {
@@ -243,48 +275,42 @@ class SurahDownloadService {
             await raf.writeFrom(chunk);
             downloaded += (chunk as List<int>).length;
 
+            final now = DateTime.now();
+            final isComplete = totalBytes != null && downloaded >= totalBytes;
+            if (!isComplete &&
+                now.difference(lastProgressEmit).inMilliseconds < 250) {
+              continue;
+            }
+            lastProgressEmit = now;
+
             // Report progress
-            if (totalBytes != null && totalBytes > 0) {
-              final progress = downloaded / totalBytes;
-              if (onProgress != null) onProgress(progress);
-              singleState.value = SingleDownloadState(
-                isDownloading: true,
+            final progress = (totalBytes != null && totalBytes > 0)
+                ? (downloaded / totalBytes).clamp(0.0, 1.0)
+                : 0.0;
+            if (onProgress != null) onProgress(progress);
+            singleState.value = SingleDownloadState(
+              isDownloading: true,
+              progress: progress,
+              surahNumber: surahNumber,
+              reciterId: reciterId,
+              moshafId: moshafId,
+            );
+            if (!bulkState.value.isDownloading) {
+              DownloadNotificationService.instance.showSingleProgress(
+                surahName: surahName,
+                reciterName: reciterName,
                 progress: progress,
-                surahNumber: surahNumber,
-                reciterId: reciterId,
-                moshafId: moshafId,
+                isArabic: isArabic,
               );
-              if (!bulkState.value.isDownloading) {
-                DownloadNotificationService.instance.showSingleProgress(
-                  surahName: surahName,
-                  reciterName: reciterName,
-                  progress: progress,
-                  isArabic: isArabic,
-                );
-              }
-            } else {
-              // Unbounded stream
-              if (onProgress != null) onProgress(0.0);
-              singleState.value = SingleDownloadState(
-                isDownloading: true,
-                progress: 0.0,
-                surahNumber: surahNumber,
-                reciterId: reciterId,
-                moshafId: moshafId,
-              );
-              if (!bulkState.value.isDownloading) {
-                DownloadNotificationService.instance.showSingleProgress(
-                  surahName: surahName,
-                  reciterName: reciterName,
-                  progress: 0.0,
-                  isArabic: isArabic,
-                );
-              }
             }
           }
 
           await raf.close();
+          if (downloaded <= 0) {
+            throw Exception('Downloaded audio stream was empty');
+          }
           // If we finish the stream normally, break the retry loop
+          streamCompleted = true;
           break;
         } on dio_pkg.DioException catch (e) {
           if (raf != null) {
@@ -294,6 +320,15 @@ class SurahDownloadService {
           }
           if (e.type == dio_pkg.DioExceptionType.cancel ||
               cancelToken.isCancelled) {
+            rethrow;
+          }
+          // Fail fast on permanent client errors (except 408 timeout / 429 rate-limit).
+          final code = e.response?.statusCode;
+          if (code != null &&
+              code >= 400 &&
+              code < 500 &&
+              code != 408 &&
+              code != 429) {
             rethrow;
           }
           // Connection closed or timed out
@@ -317,6 +352,18 @@ class SurahDownloadService {
           await Future.delayed(const Duration(seconds: 1));
         }
       }
+
+      // The loop also exits when the download is cancelled while waiting to
+      // retry; a partial temp file must never be promoted to a finished one.
+      final tempLength = await tempFile.exists() ? await tempFile.length() : 0;
+      final failure = validateCompletedDownload(
+        cancelled: cancelToken.isCancelled,
+        streamCompleted: streamCompleted,
+        bytesOnDisk: tempLength,
+        expectedBytes: totalBytes,
+      );
+      if (failure != null) throw Exception(failure);
+      await tempFile.rename(filePath);
 
       // Save download metadata
       await _saveDownloadMetadata(
@@ -344,13 +391,13 @@ class SurahDownloadService {
       return filePath;
     } catch (e) {
       log('❌ Download error (likely cancelled): $e');
-      // Clean up partial file if download failed/cancelled
+      // Clean up partial temp file if download failed/cancelled
       try {
         final fileName = _getFileName(surahNumber, reciterId, moshafId);
         final downloadDir = await _getDownloadDirectory();
-        final file = File(path.join(downloadDir.path, fileName));
-        if (await file.exists()) {
-          await file.delete();
+        final tempFile = File(path.join(downloadDir.path, '$fileName.tmp'));
+        if (await tempFile.exists()) {
+          await tempFile.delete();
         }
       } catch (_) {}
       singleState.value = const SingleDownloadState();
@@ -361,12 +408,43 @@ class SurahDownloadService {
       
       return null;
     } finally {
-      // Clean up from active downloads map
-      final downloadKey = '${surahNumber}_${reciterId}_$moshafId';
-      if (_activeDownloads.containsKey(downloadKey)) {
-        _activeDownloads.remove(downloadKey);
-      }
+      _activeDownloads.remove(downloadKey);
     }
+  }
+
+  /// A 206 Content-Length describes only the returned slice. Accept it only
+  /// when it starts at our offset and reaches the end of the audio file.
+  @visibleForTesting
+  static int resumedFileSize(String? range, int offset) {
+    final match = RegExp(r'^bytes (\d+)-(\d+)/(\d+)$', caseSensitive: false)
+        .firstMatch(range?.trim() ?? '');
+    if (match != null) {
+      final start = int.parse(match[1]!);
+      final end = int.parse(match[2]!);
+      final size = int.parse(match[3]!);
+      if (start == offset && end >= start && end == size - 1) return size;
+    }
+    throw const FormatException('Invalid or incomplete audio byte range');
+  }
+
+  /// Returns why a finished download loop must not be saved, or null when the
+  /// temp file is a complete download.
+  @visibleForTesting
+  static String? validateCompletedDownload({
+    required bool cancelled,
+    required bool streamCompleted,
+    required int bytesOnDisk,
+    int? expectedBytes,
+  }) {
+    if (cancelled) return 'Download cancelled';
+    if (!streamCompleted) return 'Download did not finish';
+    if (bytesOnDisk <= 0) return 'Downloaded audio file is empty';
+    if (expectedBytes != null &&
+        expectedBytes > 0 &&
+        bytesOnDisk != expectedBytes) {
+      return 'Downloaded $bytesOnDisk of $expectedBytes bytes';
+    }
+    return null;
   }
 
   /// Download multiple surahs in sequence (background safe)

@@ -3,6 +3,7 @@ name: Flutter CI
 on:
   push:
     branches: [main]
+  pull_request:
 
 jobs:
   build:
@@ -11,18 +12,70 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      # The ubuntu-latest image now ships JDK 25, which the Kotlin/Gradle
+      # versions pinned by this repo reject. Pin the JDK matching local dev.
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      # GitHub-hosted runners occasionally hit HTTP 429 against Maven Central.
+      # Rewrite Maven Central URLs in-place to Google's official mirror without
+      # adding project repositories (which fails flutter_tools/gradle's
+      # FAIL_ON_PROJECT_REPOS setting).
+      - name: Configure Gradle Maven Central mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat <<'EOF' > ~/.gradle/init.d/ci-maven-mirror.gradle
+          def mirrorUrl = "https://maven-central.storage-download.googleapis.com/maven2/"
+          def rewriteMavenCentral = { RepositoryHandler repos ->
+            repos.all { ArtifactRepository repo ->
+              if (repo instanceof MavenArtifactRepository) {
+                def url = repo.url?.toString()
+                if (url != null && url.startsWith("https://repo.maven.apache.org/maven2")) {
+                  repo.setUrl(mirrorUrl)
+                }
+              }
+            }
+          }
+
+          gradle.settingsEvaluated { Settings settings ->
+            // Flutter's included build uses the implicit plugin portal, which
+            // redirects Kotlin dependencies to rate-limited Maven Central.
+            def plugins = settings.pluginManagement.repositories
+            if (plugins.isEmpty()) {
+              plugins.maven { url = uri(mirrorUrl) }
+              plugins.gradlePluginPortal()
+            }
+            rewriteMavenCentral(plugins)
+            rewriteMavenCentral(settings.dependencyResolutionManagement.repositories)
+          }
+
+          gradle.allprojects { Project proj ->
+            rewriteMavenCentral(proj.buildscript.repositories)
+            rewriteMavenCentral(proj.repositories)
+          }
+          EOF
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.22.0"
+          flutter-version: "3.38.10"
           cache: true
 
       - name: Install dependencies
         run: flutter pub get
 
+      # Warnings fail the build. Infos (mostly deprecations) do not yet.
       - name: Analyze code
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
 
       - name: Run tests
         run: flutter test

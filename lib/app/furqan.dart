@@ -7,13 +7,14 @@ import 'package:furqan/features/landing/presentation/landing.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/core/themes/theme_system.dart';
-import 'package:get/get_navigation/src/root/get_material_app.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/prefs.dart';
 
 import '../features/splash/presentation/splash.dart';
 
 import 'package:furqan/core/services/deep_link_service.dart';
+
+final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
 class Furqan extends StatefulWidget {
   const Furqan({super.key});
@@ -70,7 +71,8 @@ class _FurqanState extends State<Furqan> {
                       : QuranAppTheme.lightTheme(lang),
                   duration: const Duration(milliseconds: 400),
                   curve: Curves.easeInOut,
-                  child: GetMaterialApp(
+                  child: MaterialApp(
+                    navigatorKey: appNavigatorKey,
                     localizationsDelegates: context.localizationDelegates,
                     supportedLocales: context.supportedLocales,
                     locale: localeState,

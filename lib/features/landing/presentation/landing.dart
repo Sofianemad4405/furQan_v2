@@ -1,6 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import 'package:flutter_animate/flutter_animate.dart';
 
@@ -10,7 +9,7 @@ import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/features/listening/data/datasources/reciters_data_source.dart';
 import 'package:furqan/features/listening/domain/entities/reciter.dart';
 import 'package:gap/gap.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'dart:ui' as ui;
 import 'package:furqan/core/ui/snackbar_helper.dart';
 

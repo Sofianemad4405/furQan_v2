@@ -2,6 +2,7 @@ import 'dart:developer';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart' as p;
@@ -19,14 +20,23 @@ import 'package:path/path.dart' as p;
 class QuranDbDataSource {
   Database? _database;
   String? _databasePath;
+  List<QuranAyahRow>? _allAyahsCache;
+
+  QuranDbDataSource({Database? database}) : _database = database;
 
   static const String _fileName = 'Quraan.db';
   static const String _assetPath = 'assets/quran/db/$_fileName';
   static const String _tableName = 'ALL';
+  static const int _expectedDbVersion = 2;
 
-  /// Initialize the database (call on app startup)
+  /// Initialize the database (call on app startup) and warm the shared
+  /// synchronous verse cache in [QuranDataService].
   Future<void> init() async {
     await _openDatabase();
+    final rows = await getAllAyahs();
+    populateVerseCache({
+      for (final row in rows) '${row.surahNumber}:${row.ayahNumber}': row.ayahText,
+    });
   }
 
   Future<String> _getDatabasePath() async {
@@ -48,7 +58,10 @@ class QuranDbDataSource {
     final targetPath = p.join(dbPath, _fileName);
 
     if (await File(targetPath).exists()) {
-      return targetPath;
+      if (await _isDatabaseCurrent(targetPath)) {
+        return targetPath;
+      }
+      log('🔄 QuranDB: Upgrading cached Quran database to v$_expectedDbVersion');
     }
 
     try {
@@ -64,6 +77,20 @@ class QuranDbDataSource {
     return targetPath;
   }
 
+  Future<bool> _isDatabaseCurrent(String dbPath) async {
+    Database? db;
+    try {
+      db = await openDatabase(dbPath, readOnly: true);
+      final result = await db.rawQuery('PRAGMA user_version');
+      final version = result.first.values.first as int? ?? 0;
+      return version >= _expectedDbVersion;
+    } catch (_) {
+      return false;
+    } finally {
+      await db?.close();
+    }
+  }
+
   Future<Database> _openDatabase() async {
     if (_database != null && _database!.isOpen) {
       return _database!;
@@ -73,6 +100,18 @@ class QuranDbDataSource {
     _database = await openDatabase(dbPath, readOnly: true);
     log('✅ QuranDB: Database opened successfully');
     return _database!;
+  }
+
+  /// Get all 6,236 ayahs ordered by surah and ayah number.
+  /// Cached in memory after the first read.
+  Future<List<QuranAyahRow>> getAllAyahs() async {
+    if (_allAyahsCache != null) return _allAyahsCache!;
+    final db = await _openDatabase();
+    final results = await db.query(
+      _tableName,
+      orderBy: 'SURA_num ASC, AYA_num ASC',
+    );
+    return _allAyahsCache = results.map(QuranAyahRow.fromMap).toList();
   }
 
   /// Get all ayahs for a specific surah
@@ -196,6 +235,7 @@ class QuranDbDataSource {
 
   /// Close the database
   Future<void> dispose() async {
+    _allAyahsCache = null;
     if (_database != null && _database!.isOpen) {
       await _database!.close();
       _database = null;

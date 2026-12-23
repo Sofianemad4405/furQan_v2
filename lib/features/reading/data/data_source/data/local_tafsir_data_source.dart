@@ -1,9 +1,9 @@
 import 'dart:developer';
 import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:furqan/core/entities/tafsir_entity.dart';
 import 'package:furqan/features/tafsir/presentation/entities/tafsir_provider_entity.dart';
-import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart' as p;
@@ -171,31 +171,22 @@ class LocalTafsirDataSource {
 
     log('📥 Downloading tafsir database: ${info.fileName}');
     final tempPath = '$targetPath.tmp';
-    final client = http.Client();
+    final dio = Dio();
     try {
-      final request = http.Request('GET', Uri.parse(info.cdnUrl));
-      final response = await client.send(request);
-      if (response.statusCode != 200) {
-        throw HttpException('HTTP ${response.statusCode}');
-      }
+      await dio.download(
+        info.cdnUrl,
+        tempPath,
+        onReceiveProgress: (received, total) {
+          if (total > 0) {
+            onProgress?.call(received / total);
+          }
+        },
+      );
 
-      final contentLength = response.contentLength ?? 0;
-      int received = 0;
-      final sink = File(tempPath).openWrite();
-
-      await for (final chunk in response.stream) {
-        sink.add(chunk);
-        received += chunk.length;
-        if (contentLength > 0) {
-          onProgress?.call(received / contentLength);
-        }
-      }
-
-      await sink.flush();
-      await sink.close();
       await File(tempPath).rename(targetPath);
+      final size = await File(targetPath).length();
       onProgress?.call(1.0);
-      log('✅ Downloaded tafsir database: $received bytes');
+      log('✅ Downloaded tafsir database: $size bytes');
     } catch (e) {
       // Clean up partial/temp files on failure
       final tmp = File(tempPath);
@@ -204,7 +195,7 @@ class LocalTafsirDataSource {
       log('❌ Download failed: $e');
       rethrow;
     } finally {
-      client.close();
+      dio.close();
     }
   }
 

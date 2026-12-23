@@ -1,7 +1,6 @@
 import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:furqan/features/hadith/data/database/hadith_database.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 /// Service for initializing hadith database on app startup
 class HadithInitService {

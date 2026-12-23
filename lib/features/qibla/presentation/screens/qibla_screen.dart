@@ -12,6 +12,7 @@ import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
 import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/features/qibla/data/models/qibla_response.dart';
+import 'package:furqan/features/qibla/data/qibla_compass_math.dart';
 import 'package:furqan/features/qibla/data/qibla_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vibration/vibration.dart';
@@ -32,6 +33,9 @@ class _QiblaScreenState extends State<QiblaScreen>
   String? _error;
   bool _isFacingQibla = false;
   bool _hasVibrated = false;
+  bool _needsCalibration = false;
+
+  final CompassHeadingSmoother _headingSmoother = CompassHeadingSmoother();
 
   late AnimationController _pulseController;
   late Animation<double> _pulseAnimation;
@@ -131,23 +135,33 @@ class _QiblaScreenState extends State<QiblaScreen>
   }
 
   void _startCompass() {
+    _compassSubscription?.cancel();
+    _headingSmoother.reset();
     _compassSubscription = FlutterCompass.events?.listen((event) {
-      if (mounted) {
-        setState(() {
-          _heading = event.heading;
-        });
-        _checkQiblaAlignment();
-      }
+      if (!mounted) return;
+      final rawHeading = event.heading;
+      if (rawHeading == null || rawHeading.isNaN) return;
+
+      final smoothed = _headingSmoother.update(rawHeading);
+      final lowAccuracy = CompassHeadingSmoother.needsCalibration(
+        event.accuracy,
+      );
+
+      setState(() {
+        _heading = smoothed;
+        _needsCalibration = lowAccuracy;
+      });
+      _checkQiblaAlignment();
     });
   }
 
   void _checkQiblaAlignment() {
     if (_heading == null || _qiblaData == null) return;
 
-    // Calculate the difference between current heading and Qibla direction
-    final qiblaDirection = _qiblaData!.direction;
-    double diff = (qiblaDirection - _heading!).abs();
-    if (diff > 180) diff = 360 - diff;
+    final diff = QiblaCompassMath.shortestAngleDelta(
+      _heading!,
+      _qiblaData!.direction,
+    ).abs();
 
     // Consider facing Qibla if within 5 degrees
     final isFacing = diff < 5;
@@ -413,12 +427,58 @@ class _QiblaScreenState extends State<QiblaScreen>
       child: Column(
         children: [
           _buildStatusIndicator(isDark, responsive, isArabic),
+          if (_needsCalibration) ...[
+            VGap(responsive.sp(12)),
+            _buildCalibrationBanner(isDark, responsive, isArabic),
+          ],
           VGap(responsive.sp(32)),
           _buildCompass(isDark, responsive, compassSize),
           VGap(responsive.sp(32)),
           _buildDistanceCard(isDark, responsive, isArabic),
           VGap(responsive.sp(16)),
           _buildDirectionCard(isDark, responsive, isArabic),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCalibrationBanner(
+    bool isDark,
+    Responsive responsive,
+    bool isArabic,
+  ) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: responsive.sp(14),
+        vertical: responsive.sp(10),
+      ),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF59E0B).withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(responsive.radius(12)),
+        border: Border.all(
+          color: const Color(0xFFF59E0B).withValues(alpha: 0.4),
+        ),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.screen_rotation_alt_rounded,
+            color: Color(0xFFF59E0B),
+            size: 20,
+          ),
+          SizedBox(width: responsive.sp(10)),
+          Expanded(
+            child: Text(
+              isArabic
+                  ? 'دقة البوصلة منخفضة: حرّك الهاتف على شكل الرقم 8 للمعايرة'
+                  : 'Low compass accuracy: move your phone in a figure-8 motion to calibrate',
+              style: TextStyle(
+                fontSize: responsive.fontSize(12),
+                fontFamily: isArabic ? 'IBM Plex Sans Arabic' : null,
+                color: isDark ? Colors.amber.shade200 : Colors.amber.shade900,
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -767,10 +827,8 @@ class _QiblaScreenState extends State<QiblaScreen>
     final heading = _heading ?? 0;
     final qiblaDirection = _qiblaData?.direction ?? 0;
 
-    // Calculate smallest difference
-    double diff = qiblaDirection - heading;
-    if (diff > 180) diff -= 360;
-    if (diff < -180) diff += 360;
+    // Calculate smallest signed difference in [-180, 180)
+    final diff = QiblaCompassMath.shortestAngleDelta(heading, qiblaDirection);
 
     String message;
     IconData icon;

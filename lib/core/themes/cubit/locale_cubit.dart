@@ -6,7 +6,6 @@ import 'dart:developer';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/location_service.dart';
 import 'package:furqan/features/home_widget/services/home_widget_service.dart';
-import 'package:get/get.dart';
 
 part 'locale_state.dart';
 
@@ -35,14 +34,10 @@ class LocaleCubit extends Cubit<Locale> {
     // 2. Persist to prefs
     await prefs.saveLocale(languageCode);
 
-    // 3. Emit new locale — triggers BlocBuilder<LocaleCubit> rebuild
-    //    (GetMaterialApp.locale is bound to this state)
+    // 3. Emit new locale so BlocBuilder<LocaleCubit> rebuilds MaterialApp.locale
     emit(newLocale);
 
-    // 4. Sync GetX locale AFTER EasyLocalization is settled
-    Get.updateLocale(newLocale);
-
-    // 5. Force a second emit on the next frame so EasyLocalization's
+    // 4. Force a second emit on the next frame so EasyLocalization's
     //    rebuilt delegates are picked up by all .tr() call sites
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!isClosed) emit(newLocale);
@@ -51,7 +46,9 @@ class LocaleCubit extends Cubit<Locale> {
     try {
       final locationService = sl<LocationService>();
       // Refresh address using the new locale context
-      await locationService.getUserAddress(context);
+      if (context.mounted) {
+        await locationService.getUserAddress(context);
+      }
 
       // Update the home widget with the new localized address
       await HomeWidgetService.updateHomeScreenWidget();

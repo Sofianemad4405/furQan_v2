@@ -1,9 +1,10 @@
 import 'dart:developer' as dev;
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
+import 'package:furqan/features/quran_renderer/presentation/widgets/cached_quran_page.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/services/reading_session_mixin.dart';
 import 'package:furqan/core/services/reading_session_service.dart';
@@ -11,6 +12,14 @@ import 'package:furqan/features/reading/data/data_source/local/tajweed_local_dat
 import 'package:furqan/features/reading/presentation/cubit/tajweed_cubit.dart';
 import 'package:furqan/features/reading/presentation/cubit/tajweed_state.dart';
 import 'package:furqan/features/reading/presentation/widgets/qcf_tajweed_page.dart';
+
+/// Maps a mushaf page (1-based) to the Tajweed PageView index for
+/// [orientation]: one page per item in portrait, one two-page spread
+/// (1-2, 3-4, ...) per item in landscape.
+int tajweedPageIndexFor(int pageNumber, Orientation orientation) =>
+    orientation == Orientation.landscape
+        ? (pageNumber - 1) ~/ 2
+        : pageNumber - 1;
 
 /// Tajweed Viewer Screen using QCF page layout with Tajweed-colored text
 /// Shows all 604 pages with RTL page flipping and Tajweed markers
@@ -34,7 +43,11 @@ class TajweedViewerScreen extends StatefulWidget {
 class _TajweedViewerScreenState extends State<TajweedViewerScreen>
     with ReadingSessionMixin<TajweedViewerScreen> {
   late int _currentPage;
-  late PageController _pageController;
+  // Portrait pages one mushaf page per item, landscape one two-page spread
+  // per item, so each orientation gets its own controller whose initial
+  // index is derived from [_currentPage].
+  PageController? _pageController;
+  Orientation? _controllerOrientation;
   final Set<int> _trackedPages = {};
   final TajweedLocalDataSource _dataSource = sl<TajweedLocalDataSource>();
 
@@ -74,7 +87,6 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
     }
 
     _currentPage = initialPage;
-    _pageController = PageController(initialPage: initialPage - 1);
 
     // Set highlight if ayah was specified
     if (widget.initialAyahNumber != null) {
@@ -99,7 +111,7 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
 
   @override
   void dispose() {
-    _pageController.dispose();
+    _pageController?.dispose();
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
@@ -147,6 +159,7 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
     return Scaffold(
       backgroundColor: const Color(0xFFFEF8E2), // QCF background color
       appBar: AppBar(
+        systemOverlayStyle: SystemUiOverlayStyle.dark,
         backgroundColor: const Color(0xFFFEF8E2),
         elevation: 0,
         leading: IconButton(
@@ -180,23 +193,42 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
           return OrientationBuilder(
             builder: (context, orientation) {
               final isLandscape = orientation == Orientation.landscape;
+              final controller = _controllerFor(orientation);
               return isLandscape
-                  ? _buildLandscapePageView()
-                  : _buildPortraitPageView();
+                  ? _buildLandscapePageView(controller)
+                  : _buildPortraitPageView(controller);
             },
           );
         },
       ),
-      bottomNavigationBar: _buildBottomNavBar(),
+      bottomNavigationBar: SafeArea(top: false, child: _buildBottomNavBar()),
     );
   }
 
+  PageController _controllerFor(Orientation orientation) {
+    final current = _pageController;
+    if (current != null && _controllerOrientation == orientation) {
+      return current;
+    }
+    final controller = PageController(
+      initialPage: tajweedPageIndexFor(_currentPage, orientation),
+    );
+    _pageController = controller;
+    _controllerOrientation = orientation;
+    if (current != null) {
+      // The old PageView detaches during this frame; dispose afterwards.
+      WidgetsBinding.instance.addPostFrameCallback((_) => current.dispose());
+    }
+    return controller;
+  }
+
   /// Portrait: single page view
-  Widget _buildPortraitPageView() {
+  Widget _buildPortraitPageView(PageController controller) {
     return PageView.builder(
-      controller: _pageController,
+      key: const ValueKey(Orientation.portrait),
+      controller: controller,
       itemCount: totalMushafPages,
-      reverse: true, // RTL page flipping
+      reverse: Directionality.of(context) == TextDirection.ltr,
       onPageChanged: (index) {
         final pageNumber = index + 1;
         setState(() {
@@ -206,19 +238,20 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
       },
       itemBuilder: (context, index) {
         final pageNumber = index + 1;
-        return _CachedQuranPage(child: _buildSinglePage(pageNumber));
+        return CachedQuranPage(child: _buildSinglePage(pageNumber));
       },
     );
   }
 
   /// Landscape: two-page spread view
-  Widget _buildLandscapePageView() {
+  Widget _buildLandscapePageView(PageController controller) {
     final spreadCount = (totalMushafPages / 2).ceil();
 
     return PageView.builder(
-      controller: _pageController,
+      key: const ValueKey(Orientation.landscape),
+      controller: controller,
       itemCount: spreadCount,
-      reverse: true, // RTL page flipping
+      reverse: Directionality.of(context) == TextDirection.ltr,
       onPageChanged: (index) {
         final rightPage = index * 2 + 1;
         setState(() {
@@ -235,10 +268,11 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
         final leftPageNum = index * 2 + 2;
 
         return Row(
+          textDirection: TextDirection.rtl,
           children: [
             // Right page (first in RTL)
             Expanded(
-              child: _CachedQuranPage(child: _buildSinglePage(rightPageNum)),
+              child: CachedQuranPage(child: _buildSinglePage(rightPageNum)),
             ),
             // Book spine divider
             Container(
@@ -258,7 +292,7 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
             // Left page
             Expanded(
               child: leftPageNum <= totalMushafPages
-                  ? _CachedQuranPage(child: _buildSinglePage(leftPageNum))
+                  ? CachedQuranPage(child: _buildSinglePage(leftPageNum))
                   : const SizedBox.shrink(),
             ),
           ],
@@ -332,8 +366,11 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
           // Previous page
           IconButton(
             onPressed: () {
-              if (_pageController.hasClients && _currentPage > 1) {
-                _pageController.previousPage(
+              final controller = _pageController;
+              if (controller != null &&
+                  controller.hasClients &&
+                  _currentPage > 1) {
+                controller.previousPage(
                   duration: const Duration(milliseconds: 300),
                   curve: Curves.easeInOut,
                 );
@@ -362,9 +399,11 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
           // Next page
           IconButton(
             onPressed: () {
-              if (_pageController.hasClients &&
+              final controller = _pageController;
+              if (controller != null &&
+                  controller.hasClients &&
                   _currentPage < totalMushafPages) {
-                _pageController.nextPage(
+                controller.nextPage(
                   duration: const Duration(milliseconds: 300),
                   curve: Curves.easeInOut,
                 );
@@ -379,26 +418,5 @@ class _TajweedViewerScreenState extends State<TajweedViewerScreen>
         ],
       ),
     );
-  }
-}
-
-class _CachedQuranPage extends StatefulWidget {
-  final Widget child;
-
-  const _CachedQuranPage({required this.child});
-
-  @override
-  State<_CachedQuranPage> createState() => _CachedQuranPageState();
-}
-
-class _CachedQuranPageState extends State<_CachedQuranPage>
-    with AutomaticKeepAliveClientMixin {
-  @override
-  bool get wantKeepAlive => true;
-
-  @override
-  Widget build(BuildContext context) {
-    super.build(context);
-    return RepaintBoundary(child: widget.child);
   }
 }

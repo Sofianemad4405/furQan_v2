@@ -1,16 +1,15 @@
-import 'dart:convert';
 import 'dart:developer';
 import 'dart:math' as math;
-import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
+
 import 'package:furqan/features/qibla/data/models/qibla_response.dart';
+import 'package:furqan/features/qibla/data/qibla_compass_math.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Kaaba coordinates
-const double kKaabaLatitude = 21.4225;
-const double kKaabaLongitude = 39.8262;
+const double kKaabaLatitude = kKaabaLat;
+const double kKaabaLongitude = kKaabaLon;
 
 class QiblaService {
-  static const String _baseUrl = 'https://api.aladhan.com/v1/qibla';
   static const String _cacheKeyDirection = 'cached_qibla_direction';
   static const String _cacheKeyLat = 'cached_qibla_lat';
   static const String _cacheKeyLon = 'cached_qibla_lon';
@@ -19,88 +18,31 @@ class QiblaService {
 
   QiblaService(this._prefs);
 
-  /// Get Qibla direction from API or cache
+  /// Computes the exact great-circle Qibla bearing locally from [latitude] and
+  /// [longitude]. Deterministic, offline, and identical across screen re-entries.
   Future<QiblaData?> getQiblaDirection({
     required double latitude,
     required double longitude,
     bool forceRefresh = false,
   }) async {
-    // Check cache first
-    if (!forceRefresh) {
-      final cachedLat = _prefs.getDouble(_cacheKeyLat);
-      final cachedLon = _prefs.getDouble(_cacheKeyLon);
-      final cachedDirection = _prefs.getDouble(_cacheKeyDirection);
+    final direction = QiblaCompassMath.calculateQiblaBearing(
+      latitude,
+      longitude,
+    );
 
-      // If cached location is close to current location (within ~1km), use cached data
-      if (cachedLat != null &&
-          cachedLon != null &&
-          cachedDirection != null &&
-          _isLocationClose(latitude, longitude, cachedLat, cachedLon)) {
-        log('📦 Using cached Qibla direction: $cachedDirection°');
-        return QiblaData(
-          latitude: cachedLat,
-          longitude: cachedLon,
-          direction: cachedDirection,
-        );
-      }
-    }
+    await _prefs.setDouble(_cacheKeyLat, latitude);
+    await _prefs.setDouble(_cacheKeyLon, longitude);
+    await _prefs.setDouble(_cacheKeyDirection, direction);
 
-    // Fetch from API
-    try {
-      final url = '$_baseUrl/$latitude/$longitude';
-      log('🔄 Fetching Qibla direction from: $url');
-
-      final response = await http
-          .get(Uri.parse(url))
-          .timeout(const Duration(seconds: 10));
-
-      if (response.statusCode == 200) {
-        final json = jsonDecode(response.body) as Map<String, dynamic>;
-        final qiblaResponse = QiblaResponse.fromJson(json);
-
-        // Cache the result
-        await _prefs.setDouble(_cacheKeyLat, latitude);
-        await _prefs.setDouble(_cacheKeyLon, longitude);
-        await _prefs.setDouble(
-          _cacheKeyDirection,
-          qiblaResponse.data.direction,
-        );
-
-        log('✅ Qibla direction fetched: ${qiblaResponse.data.direction}°');
-        return qiblaResponse.data;
-      } else {
-        log('❌ Qibla API error: ${response.statusCode}');
-        return _getCachedData();
-      }
-    } catch (e) {
-      log('❌ Qibla fetch error: $e');
-      return _getCachedData();
-    }
+    log('🧭 Calculated Qibla bearing offline: ${direction.toStringAsFixed(2)}°');
+    return QiblaData(
+      latitude: latitude,
+      longitude: longitude,
+      direction: direction,
+    );
   }
 
-  /// Get cached data as fallback
-  QiblaData? _getCachedData() {
-    final cachedLat = _prefs.getDouble(_cacheKeyLat);
-    final cachedLon = _prefs.getDouble(_cacheKeyLon);
-    final cachedDirection = _prefs.getDouble(_cacheKeyDirection);
-
-    if (cachedLat != null && cachedLon != null && cachedDirection != null) {
-      return QiblaData(
-        latitude: cachedLat,
-        longitude: cachedLon,
-        direction: cachedDirection,
-      );
-    }
-    return null;
-  }
-
-  /// Check if two locations are close (within ~1km)
-  bool _isLocationClose(double lat1, double lon1, double lat2, double lon2) {
-    const threshold = 0.01; // ~1km
-    return (lat1 - lat2).abs() < threshold && (lon1 - lon2).abs() < threshold;
-  }
-
-  /// Calculate distance to Kaaba in kilometers
+  /// Calculate distance to Kaaba in kilometers using the Haversine formula.
   double calculateDistanceToKaaba(double latitude, double longitude) {
     const double earthRadius = 6371; // km
 

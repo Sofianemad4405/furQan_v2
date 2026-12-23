@@ -11,7 +11,13 @@ class ThemeCubit extends Cubit<ThemeMode> {
 
   void init() {
     final themeMode = prefs.themeMode;
-    emit(themeMode == "dark" ? ThemeMode.dark : ThemeMode.light);
+    emit(
+      themeMode == "dark"
+          ? ThemeMode.dark
+          : themeMode == "system"
+          ? ThemeMode.system
+          : ThemeMode.light,
+    );
   }
 
   void toggleTheme() {

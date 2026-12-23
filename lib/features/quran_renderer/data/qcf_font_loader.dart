@@ -1,8 +1,7 @@
 /// Dynamic loader & cache for QCF2 per-page Uthmani fonts.
 ///
 /// QCF2 (Quran Complex Font v2) uses one dedicated WOFF font per Mushaf
-/// page (604 fonts total: QCF2001.woff–QCF2604.woff) plus a Basmala font
-/// (QCF2BSML.woff). Each font maps Private-Use-Area codepoints to the exact
+/// page (604 fonts total: QCF2001.woff–QCF2604.woff). Each font maps Private-Use-Area codepoints to the exact
 /// glyph images for that page's text layout.
 ///
 /// Fonts are loaded lazily via [FontLoader] from Flutter assets, then cached
@@ -19,9 +18,6 @@ String qcfFontFamily(int pageNumber) {
   final page = pageNumber.clamp(1, 604);
   return 'QCF2${page.toString().padLeft(3, '0')}';
 }
-
-/// Font family for the Bismillah / Basmala line.
-const String kQcfBsmlFamily = 'QCF2BSML';
 
 /// Alias kept for backward-compatibility.
 const String kUthmanicFontFamily = 'QCF2001';
@@ -58,20 +54,6 @@ class QcfFontLoader {
       () => _doLoad(family, '$_kFontAssetDir/$family.woff'),
     );
     return family;
-  }
-
-  /// Loads the Bismillah font.
-  Future<void> loadBsmlFont() {
-    if (_loaded.contains(kQcfBsmlFamily)) return Future.value();
-    return _pending.putIfAbsent(
-      kQcfBsmlFamily,
-      () => _doLoad(kQcfBsmlFamily, '$_kFontAssetDir/QCF2BSML.woff'),
-    );
-  }
-
-  /// Returns the Basmala font family synchronously if already cached.
-  String? getBasmalaFontFamilySync() {
-    return _loaded.contains(kQcfBsmlFamily) ? kQcfBsmlFamily : null;
   }
 
   /// Loads the target page and [radius] pages on each side in the background.

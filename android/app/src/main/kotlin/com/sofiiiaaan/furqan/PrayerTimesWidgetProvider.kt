@@ -53,6 +53,9 @@ class PrayerTimesWidgetProvider : HomeWidgetProvider() {
         private const val EXTRA_ALARM_TYPE = "alarm_type"
         private const val ALARM_TYPE_PRAYER = "prayer_reached"
         private const val ALARM_TYPE_SAFETY = "safety_hide"
+        private const val KEY_NEXT_TIMESTAMP = "next_prayer_timestamp"
+        private const val KEY_SCHEDULE_TIMESTAMPS = "prayer_schedule_timestamps"
+        private const val MIN_CHRONO_LEAD_MS = 2000L
     }
 
     // ─── lifecycle callbacks ─────────────────────────────────
@@ -99,88 +102,69 @@ class PrayerTimesWidgetProvider : HomeWidgetProvider() {
 
         when (alarmType) {
             ALARM_TYPE_SAFETY -> {
-                // Pre-emptive hide: render with Chronometer hidden
-                renderWidgets(context, appWidgetManager, ids, widgetData)
+                // Pre-emptive hide right before transition so countdown never goes negative.
+                renderWidgets(context, appWidgetManager, ids, widgetData, forceHideChrono = true)
             }
             ALARM_TYPE_PRAYER -> {
-                // Prayer time reached — hide chrono, trigger Flutter to compute next prayer
-                renderWidgets(context, appWidgetManager, ids, widgetData)
-                triggerFlutterUpdate(context)
-                // Re-render after Flutter had time to write new SharedPrefs
-                Handler(Looper.getMainLooper())
-                        .postDelayed(
-                                {
-                                    val freshData =
-                                            es.antonborri.home_widget.HomeWidgetPlugin.getData(
-                                                    context
-                                            )
-                                    val freshIds =
-                                            appWidgetManager.getAppWidgetIds(
-                                                    ComponentName(
-                                                            context,
-                                                            PrayerTimesWidgetProvider::class.java
-                                                    )
-                                            )
-                                    if (freshIds.isNotEmpty()) {
-                                        refreshAllWidgets(
-                                                context,
-                                                appWidgetManager,
-                                                freshIds,
-                                                freshData
-                                        )
-                                    }
-                                },
-                                3000
-                        )
+                // Advance immediately to the next prayer from cached timestamps so the
+                // countdown never disappears even if the Flutter background isolate is slow.
+                refreshAllWidgets(context, appWidgetManager, ids, widgetData, triggerFlutter = true)
             }
         }
     }
 
     // ─── core logic ──────────────────────────────────────────
 
-    /** Full refresh: render widgets + schedule alarms for the next prayer. */
+    /**
+     * Resolves the next future prayer timestamp from [KEY_NEXT_TIMESTAMP] or,
+     * if that timestamp has passed, from the cached multi-day list in
+     * [KEY_SCHEDULE_TIMESTAMPS]. Persists any rolled-forward timestamp back to
+     * SharedPreferences so subsequent renders stay in sync.
+     */
+    private fun resolveNextTargetTimestamp(widgetData: SharedPreferences, now: Long): Long {
+        val current = widgetData.getLong(KEY_NEXT_TIMESTAMP, 0L)
+        if (current > now + MIN_CHRONO_LEAD_MS) {
+            return current
+        }
+
+        val rawList = widgetData.getString(KEY_SCHEDULE_TIMESTAMPS, null)
+        if (!rawList.isNullOrBlank()) {
+            val next = rawList
+                .split(',')
+                .mapNotNull { it.trim().toLongOrNull() }
+                .firstOrNull { it > now + MIN_CHRONO_LEAD_MS }
+            if (next != null) {
+                widgetData.edit().putLong(KEY_NEXT_TIMESTAMP, next).apply()
+                Log.d(TAG, "Rolled widget countdown forward natively to ${java.util.Date(next)}")
+                return next
+            }
+        }
+
+        return current
+    }
+
+    /** Full refresh: advance target natively if needed, render widgets, and schedule next alarms. */
     private fun refreshAllWidgets(
             context: Context,
             appWidgetManager: AppWidgetManager,
             appWidgetIds: IntArray,
             widgetData: SharedPreferences,
+            triggerFlutter: Boolean = false,
     ) {
-        val targetTs = widgetData.getLong("next_prayer_timestamp", 0L)
         val now = System.currentTimeMillis()
+        val previousTs = widgetData.getLong(KEY_NEXT_TIMESTAMP, 0L)
+        val resolvedTs = resolveNextTargetTimestamp(widgetData, now)
+        val rolledForward = resolvedTs > previousTs
 
-        if (targetTs > 0L && now >= targetTs) {
-            // Data is stale — hide chronometer immediately, ask Flutter to refresh
-            Log.w(TAG, "Prayer time already passed (now=$now >= target=$targetTs)")
-            renderWidgets(context, appWidgetManager, appWidgetIds, widgetData)
-            triggerFlutterUpdate(context)
-            Handler(Looper.getMainLooper())
-                    .postDelayed(
-                            {
-                                val freshData =
-                                        es.antonborri.home_widget.HomeWidgetPlugin.getData(context)
-                                val freshIds =
-                                        appWidgetManager.getAppWidgetIds(
-                                                ComponentName(
-                                                        context,
-                                                        PrayerTimesWidgetProvider::class.java
-                                                )
-                                        )
-                                if (freshIds.isNotEmpty()) {
-                                    refreshAllWidgets(
-                                            context,
-                                            appWidgetManager,
-                                            freshIds,
-                                            freshData
-                                    )
-                                }
-                            },
-                            3000
-                    )
-            return
+        renderWidgets(context, appWidgetManager, appWidgetIds, widgetData, resolvedTargetTs = resolvedTs)
+
+        if (resolvedTs > now + MIN_CHRONO_LEAD_MS) {
+            scheduleAlarms(context, resolvedTs)
         }
 
-        renderWidgets(context, appWidgetManager, appWidgetIds, widgetData)
-        scheduleAlarms(context, targetTs)
+        if (triggerFlutter || rolledForward || resolvedTs <= now + MIN_CHRONO_LEAD_MS) {
+            triggerFlutterUpdate(context)
+        }
     }
 
     /** Build RemoteViews for every widget ID and push to the launcher. */
@@ -189,6 +173,8 @@ class PrayerTimesWidgetProvider : HomeWidgetProvider() {
             appWidgetManager: AppWidgetManager,
             appWidgetIds: IntArray,
             widgetData: SharedPreferences,
+            resolvedTargetTs: Long? = null,
+            forceHideChrono: Boolean = false,
     ) {
         for (id in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.prayer_times_widget)
@@ -203,12 +189,12 @@ class PrayerTimesWidgetProvider : HomeWidgetProvider() {
             }
 
             // ── countdown chronometer ──
-            val targetTs = widgetData.getLong("next_prayer_timestamp", 0L)
             val now = System.currentTimeMillis()
+            val targetTs = resolvedTargetTs ?: resolveNextTargetTimestamp(widgetData, now)
             val remaining = targetTs - now
 
             // Only show the Chronometer if we have > 2 s of remaining time.
-            if (targetTs > 0L && remaining > 2000L) {
+            if (!forceHideChrono && targetTs > 0L && remaining > MIN_CHRONO_LEAD_MS) {
                 val baseTime = SystemClock.elapsedRealtime() + remaining
 
                 views.setChronometer(R.id.prayer_widget_chronometer, baseTime, "%s", true)

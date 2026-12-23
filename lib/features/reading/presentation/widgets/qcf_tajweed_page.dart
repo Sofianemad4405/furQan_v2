@@ -5,6 +5,7 @@ import 'package:furqan/features/quran_renderer/presentation/widgets/basmala_widg
 import 'package:furqan/features/quran_renderer/presentation/widgets/surah_header_widget.dart';
 import 'package:furqan/features/quran_renderer/presentation/widgets/verse_frame_widget.dart';
 import 'package:furqan/features/reading/data/data_source/local/tajweed_local_data_source.dart';
+import 'package:furqan/features/reading/presentation/widgets/tajweed_text.dart';
 
 /// A Quran page widget that renders text with Tajweed coloring.
 /// Uses Amiri font (no QCF font dependency) with colored Tajweed markers,
@@ -31,25 +32,8 @@ class QcfTajweedPage extends StatefulWidget {
     this.isDark = false,
   });
 
-  /// Color mapping for Tajweed rules
-  static const Map<String, Color> tajweedColors = {
-    'ghunnah': Color(0xFF00A86B),
-    'qalqalah': Color(0xFF8A2BE2),
-    'madda_normal': Color(0xFF2196F3),
-    'madda_permissible': Color(0xFF64B5F6),
-    'madda_necessary': Color(0xFF1565C0),
-    'madda_obligatory': Color(0xFF0D47A1),
-    'ham_wasl': Color(0xFF9E9E9E),
-    'laam_shamsiyah': Color(0xFF9E9E9E),
-    'idghaam_wo_ghunnah': Color(0xFF00A86B),
-    'idghaam_w_ghunnah': Color(0xFF00A86B),
-    'idghaam_mutajanisayn': Color(0xFF00A86B),
-    'idghaam_mutaqaribayn': Color(0xFF00A86B),
-    'ikhfa': Color(0xFFFF9800),
-    'ikhfa_shafawi': Color(0xFFFF9800),
-    'iqlab': Color(0xFFE91E63),
-    'slnt': Color(0xFFBDBDBD),
-  };
+  /// Color mapping for Tajweed rules (Dar al-Ma'rifa palette).
+  static const Map<String, Color> tajweedColors = TajweedText.tajweedColors;
 
   @override
   State<QcfTajweedPage> createState() => _QcfTajweedPageState();
@@ -123,114 +107,149 @@ class _QcfTajweedPageState extends State<QcfTajweedPage> {
     final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
     final ranges = getPageData(widget.pageNumber);
 
+    final textScaler = MediaQuery.textScalerOf(context);
+
     return Container(
       color: bgColor,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final maxWidth = constraints.maxWidth;
           final maxHeight = constraints.maxHeight;
-          final baseFontSize = (maxWidth * 0.052).clamp(16.0, 32.0);
+          final horizontalPadding = maxWidth * 0.04;
+          final verticalPadding = maxHeight * 0.01;
+          final contentWidth = maxWidth - horizontalPadding * 2;
+          final contentHeight = maxHeight - verticalPadding * 2;
 
-          final children = <Widget>[];
-          final currentSpans = <InlineSpan>[];
-          int? currentFlowSurah;
-
+          // Group the page into headers, basmalas and flowing verse blocks so
+          // the same structure can be measured at different font sizes.
+          final segments = <_PageSegment>[];
+          var currentBlock = <_AyahRef>[];
           for (final range in ranges) {
             final surahNum = int.parse(range['surah'].toString());
             final startAyah = int.parse(range['start'].toString());
             final endAyah = int.parse(range['end'].toString());
-            final surahStarts = startAyah == 1;
 
-            if (surahStarts) {
-              if (currentSpans.isNotEmpty) {
-                children.add(
-                  _buildTextBlock(currentSpans, textColor, baseFontSize),
-                );
-                currentSpans.clear();
+            if (startAyah == 1) {
+              if (currentBlock.isNotEmpty) {
+                segments.add(_PageSegment.text(currentBlock));
+                currentBlock = <_AyahRef>[];
               }
-
-              children.add(
-                SurahHeaderWidget(
-                  surahNumber: surahNum,
-                ),
-              );
-
+              segments.add(_PageSegment.header(surahNum));
               if (surahHasBasmala(surahNum)) {
-                children.add(
-                  const BasmalaWidget(),
-                );
+                segments.add(const _PageSegment.basmala());
               }
-              currentFlowSurah = surahNum;
-            } else if (currentFlowSurah != surahNum) {
-              currentFlowSurah = surahNum;
             }
 
             for (int ayah = startAyah; ayah <= endAyah; ayah++) {
-              final ayahWords = surahAyahData[surahNum]?[ayah] ?? [];
-              if (ayahWords.isEmpty) continue;
+              final words = surahAyahData[surahNum]?[ayah] ?? const [];
+              if (words.isEmpty) continue;
+              currentBlock.add(_AyahRef(surahNum, ayah, words));
+            }
+          }
+          if (currentBlock.isNotEmpty) {
+            segments.add(_PageSegment.text(currentBlock));
+          }
 
-              final verseBgColor =
-                  widget.verseBackgroundColor?.call(surahNum, ayah);
+          final markerColor =
+              isDark ? const Color(0xFF10B981) : const Color(0xFF065F46);
 
-              final verseTextSpans = _buildTajweedTextSpans(
-                ayahWords,
-                textColor,
-                baseFontSize,
-              );
-
-              final recognizer = widget.onTap != null
-                  ? _createRecognizer(surahNum, ayah)
+          List<InlineSpan> spansFor(
+            List<_AyahRef> block,
+            double fontSize, {
+            bool interactive = false,
+          }) {
+            final spans = <InlineSpan>[];
+            for (final ref in block) {
+              final verseBgColor = interactive
+                  ? widget.verseBackgroundColor?.call(ref.surah, ref.ayah)
                   : null;
-
-              currentSpans.add(
+              spans.add(
                 TextSpan(
-                  recognizer: recognizer,
+                  recognizer: interactive && widget.onTap != null
+                      ? _createRecognizer(ref.surah, ref.ayah)
+                      : null,
                   style: verseBgColor != null
                       ? TextStyle(backgroundColor: verseBgColor)
                       : null,
-                  children: verseTextSpans,
+                  children:
+                      _buildTajweedTextSpans(ref.words, textColor, fontSize),
                 ),
               );
-
-              // End-of-ayah marker
-              currentSpans.add(
+              spans.add(
                 buildVerseMarkerSpan(
-                  verseNumber: ayah,
-                  color: isDark
-                      ? const Color(0xFF10B981)
-                      : const Color(0xFF065F46),
-                  fontSize: baseFontSize,
+                  verseNumber: ref.ayah,
+                  color: markerColor,
+                  fontSize: fontSize,
                 ),
               );
             }
+            return spans;
           }
 
-          if (currentSpans.isNotEmpty) {
-            children.add(
-              _buildTextBlock(currentSpans, textColor, baseFontSize),
-            );
-          }
+          final maxFontSize =
+              (widget.fontSize ?? maxWidth * 0.052).clamp(16.0, 32.0);
+          final baseFontSize = fitTajweedFontSize(
+            maxFontSize: maxFontSize,
+            availableHeight: contentHeight,
+            measure: (fontSize) {
+              var total = 0.0;
+              for (final segment in segments) {
+                switch (segment.kind) {
+                  case _SegmentKind.header:
+                    total += _headerHeight;
+                  case _SegmentKind.basmala:
+                    total += _basmalaHeight;
+                  case _SegmentKind.text:
+                    final painter = TextPainter(
+                      text: TextSpan(
+                        children: spansFor(segment.ayahs, fontSize),
+                        style: _baseStyle(fontSize, textColor),
+                      ),
+                      textAlign: TextAlign.justify,
+                      textDirection: TextDirection.rtl,
+                      textScaler: textScaler,
+                    )..layout(maxWidth: contentWidth);
+                    total += painter.height;
+                    painter.dispose();
+                }
+              }
+              return total;
+            },
+          );
+
+          final children = <Widget>[
+            for (final segment in segments)
+              switch (segment.kind) {
+                _SegmentKind.header => SurahHeaderWidget(
+                    surahNumber: segment.surah!,
+                    height: _headerHeight,
+                  ),
+                _SegmentKind.basmala =>
+                  const BasmalaWidget(height: _basmalaHeight),
+                _SegmentKind.text => _buildTextBlock(
+                    spansFor(segment.ayahs, baseFontSize, interactive: true),
+                    textColor,
+                    baseFontSize,
+                  ),
+              },
+          ];
 
           return Directionality(
             textDirection: TextDirection.rtl,
             child: Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: maxWidth * 0.04,
-                vertical: maxHeight * 0.01,
+                horizontal: horizontalPadding,
+                vertical: verticalPadding,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: SingleChildScrollView(
-                      physics: const NeverScrollableScrollPhysics(),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: children,
-                      ),
-                    ),
-                  ),
-                ],
+              // The font is sized to fit the page; scrolling stays enabled as
+              // a fallback so no verse is ever clipped (very small screens or
+              // large accessibility text scales).
+              child: SingleChildScrollView(
+                physics: const ClampingScrollPhysics(),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: children,
+                ),
               ),
             ),
           );
@@ -238,6 +257,16 @@ class _QcfTajweedPageState extends State<QcfTajweedPage> {
       ),
     );
   }
+
+  static const double _headerHeight = 56;
+  static const double _basmalaHeight = 48;
+
+  TextStyle _baseStyle(double fontSize, Color color) => TextStyle(
+        fontFamily: 'Amiri',
+        fontSize: fontSize,
+        color: color,
+        height: 1.85,
+      );
 
   Widget _buildTextBlock(
     List<InlineSpan> spans,
@@ -257,17 +286,24 @@ class _QcfTajweedPageState extends State<QcfTajweedPage> {
     );
   }
 
+  static final RegExp _ayahNumeralWord = RegExp(
+    r'^[\u0660-\u0669\u06F0-\u06F9\d]+$',
+  );
+
   List<InlineSpan> _buildTajweedTextSpans(
     List<String> words,
     Color defaultColor,
     double fontSize,
   ) {
+    final filtered = words
+        .where((w) => !_ayahNumeralWord.hasMatch(w.trim()))
+        .toList();
     final List<InlineSpan> spans = [];
-    for (int i = 0; i < words.length; i++) {
-      final word = words[i];
+    for (int i = 0; i < filtered.length; i++) {
+      final word = filtered[i];
       final wordSpans = _parseTajweedWord(word, defaultColor, fontSize);
       spans.addAll(wordSpans);
-      if (i < words.length - 1) {
+      if (i < filtered.length - 1) {
         spans.add(
           TextSpan(
             text: ' ',
@@ -342,4 +378,55 @@ class _QcfTajweedPageState extends State<QcfTajweedPage> {
     }
     return spans;
   }
+}
+
+/// Returns the largest font size in `[minFontSize, maxFontSize]` whose
+/// measured content height fits [availableHeight]. Falls back to
+/// [minFontSize] when even that does not fit (the page then scrolls).
+@visibleForTesting
+double fitTajweedFontSize({
+  required double maxFontSize,
+  required double availableHeight,
+  required double Function(double fontSize) measure,
+  double minFontSize = 12,
+}) {
+  if (maxFontSize <= minFontSize) return maxFontSize;
+  if (measure(maxFontSize) <= availableHeight) return maxFontSize;
+  var lo = minFontSize;
+  var hi = maxFontSize;
+  for (var i = 0; i < 8 && hi - lo > 0.25; i++) {
+    final mid = (lo + hi) / 2;
+    if (measure(mid) <= availableHeight) {
+      lo = mid;
+    } else {
+      hi = mid;
+    }
+  }
+  return lo;
+}
+
+enum _SegmentKind { header, basmala, text }
+
+class _AyahRef {
+  final int surah;
+  final int ayah;
+  final List<String> words;
+  const _AyahRef(this.surah, this.ayah, this.words);
+}
+
+class _PageSegment {
+  final _SegmentKind kind;
+  final int? surah;
+  final List<_AyahRef> ayahs;
+
+  const _PageSegment.header(int this.surah)
+      : kind = _SegmentKind.header,
+        ayahs = const [];
+  const _PageSegment.basmala()
+      : kind = _SegmentKind.basmala,
+        surah = null,
+        ayahs = const [];
+  _PageSegment.text(this.ayahs)
+      : kind = _SegmentKind.text,
+        surah = null;
 }

@@ -1,8 +1,6 @@
-import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
 import 'dart:developer';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/app/furqan.dart';
@@ -23,42 +21,29 @@ import 'package:furqan/features/prayer_times/presentation/cubit/prayer_times_cub
 import 'package:furqan/features/reading/presentation/cubit/reading_cubit.dart'
     as new_reading;
 import 'package:furqan/features/auth/presentation/cubit/auth_cubit.dart';
-import 'package:furqan/features/reading/domain/entities/surah_base_entity.dart';
 import 'package:furqan/features/reading/data/data_source/local/quran_db_data_source.dart';
 import 'package:furqan/features/khatmah/presentation/cubit/khatmah_cubit.dart';
 import 'package:furqan/features/home_widget/services/home_widget_service.dart';
-import 'package:hive_flutter/hive_flutter.dart';
 import 'package:furqan/features/hadith/data/services/hadith_init_service.dart';
 import 'package:home_widget/home_widget.dart';
-import 'package:furqan/features/azkar&duaas/presentation/cubit/azkar_interaction_cubit.dart';
+import 'package:furqan/features/azkar_duaas/presentation/cubit/azkar_interaction_cubit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
 
-  // Load environment variables
-  await dotenv.load(fileName: ".env");
-
-  // Initialize Hive
-  await Hive.initFlutter();
-  Hive.registerAdapter(SurahBaseEntityAdapter());
-  await Hive.openBox<SurahBaseEntity>('surahs');
-
   // Initialize main app services (DI)
   await init();
   await setupLocator();
 
-  // Initialize Quran Database (copy from assets if needed)
-  // This is non-blocking - DB will be ready when reading features are used
-  sl<QuranDbDataSource>()
-      .init()
-      .then((_) {
-        log('✅ Quran Database initialized successfully');
-      })
-      .catchError((e) {
-        log('❌ Quran Database initialization failed: $e');
-        return null;
-      });
+  // Initialize Quran Database and warm the synchronous verse cache so
+  // getVerse() is ready before UI renders.
+  try {
+    await sl<QuranDbDataSource>().init();
+    log('✅ Quran Database initialized successfully');
+  } catch (e) {
+    log('❌ Quran Database initialization failed: $e');
+  }
 
   // Initialize Hadith Database (check version and import if needed)
   // This ensures upgrades happen even for existing users who skip onboarding
@@ -86,13 +71,20 @@ Future<void> main() async {
     final prefs = sl<Prefs>();
     final isArabic = prefs.locale == 'ar';
 
-    notificationService.requestPermissions().then((granted) {
+    final permission = prefs.shouldPromptForNotifications
+        ? prefs.markNotificationPromptShown().then(
+            (_) => notificationService.requestPermissions(),
+          )
+        : notificationService.hasNotificationPermission();
+    permission.then((granted) {
       log('🔔 Notification permissions granted: $granted');
-      // notificationService.scheduleDailyChallengeReminders(isArabic: isArabic)
+      if (granted) {
+        notificationService.scheduleMultiDayPrayerNotifications(
+          isArabic: isArabic,
+        );
+        notificationService.scheduleDailyAzkarReminders(isArabic: isArabic);
+      }
       notificationService.scheduleKhatmahReminders(isArabic: isArabic);
-
-      // Trigger instant adhan on startup for testing/user request
-      // notificationService.triggerInstantAdhan();
     });
   } catch (e) {
     log('❌ Notification Service initialization failed: $e');
@@ -139,7 +131,6 @@ Future<void> main() async {
     //       log('❌ Azkar widget render failed: $e');
     //     });
   } catch (e) {
-    /// i want to die as i ofnt want to continue in this life fuck it i wanna die, why the fuck wlad el metnaka bto3 google msh 3ayzeen y2blo l7d enharda
     log('❌ Home Widget Service initialization failed: $e');
   }
 
@@ -172,61 +163,51 @@ Future<void> main() async {
         log('❌ Storage cleanup failed: $e');
         return null; // Return FutureOr<Null>
       });
-  if (kDebugMode) {
-    debugPrintRebuildDirtyWidgets = true;
-  }
 
-  // Catch ALL uncaught errors and log full stack trace to find the bool cast crash
   FlutterError.onError = (FlutterErrorDetails details) {
     log('🔴 FLUTTER ERROR: ${details.exception}');
     log('🔴 STACK TRACE:\n${details.stack}');
     FlutterError.presentError(details);
   };
 
-  runZonedGuarded(
-    () {
-      runApp(
-        EasyLocalization(
-          supportedLocales: const [Locale('en'), Locale('ar')],
-          path: 'assets/translations',
-          fallbackLocale: const Locale('en'),
-          child: MultiBlocProvider(
-            providers: [
-              // Global audio player cubit (Singleton from DI)
-              BlocProvider.value(value: audioCubit),
+  // Keep runApp in the same zone as WidgetsFlutterBinding initialization.
+  PlatformDispatcher.instance.onError = (error, stack) {
+    log('Uncaught application error', error: error, stackTrace: stack);
+    return true;
+  };
 
-              // Core theme and localization cubits
-              BlocProvider(create: (context) => sl<ThemeCubit>()..init()),
-              BlocProvider(
-                create: (context) => sl<LocaleCubit>()..init(context),
-              ),
+  runApp(
+    EasyLocalization(
+      supportedLocales: const [Locale('en'), Locale('ar')],
+      path: 'assets/translations',
+      fallbackLocale: const Locale('en'),
+      child: MultiBlocProvider(
+        providers: [
+          // Global audio player cubit (Singleton from DI)
+          BlocProvider.value(value: audioCubit),
 
-              BlocProvider(create: (context) => sl<AuthCubit>()),
-              BlocProvider<new_reading.ReadingCubit>(
-                create: (context) => sl<new_reading.ReadingCubit>(),
-              ),
-              BlocProvider(create: (context) => sl<PrayerTimesCubit>()),
-              BlocProvider(create: (context) => sl<HomeCubit>()..loadHome()),
-              BlocProvider(create: (context) => sl<StatsCubit>()),
-              BlocProvider(create: (context) => sl<SettingsCubit>()),
-              BlocProvider(
-                create: (context) => sl<UserProgressCubit>()..load(),
-              ),
-              BlocProvider(create: (context) => sl<KhatmahCubit>()..loadPlan()),
-              BlocProvider(
-                create: (context) =>
-                    sl<AzkarInteractionCubit>()
-                      ..loadData(locale: sl<Prefs>().locale ?? 'en'),
-              ),
-            ],
-            child: const Furqan(),
+          // Core theme and localization cubits
+          BlocProvider(create: (context) => sl<ThemeCubit>()..init()),
+          BlocProvider(create: (context) => sl<LocaleCubit>()..init(context)),
+
+          BlocProvider(create: (context) => sl<AuthCubit>()),
+          BlocProvider<new_reading.ReadingCubit>(
+            create: (context) => sl<new_reading.ReadingCubit>(),
           ),
-        ),
-      );
-    },
-    (error, stack) {
-      log('🔴 UNCAUGHT ZONE ERROR: $error');
-      log('🔴 STACK TRACE:\n$stack');
-    },
+          BlocProvider(create: (context) => sl<PrayerTimesCubit>()),
+          BlocProvider(create: (context) => sl<HomeCubit>()..loadHome()),
+          BlocProvider(create: (context) => sl<StatsCubit>()),
+          BlocProvider(create: (context) => sl<SettingsCubit>()),
+          BlocProvider(create: (context) => sl<UserProgressCubit>()..load()),
+          BlocProvider(create: (context) => sl<KhatmahCubit>()..loadPlan()),
+          BlocProvider(
+            create: (context) =>
+                sl<AzkarInteractionCubit>()
+                  ..loadData(locale: sl<Prefs>().locale ?? 'en'),
+          ),
+        ],
+        child: const Furqan(),
+      ),
+    ),
   );
 }
