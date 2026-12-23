@@ -4,6 +4,7 @@
 /// ```dart
 /// import 'package:furqan/core/utils/responsive_ui.dart';
 /// ```
+library;
 
 export 'responsive.dart';
 export 'spacing.dart';

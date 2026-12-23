@@ -144,8 +144,9 @@ class LocalStatsRepository implements StatsRepository {
 
       for (int weekIndex = 0; weekIndex < 5; weekIndex++) {
         final weekStart = firstDayOfMonth.add(Duration(days: weekIndex * 7));
-        if (weekStart.month != now.month)
+        if (weekStart.month != now.month) {
           break; // Stop if we've gone past the month
+        }
 
         final weekEntries = weekGroups[weekIndex] ?? [];
 

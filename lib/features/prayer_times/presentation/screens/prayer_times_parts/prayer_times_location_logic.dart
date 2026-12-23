@@ -248,9 +248,9 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
         // Check if we've already asked before (don't spam user)
         final hasAsked = await LocationPermissionHandler.hasAskedPermission();
 
+        if (!mounted) return null;
         if (!hasAsked) {
           // First time - show the explanation dialog and get position
-          // ignore: use_build_context_synchronously
           final position =
               await LocationPermissionHandler.requestPermissionWithExplanation(
                 context,
@@ -482,7 +482,7 @@ extension _PrayerTimesLocationLogic on _PrayerTimesScreenState {
 
       // Step 4: Get current position
       final position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
       ).timeout(const Duration(seconds: 15));
 
       if (mounted) {

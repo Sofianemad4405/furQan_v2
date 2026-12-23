@@ -129,9 +129,9 @@ class _AdhanScreenState extends State<AdhanScreen> {
   Widget build(BuildContext context) {
     final isArabic = context.locale.languageCode == 'ar';
 
-    return WillPopScope(
+    return PopScope(
       // Prevent accidental dismissal - must use STOP button
-      onWillPop: () async => false,
+      canPop: false,
       child: Stack(
         children: [
           const AnimatedBackground(),
@@ -150,14 +150,14 @@ class _AdhanScreenState extends State<AdhanScreen> {
                           Icon(
                             Icons.error_outline,
                             size: 64,
-                            color: Colors.white.withOpacity(0.8),
+                            color: Colors.white.withValues(alpha: 0.8),
                           ),
                           const SizedBox(height: 16),
                           Text(
                             'common_error'.tr(),
                             style: TextStyle(
                               fontSize: 20,
-                              color: Colors.white.withOpacity(0.9),
+                              color: Colors.white.withValues(alpha: 0.9),
                               fontFamily: 'IBM Plex Sans Arabic',
                             ),
                           ),
@@ -165,7 +165,7 @@ class _AdhanScreenState extends State<AdhanScreen> {
                           ElevatedButton(
                             onPressed: () => Navigator.of(context).pop(),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white.withOpacity(0.2),
+                              backgroundColor: Colors.white.withValues(alpha: 0.2),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 32,
                                 vertical: 16,
@@ -193,7 +193,7 @@ class _AdhanScreenState extends State<AdhanScreen> {
                               style: TextStyle(
                                 fontSize: 48,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white.withOpacity(0.9),
+                                color: Colors.white.withValues(alpha: 0.9),
                                 fontFamily: 'IBM Plex Sans Arabic',
                               ),
                             ),
@@ -205,7 +205,7 @@ class _AdhanScreenState extends State<AdhanScreen> {
                             style: TextStyle(
                               fontSize: 32,
                               fontWeight: FontWeight.w600,
-                              color: Colors.white.withOpacity(0.85),
+                              color: Colors.white.withValues(alpha: 0.85),
                               fontFamily: 'IBM Plex Sans Arabic',
                             ),
                           ),
@@ -225,7 +225,7 @@ class _AdhanScreenState extends State<AdhanScreen> {
                                   : 'Playing Adhan...',
                               style: TextStyle(
                                 fontSize: 18,
-                                color: Colors.white.withOpacity(0.8),
+                                color: Colors.white.withValues(alpha: 0.8),
                                 fontFamily: 'IBM Plex Sans Arabic',
                               ),
                             ),
@@ -236,7 +236,7 @@ class _AdhanScreenState extends State<AdhanScreen> {
                           ElevatedButton(
                             onPressed: _stopAdhan,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.red.withOpacity(0.8),
+                              backgroundColor: Colors.red.withValues(alpha: 0.8),
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 48,
@@ -317,7 +317,7 @@ class _PulsingMosqueIconState extends State<_PulsingMosqueIcon>
           child: Icon(
             FlutterIslamicIcons.mosque,
             size: 120,
-            color: Colors.white.withOpacity(0.7),
+            color: Colors.white.withValues(alpha: 0.7),
           ),
         );
       },

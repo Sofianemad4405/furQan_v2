@@ -46,7 +46,7 @@ class _SplashScreenState extends State<SplashScreen>
 
     // Check for app updates
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<UpdateService>().checkForUpdate(context);
+      if (mounted) context.read<UpdateService>().checkForUpdate(context);
     });
   }
 

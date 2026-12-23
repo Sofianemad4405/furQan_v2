@@ -255,11 +255,7 @@ class _QcfLiteMushafScreenState extends State<QcfLiteMushafScreen>
         surah = int.tryParse(first['surah'].toString()) ?? surah;
         ayah = int.tryParse(first['start'].toString()) ?? ayah;
       }
-      _resumeService.saveQcfProgress(
-        surah,
-        ayah,
-        pageNumber: _currentPage,
-      );
+      _resumeService.saveQcfProgress(surah, ayah, pageNumber: _currentPage);
     } catch (_) {}
   }
 

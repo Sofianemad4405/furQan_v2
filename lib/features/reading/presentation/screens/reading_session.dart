@@ -521,7 +521,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                           _reportActivity(prevIndex);
                                         }
                                         await _player.stop();
-                                        if (mounted) {
+                                        if (context.mounted) {
                                           context
                                               .read<ReadingCubit>()
                                               .goToVerse(index);
@@ -725,7 +725,7 @@ class _ReadingSessionScreenState extends State<ReadingSessionScreen> {
                                           _reportActivity(prevIndex);
                                         }
                                         await _player.stop();
-                                        if (mounted) {
+                                        if (context.mounted) {
                                           context
                                               .read<ReadingCubit>()
                                               .goToVerse(index);

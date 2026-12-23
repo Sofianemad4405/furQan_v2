@@ -51,7 +51,7 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
       emit(PrayerTimesLoaded(prayerResponseEntity: response));
     } catch (e) {
       log('🔴 Error getting prayer timings: $e');
-      emit(PrayerTimesError(error: 'errors_general'));
+      emit(const PrayerTimesError(error: 'errors_general'));
     }
   }
 
@@ -74,7 +74,7 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
       return response;
     } catch (e) {
       log('🔴 Error getting prayer response entity: $e');
-      emit(PrayerTimesError(error: 'errors_general'));
+      emit(const PrayerTimesError(error: 'errors_general'));
       throw Exception('errors_general');
     }
   }

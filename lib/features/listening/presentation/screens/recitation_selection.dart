@@ -348,10 +348,10 @@ class _RecitationSelectionPageState extends State<RecitationSelectionPage> {
                 context.locale.languageCode == 'ar'
                     ? "جاري التحميل... ($_bulkDownloadCurrent/$_bulkDownloadTotal)"
                     : "Downloading... ($_bulkDownloadCurrent/$_bulkDownloadTotal)",
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF059669),
+                  color: Color(0xFF059669),
                 ),
               ),
               const SizedBox(height: 12),

@@ -81,7 +81,9 @@ class _TafsirMainPageState extends State<TafsirMainPage> {
                       ),
                     ).then((_) {
                       // When returning, go back to collections view
-                      context.read<TafsirCubit>().backToCollections();
+                      if (context.mounted) {
+                        context.read<TafsirCubit>().backToCollections();
+                      }
                     });
                   }
                 },

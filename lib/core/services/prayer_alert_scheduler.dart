@@ -230,8 +230,8 @@ class PrayerAlertScheduler {
             id: alert.id,
             title: isArabic ? 'منبّه صلاة الفجر' : 'Fajr Wake-Up Alarm',
             body: isArabic
-                ? '$offsetLabel — الصلاة خير من النوم'
-                : '$offsetLabel — Prayer is better than sleep',
+                ? '$offsetLabel - الصلاة خير من النوم'
+                : '$offsetLabel - Prayer is better than sleep',
             scheduledDate: alert.scheduledAt,
             channelId: channelId,
             payload: 'fajr_alarm',

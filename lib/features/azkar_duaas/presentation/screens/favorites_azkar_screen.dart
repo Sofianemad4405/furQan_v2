@@ -44,7 +44,7 @@ class _FavoritesAzkarScreenState extends State<FavoritesAzkarScreen> {
       },
     );
 
-    if (pickedTime != null && mounted) {
+    if (pickedTime != null && context.mounted) {
       final now = DateTime.now();
       final dt = DateTime(
         now.year,

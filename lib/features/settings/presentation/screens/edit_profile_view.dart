@@ -156,7 +156,7 @@ class _EditProfileViewState extends State<EditProfileView>
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.showSnackBarOnce(context, 'common_error'.tr() + ': $e');
+        SnackBarHelper.showSnackBarOnce(context, '${'common_error'.tr()}: $e');
       }
     } finally {
       if (mounted) {
@@ -213,7 +213,7 @@ class _EditProfileViewState extends State<EditProfileView>
           log(e.toString());
           SnackBarHelper.showSnackBarOnce(
             context,
-            'common_error'.tr() + ': $e',
+            '${'common_error'.tr()}: $e',
           );
         }
       } finally {

@@ -72,8 +72,9 @@ class _AchievementsGridState extends State<AchievementsGrid> {
           );
         }
 
-        if (snapshot.hasError)
+        if (snapshot.hasError) {
           return Center(child: Text('errors_general'.tr()));
+        }
         final achievements = snapshot.data ?? [];
 
         if (achievements.isEmpty) {

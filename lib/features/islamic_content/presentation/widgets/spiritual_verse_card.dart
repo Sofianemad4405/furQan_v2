@@ -150,7 +150,7 @@ class SpiritualVerseCard extends StatelessWidget {
                           width: 1,
                         ),
                       ),
-                      child: Icon(
+                      child: const Icon(
                         FlutterIslamicIcons.ramadan,
                         size: 20,
                         color: goldColor,
@@ -295,7 +295,7 @@ class SpiritualVerseCard extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
+                      const Icon(
                         FlutterIslamicIcons.quran,
                         size: 11,
                         color: goldColor,
@@ -303,7 +303,7 @@ class SpiritualVerseCard extends StatelessWidget {
                       const SizedBox(width: 6),
                       Text(
                         isArabic ? verseReferenceAr : verseReferenceEn,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontFamily: 'IBM Plex Sans Arabic',
                           fontSize: 11,
                           fontWeight: FontWeight.w600,

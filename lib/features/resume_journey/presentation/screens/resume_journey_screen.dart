@@ -147,7 +147,9 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
     final surahName = surah == null
         ? ''
         : (meta != null
-              ? (context.locale.languageCode == 'ar' ? meta.titleAr : meta.title)
+              ? (context.locale.languageCode == 'ar'
+                    ? meta.titleAr
+                    : meta.title)
               : 'Surah $surah');
     // Listening mode: show saved playback position (mm:ss) instead of ayah
     if (positionMs != null && positionMs > 0) {
@@ -157,9 +159,7 @@ class _ResumeJourneyScreenState extends State<ResumeJourneyScreen> {
       return '$surahName • $m:$s';
     }
     if (pageNumber != null) {
-      final pageText = 'reading_page_of'.tr(
-        namedArgs: {'page': '$pageNumber'},
-      );
+      final pageText = 'reading_page_of'.tr(namedArgs: {'page': '$pageNumber'});
       return surahName.isEmpty ? pageText : '$surahName • $pageText';
     }
     if (ayah != null) {

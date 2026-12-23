@@ -282,7 +282,7 @@ Widget _buildPreferenceSwitch({
         Switch(
           value: value,
           onChanged: onChanged,
-          activeColor: const Color(0xFF059669),
+          activeThumbColor: const Color(0xFF059669),
         ),
       ],
     ),

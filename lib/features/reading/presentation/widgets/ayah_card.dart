@@ -275,8 +275,9 @@ class _AyahCardState extends State<AyahCard> {
         // Always rebuild if surah changed
         if (previous.surah?.index != current.surah?.index) return true;
         // Rebuild if verse count changed
-        if (previous.surah?.verses.length != current.surah?.verses.length)
+        if (previous.surah?.verses.length != current.surah?.verses.length) {
           return true;
+        }
         // Rebuild if this specific verse's bookmark state changed
         if (previous.surah != null &&
             current.surah != null &&

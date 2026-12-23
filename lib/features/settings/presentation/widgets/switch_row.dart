@@ -24,7 +24,7 @@ class SwitchRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isArabic = context.locale.languageCode == 'ar';
-    final activeColor = const Color(0xFF10B981);
+    const activeColor = Color(0xFF10B981);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
@@ -63,7 +63,7 @@ class SwitchRow extends StatelessWidget {
         trailing: Switch.adaptive(
           value: value,
           onChanged: onChanged,
-          activeColor: activeColor,
+          activeThumbColor: activeColor,
         ),
       ),
     );

@@ -64,6 +64,14 @@ class _LandingPageState extends State<LandingPage> {
   }
 
   @override
+  void dispose() {
+    _pageController.dispose();
+    _nameEnController.dispose();
+    _nameArController.dispose();
+    super.dispose();
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     // FIX: Read the ACTUAL locale from EasyLocalization context

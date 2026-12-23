@@ -221,15 +221,10 @@ class _RootPageState extends State<RootPage> {
           ],
         );
 
-        return WillPopScope(
-          onWillPop: () async {
-            if (_currentIndex != 0) {
-              setState(() {
-                _currentIndex = 0;
-              });
-              return false;
-            }
-            return true;
+        return PopScope(
+          canPop: _currentIndex == 0,
+          onPopInvokedWithResult: (didPop, result) {
+            if (!didPop && _currentIndex != 0) _selectTab(0);
           },
           child: Stack(
             children: [

@@ -26,7 +26,7 @@ int getVerseCount(int surahNumber) {
   return (surah[surahNumber - 1] as Map)['aya'] as int? ?? 0;
 }
 
-/// Revelation place — `"Makkah"` or `"Madinah"`.
+/// Revelation place - `"Makkah"` or `"Madinah"`.
 String getPlace(int surahNumber) {
   if (surahNumber < 1 || surahNumber > totalSurahs) return '';
   return (surah[surahNumber - 1] as Map)['place'] as String? ?? '';

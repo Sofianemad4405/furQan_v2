@@ -301,9 +301,9 @@ class _UnifiedTafsirDialogState extends State<UnifiedTafsirDialog> {
                           child: DropdownButton<int>(
                             value: _selectedTafsirIndex,
                             isExpanded: true,
-                            icon: Icon(
+                            icon: const Icon(
                               Icons.arrow_drop_down_rounded,
-                              color: const Color(0xFF059669),
+                              color: Color(0xFF059669),
                             ),
                             dropdownColor: widget.isDark
                                 ? const Color(0xFF1A1A2E)
@@ -380,8 +380,8 @@ class _UnifiedTafsirDialogState extends State<UnifiedTafsirDialog> {
                       Center(
                         child: Padding(
                           padding: EdgeInsets.all(responsive.sp(32)),
-                          child: CircularProgressIndicator(
-                            valueColor: const AlwaysStoppedAnimation<Color>(
+                          child: const CircularProgressIndicator(
+                            valueColor: AlwaysStoppedAnimation<Color>(
                               Color(0xFF10B981),
                             ),
                           ),
@@ -601,7 +601,7 @@ class _UnifiedTafsirDialogState extends State<UnifiedTafsirDialog> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
+          const Icon(
             Icons.info_outline_rounded,
             color: Colors.orange,
             size: 48,

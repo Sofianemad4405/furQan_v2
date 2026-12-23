@@ -360,7 +360,7 @@ class _AhadithChaptersScreenState extends State<AhadithChaptersScreen> {
                   ),
                 ),
                 // Arrow
-                Icon(
+                const Icon(
                   Icons.chevron_right,
                   color: AhadithTheme.textSec,
                   size: 20,

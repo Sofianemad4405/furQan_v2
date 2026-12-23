@@ -206,7 +206,7 @@ class AudioCubit extends Cubit<AudioState> {
     if (player == null) return;
 
     // Track the previous playing state so we can detect play→pause transitions
-    bool _wasPlaying = false;
+    bool wasPlaying = false;
 
     _playerStateSubscription = player.playerStateStream.listen((playerState) {
       final isNowPlaying = playerState.playing;
@@ -231,7 +231,7 @@ class AudioCubit extends Cubit<AudioState> {
       // When Quran audio transitions from playing → stopped/paused, persist
       // the exact position so any stop trigger (notification, mini player,
       // app kill, in-app controls) is captured immediately.
-      if (_wasPlaying && !isNowPlaying && state.audioType == AudioType.quran) {
+      if (wasPlaying && !isNowPlaying && state.audioType == AudioType.quran) {
         final surahNumber = state.currentSurahNumber;
         if (surahNumber > 0) {
           final posMs = player.position.inMilliseconds;
@@ -249,7 +249,7 @@ class AudioCubit extends Cubit<AudioState> {
           }
         }
       }
-      _wasPlaying = isNowPlaying;
+      wasPlaying = isNowPlaying;
     });
 
     _positionSubscription = player.positionStream.listen((position) {
@@ -658,8 +658,12 @@ class AudioCubit extends Cubit<AudioState> {
   Future<void> _skip(int delta) async {
     final number = state.currentSurahNumber + delta;
     final server = state.moshafServer;
-    if (number < 1 || number > totalSurahs || server == null || server.isEmpty)
+    if (number < 1 ||
+        number > totalSurahs ||
+        server == null ||
+        server.isEmpty) {
       return;
+    }
     await loadSurah(
       audioUrl: surahAudioUrl(server, number),
       surahNumber: number,

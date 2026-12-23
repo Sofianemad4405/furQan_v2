@@ -113,7 +113,8 @@ class _ResumeJourneyCardState extends State<ResumeJourneyCard> {
         }
         return isAr ? 'آخر ما استمعت كان سورة $name' : 'Last listened: $name';
       case ActiveMode.khatmah:
-        final count = context.read<KhatmahLocalStorage>().getCompletedKhatmahCount() + 1;
+        final count =
+            context.read<KhatmahLocalStorage>().getCompletedKhatmahCount() + 1;
         final countStr = isAr ? _toArabicNumerals('$count') : '$count';
         final page = _resumeService.khatmahCurrentPage;
         final start = _resumeService.khatmahStartPage;

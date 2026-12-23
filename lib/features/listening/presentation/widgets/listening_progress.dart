@@ -16,8 +16,10 @@ class _ListeningProgressState extends State<ListeningProgress> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final (seconds, duration) = context.select(
-      (AudioCubit cubit) =>
-          (cubit.state.position.inSeconds, cubit.state.duration?.inSeconds ?? 0),
+      (AudioCubit cubit) => (
+        cubit.state.position.inSeconds,
+        cubit.state.duration?.inSeconds ?? 0,
+      ),
     );
     final limit = duration > 0 ? duration.toDouble() : 1.0;
     return Column(

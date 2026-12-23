@@ -787,10 +787,9 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       reciterName = isArabic ? "اختر القارئ" : "Select Reciter";
     }
 
-    return WillPopScope(
-      onWillPop: () async {
-        _persistCurrentPosition();
-        return true; // يسمح بالخروج
+    return PopScope(
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop && mounted) _persistCurrentPosition();
       },
       child: Scaffold(
         backgroundColor: Colors.transparent,

@@ -136,7 +136,7 @@ PrayerStatus _getLastThirdStatus(List<PrayerListItem> prayers, DateTime now) {
         : currentMinutes;
 
     // Before Isha in real clock AND also before Fajr?
-    // This means daytime — after Fajr but before Isha.
+    // This means daytime - after Fajr but before Isha.
     if (currentMinutes >= fajrMinutes && currentMinutes < ishaMinutes) {
       // Daytime: last third has passed (it ended at Fajr)
       return PrayerStatus.passed;
@@ -184,7 +184,7 @@ String _calculateLastThird(String ishaTime, String fajrTime, DateTime now) {
     );
 
     // Fajr is always the next day relative to Isha
-    // e.g. Isha 20:00, Fajr 05:00 — Fajr must be tomorrow
+    // e.g. Isha 20:00, Fajr 05:00 - Fajr must be tomorrow
     if (fajr.isBefore(isha) || fajr.isAtSameMomentAs(isha)) {
       fajr = fajr.add(const Duration(days: 1));
     }

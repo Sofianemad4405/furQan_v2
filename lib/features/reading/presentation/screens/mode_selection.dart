@@ -84,7 +84,6 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
     int totalAyahs,
     bool isDark,
   ) async {
-    // final prefs = await SharedPreferences.getInstance();
     final prefs = context.read<Prefs>();
     // Use the correct key that matches what landing page saves
     final defaultReciterId = prefs.listeningModeDefaultReciter;
@@ -92,7 +91,8 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
     final dataSource = context.read<RecitersDataSource>();
     final reciter = await dataSource.getReciterById(defaultReciterId);
 
-    if (reciter != null && mounted) {
+    if (!context.mounted) return;
+    if (reciter != null) {
       Navigator.push(
         context,
         MaterialPageRoute(

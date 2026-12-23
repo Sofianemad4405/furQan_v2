@@ -175,15 +175,15 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       child: Container(
         decoration: BoxDecoration(
           color: isDark
-              ? const Color(0xFF1E293B).withOpacity(0.8)
-              : Colors.white.withOpacity(0.9),
+              ? const Color(0xFF1E293B).withValues(alpha: 0.8)
+              : Colors.white.withValues(alpha: 0.9),
           borderRadius: BorderRadius.circular(responsive.radius(12)),
           border: Border.all(
-            color: isDark ? Colors.white10 : Colors.grey.withOpacity(0.2),
+            color: isDark ? Colors.white10 : Colors.grey.withValues(alpha: 0.2),
           ),
           boxShadow: [
             BoxShadow(
-              color: isDark ? Colors.black12 : Colors.grey.withOpacity(0.05),
+              color: isDark ? Colors.black12 : Colors.grey.withValues(alpha: 0.05),
               blurRadius: 4,
               offset: const Offset(0, 2),
             ),
@@ -281,8 +281,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       onSelected: (selected) => setState(() => _selectedCategory = category),
       selectedColor: const Color(0xFF10B981),
       backgroundColor: isDark
-          ? const Color(0xFF1E293B).withOpacity(0.8)
-          : Colors.white.withOpacity(0.9),
+          ? const Color(0xFF1E293B).withValues(alpha: 0.8)
+          : Colors.white.withValues(alpha: 0.9),
       labelStyle: TextStyle(
         color: isSelected
             ? Colors.white
@@ -293,7 +293,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       side: BorderSide(
         color: isSelected
             ? Colors.transparent
-            : (isDark ? Colors.white10 : Colors.grey.withOpacity(0.2)),
+            : (isDark ? Colors.white10 : Colors.grey.withValues(alpha: 0.2)),
       ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
     );
@@ -422,7 +422,7 @@ class _TopicGridCard extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: gradientColors[0].withOpacity(0.3),
+              color: gradientColors[0].withValues(alpha: 0.3),
               blurRadius: 12,
               offset: const Offset(0, 6),
             ),
@@ -440,7 +440,7 @@ class _TopicGridCard extends StatelessWidget {
                 child: Icon(
                   Icons.topic_rounded,
                   size: responsive.sp(100),
-                  color: Colors.white.withOpacity(0.1),
+                  color: Colors.white.withValues(alpha: 0.1),
                 ),
               ),
             ),
@@ -463,7 +463,7 @@ class _TopicGridCard extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
+                        color: Colors.white.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -499,7 +499,7 @@ class _TopicGridCard extends StatelessWidget {
                               Shadow(
                                 offset: const Offset(0, 2),
                                 blurRadius: 4,
-                                color: Colors.black.withOpacity(0.2),
+                                color: Colors.black.withValues(alpha: 0.2),
                               ),
                             ],
                           ),
@@ -514,7 +514,7 @@ class _TopicGridCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 11,
-                            color: Colors.white.withOpacity(0.8),
+                            color: Colors.white.withValues(alpha: 0.8),
                             fontWeight: FontWeight.w500,
                             fontFamily: fontFamily,
                           ),

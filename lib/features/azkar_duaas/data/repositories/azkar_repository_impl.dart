@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'package:furqan/features/azkar_duaas/data/data_sources/azkar_cache_data_source.dart';
 import 'package:furqan/features/azkar_duaas/data/data_sources/azkar_local_data_source.dart';
 import 'package:furqan/features/azkar_duaas/data/data_sources/azkar_remote_data_source.dart';
@@ -44,8 +45,7 @@ class AzkarRepositoryImpl implements AzkarRepository {
         return localItems.map((model) => model.toEntity()).toList();
       }
     } catch (e) {
-      // Log error or handle it
-      print('Local azkar fetch failed for category $categoryId: $e');
+      log('Local azkar fetch failed for category $categoryId: $e');
     }
 
     // Fallback to cache or remote if local fails (optional, but keeps app robust)

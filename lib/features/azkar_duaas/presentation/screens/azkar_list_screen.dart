@@ -146,8 +146,8 @@ class _AzkarListScreenState extends State<AzkarListScreen> {
                                 Icons.search_off_rounded,
                                 size: responsive.iconSize(48),
                                 color: isDark
-                                    ? Colors.white.withOpacity(0.5)
-                                    : Colors.black.withOpacity(0.5),
+                                    ? Colors.white.withValues(alpha: 0.5)
+                                    : Colors.black.withValues(alpha: 0.5),
                               ),
                               SizedBox(height: responsive.sp(16)),
                               Text(

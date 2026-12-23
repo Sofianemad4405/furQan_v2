@@ -58,8 +58,9 @@ class Reciter {
   }
 
   Moshaf? recordingFor(int number, {Moshaf? preferred}) {
-    if (preferred != null && preferred.isSurahAvailable(number))
+    if (preferred != null && preferred.isSurahAvailable(number)) {
       return preferred;
+    }
     return moshafList
         .where((recording) => recording.isSurahAvailable(number))
         .firstOrNull;
