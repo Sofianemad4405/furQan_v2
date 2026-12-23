@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:developer';
 import 'package:flutter/services.dart';
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/features/reading/data/data_source/local/english_translation.dart';
 import 'package:furqan/features/reading/data/data_source/local/liked_ayahs_data_source.dart';
 import 'package:furqan/features/reading/data/data_source/local/quran_db_data_source.dart';
 import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source.dart';
@@ -32,19 +33,7 @@ class ReadingLocalDataSourceImpl implements ReadingLocalDataSource {
       throw Exception('Surah $surahNumber not found in database');
     }
 
-    // Load English translation (still from JSON - translations not in main DB)
-    Map<String, dynamic> translationMap = {};
-    try {
-      final translationString = await rootBundle.loadString(
-        'assets/quran/translation/en/en_translation_$surahNumber.json',
-      );
-      final Map<String, dynamic> translationData = json.decode(
-        translationString,
-      );
-      translationMap = translationData['verse'] as Map<String, dynamic>? ?? {};
-    } catch (e) {
-      log('⚠️ Could not load translation for surah $surahNumber: $e');
-    }
+    final translationMap = await loadEnglishTranslation(surahNumber);
 
     // Fetch liked ayahs from local data source
     final likedAyahs = await _getLikedAyahsForSurah(surahIndex);

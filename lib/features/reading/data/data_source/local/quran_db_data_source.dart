@@ -1,11 +1,9 @@
 import 'dart:developer';
-import 'dart:io';
 
-import 'package:flutter/services.dart';
 import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
-import 'package:path/path.dart' as p;
+
+import 'bundled_database.dart';
 
 /// Data source for accessing the main Quran database (Quraan.db)
 /// This replaces the individual JSON files in assets/quran/surah/
@@ -18,116 +16,56 @@ import 'package:path/path.dart' as p;
 ///   - AYA_num (INTEGER): Ayah number within the surah (1-based)
 ///   - AYA (TEXT): The ayah text in Arabic (includes inline number markers)
 class QuranDbDataSource {
-  Database? _database;
-  String? _databasePath;
-  List<QuranAyahRow>? _allAyahsCache;
-
-  QuranDbDataSource({Database? database}) : _database = database;
-
-  static const String _fileName = 'Quraan.db';
-  static const String _assetPath = 'assets/quran/db/$_fileName';
+  final BundledDatabase _database;
   static const String _tableName = 'ALL';
-  static const int _expectedDbVersion = 2;
+  Future<List<QuranAyahRow>>? _allAyahs;
+  final _bySurah = <int, List<QuranAyahRow>>{};
+
+  QuranDbDataSource({Database? database})
+    : _database = BundledDatabase(
+        'assets/quran/db/Quraan.db',
+        version: 3,
+        directory: 'quran_databases',
+        database: database,
+      );
 
   /// Initialize the database (call on app startup) and warm the shared
   /// synchronous verse cache in [QuranDataService].
   Future<void> init() async {
-    await _openDatabase();
     final rows = await getAllAyahs();
     populateVerseCache({
-      for (final row in rows) '${row.surahNumber}:${row.ayahNumber}': row.ayahText,
+      for (final row in rows)
+        '${row.surahNumber}:${row.ayahNumber}': row.ayahText,
     });
-  }
-
-  Future<String> _getDatabasePath() async {
-    if (_databasePath != null) return _databasePath!;
-
-    final appDir = await getApplicationDocumentsDirectory();
-    _databasePath = p.join(appDir.path, 'quran_databases');
-
-    final dir = Directory(_databasePath!);
-    if (!await dir.exists()) {
-      await dir.create(recursive: true);
-    }
-
-    return _databasePath!;
-  }
-
-  Future<String> _ensureDatabaseExists() async {
-    final dbPath = await _getDatabasePath();
-    final targetPath = p.join(dbPath, _fileName);
-
-    if (await File(targetPath).exists()) {
-      if (await _isDatabaseCurrent(targetPath)) {
-        return targetPath;
-      }
-      log('🔄 QuranDB: Upgrading cached Quran database to v$_expectedDbVersion');
-    }
-
-    try {
-      final data = await rootBundle.load(_assetPath);
-      final bytes = data.buffer.asUint8List();
-      await File(targetPath).writeAsBytes(bytes, flush: true);
-      log('✅ QuranDB: Copied Quran database to $targetPath');
-    } catch (e) {
-      log('❌ QuranDB: Failed to copy Quran database: $e');
-      rethrow;
-    }
-
-    return targetPath;
-  }
-
-  Future<bool> _isDatabaseCurrent(String dbPath) async {
-    Database? db;
-    try {
-      db = await openDatabase(dbPath, readOnly: true);
-      final result = await db.rawQuery('PRAGMA user_version');
-      final version = result.first.values.first as int? ?? 0;
-      return version >= _expectedDbVersion;
-    } catch (_) {
-      return false;
-    } finally {
-      await db?.close();
-    }
-  }
-
-  Future<Database> _openDatabase() async {
-    if (_database != null && _database!.isOpen) {
-      return _database!;
-    }
-
-    final dbPath = await _ensureDatabaseExists();
-    _database = await openDatabase(dbPath, readOnly: true);
-    log('✅ QuranDB: Database opened successfully');
-    return _database!;
   }
 
   /// Get all 6,236 ayahs ordered by surah and ayah number.
   /// Cached in memory after the first read.
-  Future<List<QuranAyahRow>> getAllAyahs() async {
-    if (_allAyahsCache != null) return _allAyahsCache!;
-    final db = await _openDatabase();
-    final results = await db.query(
-      _tableName,
-      orderBy: 'SURA_num ASC, AYA_num ASC',
-    );
-    return _allAyahsCache = results.map(QuranAyahRow.fromMap).toList();
+  Future<List<QuranAyahRow>> getAllAyahs() => _allAyahs ??= _readAllAyahs();
+
+  Future<List<QuranAyahRow>> _readAllAyahs() async {
+    try {
+      final db = await _database.open();
+      final results = await db.query(
+        _tableName,
+        orderBy: 'SURA_num ASC, AYA_num ASC',
+      );
+      final rows = results.map(QuranAyahRow.fromMap).toList();
+      for (final row in rows) {
+        (_bySurah[row.surahNumber] ??= []).add(row);
+      }
+      return List.unmodifiable(rows);
+    } catch (_) {
+      _allAyahs = null;
+      rethrow;
+    }
   }
 
   /// Get all ayahs for a specific surah
-  /// Returns a list of maps with keys: SURA_num, SURA, AYA_num, AYA
   Future<List<QuranAyahRow>> getAyahsBySurah(int surahNumber) async {
     try {
-      final db = await _openDatabase();
-
-      final results = await db.query(
-        _tableName,
-        where: 'SURA_num = ?',
-        whereArgs: [surahNumber],
-        orderBy: 'AYA_num ASC',
-      );
-
-      return results.map((map) => QuranAyahRow.fromMap(map)).toList();
+      await getAllAyahs();
+      return List.of(_bySurah[surahNumber] ?? const []);
     } catch (e) {
       log('❌ QuranDB: Error getting ayahs for surah $surahNumber: $e');
       return [];
@@ -137,7 +75,12 @@ class QuranDbDataSource {
   /// Get a single ayah by surah and ayah number
   Future<QuranAyahRow?> getAyah(int surahNumber, int ayahNumber) async {
     try {
-      final db = await _openDatabase();
+      // Topic and matching screens resolve many references in a row.
+      final cached = _bySurah[surahNumber];
+      if (cached != null) {
+        return cached.where((row) => row.ayahNumber == ayahNumber).firstOrNull;
+      }
+      final db = await _database.open();
 
       final results = await db.query(
         _tableName,
@@ -161,7 +104,7 @@ class QuranDbDataSource {
     int endAyah,
   ) async {
     try {
-      final db = await _openDatabase();
+      final db = await _database.open();
 
       final results = await db.query(
         _tableName,
@@ -180,10 +123,10 @@ class QuranDbDataSource {
   /// Get the total number of ayahs in a surah
   Future<int> getAyahCount(int surahNumber) async {
     try {
-      final db = await _openDatabase();
+      final db = await _database.open();
 
       final result = await db.rawQuery(
-        'SELECT COUNT(*) as count FROM $_tableName WHERE SURA_num = ?',
+        'SELECT COUNT(*) as count FROM "$_tableName" WHERE SURA_num = ?',
         [surahNumber],
       );
 
@@ -197,10 +140,10 @@ class QuranDbDataSource {
   /// Get distinct surah info (number and Arabic name)
   Future<List<SurahBasicInfo>> getAllSurahInfo() async {
     try {
-      final db = await _openDatabase();
+      final db = await _database.open();
 
       final results = await db.rawQuery(
-        'SELECT DISTINCT SURA_num, SURA FROM $_tableName ORDER BY SURA_num ASC',
+        'SELECT DISTINCT SURA_num, SURA FROM "$_tableName" ORDER BY SURA_num ASC',
       );
 
       return results.map((map) => SurahBasicInfo.fromMap(map)).toList();
@@ -216,7 +159,7 @@ class QuranDbDataSource {
     int limit = 100,
   }) async {
     try {
-      final db = await _openDatabase();
+      final db = await _database.open();
 
       final results = await db.query(
         _tableName,
@@ -235,11 +178,13 @@ class QuranDbDataSource {
 
   /// Close the database
   Future<void> dispose() async {
-    _allAyahsCache = null;
-    if (_database != null && _database!.isOpen) {
-      await _database!.close();
-      _database = null;
-      log('✅ QuranDB: Database closed');
+    // Let an in-flight read finish before invalidating its grouped rows.
+    try {
+      await _allAyahs;
+    } finally {
+      _allAyahs = null;
+      _bySurah.clear();
+      await _database.close();
     }
   }
 }

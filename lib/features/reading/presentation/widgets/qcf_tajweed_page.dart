@@ -41,6 +41,16 @@ class QcfTajweedPage extends StatefulWidget {
 
 class _QcfTajweedPageState extends State<QcfTajweedPage> {
   final List<GestureRecognizer> _recognizers = [];
+  late Future<Map<int, Map<int, List<String>>>> _data = _loadPageTajweedData();
+
+  @override
+  void didUpdateWidget(QcfTajweedPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.pageNumber != oldWidget.pageNumber ||
+        widget.dataSource != oldWidget.dataSource) {
+      _data = _loadPageTajweedData();
+    }
+  }
 
   @override
   void dispose() {
@@ -64,7 +74,7 @@ class _QcfTajweedPageState extends State<QcfTajweedPage> {
     }
 
     return FutureBuilder<Map<int, Map<int, List<String>>>>(
-      future: _loadPageTajweedData(widget.pageNumber),
+      future: _data,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
@@ -77,17 +87,17 @@ class _QcfTajweedPageState extends State<QcfTajweedPage> {
     );
   }
 
-  Future<Map<int, Map<int, List<String>>>> _loadPageTajweedData(
-    int pageNumber,
-  ) async {
-    final ranges = getPageData(pageNumber);
-    final Map<int, Map<int, List<String>>> result = {};
-    for (final r in ranges) {
-      final surah = int.parse(r['surah'].toString());
-      if (!result.containsKey(surah)) {
-        final ayahMap = await widget.dataSource.getAyahsBySurah(surah);
-        result[surah] = ayahMap;
-      }
+  Future<Map<int, Map<int, List<String>>>> _loadPageTajweedData() async {
+    final ranges = getPageData(widget.pageNumber);
+    final source = widget.dataSource;
+    final result = <int, Map<int, List<String>>>{};
+    for (final range in ranges) {
+      final surah = range['surah'] as int;
+      result[surah] = await source.getAyahsBySurah(
+        surah,
+        start: range['start'] as int,
+        end: range['end'] as int,
+      );
     }
     return result;
   }

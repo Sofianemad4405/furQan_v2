@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:developer';
 import 'package:flutter/services.dart';
 import 'package:furqan/core/di/get_it_service.dart';
+import 'package:furqan/features/reading/data/data_source/local/english_translation.dart';
 import 'package:furqan/features/reading/data/data_source/local/quran_db_data_source.dart';
 import 'package:furqan/features/reading/domain/entities/mushaf_text_ayah.dart';
 import 'package:furqan/features/reading/domain/entities/mushaf_text_surah.dart';
@@ -30,6 +31,10 @@ class MushafTextRepository {
     final metadataJson = await rootBundle.loadString('assets/quran/surah.json');
     final List<dynamic> metadataList = json.decode(metadataJson);
 
+    final translations = await Future.wait([
+      for (var i = 1; i <= metadataList.length; i++) loadEnglishTranslation(i),
+    ]);
+
     for (int i = 0; i < metadataList.length; i++) {
       final meta = metadataList[i];
       final surahNumber = i + 1;
@@ -43,23 +48,7 @@ class MushafTextRepository {
         continue;
       }
 
-      // Load translation from JSON (translations not in main DB)
-      Map<String, dynamic> translationMap = {};
-      try {
-        final translationJson = await rootBundle.loadString(
-          'assets/quran/translation/en/en_translation_$surahNumber.json',
-        );
-        final Map<String, dynamic> translationData = json.decode(
-          translationJson,
-        );
-        translationMap =
-            translationData['verse'] as Map<String, dynamic>? ?? {};
-      } catch (e) {
-        log(
-          '⚠️ MushafTextRepo: Could not load translation for surah $surahNumber',
-        );
-      }
-
+      final translationMap = translations[i];
       final ayahs = <MushafTextAyah>[];
 
       for (final row in ayahRows) {
