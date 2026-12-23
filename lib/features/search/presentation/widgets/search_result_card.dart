@@ -659,7 +659,9 @@ class _SearchResultCardState extends State<SearchResultCard> {
               size: 20,
             ),
             label: Text(
-              'search_show_transliteration'.tr(),
+              sl<Prefs>().showTransliteration
+                  ? 'search_hide_transliteration'.tr()
+                  : 'search_show_transliteration'.tr(),
               style: const TextStyle(fontFamily: "IBM Plex Sans Arabic"),
             ),
             style: TextButton.styleFrom(

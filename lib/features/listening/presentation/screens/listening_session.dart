@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:developer';
 
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:furqan/core/bgs/bgs.dart';
@@ -1159,24 +1160,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     final m = d.inMinutes.toString().padLeft(2, '0');
     final s = (d.inSeconds % 60).toString().padLeft(2, '0');
     final time = "$m:$s";
-    return isArabic ? _toArabicNumerals(time) : time;
-  }
-
-  /// Convert English numerals to Arabic numerals
-  String _toArabicNumerals(String input) {
-    const englishToArabic = {
-      '0': '٠',
-      '1': '١',
-      '2': '٢',
-      '3': '٣',
-      '4': '٤',
-      '5': '٥',
-      '6': '٦',
-      '7': '٧',
-      '8': '٨',
-      '9': '٩',
-    };
-    return input.split('').map((c) => englishToArabic[c] ?? c).join();
+    return isArabic ? toArabicDigits(time) : time;
   }
 
   /// Get localized revelation place
@@ -1348,7 +1332,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                                     0,
                                   ),
                                   child: Text(
-                                    "${isArabic ? 'سورة' : 'SURAH'} $_currentSurahNumber",
+                                    "${isArabic ? 'سورة' : 'SURAH'} ${localizeNumber(_currentSurahNumber, context)}",
                                     style: const TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.bold,
@@ -1365,6 +1349,9 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                             isArabic
                                 ? _currentSurahNameArabic
                                 : _currentSurahName,
+                            textDirection: isArabic
+                                ? TextDirection.rtl
+                                : TextDirection.ltr,
                             style: TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
@@ -1378,6 +1365,9 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                             isArabic
                                 ? _currentSurahName
                                 : _currentSurahNameArabic,
+                            textDirection: isArabic
+                                ? TextDirection.ltr
+                                : TextDirection.rtl,
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontFamily: isArabic ? null : 'Amiri',
@@ -1621,7 +1611,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                                 Icons.format_list_numbered_rounded,
                                 isArabic ? "الآيات" : "Ayahs",
                                 isArabic
-                                    ? _toArabicNumerals('$_currentTotalAyahs')
+                                    ? toArabicDigits('$_currentTotalAyahs')
                                     : '$_currentTotalAyahs',
                                 isDark,
                               ),
@@ -2026,7 +2016,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                 return Transform.translate(
                   offset: Offset(_surahNoSlideAnimation.value, 0),
                   child: Text(
-                    "${isArabic ? 'سورة' : 'SURAH'} $_currentSurahNumber",
+                    "${isArabic ? 'سورة' : 'SURAH'} ${localizeNumber(_currentSurahNumber, context)}",
                     style: const TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
@@ -2041,6 +2031,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
           // Primary surah name (Arabic when ar, English when en)
           Text(
             isArabic ? _currentSurahNameArabic : _currentSurahName,
+            textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
             style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
@@ -2052,6 +2043,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
           // Secondary surah name (English when ar, Arabic when en)
           Text(
             isArabic ? _currentSurahName : _currentSurahNameArabic,
+            textDirection: isArabic ? TextDirection.ltr : TextDirection.rtl,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: isArabic ? null : 'Amiri',
@@ -2248,6 +2240,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
   }
 
   Widget _buildControls(bool isDark) {
+    final isArabic = context.locale.languageCode == 'ar';
     return FittedBox(
       fit: BoxFit.scaleDown,
       child: Row(
@@ -2279,7 +2272,12 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                   size: 22,
                   color: isDark ? Colors.white54 : Colors.black54,
                 ),
-                const Text("-5s", style: TextStyle(fontSize: 9)),
+                Text(
+                  isArabic ? '-٥ ث' : '-5s',
+                  textDirection: TextDirection.ltr,
+                  semanticsLabel: 'listening_rewind_five'.tr(),
+                  style: const TextStyle(fontSize: 9),
+                ),
               ],
             ),
             onPressed: () => _audioCubit.seekBackward(5),
@@ -2325,7 +2323,12 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                   size: 22,
                   color: isDark ? Colors.white54 : Colors.black54,
                 ),
-                const Text("+5s", style: TextStyle(fontSize: 9)),
+                Text(
+                  isArabic ? '+٥ ث' : '+5s',
+                  textDirection: TextDirection.ltr,
+                  semanticsLabel: 'listening_forward_five'.tr(),
+                  style: const TextStyle(fontSize: 9),
+                ),
               ],
             ),
             onPressed: () => _audioCubit.seekForward(5),
@@ -2372,7 +2375,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
             Icons.format_list_numbered_rounded,
             isArabic ? "الآيات" : "Ayahs",
             isArabic
-                ? _toArabicNumerals("$_currentTotalAyahs")
+                ? toArabicDigits("$_currentTotalAyahs")
                 : "$_currentTotalAyahs",
             isDark,
           ),

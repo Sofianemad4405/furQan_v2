@@ -36,6 +36,7 @@ import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit
 import 'package:furqan/core/services/reading_session_service.dart';
 import 'package:furqan/core/services/reading_session_mixin.dart';
 import 'package:furqan/core/utils/responsive_ui.dart';
+import 'package:furqan/core/utils/localization_utils.dart';
 import 'package:furqan/features/reading/data/data_source/local/recitation_local_data_source.dart';
 import 'package:furqan/features/reading/presentation/widgets/reciter_selection_sheet.dart';
 import 'package:furqan/features/reading/data/data_source/local/liked_ayahs_data_source.dart';
@@ -267,7 +268,9 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
         surah: state.currentSurah!,
         fontSize: state.fontSize,
         pageIndex: _lastPageViewIndex,
-        scrollOffset: _scrollController.hasClients ? _scrollController.offset : 0,
+        scrollOffset: _scrollController.hasClients
+            ? _scrollController.offset
+            : 0,
       );
     }
 
@@ -587,7 +590,9 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
     final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
     final bgColor = isDark ? const Color(0xFF162032) : const Color(0xFFF8F3E8);
     final reciterName = isArabic ? reciter.nameAr : reciter.nameEn;
-    final surahName = isArabic ? getSurahNameArabic(surah) : getSurahNameEnglish(surah);
+    final surahName = isArabic
+        ? getSurahNameArabic(surah)
+        : getSurahNameEnglish(surah);
 
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
@@ -627,7 +632,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  '$surahName - ${isArabic ? 'آية' : 'Ayah'} $ayah',
+                  '$surahName - ${'reading_ayah'.tr()} ${localizeNumber(ayah, context)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -669,15 +674,13 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
   /// Share the current page as an image
   Future<void> _shareCurrentPage(BuildContext context, bool isDark) async {
     try {
+      final isArabic = context.locale.languageCode == 'ar';
       final state = context.read<MushafTextCubit>().state;
       final currentPageNumber = state.currentPage + 1;
       final pageKey = _pageKeys[currentPageNumber];
 
       if (pageKey == null || pageKey.currentContext == null) {
-        SnackBarHelper.showSnackBarOnce(
-          context,
-          'Unable to capture page. Please try again.',
-        );
+        SnackBarHelper.showSnackBarOnce(context, 'reading_capture_failed'.tr());
         return;
       }
 
@@ -702,20 +705,22 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
           text: 'page_share_title'.tr(
             namedArgs: {
               'surah':
-                  (context.locale.languageCode == 'ar'
+                  (isArabic
                       ? state.currentSurah?.nameArabic
                       : state.currentSurah?.nameEnglish) ??
-                  'Quran',
-              'page': currentPageNumber.toString(),
+                  'quran_reading'.tr(),
+              'page': isArabic
+                  ? toArabicDigits('$currentPageNumber')
+                  : '$currentPageNumber',
             },
           ),
-          subject: 'Quran Page - FurQan App',
+          subject: 'reading_page_subject'.tr(),
         ),
       );
     } catch (e) {
       dev.log('🔴 Share page error: $e');
       if (context.mounted) {
-        SnackBarHelper.showSnackBarOnce(context, 'Failed to share page');
+        SnackBarHelper.showSnackBarOnce(context, 'reading_share_failed'.tr());
       }
     }
   }
@@ -900,7 +905,9 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
           }
 
           if (state.status == MushafTextStatus.error) {
-            return Center(child: Text(state.errorMessage?.tr() ?? 'Error'));
+            return Center(
+              child: Text(state.errorMessage?.tr() ?? 'common_error'.tr()),
+            );
           }
 
           if (state.status == MushafTextStatus.loaded &&
@@ -970,17 +977,20 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
             onPressed: () => Navigator.pop(context),
             color: isDark ? Colors.white : Colors.black,
           ),
-          const Spacer(),
-          if (surah != null)
-            Text(
-              isArabic ? surah.nameArabic : surah.nameEnglish,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: isDark ? Colors.white : Colors.black,
-              ),
+          Expanded(
+            child: Center(
+              child: surah == null
+                  ? const SizedBox.shrink()
+                  : Text(
+                      isArabic ? surah.nameArabic : surah.nameEnglish,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: isDark ? Colors.white : Colors.black,
+                      ),
+                    ),
             ),
-          const Spacer(),
+          ),
           if (!isLandscape)
             IconButton(
               icon: Icon(
@@ -992,14 +1002,15 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
               onPressed: _toggleViewMode,
               onLongPress: () => _shareCurrentPage(context, isDark),
               tooltip: _isContinuousMode
-                  ? 'Switch to page mode'
-                  : 'Switch to list mode',
+                  ? 'mushaf_switch_to_pages'.tr()
+                  : 'mushaf_switch_to_scroll'.tr(),
             ),
           IconButton(
             icon: Icon(
               Icons.remove_circle_outline_rounded,
               color: isDark ? Colors.white70 : Colors.black54,
             ),
+            tooltip: 'reading_decrease_font'.tr(),
             onPressed: () => context.read<MushafTextCubit>().decreaseFontSize(),
           ),
           IconButton(
@@ -1007,6 +1018,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
               Icons.add_circle_outline_rounded,
               color: isDark ? Colors.white70 : Colors.black54,
             ),
+            tooltip: 'reading_increase_font'.tr(),
             onPressed: () => context.read<MushafTextCubit>().increaseFontSize(),
           ),
         ],
@@ -1396,7 +1408,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
         ),
         // Compact navigation bar with page indicator in center
         Container(
-          height: 56,
+          constraints: const BoxConstraints(minHeight: 56),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
             border: Border(
@@ -1414,6 +1426,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
             children: [
               // Previous button
               IconButton(
+                tooltip: MaterialLocalizations.of(context).previousPageTooltip,
                 onPressed: () => _navigateToPreviousPage(
                   state,
                   isLandscape,
@@ -1439,6 +1452,7 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
               ),
               // Next button
               IconButton(
+                tooltip: MaterialLocalizations.of(context).nextPageTooltip,
                 onPressed: () =>
                     _navigateToNextPage(state, isLandscape, allPages.length),
                 icon: Icon(
@@ -1509,7 +1523,14 @@ class _MushafTextViewScreenState extends State<MushafTextViewScreen>
             Container(
               padding: const EdgeInsets.all(8),
               child: Text(
-                'FurQan - ${surah.nameEnglish} - Page $pageNumber',
+                'page_share_title'.tr(
+                  namedArgs: {
+                    'surah': context.locale.languageCode == 'ar'
+                        ? surah.nameArabic
+                        : surah.nameEnglish,
+                    'page': localizeNumber(pageNumber, context),
+                  },
+                ),
                 style: TextStyle(
                   fontSize: 10,
                   color: isDark ? Colors.white54 : Colors.black45,
@@ -1625,7 +1646,8 @@ class _PageIndicator extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        text,
+        text.localizedDigits(context),
+        textDirection: ui.TextDirection.ltr,
         style: TextStyle(
           fontSize: 14,
           color: isDark ? Colors.white70 : Colors.black54,
@@ -2020,7 +2042,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
     final isArabic = context.locale.languageCode == 'ar';
     final state = context.read<MushafTextCubit>().state;
     final surahName = isArabic
-        ? (state.currentSurah?.nameArabic ?? ayah.surahNameEnglish)
+        ? (state.currentSurah?.nameArabic ?? ayah.surahNameArabic)
         : ayah.surahNameEnglish;
 
     showModalBottomSheet(
@@ -2045,7 +2067,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
                   children: [
                     // Header
                     Text(
-                      '$surahName - ${isArabic ? 'آية' : 'Verse'} ${ayah.ayahNumber}',
+                      '$surahName - ${'reading_ayah'.tr()} ${localizeNumber(ayah.ayahNumber, context)}',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -2267,7 +2289,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
                   ),
                   SizedBox(height: responsive.sp(8)),
                   Text(
-                    '${ayah.surahNameEnglish} - ${isArabic ? 'آية' : 'Verse'} ${ayah.ayahNumber}',
+                    isArabic ? ayah.arabicReference : ayah.englishReference,
                     style: TextStyle(
                       fontSize: responsive.fontSize(14),
                       color: const Color(0xFF059669),
@@ -2407,7 +2429,9 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
                             ),
                             SizedBox(height: responsive.isLandscape ? 4 : 8),
                             Text(
-                              '${ayah.surahNameEnglish} - ${isArabic ? 'آية' : 'Verse'} ${ayah.ayahNumber}',
+                              isArabic
+                                  ? ayah.arabicReference
+                                  : ayah.englishReference,
                               style: TextStyle(
                                 fontSize: responsive.isLandscape ? 12 : 14,
                                 color: const Color(0xFF059669),
@@ -2650,6 +2674,7 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
     required MushafTextAyah ayah,
   }) async {
     try {
+      final isArabic = context.locale.languageCode == 'ar';
       final boundary =
           repaintBoundaryKey.currentContext?.findRenderObject()
               as RenderRepaintBoundary?;
@@ -2671,13 +2696,19 @@ class _AyahSelectableTextState extends State<_AyahSelectableText> {
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path)],
-          text: 'Ayah ${ayah.ayahNumber} from Surah ${ayah.surahNameEnglish}',
-          subject: 'Quran Verse - FurQan App',
+          text: 'reading_verse_reference'.tr(
+            namedArgs: {
+              'ayah': isArabic
+                  ? toArabicDigits('${ayah.ayahNumber}')
+                  : '${ayah.ayahNumber}',
+              'surah': isArabic ? ayah.surahNameArabic : ayah.surahNameEnglish,
+            },
+          ),
+          subject: 'reading_verse_subject'.tr(),
         ),
       );
     } catch (e) {
       dev.log('🔴 Share error: $e');
     }
   }
-
 }

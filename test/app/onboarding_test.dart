@@ -9,6 +9,7 @@ import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/themes/cubit/locale_cubit.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
 import 'package:furqan/features/landing/presentation/landing.dart';
+import 'package:furqan/features/quran_renderer/presentation/widgets/mushaf_page_controls.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../localized_app.dart';
@@ -16,7 +17,7 @@ import '../localized_app.dart';
 void main() {
   for (final language in ['en', 'ar']) {
     testWidgets(
-      'new $language installation resolves the correct onboarding direction',
+      'new $language installation resolves direction and restores system bars after reading',
       (tester) async {
         SharedPreferences.setMockInitialValues({});
         final prefs = Prefs(await SharedPreferences.getInstance());
@@ -56,6 +57,25 @@ void main() {
           language == 'en' ? TextDirection.ltr : TextDirection.rtl,
         );
         expect(context.read<LocaleCubit>().state.languageCode, language);
+        Brightness? icons() =>
+            SystemChrome.latestStyle?.statusBarIconBrightness;
+        expect(icons(), Brightness.light);
+        appNavigatorKey.currentState!.push(
+          MaterialPageRoute<void>(
+            builder: (_) => const MushafSystemBars(
+              background: Colors.white,
+              child: ColoredBox(color: Colors.white),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(icons(), Brightness.dark);
+        appNavigatorKey.currentState!.pop();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.pump();
+        expect(icons(), Brightness.light);
         await tester.pumpWidget(const SizedBox.shrink());
       },
     );

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +15,8 @@ import 'package:furqan/features/listening/presentation/screens/listening_session
 import 'package:furqan/features/reading/data/data_source/local/quran_db_data_source.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../localized_app.dart';
 
 class _Player extends Fake implements AudioPlayer {
   final states = StreamController<PlayerState>.broadcast();
@@ -63,90 +65,85 @@ class _Reciters extends RecitersDataSource {
   );
 }
 
-class _Assets extends AssetLoader {
-  @override
-  Future<Map<String, dynamic>> load(String path, Locale locale) async => {};
-}
-
 void main() {
-  testWidgets(
-    'listening keeps resume position without extra progress writers or leaked listeners',
-    (tester) async {
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-      await EasyLocalization.ensureInitialized();
-      final audio = _Audio();
-      final player = audio.player;
-      final resume = ResumeJourneyService(prefs);
-      sl.registerSingleton(Prefs(prefs));
-      sl.registerSingleton(QuranDbDataSource());
-      sl.registerSingleton<RecitersDataSource>(_Reciters());
-      sl.registerSingleton(resume);
-      var extraWriters = 0;
-      sl.registerFactory<UserProgressCubit>(() {
-        extraWriters++;
-        throw StateError(
-          'Only the global audio player should record listening time',
-        );
-      });
-      addTearDown(() async {
-        await sl.reset();
-        await audio.close();
-      });
-      await tester.binding.setSurfaceSize(const Size(640, 1000));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-      await tester.pumpWidget(
-        EasyLocalization(
-          supportedLocales: const [Locale('en')],
-          path: 'translations',
-          assetLoader: _Assets(),
-          child: Builder(
-            builder: (context) => MaterialApp(
-              localizationsDelegates: context.localizationDelegates,
-              supportedLocales: context.supportedLocales,
-              locale: context.locale,
-              theme: ThemeData(fontFamily: 'Roboto'),
-              home: BlocProvider<AudioCubit>.value(
-                value: audio,
-                child: const ListeningSessionScreen(
-                  surahNumber: 1,
-                  surahName: 'Test',
-                  surahNameArabic: 'Test',
-                  revelationPlace: 'Mecca',
-                  totalAyahs: 7,
-                  shouldContinueSession: true,
-                ),
+  for (final language in ['ar', 'en']) {
+    testWidgets(
+      '$language listening preserves label direction and resume without extra writers or leaked listeners',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        await EasyLocalization.ensureInitialized();
+        final audio = _Audio();
+        final player = audio.player;
+        final resume = ResumeJourneyService(prefs);
+        sl.registerSingleton(Prefs(prefs));
+        sl.registerSingleton(QuranDbDataSource());
+        sl.registerSingleton<RecitersDataSource>(_Reciters());
+        sl.registerSingleton(resume);
+        var extraWriters = 0;
+        sl.registerFactory<UserProgressCubit>(() {
+          extraWriters++;
+          throw StateError(
+            'Only the global audio player should record listening time',
+          );
+        });
+        addTearDown(() async {
+          await sl.reset();
+          await audio.close();
+        });
+        await tester.binding.setSurfaceSize(const Size(640, 1000));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(
+          localizedApp(
+            BlocProvider<AudioCubit>.value(
+              value: audio,
+              child: const ListeningSessionScreen(
+                surahNumber: 1,
+                surahName: "An-Nisaa'",
+                surahNameArabic: 'النساء',
+                revelationPlace: 'Mecca',
+                totalAyahs: 7,
+                shouldContinueSession: true,
               ),
             ),
+            language: language,
           ),
-        ),
-      );
-      for (var i = 0; i < 5; i++) {
+        );
+        for (var i = 0; i < 5; i++) {
+          await tester.pump();
+        }
+        expect(
+          tester.widget<Text>(find.text("An-Nisaa'")).textDirection,
+          TextDirection.ltr,
+        );
+        for (final sign in ['+', '-']) {
+          final label = find.text(language == 'ar' ? '$sign٥ ث' : '${sign}5s');
+          expect(tester.widget<Text>(label).textDirection, TextDirection.ltr);
+        }
+        final edit = find.byIcon(Icons.edit);
+        final initial = find.text('T');
+        expect(tester.getRect(initial).overlaps(tester.getRect(edit)), isFalse);
+        expect(player.states.hasListener, isTrue);
+        expect(player.positions.hasListener, isFalse);
+        expect(player.durations.hasListener, isFalse);
+        player.states.add(PlayerState(true, ProcessingState.ready));
         await tester.pump();
-      }
-      final edit = find.byIcon(Icons.edit);
-      final initial = find.text('T');
-      expect(tester.getRect(initial).overlaps(tester.getRect(edit)), isFalse);
-      expect(player.states.hasListener, isTrue);
-      expect(player.positions.hasListener, isFalse);
-      expect(player.durations.hasListener, isFalse);
-      player.states.add(PlayerState(true, ProcessingState.ready));
-      await tester.pump();
-      await tester.pump(const Duration(minutes: 1));
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pump();
-      final retained = [
-        player.states,
-        player.positions,
-        player.durations,
-        player.events,
-      ].where((s) => s.hasListener).length;
-      debugPrint(
-        'extra writers $extraWriters retained $retained resume ${resume.listeningPositionMs}',
-      );
-      expect(resume.listeningPositionMs, 60000);
-      expect(extraWriters, 0);
-      expect(retained, 0);
-    },
-  );
+        await tester.pump(const Duration(minutes: 1));
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+        final retained = [
+          player.states,
+          player.positions,
+          player.durations,
+          player.events,
+        ].where((s) => s.hasListener).length;
+        debugPrint(
+          'extra writers $extraWriters retained $retained resume ${resume.listeningPositionMs}',
+        );
+        expect(resume.listeningPositionMs, 60000);
+        expect(extraWriters, 0);
+        expect(retained, 0);
+      },
+    );
+  }
 }
