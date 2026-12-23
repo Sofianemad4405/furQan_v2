@@ -14,24 +14,30 @@ class SettingsCubit extends Cubit<SettingsState> {
   final NotificationService _notificationService;
 
   Future<void> loadSettings() async {
+    if (isClosed) return;
     emit(state.copyWith(isLoading: true, error: null));
 
     try {
       final profile = await _profileRepo.getProfile();
+      if (isClosed) return;
       final prefs = await _localRepo.getPreferences();
+      if (isClosed) return;
 
       // Sync notification service state with preferences
       await _notificationService.setPrayerNotificationsEnabled(
         prefs.prayerNotifications,
       );
+      if (isClosed) return;
       await _notificationService.setKhatmahRemindersEnabled(
         prefs.readingNotifications,
       );
+      if (isClosed) return;
 
       emit(
         state.copyWith(isLoading: false, profile: profile, preferences: prefs),
       );
     } catch (e) {
+      if (isClosed) return;
       log('🔴 Error loading settings: $e');
       String errorMessage = 'errors_general';
       if (e.toString().contains('SocketException') ||
@@ -46,8 +52,10 @@ class SettingsCubit extends Cubit<SettingsState> {
   Future<void> updateProfile({String? name, String? email}) async {
     try {
       await _profileRepo.updateProfile(name: name, email: email);
+      if (isClosed) return;
       await loadSettings();
     } catch (e) {
+      if (isClosed) return;
       log('🔴 Error updating profile: $e');
       String errorMessage = 'errors_general';
       if (e.toString().contains('SocketException') ||
@@ -59,13 +67,16 @@ class SettingsCubit extends Cubit<SettingsState> {
   }
 
   Future<void> uploadAvatar({required String filePath}) async {
+    if (isClosed) return;
     try {
       await _profileRepo.uploadProfileImage(
         userId: 'local_user',
         filePath: filePath,
       );
+      if (isClosed) return;
       await loadSettings();
     } catch (e) {
+      if (isClosed) return;
       log('🔴 Error uploading avatar: $e');
       String errorMessage = 'errors_general';
       if (e.toString().contains('SocketException') ||
@@ -108,9 +119,11 @@ class SettingsCubit extends Cubit<SettingsState> {
             !await _notificationService.requestPermissions()) {
           throw StateError('Notifications are disabled');
         }
+        if (isClosed) return;
         await _notificationService.setChallengeRemindersEnabled(
           dailyChallengesNotifications,
         );
+        if (isClosed) return;
       } catch (_) {
         if (!isClosed) {
           emit(state.copyWith(error: 'challenge_alert_update_failed'));
@@ -120,6 +133,7 @@ class SettingsCubit extends Cubit<SettingsState> {
     }
 
     await _localRepo.savePreferences(updated);
+    if (isClosed) return;
 
     // Sync with NotificationService when notification preferences change
     if (prayerNotifications != null) {
@@ -127,7 +141,9 @@ class SettingsCubit extends Cubit<SettingsState> {
         await _notificationService.setPrayerNotificationsEnabled(
           prayerNotifications,
         );
+        if (isClosed) return;
       } catch (_) {
+        if (isClosed) return;
         emit(
           state.copyWith(
             preferences: updated,
@@ -142,10 +158,12 @@ class SettingsCubit extends Cubit<SettingsState> {
       await _notificationService.setKhatmahRemindersEnabled(
         readingNotifications,
       );
+      if (isClosed) return;
       if (readingNotifications) {
         // Re-schedule khatmah reminders when enabled
         final isArabic = state.preferences.language == 'ar';
         await _notificationService.scheduleKhatmahReminders(isArabic: isArabic);
+        if (isClosed) return;
       }
       log(
         '🔔 Khatmah reminders ${readingNotifications ? "enabled" : "disabled"}',

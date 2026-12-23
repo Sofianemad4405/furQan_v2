@@ -60,6 +60,7 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
     final surahIndex = widget.surahNumber.toString().padLeft(3, '0');
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       context.read<ReadingCubit>().loadSurah(surahIndex);
       _loadSurahMeta();
     });

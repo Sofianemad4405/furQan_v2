@@ -1,3 +1,4 @@
+import 'package:furqan/app/account_preferences.dart';
 import 'package:furqan/app/app_repositories.dart';
 import 'package:furqan/app/user_blocs.dart';
 import 'package:furqan/core/services/deep_link_service.dart';
@@ -167,7 +168,9 @@ Future<void> main() async {
           BlocProvider(create: (context) => sl<AuthCubit>()),
           BlocProvider(create: (context) => sl<PrayerTimesCubit>()),
         ],
-        child: const AppRepositories(child: UserBlocs(child: Furqan())),
+        child: const AccountPreferences(
+          child: AppRepositories(child: UserBlocs(child: Furqan())),
+        ),
       ),
     ),
   );

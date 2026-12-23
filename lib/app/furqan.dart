@@ -1,3 +1,4 @@
+import 'package:furqan/core/services/deep_link_service.dart';
 import 'package:furqan/core/widgets/resume_journey_scope.dart';
 import 'package:furqan/core/services/resume_journey_service.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -79,6 +80,9 @@ class _FurqanState extends State<Furqan> {
                   // Custom headers have no AppBar to restore icons after a
                   // full-screen reader pops. Page-specific regions take priority.
                   builder: (context, child) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (context.mounted) DeepLinkService().navigatorReady();
+                    });
                     final dark =
                         Theme.of(context).brightness == Brightness.dark;
                     final style = dark

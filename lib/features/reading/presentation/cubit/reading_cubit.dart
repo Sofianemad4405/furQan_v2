@@ -23,6 +23,7 @@ class ReadingCubit extends Cubit<ReadingState> {
 
   /// تحميل السورة
   Future<void> loadSurah(String surahIndex) async {
+    if (isClosed) return;
     dev.log('🔵 loadSurah called for surah: $surahIndex');
     dev.log(
       '🔵 Current state BEFORE: index=${state.currentVerseIndex}, surah=${state.surah?.index}',
@@ -44,6 +45,7 @@ class ReadingCubit extends Cubit<ReadingState> {
 
     try {
       final surah = await getSurahUseCase(surahIndex);
+      if (isClosed) return;
       dev.log(
         '🔵 Surah loaded: ${surah.index}, verses: ${surah.verses.length}',
       );
@@ -61,6 +63,7 @@ class ReadingCubit extends Cubit<ReadingState> {
         '🔵 State AFTER emit: index=${state.currentVerseIndex}, surah=${state.surah?.index}',
       );
     } catch (e) {
+      if (isClosed) return;
       dev.log('🔴 Error loading surah: $e');
       String errorMessage = 'errors_general';
       if (e.toString().contains('SocketException') ||

@@ -81,6 +81,8 @@ class Prefs {
 
   Future<void> clear() async {
     await _prefs.clear();
+    initAnimationsNotifier();
+    initDecorationsNotifier();
     _transliteration.value = showTransliteration;
   }
 

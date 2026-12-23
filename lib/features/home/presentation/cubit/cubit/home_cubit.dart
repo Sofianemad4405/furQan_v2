@@ -29,12 +29,15 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   Future<void> loadHome({bool silent = false}) async {
+    if (isClosed) return;
     if (!silent && state.userDailyProgress == null) {
       emit(state.copyWith(isLoading: true, error: null));
     }
     try {
       final progress = await _repo.getTodayDailyProgress();
+      if (isClosed) return;
       final challenges = await _repo.getTodayDailyChallenges();
+      if (isClosed) return;
       emit(
         state.copyWith(
           isLoading: false,
@@ -43,6 +46,7 @@ class HomeCubit extends Cubit<HomeState> {
         ),
       );
     } catch (e) {
+      if (isClosed) return;
       log('🔴 Error loading home: $e');
       String? errorMessage;
       if (e.toString().contains('SocketException') ||
@@ -70,6 +74,7 @@ class HomeCubit extends Cubit<HomeState> {
         payload: payload,
       );
     } catch (e) {
+      if (isClosed) return;
       log('🔴 Error applying activity: $e');
       String errorMessage = 'errors_general';
       if (e.toString().contains('SocketException') ||
@@ -121,6 +126,7 @@ class HomeCubit extends Cubit<HomeState> {
         challengeId: challengeId,
         newProgress: newProgress,
       );
+      if (isClosed) return;
 
       // 5. If challenge just completed, track it in user progress
       if (justCompleted) {
@@ -131,6 +137,7 @@ class HomeCubit extends Cubit<HomeState> {
         log('🎉 Challenge $challengeId completed!');
       }
     } catch (e) {
+      if (isClosed) return;
       log('🔴 Error updating challenge progress: $e');
       // If error, refresh data
       await loadHome();

@@ -16,14 +16,17 @@ class StatsCubit extends Cubit<StatsState> {
   StatsCubit(this._repo, this._achievementEngine) : super(StatsState.initial());
 
   Future<void> loadStats() async {
-    // emit(state.copyWith(isLoading: true, error: null));
+    if (isClosed) return;
 
     try {
       final monthly = await _repo.getMonthlyStats();
+      if (isClosed) return;
       final last7Days = await _repo.getLast7DaysStats();
+      if (isClosed) return;
 
       // Check for newly unlocked achievements to celebrate
       final hasNewAchievements = await _achievementEngine.hasNewAchievements();
+      if (isClosed) return;
 
       emit(
         state.copyWith(
@@ -34,6 +37,7 @@ class StatsCubit extends Cubit<StatsState> {
         ),
       );
     } catch (e) {
+      if (isClosed) return;
       log('🔴 Error loading stats: $e');
       String errorMessage = 'errors_general';
       if (e.toString().contains('SocketException') ||
@@ -46,10 +50,12 @@ class StatsCubit extends Cubit<StatsState> {
 
   Future<void> acknowledgeCelebrations() async {
     await _achievementEngine.acknowledgeCelebrations();
+    if (isClosed) return;
     emit(state.copyWith(hasNewAchievements: false));
   }
 
   Future<void> changePeriod(StatsPeriod period) async {
+    if (isClosed) return;
     if (state.period == period) return;
 
     emit(state.copyWith(period: period));
@@ -60,6 +66,7 @@ class StatsCubit extends Cubit<StatsState> {
           if (state.last7Days.isEmpty) {
             emit(state.copyWith(isLoading: true));
             final data = await _repo.getLast7DaysStats();
+            if (isClosed) return;
             emit(state.copyWith(isLoading: false, last7Days: data));
           }
           break;
@@ -68,6 +75,7 @@ class StatsCubit extends Cubit<StatsState> {
           if (state.weeklyStats.isEmpty) {
             emit(state.copyWith(isLoading: true));
             final data = await _repo.getMonthlyWeeklyStats();
+            if (isClosed) return;
             emit(state.copyWith(isLoading: false, weeklyStats: data));
           }
           break;
@@ -81,6 +89,7 @@ class StatsCubit extends Cubit<StatsState> {
           break;
       }
     } catch (e) {
+      if (isClosed) return;
       log('🔴 Error changing stats period: $e');
       String errorMessage = 'errors_general';
       if (e.toString().contains('SocketException') ||
@@ -92,6 +101,7 @@ class StatsCubit extends Cubit<StatsState> {
   }
 
   Future<void> loadStatsByDate(DateTime date) async {
+    if (isClosed) return;
     emit(
       state.copyWith(
         isLoading: true,
@@ -102,8 +112,10 @@ class StatsCubit extends Cubit<StatsState> {
 
     try {
       final stats = await _repo.getStatsByDate(date);
+      if (isClosed) return;
       emit(state.copyWith(isLoading: false, dateStats: stats));
     } catch (e) {
+      if (isClosed) return;
       log('🔴 Error loading stats by date: $e');
       String errorMessage = 'errors_general';
       if (e.toString().contains('SocketException') ||
