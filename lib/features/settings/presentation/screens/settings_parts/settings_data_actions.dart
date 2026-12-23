@@ -134,58 +134,6 @@ extension _SettingsDataActions on _SettingsScreenState {
     }
   }
 
-  /// Renders the azkar widget image and pins it to the home screen.
-  // ignore: unused_element
-  Future<void> _pinAzkarWidget(BuildContext context, bool isDark) async {
-    try {
-      // First render the latest widget image
-      // await AzkarWidgetService.updateWidget();
-
-      // Check if pin-to-home is supported (Android 8.0+)
-      final supported = await HomeWidget.isRequestPinWidgetSupported() ?? false;
-      if (supported) {
-        await HomeWidget.requestPinWidget(
-          name: 'AzkarWidgetProvider',
-          qualifiedAndroidName: 'com.sofiiiaaan.furqan.AzkarWidgetProvider',
-        );
-      } else {
-        // Fallback: tell the user to add manually
-        if (context.mounted) {
-          SnackBarHelper.showSnackBarOnce(
-            context,
-            'widget_pin_not_supported'.tr(),
-            content: Text(
-              'widget_pin_not_supported'.tr(),
-              style: const TextStyle(color: Colors.white),
-            ),
-            backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.black87,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          );
-        }
-      }
-    } catch (e) {
-      log('❌ Pin azkar widget failed: $e');
-      if (context.mounted) {
-        SnackBarHelper.showSnackBarOnce(
-          context,
-          'widget_pin_error'.tr(),
-          content: Text(
-            'widget_pin_error'.tr(),
-            style: const TextStyle(color: Colors.white),
-          ),
-          backgroundColor: Colors.red.shade700,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        );
-      }
-    }
-  }
-
   Future<void> _loadBookmarkedAyahs() async {
     final revision = ++_bookmarkRevision;
     bool superseded() => !mounted || revision != _bookmarkRevision;

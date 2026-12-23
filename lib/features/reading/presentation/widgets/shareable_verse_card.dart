@@ -104,7 +104,6 @@ class ShareableVerseCard extends StatelessWidget {
                 painter: IslamicPatternPainter(
                   primaryColor: _goldAccent,
                   opacity: 0.1,
-                  isArabic: isArabic,
                 ),
               ),
             ),
@@ -273,7 +272,6 @@ class ShareableVerseCard extends StatelessWidget {
                 painter: IslamicPatternPainter(
                   primaryColor: const Color(0xFF8B7355),
                   opacity: 0.07,
-                  isArabic: isArabic,
                 ),
               ),
             ),

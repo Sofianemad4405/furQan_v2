@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,8 +17,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../localized_app.dart';
 
 class _Surahs extends Fake implements GetAllSurahMetaUseCase {
+  final result = Completer<List<SurahMeta>>();
+  int calls = 0;
+
   @override
-  Future<List<SurahMeta>> call() async => [];
+  Future<List<SurahMeta>> call() {
+    calls++;
+    return result.future;
+  }
 }
 
 void main() {
@@ -30,7 +37,8 @@ void main() {
         final prefs = await SharedPreferences.getInstance();
         final resume = ResumeJourneyService(prefs);
         sl.registerSingleton(resume);
-        sl.registerSingleton<GetAllSurahMetaUseCase>(_Surahs());
+        final surahs = _Surahs();
+        sl.registerSingleton<GetAllSurahMetaUseCase>(surahs);
         addTearDown(sl.reset);
         tester.view.physicalSize = const Size(360, 740);
         tester.view.devicePixelRatio = 1;
@@ -104,6 +112,26 @@ void main() {
             lessThanOrEqualTo(tester.getSize(button).height),
           );
         }
+
+        expect(surahs.calls, 0);
+        final choose = find.text('reading_choose_surah_btn'.tr());
+        await tester.tap(choose);
+        await tester.tap(choose);
+        expect(surahs.calls, 1);
+        await tester.pumpWidget(const SizedBox.shrink());
+        surahs.result.complete([
+          SurahMeta(
+            index: '004',
+            count: 176,
+            place: 'Medina',
+            type: 'Madaniyah',
+            title: "An-Nisaa'",
+            titleAr: 'النساء',
+            titleEn: 'The Women',
+          ),
+        ]);
+        await tester.pump();
+        expect(tester.takeException(), isNull);
       },
     );
   }

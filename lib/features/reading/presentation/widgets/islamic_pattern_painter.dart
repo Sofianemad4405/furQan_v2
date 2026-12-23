@@ -1,18 +1,13 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
-/// Enhanced Islamic geometric pattern painter with crescent moon and stars
+/// Draws the border and corner ornaments for a shared verse.
 class IslamicPatternPainter extends CustomPainter {
   final Color primaryColor;
-  final Color secondaryColor;
   final double opacity;
-  final bool isArabic;
 
   IslamicPatternPainter({
     this.primaryColor = const Color(0xFFD4AF37),
-    this.secondaryColor = const Color(0xFFFFE4B5),
     this.opacity = 0.1,
-    this.isArabic = true,
   });
 
   @override
@@ -86,127 +81,6 @@ class IslamicPatternPainter extends CustomPainter {
       ..lineTo(cx - r, cy)
       ..close();
     canvas.drawPath(path, paint);
-  }
-
-  // ignore: unused_element
-  void _drawEightPointedStar(
-    Canvas canvas,
-    Offset center,
-    double radius,
-    Paint strokePaint,
-    Paint fillPaint,
-  ) {
-    final path = Path();
-    const points = 8;
-    const innerRatio = 0.45;
-
-    for (int i = 0; i < points * 2; i++) {
-      final angle = (i * math.pi / points) - math.pi / 2;
-      final r = i.isEven ? radius : radius * innerRatio;
-      final x = center.dx + r * math.cos(angle);
-      final y = center.dy + r * math.sin(angle);
-
-      if (i == 0) {
-        path.moveTo(x, y);
-      } else {
-        path.lineTo(x, y);
-      }
-    }
-    path.close();
-
-    canvas.drawPath(path, fillPaint);
-    canvas.drawPath(path, strokePaint);
-
-    // Inner star detail
-    final innerPath = Path();
-    for (int i = 0; i < points * 2; i++) {
-      final angle = (i * math.pi / points) - math.pi / 2 + math.pi / 8;
-      final r = i.isEven ? radius * 0.5 : radius * 0.25;
-      final x = center.dx + r * math.cos(angle);
-      final y = center.dy + r * math.sin(angle);
-
-      if (i == 0) {
-        innerPath.moveTo(x, y);
-      } else {
-        innerPath.lineTo(x, y);
-      }
-    }
-    innerPath.close();
-    canvas.drawPath(innerPath, strokePaint);
-  }
-
-  // ignore: unused_element
-  void _drawCrescentMoon(
-    Canvas canvas,
-    Offset center,
-    double radius,
-    Paint paint,
-  ) {
-    final rect = Rect.fromCircle(center: center, radius: radius);
-    canvas.drawArc(rect, -math.pi / 4, math.pi * 1.5, false, paint);
-
-    final innerRect = Rect.fromCircle(
-      center: Offset(center.dx + radius * 0.4, center.dy - radius * 0.1),
-      radius: radius * 0.8,
-    );
-
-    // Simple line-based crescent
-    canvas.drawArc(innerRect, -math.pi / 4, math.pi * 1.5, false, paint);
-  }
-
-  // ignore: unused_element
-  void _drawGeometricRosette(
-    Canvas canvas,
-    Offset center,
-    double radius,
-    Paint paint,
-  ) {
-    canvas.drawCircle(center, radius, paint);
-    canvas.drawCircle(center, radius * 0.6, paint);
-
-    for (int i = 0; i < 6; i++) {
-      final angle = i * math.pi / 3;
-      final x = center.dx + radius * 0.8 * math.cos(angle);
-      final y = center.dy + radius * 0.8 * math.sin(angle);
-      canvas.drawCircle(Offset(x, y), radius * 0.2, paint);
-    }
-  }
-
-  // ignore: unused_element
-  void _drawCornerOrnaments(
-    Canvas canvas,
-    Size size,
-    Paint paint,
-    Paint fillPaint,
-  ) {
-    final cornerSize = size.width * 0.18;
-
-    // Top-left
-    _drawArabesqueCorner(canvas, Offset.zero, cornerSize, paint, topLeft: true);
-    // Top-right
-    _drawArabesqueCorner(
-      canvas,
-      Offset(size.width, 0),
-      cornerSize,
-      paint,
-      topRight: true,
-    );
-    // Bottom-left
-    _drawArabesqueCorner(
-      canvas,
-      Offset(0, size.height),
-      cornerSize,
-      paint,
-      bottomLeft: true,
-    );
-    // Bottom-right
-    _drawArabesqueCorner(
-      canvas,
-      Offset(size.width, size.height),
-      cornerSize,
-      paint,
-      bottomRight: true,
-    );
   }
 
   void _drawArabesqueCorner(
@@ -303,40 +177,8 @@ class IslamicPatternPainter extends CustomPainter {
     canvas.drawPath(path, paint);
   }
 
-  // ignore: unused_element
-  void _drawSideFloral(
-    Canvas canvas,
-    Offset center,
-    Size size,
-    Paint paint,
-    Paint fillPaint, {
-    required bool isLeft,
-  }) {
-    final radius = size.width * 0.08;
-    final xOffset = isLeft ? radius * 0.5 : -radius * 0.5;
-
-    // Draw lotus-like petals
-    for (int i = 0; i < 5; i++) {
-      final angle = (i - 2) * math.pi / 8;
-      final petalPath = Path();
-      final petalX =
-          center.dx +
-          xOffset +
-          (isLeft ? 1 : -1) * radius * 0.3 * math.cos(angle);
-      final petalY = center.dy + radius * 0.8 * math.sin(angle);
-
-      petalPath.moveTo(center.dx + xOffset, center.dy);
-      petalPath.quadraticBezierTo(
-        center.dx + xOffset + (isLeft ? 1 : -1) * radius * 0.5,
-        petalY,
-        petalX,
-        petalY,
-      );
-
-      canvas.drawPath(petalPath, paint);
-    }
-  }
-
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(IslamicPatternPainter oldDelegate) =>
+      oldDelegate.primaryColor != primaryColor ||
+      oldDelegate.opacity != opacity;
 }

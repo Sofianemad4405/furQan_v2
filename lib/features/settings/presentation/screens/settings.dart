@@ -39,7 +39,6 @@ import 'package:furqan/features/settings/presentation/widgets/dialogs/feedback_d
 
 import 'package:share_plus/share_plus.dart';
 import 'package:furqan/features/settings/presentation/widgets/dialogs/privacy_dialog.dart';
-import 'package:home_widget/home_widget.dart';
 
 import 'package:furqan/core/services/prefs.dart';
 import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit.dart';

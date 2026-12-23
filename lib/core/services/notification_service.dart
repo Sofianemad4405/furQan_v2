@@ -470,33 +470,17 @@ class NotificationService {
         14: 'Pacific/Kiritimati',
       };
 
-      String? foundTimezone;
-
-      // Handle half-hour offsets
-      if (offsetMinutes == 30) {
-        if (offsetHours == 3) {
-          foundTimezone = 'Asia/Tehran';
-        } else if (offsetHours == 4)
-          // ignore: curly_braces_in_flow_control_structures
-          foundTimezone = 'Asia/Kabul';
-        else if (offsetHours == 5)
-          // ignore: curly_braces_in_flow_control_structures
-          foundTimezone = 'Asia/Kolkata';
-        else if (offsetHours == 6)
-          // ignore: curly_braces_in_flow_control_structures
-          foundTimezone = 'Asia/Yangon';
-        else if (offsetHours == 9)
-          // ignore: curly_braces_in_flow_control_structures
-          foundTimezone = 'Australia/Darwin';
-      } else if (offsetMinutes == 45) {
-        if (offsetHours == 5) {
-          foundTimezone = 'Asia/Kathmandu';
-        } else if (offsetHours == 8)
-          // ignore: curly_braces_in_flow_control_structures
-          foundTimezone = 'Australia/Eucla';
-      } else {
-        foundTimezone = offsetTimezones[offsetHours];
-      }
+      final foundTimezone = switch ((offsetHours, offsetMinutes)) {
+        (3, 30) => 'Asia/Tehran',
+        (4, 30) => 'Asia/Kabul',
+        (5, 30) => 'Asia/Kolkata',
+        (6, 30) => 'Asia/Yangon',
+        (9, 30) => 'Australia/Darwin',
+        (5, 45) => 'Asia/Kathmandu',
+        (8, 45) => 'Australia/Eucla',
+        (_, 30 || 45) => null,
+        _ => offsetTimezones[offsetHours],
+      };
 
       if (foundTimezone != null) {
         try {

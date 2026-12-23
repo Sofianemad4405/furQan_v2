@@ -1,6 +1,5 @@
 import 'package:furqan/core/widgets/resume_journey_scope.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'dart:developer';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -21,20 +20,14 @@ class ReadingLandingScreen extends StatefulWidget {
 }
 
 class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
-  List<SurahMeta> surahs = [];
+  List<SurahMeta>? _surahs;
+  bool _openingPicker = false;
   late final ResumeJourneyService _resumeService;
 
   @override
   void initState() {
     super.initState();
     _resumeService = ResumeJourneyScope.read(context);
-    _getSurahs();
-  }
-
-  void _getSurahs() async {
-    final getAllSurahMetaUseCase = context.read<GetAllSurahMetaUseCase>();
-    surahs = await getAllSurahMetaUseCase();
-    if (mounted) setState(() {});
   }
 
   void _openLastMushafPage(BuildContext context) {
@@ -263,7 +256,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
       return ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
         child: ElevatedButton(
-          onPressed: () => _showSurahDialog(context, surahs),
+          onPressed: _showSurahDialog,
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF059669),
             foregroundColor: Colors.white,
@@ -322,7 +315,7 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
         ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
           child: OutlinedButton(
-            onPressed: () => _showSurahDialog(context, surahs),
+            onPressed: _showSurahDialog,
             style: OutlinedButton.styleFrom(
               foregroundColor: const Color(0xFF059669),
               side: const BorderSide(color: Color(0xFF059669)),
@@ -345,39 +338,39 @@ class _ReadingLandingScreenState extends State<ReadingLandingScreen> {
     );
   }
 
-  void _showSurahDialog(BuildContext context, List<SurahMeta> surahs) async {
-    log("kiki");
-    // If surahs are not loaded yet, load them first
-    if (surahs.isEmpty) {
-      final getAllSurahMetaUseCase = context.read<GetAllSurahMetaUseCase>();
-      final loadedSurahs = await getAllSurahMetaUseCase();
-      if (loadedSurahs.isNotEmpty) {
-        setState(() {
-          this.surahs = loadedSurahs;
-        });
-        surahs = loadedSurahs;
+  Future<void> _showSurahDialog() async {
+    if (_openingPicker) return;
+    _openingPicker = true;
+    try {
+      final surahs = _surahs ?? await context.read<GetAllSurahMetaUseCase>()();
+      if (!mounted || !TickerMode.of(context)) return;
+      if (surahs.isEmpty) throw StateError('No surah metadata');
+      _surahs = surahs;
+      await showGeneralDialog<void>(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel: 'reading_select_surah'.tr(),
+        pageBuilder: (context, anim1, anim2) =>
+            SurahSelectionDialog(surahs: surahs),
+        transitionDuration: const Duration(milliseconds: 300),
+        transitionBuilder: (context, anim1, anim2, child) {
+          return Transform.scale(
+            scale: CurvedAnimation(
+              parent: anim1,
+              curve: Curves.easeOutBack,
+            ).value,
+            child: Opacity(opacity: anim1.value, child: child),
+          );
+        },
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('errors_general'.tr())));
       }
+    } finally {
+      _openingPicker = false;
     }
-
-    if (!mounted) return;
-
-    showGeneralDialog(
-      // ignore: use_build_context_synchronously
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: 'reading_select_surah'.tr(),
-      pageBuilder: (context, anim1, anim2) =>
-          SurahSelectionDialog(surahs: surahs),
-      transitionDuration: const Duration(milliseconds: 300),
-      transitionBuilder: (context, anim1, anim2, child) {
-        return Transform.scale(
-          scale: CurvedAnimation(
-            parent: anim1,
-            curve: Curves.easeOutBack,
-          ).value,
-          child: Opacity(opacity: anim1.value, child: child),
-        );
-      },
-    );
   }
 }
