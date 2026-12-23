@@ -398,14 +398,18 @@ extension _SettingsGeneralTab on _SettingsScreenState {
                                 Expanded(
                                   child: MiniStat(
                                     icon: Icons.local_fire_department_rounded,
-                                    label: 'settings_streak_days'.tr(
-                                      namedArgs: {
-                                        'count': localizeNumber(
-                                          streak,
-                                          context,
-                                        ),
-                                      },
-                                    ),
+                                    label:
+                                        (streak == 1
+                                                ? 'settings_streak_day'
+                                                : 'settings_streak_days')
+                                            .tr(
+                                              namedArgs: {
+                                                'count': localizeNumber(
+                                                  streak,
+                                                  context,
+                                                ),
+                                              },
+                                            ),
                                     color: Colors.orange,
                                     isDark: isDark,
                                   ),
@@ -873,7 +877,6 @@ extension _SettingsGeneralTab on _SettingsScreenState {
     );
   }
 
-
   Widget _buildFajrAlarmRow(bool isDark) {
     final isArabic = context.locale.languageCode == 'ar';
     const offsets = [0, 5, 10, 15, 30];
@@ -1189,7 +1192,7 @@ extension _SettingsGeneralTab on _SettingsScreenState {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionTitle(
-          title: 'settings_quick_actions_add_widget'.tr(),
+          title: 'settings_quick_actions_add_widget'.tr().toUpperCase(),
           color: subTextColor,
         ),
         _buildWidgetItem(

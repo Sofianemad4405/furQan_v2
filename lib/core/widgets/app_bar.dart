@@ -1,7 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:furqan/core/services/prefs.dart';
-import 'dart:math' as math;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:furqan/core/themes/cubit/theme_cubit.dart';
@@ -14,9 +12,8 @@ import 'package:furqan/core/utils/responsive_ui.dart';
 /// - Translucent surface
 /// - Theme toggle (Light/Dark)
 /// - Language selector with 5 languages
-/// - Animated sparkle effects
 /// - Professional logo with Arabic letter
-class ModernAppBar extends StatefulWidget implements PreferredSizeWidget {
+class ModernAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final bool showLanguageToggle;
   final VoidCallback? onMenuClick;
@@ -38,62 +35,6 @@ class ModernAppBar extends StatefulWidget implements PreferredSizeWidget {
 
   @override
   Size get preferredSize => const Size.fromHeight(70);
-
-  @override
-  State<ModernAppBar> createState() => _ModernAppBarState();
-}
-
-class _ModernAppBarState extends State<ModernAppBar>
-    with TickerProviderStateMixin {
-  late AnimationController _sparkle1Controller;
-  late AnimationController _sparkle2Controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _initAnimations();
-    Prefs.animationsNotifier.addListener(_syncMotion);
-  }
-
-  void _initAnimations() {
-    _sparkle1Controller = AnimationController(
-      duration: const Duration(seconds: 2),
-      vsync: this,
-    );
-
-    _sparkle2Controller = AnimationController(
-      duration: const Duration(seconds: 3),
-      vsync: this,
-    );
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _syncMotion();
-  }
-
-  void _syncMotion() {
-    final animate =
-        Prefs.animationsNotifier.value &&
-        !MediaQuery.disableAnimationsOf(context);
-    for (final controller in [_sparkle1Controller, _sparkle2Controller]) {
-      if (animate && !controller.isAnimating) controller.repeat();
-      if (!animate) controller.stop();
-    }
-  }
-
-  @override
-  void dispose() {
-    Prefs.animationsNotifier.removeListener(_syncMotion);
-    _sparkle1Controller.dispose();
-    _sparkle2Controller.dispose();
-    super.dispose();
-  }
-
-  void _handleThemeToggle() {
-    context.read<ThemeCubit>().toggleTheme();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -129,15 +70,7 @@ class _ModernAppBarState extends State<ModernAppBar>
           child: ClipRect(
             child: ColoredBox(
               color: isDark ? const Color(0x990F172A) : const Color(0x99F8FAFC),
-              child: Stack(
-                children: [
-                  // Sparkle Effects
-                  _buildSparkles(),
-
-                  // Main Content
-                  _buildContent(isDark, responsive),
-                ],
-              ),
+              child: _buildContent(context, isDark, responsive),
             ),
           ),
         ),
@@ -145,75 +78,11 @@ class _ModernAppBarState extends State<ModernAppBar>
     );
   }
 
-  Widget _buildSparkles() {
-    return Stack(
-      children: [
-        // Sparkle 1
-        AnimatedBuilder(
-          animation: _sparkle1Controller,
-          builder: (context, child) {
-            final scale =
-                1.0 + 0.5 * math.sin(_sparkle1Controller.value * 2 * math.pi);
-            final opacity =
-                (0.6 + 0.4 * math.sin(_sparkle1Controller.value * 2 * math.pi))
-                    .clamp(0.0, 1.0);
-
-            return Positioned(
-              top: 8,
-              right: 64,
-              child: Opacity(
-                opacity: opacity,
-                child: Transform.scale(
-                  scale: scale,
-                  child: Container(
-                    width: 4,
-                    height: 4,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF10B981), // emerald-400
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
-
-        // Sparkle 2
-        AnimatedBuilder(
-          animation: _sparkle2Controller,
-          builder: (context, child) {
-            final scale =
-                1.0 + 1.0 * math.sin(_sparkle2Controller.value * 2 * math.pi);
-            final opacity =
-                (0.4 + 0.4 * math.sin(_sparkle2Controller.value * 2 * math.pi))
-                    .clamp(0.0, 1.0);
-
-            return Positioned(
-              top: 16,
-              left: 80,
-              child: Opacity(
-                opacity: opacity,
-                child: Transform.scale(
-                  scale: scale,
-                  child: Container(
-                    width: 2,
-                    height: 2,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF14B8A6), // teal-400
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
-      ],
-    );
-  }
-
-  Widget _buildContent(bool isDark, Responsive responsive) {
+  Widget _buildContent(
+    BuildContext context,
+    bool isDark,
+    Responsive responsive,
+  ) {
     final isLandscape = responsive.isLandscape;
     return Padding(
       padding: EdgeInsets.symmetric(
@@ -261,13 +130,13 @@ class _ModernAppBarState extends State<ModernAppBar>
             child: Row(
               children: [
                 // Language Selector
-                if (widget.showLanguageToggle) ...[
+                if (showLanguageToggle) ...[
                   _buildLanguageButton(isDark),
                   const SizedBox(width: 12),
                 ],
 
                 // Theme Toggle
-                _buildThemeButton(isDark),
+                _buildThemeButton(context, isDark),
               ],
             ),
           ),
@@ -279,7 +148,7 @@ class _ModernAppBarState extends State<ModernAppBar>
   Widget _buildLogo(bool isLandscape) {
     final size = isLandscape ? 36.0 : 46.0;
     return GestureDetector(
-      onTap: widget.onMenuClick,
+      onTap: onMenuClick,
       child: Container(
         width: size,
         height: size,
@@ -337,13 +206,13 @@ class _ModernAppBarState extends State<ModernAppBar>
   }
 
   Widget _buildLanguageButton(bool isDark) {
-    final isArabic = widget.currentLanguage == 'ar';
+    final isArabic = currentLanguage == 'ar';
     const activeColor = Color(0xFF059669);
 
     return GestureDetector(
       onTap: () {
         final newLang = isArabic ? 'en' : 'ar';
-        widget.onLanguageChanged?.call(newLang);
+        onLanguageChanged?.call(newLang);
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
@@ -383,11 +252,11 @@ class _ModernAppBarState extends State<ModernAppBar>
     );
   }
 
-  Widget _buildThemeButton(bool isDark) {
+  Widget _buildThemeButton(BuildContext context, bool isDark) {
     const activeColor = Color(0xFF059669);
 
     return GestureDetector(
-      onTap: _handleThemeToggle,
+      onTap: () => context.read<ThemeCubit>().toggleTheme(),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeOutCubic,

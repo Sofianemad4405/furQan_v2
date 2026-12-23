@@ -158,9 +158,10 @@ class QuickAccessGrid extends StatelessWidget {
         icon: Icons.task_alt_rounded,
         color: const Color(0xFF10B981),
         onTap: () {
-          Navigator.of(context, rootNavigator: true).push(
-            MaterialPageRoute(builder: (_) => const DailyWorshipScreen()),
-          );
+          Navigator.of(
+            context,
+            rootNavigator: true,
+          ).push(MaterialPageRoute(builder: (_) => const DailyWorshipScreen()));
         },
       ),
 
@@ -277,23 +278,36 @@ class QuickAccessGrid extends StatelessWidget {
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
 
-    return GridView.builder(
-      padding: EdgeInsets.zero,
-      physics: const NeverScrollableScrollPhysics(),
-      shrinkWrap: true,
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 14,
-        mainAxisSpacing: 14,
-        // Landscape: taller cards for full text, Portrait: balanced cards
-        childAspectRatio: isLandscape ? 1.2 : 1.1,
-      ),
-      itemCount: items.length,
-      itemBuilder: (context, index) {
-        return _QuickAccessCard(
-          isDark: isDark,
-          item: items[index],
-          isLandscape: isLandscape,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const gap = 14.0;
+        final width = (constraints.maxWidth - gap) / 2;
+        return Column(
+          children: [
+            for (var row = 0; row < items.length; row += 2) ...[
+              if (row > 0) const SizedBox(height: gap),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = row; i < row + 2; i++) ...[
+                      if (i != row) const SizedBox(width: gap),
+                      Expanded(
+                        child: i >= items.length
+                            ? const SizedBox.shrink()
+                            : _QuickAccessCard(
+                                isDark: isDark,
+                                item: items[i],
+                                isLandscape: isLandscape,
+                                width: width,
+                              ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ],
         );
       },
     );
@@ -320,11 +334,13 @@ class _QuickAccessCard extends StatelessWidget {
   final bool isDark;
   final _GridItem item;
   final bool isLandscape;
+  final double width;
 
   const _QuickAccessCard({
     required this.isDark,
     required this.item,
-    this.isLandscape = false,
+    required this.width,
+    required this.isLandscape,
   });
 
   @override
@@ -332,6 +348,9 @@ class _QuickAccessCard extends StatelessWidget {
     return GestureDetector(
       onTap: item.onTap,
       child: Container(
+        constraints: BoxConstraints(
+          minHeight: width / (isLandscape ? 1.2 : 1.1),
+        ),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
@@ -349,41 +368,33 @@ class _QuickAccessCard extends StatelessWidget {
           ),
         ),
         clipBehavior: Clip.antiAlias,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return Stack(
-              children: [
-                // Large decorative icon at bottom-left with opacity
-                Positioned(
-                  left: -15,
-                  bottom: -15,
-                  child: Icon(
-                    item.icon,
-                    size: isLandscape
-                        ? constraints.maxHeight * .9
-                        : constraints.maxWidth * 0.55,
-                    color: item.color.withValues(alpha: 0.12),
-                  ),
-                ),
-
-                // Main content
-                Padding(
-                  padding: EdgeInsets.all(isLandscape ? 10 : 14),
-                  child: isLandscape
-                      ? _buildLandscapeContent(constraints)
-                      : _buildPortraitContent(constraints),
-                ),
-              ],
-            );
-          },
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            PositionedDirectional(
+              start: -15,
+              bottom: -15,
+              child: Icon(
+                item.icon,
+                size: width * 0.55,
+                color: item.color.withValues(alpha: 0.12),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.all(isLandscape ? 10 : 14),
+              child: isLandscape
+                  ? _buildLandscapeContent()
+                  : _buildPortraitContent(),
+            ),
+          ],
         ),
       ),
     );
   }
 
   /// Landscape: Horizontal layout - icon on left, text on right
-  Widget _buildLandscapeContent(BoxConstraints constraints) {
-    final iconSize = (constraints.maxHeight * 0.28).clamp(16.0, 22.0);
+  Widget _buildLandscapeContent() {
+    final iconSize = (width * 0.20).clamp(16.0, 22.0);
 
     return Row(
       children: [
@@ -438,8 +449,6 @@ class _QuickAccessCard extends StatelessWidget {
                   fontWeight: FontWeight.w500,
                   color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
             ],
           ),
@@ -449,8 +458,8 @@ class _QuickAccessCard extends StatelessWidget {
   }
 
   /// Portrait: Vertical layout - icon on top, text below
-  Widget _buildPortraitContent(BoxConstraints constraints) {
-    final iconSize = (constraints.maxWidth * 0.16).clamp(20.0, 28.0);
+  Widget _buildPortraitContent() {
+    final iconSize = (width * 0.16).clamp(20.0, 28.0);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -475,6 +484,7 @@ class _QuickAccessCard extends StatelessWidget {
           ),
           child: Icon(item.icon, size: iconSize, color: item.color),
         ),
+        const SizedBox(height: 8),
         const Spacer(),
         // Title
         Text(
@@ -485,8 +495,6 @@ class _QuickAccessCard extends StatelessWidget {
             color: isDark ? Colors.white : Colors.black87,
             letterSpacing: -0.3,
           ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 3),
         // Subtitle
@@ -497,8 +505,6 @@ class _QuickAccessCard extends StatelessWidget {
             fontWeight: FontWeight.w500,
             color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
           ),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
         ),
       ],
     );

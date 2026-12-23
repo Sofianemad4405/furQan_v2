@@ -669,8 +669,6 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                       fontSize: titleFontSize,
                       color: isDark ? Colors.white : Colors.black,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
                   Text(
                     subtitle,
@@ -680,8 +678,6 @@ class _ModeSelectionScreenState extends State<ModeSelectionScreen> {
                           ? Colors.blueGrey[300]
                           : Colors.blueGrey[500],
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),

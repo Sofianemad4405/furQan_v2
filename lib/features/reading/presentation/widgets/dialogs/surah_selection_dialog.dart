@@ -1,4 +1,4 @@
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/features/reading/data/data_source/local/reading_local_data_source.dart';
@@ -452,8 +452,15 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
-                              // Secondary name (transliteration) based on locale
-                              isArabic ? surah.titleEn : surah.titleEn,
+                              isArabic
+                                  ? (surah.place == 'Mecca'
+                                            ? 'search_meccan'
+                                            : 'search_medinan')
+                                        .tr()
+                                  : surah.titleEn,
+                              textDirection: isArabic
+                                  ? TextDirection.rtl
+                                  : TextDirection.ltr,
                               style: TextStyle(
                                 fontSize: 10,
                                 color: isDark
@@ -497,6 +504,7 @@ class _SurahSelectionDialogState extends State<SurahSelectionDialog> {
               // Secondary name on the right - locale-aware
               Text(
                 isArabic ? surah.title : surah.titleAr,
+                textDirection: isArabic ? TextDirection.ltr : TextDirection.rtl,
                 style: TextStyle(
                   fontFamily: isArabic ? null : 'Amiri',
                   fontSize: isArabic ? 13 : 18,

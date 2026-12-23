@@ -124,6 +124,9 @@ void main() {
       for (var i = 0; i < 5; i++) {
         await tester.pump();
       }
+      final edit = find.byIcon(Icons.edit);
+      final initial = find.text('T');
+      expect(tester.getRect(initial).overlaps(tester.getRect(edit)), isFalse);
       expect(player.states.hasListener, isTrue);
       expect(player.positions.hasListener, isFalse);
       expect(player.durations.hasListener, isFalse);

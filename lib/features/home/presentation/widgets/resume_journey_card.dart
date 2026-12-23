@@ -101,7 +101,9 @@ class _ResumeJourneyCardState extends State<ResumeJourneyCard> {
         if (page != null) {
           final pageStr = isAr ? _toArabicNumerals('$page') : '$page';
           if (name.isEmpty) {
-            return isAr ? 'آخر صفحة قرأتها · صفحة $pageStr' : 'Last read · Page $pageStr';
+            return isAr
+                ? 'آخر صفحة قرأتها · صفحة $pageStr'
+                : 'Last read · Page $pageStr';
           }
           return isAr
               ? 'آخر ما قرأت كانت سورة $name · صفحة $pageStr'
@@ -192,7 +194,11 @@ class _ResumeJourneyCardState extends State<ResumeJourneyCard> {
       final page = _resumeService.khatmahCurrentPage;
       final start = _resumeService.khatmahStartPage;
       final end = _resumeService.khatmahEndPage;
-      if (page != null && start != null && end != null && start > 0 && end > 0) {
+      if (page != null &&
+          start != null &&
+          end != null &&
+          start > 0 &&
+          end > 0) {
         Navigator.of(context, rootNavigator: true).push(
           MaterialPageRoute(
             builder: (_) => KhatmahPageViewer(
@@ -338,13 +344,7 @@ class _ResumeJourneyCardState extends State<ResumeJourneyCard> {
             const SizedBox(width: 8),
 
             // Arrow
-            Icon(
-              isAr
-                  ? Icons.arrow_back_ios_rounded
-                  : Icons.arrow_forward_ios_rounded,
-              color: ctaColor,
-              size: 14,
-            ),
+            Icon(Icons.arrow_forward_ios_rounded, color: ctaColor, size: 14),
           ],
         ),
       ),

@@ -316,7 +316,10 @@ class _StreakCardState extends State<StreakCard> {
                       child: _buildStatCard(
                         'home_current_streak'.tr(),
                         localizeNumber(widget.streak, context),
-                        'home_days_unit'.tr(),
+                        (widget.streak == 1
+                                ? 'streak_day_singular'
+                                : 'streak_day_plural')
+                            .tr(),
                         Colors.orange,
                       ),
                     ),
@@ -325,7 +328,10 @@ class _StreakCardState extends State<StreakCard> {
                       child: _buildStatCard(
                         'home_best_streak'.tr(),
                         localizeNumber(widget.maxStreak, context),
-                        'home_days_unit'.tr(),
+                        (widget.maxStreak == 1
+                                ? 'streak_day_singular'
+                                : 'streak_day_plural')
+                            .tr(),
                         const Color(0xFF10B981),
                       ),
                     ),
@@ -655,7 +661,7 @@ class _StreakCardState extends State<StreakCard> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'home_days'.tr(
+                        (widget.streak == 1 ? 'home_day' : 'home_days').tr(
                           namedArgs: {
                             'count': localizeNumber(widget.streak, context),
                           },

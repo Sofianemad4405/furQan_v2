@@ -229,7 +229,8 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     final state = _downloadService.singleState.value;
     final previousIsDownloading = _isDownloading;
 
-    final isCurrentSurahDownloading = state.isDownloading &&
+    final isCurrentSurahDownloading =
+        state.isDownloading &&
         state.surahNumber == _currentSurahNumber &&
         state.reciterId == _selectedReciter?.id &&
         state.moshafId == _selectedMoshaf?.id;
@@ -329,7 +330,8 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
   }
 
   void _syncMotion() {
-    if (Prefs.animationsNotifier.value && !MediaQuery.disableAnimationsOf(context)) {
+    if (Prefs.animationsNotifier.value &&
+        !MediaQuery.disableAnimationsOf(context)) {
       if (!_surahNoAnimationController.isAnimating) {
         _surahNoAnimationController.repeat(reverse: true);
       }
@@ -342,60 +344,68 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     final player = _audioCubit.player;
     if (player == null) return;
 
-    _subscriptions.add(player.playerStateStream.listen((state) {
-      if (!mounted) return;
-      if (state.playing && state.processingState == ProcessingState.ready) {
-        _resumeTimer ??= Timer.periodic(
-          const Duration(seconds: 10),
-          (_) => _persistCurrentPosition(),
-        );
-      } else {
-        _resumeTimer?.cancel();
-        _resumeTimer = null;
-      }
-      if (state.processingState == ProcessingState.completed) {
-        // Mark current surah as completed when audio finishes
-        context.read<UserProgressCubit>().finishSurah(
-          surahId: _currentSurahNumber,
-        );
-        // Refresh home screen to reflect progress
-        context.read<HomeCubit>().loadHome();
-        // Check auto-play preference
-        bool autoPlay = true;
-        try {
-          // Use safer access or default to true/false
-          autoPlay = context.read<SettingsCubit>().state.preferences.autoPlay;
-        } catch (_) {}
-
-        if (autoPlay) {
-          _nextSurah();
+    _subscriptions.add(
+      player.playerStateStream.listen((state) {
+        if (!mounted) return;
+        if (state.playing && state.processingState == ProcessingState.ready) {
+          _resumeTimer ??= Timer.periodic(
+            const Duration(seconds: 10),
+            (_) => _persistCurrentPosition(),
+          );
+        } else {
+          _resumeTimer?.cancel();
+          _resumeTimer = null;
         }
-      }
-      if (mounted) setState(() {});
-    }));
+        if (state.processingState == ProcessingState.completed) {
+          // Mark current surah as completed when audio finishes
+          context.read<UserProgressCubit>().finishSurah(
+            surahId: _currentSurahNumber,
+          );
+          // Refresh home screen to reflect progress
+          context.read<HomeCubit>().loadHome();
+          // Check auto-play preference
+          bool autoPlay = true;
+          try {
+            // Use safer access or default to true/false
+            autoPlay = context.read<SettingsCubit>().state.preferences.autoPlay;
+          } catch (_) {}
 
-    _subscriptions.add(player.playbackEventStream.listen(
-      null,
-      onError: (Object e, StackTrace st) {
-        if (mounted) _showErrorSnackbar('listening_playback_error'.tr());
-      },
-    ));
+          if (autoPlay) {
+            _nextSurah();
+          }
+        }
+        if (mounted) setState(() {});
+      }),
+    );
+
+    _subscriptions.add(
+      player.playbackEventStream.listen(
+        null,
+        onError: (Object e, StackTrace st) {
+          if (mounted) _showErrorSnackbar('listening_playback_error'.tr());
+        },
+      ),
+    );
 
     // The slider and timestamps display whole seconds. AudioCubit already
     // subscribes to the player's position and duration streams.
-    _subscriptions.add(_audioCubit.stream.listen((state) {
-      if (!mounted || !state.hasAudio || state.audioType != AudioType.quran) return;
-      if (state.currentSurahNumber != 0 &&
-          state.currentSurahNumber != _currentSurahNumber) {
-        _syncWithAudioCubit(state);
-      } else if (state.position.inSeconds != _currentPosition.inSeconds ||
-          state.duration != _currentSurahDuration) {
-        setState(() {
-          _currentPosition = state.position;
-          _currentSurahDuration = state.duration;
-        });
-      }
-    }));
+    _subscriptions.add(
+      _audioCubit.stream.listen((state) {
+        if (!mounted || !state.hasAudio || state.audioType != AudioType.quran) {
+          return;
+        }
+        if (state.currentSurahNumber != 0 &&
+            state.currentSurahNumber != _currentSurahNumber) {
+          _syncWithAudioCubit(state);
+        } else if (state.position.inSeconds != _currentPosition.inSeconds ||
+            state.duration != _currentSurahDuration) {
+          setState(() {
+            _currentPosition = state.position;
+            _currentSurahDuration = state.duration;
+          });
+        }
+      }),
+    );
   }
 
   /// Check if current surah is downloaded
@@ -1311,58 +1321,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          // Reciter Avatar
-                          GestureDetector(
-                            onTap: _openReciterSelection,
-                            child: Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                Container(
-                                  width: 100, // Smaller in landscape
-                                  height: 100,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: const Color(
-                                      0xFF059669,
-                                    ).withValues(alpha: 0.2),
-                                    border: Border.all(
-                                      color: const Color(
-                                        0xFF059669,
-                                      ).withValues(alpha: 0.3),
-                                      width: 3,
-                                    ),
-                                  ),
-                                  child: Center(
-                                    child: Text(
-                                      _selectedReciter?.getLocalizedLetter(
-                                            context.locale.languageCode,
-                                          ) ??
-                                          "?",
-                                      style: const TextStyle(
-                                        fontFamily: 'Amiri',
-                                        fontSize: 36,
-                                        fontWeight: FontWeight.bold,
-                                        color: Color(0xFF059669),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                Container(
-                                  width: 100,
-                                  height: 100,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: Colors.black.withValues(alpha: 0.3),
-                                  ),
-                                  child: const Icon(
-                                    Icons.edit,
-                                    color: Colors.white,
-                                    size: 20,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                          _reciterAvatar(100),
                           const SizedBox(height: 16),
 
                           // Surah Info Badge
@@ -1882,7 +1841,9 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
                     color: Color(0xFF0EA5E9),
                   ),
                   title: Text(
-                    isArabic ? 'نسخ رابط الصوت المباشر' : 'Copy Direct Audio Link',
+                    isArabic
+                        ? 'نسخ رابط الصوت المباشر'
+                        : 'Copy Direct Audio Link',
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(
@@ -1972,6 +1933,56 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
     );
   }
 
+  Widget _reciterAvatar(double size) {
+    final initial =
+        _selectedReciter?.getLocalizedLetter(context.locale.languageCode) ??
+        '?';
+    return Tooltip(
+      message: 'listening_select_reciter'.tr(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: _openReciterSelection,
+        child: Stack(
+          children: [
+            Container(
+              width: size,
+              height: size,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xFF059669).withValues(alpha: 0.2),
+                border: Border.all(
+                  color: const Color(0xFF059669).withValues(alpha: 0.3),
+                  width: 3,
+                ),
+              ),
+              child: Text(
+                initial,
+                style: TextStyle(
+                  fontFamily: 'Amiri',
+                  fontSize: size * 0.35,
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? const Color(0xFF6EE7B7)
+                      : const Color(0xFF047857),
+                ),
+              ),
+            ),
+            const PositionedDirectional(
+              end: 0,
+              bottom: 0,
+              child: CircleAvatar(
+                radius: 16,
+                backgroundColor: Color(0xFF047857),
+                child: Icon(Icons.edit, size: 17, color: Colors.white),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildPlayerCard(bool isDark, bool isArabic, String reciterName) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 24),
@@ -1994,56 +2005,7 @@ class _ListeningSessionScreenState extends State<ListeningSessionScreen>
       ),
       child: Column(
         children: [
-          // Reciter Avatar
-          GestureDetector(
-            onTap: _openReciterSelection,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Container(
-                  width: 140,
-                  height: 140,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: const Color(0xFF059669).withValues(alpha: 0.2),
-                    border: Border.all(
-                      color: const Color(0xFF059669).withValues(alpha: 0.3),
-                      width: 4,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF059669).withValues(alpha: 0.2),
-                        blurRadius: 40,
-                      ),
-                    ],
-                  ),
-                  child: Center(
-                    child: Text(
-                      _selectedReciter?.getLocalizedLetter(
-                            context.locale.languageCode,
-                          ) ??
-                          "?",
-                      style: const TextStyle(
-                        fontFamily: 'Amiri',
-                        fontSize: 48,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF059669),
-                      ),
-                    ),
-                  ),
-                ),
-                Container(
-                  width: 140,
-                  height: 140,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.black.withValues(alpha: 0.3),
-                  ),
-                  child: const Icon(Icons.edit, color: Colors.white),
-                ),
-              ],
-            ),
-          ),
+          _reciterAvatar(140),
           const SizedBox(height: 32),
 
           // Surah Info

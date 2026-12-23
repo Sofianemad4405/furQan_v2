@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_islamic_icons/flutter_islamic_icons.dart';
 import 'package:furqan/features/reading/domain/entities/surah_meta.dart';
@@ -605,6 +605,7 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                         Flexible(
                           child: Text(
                             surah.title,
+                            textDirection: TextDirection.ltr,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
@@ -668,7 +669,12 @@ class _SurahSelectionSheetState extends State<SurahSelectionSheet> {
                       children: [
                         Flexible(
                           child: Text(
-                            surah.titleEn,
+                            isArabic
+                                ? (surah.place == 'Mecca'
+                                          ? 'search_meccan'
+                                          : 'search_medinan')
+                                      .tr()
+                                : surah.titleEn,
                             style: TextStyle(
                               fontSize: isLandscape ? 9 : 12,
                               color: isDark
