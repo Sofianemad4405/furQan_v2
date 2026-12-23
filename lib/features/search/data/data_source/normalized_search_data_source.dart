@@ -1,5 +1,7 @@
 import 'dart:developer' as logger;
+import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/features/quran_renderer/data/quran_data_service.dart';
 import 'package:furqan/features/reading/data/data_source/local/quran_db_data_source.dart';
@@ -15,8 +17,8 @@ class NormalizedSearchDataSource {
   final QuranDbDataSource? _injectedQuranDb;
   sqflite.Database? _historyDb;
 
-  bool _isInitialized = false;
-  Future<void>? _initializationFuture;
+  Future<void>? _historyReady;
+  Future<void>? _indexReady;
   List<_NormalizedVerse>? _normalizedVerses;
 
   NormalizedSearchDataSource({
@@ -27,48 +29,39 @@ class NormalizedSearchDataSource {
 
   QuranDbDataSource get _quranDb => _injectedQuranDb ?? sl<QuranDbDataSource>();
 
-  /// Initialize: build the normalized index from [QuranDbDataSource] and open
-  /// the search history database.
   Future<void> initialize() async {
-    if (_isInitialized) return;
-
-    if (_initializationFuture != null) {
-      return _initializationFuture!;
-    }
-
-    _initializationFuture = _initializeInternal();
-    try {
-      await _initializationFuture;
-    } finally {
-      _initializationFuture = null;
-    }
+    await Future.wait([_ensureIndex(), _ensureHistory()]);
   }
 
-  Future<void> _initializeInternal() async {
+  Future<void> _ensureHistory() => _historyReady ??= _initializeHistory();
+
+  Future<void> _initializeHistory() async {
     try {
-      await _buildNormalizedIndex();
       await _openHistoryDatabase();
       await _initializeSearchHistoryTable();
-
-      _isInitialized = true;
-      logger.log(
-        '📖 NormalizedSearchDataSource initialized (${_normalizedVerses!.length} verses indexed)',
-      );
-    } catch (e) {
-      _isInitialized = false;
-      logger.log('❌ Failed to initialize NormalizedSearchDataSource: $e');
+    } catch (_) {
+      _historyReady = null;
       rethrow;
     }
   }
 
-  /// Build normalized index from the canonical [QuranDbDataSource].
-  Future<void> _buildNormalizedIndex() async {
-    final rows = await _quranDb.getAllAyahs();
-    _normalizedVerses = <_NormalizedVerse>[];
+  Future<void> _ensureIndex() => _indexReady ??= _buildNormalizedIndex();
 
+  Future<void> _buildNormalizedIndex() async {
+    try {
+      final rows = await _quranDb.getAllAyahs();
+      _normalizedVerses = await compute(_normalizeRows, rows);
+    } catch (_) {
+      _indexReady = null;
+      rethrow;
+    }
+  }
+
+  static List<_NormalizedVerse> _normalizeRows(List<QuranAyahRow> rows) {
+    final verses = <_NormalizedVerse>[];
     for (int i = 0; i < rows.length; i++) {
       final row = rows[i];
-      _normalizedVerses!.add(
+      verses.add(
         _NormalizedVerse(
           globalNumber: i + 1,
           surahNumber: row.surahNumber,
@@ -80,7 +73,7 @@ class NormalizedSearchDataSource {
       );
     }
 
-    logger.log('📖 Built normalized index: ${_normalizedVerses!.length} verses');
+    return verses;
   }
 
   /// Normalize Arabic text for search matching.
@@ -90,36 +83,44 @@ class NormalizedSearchDataSource {
   static String normalizeForSearch(String text) {
     if (text.isEmpty) return text;
 
-    // Remove Arabic diacritical marks (tashkeel) and Quranic annotation marks.
-    String result = text.replaceAll(
-      RegExp(
-        r'[\u064B-\u065F\u0610-\u061A\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED\u0670\u08D4-\u08E1\u08E3-\u08FF\uFE70-\uFE7F]',
-      ),
-      '',
-    );
-
-    // Remove tatweel.
-    result = result.replaceAll('\u0640', '');
-
-    // Normalize alef forms.
-    result = result.replaceAll(
-      RegExp(r'[\u0622\u0623\u0625\u0671\u0672\u0673\u0675]'),
-      '\u0627',
-    );
-    // Normalize alef maksura -> ya.
-    result = result.replaceAll('\u0649', '\u064A');
-    // Normalize teh marbuta -> heh.
-    result = result.replaceAll('\u0629', '\u0647');
-    // Normalize waw with hamza -> waw.
-    result = result.replaceAll('\u0624', '\u0648');
-    // Normalize ya with hamza -> ya.
-    result = result.replaceAll('\u0626', '\u064A');
-
-    // Collapse whitespace.
-    result = result.replaceAll(RegExp(r'\s+'), ' ').trim();
-
-    return result;
+    // Fold Arabic letters and drop marks in one pass. Unchanged UTF-16
+    // code units (including surrogate pairs) pass through verbatim.
+    final output = Uint16List(text.length);
+    var length = 0;
+    for (var i = 0; i < text.length; i++) {
+      final unit = text.codeUnitAt(i);
+      switch (unit) {
+        case 0x0640 ||
+            0x0670 ||
+            >= 0x064B && <= 0x065F ||
+            >= 0x0610 && <= 0x061A ||
+            >= 0x06D6 && <= 0x06DC ||
+            >= 0x06DF && <= 0x06E8 ||
+            >= 0x06EA && <= 0x06ED ||
+            >= 0x08D4 && <= 0x08E1 ||
+            >= 0x08E3 && <= 0x08FF ||
+            >= 0xFE70 && <= 0xFE7F:
+          continue;
+        case 0x0622 || 0x0623 || 0x0625 || 0x0671 || 0x0672 || 0x0673 || 0x0675:
+          output[length++] = 0x0627; // Alef
+        case 0x0649 || 0x0626:
+          output[length++] = 0x064A; // Ya
+        case 0x0629:
+          output[length++] = 0x0647; // Heh
+        case 0x0624:
+          output[length++] = 0x0648; // Waw
+        default:
+          output[length++] = unit;
+      }
+    }
+    return String.fromCharCodes(
+      output,
+      0,
+      length,
+    ).replaceAll(_spaces, ' ').trim();
   }
+
+  static final _spaces = RegExp(r'\s+');
 
   Future<void> _openHistoryDatabase() async {
     if (_historyDb != null && _historyDb!.isOpen) return;
@@ -147,12 +148,6 @@ class NormalizedSearchDataSource {
     int limit = 20,
     int offset = 0,
   }) async {
-    await initialize();
-
-    if (_normalizedVerses == null) {
-      throw Exception('Search data source not initialized');
-    }
-
     final normalizedQuery = normalizeForSearch(keyword);
     final isArabic = _containsArabic(keyword);
 
@@ -164,37 +159,44 @@ class NormalizedSearchDataSource {
       return _emptyResponse(keyword, normalizedQuery, isArabic, exactSearch);
     }
 
+    await _ensureIndex();
     final matches = <_NormalizedVerse>[];
-    final queryTerms = normalizedQuery
-        .split(RegExp(r'\s+'))
-        .where((t) => t.isNotEmpty)
-        .toList();
-
-    if (exactSearch) {
+    final terms = normalizedQuery.split(' ');
+    final phrase = RegExp(RegExp.escape(normalizedQuery));
+    if (exactSearch || terms.length == 1) {
       for (final verse in _normalizedVerses!) {
-        if (verse.normalizedContent.contains(normalizedQuery)) {
-          matches.add(verse);
-        }
+        if (phrase.hasMatch(verse.normalizedContent)) matches.add(verse);
       }
     } else {
-      // Tiered search: exact phrase > all terms > any term.
-      final exactMatches = <_NormalizedVerse>[];
+      // Preserve source order within each tier: phrase, all terms, any term.
+      final patterns = terms
+          .toSet()
+          .map((term) => RegExp(RegExp.escape(term)))
+          .toList();
       final allTermMatches = <_NormalizedVerse>[];
       final anyTermMatches = <_NormalizedVerse>[];
-
       for (final verse in _normalizedVerses!) {
         final content = verse.normalizedContent;
-
-        if (content.contains(normalizedQuery)) {
-          exactMatches.add(verse);
-        } else if (queryTerms.every((term) => content.contains(term))) {
+        if (phrase.hasMatch(content)) {
+          matches.add(verse);
+          continue;
+        }
+        var any = false;
+        var all = true;
+        for (final pattern in patterns) {
+          if (pattern.hasMatch(content)) {
+            any = true;
+          } else {
+            all = false;
+          }
+          if (any && !all) break;
+        }
+        if (all) {
           allTermMatches.add(verse);
-        } else if (queryTerms.any((term) => content.contains(term))) {
+        } else if (any) {
           anyTermMatches.add(verse);
         }
       }
-
-      matches.addAll(exactMatches);
       matches.addAll(allTermMatches);
       matches.addAll(anyTermMatches);
     }
@@ -337,7 +339,7 @@ class NormalizedSearchDataSource {
   // ============ Search History ============
 
   Future<void> saveSearchQuery(String keyword) async {
-    await initialize();
+    await _ensureHistory();
     if (_historyDb == null) {
       throw Exception('Database not initialized');
     }
@@ -346,11 +348,10 @@ class NormalizedSearchDataSource {
     if (trimmed.isEmpty) return;
 
     final now = DateTime.now().millisecondsSinceEpoch;
-    await _historyDb!.insert(
-      'search_history',
-      {'keyword': trimmed, 'updated_at': now},
-      conflictAlgorithm: sqflite.ConflictAlgorithm.replace,
-    );
+    await _historyDb!.insert('search_history', {
+      'keyword': trimmed,
+      'updated_at': now,
+    }, conflictAlgorithm: sqflite.ConflictAlgorithm.replace);
 
     // Keep only latest 10 history records.
     await _historyDb!.execute('''
@@ -365,7 +366,7 @@ class NormalizedSearchDataSource {
   }
 
   Future<List<String>> getSearchHistory() async {
-    await initialize();
+    await _ensureHistory();
     if (_historyDb == null) {
       throw Exception('Database not initialized');
     }
@@ -384,7 +385,7 @@ class NormalizedSearchDataSource {
   }
 
   Future<void> clearSearchHistory() async {
-    await initialize();
+    await _ensureHistory();
     if (_historyDb == null) {
       throw Exception('Database not initialized');
     }
@@ -395,7 +396,8 @@ class NormalizedSearchDataSource {
   Future<void> dispose() async {
     await _historyDb?.close();
     _historyDb = null;
-    _isInitialized = false;
+    _indexReady = null;
+    _historyReady = null;
     _normalizedVerses = null;
   }
 }
