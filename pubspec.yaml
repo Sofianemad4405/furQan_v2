@@ -84,7 +84,7 @@ flutter_launcher_icons:
 flutter:
   uses-material-design: true
   assets:
-    - assets/svgs/
+    - assets/svgs/mosque-svgrepo-com.svg
     - assets/images/
     - assets/translations/
     - assets/quran/
@@ -96,7 +96,9 @@ flutter:
     - assets/quran/ar_azkar.json
     - assets/quran/en_azkar.json
     - assets/matching_sqlites/
-    - assets/data/
+    - assets/data/achievements.json
+    - assets/data/ramadan_admonitions.json
+    - assets/data/topics_localization.json
     - assets/syllables/
     - assets/topics/
     - assets/uthmani_fonts/
