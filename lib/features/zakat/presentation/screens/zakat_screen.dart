@@ -7,7 +7,7 @@ import 'package:furqan/core/widgets/app_back_button.dart';
 import 'package:furqan/core/bgs/bgs.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:furqan/features/islamic_content/presentation/widgets/spiritual_verse_card.dart';
+import 'package:furqan/core/widgets/spiritual_verse_card.dart';
 
 class ZakatScreen extends StatefulWidget {
   const ZakatScreen({super.key});

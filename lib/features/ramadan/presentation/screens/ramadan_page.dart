@@ -7,7 +7,7 @@ import 'package:furqan/core/bgs/bgs.dart';
 import 'package:furqan/core/themes/emerald_colors.dart';
 import 'package:furqan/core/utils/responsive_ui.dart' hide Gap;
 import 'package:furqan/core/widgets/app_back_button.dart';
-import 'package:furqan/features/islamic_content/presentation/widgets/spiritual_verse_card.dart';
+import 'package:furqan/core/widgets/spiritual_verse_card.dart';
 import 'package:furqan/features/ramadan/domain/ramadan_section.dart';
 import 'package:furqan/features/ramadan/presentation/cubit/ramadan_cubit.dart';
 import 'package:furqan/features/ramadan/presentation/cubit/ramadan_state.dart';
