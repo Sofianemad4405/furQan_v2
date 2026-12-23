@@ -42,4 +42,26 @@ class Reciter {
   bool hasSurah(int surahNumber) {
     return moshafList.any((m) => m.isSurahAvailable(surahNumber));
   }
+
+  /// Prefer the current recording and skip unavailable surahs in either direction.
+  ({int number, Moshaf moshaf})? adjacentSurah(
+    int current, {
+    required bool forward,
+    Moshaf? preferred,
+  }) {
+    final step = forward ? 1 : -1;
+    for (var n = current + step; n >= 1 && n <= 114; n += step) {
+      final recording = recordingFor(n, preferred: preferred);
+      if (recording != null) return (number: n, moshaf: recording);
+    }
+    return null;
+  }
+
+  Moshaf? recordingFor(int number, {Moshaf? preferred}) {
+    if (preferred != null && preferred.isSurahAvailable(number))
+      return preferred;
+    return moshafList
+        .where((recording) => recording.isSurahAvailable(number))
+        .firstOrNull;
+  }
 }

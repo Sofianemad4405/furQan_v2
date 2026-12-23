@@ -438,7 +438,8 @@ class AudioCubit extends Cubit<AudioState> {
       emit(state.copyWith(isLoading: false, duration: player.duration));
 
       if (autoPlay) {
-        await handler.play();
+        // just_audio completes play() on pause or completion. Keep the queue free.
+        unawaited(handler.play());
       }
 
       return true;
@@ -552,7 +553,8 @@ class AudioCubit extends Cubit<AudioState> {
       emit(state.copyWith(isLoading: false, duration: player.duration));
 
       if (autoPlay) {
-        await handler.play();
+        // just_audio completes play() on pause or completion. Keep the queue free.
+        unawaited(handler.play());
       }
 
       return true;
@@ -654,7 +656,8 @@ class AudioCubit extends Cubit<AudioState> {
       emit(state.copyWith(isLoading: false, duration: player.duration));
 
       if (autoPlay) {
-        await handler.play();
+        // just_audio completes play() on pause or completion. Keep the queue free.
+        unawaited(handler.play());
       }
 
       return true;

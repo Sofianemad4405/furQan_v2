@@ -12,11 +12,17 @@ import 'package:furqan/core/user_progress/presentation/cubit/user_progress_cubit
 import 'package:furqan/features/listening/data/datasources/reciters_data_source.dart';
 import 'package:furqan/features/listening/domain/entities/reciter.dart';
 import 'package:furqan/features/listening/presentation/screens/listening_session.dart';
-import 'package:furqan/features/reading/data/data_source/local/quran_db_data_source.dart';
+import 'package:furqan/features/reading/domain/repo/use_cases/get_all_surah_meta_usecase.dart';
+import 'package:furqan/features/reading/domain/entities/surah_meta.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../localized_app.dart';
+
+class _Surahs extends Fake implements GetAllSurahMetaUseCase {
+  @override
+  Future<List<SurahMeta>> call() async => [];
+}
 
 class _Player extends Fake implements AudioPlayer {
   final states = StreamController<PlayerState>.broadcast();
@@ -77,7 +83,7 @@ void main() {
         final player = audio.player;
         final resume = ResumeJourneyService(prefs);
         sl.registerSingleton(Prefs(prefs));
-        sl.registerSingleton(QuranDbDataSource());
+        sl.registerSingleton<GetAllSurahMetaUseCase>(_Surahs());
         sl.registerSingleton<RecitersDataSource>(_Reciters());
         sl.registerSingleton(resume);
         var extraWriters = 0;

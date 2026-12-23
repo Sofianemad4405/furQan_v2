@@ -169,6 +169,21 @@ class ResumeJourneyService extends ChangeNotifier {
 
   /// Saved position in **milliseconds** — prefer this over [listeningPosition].
   /// Falls back to the legacy seconds key (×1000) if the ms key is absent.
+  /// Position for a newly opened listening session. Older installs stored
+  /// per-surah seconds as either text or an integer.
+  Duration listeningStart(int surah, {required bool fromResume}) {
+    if (fromResume) {
+      if (listeningLastSurah != surah) return Duration.zero;
+      final milliseconds = listeningPositionMs ?? 0;
+      return milliseconds > 0
+          ? Duration(milliseconds: milliseconds)
+          : Duration.zero;
+    }
+    final value = _prefs.get('surah_${surah}_position');
+    final seconds = value is int ? value : int.tryParse('$value') ?? 0;
+    return seconds > 0 ? Duration(seconds: seconds) : Duration.zero;
+  }
+
   int? get listeningPositionMs {
     final ms = _prefs.getInt(_keyListeningPositionMs);
     if (ms != null) return ms;
