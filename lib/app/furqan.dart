@@ -38,6 +38,12 @@ class _FurqanState extends State<Furqan> {
     });
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    context.read<LocaleCubit>().syncLocale(context.locale);
+  }
+
   void _checkScreenFlow() {
     final prefs = sl<Prefs>();
     _showLanding = !prefs.isLandingShown;

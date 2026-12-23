@@ -151,7 +151,7 @@ Future<void> main() async {
 
           // Core theme and localization cubits
           BlocProvider(create: (context) => sl<ThemeCubit>()..init()),
-          BlocProvider(create: (context) => sl<LocaleCubit>()..init(context)),
+          BlocProvider(create: (context) => sl<LocaleCubit>()),
 
           BlocProvider(create: (context) => sl<AuthCubit>()),
           BlocProvider<new_reading.ReadingCubit>(

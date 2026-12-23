@@ -978,8 +978,9 @@ class _WavePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.fill;
+      ..shader = LinearGradient(
+        colors: [color.withValues(alpha: 0), color],
+      ).createShader(Offset.zero & size);
 
     final path = Path();
     path.moveTo(0, size.height * 0.6);
@@ -1024,5 +1025,5 @@ class _WavePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(_WavePainter oldDelegate) => color != oldDelegate.color;
 }
