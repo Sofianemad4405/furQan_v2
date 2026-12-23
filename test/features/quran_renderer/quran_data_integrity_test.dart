@@ -21,10 +21,7 @@ void main() {
         dbPath,
         options: OpenDatabaseOptions(readOnly: true),
       );
-    });
-
-    tearDownAll(() async {
-      await db.close();
+      addTearDown(db.close);
     });
 
     test('contains all 6,236 ayahs across 114 surahs matching surah metadata', () async {

@@ -11,6 +11,43 @@ void main() {
     databaseFactory = databaseFactoryFfi;
   });
 
+  test(
+    'retries index initialization after a Quran database read fails',
+    () async {
+      final quranDb = await databaseFactoryFfi.openDatabase(
+        inMemoryDatabasePath,
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      addTearDown(quranDb.close);
+      final historyDb = await databaseFactoryFfi.openDatabase(
+        inMemoryDatabasePath,
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      final dataSource = NormalizedSearchDataSource(
+        quranDb: QuranDbDataSource(database: quranDb),
+        historyDb: historyDb,
+      );
+      addTearDown(dataSource.dispose);
+
+      await expectLater(
+        dataSource.initialize(),
+        throwsA(isA<DatabaseException>()),
+      );
+      await quranDb.execute(
+        'CREATE TABLE "ALL" (SURA_num INTEGER, SURA TEXT, AYA_num INTEGER, AYA TEXT)',
+      );
+      await quranDb.insert('ALL', {
+        'SURA_num': 1,
+        'SURA': 'الفاتحة',
+        'AYA_num': 1,
+        'AYA': 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+      });
+
+      final result = await dataSource.search(keyword: 'بسم الله');
+      expect(result.data.count, 1);
+    },
+  );
+
   group('NormalizedSearchDataSource backed by Quraan.db', () {
     late Database quranDb;
     late Database historyDb;
@@ -22,17 +59,14 @@ void main() {
         dbPath,
         options: OpenDatabaseOptions(readOnly: true),
       );
+      addTearDown(quranDb.close);
       historyDb = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
       searchDataSource = NormalizedSearchDataSource(
         quranDb: QuranDbDataSource(database: quranDb),
         historyDb: historyDb,
       );
+      addTearDown(searchDataSource.dispose);
       await searchDataSource.initialize();
-    });
-
-    tearDownAll(() async {
-      await searchDataSource.dispose();
-      await quranDb.close();
     });
 
     test('finds standard Imlaei Arabic phrases with accurate page and juz', () async {

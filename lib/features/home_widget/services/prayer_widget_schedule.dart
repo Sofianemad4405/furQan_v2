@@ -1,6 +1,8 @@
 import 'package:furqan/core/services/prayer_notification_planner.dart';
 import 'package:furqan/core/services/unified_prayer_times_repository.dart';
 
+typedef ScheduledWidgetPrayer = ({String name, String time, DateTime date});
+
 /// Pure helpers for the home-screen prayer widget schedule and dual
 /// Hijri + Gregorian date formatting.
 class PrayerWidgetSchedule {
@@ -34,28 +36,31 @@ class PrayerWidgetSchedule {
     'Dec',
   ];
 
-  /// Builds sorted future prayer timestamps (epoch milliseconds) from
-  /// multi-day prayer schedules so the native Android widget can advance
-  /// to the next prayer immediately without waiting for a Flutter isolate.
-  static List<int> buildUpcomingTimestampsMs({
+  /// Builds the shared schedule for the widget label and native countdown.
+  static List<ScheduledWidgetPrayer> upcomingPrayers({
     required DateTime now,
     required List<DailyPrayerScheduleInput> days,
   }) {
-    final nowMs = now.millisecondsSinceEpoch;
-    final timestamps = <int>[];
+    final prayers = <ScheduledWidgetPrayer>[];
 
     for (final day in days) {
-      final rawTimes = [day.fajr, day.dhuhr, day.asr, day.maghrib, day.isha];
-      for (final raw in rawTimes) {
-        final parsed = _parseTimeOnDate(day.date, raw);
-        if (parsed != null && parsed.millisecondsSinceEpoch > nowMs) {
-          timestamps.add(parsed.millisecondsSinceEpoch);
+      final times = {
+        'Fajr': day.fajr,
+        'Dhuhr': day.dhuhr,
+        'Asr': day.asr,
+        'Maghrib': day.maghrib,
+        'Isha': day.isha,
+      };
+      for (final entry in times.entries) {
+        final date = _parseTimeOnDate(day.date, entry.value);
+        if (date != null && date.isAfter(now)) {
+          prayers.add((name: entry.key, time: entry.value, date: date));
         }
       }
     }
 
-    timestamps.sort();
-    return timestamps;
+    prayers.sort((a, b) => a.date.compareTo(b.date));
+    return prayers;
   }
 
   /// Resolves the next valid prayer timestamp from a persisted list,

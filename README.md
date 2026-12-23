@@ -7,6 +7,8 @@ Quran, prayer times, azkar and hadith app, built with Flutter.
 - Flutter 3.38.x (tested with 3.38.10). Newer Flutter releases need Gradle 9.3+, and the
   Android build here still uses Gradle 8.12.
 - JDK 17 or 21, Android SDK with platform 36.
+- On Linux, the Quran database tests need SQLite's shared library
+  (`libsqlite3-dev` on Debian/Ubuntu or `sqlite-devel` on Fedora).
 
 ```sh
 flutter pub get

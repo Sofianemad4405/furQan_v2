@@ -1,11 +1,9 @@
 import 'dart:developer';
-import 'package:furqan/core/di/get_it_service.dart';
 import 'package:furqan/core/entities/prayer_response_entity.dart';
 import 'package:furqan/core/entities/prayer_status_entity.dart';
 import 'package:furqan/core/entities/timings_entity.dart';
 import 'package:furqan/core/entities/date_entity.dart';
 import 'package:furqan/core/services/offline_prayer_times_service.dart';
-import 'package:furqan/core/services/prefs.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -84,14 +82,7 @@ class UnifiedPrayerTimesRepository {
       }
     } catch (e) {
       log('⚠️ Could not detect country: $e');
-      // Fall back to cached country
-      final prefs = sl<Prefs>();
-      final cachedAddress = prefs.userAddress;
-      // Country is usually the last item in cached address
-      if (cachedAddress != null && cachedAddress.length >= 3) {
-        // We can't get ISO code from country name easily, so return null
-        // The service will use the cached country code from prefs
-      }
+      // The offline service uses the cached country when none is supplied.
     }
     return null;
   }

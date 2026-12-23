@@ -106,18 +106,12 @@ class QuranDbDataSource {
   /// Cached in memory after the first read.
   Future<List<QuranAyahRow>> getAllAyahs() async {
     if (_allAyahsCache != null) return _allAyahsCache!;
-    try {
-      final db = await _openDatabase();
-      final results = await db.query(
-        _tableName,
-        orderBy: 'SURA_num ASC, AYA_num ASC',
-      );
-      _allAyahsCache = results.map((map) => QuranAyahRow.fromMap(map)).toList();
-      return _allAyahsCache!;
-    } catch (e) {
-      log('❌ QuranDB: Error loading all ayahs: $e');
-      return [];
-    }
+    final db = await _openDatabase();
+    final results = await db.query(
+      _tableName,
+      orderBy: 'SURA_num ASC, AYA_num ASC',
+    );
+    return _allAyahsCache = results.map(QuranAyahRow.fromMap).toList();
   }
 
   /// Get all ayahs for a specific surah

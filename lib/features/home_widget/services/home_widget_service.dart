@@ -133,10 +133,9 @@ class HomeWidgetService {
       final prefs = await SharedPreferences.getInstance();
       final repo = UnifiedPrayerTimesRepository(prefs);
 
-      // Get cached location from LocationService keys
-      final lat =
-          prefs.getDouble('cached_latitude') ?? 21.4225; // Default Makkah
-      final lng = prefs.getDouble('cached_longitude') ?? 39.8262;
+      final schedule = PrayerScheduleSource(prefs);
+      final (lat, lng) = schedule.coordinates;
+      final now = DateTime.now();
 
       // Get city name from cached address
       String cityName = 'Makkah, KSA';
@@ -165,14 +164,15 @@ class HomeWidgetService {
       final response = await repo.getPrayerTimes(
         latitude: lat,
         longitude: lng,
-        date: DateTime.now(),
+        date: now,
       );
 
       final widget = await _fromPrayerResponse(
         response,
         cityName,
         isArabic,
-        prefs,
+        schedule,
+        now,
       );
       return widget;
     } catch (e) {
@@ -195,117 +195,51 @@ class HomeWidgetService {
     PrayerResponseEntity response,
     String cityName,
     bool isArabic,
-    SharedPreferences prefs,
+    PrayerScheduleSource schedule,
+    DateTime now,
   ) async {
     final t = response.timings;
 
-    String getCustom(String key, String def) =>
-        prefs.getString('custom_time_$key') ?? def;
-
-    final fajrTime = getCustom('prayer_fajr', t.fajr);
-    final dhuhrKey = DateTime.now().weekday == DateTime.friday
-        ? 'prayer_jumuah'
-        : 'prayer_dhuhr';
-    final dhuhrTime = getCustom(dhuhrKey, t.dhuhr);
-    final asrTime = getCustom('prayer_asr', t.asr);
-    final maghribTime = getCustom('prayer_maghrib', t.maghrib);
-    final ishaTime = getCustom('prayer_isha', t.isha);
-
-    // Capture a single time snapshot for all calculations
-    final now = DateTime.now();
-    final currentMinutes = now.hour * 60 + now.minute;
-
-    // Build prayer list with raw times → determine next prayer
+    final days = schedule.daysFrom(
+      now,
+      count: 2,
+      today: (
+        fajr: t.fajr,
+        dhuhr: t.dhuhr,
+        asr: t.asr,
+        maghrib: t.maghrib,
+        isha: t.isha,
+      ),
+    );
+    final today = days.first;
     final rawPrayers = [
-      _RawPrayer('Fajr', fajrTime, Icons.nights_stay_rounded),
-      _RawPrayer('Dhuhr', dhuhrTime, Icons.wb_sunny_rounded),
-      _RawPrayer('Asr', asrTime, Icons.wb_twilight_rounded),
-      _RawPrayer('Maghrib', maghribTime, Icons.wb_twilight_rounded),
-      _RawPrayer('Isha', ishaTime, Icons.dark_mode_rounded),
+      _RawPrayer('Fajr', today.fajr, Icons.nights_stay_rounded),
+      _RawPrayer('Dhuhr', today.dhuhr, Icons.wb_sunny_rounded),
+      _RawPrayer('Asr', today.asr, Icons.wb_twilight_rounded),
+      _RawPrayer('Maghrib', today.maghrib, Icons.wb_twilight_rounded),
+      _RawPrayer('Isha', today.isha, Icons.dark_mode_rounded),
     ];
 
-    // Find next prayer (single pass, deterministic)
-    String nextNameKey = rawPrayers.first.name;
-    String nextTimeStr = rawPrayers.first.time;
-    bool foundNext = false;
-
-    for (final p in rawPrayers) {
-      final mins = _timeToMinutes(p.time);
-      // Use strictly-greater-than: a prayer at exactly the current minute is
-      // considered "just started / already fired", so skip it and show the NEXT one.
-      if (mins > currentMinutes) {
-        nextNameKey = p.name;
-        nextTimeStr = p.time;
-        foundNext = true;
-        break; // First future prayer is the next one
-      }
-    }
-
-    // If no prayer found in the future, wrap to tomorrow's Fajr
-    final bool isTomorrow = !foundNext;
-    if (isTomorrow) {
-      nextNameKey = 'Fajr';
-      nextTimeStr = rawPrayers.first.time;
-    }
-
-    // ── Compute all derived values from the same snapshot ──
-    final nextNameLocalized = _getLocalizedPrayerName(nextNameKey, isArabic);
-    final nextPrayerLabel = isArabic ? 'الصلاة القادمة' : 'Next Prayer';
-    final nextTimeFormatted = _formatTime12Short(nextTimeStr, isArabic);
-
-    // Calculate absolute target DateTime
-    final nextTimeParts = nextTimeStr
-        .split(' ')
-        .first
-        .split('(')
-        .first
-        .trim()
-        .split(':');
-    final nextH = int.parse(nextTimeParts[0]);
-    final nextM = int.parse(nextTimeParts[1]);
-
-    var targetDate = DateTime(now.year, now.month, now.day, nextH, nextM);
-    // Ensure targetDate is always in the future.
-    // If tomorrow-wrap flag is set, or if the computed time is already in the past,
-    // advance by one day.
-    if (isTomorrow ||
-        targetDate.isBefore(now) ||
-        targetDate.isAtSameMomentAs(now)) {
-      targetDate = targetDate.add(const Duration(days: 1));
-    }
-
-    final targetMillis = targetDate.millisecondsSinceEpoch;
+    final upcoming = PrayerWidgetSchedule.upcomingPrayers(now: now, days: days);
+    final next = upcoming.first;
+    final targetDate = next.date;
+    final upcomingTimestamps = upcoming.map(
+      (prayer) => prayer.date.millisecondsSinceEpoch,
+    );
     final countdownText = _formatCountdown(
       targetDate.difference(now),
       isArabic,
     );
-
     final dualDate = PrayerWidgetSchedule.formatDualDate(
       now,
       isArabic: isArabic,
     );
 
-    // Persist multi-day prayer timestamps so PrayerTimesWidgetProvider can
-    // roll the countdown forward natively when a prayer passes, without
-    // requiring a tap or waiting for a cold Flutter isolate.
-    final multiDay = PrayerScheduleSource(prefs).daysFrom(
-      now,
-      count: 2,
-      today: (
-        fajr: fajrTime,
-        dhuhr: dhuhrTime,
-        asr: asrTime,
-        maghrib: maghribTime,
-        isha: ishaTime,
-      ),
-    );
-    final upcomingTimestamps = PrayerWidgetSchedule.buildUpcomingTimestampsMs(
-      now: now,
-      days: multiDay,
-    );
-
     // Save data for Native Widget (if supported)
-    await HomeWidget.saveWidgetData('next_prayer_timestamp', targetMillis);
+    await HomeWidget.saveWidgetData(
+      'next_prayer_timestamp',
+      targetDate.millisecondsSinceEpoch,
+    );
     await HomeWidget.saveWidgetData(
       'prayer_schedule_timestamps',
       upcomingTimestamps.join(','),
@@ -321,28 +255,21 @@ class HomeWidgetService {
         name: _getLocalizedPrayerName(p.name, isArabic),
         time: _formatTime12Short(p.time, isArabic),
         icon: p.icon,
-        isHighlighted: p.name == nextNameKey,
+        isHighlighted: p.name == next.name && targetDate.day == now.day,
       );
     }).toList();
 
     return GlassyPrayerHomeWidget(
       locationName: cityName,
-      nextPrayerName: nextNameLocalized,
-      nextPrayerTime: nextTimeFormatted,
-      nextPrayerLabel: nextPrayerLabel,
+      nextPrayerName: _getLocalizedPrayerName(next.name, isArabic),
+      nextPrayerTime: _formatTime12Short(next.time, isArabic),
+      nextPrayerLabel: isArabic ? 'الصلاة القادمة' : 'Next Prayer',
       hijriDate: dualDate.hijri,
       gregorianDate: dualDate.gregorian,
       targetDate: targetDate,
       prayers: prayers,
       isArabic: isArabic,
     );
-  }
-
-  static int _timeToMinutes(String time24) {
-    // Handles "HH:mm" or "HH:mm (EET)" etc.
-    final cleaned = time24.split(' ').first.split('(').first.trim();
-    final parts = cleaned.split(':');
-    return int.parse(parts[0]) * 60 + int.parse(parts[1]);
   }
 
   static String _formatTime12Short(String time24, bool isArabic) {
